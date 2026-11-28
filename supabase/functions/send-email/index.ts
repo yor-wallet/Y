@@ -228,7 +228,7 @@ const RC: Record<Lang, { subject: string; title: string; body: string; ref: stri
   en: { subject: "Your DYT transaction is confirmed", title: "Transaction confirmed", body: "Find the details of your transaction and its receipt in your DYT space.", ref: "Reference", btn: "View my receipt", note: "You may need to sign in to your account." },
   ar: { subject: "تم تأكيد عمليتك على DYT", title: "تم تأكيد العملية", body: "تجد تفاصيل عمليتك وإيصالها في حسابك على DYT.", ref: "المرجع", btn: "عرض الإيصال", note: "قد يلزم تسجيل الدخول إلى حسابك." },
 };
-function confirmedMail(lang: Lang, ref: string): Built {
+function confirmedMail(lang: Lang, ref: string, msg = ""): Built {
   const c = RC[lang], t = T[lang], al = t.dir === "rtl" ? "right" : "left", ar = t.dir === "rtl" ? "left" : "right";
   const url = `${APP_URL}/#/receipt/${encodeURIComponent(ref)}`;
   const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0F2EC;border-radius:10px"><tr>` +
@@ -236,7 +236,9 @@ function confirmedMail(lang: Lang, ref: string): Built {
     `<td style="padding:15px 16px;font-size:14px;font-weight:800;color:${INK};text-align:${ar}" dir="ltr">${esc(ref)}</td></tr></table>`;
   const btn = `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
     `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(c.note)}</p>`;
-  return { subject: c.subject, html: layout(lang, c.title, c.body, [], box + btn), text: [c.title, "", c.body, "", `${c.ref} : ${ref}`, "", `${c.btn} : ${url}`, c.note, "", "DYT Wallet"].join("\n") };
+  /* 18.2.1 (owner): a credit transfer keeps the owner's message with the TID, in its own box above the reference */
+  const note = msg ? `<p style="margin:0 0 18px;padding:14px 16px;border-radius:10px;background:#F6F9E4;border:1px solid #E1EA9C;color:${INK};font-size:15px;line-height:1.7;font-weight:700;text-align:${al}" dir="${t.dir}">${esc(msg)}</p>` : "";
+  return { subject: c.subject, html: layout(lang, c.title, c.body, [], note + box + btn), text: [c.title, "", c.body, "", ...(msg ? [msg.replace(/[\u2066\u2069]/g, ""), ""] : []), `${c.ref} : ${ref}`, "", `${c.btn} : ${url}`, c.note, "", "DYT Wallet"].join("\n") };
 }
 const button = (label: string) => APP_URL ? `<p style="margin:24px 0 0;text-align:center"><a href="${esc(APP_URL)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 40px;border-radius:10px;font-size:16px">${esc(label)}</a></p>` : "";
 const rewardBox = (text: string) => `<div style="margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#F0F2EC;border:1px solid #DDE2D6;color:${INK};font-size:15px;font-weight:700;line-height:1.5">${esc(text)}</div>`;
@@ -427,8 +429,14 @@ async function build(log: Row, lang: Lang): Promise<Built> {
   const r = await buildRaw(log, lang);
   if ("skip" in r || !CONFIRM_TYPES.includes(log.email_type)) return r;
   let ref = String((log.payload ?? {}).reference ?? "");
-  if (log.transaction_id) { const { data: tx } = await sb.from("transactions").select("reference").eq("id", log.transaction_id).maybeSingle(); if (tx?.reference) ref = String(tx.reference); }
-  return ref ? confirmedMail(lang, dispId(ref)) : r;
+  let msg = "";
+  if (log.transaction_id) {
+    const { data: tx } = await sb.from("transactions").select("reference, amount, meta").eq("id", log.transaction_id).maybeSingle();
+    if (tx?.reference) ref = String(tx.reference);
+    const tp: Row = (tx?.meta ?? {}).topup ?? {};
+    if (log.email_type === "CREDIT_TOPUP_CONFIRMED" && tp.phone && tp.tid) msg = topupMessage(lang, tx!.amount, tp.phone, tp.tid, lang === "ar");
+  }
+  return ref ? confirmedMail(lang, dispId(ref), msg) : r;
 }
 
 /* ---------------- providers ---------------- */

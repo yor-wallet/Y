@@ -73,7 +73,9 @@ for (const lang of ['ar', 'fr', 'en']) {
     assert.equal(b.subject, SUBJ[lang]);
     assert.ok(plain.includes('OMT01031008') && plain.includes(BTN[lang]) && plain.includes('DYT WALLET'), plain.slice(0, 500));
     assert.match(b.html, /href="https:\/\/yor-wallet\.vercel\.app\/#\/receipt\/OMT01031008"/);
-    assert.ok(!plain.includes('872499275195989578') && !plain.includes('9288 8435'), 'no TID / number in the e-mail (they are in the receipt)');
+    const msg = T.topupMessage(lang, 1, '96892888435', '872499275195989578');      /* 18.2.1 (owner): the TID message stays in the e-mail */
+    assert.ok(plain.replace(/[\u2066\u2069]/g, '').includes(msg), 'TID message missing: ' + msg);
+    assert.ok(b.text.includes(msg), 'plain-text part has the TID message');
     assert.match(b.html, lang === 'ar' ? /dir="rtl"/ : /dir="ltr"/);
     assert.ok(b.text.includes('/#/receipt/OMT01031008'), 'plain-text part has the link');
   });

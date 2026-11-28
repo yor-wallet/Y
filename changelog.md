@@ -1,3 +1,7 @@
+# DYT 18.2.1 — e-mail de transfert de crédit
+
+- **Le message avec le TID reste dans l'e-mail** (demande du propriétaire) : l'e-mail de confirmation d'un transfert de crédit garde le modèle DYT et ajoute, au-dessus de la référence, le message exact (« تمت عملية تحويل مبلغ … (TID: …). » en arabe, équivalent en français / anglais). Fonction `send-email` v62.
+
 # DYT 18.2.0 — reçu et e-mail de confirmation selon le modèle
 
 - **Reçu dans l'application** (modèle « Reçu et e-mail de confirmation ») : logo Y + « Reçu d'opération » + pastille d'état, type d'opération, grand montant avec l'unité en chartreuse, date « 28 nov. 2026 à 14:30 · UTC+04:00 », ligne pointillée, Référence · Montant débité (ou reçu) · Frais · Destinataire, boutons « Imprimer / enregistrer » et « Copier la référence ». Rial en texte (`ر.ع.` / `OMR`).
