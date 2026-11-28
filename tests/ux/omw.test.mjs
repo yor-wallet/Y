@@ -101,10 +101,10 @@ const cur = page => page.evaluate(() => R.current());
     await page.evaluate(() => { Runtime.receipts.push({ id:'r9', transactionId:null, reference:'OMW-TX900001', status:'COMPLETED', createdAt: Date.now(), amount: 5, currency:'USDT', fee:0, vat:0, total:5, direction:'OUT', kind:'CRYPTO_TRANSFER', beneficiary:{ name:'Sara K.' } }); R.go('receipt', { force:true }); });
     await wait(800);
     assert.equal(await page.locator('#receipt .w-ticket .receipt-hero').count(), 1);
-    assert.ok(await page.locator('#receipt .w-rc-ic').count() >= 4);
+    assert.ok(await page.locator('#receipt .receipt-row').count() >= 4);      /* 17.7.0 maquette : lignes du reçu */
     assert.equal(await page.locator('#receipt .receipt-row.w-amt').count(), 1);
-    assert.deepEqual(await page.$$eval('#receipt .w-rc-tiles [data-action]', b => b.map(x => x.getAttribute('data-action'))), ['download-pdf', 'share-receipt', 'done']);
-    await page.click('#receipt .w-rc-tiles [data-action="done"]'); await wait(800);
+    assert.deepEqual(await page.$$eval('#receipt .dyt-rc-acts [data-action]', b => b.map(x => x.getAttribute('data-action'))), ['download-pdf', 'share-receipt']);
+    await page.click('#receipt .w-rc-head [data-action="done"]'); await wait(800);
     assert.equal(await cur(page), 'home');
   });
   await ok('paramètres : « Se déconnecter » déconnecte', async () => {

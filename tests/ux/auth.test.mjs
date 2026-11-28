@@ -12,17 +12,17 @@ for (const lang of ['fr', 'en', 'ar']){
   await page.evaluate(() => R.go('signup')); await wait(600);
   await ok('4 champs seulement : prénom, nom, e-mail, mot de passe — aucun téléphone', async () => {
     const ids = await page.evaluate(() => [...document.querySelectorAll('#signup input')].map(i => i.id));
-    assert.deepEqual(ids, ['su-first', 'su-last', 'su-email', 'su-pass']);
+    assert.deepEqual(ids, ['su-first', 'su-last', 'su-email', 'su-pass', 'su-terms']);      /* 17.7.0 maquette : case des conditions */
     assert.equal(await page.locator('#signup input[type="tel"], #su-dial').count(), 0);
   });
   await ok('prénom manquant : message clair, aucun appel au serveur', async () => {
-    await page.fill('#su-last', 'Test'); await page.fill('#su-email', 'a@example.com'); await page.fill('#su-pass', 'motdepasse1');
-    await page.locator('#su-submit').evaluate(b => { b.scrollIntoView({ block: 'center' }); b.click(); }); await wait(300);
+    await page.fill('#su-last', 'Test'); await page.fill('#su-email', 'a@example.com'); await page.fill('#su-pass', 'motdepasse1!');
+    await page.evaluate(() => { const c = document.getElementById('su-terms'); if (c) c.checked = true; }); await page.locator('#su-submit').evaluate(b => { b.scrollIntoView({ block: 'center' }); b.click(); }); await wait(300);
     assert.ok((await page.locator('#signup-err').innerText()).length > 10);
     assert.equal(await page.evaluate(() => (window.__authLog || []).length), 0);
   });
   await ok('inscription : Supabase reçoit prénom et nom, téléphone vide, langue, lien de retour ; écran « Vérifiez votre e-mail »', async () => {
-    await page.fill('#su-first', 'Amira'); await wait(1300); await page.locator('#su-submit').evaluate(b => { b.scrollIntoView({ block: 'center' }); b.click(); }); await wait(800);
+    await page.fill('#su-first', 'Amira'); await wait(1300); await page.evaluate(() => { const c = document.getElementById('su-terms'); if (c) c.checked = true; }); await page.locator('#su-submit').evaluate(b => { b.scrollIntoView({ block: 'center' }); b.click(); }); await wait(800);
     const a = await page.evaluate(() => window.__authLog[0].args);
     assert.equal(a.email, 'a@example.com'); assert.equal(a.options.data.first_name, 'Amira'); assert.equal(a.options.data.last_name, 'Test');
     assert.equal(a.options.data.phone, ''); assert.equal(a.options.data.language, lang); assert.match(a.options.emailRedirectTo, /^http/);

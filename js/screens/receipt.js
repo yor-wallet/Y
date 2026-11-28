@@ -258,7 +258,7 @@ function renderReceipt(){
   rows2 += rcRow(t('dyt.type'), escapeHtml(eyebrow || title));
   if (ref) rows2 += '<div class="receipt-row"><span class="receipt-row-label">' + escapeHtml(t('dyt.ref')) + '</span><span class="receipt-row-value"><button type="button" class="dyt-copy" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '" aria-label="' + escapeHtml(t('receipt.copy_ref')) + '">' + icon('copy', 14) + '<span class="ltr num" id="receipt-ref">' + escapeHtml(ref) + '</span></button></span></div>';
   if (partyVal) rows2 += rcRow(isIn ? t('dyt.from') : t('dyt.to'), '<span class="ltr num">' + escapeHtml(String(partyVal)) + '</span>');
-  rows2 += rcRow(t('dyt.paid'), '<span class="ltr num">' + moneyHtml(paidFmt) + '</span>');
+  rows2 += rcRow(t('dyt.paid'), '<span class="ltr num">' + moneyHtml(paidFmt) + '</span>', { cls: 'w-amt' });
   if (rateTxt) rows2 += rcRow(t('dyt.rate'), '<span class="ltr num">' + escapeHtml(rateTxt) + '</span>');
   if (!isIn) rows2 += rcRow(t('dyt.fees'), '<span class="ltr num">' + moneyHtml(feeFmt) + '</span>');
   rows2 += rcRow(t('dyt.date'), escapeHtml(when));

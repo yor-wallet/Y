@@ -79,7 +79,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
   await ok('échange (Swap) : formulaire réel, prix fixé par le serveur, frais affichés', async () => {
     await page.evaluate(() => R.go('exchange')); await wait(500);
     assert.equal(await page.locator('#exchange #sw-amt').count(), 1);
-    assert.match(await page.locator('#exchange .tr-timer').innerText(), /fixé au moment de la demande/);
+    assert.match(await page.locator('#exchange .tr-timer').innerText(), /Prix garanti pendant 30 secondes/);
     assert.match(await page.locator('#exchange .tr-quote').innerText(), /Taux[\s\S]*Frais[\s\S]*0\.00 USDT[\s\S]*Minimum/);
   });
   await ok('no page errors', async () => assert.deepEqual(logs, []));

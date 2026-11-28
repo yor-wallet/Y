@@ -229,3 +229,5 @@ html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-rc-acts
 html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row{display:flex!important;grid-template-columns:none!important;justify-content:space-between!important}
 html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-label{flex:0 0 auto!important;order:0}
 html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-value{flex:1 1 auto!important;min-width:0!important;text-align:end!important;position:static!important;width:auto!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .topbar :is(img,.w-brand,.w-tl-logo){visibility:hidden}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .topbar :is(.topbar-back,.w-sq){width:40px;height:40px;border-radius:12px!important;background:#151916!important;border:1px solid rgba(245,247,241,.10)!important}

@@ -19,11 +19,11 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, ws: 'live' });
   await ok('menu principal (14.7.0, image du propriétaire) : barre flottante : Accueil · Marchés · Swap · Portefeuille · Profil', async () => {
     assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.getAttribute('data-nav'))), ['home', 'markets', 'exchange', 'wallet', 'account']);
-    assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.textContent.trim())), ['Accueil', 'Marchés', 'Swap', 'Portefeuille', 'Profil']);
+    assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.textContent.trim())), ['Accueil', 'Marchés', 'Échanger', 'Actifs', 'Compte']);
     assert.equal(await page.locator('#bottom-nav .nav-cta').count(), 0);   /* 17.1.0: five equal entries in a floating bar */
   });
   await ok('Activité et Compte restent à un geste depuis l’accueil', async () => {
-    await page.click('#home .w-hdr [data-nav="history"]'); await wait(700); assert.equal(await cur(page), 'history');
+    await page.click('#home [data-nav="history"]'); await wait(700); assert.equal(await cur(page), 'history');
     await page.evaluate(() => R.go('home', { force: true })); await wait(500);
     await page.click('#home .w-hdr [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
   });
@@ -149,12 +149,12 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
         tileBg: px(tile).backgroundImage, tileRadius: px(tile).borderTopLeftRadius, tileInk: px(tile).color, actBg: px(act).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') };
     });
     assert.equal(r.theme, 'dark');
-    assert.equal(r.bg, 'rgb(0, 0, 0)');
-    assert.equal(r.col, 'rgb(255, 255, 255)');
+    assert.equal(r.bg, 'rgb(9, 11, 9)');          /* 17.7.0 maquette DYT */
+    assert.equal(r.col, 'rgb(245, 247, 241)');
     assert.match(r.tileBg, /rgba\(215, 230, 0/);   /* the lime-tinted glass pill under the current tab */
     assert.equal(r.tileRadius, '999px');
     assert.ok(r.tileInk);                                  /* dark glyph ON the yellow */
-    assert.equal(r.actBg, 'rgb(44, 44, 46)');                                    /* dark rounded action tiles */
+    assert.equal(r.actBg, 'rgb(28, 33, 29)');                                    /* dark rounded action tiles */
     assert.equal(r.meta, '#000000');
   });
   await ok('mode clair (réglage de la personne) : page crème, texte noir, même jaune', async () => {
@@ -168,7 +168,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
   await ok('sans réglage enregistré, l’application s’ouvre en noir et jaune (sombre par défaut)', async () => {
     const o = await openApp(browser, url, { lang: 'fr', settle: 700, theme: 'none' });
     const th = await o.page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor }));
-    assert.equal(th.t, 'dark'); assert.equal(th.bg, 'rgb(0, 0, 0)');
+    assert.equal(th.t, 'dark'); assert.equal(th.bg, 'rgb(9, 11, 9)');
     await o.ctx.close();
   });
   await ok('le solde garde son texte exact, décimales plus légères', async () => {
@@ -180,7 +180,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     await page.evaluate(() => R.go('spot')); await wait(2000);
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
     assert.equal(await page.locator('#tr-px').evaluate(e => getComputedStyle(e).direction), 'ltr');
-    assert.match(await page.locator('#bottom-nav').innerText(), /تبديل/);
+    assert.match(await page.locator('#bottom-nav').innerText(), /مبادلة/);
   });
   await ok('réduction des animations : aucun éclair ni glissement sur les prix', async () => {
     await wait(1200);
