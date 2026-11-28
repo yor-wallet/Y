@@ -27,8 +27,7 @@ for (const lang of ['en', 'ar']){
     await page.click('#home [data-action="toggle-balance"]'); await wait(900);                 /* the eye shows it */
     assert.match(await page.locator('#home [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
     assert.match(await page.locator('#home .omx-ts').textContent(), /OMR/);
-    await page.evaluate(() => R.go('account', { force: true })); await wait(600);
-    assert.ok(await page.locator('#account .hub-amt .rv-cur[data-cur="OMR"]').count() >= 1, 'account wallet card');
+    /* 18.1.0: the Account tab is the 06_reglages-profil board (no wallet card any more) */
     await page.evaluate(() => R.go('history', { force: true })); await wait(800);
     assert.ok(await page.locator('#history .item-amount .rv-cur[data-cur="OMR"]').count() >= 3, 'history rows');
     const w = await page.evaluate(() => { const e = document.querySelector('#history .item-amount .rv-cur'); const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, mask: getComputedStyle(e).webkitMaskImage || getComputedStyle(e).maskImage }; });

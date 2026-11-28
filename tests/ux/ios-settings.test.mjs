@@ -25,7 +25,7 @@ for (const lang of ['en', 'ar']) {
     }, lang);
     assert.ok(r.h >= 52, 'hauteur ' + r.h); assert.equal(r.fs, '17px');
     if (lang === 'ar') assert.ok(r.ls === 'normal' || r.ls === '0px', 'pas d’approche en arabe : ' + r.ls);
-    assert.equal(r.w, 30); assert.equal(r.rad, '7px'); assert.equal(r.sepStart, '58px');
+    assert.equal(r.w, 30); assert.equal(r.rad, '7px'); assert.equal(r.sepStart, '60px');   /* 18.1.0: 06_reglages-profil — séparateur à 60 px */
   });
   await ok('interrupteur iOS : 51 x 31, bouton de 27 px, jaune quand il est actif, bouton à droite (à gauche en arabe)', async () => {
     const r = await page.evaluate(() => {

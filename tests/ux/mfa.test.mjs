@@ -14,7 +14,7 @@ const log = page => page.evaluate(() => (window.__authLog || []).map(x => x.fn))
   console.log('\n[activation]');
   await page.evaluate(() => R.go('settings')); await wait(700);
   await ok('Réglages : ligne « Vérification en deux étapes », état Désactivée', async () => {
-    assert.match(await page.locator('.mfa-row').innerText(), /Vérification en deux étapes[\s\S]*Désactivée/);
+    assert.match(await page.locator('.mfa-row').innerText(), /Double authentification[\s\S]*Désactivée/);
   });
   await ok('abandon avant le code : le facteur non vérifié est supprimé', async () => {
     await tap(page, '.mfa-row'); await wait(700);

@@ -119,7 +119,7 @@ const OMX = (() => {
   function assetRow(a, opts){
     const k = OMXMarket.get(a.sym), held = opts && opts.qty != null, mask = held && !!opts.mask;
     const pct = k ? k.pct : null, up = pct != null && pct >= 0;
-    return '<button type="button" class="omx-row" data-omx-asset="' + a.sym + '">' + omxLogo(a.sym, 40) +
+    return '<button type="button" class="omx-row" data-omx-asset="' + a.sym + '">' + (opts && opts.dyt ? dytCoin(a.sym, 36) : omxLogo(a.sym, 40)) +
       (opts && opts.dyt ? '<span class="omx-rn"><b>' + escapeHtml(a.sym) + '</b><small>' + escapeHtml(TR[LANG] && TR[LANG]['dyt.coin.' + a.sym] || a.name) + '</small></span>'      /* 17.7.0 maquette : symbole en gras, nom dessous */
         : '<span class="omx-rn"><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(mask ? '•••• ' + a.sym : held ? omxQty(opts.qty, a.sym) : a.sym) + '</small></span>') +
       '<span class="omx-rs" data-omx-spark="' + a.sym + '">' + (opts && opts.spark ? OMXChart.spark(opts.spark, up) : '<span class="omx-spark none"></span>') + '</span>' +
@@ -138,7 +138,7 @@ const OMX = (() => {
   function cryptoRows(hide){
     const q = {}; holdings().forEach(h => { q[h.sym] = h.qty; });
     const val = a => { const k = OMXMarket.get(a.sym); return k ? (q[a.sym] || 0) * k.price : 0; };
-    return OMX_ASSETS.slice().sort((x, y) => val(y) - val(x)).slice(0, 4).map(a => assetRow(a, { qty: q[a.sym] || 0, mask: hide, dyt: true })).join('');   /* 18.1.0 maquette : quatre actifs, « Tout voir » ouvre la liste complète */
+    return DYT_HOME_ASSETS.map(x => omxAsset(x)).filter(Boolean).map(a => assetRow(a, { qty: q[a.sym] || 0, mask: hide, dyt: true })).join('');   /* 18.1.0 maquette : quatre actifs, « Tout voir » ouvre la liste complète */
   }
   /* ---------- NETWORKS (17.1.0): the networks the app deposits to and withdraws from, with the assets each carries (real data of the app) ---------- */
   function renderNetworks(){

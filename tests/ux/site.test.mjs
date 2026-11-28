@@ -25,7 +25,7 @@ async function site(opts = {}){
   await ok('chargé sans erreur, sans défilement horizontal sur téléphone', async () => {
     assert.deepEqual(errs, []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-    assert.match(await page.locator('h1').innerText(), /Ton wallet crypto, simple et sûr/);
+    assert.match((await page.locator('h1').innerText()).replace(/\s+/g, ' '), /Ton wallet crypto, simple et sûr/);
   });
   await ok('cours réels : six actifs, prix et variation, état « En direct »', async () => {
     assert.equal(await page.locator('#ticker .tk').count(), 6);
@@ -44,12 +44,12 @@ async function site(opts = {}){
   await ok('arabe : de droite à gauche, textes et captures en arabe ; choix retenu', async () => {
     await page.click('[data-lang="ar"]'); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
-    assert.match(await page.locator('h1').innerText(), /محفظتك للعملات الرقمية، بسيطة وآمنة/);
+    assert.match((await page.locator('h1').innerText()).replace(/\s+/g, ' '), /محفظتك للعملات الرقمية، بسيطة وآمنة/);
     assert.match(await page.locator('img[data-shot="home"]').getAttribute('src'), /home-ar\.webp/);
     await page.goto(url + 'welcome/index.html');      /* the saved choice, without a ?lang= link */ await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'ar');
     await page.click('[data-lang="en"]'); await page.waitForTimeout(200);
-    assert.match(await page.locator('h1').innerText(), /Your crypto wallet, simple and safe/);
+    assert.match((await page.locator('h1').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
   });
   await ok('identité Noir & Jaune : aucune couleur bleue dessinée par la feuille de style, thème sombre, marque « Arche », icône actuelle', async () => {
     const blues = await page.evaluate(() => {
@@ -167,7 +167,7 @@ async function site(opts = {}){
     await ok(lang + ' : textes du cahier, deux actions visibles sans défiler à 390 × 844, liens /#/signup et /#/login', async () => {
       const [eyebrow, h1, lead, signup, login, more, sample] = T3[lang];
       assert.equal((await page.locator('.hx-copy .eyebrow').innerText()).trim(), eyebrow);
-      assert.equal((await page.locator('.hero h1').innerText()).trim(), h1);
+      assert.equal((await page.locator('.hero h1').innerText()).replace(/\s+/g, ' ').trim(), h1);
       assert.equal((await page.locator('.hx-copy .lead').innerText()).trim(), lead);
       assert.equal((await page.locator('.hx-copy .btn-primary').innerText()).trim(), signup);
       assert.equal((await page.locator('.hx-copy .btn-ghost').innerText()).trim(), login);
@@ -243,7 +243,7 @@ async function site(opts = {}){
   const { ctx, page } = await site({ locale: 'fr-FR', noLang: true });
   await ok('nouveau visiteur (navigateur en français, aucun choix enregistré) : le site s’ouvre en anglais', async () => {
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
-    assert.match(await page.locator('h1').innerText(), /Your crypto wallet, simple and safe/);
+    assert.match((await page.locator('h1').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
     assert.equal(await page.title(), 'DYT — Simple and safe crypto wallet');
   });
   await ok('le choix du visiteur est retenu : FR puis rechargement = français, titre avec sa partie en couleur', async () => {

@@ -362,7 +362,7 @@ const OMXTrade = (() => {
   function renderSwap(){
     const s = S.sw, fn = fromNet(s.from), tn = toNet(s.to), av = avail(s.from, fn), r = swapRate(), a = num(s.amt);
     const out = a > 0 && r ? cut8(a * r) : null;
-    const assetBtn = (which, sym, net) => '<button class="tr-asset w-press" data-tr="pick-' + which + '" aria-haspopup="dialog">' + omxLogo(sym, 32) + '<span><b>' + escapeHtml(sym) + '</b><small>' + escapeHtml((OMX_NETWORKS[net] || { name: net }).name) + '</small></span>' + icon('chevron-down', 16) + '</button>';
+    const assetBtn = (which, sym, net) => '<button class="tr-asset w-press" data-tr="pick-' + which + '" aria-haspopup="dialog">' + dytCoin(sym, 26) + '<span><b>' + escapeHtml(sym) + '</b><small>' + escapeHtml((OMX_NETWORKS[net] || { name: net }).name) + '</small></span>' + icon('chevron-down', 16) + '</button>';
     const det = (k2, v) => '<div><dt>' + escapeHtml(t(k2)) + '</dt><dd>' + escapeHtml(v) + '</dd></div>';
     /* 14.7.0 — « Convert » of the owner's reference image: you pay / you get, a dark round swap button, « Preview conversion » and a keypad.
        The flow behind it is unchanged (server price for 30 s, review, PIN, « In progress » until the administrator confirms). On a phone the

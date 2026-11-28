@@ -239,7 +239,7 @@ html:root:root:root:root:root:root[data-theme="dark"] body #exchange .topbar :is
    ========================================================================================================================== */
 /* --- 02 / 03 connexion, inscription : rythme vertical de la maquette + vagues en bas --- */
 html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen{isolation:isolate}
-html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen::after{content:"";position:absolute;left:-30%;width:160%;bottom:-6%;height:42%;z-index:-1;opacity:.75;pointer-events:none;background:url("../assets/brand/dyt-vagues.svg") center bottom/100% auto no-repeat}
+html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;z-index:-1;opacity:.75;pointer-events:none;background:url("../assets/brand/dyt-vagues.svg") center 112%/160% auto no-repeat}
 html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-h2{font-size:24px!important;margin:22px 0 4px!important;line-height:1.25}
 html:root:root:root:root:root:root[data-theme="dark"][dir="rtl"] body .dyt-form .dyt-h2{line-height:1.4}
 html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-lead{margin:0 0 6px!important;font-size:14px}
@@ -391,3 +391,9 @@ html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kg-out .kr-
 html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-out::before{display:none}
 html:root:root:root:root:root:root[data-theme="dark"] body .kit-set > *{flex-shrink:0!important}
 html:root:root:root:root:root:root[data-theme="dark"] body .kit-set{gap:0!important;display:block!important}
+html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen{overflow-x:clip!important}
+@media (max-width:360px){
+  html:root:root:root:root:root:root[data-theme="dark"] body .kit-set :is(.kr-t,.kr-v){font-size:15px!important;overflow-wrap:normal;word-break:normal}
+  html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr{gap:10px}
+  html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr + .kr::before{inset-inline-start:56px}
+}

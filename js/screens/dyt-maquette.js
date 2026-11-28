@@ -85,10 +85,12 @@ if (typeof IC !== 'undefined') Object.assign(IC, {
 Object.assign(TR.ar, { 'dyt.coin.BTC':'بيتكوين', 'dyt.coin.ETH':'إيثريوم', 'dyt.coin.USDT':'تيثر' });
 /* 3. the guide (§3) : Western digits (0-9) everywhere, Arabic included — every date / number formatted with an Arabic locale gets « -u-nu-latn » */
 (function(){
+  const DTF0 = Intl.DateTimeFormat;
+  const add = s => /^ar\b/i.test(s) && !/-nu-/i.test(s) ? s + (/-u-/i.test(s) ? '-nu-latn' : '-u-nu-latn') : s;
   const fix = l => {
     if (Array.isArray(l)) return l.map(fix);
-    if (l == null) { try { const d = new Intl.DateTimeFormat().resolvedOptions().locale; return /^ar\b/i.test(d) ? d + '-u-nu-latn' : l; } catch (e) { return l; } }
-    const s = String(l); return /^ar\b/i.test(s) && !/-nu-/.test(s) ? s + (/-u-/.test(s) ? '-nu-latn' : '-u-nu-latn') : l;
+    if (l == null) { try { const d = new DTF0().resolvedOptions().locale; return /^ar\b/i.test(d) ? add(d) : l; } catch (e) { return l; } }
+    return add(String(l));
   };
   const wrap = (C) => { const W = function(l, o){ return new C(fix(l), o); }; W.prototype = C.prototype; W.supportedLocalesOf = C.supportedLocalesOf; return W; };
   try { Intl.DateTimeFormat = wrap(Intl.DateTimeFormat); Intl.NumberFormat = wrap(Intl.NumberFormat); } catch (e) {}
@@ -100,3 +102,6 @@ Object.assign(TR.fr, { 'dyt.termsA':'J’accepte les ', 'dyt.termsT':'conditions
 Object.assign(TR.en, { 'dyt.termsA':'I accept the ', 'dyt.termsT':'Terms of use', 'dyt.termsB':' and the ', 'dyt.termsP':'Privacy policy', 'dyt.termsC':'.' });
 Object.assign(TR.ar, { 'dyt.termsA':'أوافق على ', 'dyt.termsT':'شروط الاستخدام', 'dyt.termsB':' و', 'dyt.termsP':'سياسة الخصوصية', 'dyt.termsC':'.' });
 function dytTerms(){ return escapeHtml(t('dyt.termsA')) + '<u>' + escapeHtml(t('dyt.termsT')) + '</u>' + escapeHtml(t('dyt.termsB')) + '<u>' + escapeHtml(t('dyt.termsP')) + '</u>' + escapeHtml(t('dyt.termsC')); }
+/* 5. (owner, 28/11) the cryptos keep their real, official logos — only the size follows the board (36 px in the list, 26 px in the swap pills) */
+function dytCoin(sym, size){ return omxLogo(sym, size); }
+const DYT_HOME_ASSETS = ['BTC', 'ETH', 'USDT', 'XRP'];
