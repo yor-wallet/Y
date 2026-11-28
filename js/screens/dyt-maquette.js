@@ -43,3 +43,7 @@ document.addEventListener('input', e => {
   const v = el.value, n = (v.length >= 8) + /[0-9]/.test(v) + /[^A-Za-z0-9]/.test(v) + (v.length >= 12);
   g.querySelectorAll('i').forEach((i, k) => i.classList.toggle('on', k < n));
 });
+
+Object.assign(TR.fr, { 'dyt.max':'Max', 'dyt.fixed':'Prix garanti pendant 30 secondes', 'dyt.rate':'Taux', 'dyt.fees':'Frais', 'dyt.min':'Minimum', 'dyt.review':'Vérifier l’échange', 'dyt.receipt':'Reçu d’opération' });
+Object.assign(TR.en, { 'dyt.max':'Max', 'dyt.fixed':'Price locked for 30 seconds', 'dyt.rate':'Rate', 'dyt.fees':'Fees', 'dyt.min':'Minimum', 'dyt.review':'Review swap', 'dyt.receipt':'Transaction receipt' });
+Object.assign(TR.ar, { 'dyt.max':'الحد الأقصى', 'dyt.fixed':'السعر ثابت لمدة 30 ثانية', 'dyt.rate':'سعر الصرف', 'dyt.fees':'الرسوم', 'dyt.min':'الحد الأدنى', 'dyt.review':'مراجعة المبادلة', 'dyt.receipt':'إيصال العملية' });
