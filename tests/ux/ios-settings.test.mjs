@@ -28,14 +28,16 @@ for (const lang of ['en', 'ar']) {
     assert.equal(r.w, 30); assert.equal(r.rad, '7px'); assert.equal(r.sepStart, '60px');   /* 18.1.0: 06_reglages-profil — séparateur à 60 px */
   });
   await ok('interrupteur iOS : 51 x 31, bouton de 27 px, jaune quand il est actif, bouton à droite (à gauche en arabe)', async () => {
+    await page.click('#settings [data-k="notifs"]'); await page.waitForTimeout(700);     /* 18.1.1 : les interrupteurs sont dans la feuille « Notifications » (maquette 06) */
     const r = await page.evaluate(() => {
-      const row = document.querySelector('#settings .settings-row[role="switch"][aria-checked="true"]'), sw = row.querySelector('.switch');
+      const row = document.querySelector('#ov-root .settings-row[role="switch"][aria-checked="true"]'), sw = row.querySelector('.switch');
       const b = sw.getBoundingClientRect(), k = getComputedStyle(sw, '::after');
       return { w: Math.round(b.width), h: Math.round(b.height), kw: k.width, bg: getComputedStyle(sw).backgroundColor, tf: k.transform };
     });
     assert.equal(r.w, 51); assert.equal(r.h, 31); assert.equal(r.kw, '27px');
     assert.equal(r.bg, 'rgb(208, 245, 29)');
     assert.match(r.tf, lang === 'ar' ? /matrix\(1, 0, 0, 1, -20, 0\)/ : /matrix\(1, 0, 0, 1, 20, 0\)/);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   });
   await ok('grand titre : 34 px gras, aligné au début ; au défilement une barre compacte montre le titre et un bouton retour nommé', async () => {
     const r0 = await page.evaluate(() => { const h = document.querySelector('#settings .w-title h1'), cs = getComputedStyle(h); return { fs: cs.fontSize, fw: cs.fontWeight, ta: cs.textAlign }; });

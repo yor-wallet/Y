@@ -65,7 +65,7 @@ const KitSettings = (() => {
       (isAdmin ? row('purple', 'shield', k('admin'), { nav: 'dy-control' }) : ''));
     h += '<div id="set-a-sec" class="w-anchor"></div>' + grp(k('sec'), row('red', 'lock', k('pin'), { px: 'pin', value: '\u200B' }).replace('class="kr-v"', 'class="kr-v" data-pin-v') +
       (typeof Mfa !== 'undefined' ? Mfa.row().replace(/<div class="tile">[\s\S]*?<\/div>/, sq('orange', 'device')).replace('class="settings-row mfa-row', 'class="kr mfa-row').replace(/<div class="settings-row-body"><div class="settings-row-title">([\s\S]*?)<\/div><div class="settings-row-sub">[\s\S]*?<\/div><\/div>/, '<span class="kr-t">' + escapeHtml(k('mfa')) + '</span>').replace(/<span class="settings-value[^"]*">([\s\S]*?)<\/span>/, '<span class="kr-v">$1</span>') : '') +
-      row('gray', 'key', k('pw'), { k: 'password' }) + row('blue', 'device', k('dev'), { nav: 'devices' }) + tog('red', 'lock', k('conf'), txOn, 'settings-toggle-txconfirm'));
+      row('gray', 'key', k('pw'), { k: 'password' }) + row('blue', 'device', k('dev'), { nav: 'devices' }));   /* 18.1.1 (owner): « Confirmation avant envoi » retirée — elle n'était lue par aucune opération */
     h += '<div id="set-a-notif" class="w-anchor"></div><div id="set-a-look" class="w-anchor"></div>' + grp(k('pref'),
       row('purple', 'sparkle', k('look'), { k: 'look', value: modeName(savedThemeMode()) }) + row('teal', 'sparkle', k('glass'), { k: 'glass', value: Math.round(glassGet() * 100) + '\u00A0%' }) + row('blue', 'globe', k('lang'), { k: 'lang', value: langName(LANG) }) +
       row('green', 'banknote', k('cur'), { k: 'cur', value: displayCurrency() }) + row('red', 'bell', k('notif'), { k: 'notifs' }));

@@ -1,3 +1,7 @@
+# DYT 18.1.1 (web) — Profil identique à la maquette 06
+
+- **« Confirmation avant envoi » retirée** du groupe Sécurité (demande du propriétaire) : ce réglage n'était lu par aucune opération ; le code à 6 chiffres et la confirmation par l'administrateur restent inchangés.
+
 # DYT 18.1.0 (web) — maquette appliquée à l'identique (écrans 01 à 06 + Profil et réglages)
 
 - **01 Accueil du site (téléphone)** : plus de menu ☰ ni de filet sous les boutons, sélecteur `ع / FR / EN` compact dans l'ordre de la maquette, titre sur deux lignes (2e partie en chartreuse), espacements du tableau.
