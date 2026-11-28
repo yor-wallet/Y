@@ -69,4 +69,5 @@ function renderAccount(){
       '<button type="button" class="hub-out" data-action="sign-out">' + escapeHtml(t('ac.logout')) + icon('logout', 20) + '</button>' +
     '</section><div style="height:calc(120px + var(--safe-b))"></div></div>';
 }
-R.register({ account: renderAccount });
+/* 18.1.0 — the Account tab is the owner's « Profil et réglages » board (06): the kit settings with the large « Profil » title (renderAccount above is no longer routed) */
+R.register({ account: () => KitSettings.render({ tab: true }) });

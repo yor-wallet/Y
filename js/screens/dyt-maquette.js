@@ -64,3 +64,39 @@ document.addEventListener('click', e => {
   const r = document.getElementById('au-remember');
   try { localStorage.setItem('dyt_remember', r && !r.checked ? '0' : '1'); sessionStorage.setItem('dyt_alive', '1'); } catch (er) {}
 }, true);
+
+/* 18.1.0 — fidélité à la maquette (owner, 28/11 : « exactement comme dans la maquette ») */
+/* 1. the board's own icon drawings (24 px grid, outline): tabs, the four actions, the bell, the share / file / copy glyphs */
+if (typeof IC !== 'undefined') Object.assign(IC, {
+  home:'<path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/>',
+  chart:'<path d="M3 20h18M6 16l4-5 3 3 5-7"/>',
+  swap:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/>',
+  wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  receive:'<path d="M12 4v13M6 11l6 6 6-6M5 20h14"/>',
+  withdraw:'<path d="M12 20V7M6 13l6-6 6 6M5 4h14"/>',
+  send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/>',
+  bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2zM10 21h4"/>',
+  share:'<path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>'
+});
+/* 2. the glossary's coin names (Arabic: بيتكوين / إيثريوم / تيثر) */
+Object.assign(TR.ar, { 'dyt.coin.BTC':'بيتكوين', 'dyt.coin.ETH':'إيثريوم', 'dyt.coin.USDT':'تيثر' });
+/* 3. the guide (§3) : Western digits (0-9) everywhere, Arabic included — every date / number formatted with an Arabic locale gets « -u-nu-latn » */
+(function(){
+  const fix = l => {
+    if (Array.isArray(l)) return l.map(fix);
+    if (l == null) { try { const d = new Intl.DateTimeFormat().resolvedOptions().locale; return /^ar\b/i.test(d) ? d + '-u-nu-latn' : l; } catch (e) { return l; } }
+    const s = String(l); return /^ar\b/i.test(s) && !/-nu-/.test(s) ? s + (/-u-/.test(s) ? '-nu-latn' : '-u-nu-latn') : l;
+  };
+  const wrap = (C) => { const W = function(l, o){ return new C(fix(l), o); }; W.prototype = C.prototype; W.supportedLocalesOf = C.supportedLocalesOf; return W; };
+  try { Intl.DateTimeFormat = wrap(Intl.DateTimeFormat); Intl.NumberFormat = wrap(Intl.NumberFormat); } catch (e) {}
+  ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString'].forEach(m => { const o = Date.prototype[m]; Date.prototype[m] = function(l, op){ return o.call(this, fix(l), op); }; });
+  const n = Number.prototype.toLocaleString; Number.prototype.toLocaleString = function(l, op){ return n.call(this, fix(l), op); };
+})();
+/* 4. the terms sentence with its two underlined parts, as on the board (03). The legal pages are not published yet: the parts are underlined text, not links. */
+Object.assign(TR.fr, { 'dyt.termsA':'J’accepte les ', 'dyt.termsT':'conditions d’utilisation', 'dyt.termsB':' et la ', 'dyt.termsP':'politique de confidentialité', 'dyt.termsC':'.' });
+Object.assign(TR.en, { 'dyt.termsA':'I accept the ', 'dyt.termsT':'Terms of use', 'dyt.termsB':' and the ', 'dyt.termsP':'Privacy policy', 'dyt.termsC':'.' });
+Object.assign(TR.ar, { 'dyt.termsA':'أوافق على ', 'dyt.termsT':'شروط الاستخدام', 'dyt.termsB':' و', 'dyt.termsP':'سياسة الخصوصية', 'dyt.termsC':'.' });
+function dytTerms(){ return escapeHtml(t('dyt.termsA')) + '<u>' + escapeHtml(t('dyt.termsT')) + '</u>' + escapeHtml(t('dyt.termsB')) + '<u>' + escapeHtml(t('dyt.termsP')) + '</u>' + escapeHtml(t('dyt.termsC')); }

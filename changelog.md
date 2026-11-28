@@ -1,3 +1,14 @@
+# DYT 18.1.0 (web) — maquette appliquée à l'identique (écrans 01 à 06 + Profil et réglages)
+
+- **01 Accueil du site (téléphone)** : plus de menu ☰ ni de filet sous les boutons, sélecteur `ع / FR / EN` compact dans l'ordre de la maquette, titre sur deux lignes (2e partie en chartreuse), espacements du tableau.
+- **02 Connexion / 03 Inscription** : rythme vertical de la maquette, vagues en bas, conditions avec « شروط الاستخدام » et « سياسة الخصوصية » soulignés, lien « Déjà un compte » retiré (absent de la maquette ; le bouton retour reste).
+- **04 Portefeuille** : cloche carrée avec pastille, quatre actions en carrés de 48 px (Déposer plein), icônes de la maquette (onglets, actions, cloche, partage, copie), quatre actifs avec les noms du glossaire (بيتكوين، إيثريوم، تيثر), « Activité récente » retirée de l'accueil.
+- **05 Échange** : sans logo ni barre d'onglets, cartes « Vous payez / Vous recevez » collées avec le bouton d'inversion vertical ↑↓, « ≈ $ » sous le montant, taux « = », montants isolés en LTR (plus de « USDT 0.00 »), clavier natif, « Vérifier l'échange » en bas.
+- **06 Reçu** : grand ✓ vert plein avec halo, ligne de découpe pointillée, haut de carte teinté, rial en texte (`ر.ع.` en arabe, `OMR` en latin), date sur une ligne, sans barre d'onglets.
+- **Profil et réglages (06_reglages-profil)** : l'onglet Compte affiche le grand titre « Profil », la carte (mascotte, nom + « Vérifié », e-mail, `DYT ID`), les groupes Compte · Sécurité · Préférences · Aide · À propos avec les couleurs et libellés exacts du fichier, « Code à 6 chiffres : Activé » lu sur l'appareil, « Notifications » ouvre une feuille (notifications, push, vibration, mode ordinateur), déconnexion avec confirmation. Seul ajout : « Confirmation avant envoi » reste dans Sécurité (protection des fonds).
+- **Chiffres occidentaux partout**, arabe compris (dates et nombres formatés en `-u-nu-latn`).
+- Tests : le banc fixe la langue de l'appareil (l'app démarre en anglais depuis 18.0.0).
+
 # DYT 18.0.1 (web) — site vérifié et amélioré
 
 - **Site `/welcome` écrit en anglais** (langue par défaut) : plus d'éclair de texte français au chargement ; titre, description, Open Graph et image de partage en anglais (`og-en.png`), lien `hreflang="x-default"`. Le français devient un dictionnaire comme l'arabe.

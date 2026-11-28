@@ -379,3 +379,23 @@ html[lang="ar"] .svc-h{letter-spacing:0}
   .hx-float.f2{bottom:24%;inset-inline-end:-2%}
   .hx-float.f3{bottom:2%;inset-inline-start:48%}
 }
+/* 18.1.0 — téléphone : exactement l'écran 01 du tableau (logo + sélecteur ع/FR/EN, puis les deux boutons ; pas de menu ☰, pas de filet ; titre sur deux lignes) */
+@media (max-width:640px){
+  .menu{display:none!important}
+  .top::before{border-bottom:0!important}
+  .hero h1{max-width:none!important}
+  .langs{padding:3px}
+  .langs button{min-width:30px;min-height:30px;font-size:12px;padding:0 8px}
+  .hx-copy .lead{font-size:14px;line-height:1.55}
+}
+@media (max-width:640px){
+  .langs{direction:ltr}
+  .langs [data-lang="ar"]{order:-1}
+  .hero h1{text-wrap:wrap!important}
+  .hero h1 em{display:block}
+}
+@media (max-width:640px){
+  .hx-copy .eyebrow{margin:0 0 6px!important}
+  .hero h1{margin:0 0 8px!important}
+  .hx-in{gap:14px!important}
+}

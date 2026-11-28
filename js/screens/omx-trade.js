@@ -371,25 +371,28 @@ const OMXTrade = (() => {
     return top(t('dyt.swap'), true) +      /* 17.7.0 maquette DYT, écran 05 : titre « Échanger », retour, cartes « Vous payez » / « Vous recevez », carte Taux · Frais · Minimum */ '<div class="screen-body omx-page tr-page lt-conv" id="tr-swap">' +
       '<p class="lt-convbal ltr">' + escapeHtml(tf('lt.bal', { v: omxQty(av, s.from) })) + '</p>' +
       '<section class="omx-card tr-sw"><div class="tr-top"><label class="tr-lbl" for="sw-amt">' + escapeHtml(t('lt.pay')) + '</label><span class="ltr tr-av">' + escapeHtml(tf('tr.avail', { v: omxQty(av, s.from) })) + '</span></div><div class="tr-swr">' +
-        '<input id="sw-amt" class="tr-amt ltr" inputmode="none" autocomplete="off" placeholder="0" value="' + escapeHtml(s.amt) + '">' + assetBtn('from', s.from, fn) + '</div>' +
-        '<div class="tr-swm"><span></span><button class="tr-max" data-tr="max">' + escapeHtml(t('dyt.max')) + '</button></div></section>' +
+        '<input id="sw-amt" class="tr-amt ltr" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(s.amt) + '">' + assetBtn('from', s.from, fn) + '</div>' +
+        '<div class="tr-swm"><span class="ltr tr-usd" id="sw-usd">' + escapeHtml(swUsd()) + '</span><button class="tr-max" data-tr="max">' + escapeHtml(t('dyt.max')) + '</button></div></section>' +
       '<div class="tr-flipw"><button class="tr-flip w-press" data-tr="flip" aria-label="' + escapeHtml(t('tr.flip')) + '">' + icon('swap', 24) + '</button></div>' +
       '<section class="omx-card tr-sw"><div class="tr-top"><span class="tr-lbl">' + escapeHtml(t('lt.get')) + '</span></div><div class="tr-swr">' +
         '<b id="sw-out" class="tr-out ltr">' + (out != null ? escapeHtml(fmtQ(out)) : '—') + '</b>' + assetBtn('to', s.to, tn) + '</div>' +
         '<div class="tr-swm"><span id="sw-rate" class="ltr">' + (r ? escapeHtml(t('tr.rateL') + ' ' + rateTxt(s.from, s.to, r, true)) : '—') + '</span><span class="tr-status sm" id="sw-live">' + liveDot() + '</span></div></section>' +
       '<p class="tr-timer"><span class="tr-ring" aria-hidden="true"><svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(245,247,241,.15)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#D0F51D" stroke-width="3" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg><b>30</b></span><span>' + escapeHtml(t('dyt.fixed')) + '</span></p>' +      /* the server fixes the price for 30 s when the swap is reviewed */
-      '<dl class="omx-card tr-det tr-quote"><div><dt>' + escapeHtml(t('dyt.rate')) + '</dt><dd class="ltr" id="sw-rate-q">' + (r ? escapeHtml(rateTxt(s.from, s.to, r, true)) : '—') + '</dd></div>' + det('dyt.fees', '0.00 ' + s.from).replace('<dd>', '<dd class="up">') + det('dyt.min', '1 USD') + '</dl>' +
+      '<dl class="omx-card tr-det tr-quote"><div><dt>' + escapeHtml(t('dyt.rate')) + '</dt><dd class="ltr" id="sw-rate-q">' + (r ? escapeHtml(rateTxt(s.from, s.to, r, false)) : '—') + '</dd></div>' + det('dyt.fees', '0.00 ' + s.from).replace('<dd>', '<dd class="up">') + det('dyt.min', '1 USD') + '</dl>' +
       '<button class="btn btn-primary btn-block" id="sw-go"><span>' + escapeHtml(t('dyt.review')) + '</span></button>' +
       '<div class="lt-keys" role="group" aria-label="' + escapeHtml(t('lt.keypad')) + '">' + keys.map(k => '<button type="button" class="lt-key" data-tr="key" data-k="' + k + '"' + (k === 'del' ? ' aria-label="' + escapeHtml(t('lt.del')) + '"' : '') + '>' + (k === 'del' ? '⌫' : k) + '</button>').join('') + '</div>' +
       '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('tr.rule')) + '</span></p></div>';
   }
+  /* 18.1.0 maquette : « ≈ $250.00 » sous le montant payé (valeur en dollars au prix du marché) */
+  function swUsd(){ const a = num(S.sw.amt), k = OMXMarket.get(S.sw.from); return a > 0 && k && k.price > 0 ? '≈ ' + omxUsd(a * k.price) : ''; }
   function liveDot(){ const st = OMXMarket.status(); return st.state === 'live' ? '<span class="tr-dot live"></span>' + escapeHtml(t('tr.live')) : st.lastSync ? '<span class="tr-dot"></span>' + escapeHtml(tf('tr.delayed', { t: hhmm(st.lastSync) })) : '<span class="tr-dot wait"></span>' + escapeHtml(t('tr.connecting')); }
   function paintSwapLive(){
     if (R.current() !== 'exchange') return;
     const s = S.sw, r = swapRate(), a = num(s.amt), o = document.getElementById('sw-out'), rt = document.getElementById('sw-rate'), lv = document.getElementById('sw-live');
     if (o){ const v = a > 0 && r ? fmtQ(cut8(a * r)) : '—'; if (o.textContent !== v){ o.textContent = v; flash(o); } }
     if (rt) rt.textContent = r ? t('tr.rateL') + ' ' + rateTxt(s.from, s.to, r, true) : '—';
-    const rq = document.getElementById('sw-rate-q'); if (rq) rq.textContent = r ? rateTxt(s.from, s.to, r, true) : '—';
+    const rq = document.getElementById('sw-rate-q'); if (rq) rq.textContent = r ? rateTxt(s.from, s.to, r, false) : '—';
+    const us = document.getElementById('sw-usd'); if (us) us.textContent = swUsd();
     if (lv) lv.innerHTML = liveDot();
   }
 

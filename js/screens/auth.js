@@ -53,10 +53,9 @@ function renderSignup(){
       /* 16.2.0 — the phone number is no longer asked at sign-up (owner, 26/11): first name, last name, e-mail, password */
       '<div class="field"><label class="field-label" for="su-pass">' + t('dyt.password') + '</label><div class="field-box">' + icon('lock', 20) + '<input type="password" id="su-pass" autocomplete="new-password" minlength="8" class="ltr" placeholder="••••••••••••"><button type="button" class="field-icon" data-auth-toggle="su-pass" aria-label="' + t('auth.show') + '">' + icon('eye', 20) + '</button></div>' +
         '<div class="dyt-strength" id="su-strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="dyt-small" style="margin-top:6px">' + t('dyt.pwHint') + '</p></div>' +
-      '<label class="dyt-check dyt-terms"><input type="checkbox" id="su-terms"><span class="dyt-box" aria-hidden="true">' + icon('check', 14) + '</span><span>' + t('dyt.terms') + '</span></label>' +
+      '<label class="dyt-check dyt-terms"><input type="checkbox" id="su-terms"><span class="dyt-box" aria-hidden="true">' + icon('check', 14) + '</span><span>' + dytTerms() + '</span></label>' +
       '<div class="field-err" id="signup-err" role="alert"></div>' +
       '<button class="btn btn-primary btn-block" id="su-submit" type="button">' + t('dyt.continue') + '</button>' +
-      '<button class="dyt-link dyt-center" id="su-to-login" type="button">' + t('auth.haveAccount') + '</button>' +
       '<span class="dyt-sp"></span>' +
       '<p class="dyt-secure">' + icon('shield', 16) + '<span>' + t('dyt.noPhone') + '</span></p>' +
     '</div>';

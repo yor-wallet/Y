@@ -231,3 +231,163 @@ html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row
 html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-value{flex:1 1 auto!important;min-width:0!important;text-align:end!important;position:static!important;width:auto!important}
 html:root:root:root:root:root:root[data-theme="dark"] body #exchange .topbar :is(img,.w-brand,.w-tl-logo){visibility:hidden}
 html:root:root:root:root:root:root[data-theme="dark"] body #exchange .topbar :is(.topbar-back,.w-sq){width:40px;height:40px;border-radius:12px!important;background:#151916!important;border:1px solid rgba(245,247,241,.10)!important}
+
+/* ==========================================================================================================================
+   18.1.0 — fidélité au tableau « DYT — Maquette de l'application mobile » (owner, 28/11 : « exactement comme dans la maquette »).
+   Values copied from the board's own stylesheet: actions 48 px / radius 16, asset rows 36 px coins, tab bar 10.5 px labels, receipt ✓ 56 px
+   filled #5BE38A with an 8 px halo, dashed tear line, swap boxes 4 px apart with the flip button over the seam, waves behind the auth screens.
+   ========================================================================================================================== */
+/* --- 02 / 03 connexion, inscription : rythme vertical de la maquette + vagues en bas --- */
+html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen{isolation:isolate}
+html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen::after{content:"";position:absolute;left:-30%;width:160%;bottom:-6%;height:42%;z-index:-1;opacity:.75;pointer-events:none;background:url("../assets/brand/dyt-vagues.svg") center bottom/100% auto no-repeat}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-h2{font-size:24px!important;margin:22px 0 4px!important;line-height:1.25}
+html:root:root:root:root:root:root[data-theme="dark"][dir="rtl"] body .dyt-form .dyt-h2{line-height:1.4}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-lead{margin:0 0 6px!important;font-size:14px}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .field{margin:16px 0 0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .field-label{margin:0 0 8px!important;font-size:13px;font-weight:600;color:#B7BEB1!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-fields{display:block}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-row{margin:16px 0 0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .btn-block{margin-top:20px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-divider{margin:22px 0 14px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-alt{margin:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-two{margin-top:18px}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-two > .field{margin-top:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-strength{margin-top:10px}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-terms{margin-top:16px!important;font-size:13px;color:#B7BEB1}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-terms u{color:#F5F7F1;text-decoration:underline;text-underline-offset:3px}
+/* --- 04 portefeuille --- */
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-top .lt-badge.dyt-dot{position:absolute;top:6px;inset-inline-end:auto;inset-inline-start:6px;width:8px!important;height:8px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:#5BE38A!important;box-shadow:0 0 0 2px #090B09!important;font-size:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-top .lt-hb{position:relative}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-acts{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:14px 0 0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-acts .omx-act{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;height:auto!important;width:auto!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-acts .omx-act i{width:48px!important;height:48px!important;border-radius:16px!important;display:grid!important;place-items:center!important;background:#1C211D!important;border:1px solid rgba(245,247,241,.10)!important;color:#F5F7F1!important;box-shadow:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-acts .omx-act.p i{background:#D0F51D!important;color:#111507!important;border-color:transparent!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-acts .omx-act i svg{width:22px!important;height:22px!important}
+html:root:root:root:root:root:root[data-theme="dark"][dir="rtl"] body .lt-acts .omx-act[data-nav="send-internal"] i svg{transform:scaleX(-1)}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-acts .omx-act span{font-size:12px!important;font-weight:600!important;color:#F5F7F1!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-acts:has(.omx-act:nth-child(5)){grid-template-columns:repeat(5,1fr)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-home > .lt-sec:not(.lt-cryptos){display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos{margin-top:18px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-sh{margin:0 0 10px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-list{border-radius:20px!important;background:#151916!important;border:1px solid rgba(245,247,241,.10)!important;overflow:hidden}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-row{display:grid!important;grid-template-columns:36px 1fr auto!important;gap:12px!important;align-items:center!important;padding:9px 14px!important;min-height:0!important;border-top:1px solid rgba(245,247,241,.10)!important;background:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-row:first-child{border-top:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-row .omx-rs{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-logo{width:36px!important;height:36px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-rn{line-height:1.3}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-rn b{font-size:14.5px!important;font-weight:700!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-rn small{font-size:12px!important;color:#B7BEB1!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-rv{text-align:end;line-height:1.3}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-rv b{font-size:14.5px!important;font-weight:700!important;display:block}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-rv small{font-size:12px!important;font-weight:700!important;display:block}
+/* tab bar */
+html:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-item{gap:3px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-item .nav-lb{font-size:10.5px!important;font-weight:600!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-ic svg{width:22px!important;height:22px!important}
+/* screens pushed over the tabs in the board (05 échange, 06 reçu): no tab bar */
+html:root:root:root:root:root:root[data-theme="dark"] body:has(#exchange.screen.active, #receipt.screen.active) #bottom-nav{display:none!important}
+/* --- 05 échange --- */
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .w-head{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .topbar .ios-back-t{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange :is(.lt-keys,.omx-info,.lt-convbal){display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-sw{padding:14px 16px!important;margin:0!important;border-radius:20px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-sw:first-of-type{margin-top:14px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-flipw{height:4px!important;margin:0!important;position:relative;z-index:2;display:flex;justify-content:center;align-items:center}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-flipw::before,html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-flipw::after{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-flip{width:40px!important;height:40px!important;border-radius:12px!important;background:#D0F51D!important;color:#111507!important;border:4px solid #090B09!important;box-sizing:content-box}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-flip svg{width:20px!important;height:20px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-swr{margin-top:8px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-asset{min-height:0!important;height:auto!important;padding:6px 10px 6px 6px!important;border-radius:999px!important;gap:8px!important;font-size:14px}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-asset small{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-asset .omx-logo{width:26px!important;height:26px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange :is(.tr-amt,.tr-out){font-size:28px!important;font-weight:900!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-sw .tr-swm{margin-top:8px!important;display:flex!important;justify-content:space-between!important;align-items:center}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-usd{font-size:12.5px;color:#B7BEB1}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-sw:nth-of-type(2) .tr-swm{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-timer{margin-top:14px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-quote{margin-top:14px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-quote dd{direction:ltr!important;unicode-bidi:isolate!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange #sw-go{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));margin-top:24px!important;z-index:3}
+/* --- 06 reçu --- */
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge{width:56px!important;height:56px!important;margin:0 auto 10px!important;border-radius:50%!important;background:#5BE38A!important;box-shadow:0 0 0 8px rgba(91,227,138,.14)!important;display:grid!important;place-items:center!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge.st-failed{background:#FF6B6B!important;box-shadow:0 0 0 8px rgba(255,107,107,.14)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge.st-pending{background:#D0F51D!important;box-shadow:0 0 0 8px rgba(208,245,29,.14)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge svg{width:34px!important;height:34px!important;color:#06210F!important;stroke:#06210F!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge svg *{stroke:#06210F!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge .rc-c{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge::before,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge::after{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-amt{font-size:30px!important;font-weight:900!important;margin-top:6px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-tear{height:14px!important;position:relative!important;margin:0 -1px!important;background:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-tear::before{content:""!important;position:absolute!important;left:12px!important;right:12px!important;top:6px!important;border-top:2px dashed rgba(245,247,241,.18)!important;display:block!important;background:none!important;width:auto!important;height:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-value{white-space:nowrap}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-value .num{font-weight:700}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange #tr-swap{gap:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .topbar .w-sp{visibility:hidden!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-flip :is(.ic,svg){transform:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-top .lt-badge.dyt-dot{left:7px!important;right:auto!important;top:7px!important;background:#D0F51D!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-list{margin-top:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-sh{margin:0 0 10px!important;padding:0!important;min-height:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge svg{width:56px!important;height:56px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-value{white-space:normal}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-value .num{white-space:nowrap}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-label{white-space:nowrap;margin-inline-end:12px}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange #tr-swap{min-height:calc(100dvh - 72px - env(safe-area-inset-top));padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange #sw-go{margin-top:auto!important;position:static!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-quote{margin-bottom:24px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .w-ticket{background:linear-gradient(180deg,rgba(91,227,138,.10),rgba(91,227,138,0) 42%),#151916!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt :is(.receipt-row-label,.receipt-row-value){font-size:13px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge{transform:none!important;animation:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-badge .rc-k{stroke-width:5!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form{gap:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-fields{gap:0!important;margin:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-h2{margin:24px 0 6px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .field{margin:20px 0 0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .field-label{margin:0 0 10px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-row{margin:6px 0 0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .btn-block{margin-top:18px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-divider{margin:26px 0 18px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-two{margin-top:20px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-terms{margin-top:22px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-terms + .field-err:empty + .btn-block{margin-top:22px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #signup .dyt-steps{margin-top:6px}
+html:root:root:root:root:root:root[data-theme="dark"] body #signup .dyt-form .dyt-h2{margin-top:26px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #signup .dyt-form > .field{margin:20px 0 0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos{gap:0!important;display:block!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos .omx-row{padding:12px 14px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-top .lt-hb{width:40px!important;height:40px!important;border-radius:12px!important;background:#151916!important;border:1px solid rgba(245,247,241,.10)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .lt-hero .ds-eye{background:none!important;border:0!important;box-shadow:none!important;color:#B7BEB1!important}
+/* --- Profil et réglages (06_reglages-profil) : grand titre, carte profil, listes groupées iOS, pastilles 30 px, valeurs à droite --- */
+html:root:root:root:root:root:root[data-theme="dark"] body :is(#account,#settings) .kit-set{padding:calc(20px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))!important;background:#000!important;min-height:100%}
+html:root:root:root:root:root:root[data-theme="dark"] body #account.screen{background:#000!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .ks-large{font-size:34px!important;font-weight:700!important;letter-spacing:.01em;margin:4px 4px 18px!important;color:#fff!important;line-height:1.2}
+html:root:root:root:root:root:root[data-theme="dark"][dir="rtl"] body .kit-set .ks-large{letter-spacing:0}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me{display:grid!important;grid-template-columns:64px minmax(0,1fr) auto;column-gap:14px;align-items:center;background:#1C1C1E!important;border:0!important;border-radius:26px!important;padding:16px!important;margin:0 0 28px!important;box-shadow:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me-go{display:contents!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me .px-ava{grid-column:1;grid-row:1/3;width:64px!important;height:64px!important;border-radius:50%!important;overflow:hidden;background:#D7E600!important;box-shadow:0 0 0 .5px rgba(84,84,88,.65)!important;margin:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me .px-ava img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me-body{grid-column:2;grid-row:1;display:block!important;min-width:0;text-align:start}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me-body .k-name{display:flex!important;align-items:center;gap:6px;font-size:20px!important;font-weight:600!important;color:#fff!important;flex-wrap:wrap}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-badge{font-size:12px;font-weight:600;color:#fff;background:#30D158;border-radius:999px;padding:2px 8px;line-height:1.4}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me-body small{display:block;color:rgba(235,235,245,.6)!important;font-size:15px!important;margin-top:2px;text-align:start}
+html:root:root:root:root:root:root[data-theme="dark"][dir="rtl"] body .kit-set .k-me-body small{text-align:right}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me .kr-chev{grid-column:3;grid-row:1/3}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-me-foot{grid-column:2;grid-row:2;display:block!important;margin:6px 0 0!important;padding:0!important;border:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .k-id{display:inline-flex!important;align-items:center;gap:6px;font-size:13px!important;color:rgba(235,235,245,.6)!important;background:rgba(118,118,128,.24)!important;border:0!important;border-radius:999px!important;padding:4px 10px!important;min-height:0!important;font-weight:500}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kg-h{font-size:13px!important;color:rgba(235,235,245,.6)!important;text-transform:uppercase;letter-spacing:.02em;margin:0 16px 7px!important;font-weight:400!important}
+html:root:root:root:root:root:root[data-theme="dark"][dir="rtl"] body .kit-set .kg-h{text-transform:none;letter-spacing:0}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kg{background:#1C1C1E!important;border:0!important;border-radius:26px!important;overflow:hidden;margin:0 0 28px!important;box-shadow:none!important;padding:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr{display:flex!important;align-items:center;gap:14px;width:100%;min-height:52px!important;padding:0 16px!important;background:none!important;border:0!important;border-radius:0!important;text-align:start;position:relative;font-size:17px!important;color:#fff!important;box-shadow:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr + .kr::before{content:"";position:absolute;top:0;inset-inline-start:60px;inset-inline-end:0;height:.5px;background:rgba(84,84,88,.65)}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr.no-ic + .kr::before,html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr + .kr.no-ic::before,html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kg:has(.no-ic) .kr::before{inset-inline-start:16px}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr:active{background:rgba(118,118,128,.24)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-i{width:30px!important;height:30px!important;border-radius:7px!important;display:grid!important;place-items:center;flex:none;color:#fff}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-i svg{width:18px!important;height:18px!important;stroke:currentColor}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-t{flex:1;font-size:17px!important;font-weight:400!important;color:#fff!important;text-align:start}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-v{color:rgba(235,235,245,.6)!important;font-size:17px!important;font-weight:400!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-chev{color:rgba(235,235,245,.3)!important;display:inline-flex}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-chev svg{width:15px!important;height:15px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-plain{cursor:default}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kg-out .kr-out{justify-content:center!important;color:#FF4245!important;font-size:17px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr-out::before{display:none}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set > *{flex-shrink:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body .kit-set{gap:0!important;display:block!important}

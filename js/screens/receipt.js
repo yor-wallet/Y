@@ -246,6 +246,8 @@ function renderReceipt(){
 
   /* 17.7.0 — maquette DYT, écran 06 : retour · « Reçu d'opération » · partage ; grand ✓ + pastille d'état ; montant ; découpe pointillée ;
      type, référence copiable, montant payé, taux, frais, date (heure de Mascate) ; « Télécharger le PDF » + « Partager ». Tout vient du VRAI statut et des vraies données. */
+  /* 18.1.0 guide §3 : rial omanais en texte — « ر.ع. » en arabe, « OMR » en latin (pas de glyphe) */
+  const dytM = v => { const h = escapeHtml(String(v == null ? '' : v)); return LANG === 'ar' && /OMR/.test(h) ? '<bdi dir="rtl">' + h.replace(/\s*OMR\s*/, ' ').trim() + ' ر.ع.</bdi>' : h; };
   const stLbl = state === 'success' ? t('dyt.stOk') : state === 'failed' ? t('dyt.stKo') : t('dyt.stWait');
   let when = '';
   try { const d0 = new Date(r.createdAt);
@@ -258,17 +260,17 @@ function renderReceipt(){
   rows2 += rcRow(t('dyt.type'), escapeHtml(eyebrow || title));
   if (ref) rows2 += '<div class="receipt-row"><span class="receipt-row-label">' + escapeHtml(t('dyt.ref')) + '</span><span class="receipt-row-value"><button type="button" class="dyt-copy" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '" aria-label="' + escapeHtml(t('receipt.copy_ref')) + '">' + icon('copy', 14) + '<span class="ltr num" id="receipt-ref">' + escapeHtml(ref) + '</span></button></span></div>';
   if (partyVal) rows2 += rcRow(isIn ? t('dyt.from') : t('dyt.to'), '<span class="ltr num">' + escapeHtml(String(partyVal)) + '</span>');
-  rows2 += rcRow(t('dyt.paid'), '<span class="ltr num">' + moneyHtml(paidFmt) + '</span>', { cls: 'w-amt' });
+  rows2 += rcRow(t('dyt.paid'), '<span class="ltr num">' + dytM(paidFmt) + '</span>', { cls: 'w-amt' });
   if (rateTxt) rows2 += rcRow(t('dyt.rate'), '<span class="ltr num">' + escapeHtml(rateTxt) + '</span>');
-  if (!isIn) rows2 += rcRow(t('dyt.fees'), '<span class="ltr num">' + moneyHtml(feeFmt) + '</span>');
-  rows2 += rcRow(t('dyt.date'), escapeHtml(when));
+  if (!isIn) rows2 += rcRow(t('dyt.fees'), '<span class="ltr num">' + dytM(feeFmt) + '</span>');
+  rows2 += rcRow(t('dyt.date'), '<bdi>' + escapeHtml(when) + '</bdi>');
   return '<div class="receipt-view rc rc-' + state + ' dyt-rc">' +
     '<div class="receipt-head w-rc-head" data-title="' + escapeHtml(t('dyt.receipt')) + '"><button class="w-sq" data-action="done" aria-label="' + escapeHtml(t('receipt.back_home')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></button>' +
       '<button class="w-sq" data-action="share-receipt" aria-label="' + escapeHtml(t('action.share')) + '">' + icon('share', 20) + '</button>' +
     '</div>' +
     '<section class="rc-sheet receipt-panel w-ticket">' +
       '<div class="receipt-hero">' + rcBadge(state) + '<span class="dyt-st dyt-st-' + state + '">' + escapeHtml(stLbl) + '</span>' +
-        '<div class="rc-amt ltr num">' + (isIn && state === 'success' ? '+' : '') + moneyHtml(amtFmt) + '</div>' +
+        '<div class="rc-amt ltr num">' + (isIn && state === 'success' ? '+' : '') + dytM(amtFmt) + '</div>' +
         (destFmt ? '<div class="rc-dest ltr">≈ ' + escapeHtml(destFmt) + '</div>' : '') +
         (eyebrow ? '<div class="rc-eyebrow">' + escapeHtml(eyebrow) + '</div>' : '') +
         (sub ? '<div class="receipt-sub">' + escapeHtml(sub) + '</div>' : '') +

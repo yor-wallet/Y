@@ -102,7 +102,7 @@ export async function openApp(browser, base, opts = {}){
     if (tick.unref) tick.unref();          /* never keeps the test process alive */
     ws.onClose(() => clearInterval(tick)); page.once('close', () => clearInterval(tick));
   }); } catch (e) {}
-  await page.addInitScript((o) => { window.__FP_SPLASH_MIN = 50; try { if (o.lang) localStorage.setItem('fp_lang_test', o.lang); if (o.theme) localStorage.setItem('fp_theme', o.theme);
+  await page.addInitScript((o) => { window.__FP_SPLASH_MIN = 50; try { if (o.lang) { localStorage.setItem('fp_lang_test', o.lang); if (!localStorage.getItem('yor_device_lang')) localStorage.setItem('yor_device_lang', o.lang); } if (o.theme) localStorage.setItem('fp_theme', o.theme);
     /* 17.4.0: a first visit is sent to the showcase site; tests start as a returning visitor unless opts.firstRun */
     if (!o.firstRun) localStorage.setItem('yor_onboarded', '1'); } catch (e) {} }, opts);
   if (opts.net){ const c = await ctx.newCDPSession(page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', opts.net); }

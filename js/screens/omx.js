@@ -120,7 +120,7 @@ const OMX = (() => {
     const k = OMXMarket.get(a.sym), held = opts && opts.qty != null, mask = held && !!opts.mask;
     const pct = k ? k.pct : null, up = pct != null && pct >= 0;
     return '<button type="button" class="omx-row" data-omx-asset="' + a.sym + '">' + omxLogo(a.sym, 40) +
-      (opts && opts.dyt ? '<span class="omx-rn"><b>' + escapeHtml(a.sym) + '</b><small>' + escapeHtml(a.name) + '</small></span>'      /* 17.7.0 maquette : symbole en gras, nom dessous */
+      (opts && opts.dyt ? '<span class="omx-rn"><b>' + escapeHtml(a.sym) + '</b><small>' + escapeHtml(TR[LANG] && TR[LANG]['dyt.coin.' + a.sym] || a.name) + '</small></span>'      /* 17.7.0 maquette : symbole en gras, nom dessous */
         : '<span class="omx-rn"><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(mask ? '•••• ' + a.sym : held ? omxQty(opts.qty, a.sym) : a.sym) + '</small></span>') +
       '<span class="omx-rs" data-omx-spark="' + a.sym + '">' + (opts && opts.spark ? OMXChart.spark(opts.spark, up) : '<span class="omx-spark none"></span>') + '</span>' +
       '<span class="omx-rv"><b class="ltr" data-omx-v="' + a.sym + '"' + (held && !mask ? ' data-omx-q="' + opts.qty + '"' : mask ? ' data-omx-mask="1"' : '') + '>' + escapeHtml(mask ? '••••' : held ? (k ? omxUsd(opts.qty * k.price) : '—') : (k ? omxUsd(k.price) : '—')) + '</b>' +
@@ -138,7 +138,7 @@ const OMX = (() => {
   function cryptoRows(hide){
     const q = {}; holdings().forEach(h => { q[h.sym] = h.qty; });
     const val = a => { const k = OMXMarket.get(a.sym); return k ? (q[a.sym] || 0) * k.price : 0; };
-    return OMX_ASSETS.slice().sort((x, y) => val(y) - val(x)).map(a => assetRow(a, { qty: q[a.sym] || 0, mask: hide, dyt: true })).join('');
+    return OMX_ASSETS.slice().sort((x, y) => val(y) - val(x)).slice(0, 4).map(a => assetRow(a, { qty: q[a.sym] || 0, mask: hide, dyt: true })).join('');   /* 18.1.0 maquette : quatre actifs, « Tout voir » ouvre la liste complète */
   }
   /* ---------- NETWORKS (17.1.0): the networks the app deposits to and withdraws from, with the assets each carries (real data of the app) ---------- */
   function renderNetworks(){
@@ -171,7 +171,7 @@ const OMX = (() => {
         '<header class="omx-head w-hdr lt-top dyt-top"><button class="dyt-me" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '"><span class="dyt-av"><img src="assets/brand/dyt-mascotte-avatar.webp" alt="" width="44" height="44" decoding="async"></span>' +
           '<span class="dyt-hi"><small>' + escapeHtml(t('dyt.hello')) + '</small><b>' + escapeHtml(name) + '</b></span></button>' +
           '<span class="w-hdr-end">' +
-          '<button class="hub-circ lt-hb" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + icon('bell', 20) + (unread ? '<span class="lt-badge ltr">' + (unread > 99 ? '99+' : unread) + '</span>' : '') + '</button></span></header>' +
+          '<button class="hub-circ lt-hb" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + icon('bell', 20) + (unread ? '<span class="lt-badge dyt-dot" aria-hidden="true"></span>' : '') + '</button></span></header>' +
       '<section class="lt-hero">' +
         '<div class="omx-tl lt-bal"><span>' + escapeHtml(t('omx.total')) + '</span><button class="ds-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 18) + '</button></div>' +
         '<div class="omx-tv ltr" id="omx-total-v" data-omx-total>' + balHtml(totalTxt) + '</div>' +
