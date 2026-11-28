@@ -33,8 +33,8 @@ const cur = page => page.evaluate(() => R.current());
   await wait(900);
   await ok('visiteur déjà venu : l’application ouvre la connexion', async () => { assert.equal(await cur(page), 'login'); assert.equal(await page.locator('.wp').count(), 0); });
   await ok('connexion : icône, titre, carte, mot de passe oublié → réinitialisation, créer un compte → inscription', async () => {
-    assert.equal(await page.locator('#login .w-auth-icon').count(), 1);
-    assert.equal(await page.locator('#login .w-auth-card #au-email').count(), 1);
+    assert.equal(await page.locator('#login .dyt-logo').count(), 1);      /* 17.7.0 maquette : logo, titre, champs, bouton */
+    assert.equal(await page.locator('#login .dyt-form #au-email').count(), 1);
     await page.click('#au-to-reset'); await wait(700); assert.equal(await cur(page), 'reset');
     await page.evaluate(() => R.go('login', { force: true })); await wait(600);
     await page.click('#au-to-signup'); await wait(700); assert.equal(await cur(page), 'signup');
@@ -51,7 +51,7 @@ const cur = page => page.evaluate(() => R.current());
     await back(); await page.click('#home .w-hdr [data-action="notifications"]'); await wait(700); assert.equal(await cur(page), 'notifications');
   });
   await ok('accueil (14.7.0, image du propriétaire) : les quatre actions ouvrent dépôt, échange, retrait, envoi ; une ligne de la liste des cryptos ouvre l’actif', async () => {
-    for (const [i, to] of [[0, 'deposit'], [1, 'exchange'], [2, 'withdraw'], [3, 'send-internal']]){
+    for (const [i, to] of [[0, 'deposit'], [1, 'withdraw'], [2, 'send-internal'], [3, 'exchange']]){
       await back();
       await page.evaluate(k => document.querySelectorAll('#home .lt-acts .omx-act')[k].click(), i); await wait(700);
       assert.equal(await cur(page), to);
