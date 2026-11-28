@@ -102,6 +102,9 @@ Object.assign(TR.en, { 'set.r.profile':'Personal account', 'set.r.security':'Sec
 Object.assign(TR.fr, { 'set.r.profile':'Compte personnel', 'set.r.security':'Sécurité et connexion', 'set.r.wallet':'Portefeuille et devises', 'set.r.networks':'Réseaux et adresses', 'set.r.transfers':'Transferts et retraits', 'set.r.notifs':'Notifications', 'set.r.look':'Apparence et animations', 'set.r.lang':'Langue et devise', 'set.r.help':'Aide et apprentissage', 'set.r.all':'Tous les réglages' });
 Object.assign(TR.ar, { 'set.r.profile':'الحساب الشخصي', 'set.r.security':'الأمان وتسجيل الدخول', 'set.r.wallet':'المحفظة والعملات', 'set.r.networks':'الشبكات والعناوين', 'set.r.transfers':'التحويلات والسحب', 'set.r.notifs':'الإشعارات', 'set.r.look':'المظهر والحركة', 'set.r.lang':'اللغة والعملة', 'set.r.help':'المساعدة والتعلم', 'set.r.all':'جميع الإعدادات' });
 function renderSettings(){
+  return KitSettings.render();   /* 17.6.0: the settings screen of the owner's kit (js/features/kit-settings.js); the former markup below is kept for reference */
+}
+function renderSettingsPrev(){
   const setts = Runtime.settings || {};
   const sec = Runtime.security || {};
   const notifsOn = setts.notifications !== false;

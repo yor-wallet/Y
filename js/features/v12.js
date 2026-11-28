@@ -65,8 +65,8 @@ const V12 = (() => {
     /* 16.0.0 — the router marks the current tab before this rebuild runs (first screen after start-up, language change): keep that mark,
        otherwise no tab was highlighted after unlocking until the first navigation */
     const was = nav.querySelector('.nav-item[aria-current="page"]'), key = was && was.getAttribute('data-nav');
-    /* 17.1.0 (owner, 27/11): five sections — Wallets · Spot · Market · Networks · Tokens — in a floating bar */
-    nav.innerHTML = '<div class="nav-dock">' + it('home', 'wallet', t('nav.wallets')) + it('spot', 'trending', t('tr.spot')) + it('markets', 'chart', t('nav.market')) + it('networks', 'network', t('nav.networks')) + it('wallet', 'crypto', t('nav.tokens')) + '<i class="nav-ind" aria-hidden="true"></i></div>';
+    /* 17.6.0 (owner, 28/11: kit §4.2): Home · Markets · Swap · Wallet · Profile in a floating glass bar. Spot, Networks and Tokens stay reachable (see the links in Markets, Settings and Wallet). */
+    nav.innerHTML = '<div class="nav-dock">' + it('home', 'home', t('omx.home')) + it('markets', 'chart', t('omx.markets')) + it('exchange', 'swap', t('tr.swap')) + it('wallet', 'wallet', t('lt.walletTab')) + it('account', 'user', t('nav.profile')) + '<i class="nav-ind" aria-hidden="true"></i></div>';
     if (key){ const a = nav.querySelector('.nav-item[data-nav="' + key + '"]'); if (a) a.setAttribute('aria-current', 'page'); }
     requestAnimationFrame(placeInd);
   }
@@ -125,4 +125,12 @@ const V12 = (() => {
     document.addEventListener('click', e => { const l = e.target.closest && e.target.closest('[data-v12-lang]'); if (l){ e.preventDefault(); setLang(l.getAttribute('data-v12-lang')); } });
   }
   return { vt, init, onScreen, buildNav };
+  /* 17.6.0: the floating bar shrinks while the page is scrolled down and comes back when it is scrolled up (one passive listener, class toggle only) */
+  (function shrinkOnScroll(){
+    let last = 0, tgt = null;
+    document.addEventListener('scroll', e => {
+      const t = e.target; if (!t || !t.scrollTop && t.scrollTop !== 0) return; const y = t.scrollTop, nav = document.getElementById('bottom-nav'); if (!nav) return;
+      if (Math.abs(y - last) < 8) return; nav.classList.toggle('is-shrunk', y > last && y > 80); last = y; tgt = t;
+    }, { passive: true, capture: true });
+  })();
 })();

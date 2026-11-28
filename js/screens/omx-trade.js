@@ -249,7 +249,7 @@ const OMXTrade = (() => {
   /* chart colours read once per tone (day / night), not on every frame */
   /* 17.3.0: every colour of the chart follows the theme (the axis labels used to be a light blue-white, invisible on the light page) */
   function colors(){ const de = document.documentElement, k = (de.getAttribute('data-tone') || '') + '|' + (de.getAttribute('data-theme') || ''); if (!pal || palKey !== k){ palKey = k; const dark = de.getAttribute('data-theme') !== 'light';
-    pal = { POS: css('--w-pos', '#8BC900'), NEG: css('--w-neg', '#FF5A6E'), INK: css('--lt-ink2', dark ? '#B2B2AA' : '#4F4F48'), INK3: css('--lt-ink3', dark ? '#97978F' : '#5F5F57'),
+    pal = { POS: css('--w-pos', '#8BC900'), NEG: css("--w-neg", "#FF5A5D"), INK: css('--lt-ink2', dark ? '#B2B2AA' : '#4F4F48'), INK3: css('--lt-ink3', dark ? '#97978F' : '#5F5F57'),
       GRID: dark ? 'rgba(255,255,255,.08)' : 'rgba(9,9,9,.08)', HAIR: dark ? 'rgba(255,255,255,.45)' : 'rgba(9,9,9,.35)', TAG: dark ? '#090909' : '#FFFFFF' };   /* tag text: dark on the light green, white on the deep green */ } return pal; }
   /* width of the chart's content box (inside the card padding), kept up to date by a ResizeObserver: no layout read per frame */
   function chartWidth(cv){

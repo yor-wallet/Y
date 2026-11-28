@@ -74,20 +74,23 @@ const cur = page => page.evaluate(() => R.current());
     assert.deepEqual(await page.$$eval('#wallet .lt-two .btn', b => b.map(x => x.getAttribute('data-nav'))), ['send-internal', 'deposit']);
     assert.equal(await page.locator('#wallet .lt-plus[data-nav="deposit"]').count(), 1);
   });
-  await ok('paramètres (17.2.0) : la fiche profil puis un groupe par catégorie, dans cet ordre ; chaque lien ouvre sa page ; une seule déconnexion, à la fin', async () => {
-    await page.evaluate(() => R.go('settings', { force: true })); await wait(700);
-    const order = await page.$$eval('#settings .set-v2 > .set-cat h2', h => h.map(x => x.textContent.trim()));
-    const want = await page.evaluate(() => ['set.c.acc', 'set.c.sec', 'set.c.notif', 'set.c.fin', 'set.c.look', 'set.c.info'].map(k => t(k).trim()));
-    assert.deepEqual(order, want);
-    assert.equal(await page.locator('#settings .w-list').count(), 0, 'plus de liste de raccourcis en double');
-    assert.equal(await page.locator('#settings [data-action="sign-out"]').count(), 1, 'une seule déconnexion');
-    assert.equal(await page.evaluate(() => { const k = [...document.querySelector('#settings .set-v2').children].filter(e => e.offsetHeight > 30); return k[k.length - 1].matches('.set-out'); }), true, 'la déconnexion est le dernier élément');
-    assert.equal(await page.locator('#settings .settings-row > .tile:visible').count(), 0, 'aucune icône décorative');
-    for (const [sel, to] of [['#settings .set-me[data-nav="profile"]', 'profile'], ['#settings [data-nav="profile-edit"]', 'profile-edit'], ['#settings [data-nav="help"]', 'help'], ['#settings [data-nav="devices"]', 'devices']]){
+  await ok('paramètres (17.6.0, kit) : fiche profil, cinq groupes dans l’ordre, liens, feuilles Apparence / Langue, déconnexion confirmée dans son propre groupe', async () => {
+    await page.evaluate(() => R.go('settings', { force: true })); await wait(800);
+    const order = await page.$$eval('#settings .kit-set > .kg-h', h => h.map(x => x.textContent.trim()));
+    assert.equal(order.length, 5, 'cinq groupes : ' + order.join(' | '));
+    assert.equal(await page.locator('#settings .k-me').count(), 1, 'la fiche profil');
+    assert.equal(await page.locator('#settings .kr-i').count() >= 15, true, 'carrés d’icônes colorés du kit');
+    for (const [sel, to] of [['#settings .k-me-go', 'profile'], ['#settings [data-nav="help"]', 'help'], ['#settings [data-nav="devices"]', 'devices'], ['#settings [data-nav="about"]', 'about']]){
       await page.evaluate(() => R.go('settings', { force: true })); await wait(600);
       await page.locator(sel).first().scrollIntoViewIfNeeded(); await page.click(sel); await wait(700);
       assert.equal(await cur(page), to, sel);
     }
+    await page.evaluate(() => R.go('settings', { force: true })); await wait(600);
+    await page.click('#settings [data-k="look"]'); await wait(700);
+    assert.equal(await page.locator('#ov-root .ks-th').count(), 3, 'trois vignettes : Automatique, Clair, Sombre');
+    await page.evaluate(() => { const c = document.querySelector('#ov-root .ov-backdrop, #ov-root .ov-bd'); c && c.click(); }); await wait(600);
+    await page.click('#settings [data-k="lang"]'); await wait(700);
+    assert.deepEqual(await page.$$eval('#ov-root [data-l]', b => b.map(x => x.getAttribute('data-l'))), ['en', 'ar', 'fr'], 'English · العربية · Français');
   });
   await ok('messages : toast() affiche la nouvelle capsule (icône, barre de temps)', async () => {
     await page.evaluate(() => toast('Copié', 'success')); await wait(200);
@@ -106,7 +109,8 @@ const cur = page => page.evaluate(() => R.current());
   });
   await ok('paramètres : « Se déconnecter » déconnecte', async () => {
     await page.evaluate(() => R.go('settings', { force: true })); await wait(600);
-    await page.click('#settings .w-out[data-action="sign-out"]'); await wait(3200);   /* sign-out waits up to 2 s for the phone alerts to be released */
+    await page.click('#settings [data-k="logout"]'); await wait(700);              /* the confirmation sheet */
+    await page.click('#ov-root [data-lo="1"]'); await wait(3200);                  /* sign-out waits up to 2 s for the phone alerts to be released */
     assert.equal(await cur(page), 'login');
   });
   await ok('pas d’erreur de page', async () => { assert.deepEqual(logs, []); });

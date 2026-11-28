@@ -16,14 +16,15 @@
 /* ---------- tokens: LIGHT (cream yellow) ---------- */
 html:root:root:root{
   --lt-yellow:#D7E600; --lt-yellow-hi:#E3EF3C; --lt-yellow-lo:#C4D300; --lt-on-yellow:#090909;
-  --lt-bg:#F5F5F0; --lt-card:#FFFFFF; --lt-card2:#ECECE5; --lt-edge:#DEDED6;
-  --lt-ink:#090909; --lt-ink2:#4F4F48; --lt-ink3:#5F5F57; --lt-link:#4F5A00; --lt-soft:#EEF4C0; --lt-active:#090909;
-  --lt-pos:#386600; --lt-neg:#B8243A; --lt-chip-up:#E6F3D0; --lt-chip-dn:#FCE3E7;
-  --lt-hero:linear-gradient(180deg,#ECF49A 0%,#F2F5D8 58%,#F5F5F0 100%);
+  /* 17.6.0 (owner: kit §3) iOS surfaces and labels; the accent stays the lime of the board. Secondary labels are the solid equivalents of the kit's translucent ones, darkened to keep WCAG AA (4.5 : 1). */
+  --lt-bg:#F2F2F7; --lt-card:#FFFFFF; --lt-card2:#E9E9EE; --lt-edge:#D6D6DB;
+  --lt-ink:#000000; --lt-ink2:#5C5C61; --lt-ink3:#66666B; --lt-link:#5E6B00; --lt-soft:#EEF4C0; --lt-active:#000000;
+  --lt-pos:#18702D; --lt-neg:#C50013; --lt-chip-up:#DDF5E4; --lt-chip-dn:#FFE6E8;
+  --lt-hero:linear-gradient(180deg,#ECF49A 0%,#F2F5D8 58%,#F2F2F7 100%);
   --lt-nav:#FFFFFF; --lt-glow:0 12px 28px -12px rgba(190,205,0,.7); --lt-lift:0 10px 26px -14px rgba(30,30,20,.3);
   --w-bg:var(--lt-bg); --w-bg2:var(--lt-bg); --w-ink:var(--lt-ink); --w-ink2:var(--lt-ink2); --w-ink3:var(--lt-ink3);
   --w-blue:var(--lt-link); --w-blue2:var(--lt-link); --w-sky:var(--lt-yellow); --w-sky2:var(--lt-soft);
-  --w-pos:var(--lt-pos); --w-neg:var(--lt-neg); --w-warn:#C98A00; --w-violet:var(--lt-yellow);
+  --w-pos:var(--lt-pos); --w-neg:var(--lt-neg); --w-warn:#B25E00; --w-violet:var(--lt-yellow);
   --w-glass:var(--lt-card); --w-glass2:var(--lt-card); --w-glass3:var(--lt-card2); --w-stroke:var(--lt-edge); --w-line:var(--lt-edge);
   --w-shadow:none; --w-shadow-lg:0 24px 60px -28px rgba(9,9,9,.4); --w-blur:none;
   --w-grad:linear-gradient(180deg,var(--lt-yellow-hi) 0%,var(--lt-yellow-lo) 100%); --w-tile:var(--lt-soft);
@@ -39,12 +40,12 @@ html:root:root:root{
 }
 /* ---------- tokens: DARK (black and yellow — the default) ---------- */
 html:root:root:root[data-theme="dark"]{
-  --lt-bg:#090909; --lt-card:#161616; --lt-card2:#202020; --lt-edge:#292929;
-  --lt-ink:#F5F5F0; --lt-ink2:#B2B2AA; --lt-ink3:#97978F; --lt-link:#D7E600; --lt-soft:#1E2208; --lt-active:#D7E600;
-  --lt-pos:#8BC900; --lt-neg:#FF5A6E; --lt-chip-up:#1A2A08; --lt-chip-dn:#35151B;
+  --lt-bg:#000000; --lt-card:#1C1C1E; --lt-card2:#2C2C2E; --lt-edge:#38383A;
+  --lt-ink:#FFFFFF; --lt-ink2:#AEAEB2; --lt-ink3:#98989D; --lt-link:#D7E600; --lt-soft:#1E2208; --lt-active:#D7E600;
+  --lt-pos:#30D158; --lt-neg:#FF5A5D; --lt-chip-up:#0F2E19; --lt-chip-dn:#3A1416;
   --lt-hero:radial-gradient(90% 75% at 50% -10%,rgba(215,230,0,.24) 0%,rgba(215,230,0,.07) 46%,transparent 74%);
-  --lt-nav:#111111; --lt-glow:0 12px 30px -14px rgba(215,230,0,.55); --lt-lift:0 14px 30px -18px rgba(0,0,0,.8);
-  --w-warn:#FFB020; --w-shadow-lg:0 30px 70px -28px rgba(0,0,0,.9); --st-wait:#FFB020;
+  --lt-nav:#1C1C1E; --lt-glow:0 12px 30px -14px rgba(215,230,0,.55); --lt-lift:0 14px 30px -18px rgba(0,0,0,.8);
+  --w-warn:#FF9230; --w-shadow-lg:0 30px 70px -28px rgba(0,0,0,.9); --st-wait:#FFB020;
   color-scheme:dark;
 }
 

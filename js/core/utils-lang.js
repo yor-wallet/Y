@@ -73,7 +73,7 @@ function applyTheme(mode){
   document.documentElement.setAttribute('data-theme', eff);
   document.documentElement.setAttribute('data-tone', eff === 'dark' ? 'night' : 'day');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', eff === 'dark' ? '#090909' : '#F5F5F0');
+  if (meta) meta.setAttribute('content', eff === 'dark' ? '#000000' : '#F2F2F7');
   /* « Système » suit le téléphone en direct (nuit / jour), sans recharger */
   if (!_themeMq && window.matchMedia){
     try {

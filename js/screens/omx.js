@@ -210,7 +210,7 @@ const OMX = (() => {
     const diff = now - before;
     return '<div class="w-assets lt-wallet">' +
       '<div class="w-title lt-title"><button class="w-sq" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '">' + icon('menu', 22) + '</button>' +
-        '<h1>' + escapeHtml(t('nav.tokens')) + '</h1><span class="lt-mark sm" role="img" aria-label="DYT"></span></div>' +
+        '<h1>' + escapeHtml(t('lt.walletTab')) + '</h1><span class="lt-mark sm" role="img" aria-label="DYT"></span></div>' +
       '<section class="lt-wbal"><span class="lt-lbl">' + escapeHtml(t('omx.total')) + '</span>' +
         '<div class="lt-wv"><b class="ltr" data-omx-total>' + (hide ? '••••••' : balHtml(omxUsd(tt.usd, { dp: 2 }))) + '</b>' +
           (!hide && tt.pct != null && tt.hasCrypto ? '<span class="omx-chip ' + (tt.pct >= 0 ? 'up' : 'down') + '">' + escapeHtml(omxPct(tt.pct)) + '</span>' : '') + '</div>' +
@@ -235,6 +235,7 @@ const OMX = (() => {
   }
   function renderMarkets(){
     return top(t('omx.markets'), false) + '<div class="screen-body omx-page">' +
+      '<div class="mk-links"><button type="button" class="btn btn-tinted" data-nav="spot">' + escapeHtml(t('tr.spot')) + '</button><button type="button" class="btn btn-tinted" data-nav="networks">' + escapeHtml(t('nav.networks')) + '</button></div>' +
       '<div class="field-box omx-search">' + icon('search', 18) + '<input type="search" id="omx-q" placeholder="' + escapeHtml(t('omx.search')) + '" value="' + escapeHtml(S.q) + '" autocomplete="off" aria-label="' + escapeHtml(t('omx.search')) + '"></div>' +
       '<div class="chips" role="group"><button class="chip" data-omx-tab="all" aria-pressed="' + (S.tab === 'all') + '">' + escapeHtml(t('omx.all')) + '</button><button class="chip" data-omx-tab="fav" aria-pressed="' + (S.tab === 'fav') + '">' + icon('star', 15) + ' ' + escapeHtml(t('omx.fav')) + '</button></div>' +
       statusLine() + '<section class="omx-card omx-sec"><div class="omx-list" id="omx-mk">' + marketRows() + '</div></section><p class="omx-src">' + escapeHtml(t('omx.source')) + '</p></div>';
@@ -377,7 +378,8 @@ const OMX = (() => {
     if (el.__omx) return; el.__omx = true;
     el.addEventListener('click', async e => {
       const row = e.target.closest && e.target.closest('[data-omx-asset]');
-      if (row){ S.cur = row.getAttribute('data-omx-asset'); S.period = '1D'; R.go('asset'); return; }
+      if (row){ S.cur = row.getAttribute('data-omx-asset'); S.period = '1D';
+        R.go('asset'); return; }
       const tab = e.target.closest && e.target.closest('[data-omx-tab]');
       if (tab){ S.tab = tab.getAttribute('data-omx-tab'); el.querySelectorAll('[data-omx-tab]').forEach(c => c.setAttribute('aria-pressed', c === tab ? 'true' : 'false')); const h = document.getElementById('omx-mk'); if (h){ h.innerHTML = marketRows(); fillSparks(h); } return; }
       const per = e.target.closest && e.target.closest('[data-omx-per]');

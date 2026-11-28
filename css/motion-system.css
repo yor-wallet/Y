@@ -231,8 +231,8 @@ html:root:root:root:root body .btn-secondary.btn-secondary{background:transparen
 html:root:root:root:root[data-theme="light"] body .btn-secondary.btn-secondary{border-color:#A8B500!important}
 html:root:root:root:root body .btn-secondary.btn-secondary :is(svg,i,b,span){color:inherit!important}
 /* rise chip: solid green with dark text (board: « ↗ +0.50 % ») */
-html:root:root:root:root body .omx-chip.up{background:var(--lt-pos)!important;color:var(--lt-on-yellow)!important}
-html:root:root:root:root[data-theme="light"] body .omx-chip.up{background:#8BC900!important;color:#090909!important}
+html:root:root:root:root body .omx-chip.up{background:#30D158!important;color:#000!important}
+html:root:root:root:root[data-theme="light"] body .omx-chip.up{background:#34C759!important;color:#000!important}
 /* cards: a hairline of light on the top edge, as on the board's dark panels */
 html:root:root:root:root[data-theme="dark"] body :is(.omx-card,.settings-group,.rv-list,.ds-list,.hub-card,.card,.wd-card,.w-glass){box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important}
 /* the DYT mascot (owner's board, cut out as drawn) replaces the gold arch + coin on sign-in, sign-up and the 3rd welcome page; it does not move */
@@ -409,9 +409,9 @@ html:root:root:root:root body #settings .chips:has([data-currency]) .chip[aria-p
 
 /* ---------- 15. 17.3.0 — Spot, Market, Tokens: finish ---------- */
 /* buy / sell in the palette: buy = the green of gains (#8BC900) with dark text, sell = the red of losses; flat, no glossy gradient, no glow */
-html:root:root:root:root body .tr-buy{background:#8BC900!important;background-image:none!important;color:#090909!important;border:0!important;box-shadow:none!important;text-shadow:none!important;font-weight:600!important}
+html:root:root:root:root body .tr-buy{background:#30D158!important;background-image:none!important;color:#000!important;border:0!important;box-shadow:none!important;text-shadow:none!important;font-weight:600!important}
 html:root:root:root:root body .tr-sell{background:var(--lt-neg)!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important;font-weight:600!important}
-html:root:root:root:root body .tr-side button.on.buy{background:#8BC900!important;background-image:none!important;color:#090909!important;box-shadow:none!important}
+html:root:root:root:root body .tr-side button.on.buy{background:#30D158!important;background-image:none!important;color:#000!important;box-shadow:none!important}
 html:root:root:root:root body .tr-side button.on.sell{background:var(--lt-neg)!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
 /* Tokens: Send and Receive are two equal, quiet tiles — the lime stays for the single main action of a screen */
 html:root:root:root:root body .lt-wallet .lt-two .btn{background:var(--lt-card2)!important;background-image:none!important;color:var(--lt-ink)!important;box-shadow:none!important;border:0!important;border-radius:16px!important;font-weight:600!important;min-height:52px}
@@ -501,3 +501,74 @@ html:root:root:root:root body :is(.btn,.topbar-back,.w-sq,.hub-circ,.rv-circ,.ch
 /* destructive text button */
 html:root:root:root:root body :is(.hub-out,.w-out,.set-out){color:var(--lt-neg)!important}
 @media (prefers-reduced-motion:reduce){html:root:root:root:root body :is(.btn,.topbar-back,.w-sq,.hub-circ,.rv-circ){transition:none!important}}
+
+/* ---------- 19. 17.6.0 — floating Liquid Glass tab bar (kit §4.2): a glass pill 8 px above the bottom, the current tab on a lime-tinted glass pill that slides, the bar shrinks while scrolling down ---------- */
+html:root:root:root:root body #bottom-nav{padding:0 16px calc(8px + env(safe-area-inset-bottom,0px))!important;transition:transform .42s var(--ease-ios,cubic-bezier(.32,.72,0,1)),opacity .3s}
+html:root:root:root:root body #bottom-nav.is-shrunk{transform:translate3d(0,6px,0) scale(.94);transform-origin:50% 100%}
+html:root:root:root:root body #bottom-nav .nav-dock{background:color-mix(in srgb,var(--lt-card) 62%,transparent)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important;
+  border:0!important;border-radius:999px!important;height:64px!important;padding:5px!important;box-shadow:0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-spec),0 16px 36px -14px rgba(0,0,0,.5)!important}
+html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta) .nav-ic,html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-ic{background:transparent!important;box-shadow:none!important;width:28px;height:28px;transform:none!important}
+html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-ic svg{color:var(--lt-link)!important;stroke:currentColor!important}
+html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-lb{color:var(--lt-link)!important}
+html:root:root:root:root body #bottom-nav .nav-ind{display:block!important;top:5px!important;height:54px!important;border-radius:999px!important;
+  background:linear-gradient(180deg,rgba(215,230,0,.30),rgba(215,230,0,.14))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(215,230,0,.35)!important}
+html:root:root:root:root[data-theme="light"] body #bottom-nav .nav-ind{background:linear-gradient(180deg,rgba(215,230,0,.55),rgba(215,230,0,.30))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(94,107,0,.25)!important}
+/* Markets: quick links to Spot and Networks (they left the bottom bar) — tinted buttons (kit §4) */
+html:root:root:root:root body .mk-links{display:flex;gap:8px;margin:2px 0 12px}
+html:root:root:root:root body .btn-tinted{background:color-mix(in srgb,var(--lt-yellow) 15%,transparent)!important;color:var(--lt-link)!important;border:0!important;box-shadow:none!important;min-height:44px;padding:0 18px;border-radius:999px!important;font-weight:600}
+
+/* ---------- 20. 17.6.0 — Settings of the owner's kit (js/features/kit-settings.js) ---------- */
+html:root:root:root:root body{--glass-amount:.5;--ease-ios:cubic-bezier(.32,.72,0,1)}
+html:root:root:root:root body #bottom-nav .nav-dock{background:color-mix(in srgb,var(--lt-card) calc(35% + var(--glass-amount) * 60%),transparent)!important}
+html:root:root:root:root body :is(.btn-secondary.btn-secondary,.topbar-back,.hub-circ,.w-sq,.rv-circ,.hub-me-go){background:color-mix(in srgb,var(--lt-card2) calc(35% + var(--glass-amount) * 60%),transparent)!important}
+.kit-set{padding-bottom:40px}
+.kit-set .w-title{margin-bottom:6px}
+.k-me{background:var(--lt-card);border-radius:26px;padding:16px;margin:10px 0 4px;display:flex;flex-direction:column;gap:12px}
+.k-me-go{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;padding:0;text-align:start;color:inherit}
+.k-me-go .px-ava{flex:0 0 64px;width:64px!important;height:64px!important}
+.k-me-body{display:flex;flex-direction:column;min-width:0}
+.k-me-body b{font:600 20px/25px var(--ios-sans);color:var(--lt-ink)}
+.k-me-body small{font:400 14px/19px var(--ios-sans);color:var(--lt-ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-me-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.k-id{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;border:0;background:var(--lt-card2);color:var(--lt-ink);font:600 13px/1 var(--ios-sans)}
+.k-ok{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 12px;border-radius:999px;background:var(--lt-chip-up);color:var(--lt-pos);font:600 13px/1 var(--ios-sans)}
+.k-ad{font:700 11px/1 var(--ios-sans);letter-spacing:.08em;color:var(--lt-link)}
+.kg-h{font:600 13px/18px var(--ios-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--lt-ink2);margin:26px 16px 8px}
+html[lang="ar"] .kg-h{letter-spacing:0;text-transform:none;font-size:14px}
+.kg{background:var(--lt-card);border-radius:26px;overflow:hidden}
+.kr{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:11px 16px;background:transparent;border:0;border-radius:0;color:var(--lt-ink);text-align:start;font:400 17px/22px var(--ios-sans)}
+.kr + .kr::before,.kr + .settings-row::before,.settings-row + .kr::before{content:"";position:absolute;top:0;inset-inline-start:58px;inset-inline-end:0;height:1px;background:var(--lt-edge)}
+.kr:active{background:var(--lt-card2)}
+.kr-i{flex:0 0 30px;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff}
+.kr-i svg{width:17px;height:17px;stroke:currentColor;color:inherit}
+.kr-t{flex:1 1 auto;min-width:0}
+.kr-v{flex:none;color:var(--lt-ink2);font-size:17px;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kr-chev svg{color:var(--lt-ink3);stroke:currentColor;width:14px;height:14px}
+.kr-out{justify-content:center;color:var(--lt-neg)!important;font-weight:400;min-height:54px}
+.kg-out{margin-top:28px}
+/* rows that still come from older modules (push, install, wallet connect) take the same grammar */
+.kit-set .kg .settings-row{min-height:52px;padding:11px 16px;gap:12px;background:transparent!important}
+.kit-set .kg .settings-row .tile{width:30px!important;height:30px!important;border-radius:7px!important;display:grid!important;place-items:center;background:#8E8E93!important;color:#fff!important}
+.kit-set .kit-nwc{margin-top:14px}
+/* sheets */
+.ks-sheet h2{font:700 20px/26px var(--ios-sans);margin:0 4px 14px;color:var(--lt-ink)}
+.ks-p{color:var(--lt-ink2);font:400 15px/21px var(--ios-sans);margin:0 4px 16px}
+.ks-list{background:var(--lt-card2);border-radius:20px;overflow:hidden}
+.ks-opt{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 16px;border:0;background:transparent;color:var(--lt-ink);text-align:start}
+.ks-opt + .ks-opt::before{content:"";position:absolute;top:0;inset-inline:16px 0;height:1px;background:var(--lt-edge)}
+.ks-ot{display:flex;flex-direction:column;flex:1}.ks-ot b{font:500 17px/22px var(--ios-sans)}.ks-ot small{font:400 13px/18px var(--ios-sans);color:var(--lt-ink2)}
+.ks-tick{color:var(--lt-link);display:inline-flex}
+.ks-ths{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ks-th{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;color:var(--lt-ink);padding:4px}
+.ks-th b{font:500 14px/18px var(--ios-sans)}
+.ks-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--lt-edge);display:grid;place-items:center;color:#090909}
+.ks-th[aria-pressed="true"] .ks-dot{background:var(--lt-yellow);border-color:var(--lt-yellow)}
+.ks-ph{position:relative;width:78px;height:128px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1.5px var(--lt-edge);display:flex;flex-direction:column;gap:6px;padding:14px 8px 8px;background:#F2F2F7}
+.ks-ph i{display:block;height:16px;border-radius:5px;background:#fff}.ks-ph i:first-child{height:26px;background:#D7E600}
+.ks-ph-dark{background:#000}.ks-ph-dark i{background:#1C1C1E}.ks-ph-dark i:first-child{background:#D7E600}
+.ks-ph-system{background:linear-gradient(115deg,#F2F2F7 50%,#000 50%)}.ks-ph-system i{background:linear-gradient(115deg,#fff 50%,#1C1C1E 50%)}.ks-ph-system i:first-child{background:#D7E600}
+.ks-ph[class*=ks-ph-]::after{content:"";position:absolute;top:5px;left:50%;width:22px;height:6px;margin-left:-11px;border-radius:99px;background:#000;opacity:.8}
+.ks-sl{display:flex;align-items:center;gap:12px;padding:6px 4px}.ks-sl small{color:var(--lt-ink2);font-size:13px;white-space:nowrap}
+.ks-sl input[type=range]{flex:1;accent-color:#D7E600;height:32px}
+.btn-danger-fill{background:var(--lt-neg)!important;color:#fff!important;width:100%;min-height:52px;border-radius:999px;border:0;font-weight:600}
+html:root:root:root:root body #settings.kit-set .settings-row > .tile, html:root:root:root:root body #settings .kit-set .settings-row > .tile{display:grid!important}

@@ -17,20 +17,15 @@ for (const lang of ['en', 'ar']) {
     assert.match(r.n, /tabular-nums/);
     assert.match(r.cls, /\bf-inter\b/, 'off Apple devices the Inter tracking is used');
   });
-  await ok('réglages (17.2.0) : lignes de 54 px au moins, titre 16 px, aucune tuile d’icône, trait de séparation à 16 px du bord du texte', async () => {
+  await ok('réglages (17.6.0, kit) : lignes de 52 px au moins, texte 17 px, carrés d’icône de 30 px aux coins de 7 px, trait de séparation à 58 px', async () => {
     await go(page, 'settings');
     const r = await page.evaluate((lang) => {
-      const rows = [...document.querySelectorAll('#settings .settings-group .settings-row')].filter(x => x.offsetHeight);
-      const row = rows[0], second = rows[1], title = row.querySelector('.settings-row-title'), sep = getComputedStyle(second, '::after');
-      const tiles = [...document.querySelectorAll('#settings .settings-row > .tile')].filter(x => x.offsetWidth > 0).length;
-      const cs = getComputedStyle(title);
-      return { h: Math.round(row.getBoundingClientRect().height), fs: cs.fontSize, ls: cs.letterSpacing, tiles, sepStart: lang === 'ar' ? sep.right : sep.left };
+      const rows = [...document.querySelectorAll('#settings .kg .kr')].filter(x => x.offsetHeight), row = rows[0], second = rows[1], sqr = row.querySelector('.kr-i'), cs = getComputedStyle(row.querySelector('.kr-t')), sep = getComputedStyle(second, '::before');
+      return { h: Math.round(row.getBoundingClientRect().height), fs: cs.fontSize, ls: cs.letterSpacing, w: Math.round(sqr.getBoundingClientRect().width), rad: getComputedStyle(sqr).borderRadius, sepStart: lang === 'ar' ? sep.right : sep.left };
     }, lang);
-    assert.ok(r.h >= 54, 'hauteur ' + r.h);
-    assert.equal(r.fs, '16px');
+    assert.ok(r.h >= 52, 'hauteur ' + r.h); assert.equal(r.fs, '17px');
     if (lang === 'ar') assert.ok(r.ls === 'normal' || r.ls === '0px', 'pas d’approche en arabe : ' + r.ls);
-    assert.equal(r.tiles, 0, 'tuiles visibles : ' + r.tiles);
-    assert.equal(r.sepStart, '16px');
+    assert.equal(r.w, 30); assert.equal(r.rad, '7px'); assert.equal(r.sepStart, '58px');
   });
   await ok('interrupteur iOS : 51 x 31, bouton de 27 px, jaune quand il est actif, bouton à droite (à gauche en arabe)', async () => {
     const r = await page.evaluate(() => {

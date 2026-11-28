@@ -79,10 +79,10 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
     assert.ok(Math.abs(sx[sx.length - 1] - 1) < .01, 'settles at 1');
   });
 
-  await ok('Spot and Swap are tabs: no sideways slide when they open', async () => {
+  await ok('Swap is a tab: no sideways slide when they open', async () => {
     await wait(500);
-    const v = await frames(page, () => { document.querySelector('#bottom-nav [data-nav="spot"]').click(); },
-      () => { const e = document.getElementById('spot'); return [getComputedStyle(e).transform, e.classList.contains('ios-entering')]; }, 10);
+    const v = await frames(page, () => { document.querySelector('#bottom-nav [data-nav="exchange"]').click(); },
+      () => { const e = document.getElementById('exchange'); return [getComputedStyle(e).transform, e.classList.contains('ios-entering')]; }, 10);
     assert.ok(v.some(x => x[1]), 'transition ran'); assert.ok(v.every(x => x[0] === 'none'), 'transforms ' + v.map(x => x[0]).join(' | '));
   });
 

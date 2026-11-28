@@ -233,7 +233,7 @@
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (off || (!force && (seen || still || navigator.webdriver))) return;
     try { sessionStorage.setItem('dyt_intro', '1'); } catch (e) {}
-    const L = { fr: ['Passer', 'Échanger', 'Confirmé'], en: ['Skip', 'Swap', 'Confirmed'], ar: ['تخطي', 'تبديل', 'تم التأكيد'] }[lang] || ['Skip', 'Swap', 'Confirmed'];
+    const L = { fr: ['Passer', 'Échanger', 'Confirmé', 'Solde total'], en: ['Skip', 'Swap', 'Confirmed', 'Total balance'], ar: ['تخطي', 'تبديل', 'تم التأكيد', 'الرصيد الإجمالي'] }[lang] || ['Skip', 'Swap', 'Confirmed', 'Total balance'];
     const shot = '/welcome/img/home-' + (['fr', 'en', 'ar'].indexOf(lang) >= 0 ? lang : 'en') + '.webp';
     const el = document.createElement('div'); el.className = 'intro'; el.setAttribute('role', 'presentation');
     const word = 'DREAM YOU TRADE'.split('').map((c, i) => c === ' ' ? '<i class="sp"></i>' : '<b style="animation-delay:' + (1.0 + i * .025).toFixed(3) + 's"' + (i >= 6 && i <= 8 ? ' class="y"' : '') + '>' + c + '</b>').join('');
@@ -241,7 +241,10 @@
       '<div class="in-halo"></div><div class="in-rays"><svg viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M0 120 C120 40 220 190 340 100 S520 40 600 90" fill="none" stroke="#D7E600" stroke-width="3" stroke-linecap="round"/><path d="M0 150 C140 90 260 200 380 130 S540 90 600 120" fill="none" stroke="#8BC900" stroke-width="1.5" stroke-linecap="round" opacity=".7"/></svg></div>' +
       '<button type="button" class="in-skip">' + L[0] + '</button>' +
       '<div class="in-logo"><img src="/assets/brand/om-logo-horizontal-white.png" alt="" width="300" height="70"><p class="in-word" aria-hidden="true">' + word + '</p></div>' +
-      '<div class="in-stage"><div class="in-phone"><i class="in-island"></i><div class="in-screen"><img src="' + shot + '" alt="" width="300" height="650"><span class="in-tap"></span></div><i class="in-gloss"></i></div>' +
+      '<div class="in-stage"><div class="in-phone"><i class="in-island"></i><div class="in-screen"><div class="in-app"><small class="in-lbl">' + L[3] + '</small><div class="in-bal" aria-hidden="true">$' + '35,201.30'.split('').map((c, i) => c === ',' || c === '.' ? '<i>' + c + '</i>' : '<span class="dg" style="--n:' + c + ';--d:' + (2.6 + i * .06).toFixed(2) + 's"><b>0123456789</b></span>').join('') + '</div><span class="in-chg">↗ +0.50%</span>' +
+        '<svg class="in-spark" viewBox="0 0 200 56" preserveAspectRatio="none"><path d="M0 46 C20 40 30 48 48 36 S78 30 96 22 S130 28 150 14 S182 10 200 4" pathLength="1"/></svg>' +
+        ['BTC', 'ETH', 'USDT', 'SOL'].map((c, i) => '<div class="in-row" style="animation-delay:' + (3.0 + i * .06).toFixed(2) + 's"><img src="/assets/crypto/kit/dark/' + c + '.svg" alt="" width="28" height="28"><b>' + c + '</b><i class="in-bar"></i></div>').join('') +
+        '<div class="in-swap">' + L[1] + '</div><span class="in-tap"></span></div></div><i class="in-gloss"></i></div>' +
         '<img class="in-mascot" src="/assets/brand/dyt-mascot.webp" alt="" width="200" height="352"><span class="in-ok"><i>✓</i>' + L[2] + '</span></div>';
     document.body.appendChild(el); document.documentElement.classList.add('intro-on');
     let done = false;
