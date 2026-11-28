@@ -19,7 +19,7 @@ Object.assign(TR.en, {
   'tr.spend':'Amount to spend','tr.sellQ':'Amount to sell','tr.avail':'Available: {v}','tr.est':'≈ {v}','tr.buyX':'Buy {a}','tr.sellX':'Sell {a}',
   'lt.convertT':'Convert {a}','lt.bal':'Balance: {v}','lt.pay':'You pay','lt.get':'You get','lt.preview':'Preview conversion','lt.del':'Delete','lt.keypad':'Keypad',
   'tr.from':'From','tr.to':'To (estimated)','tr.flip':'Swap the two cryptos','tr.rate':'Live rate: 1 {a} ≈ {v}','tr.rateL':'Live rate:','tr.max':'Max',
-  'tr.fee':'Fees','tr.priceL':'Price','tr.priceV':'fixed when you ask (valid 30 s)','tr.follow':'Tracking','tr.followV':'In progress, then Confirmed','tr.src':'Price source','tr.go':'Swap',
+  'tr.fee':'Fees','tr.priceL':'Price','tr.priceV':'fixed when you ask (valid 30 s)','tr.follow':'Tracking','tr.followV':'In progress, then Confirmed','tr.src':'Price source','tr.srcLive':'Live market','tr.go':'Swap',
   'tr.review':'Check your swap','tr.pay':'You pay','tr.get':'You receive','tr.valid':'Price valid for {s} s','tr.expired':'This price has expired','tr.refresh':'Get a new price','tr.confirm':'Confirm',
   'tr.rule':'The amount you pay is set aside until DYT confirms. You receive exactly the amount shown here.',
   'tr.pick':'Choose a pair','tr.pickA':'Choose a crypto','tr.noBal':'No available balance','tr.risk':'Crypto prices are volatile.','tr.data':'Market data: public, live.',
@@ -40,7 +40,7 @@ Object.assign(TR.fr, {
   'tr.spend':'Montant à dépenser','tr.sellQ':'Quantité à vendre','tr.avail':'Disponible : {v}','tr.est':'≈ {v}','tr.buyX':'Acheter {a}','tr.sellX':'Vendre {a}',
   'lt.convertT':'Convertir {a}','lt.bal':'Solde : {v}','lt.pay':'Vous payez','lt.get':'Vous recevez','lt.preview':'Aperçu de la conversion','lt.del':'Effacer','lt.keypad':'Pavé numérique',
   'tr.from':'De','tr.to':'Vers (estimé)','tr.flip':'Inverser les deux cryptos','tr.rate':'Cours en direct : 1 {a} ≈ {v}','tr.rateL':'Cours en direct :','tr.max':'Max',
-  'tr.fee':'Frais','tr.priceL':'Prix','tr.priceV':'fixé au moment de la demande (valable 30 s)','tr.follow':'Suivi','tr.followV':'En cours, puis Confirmé','tr.src':'Source du prix','tr.go':'Échanger',
+  'tr.fee':'Frais','tr.priceL':'Prix','tr.priceV':'fixé au moment de la demande (valable 30 s)','tr.follow':'Suivi','tr.followV':'En cours, puis Confirmé','tr.src':'Source du prix','tr.srcLive':'Marché en direct','tr.go':'Échanger',
   'tr.review':'Vérifiez votre échange','tr.pay':'Vous payez','tr.get':'Vous recevez','tr.valid':'Prix valable {s} s','tr.expired':'Ce prix a expiré','tr.refresh':'Obtenir un nouveau prix','tr.confirm':'Confirmer',
   'tr.rule':'Le montant payé est mis de côté jusqu’à la confirmation par DYT. Vous recevez exactement le montant affiché ici.',
   'tr.pick':'Choisir une paire','tr.pickA':'Choisir une crypto','tr.noBal':'Aucun solde disponible','tr.risk':'Les prix des cryptos sont volatils.','tr.data':'Données de marché : publiques, en direct.',
@@ -61,7 +61,7 @@ Object.assign(TR.ar, {
   'tr.spend':'المبلغ المراد إنفاقه','tr.sellQ':'الكمية المراد بيعها','tr.avail':'المتاح: {v}','tr.est':'≈ {v}','tr.buyX':'شراء {a}','tr.sellX':'بيع {a}',
   'lt.convertT':'تحويل {a}','lt.bal':'الرصيد: {v}','lt.pay':'تدفع','lt.get':'تستلم','lt.preview':'معاينة التحويل','lt.del':'حذف','lt.keypad':'لوحة الأرقام',
   'tr.from':'من','tr.to':'إلى (تقديري)','tr.flip':'تبديل العملتين','tr.rate':'السعر المباشر: 1 {a} ≈ {v}','tr.rateL':'السعر المباشر:','tr.max':'الكل',
-  'tr.fee':'الرسوم','tr.priceL':'السعر','tr.priceV':'مثبّت عند الطلب (صالح 30 ث)','tr.follow':'المتابعة','tr.followV':'قيد التنفيذ، ثم مؤكَّد','tr.src':'مصدر السعر','tr.go':'تبديل',
+  'tr.fee':'الرسوم','tr.priceL':'السعر','tr.priceV':'مثبّت عند الطلب (صالح 30 ث)','tr.follow':'المتابعة','tr.followV':'قيد التنفيذ، ثم مؤكَّد','tr.src':'مصدر السعر','tr.srcLive':'السوق المباشر','tr.go':'تبديل',
   'tr.review':'راجع عملية التبديل','tr.pay':'تدفع','tr.get':'تستلم','tr.valid':'السعر صالح لمدة {s} ث','tr.expired':'انتهت صلاحية هذا السعر','tr.refresh':'الحصول على سعر جديد','tr.confirm':'تأكيد',
   'tr.rule':'يُحجز المبلغ المدفوع حتى يؤكده DYT. تستلم بالضبط المبلغ المعروض هنا.',
   'tr.pick':'اختر زوجاً','tr.pickA':'اختر عملة','tr.noBal':'لا يوجد رصيد متاح','tr.risk':'أسعار العملات الرقمية متقلبة.','tr.data':'بيانات السوق: عامة ومباشرة.',
@@ -377,7 +377,7 @@ const OMXTrade = (() => {
       '<section class="omx-card tr-sw"><span class="tr-lbl">↓ ' + escapeHtml(t('lt.get')) + '</span><div class="tr-swr">' + assetBtn('to', s.to, tn) +
         '<b id="sw-out" class="tr-out ltr">' + (out != null ? escapeHtml(fmtQ(out)) : '—') + '</b></div>' +
         '<div class="tr-swm"><span id="sw-rate" class="ltr">' + (r ? escapeHtml(t('tr.rateL') + ' ' + rateTxt(s.from, s.to, r, true)) : '—') + '</span><span class="tr-status sm" id="sw-live">' + liveDot() + '</span></div></section>' +
-      '<dl class="omx-card tr-det">' + det('tr.fee', '0 ' + s.from) + det('tr.priceL', t('tr.priceV')) + det('tr.follow', t('tr.followV')) + det('tr.src', 'Binance') + '</dl>' +
+      '<dl class="omx-card tr-det">' + det('tr.fee', '0 ' + s.from) + det('tr.priceL', t('tr.priceV')) + det('tr.follow', t('tr.followV')) + det('tr.src', t('tr.srcLive')) + '</dl>' +
       '<button class="btn btn-primary btn-block" id="sw-go"><span>' + escapeHtml(t('lt.preview')) + '</span></button>' +
       '<div class="lt-keys" role="group" aria-label="' + escapeHtml(t('lt.keypad')) + '">' + keys.map(k => '<button type="button" class="lt-key" data-tr="key" data-k="' + k + '"' + (k === 'del' ? ' aria-label="' + escapeHtml(t('lt.del')) + '"' : '') + '>' + (k === 'del' ? '⌫' : k) + '</button>').join('') + '</div>' +
       '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('tr.rule')) + '</span></p></div>';

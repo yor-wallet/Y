@@ -287,3 +287,52 @@ html[lang="ar"] .svc-h{letter-spacing:0}
   .hero-logo,.hero-copy > *,.hero-shine,.ctas .btn-primary::after{animation:none!important}
   .m-cta{transition:none}
 }
+
+/* 17.5.0 — cinematic opening. Only transform and opacity are animated (compositor-driven, 120 Hz on ProMotion). */
+html.intro-on{overflow:hidden}
+.intro{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;display:grid;place-items:center;transition:opacity .5s ease}
+.intro.out{opacity:0;pointer-events:none}
+.intro > *{will-change:transform,opacity}
+.in-halo{position:absolute;left:50%;top:50%;width:min(120vw,900px);aspect-ratio:1;margin:calc(min(120vw,900px) / -2) 0 0 calc(min(120vw,900px) / -2);border-radius:50%;background:radial-gradient(closest-side,rgba(215,230,0,.55),rgba(215,230,0,.12) 55%,transparent);opacity:0}
+.in-rays{position:absolute;inset:30% 0 auto 0;height:40%;opacity:0;transform:translate3d(-120%,0,0)}
+.in-rays svg{width:100%;height:100%}
+.in-skip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));inset-inline-end:16px;z-index:5;min-height:44px;padding:0 18px;border:0;border-radius:999px;color:#fff;font:600 15px/1 inherit;font-family:inherit;
+  background:rgba(60,60,62,.55);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 0 0 .5px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3)}
+.in-logo{position:absolute;left:50%;top:50%;width:min(300px,70vw);margin:-42px 0 0 calc(min(300px,70vw) / -2);text-align:center;opacity:0}
+.in-logo img{width:100%;height:auto;display:block}
+.in-word{margin:10px 0 0;font:700 13px/1 var(--font);letter-spacing:.34em;color:#fff;white-space:nowrap;display:flex;justify-content:center}
+.in-word b{display:inline-block;opacity:0;font-weight:700}.in-word b.y{color:#D7E600}.in-word i.sp{width:.7em}
+.in-stage{position:relative;width:min(300px,62vw,38vh * .5 * 1.54);perspective:1600px;transform-style:preserve-3d;opacity:0;transform:translate3d(0,40vh,0) rotateX(22deg)}
+.in-phone{position:relative;aspect-ratio:300/650;border-radius:56px;background:#1C1C1E;padding:10px;box-shadow:0 0 0 2px #3a3a3c,0 0 0 3px #0b0b0c,0 40px 80px -30px rgba(0,0,0,.9),0 0 90px -30px rgba(215,230,0,.35)}
+.in-island{position:absolute;top:18px;left:50%;width:30%;height:26px;margin-left:-15%;border-radius:999px;background:#000;z-index:3}
+.in-screen{position:relative;height:100%;border-radius:46px;overflow:hidden;background:#090909}
+.in-screen img{width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.04)}
+.in-gloss{position:absolute;inset:0;border-radius:56px;background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 28%);pointer-events:none}
+.in-tap{position:absolute;left:50%;top:56%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 .5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);opacity:0}
+.in-mascot{position:absolute;inset-inline-end:-46%;bottom:-4%;width:62%;height:auto;border-radius:18px;opacity:0;transform:translate3d(60px,0,0)}
+.in-ok{position:absolute;left:50%;top:58%;transform:translate3d(-50%,10px,0);display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 7px;border-radius:999px;background:#1A2A08;border:1px solid rgba(139,201,0,.45);color:#D7E600;font:700 14px/1 var(--font);white-space:nowrap;opacity:0}
+.in-ok i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#D7E600;color:#090909;font-style:normal;font-size:13px}
+/* the timeline (seconds from « play ») — storyboard of the kit */
+.intro.play .in-halo{animation:inHalo .4s linear both}
+.intro.play .in-rays{animation:inRays .8s .4s cubic-bezier(.32,.72,0,1) both}
+.intro.play .in-logo{animation:inLogoIn .9s .8s cubic-bezier(.34,1.4,.64,1) both,inLogoOut .8s 1.8s cubic-bezier(.32,.72,0,1) both}
+.intro.play .in-word b{animation:inLetter .35s ease-out both}
+.intro.play .in-stage{animation:inStage .8s 1.8s cubic-bezier(.32,.72,0,1) both}
+.intro.play .in-screen img{animation:inScreen .7s 2.6s ease-out both}
+.intro.play .in-mascot{animation:inMascot .8s 3.6s cubic-bezier(.34,1.3,.64,1) both}
+.intro.play .in-tap{animation:inTap .6s 4.4s ease-out both}
+.intro.play .in-ok{animation:inOk .5s 4.75s cubic-bezier(.34,1.4,.64,1) both}
+.intro.play .in-halo{animation-name:inHalo,inHaloOut}
+@keyframes inHalo{to{opacity:.6}}
+@keyframes inRays{0%{opacity:0;transform:translate3d(-120%,0,0)}30%{opacity:.9}100%{opacity:.5;transform:translate3d(120%,0,0)}}
+@keyframes inLogoIn{from{opacity:0;transform:translate3d(0,-20px,0) scale(.96)}to{opacity:1;transform:none}}
+@keyframes inLogoOut{to{opacity:0;transform:translate3d(0,-38vh,0) scale(.08)}}
+@keyframes inLetter{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
+@keyframes inStage{from{opacity:0;transform:translate3d(0,40vh,0) rotateX(22deg)}to{opacity:1;transform:none}}
+@keyframes inScreen{to{opacity:1;transform:none}}
+@keyframes inMascot{from{opacity:0;transform:translate3d(60px,0,0)}60%{opacity:1;transform:translate3d(-8px,0,0)}to{opacity:1;transform:none}}
+@keyframes inTap{0%{opacity:0;transform:translate3d(0,24px,0) scale(1)}35%{opacity:1;transform:none}60%{opacity:1;transform:scale(.88)}100%{opacity:0;transform:scale(1)}}
+@keyframes inOk{from{opacity:0;transform:translate3d(-50%,10px,0) scale(.9)}to{opacity:1;transform:translate3d(-50%,0,0) scale(1)}}
+@keyframes inHaloOut{from{opacity:.6}to{opacity:.35}}
+[dir="rtl"] .in-mascot{transform:translate3d(-60px,0,0)}
+@media (max-width:640px){.in-mascot{inset-inline-end:-22%;width:44%}}

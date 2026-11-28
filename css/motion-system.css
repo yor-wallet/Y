@@ -470,3 +470,34 @@ html:root:root:root:root body .hx .hx-tabs .chip[aria-pressed="true"]::after{top
 html:root:root:root:root body .hx .hx-tabs{gap:0!important}
 html:root:root:root:root body .hx .hx-tabs .chip{flex:1 0 auto;padding:12px 8px!important;font-size:14.5px!important;justify-content:center}
 html:root:root:root:root body .hx .hx-tabs .chip[aria-pressed="true"]::after{background:var(--lt-yellow)!important;opacity:1!important}
+
+/* ---------- 17. 17.5.0 — official crypto marks (kit §6): bare vector glyphs with 12 % inner margin, light / dark file by theme, no shadow, no recolouring ---------- */
+html:root:root:root:root body .omx-logo.kit-logo{display:inline-grid!important;place-items:center;flex:none;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0}
+html:root:root:root:root body .omx-logo.kit-logo img{width:76%!important;height:76%!important;object-fit:contain;grid-area:1/1;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+html:root:root:root:root body .kit-logo .kl-d{display:none}
+html:root:root:root:root[data-theme="dark"] body .kit-logo .kl-l{display:none}
+html:root:root:root:root[data-theme="dark"] body .kit-logo .kl-d{display:block}
+
+/* ---------- 18. 17.5.0 — buttons and back button after the owner's kit (04_iOS27_UI_KIT §4): Liquid Glass only on controls, 44 px targets, five states ---------- */
+:root{--glass-edge:rgba(0,0,0,.55);--glass-spec:rgba(255,255,255,.30);--spring-snappy:linear(0,.2 6%,.62 15%,.92 25%,1.03 34%,1.04 42%,1.01 58%,1)}
+html:root:root:root:root[data-theme="light"]{--glass-edge:rgba(0,0,0,.10);--glass-spec:rgba(255,255,255,.95)}
+/* glass material for the secondary button and the round controls: blur, darkened edge, brighter top reflection */
+html:root:root:root:root body :is(.btn-secondary.btn-secondary,.topbar-back,.hub-circ,.w-sq,.rv-circ,.hub-me-go){
+  background:color-mix(in srgb,var(--lt-card2) 72%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(170%)!important;backdrop-filter:blur(22px) saturate(170%)!important;
+  border:0!important;box-shadow:0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-spec),0 6px 18px -8px rgba(0,0,0,.45)!important;color:var(--lt-ink)!important}
+html:root:root:root:root body .btn-secondary.btn-secondary{border-radius:999px!important;font-weight:600!important}
+/* the secondary no longer has a lime outline (it was a second accent on the screen): quiet glass; the lime stays for the single main action */
+html:root:root:root:root[data-theme="light"] body .btn-secondary.btn-secondary{border:0!important}
+/* back button: 44 px glass circle, thin chevron, mirrored in Arabic (the icon already flips through .dir-flip) */
+html:root:root:root:root body :is(.topbar-back,.w-sq,.hub-circ,.rv-circ){width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;display:inline-grid!important;place-items:center;padding:0!important}
+html:root:root:root:root body :is(.topbar-back,.w-sq,.hub-circ,.rv-circ) svg{stroke-width:2.25!important}
+/* primary: a soft reflection on top of the lime, like tinted glass */
+html:root:root:root:root body :is(.btn-primary,a.btn.btn-primary){min-height:52px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 .5px rgba(0,0,0,.25),0 10px 28px -10px rgba(215,230,0,.45)!important}
+/* states: pressed = scale .96 in 120 ms then a spring back; disabled 40 %; keyboard focus = 3 px lime ring offset 2 px */
+html:root:root:root:root body :is(.btn,.topbar-back,.w-sq,.hub-circ,.rv-circ){transition:transform 120ms var(--spring-snappy),opacity 120ms,background-color .2s!important}
+html:root:root:root:root body :is(.btn,.topbar-back,.w-sq,.hub-circ,.rv-circ):is(.m-down,:active){transform:scale(.96)!important}
+html:root:root:root:root body :is(.btn:disabled,.btn[disabled],.btn[aria-disabled="true"]){opacity:.4!important}
+html:root:root:root:root body :is(.btn,.topbar-back,.w-sq,.hub-circ,.rv-circ,.chip,.nav-item):focus-visible{outline:3px solid var(--lt-yellow)!important;outline-offset:2px!important}
+/* destructive text button */
+html:root:root:root:root body :is(.hub-out,.w-out,.set-out){color:var(--lt-neg)!important}
+@media (prefers-reduced-motion:reduce){html:root:root:root:root body :is(.btn,.topbar-back,.w-sq,.hub-circ,.rv-circ){transition:none!important}}

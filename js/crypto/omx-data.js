@@ -49,7 +49,14 @@ const OMX_CONTRACTS = {
 };
 const OMX_FIAT_USD = { OMR: 2.6008, AED: 1 / 3.6725 };        /* official pegs: 1 OMR = 2.6008 USD (Central Bank of Oman), 1 USD = 3.6725 AED */
 const omxAsset = s => OMX_ASSETS.find(a => a.sym === String(s || '').toUpperCase()) || null;
-const omxLogo = (sym, size) => '<img class="omx-logo" src="assets/crypto/tokens/' + escapeHtml(String(sym).toUpperCase()) + '.svg" alt="" width="' + (size || 36) + '" height="' + (size || 36) + '" loading="lazy" decoding="async">';
+/* 17.5.0 (owner's kit, 04_iOS27_UI_KIT §6): the official marks, vector, served from our own server, one file per theme; the four assets the kit does not cover keep the
+   previous icon. No recolouring, no shadow. The theme picks the file in CSS (both <img> are in the page, one is hidden), so a theme change needs no redraw. */
+const OMX_KIT_LOGOS = ['BTC', 'ETH', 'USDT', 'USDC', 'BNB', 'SOL', 'XRP', 'LTC', 'TRX'];
+const omxLogo = (sym, size) => {
+  const S = escapeHtml(String(sym).toUpperCase()), z = size || 36, dim = ' width="' + z + '" height="' + z + '" alt="" decoding="async"';
+  if (OMX_KIT_LOGOS.indexOf(S) === -1) return '<img class="omx-logo" src="assets/crypto/tokens/' + S + '.svg"' + dim + ' loading="lazy">';
+  return '<span class="omx-logo kit-logo" style="width:' + z + 'px;height:' + z + 'px"><img class="kl-l" src="assets/crypto/kit/light/' + S + '.svg"' + dim + ' loading="lazy"><img class="kl-d" src="assets/crypto/kit/dark/' + S + '.svg"' + dim + ' loading="lazy"></span>';
+};
 const omxNetLogo = (id, size) => OMX_NETWORKS[id] ? '<img class="omx-logo net" src="assets/crypto/networks/' + escapeHtml(id) + '.svg" alt="" width="' + (size || 28) + '" height="' + (size || 28) + '" loading="lazy" decoding="async">' : '';
 function omxUsd(v, opts){
   const n = Number(v);

@@ -141,7 +141,7 @@
     }
     const built = box.querySelectorAll('.tk[data-sym]').length === M.rows.length;
     if (!built){
-      box.innerHTML = M.rows.map(r => '<div class="tk" role="listitem" data-sym="' + r.sym + '"><div class="tk-h"><img src="/assets/crypto/tokens/' + r.sym + '.svg" alt="" width="32" height="32" loading="lazy"><div><b>' + r.sym + '</b><small>' + r.name + '</small></div></div>' +
+      box.innerHTML = M.rows.map(r => '<div class="tk" role="listitem" data-sym="' + r.sym + '"><div class="tk-h"><img src="/assets/crypto/kit/dark/' + r.sym + '.svg" alt="" width="32" height="32" loading="lazy"><div><b>' + r.sym + '</b><small>' + r.name + '</small></div></div>' +
         '<div class="tk-p"></div><div class="tk-c"></div></div>').join('');
     }
     M.rows.forEach(r => {                           /* update in place: the card stays, the figure moves */
@@ -222,6 +222,34 @@
     const sync = () => { const on = !heroVis && !finVis; bar.classList.toggle('on', on); bar.setAttribute('aria-hidden', on ? 'false' : 'true'); const a = bar.querySelector('a'); if (a) a.tabIndex = on ? 0 : -1; };
     new IntersectionObserver(es => { heroVis = es[0].isIntersecting; sync(); }).observe(ctas);
     if (fin) new IntersectionObserver(es => { finVis = es[0].isIntersecting; sync(); }).observe(fin);
+  })();
+
+  /* 17.5.0 — cinematic opening (owner's kit, 04_iOS27_UI_KIT §2): 5.5 s, once per session, « Skip » always visible. Everything that moves is a CSS keyframe on
+     transform / opacity (compositor, 120 Hz on ProMotion); JavaScript only builds the markup and removes it at the end. The phone frame is drawn in CSS;
+     its screen is the real DYT app (the example capture already used on this page); the mascot is the owner's image, untouched. */
+  (function intro(){
+    let seen = false; try { seen = sessionStorage.getItem('dyt_intro') === '1'; } catch (e) {}
+    const force = /[?&]intro=1/.test(location.search), off = /[?&]intro=0/.test(location.search);
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (off || (!force && (seen || still || navigator.webdriver))) return;
+    try { sessionStorage.setItem('dyt_intro', '1'); } catch (e) {}
+    const L = { fr: ['Passer', 'Échanger', 'Confirmé'], en: ['Skip', 'Swap', 'Confirmed'], ar: ['تخطي', 'تبديل', 'تم التأكيد'] }[lang] || ['Skip', 'Swap', 'Confirmed'];
+    const shot = '/welcome/img/home-' + (['fr', 'en', 'ar'].indexOf(lang) >= 0 ? lang : 'en') + '.webp';
+    const el = document.createElement('div'); el.className = 'intro'; el.setAttribute('role', 'presentation');
+    const word = 'DREAM YOU TRADE'.split('').map((c, i) => c === ' ' ? '<i class="sp"></i>' : '<b style="animation-delay:' + (1.0 + i * .025).toFixed(3) + 's"' + (i >= 6 && i <= 8 ? ' class="y"' : '') + '>' + c + '</b>').join('');
+    el.innerHTML =
+      '<div class="in-halo"></div><div class="in-rays"><svg viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M0 120 C120 40 220 190 340 100 S520 40 600 90" fill="none" stroke="#D7E600" stroke-width="3" stroke-linecap="round"/><path d="M0 150 C140 90 260 200 380 130 S540 90 600 120" fill="none" stroke="#8BC900" stroke-width="1.5" stroke-linecap="round" opacity=".7"/></svg></div>' +
+      '<button type="button" class="in-skip">' + L[0] + '</button>' +
+      '<div class="in-logo"><img src="/assets/brand/om-logo-horizontal-white.png" alt="" width="300" height="70"><p class="in-word" aria-hidden="true">' + word + '</p></div>' +
+      '<div class="in-stage"><div class="in-phone"><i class="in-island"></i><div class="in-screen"><img src="' + shot + '" alt="" width="300" height="650"><span class="in-tap"></span></div><i class="in-gloss"></i></div>' +
+        '<img class="in-mascot" src="/assets/brand/dyt-mascot.webp" alt="" width="200" height="352"><span class="in-ok"><i>✓</i>' + L[2] + '</span></div>';
+    document.body.appendChild(el); document.documentElement.classList.add('intro-on');
+    let done = false;
+    const end = () => { if (done) return; done = true; el.classList.add('out'); document.documentElement.classList.remove('intro-on'); setTimeout(() => el.remove(), 600); };
+    el.querySelector('.in-skip').addEventListener('click', end);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') end(); });
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('play')));      /* start after the first paint */
+    setTimeout(end, 5500);
   })();
   const yr = document.getElementById('yr'); if (yr) yr.textContent = String(new Date().getFullYear());
   apply();

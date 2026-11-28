@@ -1,3 +1,15 @@
+# DYT 17.5.0 (web) — kit iOS 27 : logos officiels, boutons en verre, ouverture cinématique, Apparence et Langue
+
+Demande du propriétaire (28/11) : appliquer le « Kit DYT — partie 2 » (`04_iOS27_UI_KIT.md`, `05_ios27-glass.css`, logos crypto officiels).
+
+- **Logos crypto officiels** (BTC, ETH, USDT, USDC, BNB, SOL, XRP, LTC, TRX) : les SVG du kit, hébergés sur notre serveur (`assets/crypto/kit/{light,dark}/`), la version suivant le thème, sans ombre ni recoloration, marge intérieure de 12 % ; partout dans l'application et dans le ticker du site. DOGE, ADA, AVAX et POL, absents du kit, gardent leur icône actuelle. Mis en cache hors ligne.
+- **Boutons** : le secondaire devient un bouton de verre (flou, bord assombri, reflet) à la place du contour lime — le lime reste pour la seule action principale ; reflet doux sur le principal ; boutons ronds (dont tous les retours) : cercle de verre de 44 px, chevron fin, inversé en arabe ; appui `scale(.96)` en 120 ms avec retour en ressort ; désactivé à 40 % ; anneau de focus lime de 3 px décalé de 2 px ; « Se déconnecter » en rouge.
+- **Ouverture cinématique** du site (5,5 s, une fois par session, « Passer » toujours visible, Échap) : halo et trait de lumière lime, logo DYT + « DREAM YOU TRADE » lettre par lettre (« YOU » en lime), le logo se réduit vers la Dynamic Island pendant que l'iPhone — dessiné en CSS — monte avec inclinaison 3D, l'application s'affiche (la capture d'exemple déjà présente sur la page), la mascotte entre (image d'origine), un doigt touche « Échanger », « ✓ Confirmé » apparaît, puis fondu vers le hero. Seuls `transform` et `opacity` sont animés, en CSS (compositeur). Absente sous « réduire les animations » et pour les robots / tests automatisés ; `?intro=1` la force.
+- **Apparence** : ordre Automatique · Clair · Sombre. **Langue** : ordre English · العربية · Français.
+- Non repris pour l'instant (conflits ou ampleur, voir le compte rendu) : barre d'onglets du kit, nouveau plan des Réglages, curseur « Effet verre », geste de balayage, transitions d'écran, démonstration chiffrée.
+
+---
+
 # DYT 17.4.0 (web) — nouvel historique, et le site d'abord pour un nouveau visiteur
 
 Demandes du propriétaire (28/11) : refaire totalement l'historique des transactions après avoir regardé comment font les autres ; à la première ouverture, montrer d'abord le site puis inviter à créer un compte, avec le logo animé et un fond en mouvement fluide, en s'inspirant de ce qui encourage les jeunes du monde arabe.
