@@ -61,24 +61,23 @@ const tx = (over = {}) => ({ id: TX, reference: 'OMT01031008', kind: 'CREDIT_TOP
 const confirmedLog = { id: 'l1', email_type: 'CREDIT_TOPUP_CONFIRMED', user_id: U, transaction_id: TX, recipient_email: 'a@example.invalid', created_at: '2026-11-27T10:15:31Z', attempts: 0, payload: {} };
 
 console.log('\n[e-mail de confirmation]');
+/* 18.2.0 — the owner's model « Reçu et e-mail de confirmation »: « Opération confirmée », the short reference, « Voir mon reçu » (the amount lives in the receipt) */
+const SUBJ = { fr: 'Votre opération DYT est confirmée', en: 'Your DYT transaction is confirmed', ar: 'تم تأكيد عمليتك على DYT' };
+const BTN = { fr: 'Voir mon reçu', en: 'View my receipt', ar: 'عرض الإيصال' };
 for (const lang of ['ar', 'fr', 'en']) {
-  await ok(lang + ': the confirmation e-mail carries the message, the operator, the number, the TID, the amount', async () => {
+  await ok(lang + ': the confirmation e-mail follows the model — subject, reference, « Voir mon reçu » to the receipt, no amount', async () => {
     DB.transactions = [tx()]; DB.ledger_entries = [{ transaction_id: TX, user_id: U, delta: -1 }];
     const b = await build(confirmedLog, lang);
     assert.ok(!('skip' in b), JSON.stringify(b));
-    const plain = b.html.replace(/<[^>]+>/g, ' ').replace(/[⁦⁩]/g, '').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
-    const msg = T.topupMessage(lang, 1, '96892888435', '872499275195989578');
-    assert.ok(plain.includes(msg), 'message missing: ' + msg + '\n' + plain.slice(0, 600));
-    for (const v of ['Ooredoo', '+968 9288 8435', '872499275195989578', lang === 'fr' ? '1,000' : '1.000', 'OMT01031008']) assert.ok(plain.includes(v), v + ' missing');
+    const plain = b.html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
+    assert.equal(b.subject, SUBJ[lang]);
+    assert.ok(plain.includes('OMT01031008') && plain.includes(BTN[lang]) && plain.includes('DYT WALLET'), plain.slice(0, 500));
+    assert.match(b.html, /href="https:\/\/yor-wallet\.vercel\.app\/#\/receipt\/OMT01031008"/);
+    assert.ok(!plain.includes('872499275195989578') && !plain.includes('9288 8435'), 'no TID / number in the e-mail (they are in the receipt)');
     assert.match(b.html, lang === 'ar' ? /dir="rtl"/ : /dir="ltr"/);
-    assert.ok(b.subject.includes('OMT01031008') && /OM Wallet/.test(b.subject));
-    assert.ok(b.text.includes(msg), 'plain-text part has the message');
+    assert.ok(b.text.includes('/#/receipt/OMT01031008'), 'plain-text part has the link');
   });
 }
-await ok('arabic subject and title', async () => {
-  DB.transactions = [tx()]; DB.ledger_entries = [{ transaction_id: TX, user_id: U, delta: -1 }];
-  const b = await build(confirmedLog, 'ar'); assert.match(b.subject, /تم تحويل الرصيد/);
-});
 await ok('never before the confirmation: pending is retried, rejected is skipped', async () => {
   DB.ledger_entries = [];
   DB.transactions = [tx({ status: 'PENDING', confirmed_at: null })]; let b = await build(confirmedLog, 'fr'); assert.equal(b.skip, 'not_confirmed_PENDING'); assert.equal(b.retry, true);

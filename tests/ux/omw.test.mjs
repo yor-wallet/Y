@@ -97,13 +97,13 @@ const cur = page => page.evaluate(() => R.current());
     assert.equal(await page.locator('#toasts .w-toast.success .w-ti svg').count(), 1);
     assert.equal(await page.locator('#toasts .w-toast .w-tb').count(), 1);
   });
-  await ok('reçu : ticket, lignes à icônes, montant mis en avant ; tuiles Télécharger / Partager / Accueil reliées à leurs actions', async () => {
+  await ok('reçu : ticket, lignes à icônes, montant mis en avant ; « Imprimer / enregistrer » et « Copier la référence » reliés à leurs actions, retour à l’accueil', async () => {
     await page.evaluate(() => { Runtime.receipts.push({ id:'r9', transactionId:null, reference:'OMW-TX900001', status:'COMPLETED', createdAt: Date.now(), amount: 5, currency:'USDT', fee:0, vat:0, total:5, direction:'OUT', kind:'CRYPTO_TRANSFER', beneficiary:{ name:'Sara K.' } }); R.go('receipt', { force:true }); });
     await wait(800);
     assert.equal(await page.locator('#receipt .w-ticket .receipt-hero').count(), 1);
-    assert.ok(await page.locator('#receipt .receipt-row').count() >= 4);      /* 17.7.0 maquette : lignes du reçu */
+    assert.ok(await page.locator('#receipt .receipt-row').count() >= 3);      /* 18.2.0 modèle : Référence · Montant débité · Frais (· Destinataire quand il existe) */
     assert.equal(await page.locator('#receipt .receipt-row.w-amt').count(), 1);
-    assert.deepEqual(await page.$$eval('#receipt .dyt-rc-acts [data-action]', b => b.map(x => x.getAttribute('data-action'))), ['download-pdf', 'share-receipt']);
+    assert.deepEqual(await page.$$eval('#receipt .dyt-rc-acts [data-action]', b => b.map(x => x.getAttribute('data-action'))), ['download-pdf', 'copy-ref']);   /* 18.2.0 modèle : Imprimer / enregistrer · Copier la référence */
     await page.click('#receipt .w-rc-head [data-action="done"]'); await wait(800);
     assert.equal(await cur(page), 'home');
   });
