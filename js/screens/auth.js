@@ -9,7 +9,7 @@ function mainAccount(){
 
 function renderLogin(){
   /* 17.7.0 — maquette DYT, écran 02 : retour (vers le site) · logo · « Bon retour » · e-mail · mot de passe (œil) · « Mot de passe oublié ? » · bouton principal · « ou » · lien vers l'inscription · mention sécurité.
-     « Rester connecté » n'est pas affiché : l'application n'a pas ce réglage (une case sans effet serait un faux bouton). */
+     « Rester connecté » est réel : décoché, la session est oubliée à la fermeture du navigateur (script en tête d'index.src.html). */
   return '<div class="topbar dyt-nav"><a class="dyt-iconbtn" href="/welcome" aria-label="' + t('ui.back') + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></a>' +
       '<img class="dyt-logo" src="assets/brand/om-logo-horizontal-white.png" alt="DYT" width="90" height="26"><span style="width:40px"></span></div>' +
     '<div class="screen-body dyt-form">' +
@@ -17,7 +17,7 @@ function renderLogin(){
       '<section class="dyt-fields">' +
         '<div class="field"><label class="field-label" for="au-email">' + t('dyt.email') + '</label><div class="field-box">' + icon('mail', 20) + '<input type="email" id="au-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" class="ltr" placeholder="sajad@exemple.com"></div></div>' +
         '<div class="field"><label class="field-label" for="au-pass">' + t('dyt.password') + '</label><div class="field-box">' + icon('lock', 20) + '<input type="password" id="au-pass" autocomplete="current-password" class="ltr" placeholder="••••••••••"><button type="button" class="field-icon" data-auth-toggle="au-pass" aria-label="' + t('auth.show') + '">' + icon('eye', 20) + '</button></div></div>' +
-        '<div class="dyt-row"><span></span><button class="dyt-link" id="au-to-reset" type="button">' + t('auth.forgot') + '</button></div>' +
+        '<div class="dyt-row"><label class="dyt-check"><input type="checkbox" id="au-remember" checked><span class="dyt-box" aria-hidden="true">' + icon('check', 14) + '</span><span>' + t('dyt.remember') + '</span></label><button class="dyt-link" id="au-to-reset" type="button">' + t('auth.forgot') + '</button></div>' +
         '<div class="field-err" id="login-err" role="alert"></div>' +
         '<button class="btn btn-primary btn-block" id="au-submit" type="button">' + t('dyt.login') + '</button>' +
       '</section>' +
@@ -39,7 +39,7 @@ function signupDialSelect(){
 
 function renderSignup(){
   /* 17.7.0 — maquette DYT, écran 03 : « Étape 1 sur 3 » (compte · e-mail vérifié · code à 6 chiffres), prénom / nom côte à côte, e-mail, mot de passe avec jauge, « Continuer », « Aucun numéro de téléphone demandé ».
-     La case des conditions n'est pas affichée : aucune page de conditions n'est publiée pour l'instant, une acceptation sans document serait trompeuse. */
+     La case des conditions est obligatoire ; la règle du mot de passe (8 caractères, un chiffre, un symbole) est vérifiée avant l'envoi. */
   return '<div class="topbar dyt-nav"><button class="dyt-iconbtn" data-action="back" aria-label="' + t('ui.back') + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></button>' +
       '<span class="dyt-small">' + t('dyt.step') + '</span><span style="width:40px"></span></div>' +
     '<div class="screen-body dyt-form">' +
@@ -53,6 +53,7 @@ function renderSignup(){
       /* 16.2.0 — the phone number is no longer asked at sign-up (owner, 26/11): first name, last name, e-mail, password */
       '<div class="field"><label class="field-label" for="su-pass">' + t('dyt.password') + '</label><div class="field-box">' + icon('lock', 20) + '<input type="password" id="su-pass" autocomplete="new-password" minlength="8" class="ltr" placeholder="••••••••••••"><button type="button" class="field-icon" data-auth-toggle="su-pass" aria-label="' + t('auth.show') + '">' + icon('eye', 20) + '</button></div>' +
         '<div class="dyt-strength" id="su-strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="dyt-small" style="margin-top:6px">' + t('dyt.pwHint') + '</p></div>' +
+      '<label class="dyt-check dyt-terms"><input type="checkbox" id="su-terms"><span class="dyt-box" aria-hidden="true">' + icon('check', 14) + '</span><span>' + t('dyt.terms') + '</span></label>' +
       '<div class="field-err" id="signup-err" role="alert"></div>' +
       '<button class="btn btn-primary btn-block" id="su-submit" type="button">' + t('dyt.continue') + '</button>' +
       '<button class="dyt-link dyt-center" id="su-to-login" type="button">' + t('auth.haveAccount') + '</button>' +

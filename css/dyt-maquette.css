@@ -202,3 +202,30 @@ html:root:root:root:root:root:root[data-theme="dark"] body #receipt :is(.receipt
 html:root:root:root:root:root:root[data-theme="dark"] body #receipt :is(.receipt-row-value,.receipt-line-value){font-weight:600;text-align:end;flex:1;min-width:0;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:#F5F7F1!important;overflow-wrap:anywhere}
 html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row.w-amt .receipt-row-value *{background:none!important;color:#F5F7F1!important;text-shadow:none!important}
 html:root:root:root:root:root:root[data-theme="dark"] body #receipt :is(.receipt-row-label,.receipt-line-label){width:auto!important;min-width:max-content!important;max-width:none!important;white-space:nowrap!important;writing-mode:horizontal-tb!important}
+
+/* ---------- 17.7.0 fidélité maquette : case « Rester connecté », conditions, anneau 30 s, reçu ---------- */
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-check{display:flex;gap:10px;align-items:center;font-size:13px;color:#B7BEB1;cursor:pointer;min-height:44px;position:relative}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-check input{position:absolute;opacity:0;width:20px;height:20px;margin:0;inset-inline-start:0}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-box{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;flex:none;border:1.5px solid rgba(245,247,241,.18);color:transparent;background:#151916}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-box svg{width:14px;height:14px;stroke-width:3}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-check input:checked + .dyt-box{background:#D0F51D;border-color:#D0F51D;color:#111507}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-check input:focus-visible + .dyt-box{outline:3px solid #D0F51D;outline-offset:2px}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-terms{align-items:flex-start;margin:4px 0 6px}
+html:root:root:root:root:root:root[data-theme="dark"] body .dyt-terms .dyt-box{margin-top:1px}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-ring{width:34px;height:34px;flex:none;position:relative;display:inline-block}
+html:root:root:root:root:root:root[data-theme="dark"] body #exchange .tr-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-family:var(--dyt-latin);font-weight:700}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-hero .rc-badge,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-hero > :first-child{transform:scale(.62);margin:-14px auto -18px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-st{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(91,227,138,.14);color:#5BE38A;margin-top:4px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-st-pending{background:rgba(245,196,81,.14);color:#F5C451}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-st-failed{background:rgba(255,107,107,.14);color:#FF6B6B}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc-eyebrow{font-size:12px;color:#B7BEB1;text-transform:none;letter-spacing:0;margin-top:4px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-title{display:none}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-copy{display:inline-flex;align-items:center;gap:6px;background:none!important;border:0!important;color:#F5F7F1;font-weight:600;font-size:13.5px;padding:0;min-height:32px;cursor:pointer}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-copy svg{color:#D0F51D}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-rc-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 20px 24px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-rc-acts .btn{min-height:48px;border-radius:14px!important;gap:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-rc-acts .btn svg{width:18px;height:18px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .dyt-rc-acts .btn:only-child{grid-column:1/-1}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row{display:flex!important;grid-template-columns:none!important;justify-content:space-between!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-label{flex:0 0 auto!important;order:0}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .receipt-row-value{flex:1 1 auto!important;min-width:0!important;text-align:end!important;position:static!important;width:auto!important}

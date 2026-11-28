@@ -1169,7 +1169,8 @@ function wireSignup(){
     const email = $('su-email').value.trim();
     const pass = $('su-pass').value;
     if (!first || !last || !email || !pass){ err.textContent = t('auth.err.fill4'); return; }
-    if (pass.length < 8){ err.textContent = t('auth.err.weak'); return; }
+    if (pass.length < 8 || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)){ err.textContent = t('dyt.pwHint'); return; }      /* 17.7.0 : règle de la maquette */
+    const terms = $('su-terms'); if (terms && !terms.checked){ err.textContent = t('dyt.termsErr'); return; }
     busy = true;
     const btn = $('su-submit'); UIKit.loading(btn, true);
     /* 16.2.0 — no phone number at sign-up (owner, 26/11); the database accepts an empty one */

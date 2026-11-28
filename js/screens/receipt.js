@@ -244,51 +244,42 @@ function renderReceipt(){
       (txId && txId !== ref ? '<div class="receipt-line"><span class="receipt-line-label">' + t('receipt.id') + '</span><span class="receipt-line-value ltr mono sm">' + escapeHtml(txId) + '</span>' + copyBtn(txId) + '</div>' : '') +
     '</div>';
 
-  return '<div class="receipt-view rc rc-' + state + '">' +
-    /* receipt reference: back · logo · share, then one glass ticket (badge, title, rows with icon tiles, highlighted amount) */
+  /* 17.7.0 — maquette DYT, écran 06 : retour · « Reçu d'opération » · partage ; grand ✓ + pastille d'état ; montant ; découpe pointillée ;
+     type, référence copiable, montant payé, taux, frais, date (heure de Mascate) ; « Télécharger le PDF » + « Partager ». Tout vient du VRAI statut et des vraies données. */
+  const stLbl = state === 'success' ? t('dyt.stOk') : state === 'failed' ? t('dyt.stKo') : t('dyt.stWait');
+  let when = '';
+  try { const d0 = new Date(r.createdAt);
+    when = d0.toLocaleDateString(LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB', { timeZone:'Asia/Muscat', day:'numeric', month: LANG === 'ar' ? 'long' : 'short', year:'numeric' }) +
+      (LANG === 'ar' ? '، ' : ', ') + d0.toLocaleTimeString('en-GB', { timeZone:'Asia/Muscat', hour:'2-digit', minute:'2-digit', hour12:false }) + ' ' + t('dyt.muscat'); } catch(e){ when = fmtDate(r.createdAt) + ' ' + fmtTime(r.createdAt); }
+  const paidFmt = (!isIn && state !== 'failed' && hasCost) ? totalFmt : amtFmt;
+  const tail = v => String(v || '').replace(/[^0-9A-Za-z]/g, '').slice(-2);           /* masked as in the board: « DYT •••• 81 » */
+  const partyVal = r.beneficiary && r.beneficiary.yorId ? 'DYT •••• ' + tail(r.beneficiary.yorId) : (r.beneficiary && r.beneficiary.phone ? '•••• ' + tail(r.beneficiary.phone) : '');
+  let rows2 = '';
+  rows2 += rcRow(t('dyt.type'), escapeHtml(eyebrow || title));
+  if (ref) rows2 += '<div class="receipt-row"><span class="receipt-row-label">' + escapeHtml(t('dyt.ref')) + '</span><span class="receipt-row-value"><button type="button" class="dyt-copy" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '" aria-label="' + escapeHtml(t('receipt.copy_ref')) + '">' + icon('copy', 14) + '<span class="ltr num" id="receipt-ref">' + escapeHtml(ref) + '</span></button></span></div>';
+  if (partyVal) rows2 += rcRow(isIn ? t('dyt.from') : t('dyt.to'), '<span class="ltr num">' + escapeHtml(String(partyVal)) + '</span>');
+  rows2 += rcRow(t('dyt.paid'), '<span class="ltr num">' + moneyHtml(paidFmt) + '</span>');
+  if (rateTxt) rows2 += rcRow(t('dyt.rate'), '<span class="ltr num">' + escapeHtml(rateTxt) + '</span>');
+  if (!isIn) rows2 += rcRow(t('dyt.fees'), '<span class="ltr num">' + moneyHtml(feeFmt) + '</span>');
+  rows2 += rcRow(t('dyt.date'), escapeHtml(when));
+  return '<div class="receipt-view rc rc-' + state + ' dyt-rc">' +
     '<div class="receipt-head w-rc-head" data-title="' + escapeHtml(t('dyt.receipt')) + '"><button class="w-sq" data-action="done" aria-label="' + escapeHtml(t('receipt.back_home')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></button>' +
-      '<span class="w-brand"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="DYT" width="150" height="54"><img class="w-d" src="assets/brand/om-logo-horizontal-white.png" alt="" width="150" height="54"></span>' +
       '<button class="w-sq" data-action="share-receipt" aria-label="' + escapeHtml(t('action.share')) + '">' + icon('share', 20) + '</button>' +
     '</div>' +
     '<section class="rc-sheet receipt-panel w-ticket">' +
-      '<div class="receipt-hero">' + rcBadge(state) +
-        '<div class="receipt-title">' + escapeHtml(title) + '</div>' +
+      '<div class="receipt-hero">' + rcBadge(state) + '<span class="dyt-st dyt-st-' + state + '">' + escapeHtml(stLbl) + '</span>' +
+        '<div class="rc-amt ltr num">' + (isIn && state === 'success' ? '+' : '') + moneyHtml(amtFmt) + '</div>' +
+        (destFmt ? '<div class="rc-dest ltr">≈ ' + escapeHtml(destFmt) + '</div>' : '') +
         (eyebrow ? '<div class="rc-eyebrow">' + escapeHtml(eyebrow) + '</div>' : '') +
         (sub ? '<div class="receipt-sub">' + escapeHtml(sub) + '</div>' : '') +
-        '<div class="rc-amt ltr">' + moneyHtml(amtFmt) + '</div>' +
-        (destFmt ? '<div class="rc-dest ltr">≈ ' + escapeHtml(destFmt) + '</div>' : '') +
       '</div>' +
       '<div class="rc-tear" aria-hidden="true"></div>' +
-      '<div class="receipt-benef">' +
-        '<div class="receipt-avatar">' + icon(isCrypto ? 'crypto' : 'user', 22) + '</div>' +
-        '<div class="receipt-benef-body">' +
-          '<div class="receipt-benef-label">' + escapeHtml(partyLabel) + '</div>' +
-          (benName ? '<div class="receipt-benef-name">' + escapeHtml(benName) + '</div>' : '') +
-          (r.beneficiary && r.beneficiary.phone ? '<div class="receipt-benef-phone ltr" dir="ltr">' + escapeHtml(typeof formatPhoneIntl === 'function' ? formatPhoneIntl(r.beneficiary.phone) : r.beneficiary.phone) + '</div>' : '') +
-          (r.beneficiary && r.beneficiary.yorId ? '<div class="receipt-benef-yor ltr">' + escapeHtml(dispId(r.beneficiary.yorId)) + '</div>' : '') +
-
-          (country ? '<div class="receipt-benef-country"><span class="receipt-flag">' + flag(country.iso) + '</span><span>' + escapeHtml(cName) + '</span></div>' : ((isCrypto || r.network) ? '<div class="receipt-benef-country"><span>' + escapeHtml(cName) + '</span></div>' : '')) +
-        '</div>' +
-      '</div>' +
-      (r.network ? '<div class="receipt-service"><div class="receipt-service-body"><div class="receipt-benef-label">' + t('receipt.service') + '</div><div class="receipt-service-name">' + escapeHtml(r.network) + '</div></div></div>' : '') +
-      '<div class="rc-tear" aria-hidden="true"></div>' +
-      '<div class="rc-rows">' + rows + '</div>' +
-      '<div class="rc-tear" aria-hidden="true"></div>' +
-      statement +
+      '<div class="rc-rows">' + rows2 + '</div>' +
     '</section>' +
     '<div class="rc-sheet receipt-panel rc-notice" id="receipt-notice" style="display:none" aria-live="polite"></div>' +
-    /* 12.14.0 — order: download (PDF / PNG), share, copy the reference, print; then another operation and home */
-    /* three glass tiles as in the reference (download, share, home), then the other real actions as small pills */
-    '<div class="receipt-actions rc-acts w-rc-tiles">' +
-      '<button class="w-rc-tile rc-a" data-action="download-pdf" aria-label="' + escapeHtml(t('rc.pdfL')) + '">' + icon('download', 24) + '<span>' + escapeHtml(t('rc.pdf')) + '</span></button>' +
-      '<button class="w-rc-tile rc-a" data-action="share-receipt">' + icon('share', 24) + '<span>' + t('action.share') + '</span></button>' +
-      '<button class="w-rc-tile rc-done" data-action="done">' + icon('home', 24) + '<span>' + t('receipt.back_home') + '</span></button>' +
+    '<div class="dyt-rc-acts">' +
+      (state === 'success' ? '<button class="btn btn-primary" data-action="download-pdf">' + icon('doc', 18) + '<span>' + escapeHtml(t('dyt.pdf')) + '</span></button>' : '') +
+      '<button class="btn btn-ghost" data-action="share-receipt">' + icon('share', 18) + '<span>' + escapeHtml(t('dyt.share')) + '</span></button>' +
     '</div>' +
-    '<div class="w-rc-more">' +
-      '<button class="w-pill rc-a" data-action="download-receipt" aria-label="' + escapeHtml(t('rc.pngL')) + '">' + icon('download', 16) + '<span>' + escapeHtml(t('rc.png')) + '</span></button>' +
-      (ref ? '<button class="w-pill rc-a" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '">' + icon('copy', 16) + '<span>' + escapeHtml(t('rc.copyRef')) + '</span></button>' : '') +
-      '<button class="w-pill rc-a rc-print" data-action="print-receipt">' + icon('doc', 16) + '<span>' + t('receipt.print') + '</span></button>' +
-    '</div>' +
-    (anotherNav ? '<button class="btn btn-primary rc-another" data-nav="' + anotherNav + '">' + t('receipt.another') + '</button>' : '') +
   '</div>';
 }

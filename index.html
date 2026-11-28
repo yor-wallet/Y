@@ -108,6 +108,7 @@
   window.addEventListener('orientationchange',function(){setTimeout(apply,120)},{passive:true});
 })();
 </script>
+<script>(function(){try{if(localStorage.getItem("dyt_remember")==="0"&&!sessionStorage.getItem("dyt_alive")){Object.keys(localStorage).filter(function(k){return /^sb-.*-auth-token/.test(k)}).forEach(function(k){localStorage.removeItem(k)})}sessionStorage.setItem("dyt_alive","1")}catch(e){}})()</script>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>

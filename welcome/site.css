@@ -369,3 +369,7 @@ html[lang="ar"] .svc-h{letter-spacing:0}
 }
 .menu summary{padding:0!important;min-height:44px!important;width:44px;height:44px}
 .menu summary::after{content:none!important;display:none}
+/* the three badges float gently (transform only), never with reduced motion */
+@keyframes hxBob{50%{transform:translate3d(0,-5px,0)}}
+.hx-float{animation:hxBob 3.6s ease-in-out infinite}.hx-float.f2{animation-delay:-1.2s}.hx-float.f3{animation-delay:-2.4s}
+@media (prefers-reduced-motion:reduce){.hx-float{animation:none}}
