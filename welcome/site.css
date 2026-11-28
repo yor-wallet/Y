@@ -373,3 +373,9 @@ html[lang="ar"] .svc-h{letter-spacing:0}
 @keyframes hxBob{50%{transform:translate3d(0,-5px,0)}}
 .hx-float{animation:hxBob 3.6s ease-in-out infinite}.hx-float.f2{animation-delay:-1.2s}.hx-float.f3{animation-delay:-2.4s}
 @media (prefers-reduced-motion:reduce){.hx-float{animation:none}}
+/* 18.0.1 — on a computer the three badges sit around the mascot, never on top of the wallet preview or its « Sample data » label */
+@media (min-width:641px){
+  .hx-float.f1{top:3%;inset-inline-start:46%}
+  .hx-float.f2{bottom:24%;inset-inline-end:-2%}
+  .hx-float.f3{bottom:2%;inset-inline-start:48%}
+}

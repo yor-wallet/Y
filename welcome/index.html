@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr" dir="ltr">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DYT — Portefeuille crypto simple et sûr</title>
-<meta name="description" content="DYT : votre portefeuille crypto en arabe, anglais et français. Adresse de dépôt personnelle avec QR code, échange à prix fixé, marchés en direct, retraits vers la banque ou en crypto.">
+<title>DYT — Simple and safe crypto wallet</title>
+<meta name="description" content="DYT: your crypto wallet in Arabic, English and French. A personal deposit address with its QR code, swaps at a server-fixed price, live markets, withdrawals to a bank or in crypto.">
 <meta name="theme-color" content="#090909">
 <link rel="canonical" href="https://yor-wallet.vercel.app/welcome">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/dyt-icone-32.png">
@@ -13,30 +13,32 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DYT">
 <meta property="og:url" content="https://yor-wallet.vercel.app/welcome">
-<meta property="og:title" content="DYT — Portefeuille crypto simple et sûr">
-<meta property="og:description" content="Déposez, échangez et suivez vos cryptos en arabe, anglais et français.">
-<meta property="og:image" content="https://yor-wallet.vercel.app/assets/share/og-fr.png">
+<meta property="og:title" content="DYT — Simple and safe crypto wallet">
+<meta property="og:description" content="Deposit, swap and track your crypto in Arabic, English and French.">
+<meta property="og:image" content="https://yor-wallet.vercel.app/assets/share/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://yor-wallet.vercel.app/assets/share/og-fr.png">
+<meta name="twitter:image" content="https://yor-wallet.vercel.app/assets/share/og-en.png">
+<link rel="alternate" hreflang="x-default" href="https://yor-wallet.vercel.app/welcome">
 <link rel="alternate" hreflang="fr" href="https://yor-wallet.vercel.app/welcome?lang=fr">
 <link rel="alternate" hreflang="en" href="https://yor-wallet.vercel.app/welcome?lang=en">
 <link rel="alternate" hreflang="ar" href="https://yor-wallet.vercel.app/welcome?lang=ar">
 <link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){var d=document.documentElement,l=(new URLSearchParams(location.search).get("lang")||"").slice(0,2);if(!/^(en|fr|ar)$/.test(l)){try{l=localStorage.getItem("omw.site.lang")||""}catch(e){l=""}}if(l==="ar"){d.lang="ar";d.dir="rtl"}else if(l==="fr"){d.lang="fr"}})()</script>
 <link rel="stylesheet" href="/welcome/site.css">
 <script>(function(){try{var d=document.documentElement,s=sessionStorage;if(matchMedia("(prefers-reduced-motion: reduce)").matches||/[?&]intro=0/.test(location.search))return;if(!/[?&]intro=1/.test(location.search)){if(s.getItem("dyt_intro2")==="1")return;s.setItem("dyt_intro2","1")}d.className+=" hx-intro"}catch(e){}})()</script>
 </head>
 <body>
-<a class="skip" href="#main" data-i="skip">Aller au contenu</a>
+<a class="skip" href="#main" data-i="skip">Skip to content</a>
 
 <header class="top" id="top">
   <div class="wrap top-in">
     <a class="brand" href="/welcome" aria-label="DYT"><img src="/assets/brand/om-logo-horizontal-white.png" alt="DYT" width="150" height="43"></a>
     <nav class="nav" aria-label="Menu">
       <a href="#services" data-i="nav.services">Services</a>
-      <a href="#markets" data-i="nav.markets">Marchés</a>
-      <a href="#security" data-i="nav.security">Sécurité</a>
+      <a href="#markets" data-i="nav.markets">Markets</a>
+      <a href="#security" data-i="nav.security">Security</a>
       <a href="#faq" data-i="nav.faq">Questions</a>
     </nav>
     <div class="top-end">
@@ -45,14 +47,14 @@
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
         <button type="button" data-lang="ar" aria-pressed="false" lang="ar" aria-label="العربية"><span class="l-full">العربية</span><span class="l-short" aria-hidden="true">ع</span></button>
       </div>
-      <a class="btn btn-quiet btn-sm" href="/#/login" data-i="cta.login">Se connecter</a>
-      <a class="btn btn-primary btn-sm" href="/#/signup" data-i="cta.signup">Créer un compte</a>
+      <a class="btn btn-quiet btn-sm" href="/#/login" data-i="cta.login">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="/#/signup" data-i="cta.signup">Create account</a>
       <details class="menu"><summary aria-label="Menu" data-aria="menu"><span></span></summary>
-        <div class="menu-p"><a href="#services" data-i="nav.services">Services</a><a href="#markets" data-i="nav.markets">Marchés</a><a href="#security" data-i="nav.security">Sécurité</a><a href="#faq" data-i="nav.faq">Questions</a><a href="#support" data-i="nav.support">Assistance</a></div>
+        <div class="menu-p"><a href="#services" data-i="nav.services">Services</a><a href="#markets" data-i="nav.markets">Markets</a><a href="#security" data-i="nav.security">Security</a><a href="#faq" data-i="nav.faq">Questions</a><a href="#support" data-i="nav.support">Support</a></div>
       </details>
     </div>
   </div>
-  <div class="wrap top-cta"><a class="btn btn-primary" href="/#/signup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="cta.signup">Créer un compte</span></a><a class="btn btn-ghost" href="/#/login"><svg class="flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span data-i="cta.login">Se connecter</span></a></div>
+  <div class="wrap top-cta"><a class="btn btn-primary" href="/#/signup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="cta.signup">Create account</span></a><a class="btn btn-ghost" href="/#/login"><svg class="flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span data-i="cta.login">Sign in</span></a></div>
 </header>
 
 <main id="main">
@@ -61,23 +63,23 @@
     <svg class="hx-waves" aria-hidden="true" focusable="false" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="hxw" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#c4ef1c" stop-opacity="0"/><stop offset=".18" stop-color="#c4ef1c" stop-opacity=".11"/><stop offset=".6" stop-color="#d0f51d" stop-opacity=".33"/><stop offset=".83" stop-color="#d5fa31" stop-opacity=".69"/><stop offset="1" stop-color="#bddf27" stop-opacity=".08"/></linearGradient></defs><g fill="none" stroke="url(#hxw)" vector-effect="non-scaling-stroke"><path d="M-20 337C166 279 251 286 407 329s219 67 361 3c136-62 221-157 389-103 106 35 194 88 303 44" stroke-width="2"/><path d="M-20 390c166-75 310-58 454-20s249 58 386-9c152-74 221-126 361-75 103 36 191 65 279 30" stroke-width="1.2" opacity=".72"/><path d="M-20 304c130-56 275-51 440-14 163 37 215 57 350-4 144-65 218-146 360-106 100 29 217 95 330 47" opacity=".5"/></g></svg>
     <div class="wrap hx-in">
       <div class="hx-copy">
-        <p class="eyebrow"><span class="hx-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Ton compte en quelques minutes</span></p>
-        <h1 data-i="hero.title" data-html>Ton wallet crypto, <em>simple et sûr.</em></h1>
-        <p class="lead" data-i="hero.lead">Dépose, échange et suis tes cryptos au même endroit. Chaque opération est vérifiée avant d’être créditée.</p>
+        <p class="eyebrow"><span class="hx-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Your account in minutes</span></p>
+        <h1 data-i="hero.title" data-html>Your crypto wallet, <em>simple and safe.</em></h1>
+        <p class="lead" data-i="hero.lead">Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.</p>
         <div class="ctas">
-          <a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Créer un compte</a>
-          <a class="btn btn-ghost" href="/#/login" data-i="cta.login">Se connecter</a>
+          <a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Create account</a>
+          <a class="btn btn-ghost" href="/#/login" data-i="cta.login">Sign in</a>
         </div>
-        <a class="btn btn-link hx-more" href="#services" data-i="cta.discover">Découvrir les services</a>
-        <div class="hx-stats" role="list"><div role="listitem"><strong>0%</strong><span data-i="st.1">frais d’échange</span></div><div role="listitem"><strong>3</strong><span data-i="st.2">langues</span></div><div role="listitem"><strong>24/7</strong><span data-i="st.3">marchés en direct</span></div></div>
+        <a class="btn btn-link hx-more" href="#services" data-i="cta.discover">Explore services</a>
+        <div class="hx-stats" role="list"><div role="listitem"><strong>0%</strong><span data-i="st.1">swap fees</span></div><div role="listitem"><strong>3</strong><span data-i="st.2">languages</span></div><div role="listitem"><strong>24/7</strong><span data-i="st.3">live markets</span></div></div>
       </div>
       <div class="hx-art">
         <div class="hx-halo" aria-hidden="true"></div>
         <svg class="hx-orbit" aria-hidden="true" focusable="false" viewBox="0 0 400 300"><path d="M36 214C-6 170 70 96 190 54s214-34 200 14" fill="none" stroke="#D0F51D" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/><path d="M382 64c2 10 8 15 18 16-10 2-16 7-18 18-2-11-8-16-18-18 10-1 16-6 18-16z" fill="#E7FF76" transform="translate(-8 -4)"/></svg>
-        <figure class="hx-wallet"><img data-shot="home" src="/welcome/img/home-fr.webp" alt="" width="300" height="650" decoding="async"><figcaption data-i="hero.sample">Aperçu · Données d’exemple</figcaption></figure>
+        <figure class="hx-wallet"><img data-shot="home" src="/welcome/img/home-fr.webp" alt="" width="300" height="650" decoding="async"><figcaption data-i="hero.sample">Preview · Sample data</figcaption></figure>
         <figure class="hx-mascot"><picture><source media="(max-width:640px)" srcset="/welcome/img/dyt-mascotte-portrait.webp" width="625" height="795"><img src="/welcome/img/dyt-mascotte-crop.webp" alt="" width="750" height="1386" fetchpriority="high" decoding="async"></picture></figure>
-        <div class="hx-float f1"><span class="hx-dot" aria-hidden="true"></span><span data-i="fl.live">Prix en direct</span></div><div class="hx-float f2"><span class="hx-ok" aria-hidden="true">✓</span><span data-i="fl.ok">Échange confirmé</span></div><div class="hx-float f3"><span data-i="fl.fee">Frais d’échange</span> <b class="num">0%</b></div>
-        <button type="button" class="hx-skip" hidden data-i="hero.skip">Passer l’intro</button>
+        <div class="hx-float f1"><span class="hx-dot" aria-hidden="true"></span><span data-i="fl.live">Live prices</span></div><div class="hx-float f2"><span class="hx-ok" aria-hidden="true">✓</span><span data-i="fl.ok">Swap confirmed</span></div><div class="hx-float f3"><span data-i="fl.fee">Swap fees</span> <b class="num">0%</b></div>
+        <button type="button" class="hx-skip" hidden data-i="hero.skip">Skip intro</button>
       </div>
     </div>
   </section>
@@ -86,30 +88,30 @@
   <section class="markets" id="markets" aria-labelledby="mk-t">
     <div class="wrap">
       <div class="sec-head row">
-        <h2 id="mk-t" data-i="mk.title">Les marchés, en direct</h2>
-        <p class="mk-status" id="mk-status" aria-live="polite"><span class="dot wait"></span><span data-i="mk.loading">Chargement des cours…</span></p>
+        <h2 id="mk-t" data-i="mk.title">Markets, live</h2>
+        <p class="mk-status" id="mk-status" aria-live="polite"><span class="dot wait"></span><span data-i="mk.loading">Loading prices…</span></p>
       </div>
       <div class="ticker" id="ticker" role="list"></div>
-      <p class="note" data-i="mk.note">Cours publics en direct (paires contre USDT), actualisés toutes les 15 secondes. Les cryptomonnaies sont volatiles : leur valeur peut baisser comme monter.</p>
+      <p class="note" data-i="mk.note">Public Binance prices (pairs against USDT), refreshed every 15 seconds. Cryptocurrencies are volatile: their value can go down as well as up.</p>
     </div>
   </section>
 
   <!-- SERVICES -->
   <section class="services" id="services" aria-labelledby="sv-t">
     <div class="wrap">
-      <div class="sec-head"><p class="eyebrow" data-i="sv.eyebrow">Prestations</p><h2 id="sv-t" data-i="sv.title">Toutes les prestations d’DYT</h2>
-        <p class="lead" data-i="sv.lead">Chaque service ci-dessous existe dans l’application aujourd’hui. Vous pouvez le découvrir ici sans créer de compte.</p></div>
-      <nav class="svc-index" aria-label="Prestations"><a href="#svc-dep" data-i="sv.dep.t">Déposer des cryptos</a><a href="#svc-swp" data-i="sv.swp.t">Échanger (Swap)</a><a href="#svc-mkt" data-i="sv.mkt.t">Marchés et Spot</a><a href="#svc-snd" data-i="sv.snd.t">Envoyer à un utilisateur</a><a href="#svc-wd" data-i="sv.wd.t">Retirer</a><a href="#svc-hst" data-i="sv.hst.t">Suivi et historique</a><a href="#svc-acc" data-i="sv.acc.t">Compte et appareils</a></nav>
+      <div class="sec-head"><p class="eyebrow" data-i="sv.eyebrow">Services</p><h2 id="sv-t" data-i="sv.title">Everything DYT offers</h2>
+        <p class="lead" data-i="sv.lead">Every service below exists in the app today. You can explore it here without creating an account.</p></div>
+      <nav class="svc-index" aria-label="Prestations"><a href="#svc-dep" data-i="sv.dep.t">Deposit crypto</a><a href="#svc-swp" data-i="sv.swp.t">Swap</a><a href="#svc-mkt" data-i="sv.mkt.t">Markets and Spot</a><a href="#svc-snd" data-i="sv.snd.t">Send to a user</a><a href="#svc-wd" data-i="sv.wd.t">Withdraw</a><a href="#svc-hst" data-i="sv.hst.t">Tracking and history</a><a href="#svc-acc" data-i="sv.acc.t">Account and devices</a></nav>
       <div class="svc-grid">
-<article class="svc" id="svc-dep"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z"/></svg></span><h3 data-i="sv.dep.t">Déposer des cryptos</h3><p class="svc-p" data-i="sv.dep.p">Recevez Bitcoin, Ethereum, USDT ou XRP sur votre adresse personnelle, créée par notre serveur pour votre compte.</p><p class="svc-h" data-i="sv.how">Comment ça marche</p><ol class="svc-steps"><li><span data-i="sv.dep.s1">Ouvrez Dépôt et choisissez l’actif et le réseau.</span></li><li><span data-i="sv.dep.s2">Copiez votre adresse ou scannez son QR code.</span></li><li><span data-i="sv.dep.s3">Envoyez depuis votre autre portefeuille ou plateforme ; le montant est crédité une fois l’opération vérifiée.</span></li></ol><p class="svc-k"><b data-i="sv.know">Bon à savoir</b> <span data-i="sv.dep.k">Envoyez uniquement l’actif choisi sur le réseau choisi. Si une adresse n’est pas disponible, l’application l’indique : elle n’en invente jamais.</span></p></article>
-<article class="svc" id="svc-swp"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><h3 data-i="sv.swp.t">Échanger (Swap)</h3><p class="svc-p" data-i="sv.swp.p">Convertissez un actif en un autre à un prix fixé par le serveur, valable 30 secondes, sans frais d’échange.</p><p class="svc-h" data-i="sv.how">Comment ça marche</p><ol class="svc-steps"><li><span data-i="sv.swp.s1">Choisissez l’actif à payer, celui à recevoir, puis le montant.</span></li><li><span data-i="sv.swp.s2">Vérifiez le prix et le montant reçu avant de confirmer.</span></li><li><span data-i="sv.swp.s3">Suivez l’opération : « En cours », puis « Confirmé », avec un e-mail dans votre langue.</span></li></ol><p class="svc-k"><b data-i="sv.know">Bon à savoir</b> <span data-i="sv.swp.k">Minimum : 1 USD de valeur. Le prix n’est jamais calculé par votre appareil.</span></p></article>
-<article class="svc" id="svc-mkt"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8M15 8h5v5"/></svg></span><h3 data-i="sv.mkt.t">Marchés et Spot</h3><p class="svc-p" data-i="sv.mkt.p">Suivez BTC, ETH, BNB, SOL, XRP, LTC et USDC : graphique, carnet d’ordres et dernières transactions en temps réel.</p><p class="svc-h" data-i="sv.how">Comment ça marche</p><ol class="svc-steps"><li><span data-i="sv.mkt.s1">Ouvrez Marchés pour voir les cours et vos favoris.</span></li><li><span data-i="sv.mkt.s2">Touchez un actif : son graphique s’affiche sur plusieurs périodes.</span></li><li><span data-i="sv.mkt.s3">Passez sur Spot pour le carnet d’ordres et les dernières transactions.</span></li></ol><p class="svc-k"><b data-i="sv.know">Bon à savoir</b> <span data-i="sv.mkt.k">Cours publics en direct. Les cryptomonnaies sont volatiles : leur valeur peut baisser comme monter.</span></p></article>
-<article class="svc" id="svc-snd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9 6 9-6M3 5h18v14H3z"/></svg></span><h3 data-i="sv.snd.t">Envoyer à un utilisateur</h3><p class="svc-p" data-i="sv.snd.p">Envoyez des cryptos à un autre utilisateur DYT, sans recopier d’adresse blockchain.</p><p class="svc-h" data-i="sv.how">Comment ça marche</p><ol class="svc-steps"><li><span data-i="sv.snd.s1">Touchez Envoyer sur l’accueil.</span></li><li><span data-i="sv.snd.s2">Indiquez l’identifiant DYT ou l’adresse e-mail du destinataire, puis le montant.</span></li><li><span data-i="sv.snd.s3">Vérifiez le récapitulatif, puis confirmez.</span></li></ol><p class="svc-k"><b data-i="sv.know">Bon à savoir</b> <span data-i="sv.snd.k">Le destinataire doit déjà avoir un compte DYT.</span></p></article>
-<article class="svc" id="svc-wd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><h3 data-i="sv.wd.t">Retirer</h3><p class="svc-p" data-i="sv.wd.p">Retirez vers un compte bancaire en rial omanais ou vers une adresse crypto externe.</p><p class="svc-h" data-i="sv.how">Comment ça marche</p><ol class="svc-steps"><li><span data-i="sv.wd.s1">Ouvrez Retrait et choisissez banque ou crypto.</span></li><li><span data-i="sv.wd.s2">Saisissez les informations et le montant ; les frais éventuels s’affichent avant la confirmation.</span></li><li><span data-i="sv.wd.s3">Suivez la demande étape par étape jusqu’à « Confirmé ».</span></li></ol><p class="svc-k"><b data-i="sv.know">Bon à savoir</b> <span data-i="sv.wd.k">Une demande de retrait est vérifiée avant d’être exécutée : elle reste « En cours » jusque-là.</span></p></article>
-<article class="svc" id="svc-hst"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5"/></svg></span><h3 data-i="sv.hst.t">Suivi et historique</h3><p class="svc-p" data-i="sv.hst.p">Chaque opération a son état, son reçu et son e-mail de confirmation dans votre langue.</p><p class="svc-h" data-i="sv.how">Comment ça marche</p><ol class="svc-steps"><li><span data-i="sv.hst.s1">L’historique liste toutes vos opérations.</span></li><li><span data-i="sv.hst.s2">Touchez une opération pour voir son détail et son reçu.</span></li><li><span data-i="sv.hst.s3">Les notifications vous préviennent des mouvements sur votre compte.</span></li></ol><p class="svc-k"><b data-i="sv.know">Bon à savoir</b> <span data-i="sv.hst.k">Rien n’est « confirmé » tant que le serveur ne l’a pas confirmé.</span></p></article>
-<article class="svc" id="svc-acc"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></span><h3 data-i="sv.acc.t">Compte et appareils</h3><p class="svc-p" data-i="sv.acc.p">Arabe, anglais ou français, thème sombre ou clair, et gestion de vos sessions et appareils connectés.</p><p class="svc-h" data-i="sv.how">Comment ça marche</p><ol class="svc-steps"><li><span data-i="sv.acc.s1">Réglages : langue, thème et notifications.</span></li><li><span data-i="sv.acc.s2">Appareils et sessions : voyez où votre compte est ouvert.</span></li><li><span data-i="sv.acc.s3">Aide : questions fréquentes et contact du support.</span></li></ol><p class="svc-k"><b data-i="sv.know">Bon à savoir</b> <span data-i="sv.acc.k">Application web : rien à installer, ou ajoutez-la à l’écran d’accueil de votre téléphone.</span></p></article>
+<article class="svc" id="svc-dep"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z"/></svg></span><h3 data-i="sv.dep.t">Deposit crypto</h3><p class="svc-p" data-i="sv.dep.p">Receive Bitcoin, Ethereum, USDT or XRP on your personal address, created by our server for your account.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.dep.s1">Open Deposit and choose the asset and the network.</span></li><li><span data-i="sv.dep.s2">Copy your address or scan its QR code.</span></li><li><span data-i="sv.dep.s3">Send from your other wallet or platform; the amount is credited once the operation is checked.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.dep.k">Only send the chosen asset on the chosen network. If an address is not available, the app says so: it never makes one up.</span></p></article>
+<article class="svc" id="svc-swp"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><h3 data-i="sv.swp.t">Swap</h3><p class="svc-p" data-i="sv.swp.p">Convert one asset into another at a price fixed by the server, valid for 30 seconds, with no swap fee.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.swp.s1">Choose the asset to pay, the one to receive, then the amount.</span></li><li><span data-i="sv.swp.s2">Check the price and the amount you receive before confirming.</span></li><li><span data-i="sv.swp.s3">Follow the operation: “In progress”, then “Confirmed”, with an e-mail in your language.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.swp.k">Minimum: 1 USD of value. The price is never calculated by your device.</span></p></article>
+<article class="svc" id="svc-mkt"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8M15 8h5v5"/></svg></span><h3 data-i="sv.mkt.t">Markets and Spot</h3><p class="svc-p" data-i="sv.mkt.p">Follow BTC, ETH, BNB, SOL, XRP, LTC and USDC: chart, order book and latest trades in real time.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.mkt.s1">Open Markets to see prices and your favourites.</span></li><li><span data-i="sv.mkt.s2">Tap an asset: its chart shows over several periods.</span></li><li><span data-i="sv.mkt.s3">Go to Spot for the order book and the latest trades.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.mkt.k">Live public prices. Cryptocurrencies are volatile: their value can fall as well as rise.</span></p></article>
+<article class="svc" id="svc-snd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9 6 9-6M3 5h18v14H3z"/></svg></span><h3 data-i="sv.snd.t">Send to a user</h3><p class="svc-p" data-i="sv.snd.p">Send crypto to another DYT user without copying a blockchain address.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.snd.s1">Tap Send on the home screen.</span></li><li><span data-i="sv.snd.s2">Enter the recipient’s DYT ID or e-mail address, then the amount.</span></li><li><span data-i="sv.snd.s3">Check the summary, then confirm.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.snd.k">The recipient must already have an DYT account.</span></p></article>
+<article class="svc" id="svc-wd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><h3 data-i="sv.wd.t">Withdraw</h3><p class="svc-p" data-i="sv.wd.p">Withdraw to an Omani rial bank account or to an external crypto address.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.wd.s1">Open Withdraw and choose bank or crypto.</span></li><li><span data-i="sv.wd.s2">Enter the details and the amount; any fees are shown before you confirm.</span></li><li><span data-i="sv.wd.s3">Follow the request step by step until “Confirmed”.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.wd.k">A withdrawal request is checked before it is carried out: it stays “In progress” until then.</span></p></article>
+<article class="svc" id="svc-hst"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5"/></svg></span><h3 data-i="sv.hst.t">Tracking and history</h3><p class="svc-p" data-i="sv.hst.p">Every operation has its status, its receipt and its confirmation e-mail in your language.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.hst.s1">History lists all your operations.</span></li><li><span data-i="sv.hst.s2">Tap an operation to see its details and receipt.</span></li><li><span data-i="sv.hst.s3">Notifications tell you about movements on your account.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.hst.k">Nothing is “confirmed” until the server has confirmed it.</span></p></article>
+<article class="svc" id="svc-acc"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></span><h3 data-i="sv.acc.t">Account and devices</h3><p class="svc-p" data-i="sv.acc.p">Arabic, English or French, dark or light theme, and management of your sessions and connected devices.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.acc.s1">Settings: language, theme and notifications.</span></li><li><span data-i="sv.acc.s2">Devices and sessions: see where your account is open.</span></li><li><span data-i="sv.acc.s3">Help: frequently asked questions and support contact.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.acc.k">Web app: nothing to install, or add it to your phone’s home screen.</span></p></article>
       </div>
-      <div class="ctas center"><a class="btn btn-primary" href="/#/signup" data-i="sv.cta">Créer un compte pour les utiliser</a></div>
+      <div class="ctas center"><a class="btn btn-primary" href="/#/signup" data-i="sv.cta">Create account to use them</a></div>
     </div>
   </section>
 
@@ -117,22 +119,22 @@
   <section class="features" id="features" aria-labelledby="ft-t">
     <div class="wrap">
       <div class="sec-head">
-        <p class="eyebrow" data-i="ft.eyebrow">Fonctionnalités</p>
-        <h2 id="ft-t" data-i="ft.title">Tout ce qu’il faut, rien de superflu</h2>
+        <p class="eyebrow" data-i="ft.eyebrow">Features</p>
+        <h2 id="ft-t" data-i="ft.title">Everything you need, nothing superfluous</h2>
       </div>
       <div class="grid">
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg></span>
-          <h3 data-i="f1.t">Votre adresse de dépôt</h3><p data-i="f1.p">Une adresse personnelle par réseau, créée par notre serveur pour votre compte, avec son QR code. Bitcoin, Ethereum, USDT et XRP.</p></article>
+          <h3 data-i="f1.t">Your deposit address</h3><p data-i="f1.p">A personal address per network, created by our server for your account, with its QR code. Bitcoin, Ethereum, USDT and XRP.</p></article>
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>
-          <h3 data-i="f2.t">Swap à prix fixé</h3><p data-i="f2.p">Le prix est fixé par le serveur au moment de la demande et reste valable 30 secondes. Aucun frais d’échange. Vous voyez exactement ce que vous recevrez.</p></article>
+          <h3 data-i="f2.t">Swap at a fixed price</h3><p data-i="f2.p">The price is fixed by the server when you ask and stays valid for 30 seconds. No swap fee. You see exactly what you will receive.</p></article>
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></span>
-          <h3 data-i="f3.t">Spot et marchés en direct</h3><p data-i="f3.p">Graphiques, carnet d’ordres et dernières transactions en temps réel pour BTC, ETH, BNB, SOL, XRP, LTC et USDC.</p></article>
+          <h3 data-i="f3.t">Spot and live markets</h3><p data-i="f3.p">Charts, order book and latest trades in real time for BTC, ETH, BNB, SOL, XRP, LTC and USDC.</p></article>
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-          <h3 data-i="f4.t">Envoyer à un utilisateur</h3><p data-i="f4.p">Envoyez des cryptos à un autre utilisateur DYT avec son identifiant ou son adresse e-mail, sans adresse blockchain à recopier.</p></article>
+          <h3 data-i="f4.t">Send to a user</h3><p data-i="f4.p">Send crypto to another DYT user with their ID or e-mail address, with no blockchain address to copy.</p></article>
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span>
-          <h3 data-i="f5.t">Retraits banque et crypto</h3><p data-i="f5.p">Retirez vers un compte bancaire en rial omanais ou vers une adresse crypto. Chaque demande est suivie étape par étape.</p></article>
+          <h3 data-i="f5.t">Bank and crypto withdrawals</h3><p data-i="f5.p">Withdraw to a bank account in Omani rial or to a crypto address. Every request is followed step by step.</p></article>
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>
-          <h3 data-i="f6.t">Arabe, anglais, français</h3><p data-i="f6.p">L’application et les e-mails parlent votre langue, avec une mise en page de droite à gauche pour l’arabe.</p></article>
+          <h3 data-i="f6.t">Arabic, English, French</h3><p data-i="f6.p">The app and the e-mails speak your language, with a right-to-left layout for Arabic.</p></article>
       </div>
     </div>
   </section>
@@ -141,16 +143,16 @@
   <section class="show" aria-labelledby="sh-t">
     <div class="wrap show-in">
       <div class="show-copy">
-        <p class="eyebrow" data-i="sh.eyebrow">L’application</p>
-        <h2 id="sh-t" data-i="sh.title">Pensée pour le téléphone</h2>
-        <p class="lead" data-i="sh.lead">Une interface sombre et claire, rehaussée de jaune, des montants lisibles, et l’état de chaque opération toujours visible : soumise, en cours, confirmée.</p>
+        <p class="eyebrow" data-i="sh.eyebrow">The app</p>
+        <h2 id="sh-t" data-i="sh.title">Designed for the phone</h2>
+        <p class="lead" data-i="sh.lead">A dark, clear interface with yellow accents, readable amounts, and the status of every operation always visible: submitted, in progress, confirmed.</p>
         <div class="tabs" role="tablist" aria-label="Écrans">
-          <button role="tab" aria-selected="true" data-tab="home" data-i="tab.home">Accueil</button>
-          <button role="tab" aria-selected="false" data-tab="markets" data-i="tab.markets">Marchés</button>
+          <button role="tab" aria-selected="true" data-tab="home" data-i="tab.home">Home</button>
+          <button role="tab" aria-selected="false" data-tab="markets" data-i="tab.markets">Markets</button>
           <button role="tab" aria-selected="false" data-tab="spot" data-i="tab.spot">Spot</button>
           <button role="tab" aria-selected="false" data-tab="swap" data-i="tab.swap">Swap</button>
         </div>
-        <p class="note" data-i="sh.note">Captures réelles de l’application (données d’exemple).</p>
+        <p class="note" data-i="sh.note">Real screenshots of the app (sample data).</p>
       </div>
       <figure class="phone p-show"><img id="show-img" src="/welcome/img/home-fr.webp" alt="" width="300" height="650" loading="lazy" decoding="async"></figure>
     </div>
@@ -159,11 +161,11 @@
   <!-- HOW -->
   <section class="how" aria-labelledby="hw-t">
     <div class="wrap">
-      <div class="sec-head"><p class="eyebrow" data-i="hw.eyebrow">Démarrer</p><h2 id="hw-t" data-i="hw.title">Trois étapes</h2></div>
+      <div class="sec-head"><p class="eyebrow" data-i="hw.eyebrow">Get started</p><h2 id="hw-t" data-i="hw.title">Three steps</h2></div>
       <ol class="steps">
-        <li><span class="n">1</span><h3 data-i="s1.t">Créez votre compte</h3><p data-i="s1.p">Prénom, nom, e-mail et mot de passe, sans numéro de téléphone. Confirmez votre adresse e-mail grâce au lien reçu.</p></li>
-        <li><span class="n">2</span><h3 data-i="s2.t">Protégez-le par un code</h3><p data-i="s2.p">Choisissez votre code à 6 chiffres : il est demandé au-delà de 500 USD et pour chaque envoi ou retrait de crypto. Ajoutez si vous le souhaitez la vérification en deux étapes à la connexion.</p></li>
-        <li><span class="n">3</span><h3 data-i="s3.t">Déposez et échangez</h3><p data-i="s3.p">Copiez votre adresse de dépôt ou scannez son QR code, puis suivez vos actifs et les marchés en direct.</p></li>
+        <li><span class="n">1</span><h3 data-i="s1.t">Create your account</h3><p data-i="s1.p">First name, last name, e-mail and password — no phone number. Confirm your e-mail address with the link you receive.</p></li>
+        <li><span class="n">2</span><h3 data-i="s2.t">Protect it with a code</h3><p data-i="s2.p">Choose your 6-digit code: it is asked for operations above 500 USD and for every crypto send or withdrawal. Add two-step verification at sign-in if you wish.</p></li>
+        <li><span class="n">3</span><h3 data-i="s3.t">Deposit and swap</h3><p data-i="s3.p">Copy your deposit address or scan its QR code, then follow your assets and the markets live.</p></li>
       </ol>
     </div>
   </section>
@@ -171,16 +173,16 @@
   <!-- SECURITY -->
   <section class="security" id="security" aria-labelledby="sc-t">
     <div class="wrap sec-grid">
-      <div class="sec-head"><p class="eyebrow" data-i="sc.eyebrow">Sécurité</p><h2 id="sc-t" data-i="sc.title">Votre argent n’est crédité qu’une fois vérifié</h2>
-        <p class="lead" data-i="sc.lead">Nous préférons une opération « en cours » honnête à une fausse confirmation.</p></div>
+      <div class="sec-head"><p class="eyebrow" data-i="sc.eyebrow">Security</p><h2 id="sc-t" data-i="sc.title">Your money is credited only once checked</h2>
+        <p class="lead" data-i="sc.lead">We prefer an honest « in progress » to a false confirmation.</p></div>
       <ul class="checks">
-        <li><b data-i="k1.t">Vérification avant crédit</b><span data-i="k1.p">Envois, échanges et retraits restent « en cours » jusqu’à leur vérification ; un seul crédit, un seul e-mail de confirmation.</span></li>
-        <li><b data-i="k2.t">Un code au-delà de 500 USD</b><span data-i="k2.p">Au-delà de 500 USD (ou leur équivalent), et pour chaque envoi ou retrait de crypto, votre code à 6 chiffres est vérifié par notre serveur. Aucune biométrie ne valide une transaction.</span></li>
-        <li><b data-i="k3.t">Prix fixés côté serveur</b><span data-i="k3.p">Le prix d’un échange vient du marché en direct et est fixé par notre serveur, jamais par l’appareil.</span></li>
-        <li><b data-i="k4.t">Adresses réelles uniquement</b><span data-i="k4.p">Une adresse de dépôt n’est jamais inventée : si le serveur n’en a pas, l’application le dit clairement.</span></li>
-        <li><b data-i="k5.t">Chaque compte ne voit que ses données</b><span data-i="k5.p">Les règles d’accès de la base de données limitent chaque compte à ses propres informations.</span></li>
-        <li><b data-i="k7.t">Vérification en deux étapes</b><span data-i="k7.p">Facultative : un code d’application d’authentification à chaque connexion, vérifié par le serveur, sans numéro de téléphone.</span></li>
-        <li><b data-i="k6.t">Clés des adresses protégées</b><span data-i="k6.p">Les clés des adresses de dépôt sont générées et conservées chiffrées côté serveur, jamais dans l’application.</span></li>
+        <li><b data-i="k1.t">Checked before credit</b><span data-i="k1.p">Sends, swaps and withdrawals stay « in progress » until they are checked; one credit, one confirmation e-mail.</span></li>
+        <li><b data-i="k2.t">A code above 500 USD</b><span data-i="k2.p">Above 500 USD (or its equivalent), and for every crypto send or withdrawal, your 6-digit code is checked by our server. No biometrics are used to validate a transaction.</span></li>
+        <li><b data-i="k3.t">Prices fixed on the server</b><span data-i="k3.p">A swap price comes from the live market and is fixed by our server, never by the device.</span></li>
+        <li><b data-i="k4.t">Real addresses only</b><span data-i="k4.p">A deposit address is never made up: if the server has none, the app says so clearly.</span></li>
+        <li><b data-i="k5.t">Each account only sees its own data</b><span data-i="k5.p">The database access rules limit each account to its own information.</span></li>
+        <li><b data-i="k7.t">Two-step verification</b><span data-i="k7.p">Optional: a code from an authenticator app at every sign-in, checked by the server — no phone number needed.</span></li>
+        <li><b data-i="k6.t">Address keys are protected</b><span data-i="k6.p">Deposit address keys are generated and kept encrypted on the server, never in the app.</span></li>
       </ul>
     </div>
   </section>
@@ -188,26 +190,26 @@
   <!-- FAQ -->
   <section class="faq" id="faq" aria-labelledby="fq-t">
     <div class="wrap narrow">
-      <div class="sec-head"><p class="eyebrow" data-i="fq.eyebrow">Questions</p><h2 id="fq-t" data-i="fq.title">Questions fréquentes</h2></div>
-      <details><summary data-i="q1">Comment créer un compte ?</summary><p data-i="a1">Touchez « Créer un compte », indiquez votre prénom, votre nom, votre e-mail et un mot de passe d’au moins 8 caractères, puis ouvrez le lien de confirmation envoyé par e-mail.</p></details>
-      <details><summary data-i="q2">Quelles cryptomonnaies puis-je utiliser ?</summary><p data-i="a2">Dépôts en Bitcoin, Ethereum, USDT et XRP. Échanges et marchés : BTC, ETH, USDT, USDC, BNB, SOL, XRP et LTC.</p></details>
-      <details><summary data-i="q3">Y a-t-il des frais ?</summary><p data-i="a3">Les échanges (Swap) sont sans frais. Pour un retrait, les frais éventuels (par exemple les frais de réseau) sont affichés avant que vous confirmiez.</p></details>
-      <details><summary data-i="q4">Pourquoi mon opération est-elle « en cours » ?</summary><p data-i="a4">Chaque opération est vérifiée avant d’être créditée. Elle passe ensuite à « Confirmé », et vous recevez un e-mail dans votre langue.</p></details>
-      <details><summary data-i="q5">Existe-t-il une application Android ?</summary><p data-i="a5">L’application fonctionne dès maintenant dans le navigateur de votre téléphone et de votre ordinateur. Une application Android est en préparation.</p></details>
-      <details><summary data-i="q6">J’ai oublié mon mot de passe.</summary><p data-i="a6">Sur l’écran de connexion, touchez « Mot de passe oublié » et indiquez votre e-mail : vous recevez un lien pour en choisir un nouveau.</p></details>
-      <details><summary data-i="q7">Quelles langues sont disponibles ?</summary><p data-i="a7">Arabe, anglais et français, y compris pour les e-mails ; l’arabe s’affiche de droite à gauche.</p></details>
-      <details><summary data-i="q8">Puis-je explorer sans créer de compte ?</summary><p data-i="a8">Oui : ce site présente les prestations et les cours en direct sans inscription. Un compte n’est nécessaire que pour utiliser votre portefeuille.</p></details>
-      <details><summary data-i="q9">Je ne reconnais pas une activité sur mon compte.</summary><p data-i="a9">Changez votre mot de passe, puis contactez immédiatement le support par e-mail.</p></details>
-      <details><summary data-i="q10">Comment contacter le support ?</summary><p data-i="a10">Par e-mail à yordigitalefinance@gmail.com, ou depuis l’écran Aide de l’application.</p></details>
+      <div class="sec-head"><p class="eyebrow" data-i="fq.eyebrow">Questions</p><h2 id="fq-t" data-i="fq.title">Frequently asked questions</h2></div>
+      <details><summary data-i="q1">How do I create an account?</summary><p data-i="a1">Tap « Create account », enter your first name, last name, e-mail and a password of at least 8 characters, then open the confirmation link sent by e-mail.</p></details>
+      <details><summary data-i="q2">Which cryptocurrencies can I use?</summary><p data-i="a2">Deposits in Bitcoin, Ethereum, USDT and XRP. Swaps and markets: BTC, ETH, USDT, USDC, BNB, SOL, XRP and LTC.</p></details>
+      <details><summary data-i="q3">Are there fees?</summary><p data-i="a3">Swaps are free. For a withdrawal, any fee (for example the network fee) is shown before you confirm.</p></details>
+      <details><summary data-i="q4">Why is my operation « in progress »?</summary><p data-i="a4">Every operation is checked before it is credited. It then turns « Confirmed » and you receive an e-mail in your language.</p></details>
+      <details><summary data-i="q5">Is there an Android app?</summary><p data-i="a5">The app already works in the browser of your phone and computer. An Android app is being prepared.</p></details>
+      <details><summary data-i="q6">I forgot my password.</summary><p data-i="a6">On the sign-in screen, tap “Forgot password” and enter your e-mail: you receive a link to choose a new one.</p></details>
+      <details><summary data-i="q7">Which languages are available?</summary><p data-i="a7">Arabic, English and French, including e-mails; Arabic is shown right to left.</p></details>
+      <details><summary data-i="q8">Can I explore without an account?</summary><p data-i="a8">Yes: this site shows the services and live prices without signing up. An account is only needed to use your wallet.</p></details>
+      <details><summary data-i="q9">I do not recognise an activity on my account.</summary><p data-i="a9">Change your password, then contact support by e-mail straight away.</p></details>
+      <details><summary data-i="q10">How do I contact support?</summary><p data-i="a10">By e-mail at yordigitalefinance@gmail.com, or from the Help screen of the app.</p></details>
     </div>
   </section>
 
   <!-- SUPPORT -->
   <section class="support" id="support" aria-labelledby="su-t">
     <div class="wrap narrow support-in">
-      <div><p class="eyebrow" data-i="su.eyebrow">Assistance</p><h2 id="su-t" data-i="su.title">Une question ? Écrivez-nous.</h2>
-        <p class="lead" data-i="su.p">Le support répond par e-mail. Dans l’application, l’écran Aide réunit les questions fréquentes et le même contact.</p></div>
-      <a class="btn btn-primary" href="mailto:yordigitalefinance@gmail.com" data-i="su.btn">Écrire au support</a>
+      <div><p class="eyebrow" data-i="su.eyebrow">Support</p><h2 id="su-t" data-i="su.title">A question? Write to us.</h2>
+        <p class="lead" data-i="su.p">Support replies by e-mail. In the app, the Help screen gathers the frequently asked questions and the same contact.</p></div>
+      <a class="btn btn-primary" href="mailto:yordigitalefinance@gmail.com" data-i="su.btn">Write to support</a>
     </div>
   </section>
 
@@ -215,26 +217,26 @@
   <section class="final">
     <div class="wrap final-in">
       <img src="/welcome/img/app-icon.webp" alt="" width="96" height="96" decoding="async">
-      <h2 data-i="fn.title">Prêt à commencer ?</h2>
-      <p data-i="fn.p">Créez votre compte en quelques minutes.</p>
-      <div class="ctas center"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Créer un compte</a><a class="btn btn-ghost" href="/#/login" data-i="cta.login">Se connecter</a></div>
+      <h2 data-i="fn.title">Ready to start?</h2>
+      <p data-i="fn.p">Create your account in a few minutes.</p>
+      <div class="ctas center"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Create account</a><a class="btn btn-ghost" href="/#/login" data-i="cta.login">Sign in</a></div>
     </div>
   </section>
 </main>
-<div class="m-cta" aria-hidden="true"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup" tabindex="-1">Créer un compte</a></div>
+<div class="m-cta" aria-hidden="true"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup" tabindex="-1">Create account</a></div>
 
 <footer class="foot">
   <div class="wrap foot-in">
     <div><img src="/assets/brand/om-logo-horizontal-white.png" alt="DYT" width="130" height="37" loading="lazy">
-      <p data-i="ftr.p">Portefeuille crypto en arabe, anglais et français.</p></div>
+      <p data-i="ftr.p">Crypto wallet in Arabic, English and French.</p></div>
     <div class="foot-links">
-      <a href="/#/login" data-i="cta.login">Se connecter</a>
-      <a href="/#/signup" data-i="cta.signup">Créer un compte</a>
-      <a href="mailto:yordigitalefinance@gmail.com" data-i="ftr.contact">Nous contacter</a>
+      <a href="/#/login" data-i="cta.login">Sign in</a>
+      <a href="/#/signup" data-i="cta.signup">Create account</a>
+      <a href="mailto:yordigitalefinance@gmail.com" data-i="ftr.contact">Contact us</a>
     </div>
   </div>
   <div class="wrap foot-legal">
-    <p data-i="ftr.risk">Les cryptomonnaies sont des actifs volatils : leur valeur peut baisser. N’investissez que ce que vous pouvez vous permettre de perdre. Cours affichés : API publique de Binance.</p>
+    <p data-i="ftr.risk">Cryptocurrencies are volatile assets: their value can go down. Only invest what you can afford to lose. Prices shown: Binance public API.</p>
     <p>© <span id="yr">2026</span> DYT</p>
   </div>
 </footer>

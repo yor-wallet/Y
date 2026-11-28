@@ -15,7 +15,8 @@ async function site(opts = {}){
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED/.test(m.text())) errs.push(m.text()); });
   await page.route(/binance\.vision/, r => opts.offline ? r.abort() : r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
     body: JSON.stringify(MK.map(([s, p, c]) => ({ symbol: s, lastPrice: p, priceChangePercent: c }))) }));
-  await page.goto(url + 'welcome/index.html'); await page.waitForTimeout(1200);
+  const L = opts.lang || ({ 'fr-FR':'fr', 'ar-OM':'ar', 'en-US':'en' })[opts.locale || 'fr-FR'];      /* 18.0.0 : English by default; a test asks for its language like a shared link */
+  await page.goto(url + 'welcome/index.html' + (opts.noLang ? '' : '?lang=' + L)); await page.waitForTimeout(1200);
   return { ctx, page, errs };
 }
 {
@@ -45,7 +46,7 @@ async function site(opts = {}){
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
     assert.match(await page.locator('h1').innerText(), /محفظتك للعملات الرقمية، بسيطة وآمنة/);
     assert.match(await page.locator('img[data-shot="home"]').getAttribute('src'), /home-ar\.webp/);
-    await page.reload(); await page.waitForTimeout(800);
+    await page.goto(url + 'welcome/index.html');      /* the saved choice, without a ?lang= link */ await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'ar');
     await page.click('[data-lang="en"]'); await page.waitForTimeout(200);
     assert.match(await page.locator('h1').innerText(), /Your crypto wallet, simple and safe/);
@@ -76,11 +77,11 @@ async function site(opts = {}){
   await ok('partage : balises Open Graph absolues sur le site en ligne, image 1200 x 630, aucun ancien domaine', async () => {
     const html = await page.content();
     assert.doesNotMatch(html, /netlify/);
-    assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /^https:\/\/yor-wallet\.vercel\.app\/assets\/share\/og-fr\.png$/);
+    assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /^https:\/\/yor-wallet\.vercel\.app\/assets\/share\/og-en\.png$/);
     assert.equal(await page.locator('meta[property="og:image:width"]').getAttribute('content'), '1200');
     assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://yor-wallet.vercel.app/welcome');
-    assert.equal(await page.locator('link[rel="alternate"][hreflang]').count(), 3);
+    assert.equal(await page.locator('link[rel="alternate"][hreflang]').count(), 4);      /* fr, en, ar + x-default (anglais) */
   });
   await ok('un prix qui bouge : la carte reste (mise à jour sur place) et le chiffre clignote vert / rouge', async () => {
     await page.evaluate(() => { document.querySelector('#ticker .tk[data-sym="BTC"]').__same = true; });
@@ -236,6 +237,21 @@ async function site(opts = {}){
     });
     await fb.close();
   }
+}
+{
+  console.log('\n[18.0.0 — langue par défaut]');
+  const { ctx, page } = await site({ locale: 'fr-FR', noLang: true });
+  await ok('nouveau visiteur (navigateur en français, aucun choix enregistré) : le site s’ouvre en anglais', async () => {
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+    assert.match(await page.locator('h1').innerText(), /Your crypto wallet, simple and safe/);
+    assert.equal(await page.title(), 'DYT — Simple and safe crypto wallet');
+  });
+  await ok('le choix du visiteur est retenu : FR puis rechargement = français, titre avec sa partie en couleur', async () => {
+    await page.click('[data-lang="fr"]'); await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), 'fr');
+    assert.equal(await page.locator('h1 em').innerText(), 'simple et sûr.');
+  });
+  await ctx.close();
 }
 await browser.close(); srv.close();
 console.log(failed ? '\n' + failed + ' FAILED' : '\nALL PASSED');

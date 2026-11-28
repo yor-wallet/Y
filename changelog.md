@@ -1,3 +1,13 @@
+# DYT 18.0.1 (web) — site vérifié et amélioré
+
+- **Site `/welcome` écrit en anglais** (langue par défaut) : plus d'éclair de texte français au chargement ; titre, description, Open Graph et image de partage en anglais (`og-en.png`), lien `hreflang="x-default"`. Le français devient un dictionnaire comme l'arabe.
+- **Langue choisie appliquée avant le premier affichage** (lien `?lang=` ou choix enregistré) : une page arabe ne saute plus de gauche à droite.
+- **Correction** : en revenant au français, le titre perdait sa partie en couleur (« simple et sûr. »).
+- **Ordinateur** : les trois badges sont placés autour de la mascotte, plus sur l'aperçu du portefeuille.
+- **Tests du site** : nouvelle vérification « nouveau visiteur au navigateur français → anglais », choix retenu au rechargement.
+
+---
+
 # DYT 18.0.0 (web) — maquette DYT en ligne, anglais par défaut
 
 - **Langue** : anglais par défaut pour toute nouvelle personne (application et site `/welcome`) ; un choix de langue déjà enregistré est conservé. Le changement reste possible à tout moment (FR / EN / العربية).
