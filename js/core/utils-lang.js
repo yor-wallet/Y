@@ -12,14 +12,7 @@ const DeviceLang = (() => {
   const KEY = 'yor_device_lang', CHOSEN = 'yor_lang_chosen', OK = ['en','fr','ar'];
   function read(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function write(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
-  function detect(){
-    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
-    for (const l of list){
-      const c = String(l || '').toLowerCase().slice(0, 2);
-      if (OK.indexOf(c) >= 0) return c;
-    }
-    return 'en';
-  }
+  function detect(){ return 'en'; }      /* 18.0.0 (propriétaire) : anglais par défaut pour toute nouvelle personne ; un choix enregistré est toujours gardé */
   function get(){ const v = read(KEY); return OK.indexOf(v) >= 0 ? v : detect(); }
   function set(l){ if (OK.indexOf(l) >= 0){ write(KEY, l); write(CHOSEN, '1'); } }
   function hasChosen(){ return read(CHOSEN) === '1'; }

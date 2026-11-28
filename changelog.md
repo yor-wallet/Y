@@ -1,3 +1,12 @@
+# DYT 18.0.0 (web) — maquette DYT en ligne, anglais par défaut
+
+- **Langue** : anglais par défaut pour toute nouvelle personne (application et site `/welcome`) ; un choix de langue déjà enregistré est conservé. Le changement reste possible à tout moment (FR / EN / العربية).
+- **Maquette mobile DYT** (guide du propriétaire) : accueil, connexion (« Rester connecté » réel), création de compte (conditions obligatoires, règle 8 caractères + chiffre + symbole), portefeuille, échange (bandeau 30 s), reçu ; polices Satoshi + IBM Plex Sans Arabic auto-hébergées ; palette #090B09 / #D0F51D.
+- **Accueil public** refait (cahier des charges DYT), icône « Orbite Y » dans le manifeste.
+- **E-mails** : la file d'envoi est active (bienvenue, nouvel inscrit pour l'administrateur, confirmations de transactions) ; aucun envoi en échec ces 10 derniers jours.
+
+---
+
 # DYT 17.5.0 (web) — kit iOS 27 : logos officiels, boutons en verre, ouverture cinématique, Apparence et Langue
 
 Demande du propriétaire (28/11) : appliquer le « Kit DYT — partie 2 » (`04_iOS27_UI_KIT.md`, `05_ios27-glass.css`, logos crypto officiels).

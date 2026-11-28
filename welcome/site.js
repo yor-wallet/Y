@@ -89,7 +89,7 @@
   FR['mk.live'] = 'En direct · mis à jour à {t}'; FR['mk.off'] = 'Cours indisponibles pour le moment'; FR['mk.stale'] = 'Dernier cours relevé à {t}';
   T.fr = FR;
   const store = { get(){ try { return localStorage.getItem('omw.site.lang'); } catch(e){ return null; } }, set(v){ try { localStorage.setItem('omw.site.lang', v); } catch(e){} } };
-  const pick = () => { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2); if (T[q]) { store.set(q); return q; } const s = store.get(); if (s && T[s]) return s; const n = (navigator.language || 'fr').slice(0, 2); return T[n] ? n : 'fr'; };
+  const pick = () => { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2); if (T[q]) { store.set(q); return q; } const s = store.get(); if (s && T[s]) return s; return 'en'; };      /* 18.0.0 : anglais par défaut pour un nouveau visiteur */
   let lang = pick(), shot = 'home';
   const t = k => (T[lang] && T[lang][k]) || FR[k] || '';
 
