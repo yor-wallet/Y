@@ -324,3 +324,46 @@ html[lang="ar"] .svc-h{letter-spacing:0}
 @media (max-width:360px){.langs button{min-width:38px;font-size:12px}.brand img{height:24px}}
 
 @media (max-width:560px){.ctas .btn{white-space:normal;text-align:center;padding-block:12px}}
+
+/* ===== maquette DYT (écran 01 Accueil) : point vert, titre en deux couleurs, badges flottants, trois chiffres, boutons collants sur téléphone ===== */
+.hero h1 em{font-style:normal;color:#D0F51D}
+.hx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5BE38A;box-shadow:0 0 0 4px rgba(91,227,138,.18)}
+.hx-copy .eyebrow{display:flex;align-items:center;gap:8px;text-transform:none}
+.hx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px;max-width:420px}
+.hx-stats div{padding:10px 6px;border-radius:14px;background:#151916;border:1px solid rgba(245,247,241,.10);text-align:center}
+.hx-stats strong{display:block;font-size:16px;font-weight:900}
+.hx-stats span{font-size:11.5px;color:#B7BEB1}
+.hx-float{position:absolute;z-index:2;display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:13px;font-size:12px;font-weight:700;background:rgba(21,25,22,.9);border:1px solid rgba(245,247,241,.10);box-shadow:0 10px 24px -10px #000;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#F5F7F1}
+.hx-float b{color:#D0F51D}
+.hx-ok{width:18px;height:18px;border-radius:50%;background:#5BE38A;color:#06210F;display:grid;place-items:center;font-size:11px;font-weight:900}
+.hx-float.f1{top:6%;inset-inline-start:0}.hx-float.f2{bottom:22%;inset-inline-end:0}.hx-float.f3{bottom:4%;inset-inline-start:8%}
+.top-cta{display:none}
+@media (max-width:640px){
+  .top-cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;padding-bottom:12px}
+  .top-cta .btn{min-height:48px;border-radius:14px;padding:0 10px;font-size:14px;gap:6px}
+  .top-cta .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  [dir="rtl"] .top-cta .flip{transform:scaleX(-1)}
+  .top-cta .btn-primary{background:#D0F51D;color:#111507}
+  .top-cta .btn-ghost{background:rgba(21,25,22,.75);border:1.5px solid rgba(245,247,241,.18);color:#F5F7F1}
+  .hx-copy .ctas,.hx-more,.m-cta{display:none!important}
+  .hx-wallet{display:none}
+  .hx-copy .eyebrow{margin-top:6px}
+  .hx-art{aspect-ratio:auto;height:262px;max-width:none;margin-top:4px}
+  .hx-mascot{inset:0 26px;width:auto;aspect-ratio:auto;height:100%;border-radius:26px}
+  .hx-mascot img{object-position:50% 18%}
+  .hx-float.f1{top:16px}.hx-float.f2{bottom:56px}.hx-float.f3{bottom:10px;inset-inline-start:10px}
+  .hx-stats{max-width:none;margin-top:0}
+  .hero h1{font-size:31px;line-height:1.08;font-weight:900;letter-spacing:-.025em}
+  [dir="rtl"] .hero h1{font-size:28px;line-height:1.4;font-weight:700;letter-spacing:0}
+  .hx-in{gap:16px}
+}
+@media (max-width:640px){.top-cta .btn{min-width:0;white-space:normal;line-height:1.2}}
+@media (max-width:350px){.top-cta .btn svg{display:none}.top-cta{gap:8px}}
+@media (max-width:640px){
+  .hx-in{display:flex;flex-direction:column;gap:16px}
+  .hx-copy{display:contents}
+  .hx-copy > *{order:1}
+  .hx-art{order:2;width:100%}
+  .hx-stats{order:3;width:100%;margin-top:0}
+  .menu,.menu summary{overflow:visible}
+}

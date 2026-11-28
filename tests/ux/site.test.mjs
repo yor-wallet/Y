@@ -24,7 +24,7 @@ async function site(opts = {}){
   await ok('chargé sans erreur, sans défilement horizontal sur téléphone', async () => {
     assert.deepEqual(errs, []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-    assert.match(await page.locator('h1').innerText(), /Vos cryptos, au même endroit/);
+    assert.match(await page.locator('h1').innerText(), /Ton wallet crypto, simple et sûr/);
   });
   await ok('cours réels : six actifs, prix et variation, état « En direct »', async () => {
     assert.equal(await page.locator('#ticker .tk').count(), 6);
@@ -43,12 +43,12 @@ async function site(opts = {}){
   await ok('arabe : de droite à gauche, textes et captures en arabe ; choix retenu', async () => {
     await page.click('[data-lang="ar"]'); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
-    assert.match(await page.locator('h1').innerText(), /عملاتك الرقمية في مكان واحد/);
+    assert.match(await page.locator('h1').innerText(), /محفظتك للعملات الرقمية، بسيطة وآمنة/);
     assert.match(await page.locator('img[data-shot="home"]').getAttribute('src'), /home-ar\.webp/);
     await page.reload(); await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'ar');
     await page.click('[data-lang="en"]'); await page.waitForTimeout(200);
-    assert.match(await page.locator('h1').innerText(), /Your crypto, all in one place/);
+    assert.match(await page.locator('h1').innerText(), /Your crypto wallet, simple and safe/);
   });
   await ok('identité Noir & Jaune : aucune couleur bleue dessinée par la feuille de style, thème sombre, marque « Arche », icône actuelle', async () => {
     const blues = await page.evaluate(() => {
@@ -135,7 +135,7 @@ async function site(opts = {}){
 }
 {
   console.log('\n[site vitrine — prestations (16.1.0)]');
-  for (const [loc, lang, titre, bouton] of [['fr-FR', 'fr', /Toutes les prestations/, /Créer un compte pour les utiliser/], ['en-US', 'en', /Everything DYT offers/, /Create an account to use them/], ['ar-OM', 'ar', /كل ما يقدّمه/, /أنشئ حسابي/]]){
+  for (const [loc, lang, titre, bouton] of [['fr-FR', 'fr', /Toutes les prestations/, /Créer un compte pour les utiliser/], ['en-US', 'en', /Everything DYT offers/, /Create account to use them/], ['ar-OM', 'ar', /كل ما يقدّمه/, /أنشئ حسابي/]]){
     const { ctx, page, errs } = await site({ locale: loc });
     await ok(lang + ' : catalogue de 7 prestations, index, guide en 3 étapes chacune, sans erreur ni défilement horizontal', async () => {
       assert.deepEqual(errs, []);
@@ -157,9 +157,9 @@ async function site(opts = {}){
 }
 {
   console.log('\n[accueil DYT — cahier des charges : deux actions, mascotte, vagues, ouverture courte]');
-  const T3 = { fr: ['DYT WALLET', 'Vos cryptos, au même endroit.', 'Déposez, échangez et suivez vos cryptos depuis votre portefeuille DYT.', 'Créer un compte', 'Se connecter', 'Découvrir les services', 'Aperçu · Données d’exemple'],
-    en: ['DYT WALLET', 'Your crypto, all in one place.', 'Deposit, swap and track your crypto from your DYT wallet.', 'Create an account', 'Sign in', 'Explore services', 'Preview · Sample data'],
-    ar: ['محفظة DYT', 'عملاتك الرقمية في مكان واحد.', 'أودِع عملاتك الرقمية وبدّلها وتابعها من محفظة DYT.', 'إنشاء حساب', 'تسجيل الدخول', 'استكشاف الخدمات', 'معاينة · بيانات تجريبية'] };
+  const T3 = { fr: ['Ton compte en quelques minutes', 'Ton wallet crypto, simple et sûr.', 'Dépose, échange et suis tes cryptos au même endroit. Chaque opération est vérifiée avant d’être créditée.', 'Créer un compte', 'Se connecter', 'Découvrir les services', 'Aperçu · Données d’exemple'],
+    en: ['Your account in minutes', 'Your crypto wallet, simple and safe.', 'Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.', 'Create account', 'Sign in', 'Explore services', 'Preview · Sample data'],
+    ar: ['حسابك جاهز في دقائق', 'محفظتك للعملات الرقمية، بسيطة وآمنة.', 'أودِع عملاتك الرقمية وبادِلها وتابِعها في مكان واحد. نتحقّق من كل عملية قبل إضافتها إلى رصيدك.', 'إنشاء حساب', 'تسجيل الدخول', 'استكشاف الخدمات', 'معاينة · بيانات تجريبية'] };
   for (const [loc, lang] of [['fr-FR', 'fr'], ['en-US', 'en'], ['ar-OM', 'ar']]) {
     const { ctx, page, errs } = await site({ locale: loc, width: 390 });
     await page.goto(url + 'welcome/index.html?intro=0&lang=' + lang); await page.waitForTimeout(700);
@@ -170,11 +170,13 @@ async function site(opts = {}){
       assert.equal((await page.locator('.hx-copy .lead').innerText()).trim(), lead);
       assert.equal((await page.locator('.hx-copy .btn-primary').innerText()).trim(), signup);
       assert.equal((await page.locator('.hx-copy .btn-ghost').innerText()).trim(), login);
+      assert.equal((await page.locator('.top-cta .btn-primary').innerText()).trim(), signup);
+      assert.equal((await page.locator('.top-cta .btn-ghost').innerText()).trim(), login);
       assert.equal((await page.locator('.hx-more').innerText()).trim(), more);
       assert.equal((await page.locator('.hx-wallet figcaption').innerText()).trim(), sample);
-      assert.equal(await page.locator('.hx-copy a[href="/#/signup"]').count(), 1); assert.equal(await page.locator('.hx-copy a[href="/#/login"]').count(), 1);
+      assert.equal(await page.locator('.hx-copy a[href="/#/signup"], .top-cta a[href="/#/signup"]').count(), 2); assert.equal(await page.locator('.hx-copy a[href="/#/login"], .top-cta a[href="/#/login"]').count(), 2);
       assert.equal(await page.locator('.hero .btn-primary').count(), 1, 'un seul bouton plein chartreuse dans l’accueil');
-      for (const sel of ['.hx-copy .btn-primary', '.hx-copy .btn-ghost']) { const b = await page.locator(sel).boundingBox(); assert.ok(b.y >= 0 && b.y + b.height <= 844, sel + ' visible sans défiler'); assert.ok(b.height >= 44, 'zone tactile >= 44 px'); }
+      for (const sel of ['.top-cta .btn-primary', '.top-cta .btn-ghost']) { const b = await page.locator(sel).boundingBox(); assert.ok(b.y >= 0 && b.y + b.height <= 844, sel + ' visible sans défiler'); assert.ok(b.height >= 44, 'zone tactile >= 44 px'); }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'pas de défilement horizontal');
     });
     await ok(lang + ' : mascotte jamais retournée en miroir, vagues et halo décoratifs, lang / dir corrects', async () => {
@@ -190,7 +192,7 @@ async function site(opts = {}){
     await page.goto(url + 'welcome/index.html?intro=0'); await page.waitForTimeout(500);
     await ok('largeur ' + w + ' : aucun défilement horizontal, deux actions présentes', async () => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-      assert.equal(await page.locator('.hx-copy .btn:visible').count(), 3);
+      assert.ok(await page.locator('.hx-copy .btn:visible, .top-cta .btn:visible').count() >= 2);
     });
     await ctx.close();
   }
@@ -201,7 +203,7 @@ async function site(opts = {}){
     await ok('première visite : séquence active, boutons et titre déjà utilisables, « Passer l’intro » disponible', async () => {
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('hx-intro')), true);
       assert.equal(await page.locator('.hx-skip').isVisible(), true);
-      assert.equal(await page.locator('.hx-copy .btn-primary').isVisible(), true);
+      assert.equal(await page.locator('.top-cta .btn-primary').isVisible(), true);
       assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hero h1')).opacity), '1', 'le titre n’est jamais en fondu');
     });
     await ok('« Passer l’intro » finalise tout de suite et replace le focus sur le bouton principal', async () => {
@@ -228,7 +230,7 @@ async function site(opts = {}){
     await pf.goto(url + 'welcome/index.html?intro=0'); await pf.waitForTimeout(500);
     await ok('images bloquées : titre, boutons, fond sombre et vagues statiques restent cohérents', async () => {
       assert.equal(await pf.locator('.hero h1').isVisible(), true);
-      assert.equal(await pf.locator('.hx-copy .btn-primary').isVisible(), true);
+      assert.equal(await pf.locator('.top-cta .btn-primary').isVisible(), true);
       assert.equal(await pf.evaluate(() => getComputedStyle(document.querySelector('.hero')).backgroundColor), 'rgb(9, 11, 9)');
       assert.equal(await pf.locator('.hx-waves').isVisible(), true);
     });
