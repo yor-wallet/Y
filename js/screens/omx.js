@@ -120,8 +120,7 @@ const OMX = (() => {
     const k = OMXMarket.get(a.sym), held = opts && opts.qty != null, mask = held && !!opts.mask;
     const pct = k ? k.pct : null, up = pct != null && pct >= 0;
     return '<button type="button" class="omx-row" data-omx-asset="' + a.sym + '">' + omxLogo(a.sym, 40) +
-      (opts && opts.dyt ? '<span class="omx-rn"><b>' + escapeHtml(a.sym) + '</b><small>' + escapeHtml(a.name) + '</small></span>'      /* 17.7.0 maquette : symbole en gras, nom dessous */
-        : '<span class="omx-rn"><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(mask ? '•••• ' + a.sym : held ? omxQty(opts.qty, a.sym) : a.sym) + '</small></span>') +
+      '<span class="omx-rn"><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(mask ? '•••• ' + a.sym : held ? omxQty(opts.qty, a.sym) : a.sym) + '</small></span>' +
       '<span class="omx-rs" data-omx-spark="' + a.sym + '">' + (opts && opts.spark ? OMXChart.spark(opts.spark, up) : '<span class="omx-spark none"></span>') + '</span>' +
       '<span class="omx-rv"><b class="ltr" data-omx-v="' + a.sym + '"' + (held && !mask ? ' data-omx-q="' + opts.qty + '"' : mask ? ' data-omx-mask="1"' : '') + '>' + escapeHtml(mask ? '••••' : held ? (k ? omxUsd(opts.qty * k.price) : '—') : (k ? omxUsd(k.price) : '—')) + '</b>' +
       '<small class="ltr ' + (pct == null ? '' : up ? 'up' : 'down') + '" data-omx-p="' + a.sym + '">' + escapeHtml(omxPct(pct)) + '</small></span></button>';
@@ -138,7 +137,7 @@ const OMX = (() => {
   function cryptoRows(hide){
     const q = {}; holdings().forEach(h => { q[h.sym] = h.qty; });
     const val = a => { const k = OMXMarket.get(a.sym); return k ? (q[a.sym] || 0) * k.price : 0; };
-    return OMX_ASSETS.slice().sort((x, y) => val(y) - val(x)).map(a => assetRow(a, { qty: q[a.sym] || 0, mask: hide, dyt: true })).join('');
+    return OMX_ASSETS.slice().sort((x, y) => val(y) - val(x)).map(a => assetRow(a, { qty: q[a.sym] || 0, mask: hide })).join('');
   }
   /* ---------- NETWORKS (17.1.0): the networks the app deposits to and withdraws from, with the assets each carries (real data of the app) ---------- */
   function renderNetworks(){
@@ -167,20 +166,19 @@ const OMX = (() => {
         '<span class="omx-rs" data-omx-spark="' + a.sym + '"><span class="omx-spark none"></span></span></span></button>'; };
     S.moverCard = card;
     return '<div class="omx-home w-home lt-home">' +
-      /* 17.7.0 — maquette DYT, écran 04 : avatar (mascotte) + « Bonjour, prénom » à un bout, la cloche et sa pastille à l'autre */
-        '<header class="omx-head w-hdr lt-top dyt-top"><button class="dyt-me" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '"><span class="dyt-av"><img src="assets/brand/dyt-mascotte-avatar.webp" alt="" width="44" height="44" decoding="async"></span>' +
-          '<span class="dyt-hi"><small>' + escapeHtml(t('dyt.hello')) + '</small><b>' + escapeHtml(name) + '</b></span></button>' +
-          '<span class="w-hdr-end">' +
-          '<button class="hub-circ lt-hb" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + icon('bell', 20) + (unread ? '<span class="lt-badge ltr">' + (unread > 99 ? '99+' : unread) + '</span>' : '') + '</button></span></header>' +
       '<section class="lt-hero">' +
+        '<header class="omx-head w-hdr lt-top"><button class="hub-circ lt-hb" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '">' + icon('menu', 22) + '</button>' +
+          '<span class="lt-mark" role="img" aria-label="DYT"></span>' +
+          '<span class="w-hdr-end"><button class="hub-circ lt-hb" data-nav="history" aria-label="' + escapeHtml(t('tr.activity')) + '">' + icon('history', 20) + '</button>' +
+          '<button class="hub-circ lt-hb" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + icon('bell', 20) + (unread ? '<span class="lt-badge ltr">' + (unread > 99 ? '99+' : unread) + '</span>' : '') + '</button></span></header>' +
         '<div class="omx-tl lt-bal"><span>' + escapeHtml(t('omx.total')) + '</span><button class="ds-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 18) + '</button></div>' +
         '<div class="omx-tv ltr" id="omx-total-v" data-omx-total>' + balHtml(totalTxt) + '</div>' +
         '<div class="omx-ts">' + (hide ? '' : (tt.pct != null && tt.hasCrypto ? '<span class="omx-chip ' + (tt.pct >= 0 ? 'up' : 'down') + '">' + escapeHtml(omxPct(tt.pct)) + '</span>' : '') +
-          '<span class="dyt-today">' + escapeHtml(t('dyt.today')) + '</span><span class="ltr" data-omx-omr>≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')) + '</span>') + '</div>' +
+          '<span class="ltr" data-omx-omr>≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')) + '</span>') + '</div>' +
       '</section>' +
-      '<nav class="omx-acts lt-acts" aria-label="' + escapeHtml(t('omx.total')) + '">' + act('deposit', 'receive', t('dyt.deposit'), true) + act('withdraw', 'withdraw', t('dyt.withdraw')) + act('send-internal', 'send', t('dyt.send')) + act('exchange', 'swap', t('dyt.swap')) + (Runtime.ctx && Runtime.ctx.role === 'admin' ? act('topup', 'mobile', t('tp.short')) : '') + '</nav>' +
+      '<nav class="omx-acts lt-acts" aria-label="' + escapeHtml(t('omx.total')) + '">' + act('deposit', 'receive', t('omx.deposit')) + act('exchange', 'swap', t('tr.swap'), true) + act('withdraw', 'withdraw', t('omx.withdraw')) + act('send-internal', 'send', t('si.short')) + (Runtime.ctx && Runtime.ctx.role === 'admin' ? act('topup', 'mobile', t('tp.short')) : '') + '</nav>' +
       /* 17.1.0 (owner, 27/11): balance as in the first reference, four actions and the crypto list as in the second one — each asset with the person's own balance and its live price */
-      '<section class="lt-sec lt-cryptos"><div class="omx-sh"><h2>' + escapeHtml(t('dyt.myAssets')) + '</h2><button data-nav="wallet">' + escapeHtml(t('px.seeAll')) + '</button></div>' +
+      '<section class="lt-sec lt-cryptos"><div class="omx-sh"><h2>' + escapeHtml(t('lt.cryptos')) + '</h2><button data-nav="wallet">' + escapeHtml(t('px.seeAll')) + '</button></div>' +
         '<div class="omx-list" id="omx-home-cr">' + cryptoRows(hide) + '</div></section>' +
       '<section class="lt-sec"><div class="omx-sh"><h2>' + escapeHtml(t('px.recent')) + '</h2><button data-nav="history">' + escapeHtml(t('px.seeAll')) + '</button></div>' +
         ((visibleTransactions(Runtime.transactions || []).slice(0, 4)).length ? txGroupedHtml(visibleTransactions(Runtime.transactions || []).slice(0, 4), hide) : '<div class="rv-list">' + emptyState('history', V12.vt('noTx'), t('ds.nohist_body')) + '</div>') + '</section>' +

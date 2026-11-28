@@ -12,8 +12,8 @@ for (const lang of ['en', 'ar']) {
   const { ctx, page, logs } = await openApp(browser, url, { lang, theme: 'dark', scheme: 'dark', width: 390, height: 844, touch: true, admin: true });
   await ok('police : celle de l’iPhone d’abord (SF), Inter / IBM Plex Sans Arabic sinon ; chiffres tabulaires', async () => {
     const r = await page.evaluate(() => ({ f: getComputedStyle(document.body).fontFamily, n: getComputedStyle(document.body).fontVariantNumeric, cls: document.documentElement.className }));
-    assert.match(r.f, /^(Satoshi|"IBM Plex Sans Arabic")/);      /* 17.7.0 : polices de la maquette DYT */
-    assert.match(r.f, lang === 'ar' ? /IBM Plex Sans Arabic/ : /Satoshi/);
+    assert.match(r.f, /^-apple-system/);
+    assert.match(r.f, lang === 'ar' ? /IBM Plex Sans Arabic/ : /Inter/);
     assert.match(r.n, /tabular-nums/);
     assert.match(r.cls, /\bf-inter\b/, 'off Apple devices the Inter tracking is used');
   });
@@ -34,7 +34,7 @@ for (const lang of ['en', 'ar']) {
       return { w: Math.round(b.width), h: Math.round(b.height), kw: k.width, bg: getComputedStyle(sw).backgroundColor, tf: k.transform };
     });
     assert.equal(r.w, 51); assert.equal(r.h, 31); assert.equal(r.kw, '27px');
-    assert.equal(r.bg, 'rgb(208, 245, 29)');
+    assert.equal(r.bg, 'rgb(215, 230, 0)');
     assert.match(r.tf, lang === 'ar' ? /matrix\(1, 0, 0, 1, -20, 0\)/ : /matrix\(1, 0, 0, 1, 20, 0\)/);
   });
   await ok('grand titre : 34 px gras, aligné au début ; au défilement une barre compacte montre le titre et un bouton retour nommé', async () => {
@@ -50,7 +50,7 @@ for (const lang of ['en', 'ar']) {
     await go(page, 'exchange');
     const r = await page.evaluate(() => { const b = document.querySelector('#exchange .btn.btn-primary'); const cs = getComputedStyle(b), rc = b.getBoundingClientRect(); return { h: Math.round(rc.height), r: cs.borderRadius, fw: cs.fontWeight, fs: cs.fontSize, bg: cs.backgroundColor, img: cs.backgroundImage }; });
     assert.ok(r.h >= 50 && r.h <= 54, 'hauteur ' + r.h); assert.equal(r.r, '999px'); assert.equal(r.fw, '600'); assert.equal(r.fs, '17px');
-    assert.equal(r.bg, 'rgb(208, 245, 29)'); assert.equal(r.img, 'none');
+    assert.equal(r.bg, 'rgb(215, 230, 0)'); assert.equal(r.img, 'none');
   });
   await ok('aucune erreur de page', async () => { assert.deepEqual(logs, []); });
   await ctx.close();
