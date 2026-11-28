@@ -105,3 +105,29 @@ function dytTerms(){ return escapeHtml(t('dyt.termsA')) + '<u>' + escapeHtml(t('
 /* 5. (owner, 28/11) the cryptos keep their real, official logos — only the size follows the board (36 px in the list, 26 px in the swap pills) */
 function dytCoin(sym, size){ return omxLogo(sym, size); }
 const DYT_HOME_ASSETS = ['BTC', 'ETH', 'USDT', 'XRP'];
+/* 6. the receipt model (18.2.0) */
+Object.assign(TR.fr, { 'rc2.debited':'Montant débité', 'rc2.credited':'Montant reçu', 'rc2.print':'Imprimer / enregistrer', 'rc2.copy':'Copier la référence' });
+Object.assign(TR.en, { 'rc2.debited':'Amount debited', 'rc2.credited':'Amount received', 'rc2.print':'Print / save', 'rc2.copy':'Copy reference' });
+Object.assign(TR.ar, { 'rc2.debited':'المبلغ المخصوم', 'rc2.credited':'المبلغ المستلم', 'rc2.print':'طباعة / حفظ', 'rc2.copy':'نسخ المرجع' });
+/* 7. « Voir mon reçu » (e-mail of the model): APP_URL/#/receipt/<reference> opens that operation's receipt once the person is signed in
+   and their operations are loaded (the reference is kept for the session, so signing in first still lands on the receipt) */
+(function(){
+  const K = 'dyt_open_receipt';
+  try { const m = /^#\/receipt\/([A-Za-z0-9._-]{4,60})/.exec(location.hash); if (m) sessionStorage.setItem(K, decodeURIComponent(m[1])); } catch (e) {}
+  let tries = 0;
+  const tick = () => {
+    let ref = null; try { ref = sessionStorage.getItem(K); } catch (e) {}
+    if (!ref || ++tries > 600) return;
+    const list = (typeof Runtime !== 'undefined' && Array.isArray(Runtime.transactions)) ? Runtime.transactions : null;
+    const ready = list && list.length && typeof R !== 'undefined' && R.current && R.current() && !/^(login|signup|reset)$/.test(R.current());
+    if (ready) {
+      const norm = v => (typeof dispId === 'function' ? dispId(String(v || '')) : String(v || '')).toUpperCase();
+      const tx = list.find(x => norm(x.reference) === norm(ref) || String(x.id) === ref);
+      try { sessionStorage.removeItem(K); } catch (e) {}
+      if (tx && typeof openTxReceipt === 'function') openTxReceipt(tx.id); else R.go('history', { force: true });
+      return;
+    }
+    setTimeout(tick, 1000);
+  };
+  setTimeout(tick, 1500);
+})();

@@ -397,3 +397,45 @@ html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).s
   html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr{gap:10px}
   html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr + .kr::before{inset-inline-start:56px}
 }
+/* --- 18.2.0 reçu « modèle » (Reçu et e-mail de confirmation, dans l'application) --- */
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2 .w-rc-head{justify-content:flex-start!important;margin:0 20px 10px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card{margin:0 16px!important;padding:0!important;border-radius:22px!important;border:1px solid rgba(245,247,241,.10)!important;overflow:hidden;position:relative;background:radial-gradient(120% 70% at 100% 0%,rgba(208,245,29,.07),rgba(208,245,29,0) 60%),linear-gradient(180deg,#171C17,#111511)!important;box-shadow:0 24px 50px -30px #000!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card::before{content:"";position:absolute;inset:0 0 auto 0;height:190px;pointer-events:none;opacity:.35;background:url("../assets/brand/dyt-vagues.svg") right 40%/150% auto no-repeat}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-top{position:relative;padding:22px 22px 20px!important;text-align:start!important;display:block!important;background:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head{display:flex;align-items:center;gap:12px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-logo{width:36px;height:36px;border-radius:10px;flex:none;box-shadow:0 0 0 1px rgba(245,247,241,.10)}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-title{flex:1;font-size:16px;font-weight:700;color:#F5F7F1}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head .dyt-st{display:inline-flex!important;align-items:center;gap:6px;margin:0!important;padding:6px 12px!important;border-radius:999px!important;font-size:13px!important;font-weight:700!important;background:rgba(91,227,138,.14)!important;color:#5BE38A!important;border:1px solid rgba(91,227,138,.22)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head .dyt-st svg{width:14px;height:14px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head .dyt-st-pending{background:rgba(208,245,29,.12)!important;color:#D0F51D!important;border-color:rgba(208,245,29,.22)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head .dyt-st-failed{background:rgba(255,107,107,.12)!important;color:#FF6B6B!important;border-color:rgba(255,107,107,.22)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-type{margin:22px 0 2px!important;font-size:15px!important;color:#B7BEB1!important;font-weight:500!important;text-align:start!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-amt{display:flex!important;align-items:baseline;gap:6px;justify-content:flex-start!important;margin:0!important;font-size:inherit!important;direction:ltr}
+html:root:root:root:root:root:root[data-theme="dark"][dir="rtl"] body #receipt .rc2-amt{justify-content:flex-end!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-n{font-size:46px;font-weight:900;color:#F5F7F1;letter-spacing:-.02em;line-height:1.1}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-u{font-size:22px;font-weight:900;color:#D0F51D}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-when{margin-top:10px;font-size:13px;color:#B7BEB1;text-align:start}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc-tear{height:0!important;margin:0!important;border-top:2px dashed rgba(245,247,241,.18)!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc-tear::before,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc-tear::after{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc-rows{padding:6px 22px 0!important;margin:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .receipt-row{padding:13px 0!important;border-bottom:1px solid rgba(245,247,241,.10)!important;border-top:0!important;min-height:0!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .receipt-row-label{font-size:14px!important;color:#B7BEB1!important;font-weight:400!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .receipt-row-value{font-size:14px!important;color:#F5F7F1!important;font-weight:500!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc-ref-row .receipt-row-value b{font-weight:800}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-acts{display:flex!important;align-items:center;gap:18px;margin:0!important;padding:22px!important;grid-template-columns:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-acts .btn-primary{flex:0 0 auto;min-width:56%;min-height:48px;border-radius:12px!important;font-size:15px!important;font-weight:800!important;padding:0 18px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-copy{background:none;border:0;color:#F5F7F1;font:inherit;font-size:14px;cursor:pointer;min-height:44px;padding:0}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-copy:focus-visible,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-acts .btn:focus-visible{outline:3px solid #D0F51D;outline-offset:3px}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2 .w-rc-head::after,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2 .w-rc-head::before{content:none!important;display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card::after,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-top::before,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-top::after,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc-rows::before,html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc-rows::after{display:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head{justify-content:flex-start!important;width:100%}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head .rc2-logo{width:36px!important;height:36px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head .rc2-title{font-size:16px!important;font-weight:700!important;text-align:start}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-head .dyt-st{font-size:13px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-acts .btn-primary{width:auto!important;flex:0 0 56%!important;min-width:0!important;box-shadow:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-copy{white-space:nowrap;flex:1 1 auto;text-align:start}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-top > *{transform:none!important;animation:none!important;opacity:1!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card{-webkit-mask:none!important;mask:none!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-acts .btn-primary{font-size:14px!important;padding:0 12px!important;white-space:nowrap;flex-basis:58%!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc2-top .rc2-type{margin-top:24px!important}
+html:root:root:root:root:root:root[data-theme="dark"] body #receipt .rc2-card .rc2-top .rc2-when{margin-top:6px!important}

@@ -1,3 +1,9 @@
+# DYT 18.2.0 — reçu et e-mail de confirmation selon le modèle
+
+- **Reçu dans l'application** (modèle « Reçu et e-mail de confirmation ») : logo Y + « Reçu d'opération » + pastille d'état, type d'opération, grand montant avec l'unité en chartreuse, date « 28 nov. 2026 à 14:30 · UTC+04:00 », ligne pointillée, Référence · Montant débité (ou reçu) · Frais · Destinataire, boutons « Imprimer / enregistrer » et « Copier la référence ». Rial en texte (`ر.ع.` / `OMR`).
+- **E-mails** (fonction `send-email`) : nouvelle mise en page DYT (bandeau sombre, logo Y, « DYT WALLET », carte blanche, bouton chartreuse), expéditeur « DYT Wallet ». Tous les e-mails « opération confirmée » (fonds reçus, transfert, échange, crédit, retrait crypto, retrait bancaire) suivent le modèle : objet « Votre opération DYT est confirmée », référence courte, bouton « Voir mon reçu » ; le montant reste dans le reçu. Les vérifications avant envoi (CONFIRMED, écriture au grand livre) sont inchangées.
+- **Lien « Voir mon reçu »** : `/#/receipt/<référence>` ouvre le reçu de l'opération après la connexion et le code.
+
 # DYT 18.1.1 (web) — Profil identique à la maquette 06
 
 - **« Confirmation avant envoi » retirée** du groupe Sécurité (demande du propriétaire) : ce réglage n'était lu par aucune opération ; le code à 6 chiffres et la confirmation par l'administrateur restent inchangés.

@@ -256,32 +256,44 @@ function renderReceipt(){
   const paidFmt = (!isIn && state !== 'failed' && hasCost) ? totalFmt : amtFmt;
   const tail = v => String(v || '').replace(/[^0-9A-Za-z]/g, '').slice(-2);           /* masked as in the board: « DYT •••• 81 » */
   const partyVal = r.beneficiary && r.beneficiary.yorId ? 'DYT •••• ' + tail(r.beneficiary.yorId) : (r.beneficiary && r.beneficiary.phone ? '•••• ' + tail(r.beneficiary.phone) : '');
+  /* 18.2.0 — the owner's « Reçu et e-mail de confirmation » model (in the app): logo tile + « Reçu d'opération » + status chip ; type ; large amount with the unit
+     in chartreuse ; date « 28 nov. 2026 à 14:30 · UTC+04:00 » ; dashed tear ; Référence · Montant débité · Frais · Destinataire ; « Imprimer / enregistrer » + « Copier la référence ».
+     Everything comes from the REAL status and data; the model's « Spécimen » line never appears in the app. */
+  const amtParts = v => { const raw = String(v == null ? '' : v).trim(), m = /^([+\-−]?\d(?:[\d.,\s  ]*\d)?)\s*(\D.*)?$/.exec(raw);
+    const unit = m && m[2] ? (LANG === 'ar' && m[2] === 'OMR' ? 'ر.ع.' : m[2]) : '';
+    return m ? { n: m[1].trim(), u: unit } : { n: raw, u: '' }; };
+  let when2 = '';
+  try { const d0 = new Date(r.createdAt), loc = LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB';
+    const day = d0.toLocaleDateString(loc, { timeZone: 'Asia/Muscat', day: 'numeric', month: LANG === 'ar' ? 'long' : 'short', year: 'numeric' });
+    const hm = d0.toLocaleTimeString('en-GB', { timeZone: 'Asia/Muscat', hour: '2-digit', minute: '2-digit', hour12: false });
+    when2 = day + (LANG === 'fr' ? ' à ' : LANG === 'ar' ? '، ' : ' at ') + hm + ' · UTC+04:00'; } catch(e){ when2 = when; }
+  const A = amtParts(amtFmt);
   let rows2 = '';
-  rows2 += rcRow(t('dyt.type'), escapeHtml(eyebrow || title));
-  if (ref) rows2 += '<div class="receipt-row"><span class="receipt-row-label">' + escapeHtml(t('dyt.ref')) + '</span><span class="receipt-row-value"><button type="button" class="dyt-copy" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '" aria-label="' + escapeHtml(t('receipt.copy_ref')) + '">' + icon('copy', 14) + '<span class="ltr num" id="receipt-ref">' + escapeHtml(ref) + '</span></button></span></div>';
-  if (partyVal) rows2 += rcRow(isIn ? t('dyt.from') : t('dyt.to'), '<span class="ltr num">' + escapeHtml(String(partyVal)) + '</span>');
-  rows2 += rcRow(t('dyt.paid'), '<span class="ltr num">' + dytM(paidFmt) + '</span>', { cls: 'w-amt' });
+  if (ref) rows2 += '<div class="receipt-row rc-ref-row"><span class="receipt-row-label">' + escapeHtml(t('dyt.ref')) + '</span><span class="receipt-row-value"><b class="ltr num" id="receipt-ref">' + escapeHtml(ref) + '</b></span></div>';
+  rows2 += rcRow(isIn ? t('rc2.credited') : t('rc2.debited'), '<span class="ltr num">' + dytM(paidFmt) + '</span>', { cls: 'w-amt' });
   if (rateTxt) rows2 += rcRow(t('dyt.rate'), '<span class="ltr num">' + escapeHtml(rateTxt) + '</span>');
   if (!isIn) rows2 += rcRow(t('dyt.fees'), '<span class="ltr num">' + dytM(feeFmt) + '</span>');
-  rows2 += rcRow(t('dyt.date'), '<bdi>' + escapeHtml(when) + '</bdi>');
-  return '<div class="receipt-view rc rc-' + state + ' dyt-rc">' +
-    '<div class="receipt-head w-rc-head" data-title="' + escapeHtml(t('dyt.receipt')) + '"><button class="w-sq" data-action="done" aria-label="' + escapeHtml(t('receipt.back_home')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></button>' +
-      '<button class="w-sq" data-action="share-receipt" aria-label="' + escapeHtml(t('action.share')) + '">' + icon('share', 20) + '</button>' +
-    '</div>' +
-    '<section class="rc-sheet receipt-panel w-ticket">' +
-      '<div class="receipt-hero">' + rcBadge(state) + '<span class="dyt-st dyt-st-' + state + '">' + escapeHtml(stLbl) + '</span>' +
-        '<div class="rc-amt ltr num">' + (isIn && state === 'success' ? '+' : '') + dytM(amtFmt) + '</div>' +
+  if (partyVal) rows2 += rcRow(isIn ? t('dyt.from') : t('dyt.to'), '<span class="ltr num">' + escapeHtml(String(partyVal)) + '</span>');
+  const chipIc = state === 'success' ? icon('check', 14) : state === 'failed' ? icon('close', 14) : '';
+  return '<div class="receipt-view rc rc-' + state + ' dyt-rc rc2">' +
+    '<div class="receipt-head w-rc-head" data-title="' + escapeHtml(t('dyt.receipt')) + '"><button class="w-sq" data-action="done" aria-label="' + escapeHtml(t('receipt.back_home')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></button></div>' +
+    '<section class="rc-sheet receipt-panel w-ticket rc2-card">' +
+      '<div class="receipt-hero rc2-top">' +
+        '<div class="rc2-head"><img class="rc2-logo" src="assets/icons/dyt-icone-192.png" alt="" width="36" height="36"><b class="rc2-title">' + escapeHtml(t('dyt.receipt')) + '</b>' +
+          '<span class="dyt-st dyt-st-' + state + '">' + chipIc + escapeHtml(stLbl) + '</span></div>' +
+        (eyebrow ? '<div class="rc-eyebrow rc2-type">' + escapeHtml(eyebrow) + '</div>' : '') +
+        '<div class="rc-amt rc2-amt ltr num"><span class="rc2-n">' + (isIn && state === 'success' ? '+' : '') + escapeHtml(A.n) + '</span>' + (A.u ? '<span class="rc2-u"' + (LANG === 'ar' && A.u === 'ر.ع.' ? ' dir="rtl"' : '') + '>' + escapeHtml(A.u) + '</span>' : '') + '</div>' +
         (destFmt ? '<div class="rc-dest ltr">≈ ' + escapeHtml(destFmt) + '</div>' : '') +
-        (eyebrow ? '<div class="rc-eyebrow">' + escapeHtml(eyebrow) + '</div>' : '') +
+        '<div class="rc2-when"><bdi>' + escapeHtml(when2) + '</bdi></div>' +
         (sub ? '<div class="receipt-sub">' + escapeHtml(sub) + '</div>' : '') +
       '</div>' +
       '<div class="rc-tear" aria-hidden="true"></div>' +
       '<div class="rc-rows">' + rows2 + '</div>' +
+      '<div class="dyt-rc-acts rc2-acts">' +
+        (state === 'success' ? '<button class="btn btn-primary" data-action="download-pdf">' + escapeHtml(t('rc2.print')) + '</button>' : '') +
+        (ref ? '<button class="rc2-copy" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '">' + escapeHtml(t('rc2.copy')) + '</button>' : '') +
+      '</div>' +
     '</section>' +
     '<div class="rc-sheet receipt-panel rc-notice" id="receipt-notice" style="display:none" aria-live="polite"></div>' +
-    '<div class="dyt-rc-acts">' +
-      (state === 'success' ? '<button class="btn btn-primary" data-action="download-pdf">' + icon('doc', 18) + '<span>' + escapeHtml(t('dyt.pdf')) + '</span></button>' : '') +
-      '<button class="btn btn-ghost" data-action="share-receipt">' + icon('share', 18) + '<span>' + escapeHtml(t('dyt.share')) + '</span></button>' +
-    '</div>' +
   '</div>';
 }

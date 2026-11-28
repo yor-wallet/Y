@@ -25,7 +25,7 @@ import { fmtOmanPhone, operatorName, topupMessage } from "./topup.ts";
 //     le message est celui du propriétaire (topup.ts) avec le vrai montant, le vrai numéro et le TID. ADMIN_TX_ACTION porte l'opérateur et le numéro.
 // ============================================================
 const FROM_EMAIL = (Deno.env.get("EMAIL_FROM") || "yordigitalefinance@gmail.com").trim();
-const FROM_NAME = "OM Wallet";
+const FROM_NAME = "DYT Wallet";
 const REPLY_TO = FROM_EMAIL;
 const APP_URL = (Deno.env.get("APP_URL") || "https://yor-wallet.vercel.app").trim();
 let BREVO_KEY = (Deno.env.get("BREVO_API_KEY") ?? "").trim();
@@ -57,121 +57,122 @@ type Lang = "fr" | "en" | "ar";
 type Row = Record<string, any>;
 
 // OM Wallet palette (application : css/glass.css)
-const SKY = "#369EDB", SKY_LIGHT = "#BFE8FF", INK = "#102A43", BG = "#F4FAFF";
+/* 18.2.0 — the owner's « Reçu et e-mail de confirmation » model: dark header, white card, chartreuse button */
+const SKY = "#D0F51D", SKY_LIGHT = "#DDE2D6", INK = "#111507", BG = "#E9ECE4", MUTED = "#5E665A", LINE = "#E4E8DF", DARK = "#161A15";
 
 const T: Record<Lang, Row> = {
   fr: {
     dir: "ltr", locale: "fr-FR",
-    welcomeSubject: "Bienvenue sur OM Wallet", welcomeSubjectReward: (a: string) => `Bienvenue sur OM Wallet — ${a} offerts`,
-    welcomeTitle: (n: string) => `Bienvenue sur OM Wallet, ${n} !`,
-    welcomeBody: "Votre compte est confirmé. Vous pouvez dès maintenant gérer vos actifs en toute sécurité avec OM Wallet.",
+    welcomeSubject: "Bienvenue sur DYT", welcomeSubjectReward: (a: string) => `Bienvenue sur DYT — ${a} offerts`,
+    welcomeTitle: (n: string) => `Bienvenue sur DYT, ${n} !`,
+    welcomeBody: "Votre compte est confirmé. Vous pouvez dès maintenant gérer vos actifs en toute sécurité avec DYT.",
     rewardLine: (a: string) => `Cadeau de bienvenue : ${a} ont été ajoutés à votre portefeuille.`,
-    open: "Ouvrir OM Wallet", supportLine: "Besoin d'aide ? Écrivez-nous :", company: "OM Wallet", privacy: "Confidentialité", terms: "Conditions",
+    open: "Ouvrir DYT Wallet", supportLine: "Besoin d'aide ? Écrivez-nous :", company: "DYT Wallet", privacy: "Confidentialité", terms: "Conditions",
     f: { amount: "Montant", ref: "Référence", date: "Date et heure", status: "Statut", network: "Réseau", address: "Adresse de destination", hash: "Hash de la transaction",
       name: "Nom", phone: "Téléphone", country: "Pays", email: "E-mail", yor: "Wallet ID", from: "De", to: "À", note: "Note" },
-    funds: { subject: "OM Wallet — Fonds reçus", title: "Fonds reçus", line: (a: string) => `Vous avez reçu ${a} sur votre compte OM Wallet.`, ok: "Crédité avec succès." },
-    act: { subject: (r: string) => `OM Wallet — Transfert à traiter (${r})`, title: "Un transfert attend votre décision", intro: (a: string) => `Un transfert de ${a} vient d'être enregistré. Choisissez une action :`,
+    funds: { subject: "DYT — Fonds reçus", title: "Fonds reçus", line: (a: string) => `Vous avez reçu ${a} sur votre compte DYT.`, ok: "Crédité avec succès." },
+    act: { subject: (r: string) => `DYT — Transfert à traiter (${r})`, title: "Un transfert attend votre décision", intro: (a: string) => `Un transfert de ${a} vient d'être enregistré. Choisissez une action :`,
       confirm: "Confirmer", reject: "Refuser", pause: "Mettre en pause", expires: "Ces boutons sont personnels et valables 72 heures. Chacun ouvre une page de confirmation." },
-    tc: { subject: (r: string) => `OM Wallet — Transfert confirmé (${r})`, title: "Transfert confirmé", line: (a: string, to: string) => `Votre transfert de ${a} vers ${to} a été confirmé.`, ok: "Confirmé avec succès." },
-    sw: { subject: (r: string) => `OM Wallet — Échange confirmé (${r})`, title: "Échange confirmé", line: (a: string, b: string) => `Votre échange de ${a} contre ${b} a été confirmé. Le montant est disponible sur votre compte.`, ok: "Confirmé et crédité.", row: "Échange", rate: "Prix fixé à la demande" },
-    tu: { subject: (r: string) => `OM Wallet — Transfert de crédit confirmé (${r})`, title: "Transfert de crédit confirmé", ok: "Confirmé avec succès.", op: "Opérateur", num: "Numéro", tid: "TID",
-      act: { subject: (r: string) => `OM Wallet — Transfert de crédit à traiter (${r})`, title: "Un transfert de crédit attend votre décision",
+    tc: { subject: (r: string) => `DYT — Transfert confirmé (${r})`, title: "Transfert confirmé", line: (a: string, to: string) => `Votre transfert de ${a} vers ${to} a été confirmé.`, ok: "Confirmé avec succès." },
+    sw: { subject: (r: string) => `DYT — Échange confirmé (${r})`, title: "Échange confirmé", line: (a: string, b: string) => `Votre échange de ${a} contre ${b} a été confirmé. Le montant est disponible sur votre compte.`, ok: "Confirmé et crédité.", row: "Échange", rate: "Prix fixé à la demande" },
+    tu: { subject: (r: string) => `DYT — Transfert de crédit confirmé (${r})`, title: "Transfert de crédit confirmé", ok: "Confirmé avec succès.", op: "Opérateur", num: "Numéro", tid: "TID",
+      act: { subject: (r: string) => `DYT — Transfert de crédit à traiter (${r})`, title: "Un transfert de crédit attend votre décision",
         intro: (a: string, op: string, n: string) => `Un transfert de crédit de ${a} vers ${op} ${n} vient d'être enregistré. Envoyez le crédit, puis confirmez ; en cas de problème, refusez : le montant est rendu.` } },
-    cw: { subject: (r: string) => `OM Wallet — Retrait confirmé sur la blockchain (${r})`, title: "Retrait confirmé sur la blockchain",
+    cw: { subject: (r: string) => `DYT — Retrait confirmé sur la blockchain (${r})`, title: "Retrait confirmé sur la blockchain",
       line: (a: string) => `Votre retrait de ${a} a été confirmé par le réseau.`, ok: "Confirmé sur la blockchain." },
     tz: "heure d'Oman",
     val: {
-      kycSubject: "OM Wallet — Votre identité est vérifiée", kycTitle: "Vérification d'identité acceptée",
+      kycSubject: "DYT — Votre identité est vérifiée", kycTitle: "Vérification d'identité acceptée",
       kycBody: "Notre équipe a examiné vos documents et votre photo, et les a acceptés. Votre compte est maintenant vérifié.",
-      invSubject: (r: string) => `OM Wallet — Paiement confirmé (${r})`, invTitle: "Votre paiement est reçu et confirmé",
+      invSubject: (r: string) => `DYT — Paiement confirmé (${r})`, invTitle: "Votre paiement est reçu et confirmé",
       invBody: "L'administrateur a vérifié la réception réelle du montant sur notre compte ; votre plan est actif.",
-      wdSubject: (r: string) => `OM Wallet — Retrait effectué (${r})`, wdTitle: "Votre demande de retrait est exécutée",
+      wdSubject: (r: string) => `DYT — Retrait effectué (${r})`, wdTitle: "Votre demande de retrait est exécutée",
       wdBody: "L'administrateur a confirmé le virement du montant vers votre compte bancaire. Son apparition sur votre relevé peut prendre un peu de temps selon la banque.",
       plan: "Plan", days: "Durée (jours)", bank: "Banque", bankRef: "Référence du virement bancaire",
       plans: { ESSENTIAL: "Essentiel", GROWTH: "Croissance", PREMIUM: "Premium" },
     },
     admin: { subject: (n: string) => `Nouveau membre : ${n}`, title: "Un nouveau membre vient de s'inscrire", intro: "Voici ses informations d'inscription." },
     sec: {
-      SEC_PASSWORD_CHANGED: ["Votre mot de passe a été modifié", "Le mot de passe de votre compte OM Wallet vient d'être modifié."],
-      SEC_EMAIL_CHANGED: ["L'adresse e-mail de votre compte a changé", "L'adresse e-mail de votre compte OM Wallet vient d'être modifiée"],
-      SEC_PIN_CHANGED: ["Votre code PIN a été modifié", "Le code PIN de votre compte OM Wallet vient d'être modifié."],
-      SEC_NEW_DEVICE: ["Nouvelle connexion à votre compte", "Une connexion à votre compte OM Wallet a été détectée depuis un nouvel appareil."],
+      SEC_PASSWORD_CHANGED: ["Votre mot de passe a été modifié", "Le mot de passe de votre compte DYT vient d'être modifié."],
+      SEC_EMAIL_CHANGED: ["L'adresse e-mail de votre compte a changé", "L'adresse e-mail de votre compte DYT vient d'être modifiée"],
+      SEC_PIN_CHANGED: ["Votre code PIN a été modifié", "Le code PIN de votre compte DYT vient d'être modifié."],
+      SEC_NEW_DEVICE: ["Nouvelle connexion à votre compte", "Une connexion à votre compte DYT a été détectée depuis un nouvel appareil."],
       warn: "Si ce n'est pas vous, contactez immédiatement notre support :",
     },
   },
   en: {
     dir: "ltr", locale: "en-GB",
-    welcomeSubject: "Welcome to OM Wallet", welcomeSubjectReward: (a: string) => `Welcome to OM Wallet — ${a} on us`,
-    welcomeTitle: (n: string) => `Welcome to OM Wallet, ${n}!`,
-    welcomeBody: "Your account is confirmed. You can now manage your assets securely with OM Wallet.",
+    welcomeSubject: "Welcome to DYT", welcomeSubjectReward: (a: string) => `Welcome to DYT — ${a} on us`,
+    welcomeTitle: (n: string) => `Welcome to DYT, ${n}!`,
+    welcomeBody: "Your account is confirmed. You can now manage your assets securely with DYT.",
     rewardLine: (a: string) => `Welcome gift: ${a} has been added to your wallet.`,
-    open: "Open OM Wallet", supportLine: "Need help? Write to us:", company: "OM Wallet", privacy: "Privacy", terms: "Terms",
+    open: "Open DYT Wallet", supportLine: "Need help? Write to us:", company: "DYT Wallet", privacy: "Privacy", terms: "Terms",
     f: { amount: "Amount", ref: "Reference", date: "Date and time", status: "Status", network: "Network", address: "Destination address", hash: "Transaction hash",
       name: "Name", phone: "Phone", country: "Country", email: "E-mail", yor: "Wallet ID", from: "From", to: "To", note: "Note" },
-    funds: { subject: "OM Wallet — Funds received", title: "Funds received", line: (a: string) => `You have received ${a} on your OM Wallet account.`, ok: "Credited successfully." },
-    act: { subject: (r: string) => `OM Wallet — Transfer to review (${r})`, title: "A transfer is waiting for your decision", intro: (a: string) => `A transfer of ${a} has just been recorded. Choose an action:`,
+    funds: { subject: "DYT — Funds received", title: "Funds received", line: (a: string) => `You have received ${a} on your DYT account.`, ok: "Credited successfully." },
+    act: { subject: (r: string) => `DYT — Transfer to review (${r})`, title: "A transfer is waiting for your decision", intro: (a: string) => `A transfer of ${a} has just been recorded. Choose an action:`,
       confirm: "Confirm", reject: "Refuse", pause: "Pause", expires: "These buttons are personal and valid for 72 hours. Each one opens a confirmation page." },
-    tc: { subject: (r: string) => `OM Wallet — Transfer confirmed (${r})`, title: "Transfer confirmed", line: (a: string, to: string) => `Your transfer of ${a} to ${to} has been confirmed.`, ok: "Confirmed successfully." },
-    sw: { subject: (r: string) => `OM Wallet — Swap confirmed (${r})`, title: "Swap confirmed", line: (a: string, b: string) => `Your swap of ${a} for ${b} has been confirmed. The amount is available in your account.`, ok: "Confirmed and credited.", row: "Swap", rate: "Price fixed at request" },
-    tu: { subject: (r: string) => `OM Wallet — Credit transfer confirmed (${r})`, title: "Credit transfer confirmed", ok: "Confirmed successfully.", op: "Operator", num: "Number", tid: "TID",
-      act: { subject: (r: string) => `OM Wallet — Credit transfer to review (${r})`, title: "A credit transfer is waiting for your decision",
+    tc: { subject: (r: string) => `DYT — Transfer confirmed (${r})`, title: "Transfer confirmed", line: (a: string, to: string) => `Your transfer of ${a} to ${to} has been confirmed.`, ok: "Confirmed successfully." },
+    sw: { subject: (r: string) => `DYT — Swap confirmed (${r})`, title: "Swap confirmed", line: (a: string, b: string) => `Your swap of ${a} for ${b} has been confirmed. The amount is available in your account.`, ok: "Confirmed and credited.", row: "Swap", rate: "Price fixed at request" },
+    tu: { subject: (r: string) => `DYT — Credit transfer confirmed (${r})`, title: "Credit transfer confirmed", ok: "Confirmed successfully.", op: "Operator", num: "Number", tid: "TID",
+      act: { subject: (r: string) => `DYT — Credit transfer to review (${r})`, title: "A credit transfer is waiting for your decision",
         intro: (a: string, op: string, n: string) => `A credit transfer of ${a} to ${op} ${n} has just been recorded. Send the credit, then confirm; if there is a problem, refuse: the amount is returned.` } },
-    cw: { subject: (r: string) => `OM Wallet — Withdrawal confirmed on the blockchain (${r})`, title: "Withdrawal confirmed on the blockchain",
+    cw: { subject: (r: string) => `DYT — Withdrawal confirmed on the blockchain (${r})`, title: "Withdrawal confirmed on the blockchain",
       line: (a: string) => `Your withdrawal of ${a} has been confirmed by the network.`, ok: "Confirmed on the blockchain." },
     tz: "Oman time",
     val: {
-      kycSubject: "OM Wallet — Your identity is verified", kycTitle: "Identity verification accepted",
+      kycSubject: "DYT — Your identity is verified", kycTitle: "Identity verification accepted",
       kycBody: "Our team reviewed your documents and your photo and accepted them. Your account is now verified.",
-      invSubject: (r: string) => `OM Wallet — Payment confirmed (${r})`, invTitle: "Your payment is received and confirmed",
+      invSubject: (r: string) => `DYT — Payment confirmed (${r})`, invTitle: "Your payment is received and confirmed",
       invBody: "The administrator checked that the amount really reached our account; your plan is active.",
-      wdSubject: (r: string) => `OM Wallet — Withdrawal paid (${r})`, wdTitle: "Your withdrawal request is paid",
+      wdSubject: (r: string) => `DYT — Withdrawal paid (${r})`, wdTitle: "Your withdrawal request is paid",
       wdBody: "The administrator confirmed the transfer of the amount to your bank account. It may take some time to appear on your statement, depending on the bank.",
       plan: "Plan", days: "Duration (days)", bank: "Bank", bankRef: "Bank transfer reference",
       plans: { ESSENTIAL: "Essential", GROWTH: "Growth", PREMIUM: "Premium" },
     },
     admin: { subject: (n: string) => `New member: ${n}`, title: "A new member just signed up", intro: "Here are their sign-up details." },
     sec: {
-      SEC_PASSWORD_CHANGED: ["Your password was changed", "The password of your OM Wallet account was just changed."],
-      SEC_EMAIL_CHANGED: ["Your account e-mail address changed", "The e-mail address of your OM Wallet account was just changed"],
-      SEC_PIN_CHANGED: ["Your PIN was changed", "The PIN of your OM Wallet account was just changed."],
-      SEC_NEW_DEVICE: ["New sign-in to your account", "A sign-in to your OM Wallet account was detected from a new device."],
+      SEC_PASSWORD_CHANGED: ["Your password was changed", "The password of your DYT account was just changed."],
+      SEC_EMAIL_CHANGED: ["Your account e-mail address changed", "The e-mail address of your DYT account was just changed"],
+      SEC_PIN_CHANGED: ["Your PIN was changed", "The PIN of your DYT account was just changed."],
+      SEC_NEW_DEVICE: ["New sign-in to your account", "A sign-in to your DYT account was detected from a new device."],
       warn: "If this wasn't you, contact our support immediately:",
     },
   },
   ar: {
     dir: "rtl", locale: "ar-OM-u-nu-latn",
-    welcomeSubject: "مرحباً بك في OM Wallet", welcomeSubjectReward: (a: string) => `مرحباً بك في OM Wallet — ${a} هدية منّا`,
-    welcomeTitle: (n: string) => `مرحباً بك في OM Wallet يا ${n}!`,
-    welcomeBody: "تم تأكيد حسابك. يمكنك الآن إدارة أصولك بأمان مع OM Wallet.",
+    welcomeSubject: "مرحباً بك في DYT", welcomeSubjectReward: (a: string) => `مرحباً بك في DYT — ${a} هدية منّا`,
+    welcomeTitle: (n: string) => `مرحباً بك في DYT يا ${n}!`,
+    welcomeBody: "تم تأكيد حسابك. يمكنك الآن إدارة أصولك بأمان مع DYT.",
     rewardLine: (a: string) => `هدية الترحيب: تمت إضافة ${a} إلى محفظتك.`,
-    open: "فتح OM Wallet", supportLine: "هل تحتاج إلى مساعدة؟ راسلنا:", company: "OM Wallet", privacy: "الخصوصية", terms: "الشروط",
+    open: "فتح DYT Wallet", supportLine: "هل تحتاج إلى مساعدة؟ راسلنا:", company: "DYT Wallet", privacy: "الخصوصية", terms: "الشروط",
     f: { amount: "المبلغ", ref: "المرجع", date: "التاريخ والوقت", status: "الحالة", network: "الشبكة", address: "عنوان الوجهة", hash: "معرّف المعاملة",
       name: "الاسم", phone: "الهاتف", country: "الدولة", email: "البريد الإلكتروني", yor: "Wallet ID", from: "من", to: "إلى", note: "ملاحظة" },
-    funds: { subject: "OM Wallet — تم استلام الأموال", title: "تم استلام الأموال", line: (a: string) => `لقد استلمت ${a} في حسابك على OM Wallet.`, ok: "أُضيف المبلغ بنجاح." },
-    act: { subject: (r: string) => `OM Wallet — تحويل بانتظار قرارك (${r})`, title: "تحويل ينتظر قرارك", intro: (a: string) => `تم تسجيل تحويل بقيمة \u2066${a}\u2069 للتو. اختر إجراءً:`,
+    funds: { subject: "DYT — تم استلام الأموال", title: "تم استلام الأموال", line: (a: string) => `لقد استلمت ${a} في حسابك على DYT.`, ok: "أُضيف المبلغ بنجاح." },
+    act: { subject: (r: string) => `DYT — تحويل بانتظار قرارك (${r})`, title: "تحويل ينتظر قرارك", intro: (a: string) => `تم تسجيل تحويل بقيمة \u2066${a}\u2069 للتو. اختر إجراءً:`,
       confirm: "تأكيد", reject: "رفض", pause: "إيقاف مؤقت", expires: "هذه الأزرار شخصية وصالحة لمدة 72 ساعة، وكل زر يفتح صفحة تأكيد." },
-    tc: { subject: (r: string) => `OM Wallet — تم تأكيد التحويل (${r})`, title: "تم تأكيد التحويل", line: (a: string, to: string) => `تم تأكيد تحويلك بقيمة \u2066${a}\u2069 إلى \u2068${to}\u2069.`, ok: "تم التأكيد بنجاح." },
-    sw: { subject: (r: string) => `OM Wallet — تم تأكيد التبديل (${r})`, title: "تم تأكيد التبديل", line: (a: string, b: string) => `تم تأكيد تبديل \u2066${a}\u2069 مقابل \u2066${b}\u2069. المبلغ متاح في حسابك.`, ok: "تم التأكيد والإضافة.", row: "تبديل", rate: "السعر المثبّت عند الطلب" },
-    tu: { subject: (r: string) => `OM Wallet — تم تحويل الرصيد (${r})`, title: "تم تحويل الرصيد", ok: "تم بنجاح.", op: "المشغّل", num: "الرقم", tid: "TID",
-      act: { subject: (r: string) => `OM Wallet — تحويل رصيد بانتظار قرارك (${r})`, title: "تحويل رصيد ينتظر قرارك",
+    tc: { subject: (r: string) => `DYT — تم تأكيد التحويل (${r})`, title: "تم تأكيد التحويل", line: (a: string, to: string) => `تم تأكيد تحويلك بقيمة \u2066${a}\u2069 إلى \u2068${to}\u2069.`, ok: "تم التأكيد بنجاح." },
+    sw: { subject: (r: string) => `DYT — تم تأكيد التبديل (${r})`, title: "تم تأكيد التبديل", line: (a: string, b: string) => `تم تأكيد تبديل \u2066${a}\u2069 مقابل \u2066${b}\u2069. المبلغ متاح في حسابك.`, ok: "تم التأكيد والإضافة.", row: "تبديل", rate: "السعر المثبّت عند الطلب" },
+    tu: { subject: (r: string) => `DYT — تم تحويل الرصيد (${r})`, title: "تم تحويل الرصيد", ok: "تم بنجاح.", op: "المشغّل", num: "الرقم", tid: "TID",
+      act: { subject: (r: string) => `DYT — تحويل رصيد بانتظار قرارك (${r})`, title: "تحويل رصيد ينتظر قرارك",
         intro: (a: string, op: string, n: string) => `تم تسجيل تحويل رصيد بقيمة \u2066${a}\u2069 إلى ${op} \u2066${n}\u2069 للتو. أرسل الرصيد ثم أكّد؛ وإن وُجدت مشكلة فارفض: يُعاد المبلغ.` } },
-    cw: { subject: (r: string) => `OM Wallet — تم تأكيد السحب على البلوكشين (${r})`, title: "تم تأكيد السحب على البلوكشين",
+    cw: { subject: (r: string) => `DYT — تم تأكيد السحب على البلوكشين (${r})`, title: "تم تأكيد السحب على البلوكشين",
       line: (a: string) => `أكّدت الشبكة سحبك بقيمة ${a}.`, ok: "مؤكد على البلوكشين." },
     tz: "بتوقيت عُمان",
     admin: { subject: (n: string) => `عضو جديد: ${n}`, title: "انضم عضو جديد للتو", intro: "هذه بيانات التسجيل الخاصة به." },
     sec: {
-      SEC_PASSWORD_CHANGED: ["تم تغيير كلمة المرور", "تم تغيير كلمة مرور حسابك في OM Wallet للتو."],
-      SEC_EMAIL_CHANGED: ["تم تغيير البريد الإلكتروني لحسابك", "تم تغيير البريد الإلكتروني لحسابك في OM Wallet للتو"],
-      SEC_PIN_CHANGED: ["تم تغيير رمز PIN", "تم تغيير رمز PIN لحسابك في OM Wallet للتو."],
-      SEC_NEW_DEVICE: ["تسجيل دخول جديد إلى حسابك", "تم رصد تسجيل دخول إلى حسابك في OM Wallet من جهاز جديد."],
+      SEC_PASSWORD_CHANGED: ["تم تغيير كلمة المرور", "تم تغيير كلمة مرور حسابك في DYT للتو."],
+      SEC_EMAIL_CHANGED: ["تم تغيير البريد الإلكتروني لحسابك", "تم تغيير البريد الإلكتروني لحسابك في DYT للتو"],
+      SEC_PIN_CHANGED: ["تم تغيير رمز PIN", "تم تغيير رمز PIN لحسابك في DYT للتو."],
+      SEC_NEW_DEVICE: ["تسجيل دخول جديد إلى حسابك", "تم رصد تسجيل دخول إلى حسابك في DYT من جهاز جديد."],
       warn: "إذا لم تكن أنت، تواصل مع الدعم فوراً:",
     },
     val: {
-      kycSubject: "OM Wallet — تم التحقق من هويتك", kycTitle: "تم قبول التحقق من الهوية",
+      kycSubject: "DYT — تم التحقق من هويتك", kycTitle: "تم قبول التحقق من الهوية",
       kycBody: "راجع فريقنا وثائقك وصورتك الشخصية وتم قبولها. حسابك موثّق الآن.",
-      invSubject: (r: string) => `OM Wallet — تم تأكيد دفعتك (${r})`, invTitle: "تم استلام دفعتك وتأكيدها",
+      invSubject: (r: string) => `DYT — تم تأكيد دفعتك (${r})`, invTitle: "تم استلام دفعتك وتأكيدها",
       invBody: "تحقق المسؤول فعلياً من وصول المبلغ إلى حسابنا، وأصبحت خطتك فعّالة.",
-      wdSubject: (r: string) => `OM Wallet — تم تنفيذ سحبك (${r})`, wdTitle: "تم تنفيذ طلب السحب",
+      wdSubject: (r: string) => `DYT — تم تنفيذ سحبك (${r})`, wdTitle: "تم تنفيذ طلب السحب",
       wdBody: "أكّد المسؤول تحويل المبلغ إلى حسابك المصرفي. قد يستغرق ظهوره في كشف الحساب بعض الوقت حسب البنك.",
       plan: "الخطة", days: "المدة (أيام)", bank: "البنك", bankRef: "مرجع التحويل المصرفي",
       plans: { ESSENTIAL: "الأساسية", GROWTH: "النمو", PREMIUM: "بريميوم" },
@@ -200,32 +201,46 @@ function when(iso: string, lang: Lang): string {
 }
 
 function layout(lang: Lang, title: string, intro: string, rows: [string, string][], extraHtml = ""): string {
-  const t = T[lang], al = t.dir === "rtl" ? "right" : "left";
-  // only a long value WITHOUT spaces (address, hash) may break anywhere; a sentence or a date wraps between words
+  const t = T[lang], al = t.dir === "rtl" ? "right" : "left", ar = t.dir === "rtl" ? "left" : "right";
   const wrap = (v: string) => (v.length > 28 && !/\s/.test(v) ? ";word-break:break-all;overflow-wrap:anywhere" : "");
-  const nb = (v: string) => v.replace(/OM Wallet/g, "OM\u00a0Wallet");
   const body = rows.map(([k, v]) =>
-    `<tr><td style="padding:10px 0;color:#74879A;font-size:14px;text-align:${al};border-bottom:1px solid #E6F2FB">${esc(k)}</td>` +
-    `<td style="padding:10px 0;color:${INK};font-size:14px;font-weight:700;text-align:${t.dir === "rtl" ? "left" : "right"};border-bottom:1px solid #E6F2FB${wrap(v)}" dir="auto">${esc(v)}</td></tr>`).join("");
-  const links = APP_URL ? `<a href="${esc(APP_URL)}" style="color:#74879A">${esc(t.privacy)}</a> · <a href="${esc(APP_URL)}" style="color:#74879A">${esc(t.terms)}</a>` : "";
-  return `<!doctype html><html lang="${lang}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>` +
-    `<body style="margin:0;background:${BG};font-family:-apple-system,'Segoe UI',Tahoma,'Geeza Pro','Noto Sans Arabic','Noto Naskh Arabic',Arial,Helvetica,sans-serif" dir="${t.dir}">` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">` +
-    `<table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:22px;overflow:hidden;border:1px solid ${SKY_LIGHT}" cellpadding="0" cellspacing="0">` +
-    `<tr><td style="background:linear-gradient(135deg,#78C9F4,${SKY});background-color:${SKY};padding:22px 28px;text-align:${al}">` +
-    `<span style="display:inline-block;background:#fff;color:${SKY};font-size:16px;font-weight:900;border-radius:10px;padding:6px 9px;vertical-align:middle">OM</span>` +
-    `<span style="color:#fff;font-size:21px;font-weight:800;margin:0 10px;vertical-align:middle">OM Wallet</span></td></tr>` +
-    `<tr><td style="padding:28px;text-align:${al}"><h1 style="margin:0 0 12px;font-size:22px;color:${INK}">${esc(title)}</h1>` +
-    (intro ? `<p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:${INK}">${esc(nb(intro))}</p>` : "") +
+    `<tr><td style="padding:11px 0;color:${MUTED};font-size:14px;text-align:${al};border-bottom:1px solid ${LINE}">${esc(k)}</td>` +
+    `<td style="padding:11px 0;color:${INK};font-size:14px;font-weight:700;text-align:${ar};border-bottom:1px solid ${LINE}${wrap(v)}" dir="auto">${esc(v)}</td></tr>`).join("");
+  const logo = APP_URL ? `<img src="${esc(APP_URL)}/assets/icons/dyt-icone-192.png" width="38" height="38" alt="" style="display:inline-block;width:38px;height:38px;border-radius:9px;vertical-align:middle;border:0">` : "";
+  const font = lang === "ar" ? "'IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,'Geeza Pro',Arial,sans-serif" : "Satoshi,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  return `<!doctype html><html lang="${lang}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
+    `<body style="margin:0;background:${BG};font-family:${font}" dir="${t.dir}">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG}"><tr><td align="center" style="padding:28px 12px">` +
+    `<table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid ${SKY_LIGHT}" cellpadding="0" cellspacing="0">` +
+    `<tr><td style="background:${DARK};padding:20px 24px;text-align:${al}">${logo}` +
+    `<span style="color:#F5F7F1;font-size:15px;font-weight:800;letter-spacing:3px;margin:0 12px;vertical-align:middle;font-family:Satoshi,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">DYT WALLET</span></td></tr>` +
+    `<tr><td style="padding:30px 24px 26px;text-align:${al}"><h1 style="margin:0 0 14px;font-size:26px;line-height:1.25;font-weight:800;color:${INK}">${esc(title)}</h1>` +
+    (intro ? `<p style="margin:0 0 22px;font-size:16px;line-height:1.6;color:#3B4236">${esc(intro)}</p>` : "") +
     (rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${body}</table>` : "") +
-    extraHtml + `</td></tr>` +
-    `<tr><td style="padding:18px 28px;background:${BG};font-size:12px;line-height:1.6;color:#74879A;text-align:${al}">` +
-    `${esc(t.supportLine)} <a href="mailto:${REPLY_TO}" style="color:${SKY}">${REPLY_TO}</a><br>${esc(t.company)}${links ? "<br>" + links : ""}</td></tr>` +
-    `</table></td></tr></table></body></html>`;
+    extraHtml + `</td></tr></table>` +
+    `<table role="presentation" width="100%" style="max-width:560px" cellpadding="0" cellspacing="0"><tr><td style="padding:16px 24px 0;font-size:12px;line-height:1.7;color:${MUTED};text-align:${al}">` +
+    `${esc(t.supportLine)} <a href="mailto:${REPLY_TO}" style="color:${INK}">${REPLY_TO}</a><br>DYT Wallet</td></tr></table>` +
+    `</td></tr></table></body></html>`;
 }
-const button = (label: string) => APP_URL ? `<p style="margin:24px 0 0;text-align:center"><a href="${esc(APP_URL)}" style="display:inline-block;background:${SKY};color:#fff;text-decoration:none;font-weight:800;padding:13px 28px;border-radius:14px;font-size:15px">${esc(label)}</a></p>` : "";
-const rewardBox = (text: string) => `<div style="margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#EAF6FF;border:1px solid ${SKY};color:${INK};font-size:15px;font-weight:700;line-height:1.5">${esc(text)}</div>`;
-const textOf = (title: string, lines: string[]) => [title, "", ...lines, "", "OM Wallet"].join("\n");
+/* 18.2.0 — the confirmation e-mail of the model: « Opération confirmée », the short reference, « Voir mon reçu » (the amount lives in the receipt, not in the e-mail) */
+const RC: Record<Lang, { subject: string; title: string; body: string; ref: string; btn: string; note: string }> = {
+  fr: { subject: "Votre opération DYT est confirmée", title: "Opération confirmée", body: "Retrouvez le détail de votre opération et son reçu dans votre espace DYT.", ref: "Référence", btn: "Voir mon reçu", note: "La connexion à votre compte peut être nécessaire." },
+  en: { subject: "Your DYT transaction is confirmed", title: "Transaction confirmed", body: "Find the details of your transaction and its receipt in your DYT space.", ref: "Reference", btn: "View my receipt", note: "You may need to sign in to your account." },
+  ar: { subject: "تم تأكيد عمليتك على DYT", title: "تم تأكيد العملية", body: "تجد تفاصيل عمليتك وإيصالها في حسابك على DYT.", ref: "المرجع", btn: "عرض الإيصال", note: "قد يلزم تسجيل الدخول إلى حسابك." },
+};
+function confirmedMail(lang: Lang, ref: string): Built {
+  const c = RC[lang], t = T[lang], al = t.dir === "rtl" ? "right" : "left", ar = t.dir === "rtl" ? "left" : "right";
+  const url = `${APP_URL}/#/receipt/${encodeURIComponent(ref)}`;
+  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0F2EC;border-radius:10px"><tr>` +
+    `<td style="padding:15px 16px;font-size:14px;color:#4A5244;text-align:${al}">${esc(c.ref)}</td>` +
+    `<td style="padding:15px 16px;font-size:14px;font-weight:800;color:${INK};text-align:${ar}" dir="ltr">${esc(ref)}</td></tr></table>`;
+  const btn = `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
+    `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(c.note)}</p>`;
+  return { subject: c.subject, html: layout(lang, c.title, c.body, [], box + btn), text: [c.title, "", c.body, "", `${c.ref} : ${ref}`, "", `${c.btn} : ${url}`, c.note, "", "DYT Wallet"].join("\n") };
+}
+const button = (label: string) => APP_URL ? `<p style="margin:24px 0 0;text-align:center"><a href="${esc(APP_URL)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 40px;border-radius:10px;font-size:16px">${esc(label)}</a></p>` : "";
+const rewardBox = (text: string) => `<div style="margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#F0F2EC;border:1px solid #DDE2D6;color:${INK};font-size:15px;font-weight:700;line-height:1.5">${esc(text)}</div>`;
+const textOf = (title: string, lines: string[]) => [title, "", ...lines, "", "DYT Wallet"].join("\n");
 
 const AR_COUNTRIES = ["OM", "AE", "SA", "QA", "KW", "BH", "EG", "JO", "LB", "IQ", "SY", "YE", "MA", "DZ", "TN", "LY", "SD", "PS", "MR"];
 const FR_COUNTRIES = ["FR", "BE", "CH", "LU", "MC", "ML", "CI", "SN", "BF", "NE", "GN", "BJ", "TG", "CM", "GA", "CG", "CD", "MG", "TD", "CF", "HT"];
@@ -242,7 +257,7 @@ async function langOf(userId: string | null): Promise<Lang> {
 
 type Built = { subject: string; html: string; text?: string } | { skip: string; retry?: boolean };
 
-async function build(log: Row, lang: Lang): Promise<Built> {
+async function buildRaw(log: Row, lang: Lang): Promise<Built> {
   const t = T[lang];
   const type: string = log.email_type;
 
@@ -404,6 +419,16 @@ async function build(log: Row, lang: Lang): Promise<Built> {
     return { subject: pair[0], html: layout(lang, pair[0], intro, [], extra) };
   }
   return { skip: "unknown_email_type" };
+}
+
+/* 18.2.0 — every « operation confirmed » e-mail takes the model's form; the guards above (CONFIRMED, ledger credit / debit) still decide whether it is sent */
+const CONFIRM_TYPES = ["FUNDS_RECEIVED", "TRANSFER_CONFIRMED", "SWAP_CONFIRMED", "CREDIT_TOPUP_CONFIRMED", "CRYPTO_WITHDRAWAL_CONFIRMED", "WITHDRAWAL_PAID"];
+async function build(log: Row, lang: Lang): Promise<Built> {
+  const r = await buildRaw(log, lang);
+  if ("skip" in r || !CONFIRM_TYPES.includes(log.email_type)) return r;
+  let ref = String((log.payload ?? {}).reference ?? "");
+  if (log.transaction_id) { const { data: tx } = await sb.from("transactions").select("reference").eq("id", log.transaction_id).maybeSingle(); if (tx?.reference) ref = String(tx.reference); }
+  return ref ? confirmedMail(lang, dispId(ref)) : r;
 }
 
 /* ---------------- providers ---------------- */
