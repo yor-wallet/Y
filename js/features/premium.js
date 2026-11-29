@@ -92,7 +92,7 @@ function maskPhone(p){
   const om = /^968\d{8}$/.test(d);
   return (om ? '+968 ' : (raw.charAt(0) === '+' ? '+' : '') + d.slice(0, Math.max(1, d.length - 8)) + ' ') + '•••• ' + d.slice(-4);
 }
-/* "sajad@example.com" -> "s•••@example.com" */
+/* "name@example.com" -> "n•••@example.com" */
 function maskEmail(e){
   const m = /^([^@]+)@(.+)$/.exec(String(e || '').trim());
   return m ? m[1].charAt(0) + '•••@' + m[2] : '';

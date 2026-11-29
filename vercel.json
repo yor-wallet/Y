@@ -184,5 +184,22 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/(tools|brand|supabase|tests|android|docs|walletconnect)/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/:file.md",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/(netlify.toml|_headers|index.src.html)",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

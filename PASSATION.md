@@ -88,7 +88,7 @@ propriétaire, carte du projet, procédures) **avant** de toucher quoi que ce so
 
 ## 1 ter. Identité 14.9.0 (25/11) — à lire avant toute retouche de logo ou d'image
 Consigne du propriétaire : « le logo est uniquement pour l'icône, le reste, crée un inédit ». **Deux couches** (détail et emplacements : skill `om-brand`) :
-- **Icône** = son logo (`brand/originals/logo-om-noir-jaune.png`) : lanceur Android, favicon, PWA, apple-touch, boutique. `python3 -I brand/make_assets.py`.
+- **Icône** (depuis 19.1.2) = la mascotte fournie le 29/11/2026 (`brand/originals/mascotte-icone-source.png`) : lanceur Android, favicon, PWA, apple-touch, notification, boutique — **uniquement** l'icône d'application. `python3 -I brand/make_app_icon.py` (fichiers `assets/icons/dyt-app-*.png`). Les e-mails et les écrans gardent leur logo (`dyt-icone-*`). L'ancienne icône OM : `brand/make_assets.py`.
 - **Tout le reste** = « Arche » (arche + pièce, un seul jaune), créée pour ce projet : marque, logotype, héros de connexion / présentation, démarrage, partage. Source : `brand/om_art.py` ; `python3 -I brand/make_brand.py` (Chromium via `brand/render.cjs`).
 - Ne jamais afficher le logo du propriétaire ailleurs que comme icône ; ne jamais le redessiner. Plus aucun bleu de marque.
 - **14.9.1 (finition)** : méthode « mesurer avant de corriger » — `node tests/ux/palette.test.mjs` (contrastes des jetons) et `NODE_PATH=$(npm root -g) node tests/ux/audit.mjs` (contraste réel, zones tactiles, texte coupé, 23 écrans × clair / sombre × en / ar). Les blocs « 14.9.1 » en fin de `css/noirjaune.css` recouvrent les restes des anciennes couches (marine, bleu ciel, violet) ; en cas de nouveau reliquat, le corriger là plutôt que dans les anciennes couches.

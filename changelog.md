@@ -1,3 +1,10 @@
+# DYT 19.1.3 — icône mascotte, œil sur Actifs, exemples sans prénom
+
+- **Icône de l'application = la mascotte** (demande du propriétaire, **uniquement** l'icône) : application installée (PWA, normale et « maskable »), favicon, icône iPhone (apple-touch), icône des notifications, lanceur Android (couches adaptative et thématique) et icône de la boutique. Nouveaux fichiers `assets/icons/dyt-app-*.png` et `favicon.ico`, générés par `brand/make_app_icon.py` à partir de l'image fournie (le bandeau noir du téléphone est coupé, rien n'est redessiné). Les e-mails et les écrans gardent leur logo. Pour voir la nouvelle icône sur un téléphone, il faut réinstaller l'application (l'icône d'une application déjà installée ne se met pas à jour).
+- **« Sajad » et « Ajmi » retirés des exemples** : champs e-mail de la connexion et de l'inscription (« nom@exemple.com »), textes d'exemple, aperçus du site (le prénom d'exemple est celui du compte de test fictif).
+- **Bouton œil (masquer le solde) sur l'onglet Actifs**, à côté de « Total des actifs » ; il reste sur l'onglet en basculant.
+- **Dossiers internes non publiés** : le site servait tout le dépôt (outils, marque, code et migrations Supabase, tests, Android, notes). Ils redirigent maintenant vers l'accueil.
+
 # DYT 19.1.2 — crédit administrateur : nom du bénéficiaire
 
 - **Écran Crédit (administrateur)** : dès que le numéro est saisi, le nom enregistré pour ce numéro s'affiche exactement comme il est enregistré (ex. « MOHA#############EDRA »), avec un court effet de déchiffrement (sans mouvement si « réduire les animations » est actif).

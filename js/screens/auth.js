@@ -17,7 +17,7 @@ function renderLogin(){
     '<h2 class="mq-h2" style="margin-top:26px' + I() + '">' + escapeHtml(mqT('loginTitle')) + '</h2>' +
     '<p class="mq-lead" style="margin-top:4px' + I() + '">' + escapeHtml(mqT('loginSub')) + '</p>' +
     '<div style="margin-top:26px' + I() + '"><label class="mq-label" for="au-email">' + escapeHtml(mqT('email')) + '</label>' +
-      '<div class="mq-field">' + mqI('mail') + '<input type="email" id="au-email" class="ltr" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sajad@exemple.com"></div></div>' +
+      '<div class="mq-field">' + mqI('mail') + '<input type="email" id="au-email" class="ltr" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="nom@exemple.com"></div></div>' +
     '<div style="margin-top:16px' + I() + '"><label class="mq-label" for="au-pass">' + escapeHtml(mqT('password')) + '</label>' +
       '<div class="mq-field">' + mqI('lock') + '<input type="password" id="au-pass" class="ltr" autocomplete="current-password" placeholder="••••••••••">' +
       '<button type="button" data-auth-toggle="au-pass" aria-label="' + escapeHtml(t('auth.show')) + '">' + mqI('eye') + '</button></div></div>' +
@@ -56,7 +56,7 @@ function renderSignup(){
       '<div><label class="mq-label" for="su-first">' + escapeHtml(mqT('first')) + '</label><div class="mq-field"><input type="text" id="su-first" autocomplete="given-name"></div></div>' +
       '<div><label class="mq-label" for="su-last">' + escapeHtml(mqT('last')) + '</label><div class="mq-field"><input type="text" id="su-last" autocomplete="family-name"></div></div></div>' +
     '<div style="margin-top:14px' + I() + '"><label class="mq-label" for="su-email">' + escapeHtml(mqT('email')) + '</label>' +
-      '<div class="mq-field">' + mqI('mail') + '<input type="email" id="su-email" class="ltr" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="sajad@exemple.com"></div></div>' +
+      '<div class="mq-field">' + mqI('mail') + '<input type="email" id="su-email" class="ltr" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nom@exemple.com"></div></div>' +
     '<div style="margin-top:14px' + I() + '"><label class="mq-label" for="su-pass">' + escapeHtml(mqT('password')) + '</label>' +
       '<div class="mq-field">' + mqI('lock') + '<input type="password" id="su-pass" class="ltr" autocomplete="new-password" minlength="8" placeholder="••••••••••••">' +
       '<button type="button" data-auth-toggle="su-pass" aria-label="' + escapeHtml(t('auth.show')) + '">' + mqI('eye') + '</button></div>' +
