@@ -4,6 +4,7 @@
 - **Numéro inconnu** : un champ « Nom du destinataire » et « Enregistrer ce numéro » l'ajoutent au carnet ; la fois suivante, le nom apparaît.
 - **Compte administrateur** : les noms s'affichent en entier, sans masquage « MOHA##EDRA ». Les autres personnes gardent le masquage.
 - Le transfert de crédit reste réservé au compte administrateur (vérifié côté serveur) ; il est confirmé dès l'envoi, sans autre étape.
+- **Reçu d'un transfert de crédit** : le destinataire affiche le nom enregistré pour ce numéro (en entier pour l'administrateur). Sans nom enregistré, le numéro reste affiché comme avant.
 
 # DYT 19.1.1 — chargement plus rapide (sans perte de qualité)
 
