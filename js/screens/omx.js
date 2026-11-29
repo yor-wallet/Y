@@ -196,7 +196,7 @@ const OMX = (() => {
     '</div></div>';
   }
   /* the logo lockup heads the page, as in the owner's references (light and dark files) */
-  function omxLogoLine(){ return '<span class="omx-brand w-brand" role="img" aria-label="DYT"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="" width="150" height="54" decoding="async"><img class="w-d" src="assets/brand/om-logo-horizontal-white.png" alt="" width="150" height="54" decoding="async"></span>'; }
+  function omxLogoLine(){ return '<span class="omx-brand w-brand" role="img" aria-label="DYT"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="" width="150" height="54" decoding="async"><img class="w-d" src="assets/brand/om-logo-horizontal-white.webp" alt="" width="150" height="54" decoding="async"></span>'; }
   async function paintPortfolio(){
     const host = document.getElementById('omx-pf'); if (!host || Runtime.hideBalance) return;
     const hs = holdings(); if (!hs.length){ host.innerHTML = ''; return; }

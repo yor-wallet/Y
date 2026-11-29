@@ -63,7 +63,7 @@ export async function openApp(browser, base, opts = {}){
   const logs = []; page.on('pageerror', e => logs.push('PAGEERROR ' + e.message)); page.on('console', m => { if (m.type() === 'error') logs.push('console.error ' + m.text()); });
   await page.addInitScript(() => { document.addEventListener('securitypolicyviolation', e => console.error('CSP violation: ' + e.violatedDirective + ' ' + e.blockedURI)); });
   await page.route('**/*', route => {
-    const u = route.request().url();
+    let u = route.request().url();
     /* feature switches are patched into reference-data.js, which only exists as a separate file in the readable page: use that page for this context */
     if (opts.features && (u === base || u === base + 'index.html')){
       return route.fulfill({ status: 200, contentType: 'text/html', headers: CSP ? { 'content-security-policy': CSP } : {}, body: fs.readFileSync(path.join(ROOT, 'index.src.html'), 'utf8') });
@@ -73,6 +73,7 @@ export async function openApp(browser, base, opts = {}){
       for (const k of Object.keys(opts.features)) body = body.replace(new RegExp(k + '\\s*:\\s*(true|false)'), k + ': ' + opts.features[k]);
       return route.fulfill({ status: 200, contentType: 'text/javascript', body });
     }
+    if (/\/js\/vendor\/supabase-[\d.]+\/supabase\.js/.test(u)) u = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/supabase.js';   /* 19.1.1: self-hosted client → the same mock */
     if (u.startsWith(base)) return route.continue();
     if (/^https:\/\/data-api\.binance\.vision\//.test(u)){
       if (opts.market === 'down') return route.fulfill({ status: 503, contentType: 'application/json', body: '{}' });

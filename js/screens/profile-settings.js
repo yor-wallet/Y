@@ -122,7 +122,7 @@ function renderSettingsPrev(){
      profile card, then one labelled group per category — account, security, notifications, money, appearance, help — and sign-out at the end.
      The former shortcut list at the top repeated these groups and is gone; every setting is still here, unchanged. */
   let html = '<div class="screen-body set-body w-set set-v2">' +
-    '<div class="w-head">' + (typeof OMX !== 'undefined' ? '<span class="w-brand"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="DYT" width="150" height="54"><img class="w-d" src="assets/brand/om-logo-horizontal-white.png" alt="" width="150" height="54"></span>' : '') + '<span></span></div>' +
+    '<div class="w-head">' + (typeof OMX !== 'undefined' ? '<span class="w-brand"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="DYT" width="150" height="54"><img class="w-d" src="assets/brand/om-logo-horizontal-white.webp" alt="" width="150" height="54"></span>' : '') + '<span></span></div>' +
     '<div class="w-title"><button class="w-sq" data-action="back" aria-label="' + t('ui.back') + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 22) + '</span></button><h1>' + t('settings.title') + '</h1><span class="w-sp"></span></div>';
 
   /* account summary -> profile */

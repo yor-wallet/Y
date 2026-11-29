@@ -1,3 +1,12 @@
+# DYT 19.1.1 — chargement plus rapide (sans perte de qualité)
+
+- **Nouveau visiteur sur `/`** : il part tout de suite vers le site (`/welcome`), avant le téléchargement de l'application (≈ 450 Ko) et de l'animation d'ouverture de 1,9 s. Ceux qui ont déjà un compte, une session, un lien précis (`#/login`, `#/signup`, reçu) ou un lien de confirmation d'e-mail ne sont pas concernés.
+- **Écran d'ouverture** : l'animation complète une fois par session du navigateur ; un rechargement dans le même onglet n'attend plus 1,9 s.
+- **Supabase servi par le site lui-même** (`js/vendor/supabase-2.45.4/`, fichier identique à celui du CDN) : plus de connexion à un serveur tiers au démarrage ; connexion au serveur Supabase ouverte d'avance (`preconnect`).
+- **Logo en WebP sans perte** (52 Ko → 35 Ko, pixels identiques).
+- **Site sur téléphone** : l'aperçu de l'écran d'ordinateur (caché sur téléphone) n'est plus téléchargé ; la police du titre de la maquette est préchargée, celle du site d'ordinateur seulement sur ordinateur.
+- **Cache** : logos, icônes et bibliothèque Supabase gardés en cache par le navigateur.
+
 # DYT 19.1.0 — maquette DYT au pixel près (six écrans)
 
 - **Les six écrans de la maquette « DYT — Maquette de l'application mobile » sont reproduits au pixel près** (demande du propriétaire) : 01 site (téléphone), 02 connexion, 03 inscription, 04 portefeuille et barre d'onglets, 05 échange, 06 reçu. La feuille de style de la maquette est reprise telle quelle dans `css/dyt-mq.css` (générée : classes `mq-*`, valeurs inchangées). Chaque écran a été mesuré contre la maquette en arabe, en français et en anglais : positions, tailles et styles sont identiques. Une comparaison pixel par pixel de l'écran complet, lueur et vagues comprises, ne montre plus d'écart en dehors du lissage du texte. Seule exception voulue : les cryptos gardent leur logo officiel. La ligne « Spécimen » de la maquette n'apparaît jamais.

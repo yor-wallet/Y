@@ -74,7 +74,7 @@ const Onboarding = (() => {
               artHtml(a, lang) +
               '<span class="wp-wave" aria-hidden="true"></span>' +
               '<div class="wp-glass">' +
-                '<img class="wp-logo" src="assets/brand/om-logo-horizontal-white.png" alt="DYT" width="150" height="54" style="height:38px;margin-bottom:12px">' +
+                '<img class="wp-logo" src="assets/brand/om-logo-horizontal-white.webp" alt="DYT" width="150" height="54" style="height:38px;margin-bottom:12px">' +
                 '<h1 class="ob-h">' + escapeHtml(s.title) + '</h1><p class="ob-p">' + escapeHtml(s.text) + '</p>' +
                 '<div><button type="button" class="btn btn-primary ob-next" data-ob-cta="' + k + '">' + escapeHtml(s.cta) + '</button>' +
                   '<div class="wp-dots" role="group" aria-label="' + escapeHtml(T.page(k + 1, n)) + '">' + T.slides.map((_, j) => '<button type="button" data-dot="' + j + '" aria-label="' + escapeHtml(T.page(j + 1, n)) + '"' + (j === k ? ' aria-current="true"' : '') + '></button>').join('') + '</div>' +

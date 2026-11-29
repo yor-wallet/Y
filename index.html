@@ -109,6 +109,20 @@
 })();
 </script>
 <script>(function(){try{if(localStorage.getItem("dyt_remember")==="0"&&!sessionStorage.getItem("dyt_alive")){Object.keys(localStorage).filter(function(k){return /^sb-.*-auth-token/.test(k)}).forEach(function(k){localStorage.removeItem(k)})}sessionStorage.setItem("dyt_alive","1")}catch(e){}})()</script>
+<script>
+/* 19.1.1 — a NEW visitor (never came through, no session, no link to a precise screen) goes to the showcase site at once, before the app
+   (~450 KB and the opening animation) is even downloaded. Same rule as boot.js, which stays as a fallback. */
+(function(){try{
+  var ls=localStorage,h=location.hash||'',q=location.search||'';
+  if(ls.getItem('yor_onboarded')==='1')return;
+  if(Object.keys(ls).some(function(k){return /^sb-.*-auth-token/.test(k)}))return;
+  if(h&&h!=='#'&&h!=='#/')return;
+  if(/[?&](code|token|token_hash|type|error|error_description|access_token)=/.test(q))return;
+  location.replace('/welcome'+q);
+}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://gebjmguoauvutiqvoswl.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://data-api.binance.vision">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -138,7 +152,7 @@
 </div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" defer></script>
+<script src="js/vendor/supabase-2.45.4/supabase.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

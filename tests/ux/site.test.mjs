@@ -69,7 +69,7 @@ async function site(opts = {}){
     assert.deepEqual(blues, [], 'bleu restant : ' + blues.join(' | '));
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)');
     assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#000000');
-    assert.match(await page.locator('.top .brand img').getAttribute('src'), /om-logo-horizontal-white\.png/);
+    assert.match(await page.locator('.top .brand img').getAttribute('src'), /om-logo-horizontal-white\.(png|webp)/);
     assert.match(await page.locator('.final-in img').getAttribute('src'), /app-icon\.webp/);
     assert.equal(await page.locator('.hx-art .hx-mascot img').count(), 1, 'la mascotte au premier plan');
     assert.equal(await page.locator('.hx-art .hx-wallet').count(), 1, 'un seul aperçu du wallet');
