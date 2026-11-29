@@ -67,8 +67,8 @@ async function site(opts = {}){
       return [...bad].slice(0, 8);
     });
     assert.deepEqual(blues, [], 'bleu restant : ' + blues.join(' | '));
-    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(9, 9, 9)');
-    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#090909');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)');
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#000000');
     assert.match(await page.locator('.top .brand img').getAttribute('src'), /om-logo-horizontal-white\.png/);
     assert.match(await page.locator('.final-in img').getAttribute('src'), /app-icon\.webp/);
     assert.equal(await page.locator('.hx-art .hx-mascot img').count(), 1, 'la mascotte au premier plan');
@@ -232,7 +232,7 @@ async function site(opts = {}){
     await ok('images bloquées : titre, boutons, fond sombre et vagues statiques restent cohérents', async () => {
       assert.equal(await pf.locator('.hero h1').isVisible(), true);
       assert.equal(await pf.locator('.top-cta .btn-primary').isVisible(), true);
-      assert.equal(await pf.evaluate(() => getComputedStyle(document.querySelector('.hero')).backgroundColor), 'rgb(9, 11, 9)');
+      assert.equal(await pf.evaluate(() => getComputedStyle(document.querySelector('.hero')).backgroundColor), 'rgb(0, 0, 0)');
       assert.equal(await pf.locator('.hx-waves').isVisible(), true);
     });
     await fb.close();

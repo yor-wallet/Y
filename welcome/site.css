@@ -399,3 +399,15 @@ html[lang="ar"] .svc-h{letter-spacing:0}
   .hero h1{margin:0 0 8px!important}
   .hx-in{gap:14px!important}
 }
+/* 19.0.2 (owner) — fond noir uni sur tout le site : plus de halos ni de dégradés verts en arrière-plan */
+:root{--bg:#000;--hx-bg:#000}
+html,body{background:#000}
+body::before{display:none}
+.hero,.hero::before,.hero::after,[dir="rtl"] .hero::before,[dir="rtl"] .hero::after{background:#000!important}
+.hero::after{display:none}
+.hx-halo{display:none}
+.foot,.top::before{background:#000}
+.phone img{background:#000}
+.cta-band,.final,.cta{background-image:none}
+.final-in{background:var(--card)}
+.hero{--hx-bg:#000}

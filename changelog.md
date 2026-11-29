@@ -1,3 +1,7 @@
+# DYT 19.0.2 — site : fond noir
+
+- **Site `/welcome` : fond noir uni** (demande du propriétaire) — plus de halos ni de dégradés verts derrière la page ; barre du navigateur (`theme-color`) en noir.
+
 # DYT 19.0.1 — écran de démarrage
 
 - **Nouvel écran de démarrage** (l'ancien, clair avec « Dream You Trade » et une barre, était jugé trop laid) : noir uni, animation d'environ 1,9 s — l'orbite se dessine, le Y apparaît, la comète passe, l'étincelle brille, puis « D · Y · T » en grosses lettres bien espacées, le Y en chartreuse. Sans texte ni barre. Respecte « réduire les animations ».
