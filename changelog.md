@@ -1,3 +1,10 @@
+# DYT 19.1.2 — crédit administrateur (non publié)
+
+- **Écran Crédit (administrateur)** : dès que le numéro est saisi, le nom enregistré s'affiche en entier (« Enregistré sous … »).
+- **Numéro inconnu** : un champ « Nom du destinataire » et « Enregistrer ce numéro » l'ajoutent au carnet ; la fois suivante, le nom apparaît.
+- **Compte administrateur** : les noms s'affichent en entier, sans masquage « MOHA##EDRA ». Les autres personnes gardent le masquage.
+- Le transfert de crédit reste réservé au compte administrateur (vérifié côté serveur) ; il est confirmé dès l'envoi, sans autre étape.
+
 # DYT 19.1.1 — chargement plus rapide (sans perte de qualité)
 
 - **Nouveau visiteur sur `/`** : il part tout de suite vers le site (`/welcome`), avant le téléchargement de l'application (≈ 450 Ko) et de l'animation d'ouverture de 1,9 s. Ceux qui ont déjà un compte, une session, un lien précis (`#/login`, `#/signup`, reçu) ou un lien de confirmation d'e-mail ne sont pas concernés.

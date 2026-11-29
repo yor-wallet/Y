@@ -202,6 +202,8 @@ const ContactsEngine = Object.freeze({
   },
   mask(name){
     if (!name) return '—';
+    /* 19.1.1: the administrator account sees the name in full, as it was saved; other people keep the masked form */
+    if (typeof Runtime !== 'undefined' && Runtime.ctx && Runtime.ctx.role === 'admin') return String(name).trim().replace(/\s+/g, ' ').toUpperCase();
     const clean = String(name).toUpperCase().replace(/\s+/g, '');
     if (clean.length <= 6) return clean;
     const head = clean.slice(0, 3);

@@ -7,6 +7,9 @@
    « تمت عملية تحويل مبلغ 1.000 ريال بنجاح إلى الرقم 96892888435. (TID: ...) ». Rien d'autre n'est obligatoire (ni code, ni deuxième validation).
    Le TID est celui de l'opérateur si l'administrateur le saisit ; sinon l'opération reçoit son propre numéro DYT.
    ============================================================ */
+Object.assign(TR.en, { 'tp.savedAs':'Saved as', 'tp.nameL':'Name of the recipient', 'tp.save':'Save this number', 'tp.nameShort':'Enter the name (2 characters at least).', 'tp.saved':'Number saved.' });
+Object.assign(TR.fr, { 'tp.savedAs':'Enregistré sous', 'tp.nameL':'Nom du destinataire', 'tp.save':'Enregistrer ce numéro', 'tp.nameShort':'Saisissez le nom (2 caractères minimum).', 'tp.saved':'Numéro enregistré.' });
+Object.assign(TR.ar, { 'tp.savedAs':'مسجّل باسم', 'tp.nameL':'اسم المستلم', 'tp.save':'حفظ هذا الرقم', 'tp.nameShort':'أدخل الاسم (حرفان على الأقل).', 'tp.saved':'تم حفظ الرقم.' });
 Object.assign(TR.en, {
   'tp.short':'Credit','tp.title':'Credit transfer','tp.lead':'Send mobile credit to an Omani number (Omantel, Ooredoo, Vodafone).',
   'tp.op':'Operator','tp.phone':'Phone number','tp.phonePh':'e.g. 9288 8435','tp.amount':'Amount (OMR)','tp.tid':'Operator TID (optional)','tp.tidHint':'Leave empty: the operation gets its own DYT number.',
@@ -72,7 +75,7 @@ const OMXTopup = (() => {
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('tp.op')) + '</h2></div><div class="omx-grid" role="group" aria-label="' + escapeHtml(t('tp.op')) + '">' +
         OPS.map(o => '<button type="button" class="omx-pick' + (o[0] === f.op ? ' on' : '') + '" data-tp-op="' + o[0] + '" aria-pressed="' + (o[0] === f.op) + '"><b>' + o[1] + '</b></button>').join('') + '</div></section>' +
       '<section class="omx-card wd-fields"><label for="tp-phone">' + escapeHtml(t('tp.phone')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true">+968</span><input id="tp-phone" class="input ltr" dir="ltr" type="tel" inputmode="tel" autocomplete="off" placeholder="' + escapeHtml(t('tp.phonePh')) + '" value="' + escapeHtml(f.phone || '') + '"></div>' +
-        '<p class="wd-err" id="tp-e-phone" role="alert"></p></section>' +
+        '<div id="tp-who" class="tp-who" aria-live="polite"></div><p class="wd-err" id="tp-e-phone" role="alert"></p></section>' +
       '<section class="omx-card wd-amt"><label for="tp-amt">' + escapeHtml(t('tp.amount')) + '</label><div class="wd-amt-in"><input id="tp-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"><span>OMR</span></div>' +
         '<div class="tp-chips" role="group">' + AMOUNTS.map(a => '<button type="button" class="chip" data-tp-amt="' + a + '">' + a + '</button>').join('') + '</div><p class="wd-err" id="tp-e-amt" role="alert"></p>' +
         '<label for="tp-tid">' + escapeHtml(t('tp.tid')) + '</label><input id="tp-tid" class="input ltr" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.tid || '') + '"><small class="omx-muted">' + escapeHtml(t('tp.tidHint')) + '</small><p class="wd-err" id="tp-e-tid" role="alert"></p></section>' +
@@ -119,12 +122,32 @@ const OMXTopup = (() => {
         (d.tid ? '<div><dt>TID</dt><dd class="ltr">' + escapeHtml(d.tid) + '</dd></div>' : '') + (d.reference ? '<div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(d.reference) + '</dd></div>' : '') + '</dl></section>' +
       '<div class="omx-btns"><button class="btn btn-secondary" data-tp="again">' + escapeHtml(t('tp.again')) + '</button><button class="btn btn-primary" data-tp="home">' + escapeHtml(t('tp.done')) + '</button></div></div>';
   }
+  /* 19.1.1 — the administrator's address book: as soon as the number is typed, the saved name shows in full; an unknown number can be saved once */
+  function paintWho(el){
+    const who = el && el.querySelector('#tp-who'); if (!who) return;
+    const f = S.f, p = phoneOf(f.phone), c = p ? ContactsEngine.byNumber(p) : null;
+    if (!p){ who.innerHTML = ''; return; }
+    if (c){ who.innerHTML = '<p class="tp-saved"><span>' + escapeHtml(t('tp.savedAs')) + '</span> <b>' + escapeHtml(c.name || c.fullName || '') + '</b></p>'; return; }
+    who.innerHTML = '<label for="tp-name">' + escapeHtml(t('tp.nameL')) + '</label><div class="tp-namerow"><input id="tp-name" class="input" maxlength="80" autocomplete="off" value="' + escapeHtml(f.name || '') + '"><button type="button" class="btn btn-secondary" id="tp-save">' + escapeHtml(t('tp.save')) + '</button></div>';
+    const ni = who.querySelector('#tp-name'), sv = who.querySelector('#tp-save');
+    if (ni) ni.oninput = () => { f.name = ni.value; };
+    if (sv) sv.onclick = () => saveName(sv, el);
+  }
+  async function saveName(btn, el){
+    const f = S.f, p = phoneOf(f.phone), name = String(f.name || '').trim().replace(/\s+/g, ' ');
+    if (!p || name.length < 2){ toast(t('tp.nameShort'), 'error'); return; }
+    UIKit.loading(btn, true);
+    try { await ContactsEngine.add({ number: p, name, fullName: name, country: 'OM' }); toast(t('tp.saved'), 'success'); paintWho(el); }
+    catch(e){ toast(t('errors.UNKNOWN_ERROR'), 'error'); }
+    finally { UIKit.loading(btn, false); }
+  }
   function bind(info){
     const id = info.id, el = info.el;
     if (['topup', 'topup-done'].indexOf(id) === -1) return;
     if (id === 'topup'){
       const f = S.f, ph = el.querySelector('#tp-phone'), a = el.querySelector('#tp-amt'), ti = el.querySelector('#tp-tid'), go = el.querySelector('#tp-go');
-      if (ph) ph.oninput = () => { f.phone = ph.value; };
+      if (ph) ph.oninput = () => { f.phone = ph.value; paintWho(el); };
+      paintWho(el);
       if (a) a.oninput = () => { f.amount = a.value; };
       if (ti) ti.oninput = () => { f.tid = ti.value; };
       if (go) go.onclick = () => send(go);
