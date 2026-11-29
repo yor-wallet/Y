@@ -102,7 +102,7 @@
     { id: 'atx-2', reference: 'OMT48214001', kind: 'CRYPTO_TRANSFER', asset: 'USDT', network: 'tron', amount: 40, status: 'PENDING', created_at: new Date(NOW - 5 * 60e3).toISOString(), confirmed_at: null,
       sender: { name: 'Khalid Al Rawahi', yor_id: 'YOR-KK5566', phone: null }, receiver: { name: 'Noor Al Lawati', yor_id: 'YOR-NN7788', phone: null, has_email: false }, email: null }
   ];
-  window.__txAdm = txAdm; window.__txs = function(){ return txs; }; window.__txCredits = {}; window.__txMails = {};
+  window.__tables = tables; window.__txAdm = txAdm; window.__txs = function(){ return txs; }; window.__txCredits = {}; window.__txMails = {};
   /* 19.2.0 — held crypto withdrawal + identity checks. FX.hold: 'closed' (the check opens in 48 h) | 'open' (the 48 h have passed); FX.kycQueue: two documents waiting for the administrator */
   var HR = 3600e3, hold = null, kycMe = null, kycQ = FX.kycQueue ? [
     { id: 'kyc-1', user_id: 'u-new', yor_id: 'YOR-NW0001', full_name: 'Nadia Al Habsi', phone: '+96895551111', email: 'nadia@example.com', status: 'PENDING', reason: null, front_path: 'u-new/front-1.jpg', back_path: 'u-new/back-1.jpg', selfie_path: 'u-new/selfie-1.jpg', created_at: new Date(NOW - 2 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: true },

@@ -13,7 +13,8 @@ const ReceiptExport = (() => {
   const stateOf = (r, v) => (v && v.state) || txState(r.status);
   function rows(r, v){
     const st = stateOf(r, v), out = [];
-    if (v.who) out.push([v.partyLabel || t('receipt.beneficiary'), v.who]);
+    if (v.who) out.push([v.partyLabel || t('receipt.beneficiary'), v.who, v.number ? 'name' : '']);   /* 'name': a masked name is one long word, drawn a little larger than a hash */
+    if (v.number) out.push([t('dyt.number'), v.number, 'mono']);           /* 19.2.2: credit transfer — the recipient's number next to the name */
     if (v.fromPhone) out.push([t('receipt.from'), v.fromPhone, 'mono']);
     out.push([t(v.isIn ? 'receipt.amountReceived' : 'receipt.amountSent'), v.amtFmt]);
     if (v.destFmt) out.push([t('transfer.receiving'), v.destFmt, 'acc']);
@@ -56,7 +57,7 @@ const ReceiptExport = (() => {
     const body = list.map((x, i) => {
       ry += rowH;
       let val = String(x[1]); if (val.length > 46) val = val.slice(0, 22) + '…' + val.slice(-20);   /* long hashes / addresses stay on one line */
-      const fs = val.length > 34 ? 22 : (val.length > 24 ? 26 : 32);
+      const fs = x[2] === 'name' ? (val.length > 40 ? 24 : val.length > 34 ? 26 : 28) : val.length > 34 ? 22 : (val.length > 24 ? 26 : 32);
       const isSt = x[2] === 'st', c = isSt ? pal.fg : x[2] === 'acc' ? '#369EDB' : '#102A43', w = (x[2] === 'bold' || isSt) ? 800 : 600;
       return '<text x="' + xL + '" y="' + (ry - 26) + '" font-size="28" fill="#6B6B6B" text-anchor="' + aL + '">' + escapeHtml(x[0]) + '</text>' +
         '<text x="' + xV + '" y="' + (ry - 26) + '" font-size="' + (x[2] === 'bold' ? 36 : fs) + '" font-weight="' + w + '" fill="' + c + '" text-anchor="' + aV + '" direction="ltr"' + (x[2] === 'mono' ? ' font-family="ui-monospace,Menlo,Consolas,monospace"' : '') + '>' + escapeHtml(val) + '</text>' +

@@ -201,6 +201,7 @@ function renderReceipt(){
   const savedName = receiptSavedName(r.topupPhone);
   const benName = savedName || receiptBenName(r.beneficiary);
   const masked = benName ? ContactsEngine.mask(benName) : '';
+  const topupNumber = (r.topupPhone && !isIn) ? formatPhoneIntl(String(r.topupPhone)) : '';       /* « +968 7934 0117 » */
   const amtFmt = isCrypto ? CurrencyEngine.formatCrypto(r.amount, r.asset) : CurrencyEngine.format(r.amount, r.currency || 'OMR');
   const costInOMR = !!(r.costOMR && isCrypto);   /* crypto BUY: fee and total are paid in OMR */
   const feeFmt = (isCrypto && !costInOMR) ? CurrencyEngine.formatCrypto(r.fee || 0, r.asset) : CurrencyEngine.format(r.fee || 0, costInOMR ? 'OMR' : (r.currency || 'OMR'));
@@ -224,7 +225,7 @@ function renderReceipt(){
   window.__YOR_LAST_RECEIPT_VIEW__ = { amtFmt, feeFmt, vatFmt, totalFmt, hasCost, destFmt, fromPhone, date: fmtDate(r.createdAt), time: fmtTime(r.createdAt),
     statusTxt, state, title, sub, eyebrow, isIn, partyLabel,
     who: (r.beneficiary && (benName || r.beneficiary.phone || dispId(r.beneficiary.yorId))) || (country ? (country[LANG] || country.en) : (r.network || '')),
-    rate: rateTxt };
+    rate: rateTxt, number: topupNumber };
 
   const dytM = v => { const h = escapeHtml(String(v == null ? '' : v)); return LANG === 'ar' && /OMR/.test(h) ? '<bdi dir="rtl">' + h.replace(/\s*OMR\s*/, ' ').trim() + ' ر.ع.</bdi>' : h; };
   const paidFmt = (!isIn && state !== 'failed' && hasCost) ? totalFmt : amtFmt;
@@ -243,7 +244,7 @@ function renderReceipt(){
     : isCrypto ? (ok && isIn ? '+' : '') + mqQty(r.amount, r.asset)
     : (ok && isIn ? '+' : '') + amtFmt;
   const line = isSwap ? mqT('swapLineX').replace('{a}', String(fA || '').toUpperCase()).replace('{b}', String(sw.to_asset).toUpperCase())
-    : (eyebrow || '') + (partyVal ? ' · ' + partyVal : '');
+    : (eyebrow || '') + ((topupNumber || partyVal) ? ' · ' + (topupNumber ? (LANG === 'ar' ? '\u2066' + topupNumber + '\u2069' : topupNumber) : partyVal) : '');   /* Arabic: the « +968 … » number stays left-to-right */
   const row = (k, vHtml) => '<div><span>' + escapeHtml(k) + '</span>' + vHtml + '</div>';
   const numV = v => '<span class="mq-num">' + v + '</span>';
   let rows3 = row(mqT('type'), '<span>' + escapeHtml(isSwap ? mqT('typeVal') : (eyebrow || '—')) + '</span>');
@@ -256,7 +257,9 @@ function renderReceipt(){
   if (rate) rows3 += row(mqT('rate'), numV(escapeHtml(rate)));
   if (isSwap) rows3 += row(mqT('fees'), numV(escapeHtml(mqQty(r.fee || 0, fA))));
   else if (!isIn) rows3 += row(mqT('fees'), numV(isCrypto ? escapeHtml(mqQty(r.fee || 0, r.asset)) : dytM(feeFmt)));
-  if (!isSwap && partyVal) rows3 += row(t(isIn ? 'dyt.from' : 'dyt.to'), numV(escapeHtml(partyVal)));
+  if (!isSwap && partyVal) rows3 += row(t(isIn ? 'dyt.from' : 'dyt.to'), savedName ? '<span class="mq-num mq-wrap">' + escapeHtml(partyVal) + '</span>' : numV(escapeHtml(partyVal)));
+  /* 19.2.2 (owner, Khedmah Pay receipt as model): a credit transfer shows the recipient's NUMBER next to the name saved for it */
+  if (!isSwap && !isIn && topupNumber) rows3 += row(t('dyt.number'), numV(escapeHtml(topupNumber)));
   rows3 += row(mqT('date'), '<span>' + escapeHtml(mqWhen(r.createdAt)) + '</span>');
   const chip = ok ? '<span class="mq-chip mq-chip-ok">' + escapeHtml(mqT('confirmed')) + '</span>'
     : ko ? '<span class="mq-chip mq-chip-down">' + escapeHtml(t('dyt.stKo')) + '</span>' : '<span class="mq-chip mq-chip-acc">' + escapeHtml(t('dyt.stWait')) + '</span>';

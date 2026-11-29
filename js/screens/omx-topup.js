@@ -113,12 +113,14 @@ const OMXTopup = (() => {
   function renderDone(){
     const d = S.done; if (!d){ setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const r = d.review || {}, ok = !d.error;
+    const saved = ok && r.phone ? ContactsEngine.byExactNumber(r.phone) : null, savedName = saved ? String(saved.name || saved.fullName || '').trim() : '';
     const g = ok ? '<circle class="a-face ok" cx="40" cy="40" r="30"/><path class="a-check" pathLength="1" d="M27 41l9 9 18-20"/>' : '<circle class="a-face ko" cx="40" cy="40" r="30"/><path class="a-x" pathLength="1" d="M29 29l22 22M51 29L29 51"/>';
     const msg = ok ? t('tp.msg').replace('{a}', Number(r.amount).toFixed(3)).replace('{p}', r.phone).replace('{tid}', d.tid) : '';
     return top(t('tp.title')) + '<div class="screen-body omx-page wd-track"><section class="omx-card wd-hero s-' + (ok ? 'success' : 'failed') + '" aria-live="polite">' +
         '<div class="wd-anim k-' + (ok ? 'done' : 'fail') + '" aria-hidden="true"><svg viewBox="0 0 80 80" width="96" height="96">' + g + '</svg></div><div class="wd-hamt ltr">' + escapeHtml(omr(r.amount)) + '</div><b>' + escapeHtml(t(ok ? 'tp.s.CONFIRMED' : 'tp.s.FAILED')) + '</b>' +
         (ok ? '<p class="wd-msg" dir="auto" id="tp-msg">' + escapeHtml(msg) + '</p><small class="omx-muted">' + escapeHtml(t('tp.smsNote')) + '</small>' : '<p class="wd-msg">' + escapeHtml(d.error) + '</p>') + '</section>' +
-      '<section class="omx-card"><dl class="wd-sum"><div><dt>' + escapeHtml(t('tp.opL')) + '</dt><dd>' + escapeHtml(r.opName || '') + '</dd></div><div><dt>' + escapeHtml(t('tp.to')) + '</dt><dd class="ltr">' + escapeHtml(phoneShow(r.phone)) + '</dd></div>' +
+      '<section class="omx-card"><dl class="wd-sum"><div><dt>' + escapeHtml(t('tp.opL')) + '</dt><dd>' + escapeHtml(r.opName || '') + '</dd></div>' +
+        (savedName ? '<div><dt>' + escapeHtml(t('dyt.to')) + '</dt><dd class="ltr tp-sn" id="tp-done-name">' + escapeHtml(savedName) + '</dd></div>' : '') + '<div><dt>' + escapeHtml(t(savedName ? 'dyt.number' : 'tp.to')) + '</dt><dd class="ltr">' + escapeHtml(phoneShow(r.phone)) + '</dd></div>' +
         (d.tid ? '<div><dt>TID</dt><dd class="ltr">' + escapeHtml(d.tid) + '</dd></div>' : '') + (d.reference ? '<div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(d.reference) + '</dd></div>' : '') + '</dl></section>' +
       '<div class="omx-btns"><button class="btn btn-secondary" data-tp="again">' + escapeHtml(t('tp.again')) + '</button><button class="btn btn-primary" data-tp="home">' + escapeHtml(t('tp.done')) + '</button></div></div>';
   }

@@ -1,3 +1,11 @@
+# DYT 19.2.2 — transfert de crédit : le nom exact et le numéro sur le reçu
+
+- **Nouveau bénéficiaire enregistré** dans le carnet de l'administrateur : **79340117** · `RIYA################################ARDI` (le nom exact de la capture, 32 signes cachés, avec le même signe `#` que les autres noms du carnet).
+- **Reçu** : une ligne **Numéro** (`+968 7934 0117`) à côté du **Destinataire** (le nom exact, qui passe à la ligne sans jamais être coupé) ; la ligne sous le montant donne l'opérateur et le numéro. Arabe : le numéro reste de gauche à droite.
+- **PDF / image partagée** : le nom exact et le numéro y sont aussi.
+- **Écran de fin du transfert** : le nom enregistré, puis le numéro.
+- Le transfert reste confirmé tout de suite (aucune étape de plus).
+
 # DYT 19.2.1 — l'icône de l'application aussi sur l'écran de démarrage iPhone
 
 - **Écrans de démarrage iPhone** (24 images, sombre et clair) : ils montraient encore l'ancien logo ; ils montrent maintenant l'icône de l'application (la mascotte), au centre, sur la page noire (vagues en bas) ou ivoire.

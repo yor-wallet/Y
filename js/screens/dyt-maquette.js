@@ -49,13 +49,13 @@ Object.assign(TR.en, { 'dyt.max':'Max', 'dyt.fixed':'Price locked for 30 seconds
 Object.assign(TR.ar, { 'dyt.max':'الحد الأقصى', 'dyt.fixed':'السعر ثابت لمدة 30 ثانية', 'dyt.rate':'سعر الصرف', 'dyt.fees':'الرسوم', 'dyt.min':'الحد الأدنى', 'dyt.review':'مراجعة المبادلة', 'dyt.receipt':'إيصال العملية' });
 
 Object.assign(TR.fr, { 'dyt.remember':'Rester connecté', 'dyt.terms':'J’accepte les conditions d’utilisation et la politique de confidentialité.', 'dyt.termsErr':'Accepte les conditions pour continuer.',
-  'dyt.type':'Type', 'dyt.ref':'Référence', 'dyt.paid':'Montant payé', 'dyt.date':'Date', 'dyt.pdf':'Télécharger le PDF', 'dyt.share':'Partager', 'dyt.to':'Destinataire', 'dyt.from':'Expéditeur',
+  'dyt.type':'Type', 'dyt.ref':'Référence', 'dyt.paid':'Montant payé', 'dyt.date':'Date', 'dyt.pdf':'Télécharger le PDF', 'dyt.share':'Partager', 'dyt.number':'Numéro', 'dyt.to':'Destinataire', 'dyt.from':'Expéditeur',
   'dyt.stOk':'Confirmée', 'dyt.stWait':'En cours', 'dyt.stKo':'Refusée', 'dyt.muscat':'(UTC+4)' });
 Object.assign(TR.en, { 'dyt.remember':'Remember me', 'dyt.terms':'I accept the Terms of use and the Privacy policy.', 'dyt.termsErr':'Accept the terms to continue.',
-  'dyt.type':'Type', 'dyt.ref':'Reference', 'dyt.paid':'Amount paid', 'dyt.date':'Date', 'dyt.pdf':'Download PDF', 'dyt.share':'Share', 'dyt.to':'Recipient', 'dyt.from':'Sender',
+  'dyt.type':'Type', 'dyt.ref':'Reference', 'dyt.paid':'Amount paid', 'dyt.date':'Date', 'dyt.pdf':'Download PDF', 'dyt.share':'Share', 'dyt.number':'Number', 'dyt.to':'Recipient', 'dyt.from':'Sender',
   'dyt.stOk':'Confirmed', 'dyt.stWait':'In progress', 'dyt.stKo':'Declined', 'dyt.muscat':'(UTC+4)' });
 Object.assign(TR.ar, { 'dyt.remember':'تذكّرني', 'dyt.terms':'أوافق على شروط الاستخدام وسياسة الخصوصية.', 'dyt.termsErr':'وافق على الشروط للمتابعة.',
-  'dyt.type':'نوع العملية', 'dyt.ref':'المرجع', 'dyt.paid':'المبلغ المدفوع', 'dyt.date':'التاريخ', 'dyt.pdf':'تنزيل PDF', 'dyt.share':'مشاركة', 'dyt.to':'المستلم', 'dyt.from':'المرسل',
+  'dyt.type':'نوع العملية', 'dyt.ref':'المرجع', 'dyt.paid':'المبلغ المدفوع', 'dyt.date':'التاريخ', 'dyt.pdf':'تنزيل PDF', 'dyt.share':'مشاركة', 'dyt.number':'الرقم', 'dyt.to':'المستلم', 'dyt.from':'المرسل',
   'dyt.stOk':'مؤكَّدة', 'dyt.stWait':'قيد المعالجة', 'dyt.stKo':'مرفوضة', 'dyt.muscat':'(توقيت مسقط)' });
 
 /* « Rester connecté » : the choice is kept; unchecked, the session ends when the browser is closed (see the script at the top of index.src.html) */
