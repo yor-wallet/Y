@@ -1,4 +1,4 @@
-# DYT 19.1.2 — crédit administrateur : nom du bénéficiaire (non publié)
+# DYT 19.1.2 — crédit administrateur : nom du bénéficiaire
 
 - **Écran Crédit (administrateur)** : dès que le numéro est saisi, le nom enregistré pour ce numéro s'affiche exactement comme il est enregistré (ex. « MOHA#############EDRA »), avec un court effet de déchiffrement (sans mouvement si « réduire les animations » est actif).
 - **Correspondance exacte** : le numéro entier (8 chiffres) doit être identique. Deux numéros qui ne partagent que les 6 derniers chiffres ne montrent plus le même nom.
