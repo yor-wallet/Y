@@ -71,8 +71,9 @@ function receiptSenderPhone(){
 
 /* A phone transfer has no beneficiary name: the server then stores the number as the name. Do not show it twice. */
 /* 19.1.2: the name saved for this number in the address book (the administrator's « Crédit » screen), '' when none */
-function receiptSavedName(b){
-  const c = b && b.phone ? ContactsEngine.byNumber(b.phone) : null;
+function receiptSavedName(b, topupPhone){
+  const phone = topupPhone || (b && b.phone);
+  const c = phone ? ContactsEngine.byNumber(phone) : null;
   return c ? String(c.name || c.fullName || '').trim() : '';
 }
 function receiptBenName(b){
@@ -187,6 +188,7 @@ function renderReceipt(){
     destinationCurrency: tx.destinationCurrency || snapshot.destinationCurrency,
     exchangeRate: tx.exchangeRate || snapshot.exchangeRate,
     beneficiary: tx.beneficiary || snapshot.beneficiary,
+    topupPhone: tx.topupPhone || snapshot.topupPhone,
     direction: tx.direction || snapshot.direction,
     kind: tx.kind || snapshot.kind
   }) : snapshot;
@@ -197,7 +199,7 @@ function renderReceipt(){
   const isTransfer = !isCrypto || /SEND|TRANSFER|TO_BANK/.test(kindStr);
   const country = r.beneficiary && r.beneficiary.country ? COUNTRY_DATA[r.beneficiary.country] : null;
   const cName = country ? (country[LANG] || country.en) : (r.beneficiary && r.beneficiary.networkName) ? r.beneficiary.networkName : (r.network || '—');
-  const savedName = receiptSavedName(r.beneficiary);
+  const savedName = receiptSavedName(r.beneficiary, r.topupPhone);
   const benName = savedName || receiptBenName(r.beneficiary);
   const masked = benName ? ContactsEngine.mask(benName) : '';
   const amtFmt = isCrypto ? CurrencyEngine.formatCrypto(r.amount, r.asset) : CurrencyEngine.format(r.amount, r.currency || 'OMR');

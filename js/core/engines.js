@@ -180,7 +180,7 @@ const UserDataEngine = (() => {
         network: r.network || undefined, note: r.note || undefined, createdAt: ms(r.created_at)
       });
       if (!fiat && r.kind !== 'CREDIT_TOPUP') o.asset = r.asset;     /* 15.0.0: a credit transfer is an OMR operation (no crypto asset) */
-      if (r.kind === 'CREDIT_TOPUP' && meta.topup) o.beneficiary = { name: (meta.topup.operatorName || '') + ' · ' + (meta.topup.phone || ''), phone: meta.topup.phone || undefined };   /* 19.1.2: the number finds the saved name on the receipt */
+      if (r.kind === 'CREDIT_TOPUP' && meta.topup){ o.beneficiary = { name: (meta.topup.operatorName || '') + ' · ' + (meta.topup.phone || '') }; o.topupPhone = meta.topup.phone || undefined; }   /* 19.1.2: the number (kept apart: the history row keeps « operator · number ») finds the saved name on the receipt */
       if (r.counterparty_name || r.counterparty_yor_id){
         o.beneficiary = { name: r.counterparty_name || dispId(r.counterparty_yor_id), yorId: r.counterparty_yor_id || undefined };
       }
