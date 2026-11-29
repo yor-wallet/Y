@@ -1,3 +1,7 @@
+# DYT 19.0.1 — écran de démarrage
+
+- **Nouvel écran de démarrage** (l'ancien, clair avec « Dream You Trade » et une barre, était jugé trop laid) : noir uni, animation d'environ 1,9 s — l'orbite se dessine, le Y apparaît, la comète passe, l'étincelle brille, puis « D · Y · T » en grosses lettres bien espacées, le Y en chartreuse. Sans texte ni barre. Respecte « réduire les animations ».
+
 # DYT 19.0.0 — Supabase Auth corrigé
 
 - **Lien de vérification de l'inscription** : l'« URL du site » de Supabase Auth pointait vers `x1e883.api.infobip.com` et `https://yor-wallet.vercel.app` n'était pas dans les adresses de retour autorisées : le lien de l'e-mail pouvait renvoyer vers Infobip au lieu de l'application. Corrigé via l'API de gestion (Site URL = `https://yor-wallet.vercel.app`, ajout de `https://yor-wallet.vercel.app/**`).

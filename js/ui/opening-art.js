@@ -23,11 +23,16 @@ const OpeningArt = (() => {
   function splash(lang){
     lang = lang || (typeof LANG === 'string' ? LANG : 'en');
     const ar = lang === 'ar';
-    return '<div class="sp2" role="img" aria-label="' + (ar ? 'DYT' : 'DYT') + '">' +
-      '<img class="sp2-mark sp2-dyt" src="assets/icons/icon-512.png" alt="" width="148" height="148" decoding="async">' +   /* 16.8.0: the DYT icon (owner's logo) */
-      '<div class="sp2-word" aria-hidden="true">DYT <span>Dream You Trade</span></div>' +
-      '<p class="sp2-tag">' + esc(SPLASH_TXT[lang] || SPLASH_TXT.en) + '</p>' +
-      '<span class="sp2-bar" aria-hidden="true"><i></i></span></div>';
+    /* 19.0.1 (owner) — démarrage pro et animé : noir uni ; le Y en orbite se dessine (orbite, Y, comète, étincelle), puis DYT en grosses lettres bien séparées (le Y en chartreuse) */
+    const Y = 'M168 166h53l39 62 48-62h55l-81 99-7 78h-49l9-79z', ORB = 'M179 308c-29-2-46-12-50-27-7-29 42-72 104-102 57-27 114-36 143-22', COM = 'M382 201c6 27-35 69-96 99-62 30-127 42-152 18';
+    return '<div class="sp2 sp3" role="img" aria-label="DYT">' +
+      '<svg class="sp3-mark" viewBox="100 120 340 260" width="190" height="145" aria-hidden="true" focusable="false"><defs><linearGradient id="sp3l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDFF7A"/><stop offset="1" stop-color="#B9ED13"/></linearGradient></defs>' +
+        '<path class="sp3-orb" pathLength="1" d="' + ORB + '" fill="none" stroke="#A7B98B" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"/>' +
+        '<path class="sp3-y" d="' + Y + '" fill="url(#sp3l)"/>' +
+        '<path class="sp3-cm0" pathLength="1" d="' + COM + '" fill="none" stroke="#000" stroke-width="23" stroke-linecap="round"/>' +
+        '<path class="sp3-cm" pathLength="1" d="' + COM + '" fill="none" stroke="#F1F5E9" stroke-width="12" stroke-linecap="round"/>' +
+        '<path class="sp3-star" d="M390 164c1 12 7 18 19 19-12 2-18 8-19 20-2-12-8-18-20-20 12-1 18-7 20-19z" fill="#E7FF76"/></svg>' +
+      '<div class="sp3-word" aria-hidden="true"><b>D</b><b class="y">Y</b><b>T</b></div></div>';
   }
 
   /* ---------- the four illustrations (viewBox 320 x 260) ---------- */
