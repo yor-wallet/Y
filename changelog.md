@@ -1,3 +1,7 @@
+# DYT 19.0.0 — version majeure : maquette DYT complète
+
+Regroupe 18.1.x et 18.2.x : les six écrans de la maquette et l'écran Profil et réglages à l'identique, le reçu et l'e-mail de confirmation du modèle (avec le message du TID pour les transferts de crédit), le lien « Voir mon reçu », chiffres occidentaux partout. Modèle de l'e-mail de vérification prêt dans `supabase/templates/confirm-signup.html` (à installer dans Supabase Auth → Email Templates → Confirm signup).
+
 # DYT 18.2.1 — e-mail de transfert de crédit
 
 - **Le message avec le TID reste dans l'e-mail** (demande du propriétaire) : l'e-mail de confirmation d'un transfert de crédit garde le modèle DYT et ajoute, au-dessus de la référence, le message exact (« تمت عملية تحويل مبلغ … (TID: …). » en arabe, équivalent en français / anglais). Fonction `send-email` v62.
