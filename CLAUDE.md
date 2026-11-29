@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Contexte
+
+DYT / OM Wallet : PWA statique (HTML/CSS/JS sans framework ni dépendance d'exécution) + application Android native (`android/`, Gradle multi-modules) + Supabase (projet `gebjmguoauvutiqvoswl`) + Vercel (production : https://yor-wallet.vercel.app). Le propriétaire écrit en français : répondre en français, de façon courte.
+
+Lire d'abord `.claude/skills/om-wallet/SKILL.md` (règles non négociables du propriétaire : jamais de suppression de données, jamais de fausse adresse / fausse confirmation / bouton factice, seul l'administrateur confirme les transactions, les utilisateurs ne voient que « En cours »). `PASSATION.md`, `architecture.md` et `changelog.md` sont de l'historique daté : utiles, mais parfois en retard sur le code (l'ordre des feuilles de style et des scripts vit dans `index.src.html`).
+
+## Commandes
+
+```bash
+node tools/build.mjs                    # index.src.html -> index.html + js/app.js + css/app.css (minifiés). À relancer après toute modif JS/CSS/HTML
+node tests/ux/<nom>.test.mjs            # une suite (Chromium + Playwright, serveur statique local, faux Supabase) ; à lancer depuis la racine du dépôt
+ls tests/ux/*.test.mjs | xargs -P 4 -I{} node {}   # toutes les suites (28), 4 en parallèle
+python3 -I brand/make_app_icon.py       # icônes de l'application (mascotte) ; Pillow + numpy
+```
+
+Pas de linter ni de `package.json` à la racine (`tools/package.json` : esbuild + lightningcss pour le build seulement). `tests/ux/*.mjs` sans `.test.` (perf, audit, shot…) sont des outils de mesure, pas des suites.
+
+Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et servis tels quels (aucune étape de build chez Vercel). Une version = `APP.version` dans `js/data/reference-data.js` + `CACHE` (`fp-shell-vX`) dans `sw.js` + entrée en tête de `changelog.md`. Déploiement : `mcp__Vercel__create_deployment` (`gitSource` github `yor-wallet/Y`, branche de dév, `target: production`), puis `curl -s https://yor-wallet.vercel.app/sw.js | grep fp-shell` jusqu'à la nouvelle version.
+
+## Architecture
+
+- **Portée globale partagée** : les scripts sont chargés avec `defer`, dans l'ordre exact de `index.src.html`, et partagent les mêmes globales (`R` routeur, `TR` traductions, `sb` client Supabase, `t()`/`tf()`, `icon()`, `escapeHtml`…). Pas de modules ES. Ajouter un fichier = l'ajouter dans `index.src.html` (le build le suit), puis rebuild.
+- **Écrans** : un fichier de `js/screens/` déclare ses traductions (`Object.assign(TR.en|fr|ar, {...})`, toujours les trois langues, arabe = RTL) et s'enregistre par `R.register({ id: render })` ; `R.on(info => …)` s'exécute après chaque rendu ; `R.go(id, { force })` re-rend. Relations parent/retour et onglet actif dans `js/core/router.js` (cartes `PARENT`/`NAV_KEYS`, `hideNav`).
+- **Données** : tout passe par des RPC Supabase `security definer` (`sb.rpc(...)`) ; la logique d'argent et de droits est côté serveur (`is_admin()`, PIN grant, idempotency key). Le client ne décide jamais d'un statut financier.
+- **Écrans « maquette »** (accueil, connexion, inscription, portefeuille, échange, reçu) : `css/dyt-mq.css` est **généré** par `tools/maquette/` (`gen.py`, `px.mjs`, `compare.mjs`) — ne pas l'éditer à la main. Le CSS historique a une spécificité très élevée (`!important`, `html:root[...]`) : vérifier visuellement toute surcharge.
+- **Tests** : `tests/ux/harness.mjs` (`serve`, `launch`, `openApp(browser, url, opts)`) sert le dépôt et remplace le client Supabase par `tests/ux/mock-supabase.js` ; une fonctionnalité serveur testée côté client = un RPC simulé dans ce fichier + une option `window.__FX` passée par `openApp` (voir `hold`, `kycQueue`). Un toucher pendant un défilement est ignoré par l'app : attendre ~1 s après une erreur de formulaire avant de recliquer.
+- **Supabase** (`supabase/`) : migrations datées avec `*_rollback.sql` jumeau ; avant de remplacer une fonction, la sauvegarder dans `public.function_backups`. Pas de `drop` sur des objets portant des données. Fonctions Edge : `send-email` (file `email_logs` → déclencheur → fonction ; gabarits ar/en/fr ; `verify_jwt` **false**, authentifiée par `x-webhook-secret`), `crypto-swap`, `wallet-addresses`, `admin-action`, etc. Déployer une fonction Edge = renvoyer **tous** ses fichiers (`index.ts` + `topup.ts` pour `send-email`) ; ne jamais publier un fichier provisoire.
+- **Gel des retraits crypto (19.2)** : réglages `app_settings.crypto_hold_*` (interrupteur `crypto_hold_enabled`) ; tables `crypto_withdraw_holds` / `kyc_scheduled` sans policy (invisibles par l'API) ; verdict publié par la tâche `kyc-release` (pg_cron). Écrans : `js/screens/kyc.js` (`verify`), onglet « Vérifications d'identité » dans `js/screens/admin-dy.js`, bucket privé `kyc-docs`.
+- **Dossiers non publics** : `vercel.json` redirige vers l'accueil les dossiers internes (outils, migrations, tests, android, notes) ; en ajouter un si un nouveau dossier interne apparaît.
+
+## Pièges
+
+- Marque : le logo/mascotte du propriétaire ne sert **que** d'icône d'application (`brand/make_app_icon.py`) ; ne jamais le redessiner ni l'utiliser ailleurs.
+- Secrets : des clés API ont déjà été collées dans le chat ; ne jamais les écrire dans le dépôt, ne pas les utiliser, rappeler de les révoquer.
+- Branche de développement : `claude/blissful-goldberg-426zi7` ; ne pas créer de PR sans demande.
