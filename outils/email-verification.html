@@ -1,0 +1,84 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>DYT — installer l'e-mail de vérification</title>
+<style>
+body{margin:0;background:#090B09;color:#F5F7F1;font:16px/1.55 -apple-system,'Segoe UI',Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 6px} p{color:#B7BEB1;margin:0 0 18px}
+ol{padding:0;margin:0;list-style:none;counter-reset:s}
+li{counter-increment:s;background:#151916;border:1px solid rgba(245,247,241,.1);border-radius:16px;padding:16px;margin:0 0 14px}
+li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#D0F51D;color:#111507;font-weight:800;margin-inline-end:10px}
+li b{font-size:17px}
+.btn{display:block;width:100%;box-sizing:border-box;margin-top:12px;min-height:50px;border:0;border-radius:14px;background:#D0F51D;color:#111507;font:800 16px/50px inherit;text-align:center;text-decoration:none;cursor:pointer}
+.ghost{background:#1C211D;color:#F5F7F1;border:1px solid rgba(245,247,241,.18)}
+code{display:block;margin-top:10px;padding:12px;border-radius:12px;background:#0E110E;color:#D0F51D;word-break:break-all;font-size:14px}
+textarea{position:absolute;left:-9999px}
+.ok{color:#5BE38A;font-weight:700;display:none;margin-top:8px}
+</style></head><body><main>
+<h1>Installer l'e-mail de vérification DYT</h1>
+<p>4 étapes, environ 1 minute. Faites-les sur un ordinateur ou sur votre téléphone, connecté à votre compte Supabase.</p>
+<ol>
+<li><b>Ouvrez l'écran des modèles d'e-mail</b><a class="btn" href="https://supabase.com/dashboard/project/gebjmguoauvutiqvoswl/auth/templates" target="_blank" rel="noopener">Ouvrir Supabase</a><p style="margin:10px 0 0">Puis touchez l'onglet <b>« Confirm signup »</b>.</p></li>
+<li><b>Le sujet (Subject)</b><code id="subj">Vérifiez votre e-mail DYT · Verify your DYT e-mail</code><button class="btn ghost" data-copy="subj">Copier le sujet</button><div class="ok" id="ok-subj">Copié ✓ — collez-le à la place du sujet actuel.</div></li>
+<li><b>Le contenu (Message body)</b><p style="margin:10px 0 0">Effacez tout le contenu actuel, puis collez celui-ci.</p><button class="btn" data-copy="body">Copier le contenu</button><div class="ok" id="ok-body">Copié ✓ — collez-le dans « Message body ».</div><textarea id="body" readonly>&lt;!-- DYT 18.2.2 — e-mail de vérification (Supabase Auth → Email Templates → « Confirm signup »), modèle « Reçu et e-mail de confirmation ».
+     Langue : celle choisie à l&#x27;inscription (user_metadata.language, envoyée par l&#x27;application) ; anglais par défaut. --&gt;
+{{ $l := or .Data.language &quot;en&quot; }}
+{{ if eq $l &quot;ar&quot; }}
+&lt;div dir=&quot;rtl&quot; lang=&quot;ar&quot; style=&quot;font-family:&#x27;IBM Plex Sans Arabic&#x27;,&#x27;Noto Sans Arabic&#x27;,Tahoma,&#x27;Geeza Pro&#x27;,Arial,sans-serif&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background:#E9ECE4&quot;&gt;&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:28px 12px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #DDE2D6&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;background:#161A15;padding:20px 24px;text-align:right&quot;&gt;&lt;img src=&quot;https://yor-wallet.vercel.app/assets/icons/dyt-icone-192.png&quot; width=&quot;38&quot; height=&quot;38&quot; alt=&quot;&quot; style=&quot;display:inline-block;width:38px;height:38px;border-radius:9px;vertical-align:middle;border:0&quot;&gt;&lt;span style=&quot;color:#F5F7F1;font-size:15px;font-weight:800;letter-spacing:3px;margin:0 12px;vertical-align:middle;font-family:Satoshi,-apple-system,&#x27;Segoe UI&#x27;,Helvetica,Arial,sans-serif&quot;&gt;DYT WALLET&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:30px 24px 26px;text-align:right&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 14px;font-size:26px;line-height:1.3;font-weight:800;color:#111507&quot;&gt;تحقّق من بريدك الإلكتروني&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 22px;font-size:16px;line-height:1.6;color:#3B4236&quot;&gt;مرحبًا بك في DYT. أكّد بريدك الإلكتروني لتفعيل حسابك والوصول إلى محفظتك.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background:#F0F2EC;border-radius:10px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:15px 16px;font-size:14px;color:#4A5244;text-align:right&quot;&gt;البريد الإلكتروني&lt;/td&gt;&lt;td style=&quot;padding:15px 16px;font-size:14px;font-weight:800;color:#111507;text-align:left&quot; dir=&quot;ltr&quot;&gt;{{ .Email }}&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;p style=&quot;margin:22px 0 0;text-align:right&quot;&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;display:inline-block;background:#D0F51D;color:#111507;text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px&quot;&gt;تأكيد البريد الإلكتروني&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:16px 0 0;font-size:12px;line-height:1.6;color:#5E665A&quot;&gt;هذا الرابط شخصي وتنتهي صلاحيته قريبًا. إذا لم تنشئ حسابًا في DYT، فتجاهل هذه الرسالة.&lt;/p&gt;
+&lt;p style=&quot;margin:14px 0 0;font-size:12px;line-height:1.6;color:#5E665A&quot;&gt;الزر لا يعمل؟ انسخ هذا الرابط في متصفحك:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#111507;word-break:break-all&quot; dir=&quot;ltr&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:16px 24px 0;font-size:12px;line-height:1.7;color:#5E665A;text-align:right&quot;&gt;هل تحتاج إلى مساعدة؟ راسلنا: &lt;a href=&quot;mailto:yordigitalefinance@gmail.com&quot; style=&quot;color:#111507&quot;&gt;yordigitalefinance@gmail.com&lt;/a&gt;&lt;br&gt;DYT Wallet&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+{{ else if eq $l &quot;fr&quot; }}
+&lt;div dir=&quot;ltr&quot; lang=&quot;fr&quot; style=&quot;font-family:Satoshi,-apple-system,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background:#E9ECE4&quot;&gt;&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:28px 12px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #DDE2D6&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;background:#161A15;padding:20px 24px;text-align:left&quot;&gt;&lt;img src=&quot;https://yor-wallet.vercel.app/assets/icons/dyt-icone-192.png&quot; width=&quot;38&quot; height=&quot;38&quot; alt=&quot;&quot; style=&quot;display:inline-block;width:38px;height:38px;border-radius:9px;vertical-align:middle;border:0&quot;&gt;&lt;span style=&quot;color:#F5F7F1;font-size:15px;font-weight:800;letter-spacing:3px;margin:0 12px;vertical-align:middle;font-family:Satoshi,-apple-system,&#x27;Segoe UI&#x27;,Helvetica,Arial,sans-serif&quot;&gt;DYT WALLET&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:30px 24px 26px;text-align:left&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 14px;font-size:26px;line-height:1.3;font-weight:800;color:#111507&quot;&gt;Vérifiez votre adresse e-mail&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 22px;font-size:16px;line-height:1.6;color:#3B4236&quot;&gt;Bienvenue sur DYT. Confirmez votre adresse e-mail pour activer votre compte et accéder à votre portefeuille.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background:#F0F2EC;border-radius:10px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:15px 16px;font-size:14px;color:#4A5244;text-align:left&quot;&gt;Adresse e-mail&lt;/td&gt;&lt;td style=&quot;padding:15px 16px;font-size:14px;font-weight:800;color:#111507;text-align:right&quot; dir=&quot;ltr&quot;&gt;{{ .Email }}&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;p style=&quot;margin:22px 0 0;text-align:left&quot;&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;display:inline-block;background:#D0F51D;color:#111507;text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px&quot;&gt;Vérifier mon e-mail&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:16px 0 0;font-size:12px;line-height:1.6;color:#5E665A&quot;&gt;Ce lien est personnel et expire bientôt. Si vous n&#x27;avez pas créé de compte DYT, ignorez ce message.&lt;/p&gt;
+&lt;p style=&quot;margin:14px 0 0;font-size:12px;line-height:1.6;color:#5E665A&quot;&gt;Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#111507;word-break:break-all&quot; dir=&quot;ltr&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:16px 24px 0;font-size:12px;line-height:1.7;color:#5E665A;text-align:left&quot;&gt;Besoin d&#x27;aide ? Écrivez-nous : &lt;a href=&quot;mailto:yordigitalefinance@gmail.com&quot; style=&quot;color:#111507&quot;&gt;yordigitalefinance@gmail.com&lt;/a&gt;&lt;br&gt;DYT Wallet&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+{{ else }}
+&lt;div dir=&quot;ltr&quot; lang=&quot;en&quot; style=&quot;font-family:Satoshi,-apple-system,&#x27;Segoe UI&#x27;,Roboto,Helvetica,Arial,sans-serif&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background:#E9ECE4&quot;&gt;&lt;tr&gt;&lt;td align=&quot;center&quot; style=&quot;padding:28px 12px&quot;&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #DDE2D6&quot;&gt;
+&lt;tr&gt;&lt;td style=&quot;background:#161A15;padding:20px 24px;text-align:left&quot;&gt;&lt;img src=&quot;https://yor-wallet.vercel.app/assets/icons/dyt-icone-192.png&quot; width=&quot;38&quot; height=&quot;38&quot; alt=&quot;&quot; style=&quot;display:inline-block;width:38px;height:38px;border-radius:9px;vertical-align:middle;border:0&quot;&gt;&lt;span style=&quot;color:#F5F7F1;font-size:15px;font-weight:800;letter-spacing:3px;margin:0 12px;vertical-align:middle;font-family:Satoshi,-apple-system,&#x27;Segoe UI&#x27;,Helvetica,Arial,sans-serif&quot;&gt;DYT WALLET&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style=&quot;padding:30px 24px 26px;text-align:left&quot;&gt;
+&lt;h1 style=&quot;margin:0 0 14px;font-size:26px;line-height:1.3;font-weight:800;color:#111507&quot;&gt;Verify your e-mail address&lt;/h1&gt;
+&lt;p style=&quot;margin:0 0 22px;font-size:16px;line-height:1.6;color:#3B4236&quot;&gt;Welcome to DYT. Confirm your e-mail address to activate your account and open your wallet.&lt;/p&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background:#F0F2EC;border-radius:10px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:15px 16px;font-size:14px;color:#4A5244;text-align:left&quot;&gt;E-mail address&lt;/td&gt;&lt;td style=&quot;padding:15px 16px;font-size:14px;font-weight:800;color:#111507;text-align:right&quot; dir=&quot;ltr&quot;&gt;{{ .Email }}&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;p style=&quot;margin:22px 0 0;text-align:left&quot;&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;display:inline-block;background:#D0F51D;color:#111507;text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px&quot;&gt;Verify my e-mail&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot;margin:16px 0 0;font-size:12px;line-height:1.6;color:#5E665A&quot;&gt;This link is personal and expires soon. If you did not create a DYT account, ignore this message.&lt;/p&gt;
+&lt;p style=&quot;margin:14px 0 0;font-size:12px;line-height:1.6;color:#5E665A&quot;&gt;Button not working? Copy this link into your browser:&lt;br&gt;&lt;a href=&quot;{{ .ConfirmationURL }}&quot; style=&quot;color:#111507;word-break:break-all&quot; dir=&quot;ltr&quot;&gt;{{ .ConfirmationURL }}&lt;/a&gt;&lt;/p&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;max-width:560px&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:16px 24px 0;font-size:12px;line-height:1.7;color:#5E665A;text-align:left&quot;&gt;Need help? Write to us: &lt;a href=&quot;mailto:yordigitalefinance@gmail.com&quot; style=&quot;color:#111507&quot;&gt;yordigitalefinance@gmail.com&lt;/a&gt;&lt;br&gt;DYT Wallet&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+{{ end }}
+</textarea></li>
+<li><b>Touchez « Save »</b><p style="margin:10px 0 0">C'est fini : le prochain compte créé reçoit le nouvel e-mail DYT (français, anglais ou arabe selon la langue choisie).</p></li>
+</ol>
+</main>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+  const id = b.dataset.copy, el = document.getElementById(id), txt = el.value !== undefined && el.tagName === 'TEXTAREA' ? el.value : el.textContent;
+  try { await navigator.clipboard.writeText(txt); } catch (e) { el.style.position='static'; el.select && el.select(); document.execCommand('copy'); el.style.position=''; }
+  document.getElementById('ok-' + id).style.display = 'block';
+});
+</script></body></html>
