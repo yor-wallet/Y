@@ -1,3 +1,39 @@
+# DYT 19.1.0 — maquette DYT au pixel près (six écrans)
+
+- **Les six écrans de la maquette « DYT — Maquette de l'application mobile » sont reproduits au pixel près** (demande du propriétaire) : 01 site (téléphone), 02 connexion, 03 inscription, 04 portefeuille et barre d'onglets, 05 échange, 06 reçu. La feuille de style de la maquette est reprise telle quelle dans `css/dyt-mq.css` (générée : classes `mq-*`, valeurs inchangées). Chaque écran a été mesuré contre la maquette en arabe, en français et en anglais : positions, tailles et styles sont identiques. Une comparaison pixel par pixel de l'écran complet, lueur et vagues comprises, ne montre plus d'écart en dehors du lissage du texte. Seule exception voulue : les cryptos gardent leur logo officiel. La ligne « Spécimen » de la maquette n'apparaît jamais.
+- **Reçu** : retour à l'écran 06 de la maquette, qui remplace le reçu « modèle » de 18.2.0. Il affiche :
+  - un grand ✓ et la pastille « Confirmée » ;
+  - le montant ;
+  - la découpe ;
+  - les lignes Type, Référence (copiable), Montant payé, Taux, Frais et Date (heure de Mascate) ;
+  - les boutons « Télécharger le PDF » et « Partager ».
+
+  Une opération en attente ou refusée n'affiche jamais le ✓ vert : elle montre une horloge chartreuse ou une croix rouge. Les e-mails gardent le modèle de 18.2.0.
+- **Échange** : il reprend l'écran 05 :
+  - « Vous payez » et « Vous recevez » ;
+  - le bouton d'inversion ;
+  - l'anneau de 30 secondes ;
+  - les lignes Taux, Frais et Minimum ;
+  - le bouton « Vérifier l'échange » en bas.
+
+  La saisie se fait au clavier du téléphone, et le prix reste fixé par le serveur à la vérification.
+- **Site sur téléphone** : l'écran 01 remplace l'en-tête et l'accueil. On y trouve :
+  - le logo et les langues ع / FR / EN ;
+  - les boutons « Créer un compte » et « Se connecter », qui restent en haut de l'écran au défilement ;
+  - le titre, la mascotte et les trois chiffres.
+
+  La lueur et les vagues de la maquette reviennent en haut de la page sur téléphone. Le site sur ordinateur ne change pas. Les aperçus « Accueil » et « Swap » du site ont été refaits avec les nouveaux écrans.
+- **Corrections** :
+  - la barre d'onglets ne s'affiche plus sur la connexion et l'inscription : une règle l'imposait malgré l'attribut `hidden` ;
+  - l'échange et le reçu n'ont plus de barre d'onglets ni de marge en bas ;
+  - les décimales du solde ne passent plus en police arabe, et le solde n'est plus réduit à tort ;
+  - les champs restent cliquables sur toute leur hauteur ;
+  - le chiffre du solde défile avec les décimales de la maquette ;
+  - la pastille de la cloche s'anime quand une notification arrive ;
+  - l'icône d'une action de l'accueil s'enfonce quand on appuie dessus.
+- **Historique** : la maquette de l'accueil n'a plus la section « Activité récente ». Les dernières opérations et le lien « Voir tout » vers l'historique et les reçus sont donc dans l'onglet « Actifs », qu'on ouvre aussi par « Tout voir » sur l'accueil.
+- **Outils** : la maquette, le générateur de `css/dyt-mq.css` et les deux bancs de mesure (élément par élément, pixel par pixel) sont dans `tools/maquette/`.
+
 # DYT 19.0.2 — site : fond noir
 
 - **Site `/welcome` : fond noir uni** (demande du propriétaire) — plus de halos ni de dégradés verts derrière la page ; barre du navigateur (`theme-color`) en noir.

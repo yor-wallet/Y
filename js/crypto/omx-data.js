@@ -61,7 +61,7 @@ const omxNetLogo = (id, size) => OMX_NETWORKS[id] ? '<img class="omx-logo net" s
 function omxUsd(v, opts){
   const n = Number(v);
   if (!isFinite(n)) return '—';
-  const a = Math.abs(n), d = opts && opts.dp != null ? opts.dp : a >= 1000 ? 2 : a >= 1 ? 2 : a >= 0.01 ? 4 : 6;
+  const a = Math.abs(n), d = opts && opts.dp != null ? opts.dp : a === 0 || a >= 1 ? 2 : a >= 0.01 ? 4 : 6;   /* 19.1.0: nothing held = « $0.00 » (was « $0.000000 ») */
   return (n < 0 ? '-' : '') + '$' + a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function omxQty(v, sym){

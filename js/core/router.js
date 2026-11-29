@@ -67,7 +67,7 @@ const R = (() => {
   function arm(){ try { if (!(history.state && history.state.yorTop)) history.pushState({ yorTop:true }, '', location.href); } catch(e){} }
   function chrome(id){
     const nav = document.getElementById('bottom-nav');
-    const hideNav = /^settings|^banks-add|^contact-add|^cards-add|^login|^signup|^reset|^devices|^sessions|^processing/.test(id);   /* 12.12.0: the send animation is full-screen, nothing else to tap */
+    const hideNav = /^settings|^banks-add|^contact-add|^cards-add|^login|^signup|^reset|^devices|^sessions|^processing|^exchange$|^receipt$/.test(id);   /* 12.12.0 + 19.1.0 (board 05/06 without tab bar): the send animation is full-screen, nothing else to tap */
     if (nav) nav.hidden = hideNav;
     const m = document.getElementById('main'); if (m) m.classList.toggle('no-nav', hideNav);
     const key = NAV_KEYS[id];

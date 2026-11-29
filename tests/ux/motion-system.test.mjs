@@ -70,13 +70,12 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
     assert.equal(v[v.length - 1][1], 1);
   });
 
-  await ok('the pill stretches like a drop between two tabs and settles on the new one', async () => {
+  await ok('tab bar (19.1.0, board 04): no pill; the tab tapped turns chartreuse at once', async () => {
     await wait(500);
-    const v = await frames(page, () => { document.querySelector('#bottom-nav [data-nav="wallet"]').click(); },
-      () => getComputedStyle(document.querySelector('#bottom-nav .nav-ind')).transform, 30);
-    const sx = v.map(scaleX);
-    assert.ok(Math.max(...sx) > 1.3, 'stretch ' + sx.map(x => x.toFixed(2)).join(','));
-    assert.ok(Math.abs(sx[sx.length - 1] - 1) < .01, 'settles at 1');
+    await page.evaluate(() => document.querySelector('#bottom-nav [data-nav="wallet"]').click()); await wait(400);
+    const r = await page.evaluate(() => { const i = document.querySelector('#bottom-nav .nav-ind'), w = document.querySelector('#bottom-nav [data-nav="wallet"]');
+      return { pill: i ? getComputedStyle(i).display : 'none', cur: w.getAttribute('aria-current'), color: getComputedStyle(w).color }; });
+    assert.equal(r.pill, 'none'); assert.equal(r.cur, 'page'); assert.equal(r.color, 'rgb(208, 245, 29)');
   });
 
   await ok('Swap is a tab: no sideways slide when they open', async () => {
@@ -121,7 +120,7 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
     const c = await page.context().newCDPSession(page);
     await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 0 }] });
     await wait(220);
-    const read = sel => { const e = document.querySelector(sel), i = e.querySelector(':scope > i'); return { cls: e.className, tf: getComputedStyle(e).transform, itf: i ? getComputedStyle(i).transform : null, ov: e.style.overflow, pos: e.style.position, light: e.querySelectorAll('.w-light').length }; };
+    const read = sel => { const e = document.querySelector(sel), i = e.querySelector(':scope > i, :scope > .mq-ic'); return { cls: e.className, tf: getComputedStyle(e).transform, itf: i ? getComputedStyle(i).transform : null, ov: e.style.overflow, pos: e.style.position, light: e.querySelectorAll('.w-light').length }; };
     const held = await page.evaluate(read, sel);
     await c.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] }); await c.detach();
     await wait(900);
@@ -129,7 +128,7 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
   };
   await ok('home quick actions: the round icon sinks (0.92), the label stays, no light square around it', async () => {
     await page.evaluate(() => R.go('home', { reset: true })); await wait(1200);
-    const { held, after } = await hold('#home .lt-acts > .omx-act');
+    const { held, after } = await hold('#home .mq-actions > [role="button"]');
     assert.ok(/\bm-down\b/.test(held.cls), 'held class: ' + held.cls);
     assert.ok(Math.abs(scaleX(held.itf) - .92) < .02, 'circle ' + held.itf);
     assert.equal(held.tf, 'none', 'the button itself does not move');

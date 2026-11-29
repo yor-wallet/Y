@@ -66,7 +66,7 @@ const MOTION = (() => {
      A newer value arriving mid-roll starts from what is on screen (no jump back), and only one roll runs per element (token). */
   function roll(el, from, to){
     if (reduced() || !isFinite(from) || !isFinite(to) || Math.abs(to - from) < 1e-9) return;       /* text only: cheap, so also on low-power phones */
-    const dec = el.querySelector(':scope > .lt-dec'), first = el.firstChild, structured = !!(dec && first && first.nodeType === 3);
+    const dec = el.querySelector(':scope > .lt-dec, :scope > small'), first = el.firstChild, structured = !!(dec && first && first.nodeType === 3);   /* 19.1.0: board 04 writes « .68 » in <small> */
     const finalText = el.textContent, finalInt = structured ? first.textContent : null, finalDec = structured ? dec.textContent : null;
     const nm = /[-+\u2212]?\d[\d,]*(?:\.\d+)?/.exec(structured ? finalInt + finalDec : finalText);
     if (!nm) return;
@@ -103,7 +103,7 @@ const MOTION = (() => {
     stopOdo(el);
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || /text/.test(cs.backgroundClip || cs.webkitBackgroundClip || '')) return false;
-    const dec = el.querySelector(':scope > .lt-dec'), decLen = dec ? dec.textContent.length : 0;
+    const dec = el.querySelector(':scope > .lt-dec, :scope > small'), decLen = dec ? dec.textContent.length : 0, dTag = dec && dec.tagName === 'SMALL' ? ['<small>', '</small>'] : ['<span class="lt-dec">', '</span>'];
     const n = toStr.length, m = fromStr ? fromStr.length : 0, cells = [];
     const esc = c => c === '<' ? '&lt;' : c === '&' ? '&amp;' : c === '>' ? '&gt;' : c;
     let html = '';
@@ -112,7 +112,7 @@ const MOTION = (() => {
       const moves = /\d/.test(ch) && (fromStr == null || old !== ch);
       const cell = moves ? '<span class="m-od" data-i="' + i + '"><span class="m-od-n">' + ch + '</span>' + (old && /\d/.test(old) ? '<span class="m-od-o">' + old + '</span>' : '') + '</span>' : esc(ch);
       if (moves) cells.push(i);
-      html += i >= n - decLen ? '<span class="lt-dec">' + cell + '</span>' : cell;
+      html += i >= n - decLen ? dTag[0] + cell + dTag[1] : cell;
     }
     if (!cells.length) return false;
     const ov = D.createElement('span'); ov.className = 'm-odo'; ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = html;
@@ -189,7 +189,7 @@ const MOTION = (() => {
   /* ---------------------------------------------------------- 4. alerts: bell + badge, copy ---------------------------------------------------------- */
   let badgeN = null;
   function badgeCheck(){
-    const b = D.querySelector('.lt-badge'), n = b ? parseInt(b.textContent, 10) || 0 : 0;
+    const b = D.querySelector('.lt-badge, .mq-bell-dot'), n = b ? parseInt(b.getAttribute('data-n') || b.textContent, 10) || 0 : 0;   /* 19.1.0: board 04 bell = a dot carrying the count */
     if (badgeN != null && n > badgeN){
       if (b && !reduced()){ b.classList.remove('lv-pop'); void b.offsetWidth; b.classList.add('lv-pop'); }
       const bell = D.querySelector('[data-action="notifications"]');
@@ -272,21 +272,21 @@ const MOTION = (() => {
       const els = new Set(), groups = new Set(); let badge = false;
       for (const m of list){
         let n = m.target; if (n && n.nodeType === 3) n = n.parentElement; if (!n || !n.closest) continue;
-        if (m.type === 'attributes'){ const g = n.closest('.chips'); if (g) groups.add(g); continue; }
+        if (m.type === 'attributes'){ if (m.attributeName === 'data-n'){ badge = true; continue; } const g = n.closest('.chips'); if (g) groups.add(g); continue; }
         if (n.classList && n.classList.contains('chip-pill')) continue;
         const live = n.closest(LIVE_SEL); if (live) els.add(live);
         const g = n.closest('.chips'); if (g) groups.add(g);
-        if (n.closest('.lt-badge') || n.querySelector && n.querySelector('.lt-badge')) badge = true;
+        if (n.closest('.lt-badge, .mq-bell-dot') || n.querySelector && n.querySelector('.lt-badge, .mq-bell-dot')) badge = true;
         m.addedNodes && m.addedNodes.forEach(a => {
           if (a.nodeType !== 1 || (a.classList && a.classList.contains('chip-pill'))) return;
           if (a.matches(LIVE_SEL)) els.add(a); a.querySelectorAll(LIVE_SEL).forEach(x => els.add(x));
           if (a.matches('.chips')) groups.add(a); a.querySelectorAll('.chips').forEach(x => groups.add(x));
-          if (a.matches('.lt-badge') || a.querySelector('.lt-badge')) badge = true;
+          if (a.matches('.lt-badge, .mq-bell-dot') || a.querySelector('.lt-badge, .mq-bell-dot')) badge = true;
         });
       }
       if (els.size || groups.size || badge) raf(() => { els.forEach(el => { try { check(el); } catch(e){ fail(e); } }); groups.forEach(g => { try { place(g); } catch(e){ fail(e); } }); if (badge) try { badgeCheck(); } catch(e){ fail(e); } });
     });
-    mo.observe(D.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-pressed'] });
+    mo.observe(D.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-pressed', 'data-n'] });
     window.addEventListener('resize', () => raf(() => placeAll()), { passive: true });
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => placeAll()).catch(() => {});
   }

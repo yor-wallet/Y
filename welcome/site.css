@@ -411,3 +411,10 @@ body::before{display:none}
 .cta-band,.final,.cta{background-image:none}
 .final-in{background:var(--card)}
 .hero{--hx-bg:#000}
+
+/* 19.1.0 — phones: the board's screen 01 (#mq-site, styled by /css/dyt-mq.css) replaces the header and the hero; wider screens unchanged */
+#mq-site{display:none;z-index:30}   /* above <main> (every body child is z-index 1): the fixed copy of the two buttons stays on top */
+@media (max-width:640px){
+  #mq-site{display:block}
+  body > .top, #main > .hero{display:none!important}
+}

@@ -119,6 +119,13 @@ const OMX = (() => {
   function assetRow(a, opts){
     const k = OMXMarket.get(a.sym), held = opts && opts.qty != null, mask = held && !!opts.mask;
     const pct = k ? k.pct : null, up = pct != null && pct >= 0;
+    if (opts && opts.mq){         /* 19.1.0 — DYT board, screen 04: « .asset » row, pixel for pixel; the coin is the official logo (owner's only exception) */
+      const v = mask ? '••••' : held ? (k ? omxUsd(opts.qty * k.price) : '—') : (k ? omxUsd(k.price) : '—');
+      return '<div class="mq-asset" role="button" tabindex="0" data-omx-asset="' + a.sym + '">' + mqCoin(a.sym) +
+        '<div class="mq-n"><b>' + escapeHtml(a.sym) + '</b><span>' + escapeHtml(TR[LANG] && TR[LANG]['dyt.coin.' + a.sym] || a.name) + '</span></div>' +
+        '<div class="mq-v"><b class="mq-num" data-omx-v="' + a.sym + '"' + (held && !mask ? ' data-omx-q="' + opts.qty + '"' : mask ? ' data-omx-mask="1"' : '') + '>' + escapeHtml(v) + '</b>' +
+        '<span class="mq-num ' + (pct == null ? '' : pct > 0 ? 'up' : pct < 0 ? 'down' : '') + '" data-omx-p="' + a.sym + '"' + (pct === 0 ? ' style="color:var(--muted)!important"' : '') + '>' + escapeHtml(omxPct(pct)) + '</span></div></div>';
+    }
     return '<button type="button" class="omx-row" data-omx-asset="' + a.sym + '">' + (opts && opts.dyt ? dytCoin(a.sym, 36) : omxLogo(a.sym, 40)) +
       (opts && opts.dyt ? '<span class="omx-rn"><b>' + escapeHtml(a.sym) + '</b><small>' + escapeHtml(TR[LANG] && TR[LANG]['dyt.coin.' + a.sym] || a.name) + '</small></span>'      /* 17.7.0 maquette : symbole en gras, nom dessous */
         : '<span class="omx-rn"><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(mask ? '•••• ' + a.sym : held ? omxQty(opts.qty, a.sym) : a.sym) + '</small></span>') +
@@ -138,7 +145,7 @@ const OMX = (() => {
   function cryptoRows(hide){
     const q = {}; holdings().forEach(h => { q[h.sym] = h.qty; });
     const val = a => { const k = OMXMarket.get(a.sym); return k ? (q[a.sym] || 0) * k.price : 0; };
-    return DYT_HOME_ASSETS.map(x => omxAsset(x)).filter(Boolean).map(a => assetRow(a, { qty: q[a.sym] || 0, mask: hide, dyt: true })).join('');   /* 18.1.0 maquette : quatre actifs, « Tout voir » ouvre la liste complète */
+    return DYT_HOME_ASSETS.map(x => omxAsset(x)).filter(Boolean).map(a => assetRow(a, { qty: q[a.sym] || 0, mask: hide, mq: true })).join('');   /* 18.1.0 maquette : quatre actifs, « Tout voir » ouvre la liste complète */
   }
   /* ---------- NETWORKS (17.1.0): the networks the app deposits to and withdraws from, with the assets each carries (real data of the app) ---------- */
   function renderNetworks(){
@@ -166,25 +173,27 @@ const OMX = (() => {
         '<span class="lt-mv-f"><b class="ltr ' + (pct == null ? '' : up ? 'up' : 'down') + '" data-omx-p="' + a.sym + '">' + escapeHtml(omxPct(pct)) + '</b>' +
         '<span class="omx-rs" data-omx-spark="' + a.sym + '"><span class="omx-spark none"></span></span></span></button>'; };
     S.moverCard = card;
-    return '<div class="omx-home w-home lt-home">' +
-      /* 17.7.0 — maquette DYT, écran 04 : avatar (mascotte) + « Bonjour, prénom » à un bout, la cloche et sa pastille à l'autre */
-        '<header class="omx-head w-hdr lt-top dyt-top"><button class="dyt-me" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '"><span class="dyt-av"><img src="assets/brand/dyt-mascotte-avatar.webp" alt="" width="44" height="44" decoding="async"></span>' +
-          '<span class="dyt-hi"><small>' + escapeHtml(t('dyt.hello')) + '</small><b>' + escapeHtml(name) + '</b></span></button>' +
-          '<span class="w-hdr-end">' +
-          '<button class="hub-circ lt-hb" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + icon('bell', 20) + (unread ? '<span class="lt-badge dyt-dot" aria-hidden="true"></span>' : '') + '</button></span></header>' +
-      '<section class="lt-hero">' +
-        '<div class="omx-tl lt-bal"><span>' + escapeHtml(t('omx.total')) + '</span><button class="ds-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 18) + '</button></div>' +
-        '<div class="omx-tv ltr" id="omx-total-v" data-omx-total>' + balHtml(totalTxt) + '</div>' +
-        '<div class="omx-ts">' + (hide ? '' : (tt.pct != null && tt.hasCrypto ? '<span class="omx-chip ' + (tt.pct >= 0 ? 'up' : 'down') + '">' + escapeHtml(omxPct(tt.pct)) + '</span>' : '') +
-          '<span class="dyt-today">' + escapeHtml(t('dyt.today')) + '</span><span class="ltr" data-omx-omr>≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')) + '</span>') + '</div>' +
-      '</section>' +
-      '<nav class="omx-acts lt-acts" aria-label="' + escapeHtml(t('omx.total')) + '">' + act('deposit', 'receive', t('dyt.deposit'), true) + act('withdraw', 'withdraw', t('dyt.withdraw')) + act('send-internal', 'send', t('dyt.send')) + act('exchange', 'swap', t('dyt.swap')) + (Runtime.ctx && Runtime.ctx.role === 'admin' ? act('topup', 'mobile', t('tp.short')) : '') + '</nav>' +
-      /* 17.1.0 (owner, 27/11): balance as in the first reference, four actions and the crypto list as in the second one — each asset with the person's own balance and its live price */
-      '<section class="lt-sec lt-cryptos"><div class="omx-sh"><h2>' + escapeHtml(t('dyt.myAssets')) + '</h2><button data-nav="wallet">' + escapeHtml(t('px.seeAll')) + '</button></div>' +
-        '<div class="omx-list" id="omx-home-cr">' + cryptoRows(hide) + '</div></section>' +
-      '<section class="lt-sec"><div class="omx-sh"><h2>' + escapeHtml(t('px.recent')) + '</h2><button data-nav="history">' + escapeHtml(t('px.seeAll')) + '</button></div>' +
-        ((visibleTransactions(Runtime.transactions || []).slice(0, 4)).length ? txGroupedHtml(visibleTransactions(Runtime.transactions || []).slice(0, 4), hide) : '<div class="rv-list">' + emptyState('history', V12.vt('noTx'), t('ds.nohist_body')) + '</div>') + '</section>' +
-      '</div>';
+    /* 19.1.0 — DYT board, screen 04, pixel for pixel (css/dyt-mq.css): avatar + « Hello, name » + bell, balance card, four actions, « My assets ». */
+    const I = '!important', pct = hide ? null : (tt.pct != null && tt.hasCrypto ? tt.pct : 0);      /* the board always shows the day's change: 0.00 % while there is no crypto yet */
+    const act2 = (nav, ic, lbl, flip) => '<div role="button" tabindex="0" data-nav="' + nav + '"><span class="mq-ic">' + mqI(ic, flip ? 'flip' : '') + '</span><span>' + escapeHtml(lbl) + '</span></div>';
+    return '<div class="mq"><div class="mq-body screen-body">' +
+      '<div class="mq-row mq-between" style="height:44px' + I + '">' +
+        '<div class="mq-row"><span class="mq-iconbtn" role="button" tabindex="0" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '" style="border-radius:50%' + I + ';background:#E3EE00' + I + ';overflow:hidden' + I + ';padding:0' + I + '">' +
+          '<img src="welcome/img/dyt-mascotte-portrait.webp" alt="" style="width:100%' + I + ';height:100%' + I + ';object-fit:cover' + I + ';object-position:50% 20%' + I + '"></span>' +
+          '<div><span class="mq-small">' + escapeHtml(mqT('hello')) + '</span><b style="display:block' + I + ';font-size:15px' + I + ';line-height:1.2' + I + '">' + escapeHtml(name) + '</b></div></div>' +
+        '<button type="button" class="mq-iconbtn" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '" style="position:relative' + I + '">' + mqI('bell') +
+          (unread ? '<i class="mq-bell-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true" style="position:absolute' + I + ';top:8px' + I + ';inset-inline-end:9px' + I + ';width:8px' + I + ';height:8px' + I + ';border-radius:50%' + I + ';background:var(--accent)' + I + '"></i>' : '') + '</button></div>' +
+      '<div class="mq-card mq-balance">' +
+        '<div class="mq-row mq-between"><span class="mq-small" style="color:var(--muted)' + I + '">' + escapeHtml(mqT('total')) + '</span>' +
+          '<button type="button" class="mq-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + mqI(hide ? 'eyeOff' : 'eye', '', 'color:var(--muted)' + I + ';width:18px' + I + ';height:18px' + I) + '</button></div>' +
+        '<div class="mq-amt"><span class="mq-num" id="omx-total-v" data-omx-total>' + mqBal(totalTxt) + '</span></div>' +
+        '<div class="mq-row" style="margin-top:6px' + I + '">' + (pct != null ? '<span class="mq-chip ' + (pct >= 0 ? 'mq-chip-up' : 'mq-chip-down') + '"><span class="mq-num">' + escapeHtml(omxPct(pct)) + '</span></span>' : '') +
+          '<span class="mq-small">' + escapeHtml(mqT('today')) + '</span></div></div>' +
+      '<div class="mq-actions">' + act2('deposit', 'down', mqT('deposit')) + act2('withdraw', 'up', mqT('withdraw')) + act2('send-internal', 'send', mqT('send'), true) + act2('exchange', 'swap', mqT('swap')) +
+        (Runtime.ctx && Runtime.ctx.role === 'admin' ? act2('topup', 'plus', t('tp.short')) : '') + '</div>' +
+      '<div class="mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + '</span></div>' +
+      '<div class="mq-card" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
+    '</div></div>';
   }
   /* the logo lockup heads the page, as in the owner's references (light and dark files) */
   function omxLogoLine(){ return '<span class="omx-brand w-brand" role="img" aria-label="DYT"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="" width="150" height="54" decoding="async"><img class="w-d" src="assets/brand/om-logo-horizontal-white.png" alt="" width="150" height="54" decoding="async"></span>'; }
@@ -209,7 +218,7 @@ const OMX = (() => {
     const sum = vals.reduce((n, x) => n + x.v, 0);
     let now = 0, before = 0;
     hs.forEach(h => { const k = OMXMarket.get(h.sym); if (k && k.pct != null){ const v = h.qty * k.price; now += v; before += v / (1 + k.pct / 100); } });
-    const diff = now - before;
+    const diff = now - before, recent = visibleTransactions(Runtime.transactions || []).slice(0, 4);
     return '<div class="w-assets lt-wallet">' +
       '<div class="w-title lt-title"><button class="w-sq" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '">' + icon('menu', 22) + '</button>' +
         '<h1>' + escapeHtml(t('lt.walletTab')) + '</h1><span class="lt-mark sm" role="img" aria-label="DYT"></span></div>' +
@@ -224,6 +233,10 @@ const OMX = (() => {
       '<div class="omx-sh lt-sh"><h2>' + escapeHtml(t('lt.myAssets')) + '</h2><button class="lt-plus" data-nav="deposit" aria-label="' + escapeHtml(t('omx.deposit')) + '">' + icon('plus', 18) + '</button></div>' +
       (hs.length ? '<div class="omx-list">' + hs.map(h => assetRow(omxAsset(h.sym) || { sym: h.sym, name: h.sym }, { qty: h.qty, mask: hide })).join('') + '</div>'
         : '<section class="omx-card omx-empty">' + icon('crypto', 30) + '<b>' + escapeHtml(t('omx.noAssets')) + '</b><p>' + escapeHtml(t('omx.noAssetsD')) + '</p></section>') +
+      /* 19.1.0 — the board's home (screen 04) has no « recent activity »: the operations and their receipts are reached from here (tab « Actifs »,
+         also « Mes actifs · Tout voir » on the home screen) */
+      '<section class="lt-sec lt-recent"><div class="omx-sh"><h2>' + escapeHtml(t('px.recent')) + '</h2><button data-nav="history">' + escapeHtml(t('px.seeAll')) + '</button></div>' +
+        (recent.length ? txGroupedHtml(recent, hide) : '<div class="rv-list">' + emptyState('history', V12.vt('noTx'), t('ds.nohist_body')) + '</div>') + '</section>' +
       '<h3 class="w-sec-t">' + escapeHtml(t('omx.markets')) + '</h3>' + statusLine() +
       '<div class="omx-list">' + OMX_ASSETS.filter(a => !held.has(a.sym)).map(a => assetRow(a)).join('') + '</div></div>';
   }
@@ -361,7 +374,7 @@ const OMX = (() => {
         const q = el.getAttribute('data-omx-q');
         el.textContent = q != null ? omxUsd(Number(q) * k.price) : omxUsd(k.price);
       });
-      const tv = document.querySelector('[data-omx-total]'); if (tv && !Runtime.hideBalance){ const tt = totals(); document.querySelectorAll('[data-omx-total]').forEach(x => { x.innerHTML = balHtml(omxUsd(tt.usd, { dp: 2 })); }); const o = document.querySelector('[data-omx-omr]'); if (o) o.innerHTML = '≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')); }
+      const tv = document.querySelector('[data-omx-total]'); if (tv && !Runtime.hideBalance){ const tt = totals(); document.querySelectorAll('[data-omx-total]').forEach(x => { x.innerHTML = x.closest('.mq') ? mqBal(omxUsd(tt.usd, { dp: 2 })) : balHtml(omxUsd(tt.usd, { dp: 2 })); }); const o = document.querySelector('[data-omx-omr]'); if (o) o.innerHTML = '≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')); }
       const mk = document.getElementById('omx-home-mk');
       if (mk && mk.querySelector('.sk-row')){ const movers = OMX_ASSETS.filter(a => OMXMarket.get(a.sym)).sort((x, y) => Math.abs(OMXMarket.get(y.sym).pct || 0) - Math.abs(OMXMarket.get(x.sym).pct || 0)).slice(0, 6); mk.innerHTML = movers.map(a => (S.moverCard ? S.moverCard(a) : assetRow(a))).join(''); fillSparks(mk); }
     }
@@ -373,7 +386,7 @@ const OMX = (() => {
     OMXMarket.start();
     fillSparks(el);
     if (id === 'home') paintPortfolio();
-    if (id === 'home'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv); } catch(e){} }
+    if (id === 'home'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv.closest('.mq-amt') || tv); } catch(e){} }   /* 19.1.0: measure the board's full-width line, not the shrink-to-fit number */
     if (id === 'asset'){ paintChart(); if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'asset') R.go('asset', { force: true }); }); }
     if (id === 'deposit'){ if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'deposit') R.go('deposit', { force: true }); }); depAddress(); }
     if (id === 'markets'){ const q = el.querySelector('#omx-q'); if (q) q.oninput = () => { S.q = q.value; const h = document.getElementById('omx-mk'); if (h){ h.innerHTML = marketRows(); fillSparks(h); } }; }

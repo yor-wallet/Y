@@ -25,7 +25,7 @@ async function site(opts = {}){
   await ok('chargé sans erreur, sans défilement horizontal sur téléphone', async () => {
     assert.deepEqual(errs, []);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-    assert.match((await page.locator('h1').innerText()).replace(/\s+/g, ' '), /Ton wallet crypto, simple et sûr/);
+    assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /Ton wallet crypto, simple et sûr/);
   });
   await ok('cours réels : six actifs, prix et variation, état « En direct »', async () => {
     assert.equal(await page.locator('#ticker .tk').count(), 6);
@@ -42,14 +42,14 @@ async function site(opts = {}){
     assert.equal(await page.locator('.hx-waves[aria-hidden="true"]').count(), 1, 'vagues décoratives');
   });
   await ok('arabe : de droite à gauche, textes et captures en arabe ; choix retenu', async () => {
-    await page.click('[data-lang="ar"]'); await page.waitForTimeout(300);
+    await page.click('[data-lang="ar"]:visible'); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
-    assert.match((await page.locator('h1').innerText()).replace(/\s+/g, ' '), /محفظتك للعملات الرقمية، بسيطة وآمنة/);
+    assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /محفظتك للعملات الرقمية، بسيطة وآمنة/);
     assert.match(await page.locator('img[data-shot="home"]').getAttribute('src'), /home-ar\.webp/);
     await page.goto(url + 'welcome/index.html');      /* the saved choice, without a ?lang= link */ await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'ar');
-    await page.click('[data-lang="en"]'); await page.waitForTimeout(200);
-    assert.match((await page.locator('h1').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
+    await page.click('[data-lang="en"]:visible'); await page.waitForTimeout(200);
+    assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
   });
   await ok('identité Noir & Jaune : aucune couleur bleue dessinée par la feuille de style, thème sombre, marque « Arche », icône actuelle', async () => {
     const blues = await page.evaluate(() => {
@@ -164,24 +164,41 @@ async function site(opts = {}){
   for (const [loc, lang] of [['fr-FR', 'fr'], ['en-US', 'en'], ['ar-OM', 'ar']]) {
     const { ctx, page, errs } = await site({ locale: loc, width: 390 });
     await page.goto(url + 'welcome/index.html?intro=0&lang=' + lang); await page.waitForTimeout(700);
-    await ok(lang + ' : textes du cahier, deux actions visibles sans défiler à 390 × 844, liens /#/signup et /#/login', async () => {
+    await ok(lang + ' : téléphone (19.1.0, maquette 01) — textes, deux actions visibles sans défiler à 390 × 844, liens /#/signup et /#/login, boutons collants', async () => {
+      const [eyebrow, h1, lead, signup, login] = T3[lang];
+      const M = '#mq-site .mq-site ';
+      assert.equal((await page.locator(M + '.mq-eyebrow').textContent()).trim(), eyebrow);
+      assert.equal((await page.locator(M + '.mq-h1').innerText()).replace(/\s+/g, ' ').trim(), h1);
+      assert.equal((await page.locator(M + '.mq-lead').innerText()).trim(), lead);
+      assert.equal((await page.locator('#mq-cta .mq-btn-primary').innerText()).trim(), signup);
+      assert.equal((await page.locator('#mq-cta .mq-btn-ghost').innerText()).trim(), login);
+      assert.equal(await page.locator('#mq-cta a[href="/#/signup"]').count(), 1); assert.equal(await page.locator('#mq-cta a[href="/#/login"]').count(), 1);
+      assert.equal(await page.locator('#mq-site .mq-btn-primary:visible').count(), 1, 'un seul bouton plein chartreuse à l’écran');
+      for (const sel of ['#mq-cta .mq-btn-primary', '#mq-cta .mq-btn-ghost']) { const b = await page.locator(sel).boundingBox(); assert.ok(b.y >= 0 && b.y + b.height <= 844, sel + ' visible sans défiler'); assert.ok(b.height >= 44, 'zone tactile >= 44 px'); }
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('body > .top')).display), 'none', 'en-tête d’ordinateur caché sur téléphone');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'pas de défilement horizontal');
+      await page.mouse.move(195, 400); await page.mouse.wheel(0, 1400); await page.waitForTimeout(600);
+      const fb = await page.locator('#mq-cta-fix .mq-btn-primary').boundingBox();
+      assert.ok(fb && fb.y >= 0 && fb.y < 80, 'boutons collants en haut au défilement : ' + JSON.stringify(fb));
+      await page.mouse.wheel(0, -4000); await page.waitForTimeout(600);
+      assert.equal(await page.locator('#mq-cta-fix').isHidden(), true, 'en haut de page, la copie fixe disparaît');
+    });
+    await ok(lang + ' : ordinateur — textes du cahier dans l’accueil, « Découvrir les services », aperçu', async () => {
       const [eyebrow, h1, lead, signup, login, more, sample] = T3[lang];
-      assert.equal((await page.locator('.hx-copy .eyebrow').innerText()).trim(), eyebrow);
+      await page.setViewportSize({ width: 1280, height: 800 }); await page.waitForTimeout(300);
+      assert.equal((await page.locator('.hx-copy .eyebrow').textContent()).trim(), eyebrow);
       assert.equal((await page.locator('.hero h1').innerText()).replace(/\s+/g, ' ').trim(), h1);
       assert.equal((await page.locator('.hx-copy .lead').innerText()).trim(), lead);
       assert.equal((await page.locator('.hx-copy .btn-primary').innerText()).trim(), signup);
       assert.equal((await page.locator('.hx-copy .btn-ghost').innerText()).trim(), login);
-      assert.equal((await page.locator('.top-cta .btn-primary').innerText()).trim(), signup);
-      assert.equal((await page.locator('.top-cta .btn-ghost').innerText()).trim(), login);
       assert.equal((await page.locator('.hx-more').innerText()).trim(), more);
       assert.equal((await page.locator('.hx-wallet figcaption').innerText()).trim(), sample);
-      assert.equal(await page.locator('.hx-copy a[href="/#/signup"], .top-cta a[href="/#/signup"]').count(), 2); assert.equal(await page.locator('.hx-copy a[href="/#/login"], .top-cta a[href="/#/login"]').count(), 2);
-      assert.equal(await page.locator('.hero .btn-primary').count(), 1, 'un seul bouton plein chartreuse dans l’accueil');
-      for (const sel of ['.top-cta .btn-primary', '.top-cta .btn-ghost']) { const b = await page.locator(sel).boundingBox(); assert.ok(b.y >= 0 && b.y + b.height <= 844, sel + ' visible sans défiler'); assert.ok(b.height >= 44, 'zone tactile >= 44 px'); }
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'pas de défilement horizontal');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('mq-site')).display), 'none', 'la maquette téléphone est cachée sur ordinateur');
+      await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
     });
     await ok(lang + ' : mascotte jamais retournée en miroir, vagues et halo décoratifs, lang / dir corrects', async () => {
       assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hx-mascot img')).transform), 'none');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#mq-site .mq-art img')).transform), 'none');
       assert.equal(await page.evaluate(() => document.documentElement.dir), lang === 'ar' ? 'rtl' : 'ltr');
       assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
       assert.equal(await page.locator('.hx-halo[aria-hidden="true"], .hx-orbit[aria-hidden="true"]').count(), 2);
@@ -193,18 +210,18 @@ async function site(opts = {}){
     await page.goto(url + 'welcome/index.html?intro=0'); await page.waitForTimeout(500);
     await ok('largeur ' + w + ' : aucun défilement horizontal, deux actions présentes', async () => {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
-      assert.ok(await page.locator('.hx-copy .btn:visible, .top-cta .btn:visible').count() >= 2);
+      assert.ok(await page.locator('.hx-copy .btn:visible, .top-cta .btn:visible, #mq-cta .mq-btn:visible').count() >= 2);
     });
     await ctx.close();
   }
-  { // ouverture courte : une fois par session, non bloquante, « Passer l’intro », focus rendu, mouvement réduit = état final
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', serviceWorkers: 'block' });
+  { // ouverture courte (ordinateur : sur téléphone, la maquette 01 remplace l’accueil et il n’y a pas d’intro) : une fois par session, non bloquante, « Passer l’intro », focus rendu, mouvement réduit = état final
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR', serviceWorkers: 'block' });
     const page = await ctx.newPage(); await page.route(/binance\.vision/, r => r.abort());
     await page.goto(url + 'welcome/index.html'); await page.waitForTimeout(80);
     await ok('première visite : séquence active, boutons et titre déjà utilisables, « Passer l’intro » disponible', async () => {
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('hx-intro')), true);
       assert.equal(await page.locator('.hx-skip').isVisible(), true);
-      assert.equal(await page.locator('.top-cta .btn-primary').isVisible(), true);
+      assert.equal(await page.locator('.hx-copy .btn-primary').isVisible(), true);
       assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hero h1')).opacity), '1', 'le titre n’est jamais en fondu');
     });
     await ok('« Passer l’intro » finalise tout de suite et replace le focus sur le bouton principal', async () => {
@@ -218,7 +235,7 @@ async function site(opts = {}){
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('hx-intro')), false);
     });
     await ctx.close();
-    const rm = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', serviceWorkers: 'block', reducedMotion: 'reduce' });
+    const rm = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR', serviceWorkers: 'block', reducedMotion: 'reduce' });
     const pr = await rm.newPage(); await pr.route(/binance\.vision/, r => r.abort()); await pr.goto(url + 'welcome/index.html'); await pr.waitForTimeout(80);
     await ok('mouvement réduit : visuel final tout de suite, aucune intro, vagues visibles', async () => {
       assert.equal(await pr.evaluate(() => document.documentElement.classList.contains('hx-intro')), false);
@@ -226,16 +243,23 @@ async function site(opts = {}){
       assert.equal(await pr.locator('.hx-skip').isHidden(), true);
     });
     await rm.close();
-    const fb = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', serviceWorkers: 'block' });
+    const fb = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR', serviceWorkers: 'block' });
     const pf = await fb.newPage(); await pf.route(/binance\.vision/, r => r.abort()); await pf.route(/\.(webp|png|jpe?g)(\?|$)/, r => r.abort());
     await pf.goto(url + 'welcome/index.html?intro=0'); await pf.waitForTimeout(500);
     await ok('images bloquées : titre, boutons, fond sombre et vagues statiques restent cohérents', async () => {
       assert.equal(await pf.locator('.hero h1').isVisible(), true);
-      assert.equal(await pf.locator('.top-cta .btn-primary').isVisible(), true);
+      assert.equal(await pf.locator('.hx-copy .btn-primary').isVisible(), true);
       assert.equal(await pf.evaluate(() => getComputedStyle(document.querySelector('.hero')).backgroundColor), 'rgb(0, 0, 0)');
       assert.equal(await pf.locator('.hx-waves').isVisible(), true);
     });
     await fb.close();
+    const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', serviceWorkers: 'block' });
+    const pp = await ph.newPage(); await pp.route(/binance\.vision/, r => r.abort()); await pp.goto(url + 'welcome/index.html'); await pp.waitForTimeout(80);
+    await ok('téléphone : pas d’intro, la maquette 01 est là dès le premier affichage', async () => {
+      assert.equal(await pp.evaluate(() => document.documentElement.classList.contains('hx-intro')), false);
+      assert.equal(await pp.locator('#mq-cta .mq-btn-primary').isVisible(), true);
+    });
+    await ph.close();
   }
 }
 {
@@ -243,13 +267,13 @@ async function site(opts = {}){
   const { ctx, page } = await site({ locale: 'fr-FR', noLang: true });
   await ok('nouveau visiteur (navigateur en français, aucun choix enregistré) : le site s’ouvre en anglais', async () => {
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
-    assert.match((await page.locator('h1').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
+    assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
     assert.equal(await page.title(), 'DYT — Simple and safe crypto wallet');
   });
   await ok('le choix du visiteur est retenu : FR puis rechargement = français, titre avec sa partie en couleur', async () => {
-    await page.click('[data-lang="fr"]'); await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(800);
+    await page.click('[data-lang="fr"]:visible'); await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'fr');
-    assert.equal(await page.locator('h1 em').innerText(), 'simple et sûr.');
+    assert.equal(await page.locator('h1:visible em').innerText(), 'simple et sûr.');
   });
   await ctx.close();
 }

@@ -219,81 +219,56 @@ function renderReceipt(){
     who: (r.beneficiary && (benName || r.beneficiary.phone || dispId(r.beneficiary.yorId))) || (country ? (country[LANG] || country.en) : (r.network || '')),
     rate: rateTxt };
 
-  /* amounts: a failed operation draws no "total debited" line (it would claim a debit that did not happen) */
-  let rows = '';
-  if (fromPhone) rows += rcRow(t('receipt.from'), escapeHtml(typeof formatPhoneIntl === 'function' ? formatPhoneIntl(fromPhone) : fromPhone), { id: 'receipt-from', vcls: 'ltr', ic: 'user' });
-  if (!isIn && !isCrypto) rows += rcRow(t('receipt.paidFrom'), escapeHtml(t('receipt.paidFromVal') + ' · ' + (r.currency || 'OMR')), { ic: 'cards' });
-  rows += rcRow(t(isIn ? 'receipt.amountReceived' : 'receipt.amountSent'), moneyHtml(amtFmt), { vcls: 'ltr', cls: 'w-amt', ic: 'wallet' });
-  if (destFmt) rows += rcRow(t('transfer.receiving'), escapeHtml(destFmt), { vcls: 'ltr acc', ic: 'swap' });
-  if (rateTxt) rows += rcRow(t('transfer.rate'), escapeHtml(rateTxt), { vcls: 'ltr sm', ic: 'percent' });
-  if (!isIn && state !== 'failed'){
-    if (r.fee) rows += rcRow(t('receipt.fees'), moneyHtml(feeFmt), { vcls: 'ltr', ic: 'doc' });
-    if (vatFmt) rows += rcRow(t('receipt.vat'), escapeHtml(vatFmt), { vcls: 'ltr', ic: 'doc' });
-    /* 12.12.0: no fees on transfers -> "total debited" would repeat the amount; it is drawn only when it differs (older operations, crypto) */
-    if (hasCost) rows += rcRow(t('receipt.totalDebit'), moneyHtml(totalFmt), { cls: 'total', vcls: 'ltr', ic: 'wallet' });
-  }
-  /* "Make another transfer": a fiat transfer goes back to the start of the transfer flow, a crypto send to the crypto send flow; never for an incoming operation */
-  const anotherNav = '';                       /* 14.0.0: transfers and the old crypto send are retired: a receipt offers no "send again" */
-  const copyBtn = (val) => '<button type="button" class="rc-copy" data-action="copy-ref" data-copy="' + escapeHtml(val) + '" aria-label="' + escapeHtml(t('receipt.copy_ref')) + '">' + icon('copy', 14) + '</button>';
-  const statement =
-    '<div class="receipt-statement">' +
-      '<div class="receipt-line">' + '<span class="w-rc-ic" aria-hidden="true">' + icon('cal', 18) + '</span>' + '<span class="receipt-line-label">' + t('receipt.date') + '</span><span class="receipt-line-value">' + escapeHtml(fmtDate(r.createdAt)) + '</span></div>' +
-      '<div class="receipt-line">' + '<span class="w-rc-ic" aria-hidden="true">' + icon('clock', 18) + '</span>' + '<span class="receipt-line-label">' + t('receipt.hour') + '</span><span class="receipt-line-value">' + escapeHtml(fmtTime(r.createdAt)) + '</span></div>' +
-      '<div class="receipt-line">' + '<span class="w-rc-ic" aria-hidden="true">' + icon('shield', 18) + '</span>' + '<span class="receipt-line-label">' + t('receipt.status') + '</span><span class="receipt-line-value">' + statusPill(state, true, statusTxt) + '</span></div>' +
-      '<div class="receipt-line">' + '<span class="w-rc-ic" aria-hidden="true">' + icon('doc', 18) + '</span>' + '<span class="receipt-line-label">' + t('receipt.reference') + '</span><span class="receipt-line-value ltr mono" id="receipt-ref">' + escapeHtml(ref) + '</span>' + (ref ? copyBtn(ref) : '') + '</div>' +
-      (txId && txId !== ref ? '<div class="receipt-line"><span class="receipt-line-label">' + t('receipt.id') + '</span><span class="receipt-line-value ltr mono sm">' + escapeHtml(txId) + '</span>' + copyBtn(txId) + '</div>' : '') +
-    '</div>';
-
-  /* 17.7.0 — maquette DYT, écran 06 : retour · « Reçu d'opération » · partage ; grand ✓ + pastille d'état ; montant ; découpe pointillée ;
-     type, référence copiable, montant payé, taux, frais, date (heure de Mascate) ; « Télécharger le PDF » + « Partager ». Tout vient du VRAI statut et des vraies données. */
-  /* 18.1.0 guide §3 : rial omanais en texte — « ر.ع. » en arabe, « OMR » en latin (pas de glyphe) */
   const dytM = v => { const h = escapeHtml(String(v == null ? '' : v)); return LANG === 'ar' && /OMR/.test(h) ? '<bdi dir="rtl">' + h.replace(/\s*OMR\s*/, ' ').trim() + ' ر.ع.</bdi>' : h; };
-  const stLbl = state === 'success' ? t('dyt.stOk') : state === 'failed' ? t('dyt.stKo') : t('dyt.stWait');
-  let when = '';
-  try { const d0 = new Date(r.createdAt);
-    when = d0.toLocaleDateString(LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB', { timeZone:'Asia/Muscat', day:'numeric', month: LANG === 'ar' ? 'long' : 'short', year:'numeric' }) +
-      (LANG === 'ar' ? '، ' : ', ') + d0.toLocaleTimeString('en-GB', { timeZone:'Asia/Muscat', hour:'2-digit', minute:'2-digit', hour12:false }) + ' ' + t('dyt.muscat'); } catch(e){ when = fmtDate(r.createdAt) + ' ' + fmtTime(r.createdAt); }
   const paidFmt = (!isIn && state !== 'failed' && hasCost) ? totalFmt : amtFmt;
   const tail = v => String(v || '').replace(/[^0-9A-Za-z]/g, '').slice(-2);           /* masked as in the board: « DYT •••• 81 » */
   const partyVal = r.beneficiary && r.beneficiary.yorId ? 'DYT •••• ' + tail(r.beneficiary.yorId) : (r.beneficiary && r.beneficiary.phone ? '•••• ' + tail(r.beneficiary.phone) : '');
-  /* 18.2.0 — the owner's « Reçu et e-mail de confirmation » model (in the app): logo tile + « Reçu d'opération » + status chip ; type ; large amount with the unit
-     in chartreuse ; date « 28 nov. 2026 à 14:30 · UTC+04:00 » ; dashed tear ; Référence · Montant débité · Frais · Destinataire ; « Imprimer / enregistrer » + « Copier la référence ».
-     Everything comes from the REAL status and data; the model's « Spécimen » line never appears in the app. */
-  const amtParts = v => { const raw = String(v == null ? '' : v).trim(), m = /^([+\-−]?\d(?:[\d.,\s  ]*\d)?)\s*(\D.*)?$/.exec(raw);
-    const unit = m && m[2] ? (LANG === 'ar' && m[2] === 'OMR' ? 'ر.ع.' : m[2]) : '';
-    return m ? { n: m[1].trim(), u: unit } : { n: raw, u: '' }; };
-  let when2 = '';
-  try { const d0 = new Date(r.createdAt), loc = LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB';
-    const day = d0.toLocaleDateString(loc, { timeZone: 'Asia/Muscat', day: 'numeric', month: LANG === 'ar' ? 'long' : 'short', year: 'numeric' });
-    const hm = d0.toLocaleTimeString('en-GB', { timeZone: 'Asia/Muscat', hour: '2-digit', minute: '2-digit', hour12: false });
-    when2 = day + (LANG === 'fr' ? ' à ' : LANG === 'ar' ? '، ' : ' at ') + hm + ' · UTC+04:00'; } catch(e){ when2 = when; }
-  const A = amtParts(amtFmt);
-  let rows2 = '';
-  if (ref) rows2 += '<div class="receipt-row rc-ref-row"><span class="receipt-row-label">' + escapeHtml(t('dyt.ref')) + '</span><span class="receipt-row-value"><b class="ltr num" id="receipt-ref">' + escapeHtml(ref) + '</b></span></div>';
-  rows2 += rcRow(isIn ? t('rc2.credited') : t('rc2.debited'), '<span class="ltr num">' + dytM(paidFmt) + '</span>', { cls: 'w-amt' });
-  if (rateTxt) rows2 += rcRow(t('dyt.rate'), '<span class="ltr num">' + escapeHtml(rateTxt) + '</span>');
-  if (!isIn) rows2 += rcRow(t('dyt.fees'), '<span class="ltr num">' + dytM(feeFmt) + '</span>');
-  if (partyVal) rows2 += rcRow(isIn ? t('dyt.from') : t('dyt.to'), '<span class="ltr num">' + escapeHtml(String(partyVal)) + '</span>');
-  const chipIc = state === 'success' ? icon('check', 14) : state === 'failed' ? icon('close', 14) : '';
-  return '<div class="receipt-view rc rc-' + state + ' dyt-rc rc2">' +
-    '<div class="receipt-head w-rc-head" data-title="' + escapeHtml(t('dyt.receipt')) + '"><button class="w-sq" data-action="done" aria-label="' + escapeHtml(t('receipt.back_home')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></button></div>' +
-    '<section class="rc-sheet receipt-panel w-ticket rc2-card">' +
-      '<div class="receipt-hero rc2-top">' +
-        '<div class="rc2-head"><img class="rc2-logo" src="assets/icons/dyt-icone-192.png" alt="" width="36" height="36"><b class="rc2-title">' + escapeHtml(t('dyt.receipt')) + '</b>' +
-          '<span class="dyt-st dyt-st-' + state + '">' + chipIc + escapeHtml(stLbl) + '</span></div>' +
-        (eyebrow ? '<div class="rc-eyebrow rc2-type">' + escapeHtml(eyebrow) + '</div>' : '') +
-        '<div class="rc-amt rc2-amt ltr num"><span class="rc2-n">' + (isIn && state === 'success' ? '+' : '') + escapeHtml(A.n) + '</span>' + (A.u ? '<span class="rc2-u"' + (LANG === 'ar' && A.u === 'ر.ع.' ? ' dir="rtl"' : '') + '>' + escapeHtml(A.u) + '</span>' : '') + '</div>' +
-        (destFmt ? '<div class="rc-dest ltr">≈ ' + escapeHtml(destFmt) + '</div>' : '') +
-        '<div class="rc2-when"><bdi>' + escapeHtml(when2) + '</bdi></div>' +
-        (sub ? '<div class="receipt-sub">' + escapeHtml(sub) + '</div>' : '') +
+  /* 19.1.0 — DYT board, screen 06, pixel for pixel (css/dyt-mq.css): back · « Reçu d'opération » · share ; big ✓ + status chip ; signed amount ; one muted line ;
+     dashed tear ; Type · Référence (copy) · Montant payé · Taux · Frais · Date (Muscat time) ; « Télécharger le PDF » + « Partager ».
+     Everything comes from the REAL status and data: a pending or refused operation never shows the green ✓ (clock / cross, its own chip).
+     The board's « Spécimen » line never appears in the app. Coins keep their official logos (owner's only exception; none on this screen). */
+  const I = '!important', ok = state === 'success', ko = state === 'failed', S2 = ok ? '' : ko ? ' mq-ko' : ' mq-wait';
+  const sw = (tx && tx.swap) || r.swap || null, isSwap = kindStr === 'CRYPTO_SWAP' && !!(sw && sw.to_asset);
+  const fA = isSwap ? (sw.from_asset || r.asset) : r.asset;
+  const big = isSwap ? (ok ? '+' : '') + mqQty(sw.to_amount, sw.to_asset)
+    : isCrypto ? (ok && isIn ? '+' : '') + mqQty(r.amount, r.asset)
+    : (ok && isIn ? '+' : '') + amtFmt;
+  const line = isSwap ? mqT('swapLineX').replace('{a}', String(fA || '').toUpperCase()).replace('{b}', String(sw.to_asset).toUpperCase())
+    : (eyebrow || '') + (partyVal ? ' · ' + partyVal : '');
+  const row = (k, vHtml) => '<div><span>' + escapeHtml(k) + '</span>' + vHtml + '</div>';
+  const numV = v => '<span class="mq-num">' + v + '</span>';
+  let rows3 = row(mqT('type'), '<span>' + escapeHtml(isSwap ? mqT('typeVal') : (eyebrow || '—')) + '</span>');
+  if (ref) rows3 += row(mqT('ref'), '<span class="mq-row" role="button" tabindex="0" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '" aria-label="' + escapeHtml(t('receipt.copy_ref')) + '" style="gap:6px' + I + '">' +
+    '<span class="mq-num" id="receipt-ref">' + escapeHtml(ref) + '</span>' + mqI('copy', '', 'width:15px' + I + ';height:15px' + I + ';color:var(--accent)' + I) + '</span>');
+  if (isSwap) rows3 += row(mqT('paid'), numV(escapeHtml(mqQty(sw.from_amount != null ? sw.from_amount : r.amount, fA))));
+  else if (isIn) rows3 += row(t('rc2.credited'), numV(isCrypto ? escapeHtml(mqQty(r.amount, r.asset)) : dytM(amtFmt)));
+  else rows3 += row(mqT('paid'), numV(isCrypto ? escapeHtml(mqQty(hasCost && !ko ? r.total : r.amount, r.asset)) : dytM(paidFmt)));
+  const rate = isSwap ? mqRate(sw) : rateTxt;
+  if (rate) rows3 += row(mqT('rate'), numV(escapeHtml(rate)));
+  if (isSwap) rows3 += row(mqT('fees'), numV(escapeHtml(mqQty(r.fee || 0, fA))));
+  else if (!isIn) rows3 += row(mqT('fees'), numV(isCrypto ? escapeHtml(mqQty(r.fee || 0, r.asset)) : dytM(feeFmt)));
+  if (!isSwap && partyVal) rows3 += row(t(isIn ? 'dyt.from' : 'dyt.to'), numV(escapeHtml(partyVal)));
+  rows3 += row(mqT('date'), '<span>' + escapeHtml(mqWhen(r.createdAt)) + '</span>');
+  const chip = ok ? '<span class="mq-chip mq-chip-ok">' + escapeHtml(mqT('confirmed')) + '</span>'
+    : ko ? '<span class="mq-chip mq-chip-down">' + escapeHtml(t('dyt.stKo')) + '</span>' : '<span class="mq-chip mq-chip-acc">' + escapeHtml(t('dyt.stWait')) + '</span>';
+  return '<div class="mq mq-nobar"><div class="mq-body screen-body">' +
+    '<div class="mq-topnav"><button type="button" class="mq-iconbtn" data-action="done" aria-label="' + escapeHtml(t('receipt.back_home')) + '">' + mqI('back', 'flip') + '</button>' +
+      '<b style="font-size:17px' + I + '">' + escapeHtml(mqT('receipt')) + '</b>' +
+      '<button type="button" class="mq-iconbtn" data-action="share-receipt" aria-label="' + escapeHtml(mqT('share')) + '">' + mqI('share') + '</button></div>' +
+    '<div class="mq-card mq-receipt' + S2 + '" aria-live="polite">' +
+      '<div class="mq-head">' +
+        '<div class="mq-okbig' + S2 + '" role="img" aria-label="' + escapeHtml(statusTxt) + '">' + mqI(ok ? 'check' : ko ? 'x' : 'clock') + '</div>' + chip +
+        '<div class="mq-amt"><span class="mq-num">' + (isCrypto || isSwap ? escapeHtml(big) : dytM(big)) + '</span></div>' +
+        (line ? '<p class="mq-small" style="color:var(--muted)' + I + '">' + escapeHtml(line) + '</p>' : '') +
+        (sub ? '<p class="mq-small" style="color:var(--muted)' + I + ';margin-top:6px' + I + '">' + escapeHtml(sub) + '</p>' : '') +
       '</div>' +
-      '<div class="rc-tear" aria-hidden="true"></div>' +
-      '<div class="rc-rows">' + rows2 + '</div>' +
-      '<div class="dyt-rc-acts rc2-acts">' +
-        (state === 'success' ? '<button class="btn btn-primary" data-action="download-pdf">' + escapeHtml(t('rc2.print')) + '</button>' : '') +
-        (ref ? '<button class="rc2-copy" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '">' + escapeHtml(t('rc2.copy')) + '</button>' : '') +
-      '</div>' +
-    '</section>' +
-    '<div class="rc-sheet receipt-panel rc-notice" id="receipt-notice" style="display:none" aria-live="polite"></div>' +
-  '</div>';
+      '<div class="mq-tear" aria-hidden="true"></div>' +
+      '<div class="mq-rows">' + rows3 + '</div>' +
+    '</div>' +
+    '<div class="mq-cta2" style="margin-top:14px' + I + '">' +
+      '<button type="button" class="mq-btn mq-btn-primary" data-action="download-pdf">' + mqI('file') + '<span>' + escapeHtml(mqT('pdf')) + '</span></button>' +
+      '<button type="button" class="mq-btn mq-btn-ghost" data-action="share-receipt">' + mqI('share') + '<span>' + escapeHtml(mqT('share')) + '</span></button>' +
+    '</div>' +
+    '<div id="receipt-notice" class="mq-card" style="display:none;margin-top:14px' + I + ';padding:14px 16px' + I + '" aria-live="polite"></div>' +
+  '</div></div>';
 }

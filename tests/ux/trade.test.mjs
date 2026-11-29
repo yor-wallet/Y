@@ -22,10 +22,12 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.textContent.trim())), ['Accueil', 'Marchés', 'Échanger', 'Actifs', 'Compte']);
     assert.equal(await page.locator('#bottom-nav .nav-cta').count(), 0);   /* 17.1.0: five equal entries in a floating bar */
   });
-  await ok('Activité et Compte restent à un geste depuis l’accueil', async () => {
-    await page.click('#home [data-nav="history"]'); await wait(700); assert.equal(await cur(page), 'history');
+  await ok('Compte à un geste depuis l’accueil (avatar, maquette 04) ; Activité depuis « Actifs » (« Voir tout »), qui ouvre aussi les reçus', async () => {
+    await page.click('#home .mq-body > .mq-row [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
     await page.evaluate(() => R.go('home', { force: true })); await wait(500);
-    await page.click('#home .w-hdr [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
+    await page.click('#bottom-nav [data-nav="wallet"]'); await wait(700); assert.equal(await cur(page), 'wallet');
+    assert.ok(await page.locator('#wallet .lt-recent [data-action="view-tx"]').count() >= 1, 'les dernières opérations sont listées');
+    await page.click('#wallet .lt-recent [data-nav="history"]'); await wait(700); assert.equal(await cur(page), 'history');
   });
   await ok('Spot : logo, paire, état « En direct », carnet d’ordres et transactions qui arrivent', async () => {
     await page.evaluate(() => R.go('spot')); await wait(2200);
@@ -83,14 +85,14 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 {
   console.log('\n[Swap]');
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900 });
-  await page.click('#home .lt-acts [data-nav="exchange"]'); await wait(900);
+  await page.click('#home .mq-actions > [data-nav="exchange"]'); await wait(900);
   await ok('Swap : De USDT, Vers BTC, Max = solde disponible, estimation en direct', async () => {
     assert.match(await page.locator('#exchange [data-tr="pick-from"]').innerText(), /USDT/);
     assert.match(await page.locator('#exchange [data-tr="pick-to"]').innerText(), /BTC/);
     await page.click('#exchange [data-tr="max"]'); await wait(200);
     assert.equal(await page.inputValue('#sw-amt'), '250');
     assert.match(await page.locator('#sw-out').innerText(), /0\.00257/);
-    assert.match(await page.locator('#sw-rate').innerText(), /1 BTC ≈ 97,000/);
+    assert.match(await page.locator('#sw-rate-q').innerText(), /1 BTC = 97,000/);      /* 19.1.0 board 05: the rate line of the quote card */
   });
   await ok('Swap : messages honnêtes (montant vide, solde insuffisant)', async () => {
     await page.fill('#sw-amt', ''); await page.click('#sw-go'); await wait(300);
@@ -140,10 +142,10 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 {
   console.log('\n[verre, réduction des animations, arabe]');
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'ar', settle: 900, ws: 'live', reduced: true, theme: 'dark' });
-  await ok('apparence Noir & Jaune (14.8.0) : fond noir, texte clair, jaune pour l’action principale (texte foncé dessus), onglet courant de la barre flottante dans un rond jaune', async () => {
+  await ok('apparence Noir & Jaune (14.8.0) : fond noir, texte clair, jaune pour l’action principale (texte foncé dessus), onglet courant de la barre en chartreuse (maquette 04, sans pastille)', async () => {
     await page.evaluate(() => R.go('home', { force: true })); await wait(700);
     const r = await page.evaluate(() => {
-      const tile = document.querySelector('#bottom-nav .nav-ind'), act = document.querySelector('#home .lt-acts .omx-act:not(.p) i');
+      const tile = document.querySelector('#bottom-nav .nav-item[aria-current="page"]'), act = document.querySelector('#home .mq-actions > [role="button"]:nth-child(2) .mq-ic');
       const px = el => el ? getComputedStyle(el) : null;
       return { theme: document.documentElement.getAttribute('data-theme'), bg: px(document.body).backgroundColor, col: px(document.body).color,
         tileBg: px(tile).backgroundImage, tileRadius: px(tile).borderTopLeftRadius, tileInk: px(tile).color, actBg: px(act).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') };
@@ -151,9 +153,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(r.theme, 'dark');
     assert.equal(r.bg, 'rgb(9, 11, 9)');          /* 17.7.0 maquette DYT */
     assert.equal(r.col, 'rgb(245, 247, 241)');
-    assert.match(r.tileBg, /rgba\(215, 230, 0/);   /* the lime-tinted glass pill under the current tab */
-    assert.equal(r.tileRadius, '999px');
-    assert.ok(r.tileInk);                                  /* dark glyph ON the yellow */
+    assert.equal(r.tileInk, 'rgb(208, 245, 29)');          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
     assert.equal(r.actBg, 'rgb(28, 33, 29)');                                    /* dark rounded action tiles */
     assert.equal(r.meta, '#000000');
   });
@@ -173,7 +173,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
   });
   await ok('le solde garde son texte exact, décimales plus légères', async () => {
     await page.evaluate(() => R.go('home', { force: true })); await wait(700);
-    const r = await page.evaluate(() => { const b = document.querySelector('#home [data-omx-total]'); const d = b.querySelector('.lt-dec'); return { txt: b.innerText, dec: d ? d.innerText : null, w: d ? getComputedStyle(d).fontWeight : null }; });
+    const r = await page.evaluate(() => { const b = document.querySelector('#home [data-omx-total]'); const d = b.querySelector('small'); return { txt: b.innerText, dec: d ? d.innerText : null, w: d ? getComputedStyle(d).fontWeight : null }; });
     assert.match(r.txt, /^\$[\d,]+\.\d{2}$|^[•\s]+$/);
   });
   await ok('arabe : Spot s’affiche de droite à gauche, chiffres de gauche à droite', async () => {

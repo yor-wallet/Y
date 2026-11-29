@@ -10,7 +10,7 @@ for (const lang of ['en', 'ar']) {
   await ok(lang + ' : Swap (18.1.0, maquette 05) — clavier du téléphone, montants isolés de gauche à droite', async () => {
     await page.evaluate(() => R.go('exchange', { force: true })); await page.waitForTimeout(900);
     assert.equal(await page.locator('#sw-amt').getAttribute('inputmode'), 'decimal');
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#exchange .tr-quote dd')).direction), 'ltr');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#exchange .mq-quote .mq-num')).direction), 'ltr');
   });
   await ok(lang + ' : la page est bien dans le sens de la langue, sans erreur', async () => {
     assert.equal(await page.evaluate(() => document.documentElement.dir), lang === 'ar' ? 'rtl' : 'ltr');

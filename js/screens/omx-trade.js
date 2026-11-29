@@ -360,39 +360,43 @@ const OMXTrade = (() => {
   /* ---------- Swap ---------- */
   function swapRate(){ const a = px(S.sw.from), b = px(S.sw.to); return a && b ? a / b : null; }
   function renderSwap(){
-    const s = S.sw, fn = fromNet(s.from), tn = toNet(s.to), av = avail(s.from, fn), r = swapRate(), a = num(s.amt);
+    /* 19.1.0 — DYT board, screen 05, pixel for pixel (css/dyt-mq.css): « You pay » / « You receive », the flip button over the seam, the 30-second
+       ring, Rate · Fees · Minimum, « Review swap » at the bottom. The flow behind it is unchanged (server price for 30 s at review, PIN, « In progress »
+       until the administrator confirms). Coins: official logos (owner's only exception). */
+    const s = S.sw, fn = fromNet(s.from), av = avail(s.from, fn), r = swapRate(), a = num(s.amt), I = '!important';
     const out = a > 0 && r ? cut8(a * r) : null;
-    const assetBtn = (which, sym, net) => '<button class="tr-asset w-press" data-tr="pick-' + which + '" aria-haspopup="dialog">' + dytCoin(sym, 26) + '<span><b>' + escapeHtml(sym) + '</b><small>' + escapeHtml((OMX_NETWORKS[net] || { name: net }).name) + '</small></span>' + icon('chevron-down', 16) + '</button>';
-    const det = (k2, v) => '<div><dt>' + escapeHtml(t(k2)) + '</dt><dd>' + escapeHtml(v) + '</dd></div>';
-    /* 14.7.0 — « Convert » of the owner's reference image: you pay / you get, a dark round swap button, « Preview conversion » and a keypad.
-       The flow behind it is unchanged (server price for 30 s, review, PIN, « In progress » until the administrator confirms). On a phone the
-       keypad replaces the system keyboard (inputmode none); a computer keyboard still types into the field. */
-    const fa = omxAsset(s.from), keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'];
-    return top(t('dyt.swap'), true) +      /* 17.7.0 maquette DYT, écran 05 : titre « Échanger », retour, cartes « Vous payez » / « Vous recevez », carte Taux · Frais · Minimum */ '<div class="screen-body omx-page tr-page lt-conv" id="tr-swap">' +
-      '<p class="lt-convbal ltr">' + escapeHtml(tf('lt.bal', { v: omxQty(av, s.from) })) + '</p>' +
-      '<section class="omx-card tr-sw"><div class="tr-top"><label class="tr-lbl" for="sw-amt">' + escapeHtml(t('lt.pay')) + '</label><span class="ltr tr-av">' + escapeHtml(tf('tr.avail', { v: omxQty(av, s.from) })) + '</span></div><div class="tr-swr">' +
-        '<input id="sw-amt" class="tr-amt ltr" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(s.amt) + '">' + assetBtn('from', s.from, fn) + '</div>' +
-        '<div class="tr-swm"><span class="ltr tr-usd" id="sw-usd">' + escapeHtml(swUsd()) + '</span><button class="tr-max" data-tr="max">' + escapeHtml(t('dyt.max')) + '</button></div></section>' +
-      '<div class="tr-flipw"><button class="tr-flip w-press" data-tr="flip" aria-label="' + escapeHtml(t('tr.flip')) + '">' + icon('swap', 24) + '</button></div>' +
-      '<section class="omx-card tr-sw"><div class="tr-top"><span class="tr-lbl">' + escapeHtml(t('lt.get')) + '</span></div><div class="tr-swr">' +
-        '<b id="sw-out" class="tr-out ltr">' + (out != null ? escapeHtml(fmtQ(out)) : '—') + '</b>' + assetBtn('to', s.to, tn) + '</div>' +
-        '<div class="tr-swm"><span id="sw-rate" class="ltr">' + (r ? escapeHtml(t('tr.rateL') + ' ' + rateTxt(s.from, s.to, r, true)) : '—') + '</span><span class="tr-status sm" id="sw-live">' + liveDot() + '</span></div></section>' +
-      '<p class="tr-timer"><span class="tr-ring" aria-hidden="true"><svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(245,247,241,.15)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#D0F51D" stroke-width="3" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg><b>30</b></span><span>' + escapeHtml(t('dyt.fixed')) + '</span></p>' +      /* the server fixes the price for 30 s when the swap is reviewed */
-      '<dl class="omx-card tr-det tr-quote"><div><dt>' + escapeHtml(t('dyt.rate')) + '</dt><dd class="ltr" id="sw-rate-q">' + (r ? escapeHtml(rateTxt(s.from, s.to, r, false)) : '—') + '</dd></div>' + det('dyt.fees', '0.00 ' + s.from).replace('<dd>', '<dd class="up">') + det('dyt.min', '1 USD') + '</dl>' +
-      '<button class="btn btn-primary btn-block" id="sw-go"><span>' + escapeHtml(t('dyt.review')) + '</span></button>' +
-      '<div class="lt-keys" role="group" aria-label="' + escapeHtml(t('lt.keypad')) + '">' + keys.map(k => '<button type="button" class="lt-key" data-tr="key" data-k="' + k + '"' + (k === 'del' ? ' aria-label="' + escapeHtml(t('lt.del')) + '"' : '') + '>' + (k === 'del' ? '⌫' : k) + '</button>').join('') + '</div>' +
-      '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('tr.rule')) + '</span></p></div>';
+    const tok = (which, sym) => '<button type="button" class="mq-token" data-tr="pick-' + which + '" aria-haspopup="dialog">' + mqCoin(sym, 26) + escapeHtml(sym) + mqI('chev', '', 'width:16px' + I + ';height:16px' + I) + '</button>';
+    return '<div class="mq mq-nobar"><div class="mq-body screen-body" id="tr-swap">' +
+      '<div class="mq-topnav"><button type="button" class="mq-iconbtn" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '">' + mqI('back', 'flip') + '</button>' +
+        '<b style="font-size:17px' + I + '">' + escapeHtml(mqT('swap')) + '</b><span style="width:40px' + I + '"></span></div>' +
+      '<div class="mq-card mq-swapbox" style="margin-top:14px' + I + '">' +
+        '<div class="mq-top"><label for="sw-amt">' + escapeHtml(mqT('pay')) + '</label><span><span>' + escapeHtml(mqT('avail')) + '</span> <span class="mq-num">' + escapeHtml(mqQty(av, s.from)) + '</span></span></div>' +
+        '<div class="mq-mid"><input id="sw-amt" class="mq-big mq-num" inputmode="decimal" autocomplete="off" placeholder="0.00" value="' + escapeHtml(s.amt) + '" lang="en">' + tok('from', s.from) + '</div>' +
+        '<div class="mq-top" style="margin-top:4px' + I + '"><span class="mq-num" id="sw-usd">' + escapeHtml(swUsd() || '≈ $0.00') + '</span><span class="mq-link" role="button" tabindex="0" data-tr="max">' + escapeHtml(mqT('max')) + '</span></div></div>' +
+      '<div class="mq-swapmid"><span role="button" tabindex="0" data-tr="flip" aria-label="' + escapeHtml(t('tr.flip')) + '">' + mqI('swap') + '</span></div>' +
+      '<div class="mq-card mq-swapbox">' +
+        '<div class="mq-top"><span>' + escapeHtml(mqT('receive')) + '</span></div>' +
+        '<div class="mq-mid"><span class="mq-big mq-num" id="sw-out" style="color:var(--accent)' + I + '">' + (out != null ? escapeHtml(fmtQ(out)) : '0.00') + '</span>' + tok('to', s.to) + '</div></div>' +
+      '<div class="mq-timer"><span class="mq-ring" id="sw-ring"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(245,247,241,.15)" stroke-width="3"/>' +
+        '<circle cx="18" cy="18" r="15" fill="none" stroke="#D0F51D" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><b>30</b></span>' +
+        '<span>' + escapeHtml(mqT('fixed')) + '</span></div>' +
+      '<div class="mq-card mq-quote"><div><span>' + escapeHtml(mqT('rate')) + '</span><span class="mq-num" id="sw-rate-q">' + (r ? escapeHtml(rateTxt(s.from, s.to, r, false)) : '—') + '</span></div>' +
+        '<div><span>' + escapeHtml(mqT('fees')) + '</span><span class="mq-num up">0.00 ' + escapeHtml(s.from) + '</span></div>' +
+        '<div><span>' + escapeHtml(mqT('min')) + '</span><span class="mq-num">1 USD</span></div></div>' +
+      '<span class="mq-sp"></span>' +
+      '<button type="button" class="mq-btn mq-btn-primary mq-btn-block" id="sw-go" style="margin-bottom:12px' + I + '">' + escapeHtml(mqT('review')) + '</button>' +
+    '</div></div>';
   }
   /* 18.1.0 maquette : « ≈ $250.00 » sous le montant payé (valeur en dollars au prix du marché) */
-  function swUsd(){ const a = num(S.sw.amt), k = OMXMarket.get(S.sw.from); return a > 0 && k && k.price > 0 ? '≈ ' + omxUsd(a * k.price) : ''; }
+  function swUsd(){ const a = num(S.sw.amt), k = OMXMarket.get(S.sw.from); return a > 0 && k && k.price > 0 ? '≈ ' + omxUsd(a * k.price, { dp: 2 }) : ''; }
   function liveDot(){ const st = OMXMarket.status(); return st.state === 'live' ? '<span class="tr-dot live"></span>' + escapeHtml(t('tr.live')) : st.lastSync ? '<span class="tr-dot"></span>' + escapeHtml(tf('tr.delayed', { t: hhmm(st.lastSync) })) : '<span class="tr-dot wait"></span>' + escapeHtml(t('tr.connecting')); }
   function paintSwapLive(){
     if (R.current() !== 'exchange') return;
     const s = S.sw, r = swapRate(), a = num(s.amt), o = document.getElementById('sw-out'), rt = document.getElementById('sw-rate'), lv = document.getElementById('sw-live');
-    if (o){ const v = a > 0 && r ? fmtQ(cut8(a * r)) : '—'; if (o.textContent !== v){ o.textContent = v; flash(o); } }
+    if (o){ const v = a > 0 && r ? fmtQ(cut8(a * r)) : (o.closest('.mq') ? '0.00' : '—'); if (o.textContent !== v){ o.textContent = v; flash(o); } }
     if (rt) rt.textContent = r ? t('tr.rateL') + ' ' + rateTxt(s.from, s.to, r, true) : '—';
     const rq = document.getElementById('sw-rate-q'); if (rq) rq.textContent = r ? rateTxt(s.from, s.to, r, false) : '—';
-    const us = document.getElementById('sw-usd'); if (us) us.textContent = swUsd();
+    const us = document.getElementById('sw-usd'); if (us) us.textContent = swUsd() || '≈ $0.00';
     if (lv) lv.innerHTML = liveDot();
   }
 
@@ -538,7 +542,11 @@ const OMXTrade = (() => {
       window.addEventListener('resize', onR); document.addEventListener('visibilitychange', onVis);
       R.onLeave(() => { window.removeEventListener('resize', onR); document.removeEventListener('visibilitychange', onVis); if (ro) ro.disconnect(); cvW = 0; close(); });
     }
-    if (id === 'exchange'){ const a = el.querySelector('#sw-amt'); if (a) a.oninput = () => { S.sw.amt = a.value; paintSwapLive(); }; }
+    if (id === 'exchange'){ const a = el.querySelector('#sw-amt'); if (a) a.oninput = () => { S.sw.amt = a.value; paintSwapLive(); };
+      const t0 = Date.now(), ring = () => { const x = document.getElementById('sw-ring'); if (!x){ clearInterval(rT); return; }
+        const left = 30 - (Math.floor((Date.now() - t0) / 1000) % 30), c = x.querySelectorAll('circle')[1], b = x.querySelector('b');
+        if (c) c.setAttribute('stroke-dashoffset', (94.2 * (30 - left) / 30).toFixed(1)); if (b && b.textContent !== String(left)) b.textContent = String(left); };
+      const rT = setInterval(ring, 250); R.onLeave(() => clearInterval(rT)); }
     if (id === 'trade-review'){
       const q = S.quote;
       if (q && Date.now() < q.exp){

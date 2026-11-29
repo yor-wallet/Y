@@ -211,3 +211,10 @@
   const yr = document.getElementById('yr'); if (yr) yr.textContent = String(new Date().getFullYear());
   apply();
 })();
+
+/* 19.1.0 — board screen 01: « Créer un compte » / « Se connecter » stay at the top while scrolling (a fixed copy appears once the row has left the screen) */
+(function(){
+  const row = document.getElementById('mq-cta'), bar = document.getElementById('mq-cta-fix');
+  if (!row || !bar || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(es => { const e = es[es.length - 1]; bar.hidden = e.isIntersecting || e.boundingClientRect.top > 0; }, { threshold: 0 }).observe(row);
+})();

@@ -26,7 +26,7 @@ for (const lang of ['en', 'ar']){
     assert.match(await page.locator('#home [data-omx-total]').textContent(), /^[•\s]+$/);
     await page.click('#home [data-action="toggle-balance"]'); await wait(900);                 /* the eye shows it */
     assert.match(await page.locator('#home [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
-    assert.match(await page.locator('#home .omx-ts').textContent(), /OMR/);
+    assert.equal(await page.locator('#home .mq-balance .mq-chip').count(), 1, '19.1.0 board 04: the change chip under the total');
     /* 18.1.0: the Account tab is the 06_reglages-profil board (no wallet card any more) */
     await page.evaluate(() => R.go('history', { force: true })); await wait(800);
     assert.ok(await page.locator('#history .item-amount .rv-cur[data-cur="OMR"]').count() >= 3, 'history rows');
@@ -91,7 +91,7 @@ for (const lang of ['en', 'ar']){
     await ok('le solde ' + bal + ' tient dans sa carte (jamais coupé), sans débordement horizontal', async () => {
       await page.evaluate(b => { Runtime.hideBalance = false; const a = Runtime.accounts.find(x => x.type === 'MAIN'); a.balance = b; a.availableBalance = b; R.go('home', { force: true }); }, bal);
       await wait(1500);
-      const m = await page.evaluate(() => { const e = document.querySelector('#home [data-omx-total]'), r = document.createRange(); r.selectNodeContents(e); return { w: r.getBoundingClientRect().width, cw: e.clientWidth, ov: document.documentElement.scrollWidth > window.innerWidth + 1 }; });
+      const m = await page.evaluate(() => { const e = document.querySelector('#home [data-omx-total]').closest('.mq-amt'), r = document.createRange(); r.selectNodeContents(e); return { w: r.getBoundingClientRect().width, cw: e.clientWidth, ov: document.documentElement.scrollWidth > window.innerWidth + 1 }; });
       assert.ok(m.w <= m.cw, JSON.stringify(m)); assert.equal(m.ov, false);
     });
   }

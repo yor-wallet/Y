@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DYT — Maquette de l’application mobile</title>
+<link rel="icon" href="assets/dyt-icone-orbite-y.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#090B09; --surface:#151916; --surface-2:#1C211D; --line:rgba(245,247,241,.10); --line-2:rgba(245,247,241,.18);
+  --text:#F5F7F1; --muted:#B7BEB1; --faint:#7E867A; --accent:#D0F51D; --on-accent:#111507;
+  --up:#5BE38A; --down:#FF6B6B; --warn:#F5C451;
+  --latin:'Satoshi',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --arabic:'IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,sans-serif;
+  --font:var(--latin);
+}
+[dir=rtl]{--font:var(--arabic)}
+.phone{font-family:var(--font)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050605}
+body{font-family:var(--font);color:var(--text);background:#050605;-webkit-font-smoothing:antialiased;line-height:1.5}
+[dir=rtl] body{line-height:1.65}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.num{font-family:var(--latin);font-variant-numeric:tabular-nums;unicode-bidi:isolate;direction:ltr;display:inline-block}
+
+/* ===== Planche ===== */
+.board-head{max-width:1500px;margin:0 auto;padding:36px 28px 8px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;font-family:var(--latin)}
+.board-head h1{font-size:28px;font-weight:900;letter-spacing:-.02em}
+.board-head p{color:var(--muted);font-size:14px;margin-top:4px;max-width:70ch}
+.switch{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.switch button{min-width:52px;height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted);font-family:var(--latin)}
+.switch button[lang=ar]{font-family:var(--arabic)}
+.switch button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.board{max-width:1500px;margin:0 auto;padding:24px 28px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:40px 28px;justify-items:center}
+figure{width:360px}
+figcaption{font-family:var(--latin);direction:ltr;text-align:left;margin-top:14px;font-size:13px;color:var(--muted)}
+figcaption b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
+figcaption b span{color:var(--accent);margin-right:6px}
+
+/* ===== Téléphone ===== */
+.phone{position:relative;width:360px;height:760px;border-radius:44px;background:var(--bg);overflow:hidden;
+  box-shadow:0 0 0 1px var(--line-2),0 0 0 9px #111411,0 0 0 10px #262B26,0 40px 90px -30px rgba(208,245,29,.25);display:flex;flex-direction:column;isolation:isolate}
+.phone::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 60% at 50% -10%,rgba(208,245,29,.14),transparent 60%)}
+.phone .waves{position:absolute;left:-30%;width:160%;bottom:-6%;z-index:-1;opacity:.75;pointer-events:none}
+.status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-family:var(--latin);font-size:14px;font-weight:700;direction:ltr}
+.status .island{width:96px;height:28px;border-radius:20px;background:#000}
+.status .sig{display:flex;gap:5px;align-items:center}
+.status .sig i{display:block;width:3px;border-radius:2px;background:var(--text)}
+.body{flex:1;display:flex;flex-direction:column;padding:6px 20px 0;min-height:0}
+.home-ind{height:26px;flex:none;display:grid;place-items:center}
+.home-ind::after{content:"";width:120px;height:5px;border-radius:5px;background:rgba(245,247,241,.55)}
+
+/* composants */
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.logo{height:26px;width:auto;display:block}
+.mini-lang{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-family:var(--latin);font-size:11.5px;font-weight:700;direction:ltr}
+.mini-lang span{padding:4px 9px;border-radius:999px;color:var(--muted)}
+.mini-lang span.on{background:var(--accent);color:var(--on-accent)}
+.mini-lang span[lang=ar]{font-family:var(--arabic)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:14px;font-weight:700;font-size:15px;white-space:nowrap}
+.btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 10px 26px -12px rgba(208,245,29,.8)}
+.btn-ghost{border:1.5px solid var(--line-2);background:rgba(21,25,22,.75)}
+.btn-block{width:100%}
+.cta2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.cta2 .btn{padding:0 10px;font-size:14px;gap:6px}
+.cta2 .btn svg{width:18px;height:18px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--accent)}
+[dir=ltr] .eyebrow{letter-spacing:.06em;text-transform:uppercase}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 4px rgba(91,227,138,.18)}
+.h1{font-size:31px;line-height:1.08;font-weight:900;letter-spacing:-.025em}
+[dir=rtl] .h1{font-weight:700;letter-spacing:0;line-height:1.4;font-size:28px}
+.h1 em{font-style:normal;color:var(--accent)}
+.h2{font-size:24px;font-weight:900;letter-spacing:-.015em}
+[dir=rtl] .h2{font-weight:700;letter-spacing:0;font-size:23px}
+.lead{color:var(--muted);font-size:14.5px}
+.label{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:6px;display:block}
+.field{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line)}
+.field.focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(208,245,29,.12)}
+.field .ph{flex:1;color:var(--text);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field .ph.empty{color:var(--faint)}
+.field .ph.ltr{direction:ltr;text-align:start;font-family:var(--latin)}
+[dir=rtl] .field .ph.ltr{text-align:right}
+.field svg{color:var(--faint)}
+.link{color:var(--accent);font-weight:700;font-size:13.5px}
+.card{border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.chip-up{background:rgba(91,227,138,.14);color:var(--up)}
+.chip-ok{background:rgba(91,227,138,.14);color:var(--up)}
+.chip-acc{background:rgba(208,245,29,.14);color:var(--accent)}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.small{font-size:12px;color:var(--faint)}
+.sp{flex:1}
+
+/* 1 Accueil */
+.mascot{position:relative;margin-top:16px;height:262px}
+.mascot .art{position:absolute;inset:0 26px;border-radius:26px;overflow:hidden;background:#E3EE00;box-shadow:0 26px 60px -26px rgba(208,245,29,.6),0 0 0 1px rgba(208,245,29,.35)}
+.mascot img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.mascot .art::after{content:"";position:absolute;inset:auto 0 0;height:35%;background:linear-gradient(transparent,rgba(9,11,9,.5))}
+.float{position:absolute;display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:13px;font-size:12px;font-weight:700;background:rgba(21,25,22,.9);border:1px solid var(--line);box-shadow:0 10px 24px -10px #000;backdrop-filter:blur(8px)}
+.float .ok{width:18px;height:18px;border-radius:50%;background:var(--up);color:#06210F;display:grid;place-items:center}
+.float .ok svg{width:12px;height:12px;stroke-width:3}
+.f1{top:16px;inset-inline-start:0}.f2{bottom:56px;inset-inline-end:0}.f3{bottom:10px;inset-inline-start:10px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stats3 div{padding:10px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.stats3 strong{display:block;font-size:16px;font-weight:900;font-family:var(--latin)}
+.stats3 span{font-size:11.5px;color:var(--muted)}
+
+/* 2/3 formulaires */
+.topnav{display:flex;align-items:center;justify-content:space-between;height:44px}
+.steps{display:flex;gap:6px;margin-top:6px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line-2)}
+.steps i.on{background:var(--accent)}
+.strength{display:flex;gap:4px;margin-top:8px}
+.strength i{flex:1;height:4px;border-radius:4px;background:var(--line-2)}
+.strength i.on{background:var(--up)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.check .box{width:20px;height:20px;border-radius:6px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none;margin-top:1px}
+.check .box svg{width:14px;height:14px;stroke-width:3}
+.check a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.divider{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.secure{display:flex;align-items:center;gap:8px;justify-content:center;font-size:12px;color:var(--muted)}
+.secure svg{width:16px;height:16px;color:var(--up)}
+
+/* 4 Portefeuille */
+.balance{padding:18px;margin-top:10px;background:linear-gradient(150deg,rgba(208,245,29,.16),rgba(21,25,22,.95) 60%);border:1px solid rgba(208,245,29,.25)}
+.balance .amt{font-size:34px;font-weight:900;letter-spacing:-.02em;margin-top:2px;font-family:var(--latin)}
+.balance .amt small{font-size:20px;color:var(--muted)}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.actions div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.actions span.ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line)}
+.actions div:first-child span.ic{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+.sec-h h3{font-size:16px;font-weight:700}
+.asset{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}
+.asset:first-child{border-top:0}
+.coin{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--latin);font-weight:900;font-size:13px;color:#111}
+.asset b{display:block;font-size:14.5px;font-family:var(--latin)}
+.asset .n span{font-size:12px;color:var(--muted)}
+.asset .v{text-align:end;line-height:1.3}
+.asset .v b,.asset .v span{display:block}
+.asset .n{line-height:1.3}
+.asset .v span{font-size:12px;font-weight:700}
+.up{color:var(--up)}.down{color:var(--down)}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 10px 0;border-top:1px solid var(--line);background:rgba(9,11,9,.92)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--faint);font-weight:600}
+.tabbar div.on{color:var(--accent)}
+
+/* 5 Échange */
+.swapbox{padding:14px 16px}
+.swapbox .top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.swapbox .mid{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.swapbox .big{font-size:28px;font-weight:900;font-family:var(--latin)}
+.token{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-family:var(--latin);font-weight:700;font-size:14px;direction:ltr}
+.token .coin{width:26px;height:26px;font-size:11px}
+.swapmid{display:grid;place-items:center;height:0;position:relative;z-index:2}
+.swapmid span{width:42px;height:42px;border-radius:14px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;border:4px solid var(--bg)}
+.quote{margin-top:14px;padding:4px 16px}
+.quote div{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.quote div:first-child{border-top:0}
+.quote span:first-child{color:var(--muted)}
+.timer{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:14px;background:rgba(208,245,29,.08);border:1px solid rgba(208,245,29,.22);font-size:13px}
+.ring{width:34px;height:34px;flex:none;position:relative}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-family:var(--latin)}
+
+/* 6 Reçu */
+.receipt{margin-top:8px;overflow:hidden}
+.receipt .head{padding:22px 18px 18px;text-align:center;background:linear-gradient(180deg,rgba(91,227,138,.12),transparent)}
+.okbig{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--up);color:#06210F;box-shadow:0 0 0 8px rgba(91,227,138,.14)}
+.okbig svg{width:28px;height:28px;stroke-width:3}
+.receipt .amt{font-size:30px;font-weight:900;font-family:var(--latin);margin-top:6px}
+.tear{height:14px;position:relative;margin:0 -1px}
+.tear::before{content:"";position:absolute;left:12px;right:12px;top:6px;border-top:2px dashed var(--line-2)}
+.tear::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 0 50%,var(--bg) 9px,transparent 10px),radial-gradient(circle at 100% 50%,var(--bg) 9px,transparent 10px)}
+.rows{padding:4px 18px 12px}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.rows div:first-child{border-top:0}
+.rows span:first-child{color:var(--muted)}
+.rows span:last-child{font-weight:600;text-align:end}
+.specimen{text-align:center;font-size:11px;color:var(--warn);margin-top:10px;font-weight:600}
+
+/* Bloc typographie */
+.type{max-width:1444px;margin:0 auto 70px;padding:26px;border-radius:24px;background:var(--surface);border:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;font-family:var(--latin)}
+.type h2{font-size:18px;font-weight:900;margin-bottom:10px}
+.type p,.type li{font-size:13.5px;color:var(--muted)}
+.type ul{padding-left:18px;display:grid;gap:4px}
+.sample-ar{font-family:var(--arabic);direction:rtl;text-align:right;color:var(--text)}
+.sample-ar .a{font-size:30px;font-weight:700;line-height:1.4}
+.sample-ar .b{font-size:16px;font-weight:400;line-height:1.7;color:var(--muted)}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sw span{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted)}
+.sw i{width:56px;height:40px;border-radius:10px;border:1px solid var(--line-2)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v13M6 11l6 6 6-6M5 20h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 4h14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2zM10 21h4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7l-4-4zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+</svg>
+
+<header class="board-head" dir="ltr">
+  <div>
+    <h1>DYT — Maquette de l’application mobile</h1>
+    <p>Six écrans de référence pour l’intégration : accueil, connexion, inscription, portefeuille, échange et reçu. Les données affichées sont fictives. Change la langue pour vérifier l’arabe (RTL), le français et l’anglais.</p>
+  </div>
+  <div class="switch" role="group" aria-label="Langue de la maquette">
+    <button type="button" data-lang="ar" lang="ar" aria-pressed="true">العربية</button>
+    <button type="button" data-lang="fr" aria-pressed="false">Français</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
+
+<main class="board">
+
+<!-- 01 ACCUEIL -->
+<figure>
+ <div class="phone">
+  <div class="status"><span>9:41</span><span class="island"></span><span class="sig"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span></div>
+  <img class="waves" src="assets/dyt-vagues.svg" alt="">
+  <div class="body">
+    <div class="row between">
+      <img class="logo" src="assets/logo-dyt.png" alt="DYT">
+      <div class="mini-lang"><span lang="ar" data-ml="ar">ع</span><span data-ml="fr">FR</span><span data-ml="en">EN</span></div>
+    </div>
+    <div class="cta2">
+      <div class="btn btn-primary"><svg class="i"><use href="#i-plus"/></svg><span data-i="signup"></span></div>
+      <div class="btn btn-ghost"><svg class="i flip"><use href="#i-login"/></svg><span data-i="login"></span></div>
+    </div>
+    <p class="eyebrow" style="margin-top:22px"><span class="dot"></span><span data-i="eyebrow"></span></p>
+    <h2 class="h1" style="margin-top:8px" data-i="title" data-html></h2>
+    <p class="lead" style="margin-top:8px" data-i="lead"></p>
+    <div class="mascot">
+      <div class="art"><img src="assets/dyt-mascotte-portrait.webp" alt=""></div>
+      <div class="float f1"><span class="dot"></span><span data-i="live"></span></div>
+      <div class="float f2"><span class="ok"><svg class="i"><use href="#i-check"/></svg></span><span data-i="swapDone"></span></div>
+      <div class="float f3"><span data-i="fee"></span> <b class="num" style="color:var(--accent)">0%</b></div>
+    </div>
+    <div class="stats3">
+      <div><strong>0%</strong><span data-i="st1"></span></div>
+      <div><strong>3</strong><span data-i="st2"></span></div>
+      <div><strong>24/7</strong><span data-i="st3"></span></div>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+ </div>
+ <figcaption><b><span>01</span>Accueil</b>Boutons « Créer un compte » (plein) et « Se connecter » (contour) sous le logo, collants au défilement. Mascotte = visuel principal, vagues en fond.</figcaption>
+</figure>
+
+<!-- 02 CONNEXION -->
+<figure>
+ <div class="phone">
+  <div class="status"><span>9:41</span><span class="island"></span><span class="sig"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span></div>
+  <img class="waves" src="assets/dyt-vagues.svg" alt="">
+  <div class="body">
+    <div class="topnav"><span class="iconbtn"><svg class="i flip"><use href="#i-back"/></svg></span><img class="logo" src="assets/logo-dyt.png" alt="DYT"><span style="width:40px"></span></div>
+    <h2 class="h2" style="margin-top:26px" data-i="loginTitle"></h2>
+    <p class="lead" style="margin-top:4px" data-i="loginSub"></p>
+    <div style="margin-top:26px">
+      <span class="label" data-i="email"></span>
+      <div class="field focus"><svg class="i"><use href="#i-mail"/></svg><span class="ph ltr">sajad@exemple.com</span></div>
+    </div>
+    <div style="margin-top:16px">
+      <span class="label" data-i="password"></span>
+      <div class="field"><svg class="i"><use href="#i-lock"/></svg><span class="ph ltr">••••••••••</span><svg class="i"><use href="#i-eye"/></svg></div>
+    </div>
+    <div class="row between" style="margin-top:12px">
+      <span class="check" style="align-items:center"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span data-i="remember"></span></span>
+      <span class="link" data-i="forgot"></span>
+    </div>
+    <div class="btn btn-primary btn-block" style="margin-top:24px" data-i="login"></div>
+    <div class="divider" style="margin-top:22px"><span data-i="or"></span></div>
+    <p style="text-align:center;margin-top:14px;font-size:14px;color:var(--muted)"><span data-i="noAccount"></span> <span class="link" data-i="signupLink"></span></p>
+    <span class="sp"></span>
+    <p class="secure" style="margin-bottom:10px"><svg class="i"><use href="#i-shield"/></svg><span data-i="secure"></span></p>
+  </div>
+  <div class="home-ind"></div>
+ </div>
+ <figcaption><b><span>02</span>Connexion</b>E-mail et mot de passe, « Mot de passe oublié ? », lien vers l’inscription. Champ actif en contour chartreuse. Retour à gauche en français, à droite en arabe.</figcaption>
+</figure>
+
+<!-- 03 INSCRIPTION -->
+<figure>
+ <div class="phone">
+  <div class="status"><span>9:41</span><span class="island"></span><span class="sig"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span></div>
+  <img class="waves" src="assets/dyt-vagues.svg" alt="">
+  <div class="body">
+    <div class="topnav"><span class="iconbtn"><svg class="i flip"><use href="#i-back"/></svg></span><span class="small" data-i="step"></span><span style="width:40px"></span></div>
+    <div class="steps"><i class="on"></i><i></i><i></i></div>
+    <h2 class="h2" style="margin-top:20px" data-i="signupTitle"></h2>
+    <p class="lead" style="margin-top:4px" data-i="signupSub"></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px">
+      <div><span class="label" data-i="first"></span><div class="field"><span class="ph" data-i="firstVal"></span></div></div>
+      <div><span class="label" data-i="last"></span><div class="field"><span class="ph" data-i="lastVal"></span></div></div>
+    </div>
+    <div style="margin-top:14px"><span class="label" data-i="email"></span><div class="field"><svg class="i"><use href="#i-mail"/></svg><span class="ph ltr">sajad@exemple.com</span></div></div>
+    <div style="margin-top:14px"><span class="label" data-i="password"></span>
+      <div class="field focus"><svg class="i"><use href="#i-lock"/></svg><span class="ph ltr">••••••••••••</span><svg class="i"><use href="#i-eye"/></svg></div>
+      <div class="strength"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <p class="small" style="margin-top:6px" data-i="pwHint"></p>
+    </div>
+    <div class="check" style="margin-top:16px"><span class="box"><svg class="i"><use href="#i-check"/></svg></span><span data-i="terms" data-html></span></div>
+    <div class="btn btn-primary btn-block" style="margin-top:20px" data-i="continue"></div>
+    <span class="sp"></span>
+    <p class="secure" style="margin-bottom:10px"><svg class="i"><use href="#i-shield"/></svg><span data-i="noPhone"></span></p>
+  </div>
+  <div class="home-ind"></div>
+ </div>
+ <figcaption><b><span>03</span>Créer un compte</b>Étape 1 sur 3 : prénom, nom, e-mail, mot de passe avec jauge de solidité et acceptation des conditions. Étapes suivantes : vérification de l’e-mail, puis code à 6 chiffres.</figcaption>
+</figure>
+
+<!-- 04 PORTEFEUILLE -->
+<figure>
+ <div class="phone">
+  <div class="status"><span>9:41</span><span class="island"></span><span class="sig"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span></div>
+  <div class="body">
+    <div class="row between" style="height:44px">
+      <div class="row"><span class="iconbtn" style="border-radius:50%;background:#E3EE00;overflow:hidden;padding:0"><img src="assets/dyt-mascotte-portrait.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%"></span>
+        <div><span class="small" data-i="hello"></span><b style="display:block;font-size:15px;line-height:1.2" data-i="firstVal"></b></div></div>
+      <span class="iconbtn" style="position:relative"><svg class="i"><use href="#i-bell"/></svg><i style="position:absolute;top:8px;inset-inline-end:9px;width:8px;height:8px;border-radius:50%;background:var(--accent)"></i></span>
+    </div>
+    <div class="card balance">
+      <div class="row between"><span class="small" style="color:var(--muted)" data-i="total"></span><svg class="i" style="color:var(--muted);width:18px;height:18px"><use href="#i-eye"/></svg></div>
+      <div class="amt"><span class="num">$4,560<small>.68</small></span></div>
+      <div class="row" style="margin-top:6px"><span class="chip chip-up"><span class="num">+0.44%</span></span><span class="small" data-i="today"></span></div>
+    </div>
+    <div class="actions">
+      <div><span class="ic"><svg class="i"><use href="#i-down"/></svg></span><span data-i="deposit"></span></div>
+      <div><span class="ic"><svg class="i"><use href="#i-up"/></svg></span><span data-i="withdraw"></span></div>
+      <div><span class="ic"><svg class="i flip"><use href="#i-send"/></svg></span><span data-i="send"></span></div>
+      <div><span class="ic"><svg class="i"><use href="#i-swap"/></svg></span><span data-i="swap"></span></div>
+    </div>
+    <div class="sec-h"><h3 data-i="myAssets"></h3><span class="link" data-i="seeAll"></span></div>
+    <div class="card">
+      <div class="asset"><span class="coin" style="background:#F7931A">₿</span><div class="n"><b>BTC</b><span data-i="btc"></span></div><div class="v"><b class="num">$2,384.10</b><span class="num down">−0.54%</span></div></div>
+      <div class="asset"><span class="coin" style="background:#8C9EFF">Ξ</span><div class="n"><b>ETH</b><span data-i="eth"></span></div><div class="v"><b class="num">$1,158.58</b><span class="num down">−0.76%</span></div></div>
+      <div class="asset"><span class="coin" style="background:#26A17B;color:#fff">₮</span><div class="n"><b>USDT</b><span data-i="usdt"></span></div><div class="v"><b class="num">$810.00</b><span class="num" style="color:var(--muted)">0.00%</span></div></div>
+      <div class="asset"><span class="coin" style="background:#E8ECE4">X</span><div class="n"><b>XRP</b><span>XRP</span></div><div class="v"><b class="num">$208.00</b><span class="num up">+0.41%</span></div></div>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <div class="on"><svg class="i"><use href="#i-home"/></svg><span data-i="tHome"></span></div>
+    <div><svg class="i"><use href="#i-chart"/></svg><span data-i="tMarkets"></span></div>
+    <div><svg class="i"><use href="#i-swap"/></svg><span data-i="swap"></span></div>
+    <div><svg class="i"><use href="#i-wallet"/></svg><span data-i="tAssets"></span></div>
+    <div><svg class="i"><use href="#i-user"/></svg><span data-i="tAccount"></span></div>
+  </nav>
+  <div class="home-ind"></div>
+ </div>
+ <figcaption><b><span>04</span>Portefeuille</b>Solde total masquable, quatre actions (Déposer en plein chartreuse), liste des actifs, barre d’onglets en bas. L’ordre des onglets s’inverse en arabe.</figcaption>
+</figure>
+
+<!-- 05 ÉCHANGE -->
+<figure>
+ <div class="phone">
+  <div class="status"><span>9:41</span><span class="island"></span><span class="sig"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span></div>
+  <div class="body">
+    <div class="topnav"><span class="iconbtn"><svg class="i flip"><use href="#i-back"/></svg></span><b style="font-size:17px" data-i="swap"></b><span style="width:40px"></span></div>
+    <div class="card swapbox" style="margin-top:14px">
+      <div class="top"><span data-i="pay"></span><span><span data-i="avail"></span> <span class="num">810.00 USDT</span></span></div>
+      <div class="mid"><span class="big num">250.00</span><span class="token"><span class="coin" style="background:#26A17B;color:#fff">₮</span>USDT<svg class="i" style="width:16px;height:16px"><use href="#i-chev"/></svg></span></div>
+      <div class="top" style="margin-top:4px"><span class="num">≈ $250.00</span><span class="link" data-i="max"></span></div>
+    </div>
+    <div class="swapmid"><span><svg class="i"><use href="#i-swap"/></svg></span></div>
+    <div class="card swapbox">
+      <div class="top"><span data-i="receive"></span></div>
+      <div class="mid"><span class="big num" style="color:var(--accent)">0.004194</span><span class="token"><span class="coin" style="background:#F7931A">₿</span>BTC<svg class="i" style="width:16px;height:16px"><use href="#i-chev"/></svg></span></div>
+    </div>
+    <div class="timer">
+      <span class="ring"><svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(245,247,241,.15)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#D0F51D" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="18.8" transform="rotate(-90 18 18)"/></svg><b>24</b></span>
+      <span data-i="fixed"></span>
+    </div>
+    <div class="card quote">
+      <div><span data-i="rate"></span><span class="num">1 BTC = 59,598.22 USDT</span></div>
+      <div><span data-i="fees"></span><span class="num up">0.00 USDT</span></div>
+      <div><span data-i="min"></span><span class="num">1 USD</span></div>
+    </div>
+    <span class="sp"></span>
+    <div class="btn btn-primary btn-block" style="margin-bottom:12px" data-i="review"></div>
+  </div>
+  <div class="home-ind"></div>
+ </div>
+ <figcaption><b><span>05</span>Échange</b>« Vous payez » / « Vous recevez », bouton d’inversion central, prix fixé par le serveur pendant 30 secondes avec compte à rebours, frais 0 et minimum 1 USD avant validation.</figcaption>
+</figure>
+
+<!-- 06 REÇU -->
+<figure>
+ <div class="phone">
+  <div class="status"><span>9:41</span><span class="island"></span><span class="sig"><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i><i style="height:14px"></i></span></div>
+  <div class="body">
+    <div class="topnav"><span class="iconbtn"><svg class="i flip"><use href="#i-back"/></svg></span><b style="font-size:17px" data-i="receipt"></b><span class="iconbtn"><svg class="i"><use href="#i-share"/></svg></span></div>
+    <div class="card receipt">
+      <div class="head">
+        <div class="okbig"><svg class="i"><use href="#i-check"/></svg></div>
+        <span class="chip chip-ok" data-i="confirmed"></span>
+        <div class="amt"><span class="num">+0.004194 BTC</span></div>
+        <p class="small" style="color:var(--muted)" data-i="swapLine"></p>
+      </div>
+      <div class="tear"></div>
+      <div class="rows">
+        <div><span data-i="type"></span><span data-i="typeVal"></span></div>
+        <div><span data-i="ref"></span><span class="row" style="gap:6px"><span class="num">DYT-24A7-91C3</span><svg class="i" style="width:15px;height:15px;color:var(--accent)"><use href="#i-copy"/></svg></span></div>
+        <div><span data-i="paid"></span><span class="num">250.00 USDT</span></div>
+        <div><span data-i="rate"></span><span class="num">59,598.22 USDT</span></div>
+        <div><span data-i="fees"></span><span class="num">0.00 USDT</span></div>
+        <div><span data-i="date"></span><span data-i="dateVal"></span></div>
+      </div>
+    </div>
+    <div class="cta2" style="margin-top:14px">
+      <div class="btn btn-primary"><svg class="i"><use href="#i-file"/></svg><span data-i="pdf"></span></div>
+      <div class="btn btn-ghost"><svg class="i"><use href="#i-share"/></svg><span data-i="share"></span></div>
+    </div>
+    <p class="specimen" data-i="specimen"></p>
+  </div>
+  <div class="home-ind"></div>
+ </div>
+ <figcaption><b><span>06</span>Reçu électronique</b>Statut « Confirmée » avec pictogramme, montant reçu, détail (type, référence copiable, montant payé, taux, frais, date à l’heure de Mascate), PDF et partage.</figcaption>
+</figure>
+</main>
+
+<section class="type" dir="ltr">
+  <div>
+    <h2>Typographie</h2>
+    <ul>
+      <li><b style="color:var(--text)">Arabe :</b> IBM Plex Sans Arabic (Google Fonts, licence OFL), graisses 400 / 500 / 600 / 700.</li>
+      <li><b style="color:var(--text)">Latin et chiffres :</b> Satoshi (Fontshare), graisses 500 / 700 / 900, chiffres tabulaires.</li>
+      <li>Arabe : pas de capitales, pas d’espacement entre lettres, interligne 1,65 pour le texte et 1,4 pour les titres, graisse 700 maximum.</li>
+      <li>Montants : chiffres occidentaux (0–9), isolés en LTR même dans une phrase arabe.</li>
+    </ul>
+  </div>
+  <div class="sample-ar">
+    <p class="a">محفظتك للعملات الرقمية، بسيطة وآمنة.</p>
+    <p class="b">أودِع عملاتك الرقمية وبادِلها وتابِعها في مكان واحد. نتحقّق من كل عملية قبل إضافتها إلى رصيدك.</p>
+    <p class="b" style="margin-top:6px">الرصيد: <span class="num" style="color:var(--text)">$4,560.68</span> · المرجع: <span class="num" style="color:var(--text)">DYT-24A7-91C3</span></p>
+  </div>
+  <div>
+    <h2>Couleurs</h2>
+    <div class="sw">
+      <span><i style="background:#090B09"></i>#090B09</span><span><i style="background:#151916"></i>#151916</span><span><i style="background:#F5F7F1"></i>#F5F7F1</span>
+      <span><i style="background:#B7BEB1"></i>#B7BEB1</span><span><i style="background:#D0F51D"></i>#D0F51D</span><span><i style="background:#5BE38A"></i>#5BE38A</span><span><i style="background:#FF6B6B"></i>#FF6B6B</span>
+    </div>
+  </div>
+</section>
+
+<script>
+const T={
+ar:{signup:"إنشاء حساب",login:"تسجيل الدخول",eyebrow:"حسابك جاهز في دقائق",
+ title:"محفظتك للعملات الرقمية، <em>بسيطة وآمنة.</em>",
+ lead:"أودِع عملاتك الرقمية وبادِلها وتابِعها في مكان واحد. نتحقّق من كل عملية قبل إضافتها إلى رصيدك.",
+ live:"أسعار مباشرة",swapDone:"تمّت المبادلة",fee:"رسوم المبادلة",st1:"رسوم المبادلة",st2:"لغات",st3:"أسواق مباشرة",
+ loginTitle:"مرحبًا بعودتك",loginSub:"سجّل الدخول لمتابعة محفظتك.",email:"البريد الإلكتروني",password:"كلمة المرور",
+ remember:"تذكّرني",forgot:"نسيت كلمة المرور؟",or:"أو",noAccount:"ليس لديك حساب؟",signupLink:"أنشئ حسابًا",
+ secure:"اتصال مشفّر · التحقق بخطوتين متاح",
+ step:"الخطوة 1 من 3",signupTitle:"إنشاء حساب جديد",signupSub:"لا يستغرق الأمر سوى دقيقة واحدة.",
+ first:"الاسم الأول",last:"اسم العائلة",firstVal:"سجاد",lastVal:"العجمي",
+ pwHint:"8 أحرف على الأقل، مع رقم ورمز.",
+ terms:"أوافق على <a>شروط الاستخدام</a> و<a>سياسة الخصوصية</a>.",continue:"متابعة",noPhone:"لا حاجة إلى رقم هاتف",
+ hello:"مرحبًا،",total:"إجمالي الأصول",today:"اليوم",deposit:"إيداع",withdraw:"سحب",send:"إرسال",swap:"مبادلة",
+ myAssets:"أصولي",seeAll:"عرض الكل",btc:"بيتكوين",eth:"إيثريوم",usdt:"تيثر",
+ tHome:"الرئيسية",tMarkets:"الأسواق",tAssets:"الأصول",tAccount:"الحساب",
+ pay:"تدفع",avail:"المتاح:",max:"الحد الأقصى",receive:"تستلم",fixed:"السعر ثابت لمدة 30 ثانية",
+ rate:"سعر الصرف",fees:"الرسوم",min:"الحد الأدنى",review:"مراجعة المبادلة",
+ receipt:"إيصال العملية",confirmed:"مؤكَّدة",swapLine:"مبادلة من USDT إلى BTC",type:"نوع العملية",typeVal:"مبادلة",
+ ref:"المرجع",paid:"المبلغ المدفوع",date:"التاريخ",dateVal:"28 نوفمبر 2026، 14:30 (توقيت مسقط)",
+ pdf:"تنزيل PDF",share:"مشاركة",specimen:"نموذج توضيحي · بيانات غير حقيقية"},
+fr:{signup:"Créer un compte",login:"Se connecter",eyebrow:"Ton compte en quelques minutes",
+ title:"Ton wallet crypto, <em>simple et sûr.</em>",
+ lead:"Dépose, échange et suis tes cryptos au même endroit. Chaque opération est vérifiée avant d’être créditée.",
+ live:"Prix en direct",swapDone:"Échange confirmé",fee:"Frais d’échange",st1:"frais d’échange",st2:"langues",st3:"marchés en direct",
+ loginTitle:"Bon retour",loginSub:"Connecte-toi pour suivre ton portefeuille.",email:"Adresse e-mail",password:"Mot de passe",
+ remember:"Rester connecté",forgot:"Mot de passe oublié ?",or:"ou",noAccount:"Pas encore de compte ?",signupLink:"Créer un compte",
+ secure:"Connexion chiffrée · double authentification disponible",
+ step:"Étape 1 sur 3",signupTitle:"Créer un compte",signupSub:"Cela ne prend qu’une minute.",
+ first:"Prénom",last:"Nom",firstVal:"Sajad",lastVal:"Ajmi",
+ pwHint:"8 caractères minimum, avec un chiffre et un symbole.",
+ terms:"J’accepte les <a>conditions d’utilisation</a> et la <a>politique de confidentialité</a>.",continue:"Continuer",noPhone:"Aucun numéro de téléphone demandé",
+ hello:"Bonjour,",total:"Total des actifs",today:"aujourd’hui",deposit:"Déposer",withdraw:"Retirer",send:"Envoyer",swap:"Échanger",
+ myAssets:"Mes actifs",seeAll:"Tout voir",btc:"Bitcoin",eth:"Ethereum",usdt:"Tether",
+ tHome:"Accueil",tMarkets:"Marchés",tAssets:"Actifs",tAccount:"Compte",
+ pay:"Vous payez",avail:"Disponible :",max:"Max",receive:"Vous recevez",fixed:"Prix garanti pendant 30 secondes",
+ rate:"Taux",fees:"Frais",min:"Minimum",review:"Vérifier l’échange",
+ receipt:"Reçu d’opération",confirmed:"Confirmée",swapLine:"Échange USDT → BTC",type:"Type",typeVal:"Échange",
+ ref:"Référence",paid:"Montant payé",date:"Date",dateVal:"28 nov. 2026, 14:30 (UTC+4)",
+ pdf:"Télécharger le PDF",share:"Partager",specimen:"Spécimen · données fictives"},
+en:{signup:"Create account",login:"Sign in",eyebrow:"Your account in minutes",
+ title:"Your crypto wallet, <em>simple and safe.</em>",
+ lead:"Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.",
+ live:"Live prices",swapDone:"Swap confirmed",fee:"Swap fees",st1:"swap fees",st2:"languages",st3:"live markets",
+ loginTitle:"Welcome back",loginSub:"Sign in to follow your wallet.",email:"Email address",password:"Password",
+ remember:"Remember me",forgot:"Forgot password?",or:"or",noAccount:"No account yet?",signupLink:"Create one",
+ secure:"Encrypted connection · two-step verification available",
+ step:"Step 1 of 3",signupTitle:"Create your account",signupSub:"It only takes a minute.",
+ first:"First name",last:"Last name",firstVal:"Sajad",lastVal:"Ajmi",
+ pwHint:"At least 8 characters, with a number and a symbol.",
+ terms:"I accept the <a>Terms of use</a> and the <a>Privacy policy</a>.",continue:"Continue",noPhone:"No phone number required",
+ hello:"Hello,",total:"Total assets",today:"today",deposit:"Deposit",withdraw:"Withdraw",send:"Send",swap:"Swap",
+ myAssets:"My assets",seeAll:"See all",btc:"Bitcoin",eth:"Ethereum",usdt:"Tether",
+ tHome:"Home",tMarkets:"Markets",tAssets:"Assets",tAccount:"Account",
+ pay:"You pay",avail:"Available:",max:"Max",receive:"You receive",fixed:"Price locked for 30 seconds",
+ rate:"Rate",fees:"Fees",min:"Minimum",review:"Review swap",
+ receipt:"Transaction receipt",confirmed:"Confirmed",swapLine:"Swap USDT → BTC",type:"Type",typeVal:"Swap",
+ ref:"Reference",paid:"Amount paid",date:"Date",dateVal:"28 Nov 2026, 14:30 (UTC+4)",
+ pdf:"Download PDF",share:"Share",specimen:"Specimen · sample data"}
+};
+function setLang(l){
+  document.querySelectorAll('.phone').forEach(p=>{p.dir=l==='ar'?'rtl':'ltr';p.lang=l;});
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-i]').forEach(el=>{const v=T[l][el.dataset.i]; if(v==null) return; el.hasAttribute('data-html')?el.innerHTML=v:el.textContent=v;});
+  document.querySelectorAll('[data-ml]').forEach(s=>s.classList.toggle('on',s.dataset.ml===l));
+  document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+}
+document.querySelectorAll('.switch button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+const q=new URLSearchParams(location.search).get('lang'); setLang(T[q]?q:'ar');
+</script>
+</body>
+</html>

@@ -131,3 +131,71 @@ Object.assign(TR.ar, { 'rc2.debited':'المبلغ المخصوم', 'rc2.credite
   };
   setTimeout(tick, 1500);
 })();
+
+/* 19.1.0 — the board's own wording (dyt-maquette/index.html, object T), copied as is: key « mq.<name> » in each language */
+Object.assign(TR.fr, {"mq.signup":"Créer un compte","mq.login":"Se connecter","mq.eyebrow":"Ton compte en quelques minutes","mq.title":"Ton wallet crypto, <em>simple et sûr.</em>","mq.lead":"Dépose, échange et suis tes cryptos au même endroit. Chaque opération est vérifiée avant d’être créditée.","mq.live":"Prix en direct","mq.swapDone":"Échange confirmé","mq.fee":"Frais d’échange","mq.st1":"frais d’échange","mq.st2":"langues","mq.st3":"marchés en direct","mq.loginTitle":"Bon retour","mq.loginSub":"Connecte-toi pour suivre ton portefeuille.","mq.email":"Adresse e-mail","mq.password":"Mot de passe","mq.remember":"Rester connecté","mq.forgot":"Mot de passe oublié ?","mq.or":"ou","mq.noAccount":"Pas encore de compte ?","mq.signupLink":"Créer un compte","mq.secure":"Connexion chiffrée · double authentification disponible","mq.step":"Étape 1 sur 3","mq.signupTitle":"Créer un compte","mq.signupSub":"Cela ne prend qu’une minute.","mq.first":"Prénom","mq.last":"Nom","mq.firstVal":"Sajad","mq.lastVal":"Ajmi","mq.pwHint":"8 caractères minimum, avec un chiffre et un symbole.","mq.terms":"J’accepte les <a>conditions d’utilisation</a> et la <a>politique de confidentialité</a>.","mq.continue":"Continuer","mq.noPhone":"Aucun numéro de téléphone demandé","mq.hello":"Bonjour,","mq.total":"Total des actifs","mq.today":"aujourd’hui","mq.deposit":"Déposer","mq.withdraw":"Retirer","mq.send":"Envoyer","mq.swap":"Échanger","mq.myAssets":"Mes actifs","mq.seeAll":"Tout voir","mq.btc":"Bitcoin","mq.eth":"Ethereum","mq.usdt":"Tether","mq.tHome":"Accueil","mq.tMarkets":"Marchés","mq.tAssets":"Actifs","mq.tAccount":"Compte","mq.pay":"Vous payez","mq.avail":"Disponible :","mq.max":"Max","mq.receive":"Vous recevez","mq.fixed":"Prix garanti pendant 30 secondes","mq.rate":"Taux","mq.fees":"Frais","mq.min":"Minimum","mq.review":"Vérifier l’échange","mq.receipt":"Reçu d’opération","mq.confirmed":"Confirmée","mq.swapLine":"Échange USDT → BTC","mq.type":"Type","mq.typeVal":"Échange","mq.ref":"Référence","mq.paid":"Montant payé","mq.date":"Date","mq.dateVal":"28 nov. 2026, 14:30 (UTC+4)","mq.pdf":"Télécharger le PDF","mq.share":"Partager","mq.specimen":"Spécimen · données fictives"});
+Object.assign(TR.en, {"mq.signup":"Create account","mq.login":"Sign in","mq.eyebrow":"Your account in minutes","mq.title":"Your crypto wallet, <em>simple and safe.</em>","mq.lead":"Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.","mq.live":"Live prices","mq.swapDone":"Swap confirmed","mq.fee":"Swap fees","mq.st1":"swap fees","mq.st2":"languages","mq.st3":"live markets","mq.loginTitle":"Welcome back","mq.loginSub":"Sign in to follow your wallet.","mq.email":"Email address","mq.password":"Password","mq.remember":"Remember me","mq.forgot":"Forgot password?","mq.or":"or","mq.noAccount":"No account yet?","mq.signupLink":"Create one","mq.secure":"Encrypted connection · two-step verification available","mq.step":"Step 1 of 3","mq.signupTitle":"Create your account","mq.signupSub":"It only takes a minute.","mq.first":"First name","mq.last":"Last name","mq.firstVal":"Sajad","mq.lastVal":"Ajmi","mq.pwHint":"At least 8 characters, with a number and a symbol.","mq.terms":"I accept the <a>Terms of use</a> and the <a>Privacy policy</a>.","mq.continue":"Continue","mq.noPhone":"No phone number required","mq.hello":"Hello,","mq.total":"Total assets","mq.today":"today","mq.deposit":"Deposit","mq.withdraw":"Withdraw","mq.send":"Send","mq.swap":"Swap","mq.myAssets":"My assets","mq.seeAll":"See all","mq.btc":"Bitcoin","mq.eth":"Ethereum","mq.usdt":"Tether","mq.tHome":"Home","mq.tMarkets":"Markets","mq.tAssets":"Assets","mq.tAccount":"Account","mq.pay":"You pay","mq.avail":"Available:","mq.max":"Max","mq.receive":"You receive","mq.fixed":"Price locked for 30 seconds","mq.rate":"Rate","mq.fees":"Fees","mq.min":"Minimum","mq.review":"Review swap","mq.receipt":"Transaction receipt","mq.confirmed":"Confirmed","mq.swapLine":"Swap USDT → BTC","mq.type":"Type","mq.typeVal":"Swap","mq.ref":"Reference","mq.paid":"Amount paid","mq.date":"Date","mq.dateVal":"28 Nov 2026, 14:30 (UTC+4)","mq.pdf":"Download PDF","mq.share":"Share","mq.specimen":"Specimen · sample data"});
+Object.assign(TR.ar, {"mq.signup":"إنشاء حساب","mq.login":"تسجيل الدخول","mq.eyebrow":"حسابك جاهز في دقائق","mq.title":"محفظتك للعملات الرقمية، <em>بسيطة وآمنة.</em>","mq.lead":"أودِع عملاتك الرقمية وبادِلها وتابِعها في مكان واحد. نتحقّق من كل عملية قبل إضافتها إلى رصيدك.","mq.live":"أسعار مباشرة","mq.swapDone":"تمّت المبادلة","mq.fee":"رسوم المبادلة","mq.st1":"رسوم المبادلة","mq.st2":"لغات","mq.st3":"أسواق مباشرة","mq.loginTitle":"مرحبًا بعودتك","mq.loginSub":"سجّل الدخول لمتابعة محفظتك.","mq.email":"البريد الإلكتروني","mq.password":"كلمة المرور","mq.remember":"تذكّرني","mq.forgot":"نسيت كلمة المرور؟","mq.or":"أو","mq.noAccount":"ليس لديك حساب؟","mq.signupLink":"أنشئ حسابًا","mq.secure":"اتصال مشفّر · التحقق بخطوتين متاح","mq.step":"الخطوة 1 من 3","mq.signupTitle":"إنشاء حساب جديد","mq.signupSub":"لا يستغرق الأمر سوى دقيقة واحدة.","mq.first":"الاسم الأول","mq.last":"اسم العائلة","mq.firstVal":"سجاد","mq.lastVal":"العجمي","mq.pwHint":"8 أحرف على الأقل، مع رقم ورمز.","mq.terms":"أوافق على <a>شروط الاستخدام</a> و<a>سياسة الخصوصية</a>.","mq.continue":"متابعة","mq.noPhone":"لا حاجة إلى رقم هاتف","mq.hello":"مرحبًا،","mq.total":"إجمالي الأصول","mq.today":"اليوم","mq.deposit":"إيداع","mq.withdraw":"سحب","mq.send":"إرسال","mq.swap":"مبادلة","mq.myAssets":"أصولي","mq.seeAll":"عرض الكل","mq.btc":"بيتكوين","mq.eth":"إيثريوم","mq.usdt":"تيثر","mq.tHome":"الرئيسية","mq.tMarkets":"الأسواق","mq.tAssets":"الأصول","mq.tAccount":"الحساب","mq.pay":"تدفع","mq.avail":"المتاح:","mq.max":"الحد الأقصى","mq.receive":"تستلم","mq.fixed":"السعر ثابت لمدة 30 ثانية","mq.rate":"سعر الصرف","mq.fees":"الرسوم","mq.min":"الحد الأدنى","mq.review":"مراجعة المبادلة","mq.receipt":"إيصال العملية","mq.confirmed":"مؤكَّدة","mq.swapLine":"مبادلة من USDT إلى BTC","mq.type":"نوع العملية","mq.typeVal":"مبادلة","mq.ref":"المرجع","mq.paid":"المبلغ المدفوع","mq.date":"التاريخ","mq.dateVal":"28 نوفمبر 2026، 14:30 (توقيت مسقط)","mq.pdf":"تنزيل PDF","mq.share":"مشاركة","mq.specimen":"نموذج توضيحي · بيانات غير حقيقية"});
+/* the board's icons (its own <symbol> drawings, 24 px grid, 2 px stroke): mqI('back', 'flip') */
+const MQ_ICONS = {
+  down:'<path d="M12 4v13M6 11l6 6 6-6M5 20h14"/>', up:'<path d="M12 20V7M6 13l6-6 6 6M5 4h14"/>', send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/>',
+  swap:'<path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4"/>', home:'<path d="M3 11 12 4l9 7M5 10v10h5v-6h4v6h5V10"/>', chart:'<path d="M3 20h18M6 16l4-5 3 3 5-7"/>',
+  wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.2"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2zM10 21h4"/>', eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>', check:'<path d="M5 12.5 10 17l9-10"/>', lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', login:'<path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/>',
+  shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/>', share:'<path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/>',
+  file:'<path d="M14 3H6v18h12V7l-4-4zM14 3v4h4M9 13h6M9 17h6"/>', chev:'<path d="m6 9 6 6 6-6"/>', copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+function mqI(name, cls, style){ return '<svg class="mq-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"' + (style ? ' style="' + style + '"' : '') + '>' + (MQ_ICONS[name] || '') + '</svg>'; }
+const mqT = k => t('mq.' + k);
+const MQ_WAVES = '<img class="mq-waves" src="assets/brand/dyt-vagues.svg" alt="" aria-hidden="true">';
+/* board links drawn as text (span role=button): Enter and Space click them, like a button */
+document.addEventListener('keydown', e => {
+  const el = e.target; if (!el || !el.matches || !el.matches('.mq [role="button"]')) return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+});
+/* the board's balance « $4,560<small>.68</small> » and coin (official logo, dark-theme file: the owner's only exception to the board) */
+function mqBal(txt){ const m = /^(.*?)(\.\d+)$/.exec(String(txt)); return m ? escapeHtml(m[1]) + '<small>' + escapeHtml(m[2]) + '</small>' : escapeHtml(txt); }
+function mqCoin(sym, size){
+  const S = escapeHtml(String(sym).toUpperCase()), z = size || 36;
+  const src = (typeof OMX_KIT_LOGOS !== 'undefined' && OMX_KIT_LOGOS.indexOf(S) !== -1) ? 'assets/crypto/kit/dark/' + S + '.svg' : 'assets/crypto/tokens/' + S + '.svg';
+  return '<span class="mq-coin mq-coin-logo"' + (z !== 36 ? ' style="width:' + z + 'px!important;height:' + z + 'px!important"' : '') + '><img src="' + src + '" alt="" width="' + z + '" height="' + z + '" decoding="async"></span>';
+}
+/* the board's quantities: « 810.00 USDT », « 0.004194 BTC » (at least two decimals) */
+function mqQty(v, sym){
+  const n = Number(v); if (!isFinite(n)) return '—';
+  const a = typeof omxAsset === 'function' ? omxAsset(sym) : null, dp = a ? Math.min(a.dp, n >= 1000 ? 2 : n >= 1 ? 4 : 8) : 6;
+  return n.toLocaleString('en-US', { minimumFractionDigits: Math.min(2, dp), maximumFractionDigits: Math.max(2, dp) }) + ' ' + String(sym || '').toUpperCase();
+}
+/* board screen 06: « 28 nov. 2026, 14:30 (UTC+4) » / « 28 نوفمبر 2026، 14:30 (توقيت مسقط) » — always Muscat time */
+function mqWhen(ts){
+  try { const d = new Date(ts); if (isNaN(d.getTime())) return '';
+    const loc = LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB';
+    const day = d.toLocaleDateString(loc, { timeZone: 'Asia/Muscat', day: 'numeric', month: LANG === 'ar' ? 'long' : 'short', year: 'numeric' });
+    const hm = d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Muscat', hour: '2-digit', minute: '2-digit', hour12: false });
+    return day + (LANG === 'ar' ? '، ' : ', ') + hm + ' ' + t('dyt.muscat');
+  } catch(e){ return ''; }
+}
+/* board screen 06 « Taux » : the price of the coin in the stablecoin (« 59,598.22 USDT »), from the amounts the server fixed */
+function mqRate(sw){
+  const fa = String(sw.from_asset || '').toUpperCase(), ta = String(sw.to_asset || '').toUpperCase(), fA = Number(sw.from_amount), tA = Number(sw.to_amount);
+  const px = Number(sw.price) > 0 ? Number(sw.price) : fA > 0 && tA > 0 ? tA / fA : 0;      /* the quoted price: 1 from = price to */
+  if (!(px > 0)) return '';
+  const ST = /^(USDT|USDC|DAI|FDUSD|TUSD)$/;
+  if (ST.test(fa) && !ST.test(ta)) return mqQty(1 / px, fa);
+  if (ST.test(ta) && !ST.test(fa)) return mqQty(px, ta);
+  return '1 ' + fa + ' = ' + mqQty(px, ta);
+}
+Object.assign(TR.fr, { 'mq.swapLineX':'Échange {a} → {b}' });
+Object.assign(TR.en, { 'mq.swapLineX':'Swap {a} → {b}' });
+Object.assign(TR.ar, { 'mq.swapLineX':'مبادلة من {a} إلى {b}' });
+/* board fields: the text box is one line tall (as the board's text), the whole 52 px field stays the tap target */
+document.addEventListener('pointerdown', e => {
+  const t0 = e.target, f = t0 && t0.closest && t0.closest('.mq .mq-field'); if (!f || t0.closest('input,button,a,[role="button"]')) return;
+  const i = f.querySelector('input'); if (!i || i.disabled) return;
+  e.preventDefault(); i.focus();
+  try { const n = i.value.length; i.setSelectionRange(n, n); } catch(err){ /* e-mail fields have no selection API */ }
+});

@@ -62,8 +62,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await ok('solde : il change chiffre par chiffre (les chiffres modifiés glissent), le texte est juste tout de suite, puis tout se pose', async () => {
     await page.evaluate(() => { Runtime.hideBalance = false; R.go('home', { force: true }); }); await wait(1300);
     const html0 = await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML);
-    assert.match(html0, /lt-dec/, 'decimals are in their own span');
-    await page.evaluate(() => { const el = document.querySelector('#home [data-omx-total]'); el.innerHTML = '$3,000<span class="lt-dec">.50</span>'; });
+    assert.match(html0, /<small>/, 'decimals are in their own element (board: « .68 » in <small>)');
+    await page.evaluate(() => { const el = document.querySelector('#home [data-omx-total]'); el.innerHTML = '$3,000<small>.50</small>'; });
     await wait(80);
     const mid = await odo();
     assert.ok(mid.cells >= 3, 'digits moving: ' + mid.cells); assert.ok(mid.olds >= 1, 'old digits leaving: ' + mid.olds);
@@ -73,7 +73,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const end = await odo();
     assert.equal(end.cells, 0, 'the overlay is gone'); assert.notEqual(end.color, 'rgba(0, 0, 0, 0)');
     assert.equal(await page.evaluate(() => document.querySelector('#home [data-omx-total]').textContent), '$3,000.50');
-    assert.match(await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML), /<span class="lt-dec">\.50<\/span>/, 'the light decimals are back');
+    assert.match(await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML), /<small>\.50<\/small>/, 'the light decimals are back');
   });
   await ok('liste de marché : une nouvelle série de prix est appliquée sur place (mêmes éléments, pas de réaffichage)', async () => {
     await page.evaluate(() => R.go('markets', { force: true })); await wait(1000);
@@ -98,9 +98,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   await ok('cloche : une notification de plus fait sonner la cloche et sauter la pastille', async () => {
     await page.evaluate(() => R.go('home', { force: true })); await wait(1200);
-    assert.ok(await page.locator('#home .lt-badge').count(), 'there is an unread badge');
-    await page.evaluate(() => { const b = document.querySelector('#home .lt-badge'); b.textContent = String((parseInt(b.textContent, 10) || 0) + 1); }); await wait(200);
-    assert.equal(await page.locator('#home .lt-badge.lv-pop').count(), 1, 'the badge pops');
+    assert.ok(await page.locator('#home .mq-bell-dot').count(), 'there is an unread dot (board 04)');
+    await page.evaluate(() => { const b = document.querySelector('#home .mq-bell-dot'); b.setAttribute('data-n', String((parseInt(b.getAttribute('data-n'), 10) || 0) + 1)); }); await wait(200);
+    assert.equal(await page.locator('#home .mq-bell-dot.lv-pop').count(), 1, 'the dot pops');
     assert.equal(await page.locator('#home [data-action="notifications"].lv-ring').count(), 1, 'the bell rings');
   });
   await ok('copier : le bouton « copier l’identifiant » confirme par un petit rebond', async () => {
@@ -120,16 +120,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.match(await page.locator('#home [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
   });
   /* 16.5.1 (owner, 27/11): no animation on the keypad — the digit is typed on contact (pointerdown), once, and nothing pulses */
-  await ok('pavé numérique : chiffre saisi dès le contact, une seule fois, sans animation du montant ni de la touche', async () => {
+  await ok('montant de l’échange (19.1.0, maquette 05 : clavier du téléphone) : « Vous recevez » suit la saisie tout de suite, sans pulsation', async () => {
     await page.evaluate(() => R.go('exchange', { force: true })); await wait(1200);
-    const k = await page.$('#exchange .lt-key[data-k="5"]'); await k.evaluate(e => e.scrollIntoView({ block: 'center' })); await wait(300); const box = await k.boundingBox();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await wait(80);
-    assert.equal(await page.inputValue('#sw-amt'), '5', 'typed on contact, before the finger is lifted');
-    assert.equal(await k.evaluate(e => getComputedStyle(e).transform), 'none', 'the key does not scale');
-    await page.mouse.up(); await wait(200);
-    assert.equal(await page.inputValue('#sw-amt'), '5', 'not typed a second time on release');
+    assert.equal(await page.locator('#exchange .lt-key').count(), 0, 'no on-screen keypad');
+    await page.fill('#sw-amt', '250'); await wait(150);
+    assert.notEqual((await page.locator('#sw-out').innerText()).trim(), '0.00', 'the amount received is computed at once');
     assert.equal(await page.locator('#exchange .lv-type').count(), 0, 'the amount does not pulse');
-    assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.lt-keys')).length), 0);
   });
   /* 17.1.0: the raised centre button is gone (five equal entries); the press feedback of the bar and of the Swap tile is covered by motion-system.test.mjs */
   await ok('aucune erreur de page', async () => assert.deepEqual(logs, []));

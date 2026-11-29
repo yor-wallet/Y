@@ -48,10 +48,10 @@ for (const lang of ['en', 'ar']) {
     assert.equal(r.t, await page.evaluate(() => document.querySelector('#settings .w-title h1').textContent.trim()));
     assert.ok(r.back && r.back.length > 1, 'nom du bouton retour : ' + r.back);
   });
-  await ok('boutons : capsule pleine de 50 px, texte 17 px demi-gras', async () => {
+  await ok('boutons (19.1.0, maquette 05) : 48 px, coins de 14 px, texte 15 px gras, chartreuse', async () => {
     await go(page, 'exchange');
-    const r = await page.evaluate(() => { const b = document.querySelector('#exchange .btn.btn-primary'); const cs = getComputedStyle(b), rc = b.getBoundingClientRect(); return { h: Math.round(rc.height), r: cs.borderRadius, fw: cs.fontWeight, fs: cs.fontSize, bg: cs.backgroundColor, img: cs.backgroundImage }; });
-    assert.ok(r.h >= 50 && r.h <= 54, 'hauteur ' + r.h); assert.equal(r.r, '999px'); assert.equal(r.fw, '600'); assert.equal(r.fs, '17px');
+    const r = await page.evaluate(() => { const b = document.querySelector('#exchange #sw-go'); const cs = getComputedStyle(b), rc = b.getBoundingClientRect(); return { h: Math.round(rc.height), r: cs.borderRadius, fw: cs.fontWeight, fs: cs.fontSize, bg: cs.backgroundColor, img: cs.backgroundImage }; });
+    assert.equal(r.h, 48, 'hauteur ' + r.h); assert.equal(r.r, '14px'); assert.equal(r.fw, '700'); assert.equal(r.fs, '15px');
     assert.equal(r.bg, 'rgb(208, 245, 29)'); assert.equal(r.img, 'none');
   });
   await ok('aucune erreur de page', async () => { assert.deepEqual(logs, []); });

@@ -33,8 +33,8 @@ const cur = page => page.evaluate(() => R.current());
   await wait(900);
   await ok('visiteur déjà venu : l’application ouvre la connexion', async () => { assert.equal(await cur(page), 'login'); assert.equal(await page.locator('.wp').count(), 0); });
   await ok('connexion : icône, titre, carte, mot de passe oublié → réinitialisation, créer un compte → inscription', async () => {
-    assert.equal(await page.locator('#login .dyt-logo').count(), 1);      /* 17.7.0 maquette : logo, titre, champs, bouton */
-    assert.equal(await page.locator('#login .dyt-form #au-email').count(), 1);
+    assert.equal(await page.locator('#login .mq-topnav .mq-logo').count(), 1);      /* 19.1.0 maquette 02 : logo, titre, champs, bouton */
+    assert.equal(await page.locator('#login .mq-field #au-email').count(), 1);
     await page.click('#au-to-reset'); await wait(700); assert.equal(await cur(page), 'reset');
     await page.evaluate(() => R.go('login', { force: true })); await wait(600);
     await page.click('#au-to-signup'); await wait(700); assert.equal(await cur(page), 'signup');
@@ -47,17 +47,17 @@ const cur = page => page.evaluate(() => R.current());
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900 });
   const back = async () => { await page.evaluate(() => R.go('home', { force: true })); await wait(500); };
   await ok('accueil : avatar → compte, cloche → notifications', async () => {
-    await page.click('#home .w-hdr [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
-    await back(); await page.click('#home .w-hdr [data-action="notifications"]'); await wait(700); assert.equal(await cur(page), 'notifications');
+    await page.click('#home .mq-body > .mq-row [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
+    await back(); await page.click('#home .mq-body > .mq-row [data-action="notifications"]'); await wait(700); assert.equal(await cur(page), 'notifications');
   });
   await ok('accueil (14.7.0, image du propriétaire) : les quatre actions ouvrent dépôt, échange, retrait, envoi ; une ligne de la liste des cryptos ouvre l’actif', async () => {
     for (const [i, to] of [[0, 'deposit'], [1, 'withdraw'], [2, 'send-internal'], [3, 'exchange']]){
       await back();
-      await page.evaluate(k => document.querySelectorAll('#home .lt-acts .omx-act')[k].click(), i); await wait(700);
+      await page.evaluate(k => document.querySelectorAll('#home .mq-actions > [role="button"]')[k].click(), i); await wait(700);
       assert.equal(await cur(page), to);
     }
     await back(); await wait(600);
-    const sym = await page.evaluate(() => { const c = document.querySelector('#home .lt-cryptos .omx-row'); c.click(); return c.getAttribute('data-omx-asset'); }); await wait(800);
+    const sym = await page.evaluate(() => { const c = document.querySelector('#home .mq-asset[data-omx-asset]'); c.click(); return c.getAttribute('data-omx-asset'); }); await wait(800);
     assert.equal(await cur(page), 'asset');
     assert.ok(sym);
   });
@@ -97,14 +97,16 @@ const cur = page => page.evaluate(() => R.current());
     assert.equal(await page.locator('#toasts .w-toast.success .w-ti svg').count(), 1);
     assert.equal(await page.locator('#toasts .w-toast .w-tb').count(), 1);
   });
-  await ok('reçu : ticket, lignes à icônes, montant mis en avant ; « Imprimer / enregistrer » et « Copier la référence » reliés à leurs actions, retour à l’accueil', async () => {
-    await page.evaluate(() => { Runtime.receipts.push({ id:'r9', transactionId:null, reference:'OMW-TX900001', status:'COMPLETED', createdAt: Date.now(), amount: 5, currency:'USDT', fee:0, vat:0, total:5, direction:'OUT', kind:'CRYPTO_TRANSFER', beneficiary:{ name:'Sara K.' } }); R.go('receipt', { force:true }); });
+  await ok('reçu (19.1.0, maquette 06) : grand ✓ et pastille, montant, découpe, lignes, « Télécharger le PDF » et « Partager » reliés à leurs actions, référence copiable, retour à l’accueil', async () => {
+    await page.evaluate(() => { Runtime.receipts.push({ id:'r9', transactionId:null, reference:'OMW-TX900001', status:'COMPLETED', createdAt: Date.now(), amount: 5, currency:'USDT', fee:0, vat:0, total:5, direction:'OUT', kind:'CRYPTO_TRANSFER', asset:'USDT', beneficiary:{ name:'Sara K.', yorId:'DYT-0081' } }); R.go('receipt', { force:true }); });
     await wait(800);
-    assert.equal(await page.locator('#receipt .w-ticket .receipt-hero').count(), 1);
-    assert.ok(await page.locator('#receipt .receipt-row').count() >= 3);      /* 18.2.0 modèle : Référence · Montant débité · Frais (· Destinataire quand il existe) */
-    assert.equal(await page.locator('#receipt .receipt-row.w-amt').count(), 1);
-    assert.deepEqual(await page.$$eval('#receipt .dyt-rc-acts [data-action]', b => b.map(x => x.getAttribute('data-action'))), ['download-pdf', 'copy-ref']);   /* 18.2.0 modèle : Imprimer / enregistrer · Copier la référence */
-    await page.click('#receipt .w-rc-head [data-action="done"]'); await wait(800);
+    assert.equal(await page.locator('#receipt .mq-receipt .mq-head .mq-okbig').count(), 1);
+    assert.equal(await page.locator('#receipt .mq-receipt .mq-tear').count(), 1);
+    assert.ok(await page.locator('#receipt .mq-rows > div').count() >= 4);      /* Type · Référence · Montant payé · Frais (· Destinataire) · Date */
+    assert.match(await page.locator('#receipt .mq-receipt .mq-amt').innerText(), /5\.00 USDT/);
+    assert.deepEqual(await page.$$eval('#receipt .mq-cta2 [data-action]', b => b.map(x => x.getAttribute('data-action'))), ['download-pdf', 'share-receipt']);
+    assert.equal(await page.locator('#receipt .mq-rows [data-action="copy-ref"][data-copy="OMW-TX900001"]').count(), 1);
+    await page.click('#receipt .mq-topnav [data-action="done"]'); await wait(800);
     assert.equal(await cur(page), 'home');
   });
   await ok('paramètres : « Se déconnecter » déconnecte', async () => {

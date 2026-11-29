@@ -8,24 +8,29 @@ function mainAccount(){
 }
 
 function renderLogin(){
-  /* 17.7.0 — maquette DYT, écran 02 : retour (vers le site) · logo · « Bon retour » · e-mail · mot de passe (œil) · « Mot de passe oublié ? » · bouton principal · « ou » · lien vers l'inscription · mention sécurité.
-     « Rester connecté » est réel : décoché, la session est oubliée à la fermeture du navigateur (script en tête d'index.src.html). */
-  return '<div class="topbar dyt-nav"><a class="dyt-iconbtn" href="/welcome" aria-label="' + t('ui.back') + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></a>' +
-      '<img class="dyt-logo" src="assets/brand/om-logo-horizontal-white.png" alt="DYT" width="90" height="26"><span style="width:40px"></span></div>' +
-    '<div class="screen-body dyt-form">' +
-      '<h2 class="dyt-h2">' + t('dyt.loginTitle') + '</h2><p class="dyt-lead">' + t('dyt.loginSub') + '</p>' +
-      '<section class="dyt-fields">' +
-        '<div class="field"><label class="field-label" for="au-email">' + t('dyt.email') + '</label><div class="field-box">' + icon('mail', 20) + '<input type="email" id="au-email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" class="ltr" placeholder="sajad@exemple.com"></div></div>' +
-        '<div class="field"><label class="field-label" for="au-pass">' + t('dyt.password') + '</label><div class="field-box">' + icon('lock', 20) + '<input type="password" id="au-pass" autocomplete="current-password" class="ltr" placeholder="••••••••••"><button type="button" class="field-icon" data-auth-toggle="au-pass" aria-label="' + t('auth.show') + '">' + icon('eye', 20) + '</button></div></div>' +
-        '<div class="dyt-row"><label class="dyt-check"><input type="checkbox" id="au-remember" checked><span class="dyt-box" aria-hidden="true">' + icon('check', 14) + '</span><span>' + t('dyt.remember') + '</span></label><button class="dyt-link" id="au-to-reset" type="button">' + t('auth.forgot') + '</button></div>' +
-        '<div class="field-err" id="login-err" role="alert"></div>' +
-        '<button class="btn btn-primary btn-block" id="au-submit" type="button">' + t('dyt.login') + '</button>' +
-      '</section>' +
-      '<div class="dyt-divider"><span>' + t('dyt.or') + '</span></div>' +
-      '<p class="dyt-alt">' + t('dyt.noAccount') + ' <button class="dyt-link" id="au-to-signup" type="button">' + t('dyt.signupLink') + '</button></p>' +
-      '<span class="dyt-sp"></span>' +
-      '<p class="dyt-secure">' + icon('shield', 16) + '<span>' + t('dyt.secure') + '</span></p>' +
-    '</div>';
+  /* 19.1.0 — DYT board, screen 02, pixel for pixel: the board's own markup and values (css/dyt-mq.css), with real fields.
+     « Rester connecté » is real: unticked, the session is forgotten when the browser closes (script at the top of index.src.html). */
+  const I = (k) => '!important';
+  return '<div class="mq mq-nobar">' + MQ_WAVES + '<div class="mq-body screen-body">' +
+    '<div class="mq-topnav"><a class="mq-iconbtn" href="/welcome" aria-label="' + escapeHtml(t('ui.back')) + '">' + mqI('back', 'flip') + '</a>' +
+      '<img class="mq-logo" src="assets/brand/om-logo-horizontal-white.png" alt="DYT" width="111" height="26"><span style="width:40px' + I() + '"></span></div>' +
+    '<h2 class="mq-h2" style="margin-top:26px' + I() + '">' + escapeHtml(mqT('loginTitle')) + '</h2>' +
+    '<p class="mq-lead" style="margin-top:4px' + I() + '">' + escapeHtml(mqT('loginSub')) + '</p>' +
+    '<div style="margin-top:26px' + I() + '"><label class="mq-label" for="au-email">' + escapeHtml(mqT('email')) + '</label>' +
+      '<div class="mq-field">' + mqI('mail') + '<input type="email" id="au-email" class="ltr" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sajad@exemple.com"></div></div>' +
+    '<div style="margin-top:16px' + I() + '"><label class="mq-label" for="au-pass">' + escapeHtml(mqT('password')) + '</label>' +
+      '<div class="mq-field">' + mqI('lock') + '<input type="password" id="au-pass" class="ltr" autocomplete="current-password" placeholder="••••••••••">' +
+      '<button type="button" data-auth-toggle="au-pass" aria-label="' + escapeHtml(t('auth.show')) + '">' + mqI('eye') + '</button></div></div>' +
+    '<div class="mq-row mq-between" style="margin-top:12px' + I() + '">' +
+      '<label class="mq-check" style="align-items:center' + I() + '"><input type="checkbox" id="au-remember" checked><span class="mq-box">' + mqI('check') + '</span><span>' + escapeHtml(mqT('remember')) + '</span></label>' +
+      '<button type="button" class="mq-link" id="au-to-reset">' + escapeHtml(mqT('forgot')) + '</button></div>' +
+    '<div class="mq-err field-err" id="login-err" role="alert"></div>' +
+    '<button type="button" class="mq-btn mq-btn-primary mq-btn-block" id="au-submit" style="margin-top:24px' + I() + '">' + escapeHtml(mqT('login')) + '</button>' +
+    '<div class="mq-divider" style="margin-top:22px' + I() + '"><span>' + escapeHtml(mqT('or')) + '</span></div>' +
+    '<p style="text-align:center' + I() + ';margin-top:14px' + I() + ';font-size:14px' + I() + ';color:var(--muted)' + I() + '"><span>' + escapeHtml(mqT('noAccount')) + '</span> <span class="mq-link" role="button" tabindex="0" id="au-to-signup">' + escapeHtml(mqT('signupLink')) + '</span></p>' +
+    '<span class="mq-sp"></span>' +
+    '<p class="mq-secure" style="margin-bottom:10px' + I() + '">' + mqI('shield') + '<span>' + escapeHtml(mqT('secure')) + '</span></p>' +
+  '</div></div>';
 }
 
 /* dial-code picker for the mandatory sign-up phone (12.6.0): "OM +968", Oman first */
@@ -38,27 +43,31 @@ function signupDialSelect(){
 }
 
 function renderSignup(){
-  /* 17.7.0 — maquette DYT, écran 03 : « Étape 1 sur 3 » (compte · e-mail vérifié · code à 6 chiffres), prénom / nom côte à côte, e-mail, mot de passe avec jauge, « Continuer », « Aucun numéro de téléphone demandé ».
-     La case des conditions est obligatoire ; la règle du mot de passe (8 caractères, un chiffre, un symbole) est vérifiée avant l'envoi. */
-  return '<div class="topbar dyt-nav"><button class="dyt-iconbtn" data-action="back" aria-label="' + t('ui.back') + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 20) + '</span></button>' +
-      '<span class="dyt-small">' + t('dyt.step') + '</span><span style="width:40px"></span></div>' +
-    '<div class="screen-body dyt-form">' +
-      '<div class="dyt-steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>' +
-      '<h2 class="dyt-h2" style="margin-top:20px">' + t('dyt.signupTitle') + '</h2><p class="dyt-lead">' + t('dyt.signupSub') + '</p>' +
-      '<div class="dyt-two">' +
-        '<div class="field"><label class="field-label" for="su-first">' + t('dyt.first') + '</label><div class="field-box"><input type="text" id="su-first" autocomplete="given-name"></div></div>' +
-        '<div class="field"><label class="field-label" for="su-last">' + t('dyt.last') + '</label><div class="field-box"><input type="text" id="su-last" autocomplete="family-name"></div></div>' +
-      '</div>' +
-      '<div class="field"><label class="field-label" for="su-email">' + t('dyt.email') + '</label><div class="field-box">' + icon('mail', 20) + '<input type="email" id="su-email" autocomplete="email" autocapitalize="off" spellcheck="false" class="ltr" placeholder="sajad@exemple.com"></div></div>' +
-      /* 16.2.0 — the phone number is no longer asked at sign-up (owner, 26/11): first name, last name, e-mail, password */
-      '<div class="field"><label class="field-label" for="su-pass">' + t('dyt.password') + '</label><div class="field-box">' + icon('lock', 20) + '<input type="password" id="su-pass" autocomplete="new-password" minlength="8" class="ltr" placeholder="••••••••••••"><button type="button" class="field-icon" data-auth-toggle="su-pass" aria-label="' + t('auth.show') + '">' + icon('eye', 20) + '</button></div>' +
-        '<div class="dyt-strength" id="su-strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="dyt-small" style="margin-top:6px">' + t('dyt.pwHint') + '</p></div>' +
-      '<label class="dyt-check dyt-terms"><input type="checkbox" id="su-terms"><span class="dyt-box" aria-hidden="true">' + icon('check', 14) + '</span><span>' + dytTerms() + '</span></label>' +
-      '<div class="field-err" id="signup-err" role="alert"></div>' +
-      '<button class="btn btn-primary btn-block" id="su-submit" type="button">' + t('dyt.continue') + '</button>' +
-      '<span class="dyt-sp"></span>' +
-      '<p class="dyt-secure">' + icon('shield', 16) + '<span>' + t('dyt.noPhone') + '</span></p>' +
-    '</div>';
+  /* 19.1.0 — DYT board, screen 03, pixel for pixel. Step 1 of 3 (account · verified e-mail · 6-digit code); the terms box is required and the
+     password rule (8 characters, a digit, a symbol) is checked before sending (js/wire.js). */
+  const I = () => '!important';
+  return '<div class="mq mq-nobar">' + MQ_WAVES + '<div class="mq-body screen-body">' +
+    '<div class="mq-topnav"><button type="button" class="mq-iconbtn" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '">' + mqI('back', 'flip') + '</button>' +
+      '<span class="mq-small">' + escapeHtml(mqT('step')) + '</span><span style="width:40px' + I() + '"></span></div>' +
+    '<div class="mq-steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>' +
+    '<h2 class="mq-h2" style="margin-top:20px' + I() + '">' + escapeHtml(mqT('signupTitle')) + '</h2>' +
+    '<p class="mq-lead" style="margin-top:4px' + I() + '">' + escapeHtml(mqT('signupSub')) + '</p>' +
+    '<div style="display:grid' + I() + ';grid-template-columns:1fr 1fr' + I() + ';gap:10px' + I() + ';margin-top:20px' + I() + '">' +
+      '<div><label class="mq-label" for="su-first">' + escapeHtml(mqT('first')) + '</label><div class="mq-field"><input type="text" id="su-first" autocomplete="given-name"></div></div>' +
+      '<div><label class="mq-label" for="su-last">' + escapeHtml(mqT('last')) + '</label><div class="mq-field"><input type="text" id="su-last" autocomplete="family-name"></div></div></div>' +
+    '<div style="margin-top:14px' + I() + '"><label class="mq-label" for="su-email">' + escapeHtml(mqT('email')) + '</label>' +
+      '<div class="mq-field">' + mqI('mail') + '<input type="email" id="su-email" class="ltr" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="sajad@exemple.com"></div></div>' +
+    '<div style="margin-top:14px' + I() + '"><label class="mq-label" for="su-pass">' + escapeHtml(mqT('password')) + '</label>' +
+      '<div class="mq-field">' + mqI('lock') + '<input type="password" id="su-pass" class="ltr" autocomplete="new-password" minlength="8" placeholder="••••••••••••">' +
+      '<button type="button" data-auth-toggle="su-pass" aria-label="' + escapeHtml(t('auth.show')) + '">' + mqI('eye') + '</button></div>' +
+      '<div class="mq-strength" id="su-strength" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<p class="mq-small" style="margin-top:6px' + I() + '">' + escapeHtml(mqT('pwHint')) + '</p></div>' +
+    '<label class="mq-check" style="margin-top:16px' + I() + '"><input type="checkbox" id="su-terms"><span class="mq-box">' + mqI('check') + '</span><span>' + mqT('terms') + '</span></label>' +
+    '<div class="mq-err field-err" id="signup-err" role="alert"></div>' +
+    '<button type="button" class="mq-btn mq-btn-primary mq-btn-block" id="su-submit" style="margin-top:20px' + I() + '">' + escapeHtml(mqT('continue')) + '</button>' +
+    '<span class="mq-sp"></span>' +
+    '<p class="mq-secure" style="margin-bottom:10px' + I() + '">' + mqI('shield') + '<span>' + escapeHtml(mqT('noPhone')) + '</span></p>' +
+  '</div></div>';
 }
 
 function renderReset(){
