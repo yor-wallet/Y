@@ -1,0 +1,19 @@
+# Fichiers du dépôt qui ne sont PAS publiés sur Cloudflare (équivalent des redirections de vercel.json)
+.git
+.claude
+.github
+node_modules
+tools
+brand
+supabase
+tests
+android
+docs
+walletconnect
+*.md
+netlify.toml
+index.src.html
+vercel.json
+wrangler.jsonc
+.assetsignore
+**/__pycache__

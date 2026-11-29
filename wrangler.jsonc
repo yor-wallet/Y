@@ -1,0 +1,12 @@
+{
+  // Site statique DYT sur Cloudflare Workers (assets). Aucune étape de build : index.html, js/app.js et css/app.css sont versionnés.
+  // En-têtes : _headers · redirections : _redirects (générés depuis vercel.json par tools/vercel-to-cloudflare.mjs) · fichiers exclus : .assetsignore
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "yor-wallet",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

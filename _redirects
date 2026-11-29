@@ -1,0 +1,12 @@
+# Généré par tools/vercel-to-cloudflare.mjs depuis vercel.json — ne pas éditer à la main.
+/tools/* / 307
+/brand/* / 307
+/supabase/* / 307
+/tests/* / 307
+/android/* / 307
+/docs/* / 307
+/walletconnect/* / 307
+# fichiers .md : exclus du dépôt publié par .assetsignore
+/netlify.toml / 307
+/_headers / 307
+/index.src.html / 307
