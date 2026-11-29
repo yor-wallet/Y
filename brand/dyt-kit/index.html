@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DYT — Kit maquette : reçu de transaction & icône</title>
+<meta name="theme-color" content="#090B09">
+<link rel="icon" href="logo/png/web/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="logo/png/web/apple-touch-icon-180.png">
+<link rel="stylesheet" href="receipt/dyt-receipt.css">
+<style>
+:root{--bg:#090B09;--s:#151916;--s2:#1C211D;--t:#F5F7F1;--m:#B7BEB1;--f:#7E867A;--l:rgba(245,247,241,.10);--l2:rgba(245,247,241,.18);--a:#D0F51D;--a2:#E7FF76;--oa:#111507}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t);font-family:Satoshi,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:var(--a)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(9,11,9,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--l)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;text-decoration:none;color:var(--t)}
+.brand img{width:34px;height:34px;border-radius:9px}
+nav a{color:var(--m);text-decoration:none;font-weight:700;font-size:14px;margin-inline-start:22px}
+nav a:hover{color:var(--t)}
+@media(max-width:760px){nav{display:none}}
+.hero{padding:72px 0 40px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(34px,5.4vw,62px);line-height:1.02;letter-spacing:-.035em;margin:14px 0 14px;font-weight:900;max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--a)}
+.hero p{color:var(--m);max-width:58ch;font-size:17px;margin:0}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;color:var(--a);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--a);box-shadow:0 0 0 4px rgba(208,245,29,.18)}
+.hero .waves{position:absolute;inset:auto 0 0;width:100%;height:220px;opacity:.7;pointer-events:none}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.meta span{border:1px solid var(--l2);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--m);font-weight:700}
+section{padding:56px 0;border-top:1px solid var(--l)}
+h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.025em;margin:8px 0 10px;font-weight:900}
+.lead{color:var(--m);max-width:64ch;margin:0 0 28px}
+/* Démo */
+.demo{display:grid;grid-template-columns:320px 1fr;gap:36px;align-items:start}
+@media(max-width:900px){.demo{grid-template-columns:minmax(0,1fr)}}.demo>*{min-width:0}
+.panel{background:var(--s);border:1px solid var(--l);border-radius:22px;padding:20px;position:sticky;top:84px}
+@media(max-width:900px){.panel{position:static}}
+.ctl{margin-bottom:18px}
+.ctl label{display:block;font-size:12px;font-weight:700;color:var(--f);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--l2);background:transparent;color:var(--m);font:700 13px/1 Satoshi,sans-serif;padding:9px 11px;border-radius:11px;cursor:pointer;transition:all .16s}
+.seg button:hover{color:var(--t);border-color:var(--f)}
+.seg button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--oa)}
+.replay{width:100%;height:48px;border-radius:14px;border:0;background:var(--a);color:var(--oa);font:900 15px Satoshi,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center;transition:transform .16s}
+.replay:active{transform:scale(.97)}
+.replay svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.stage{display:flex;gap:32px;flex-wrap:wrap;justify-content:center}
+.phone{width:390px;max-width:100%;border-radius:48px;padding:14px;background:#000;border:1px solid #2a2f2a;box-shadow:0 50px 100px -40px rgba(208,245,29,.25),0 0 0 8px #111;position:relative}
+.screen{border-radius:36px;overflow:hidden;background:var(--rc-page,#090B09);height:812px;overflow-y:auto;scrollbar-width:none;position:relative}
+.screen::-webkit-scrollbar{display:none}
+.screen.light{--rc-page:#EEF1E8;background:#EEF1E8}
+.sbar{display:flex;justify-content:space-between;padding:14px 26px 4px;font-size:14px;font-weight:700}
+.screen.light .sbar{color:#111507}
+.notch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#000;border-radius:20px;z-index:5}
+.screen .dyt-rc{padding:4px 16px 28px}
+.screen .dyt-rc{--rc-page:inherit}
+/* Historique */
+.hist{width:340px;max-width:100%}
+.hist h3{margin:0 0 12px;font-size:17px}
+.hist .list{background:var(--s);border:1px solid var(--l);border-radius:22px;overflow:hidden}
+.hi{display:flex;gap:12px;align-items:center;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--l);background:transparent;color:var(--t);font:inherit;text-align:start;cursor:pointer;transition:background .16s}
+.hi:last-child{border-bottom:0}
+.hi:hover,.hi[aria-current=true]{background:var(--s2)}
+.hi .ic{width:42px;height:42px;border-radius:13px;background:var(--s2);border:1px solid var(--l2);display:grid;place-items:center;flex:none}
+.hi .ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hi[aria-current=true] .ic{background:var(--a);color:var(--oa);border-color:var(--a)}
+.hi b{display:block;font-size:14.5px}
+.hi small{color:var(--f);font-size:12.5px}
+.hi .amt{margin-inline-start:auto;text-align:end;font-variant-numeric:tabular-nums}
+.hi .amt b.in{color:#5BE38A}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:3px}
+.pill.ok{background:rgba(208,245,29,.14);color:var(--a)}.pill.wait{background:rgba(245,196,81,.14);color:#F5C451}
+.hint{color:var(--f);font-size:13px;margin-top:12px}
+/* Icône */
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:900px){.icons{grid-template-columns:repeat(2,1fr)}}
+.ico{background:var(--s);border:1px solid var(--l);border-radius:22px;padding:18px;text-align:center}
+.ico img{width:100%;max-width:200px;aspect-ratio:1;display:block;margin:0 auto 12px;border-radius:22%;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.ico.circle img{border-radius:50%}
+.ico b{display:block}.ico small{color:var(--f)}
+.ico.hero-ico img{animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-1.5deg)}}
+.sizes{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-top:22px;background:var(--s);border:1px solid var(--l);border-radius:22px;padding:22px}
+.sizes figure{margin:0;text-align:center;color:var(--f);font-size:12px}
+.sizes img{display:block;margin:0 auto 6px;border-radius:22%}
+.home{margin-top:22px;border-radius:22px;padding:28px;background:linear-gradient(160deg,#2b3a0e,#0c120a 60%,#141a12);display:grid;grid-template-columns:repeat(4,64px);gap:22px 26px;justify-content:center}
+.home div{text-align:center;font-size:11.5px;color:#e8ecde}
+.home i{display:block;width:64px;height:64px;border-radius:15px;background:rgba(255,255,255,.12);margin-bottom:6px}
+.home img{width:64px;height:64px;border-radius:15px;display:block;margin-bottom:6px;box-shadow:0 8px 18px -6px rgba(0,0,0,.6)}
+/* Anim */
+.tl{background:var(--s);border:1px solid var(--l);border-radius:22px;padding:22px;overflow-x:auto}
+.tl-row{display:grid;grid-template-columns:210px 1fr;gap:14px;align-items:center;min-width:640px;padding:7px 0;font-size:13.5px}
+.tl-row span:first-child{color:var(--m);font-weight:700}
+.tl-track{position:relative;height:16px;background:rgba(255,255,255,.04);border-radius:6px}
+.tl-bar{position:absolute;top:3px;height:10px;border-radius:5px;background:var(--a)}
+.tl-bar.w{background:#F5C451}.tl-bar.r{background:#FF6B6B}.tl-bar.g{background:#5BE38A}
+.tl-scale{display:grid;grid-template-columns:210px 1fr;gap:14px;min-width:640px;color:var(--f);font-size:11px}
+.tl-scale div{display:flex;justify-content:space-between}
+/* Tokens */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw div{border:1px solid var(--l);border-radius:16px;overflow:hidden;background:var(--s);font-size:12.5px}
+.sw i{display:block;height:70px}
+.sw p{margin:0;padding:10px 12px}.sw p b{display:block;font-size:13.5px}.sw p code{color:var(--f)}
+.type{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}
+.type div{background:var(--s);border:1px solid var(--l);border-radius:16px;padding:18px}
+.type small{color:var(--f);display:block;margin-bottom:6px}
+/* Téléchargements */
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.dl a{display:block;background:var(--s);border:1px solid var(--l);border-radius:18px;padding:18px;text-decoration:none;color:var(--t);transition:border-color .16s,transform .16s}
+.dl a:hover{border-color:var(--a);transform:translateY(-2px)}
+.dl a b{display:block;font-size:16px;margin-bottom:4px}.dl a span{color:var(--f);font-size:13.5px}
+.dl a.main{background:var(--a);color:var(--oa)}.dl a.main span{color:#2d3a00}
+@media(max-width:520px){.home{grid-template-columns:repeat(4,52px);gap:18px 14px;padding:20px}.home i,.home img{width:52px;height:52px;border-radius:13px}.phone{padding:8px;border-radius:40px;box-shadow:0 0 0 4px #111}.screen{border-radius:32px}.sizes{gap:14px}}
+footer{padding:40px 0 60px;color:var(--f);font-size:13px;border-top:1px solid var(--l)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="logo/png/web/icon-192.png" alt="">DYT · Kit reçu</a>
+  <nav><a href="#demo">Démo</a><a href="#icone">Icône</a><a href="#animations">Animations</a><a href="#tokens">Styles</a><a href="#telecharger">Télécharger</a></nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Kit maquette v1.0 · FR / EN / AR</span>
+  <h1>Le reçu de transaction <em>DYT</em>, prêt pour l’app.</h1>
+  <p>Composant reçu animé pour les 5 opérations de l’application (échange, dépôt, envoi, retrait bancaire OMR, retrait crypto), 4 statuts, thèmes sombre et clair, arabe en RTL — plus la nouvelle icône de l’application dans toutes les tailles iOS, Android et web.</p>
+  <div class="meta"><span>Satoshi · IBM Plex Sans Arabic</span><span>Accent #D0F51D</span><span>Animations 60 fps CSS</span><span>prefers-reduced-motion</span><span>Export PNG du reçu</span></div>
+</div>
+<svg class="waves" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hw" x1="0" x2="1"><stop stop-color="#c4ef1c" stop-opacity="0"/><stop offset=".6" stop-color="#d0f51d" stop-opacity=".35"/><stop offset=".85" stop-color="#d5fa31" stop-opacity=".6"/><stop offset="1" stop-color="#bddf27" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#hw)"><path d="M-20 160C166 102 251 109 407 152s219 67 361 3c136-62 221-127 389-73 106 35 194 88 303 44" stroke-width="2"/><path d="M-20 200c166-75 310-58 454-20s249 58 386-9c152-74 221-96 361-45 103 36 191 45 279 10" opacity=".6"/></g></svg>
+</div>
+
+<section id="demo"><div class="wrap">
+  <span class="eyebrow">01 · Démo interactive</span>
+  <h2>Testez chaque combinaison</h2>
+  <p class="lead">Choisissez le type d’opération, le statut, la langue et le thème. Touchez une ligne de l’historique pour ouvrir son reçu, comme dans l’app. Les boutons copier, partager et télécharger fonctionnent.</p>
+  <div class="demo">
+    <aside class="panel" aria-label="Réglages">
+      <div class="ctl"><label>Type d’opération</label><div class="seg" data-k="type">
+        <button data-v="swap" aria-pressed="true">Échange</button><button data-v="deposit">Dépôt</button><button data-v="send">Envoi</button><button data-v="withdraw_bank">Retrait OMR</button><button data-v="withdraw_crypto">Retrait crypto</button></div></div>
+      <div class="ctl"><label>Statut</label><div class="seg" data-k="status">
+        <button data-v="submitted">Soumis</button><button data-v="pending">En cours</button><button data-v="confirmed" aria-pressed="true">Confirmé</button><button data-v="failed">Échoué</button></div></div>
+      <div class="ctl"><label>Langue</label><div class="seg" data-k="lang">
+        <button data-v="fr" aria-pressed="true">Français</button><button data-v="en">English</button><button data-v="ar" lang="ar">العربية</button></div></div>
+      <div class="ctl"><label>Thème</label><div class="seg" data-k="theme">
+        <button data-v="dark" aria-pressed="true">Sombre</button><button data-v="light">Clair</button></div></div>
+      <div class="ctl"><label>Entrée</label><div class="seg" data-k="entrance">
+        <button data-v="rise" aria-pressed="true">Glissement</button><button data-v="print">Impression</button></div></div>
+      <button class="replay" id="replay" type="button"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Rejouer l’animation</button>
+    </aside>
+    <div class="stage">
+      <div class="phone"><div class="notch"></div><div class="screen" id="screen">
+        <div class="sbar"><span>9:41</span><span>●●● 5G</span></div>
+        <div id="rc"></div>
+      </div></div>
+      <div class="hist">
+        <h3>Historique (point d’entrée)</h3>
+        <div class="list" id="hist"></div>
+        <p class="hint">Chaque ligne ouvre son reçu avec l’animation d’entrée. Les montants entrants sont en vert, les sortants en blanc.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="icone"><div class="wrap">
+  <span class="eyebrow">02 · Icône de l’application</span>
+  <h2>La couronne, l’orbite et DYT</h2>
+  <p class="lead">Construite avec les vraies lettres Satoshi Black de votre logo : D et T en blanc, Y en jaune-citron, la couronne et l’orbite du logo horizontal. Une version simplifiée (Y couronné) prend le relais en dessous de 48 px pour rester lisible.</p>
+  <div class="icons">
+    <div class="ico hero-ico"><img src="logo/png/dyt-icon-dark-1024.png" alt="Icône DYT sombre"><b>Principale · sombre</b><small>App Store, Play Store, PWA</small></div>
+    <div class="ico"><img src="logo/png/dyt-icon-lime-1024.png" alt="Icône DYT citron"><b>Variante · citron</b><small>Campagnes, réseaux sociaux</small></div>
+    <div class="ico"><img src="logo/png/dyt-icon-small-1024.png" alt="Icône DYT simplifiée"><b>Simplifiée · Y couronné</b><small>Favicon 16–48 px</small></div>
+    <div class="ico circle"><img src="logo/png/web/maskable-512.png" alt="Icône DYT masque rond Android"><b>Android adaptative</b><small>Masque rond / squircle</small></div>
+  </div>
+  <div class="sizes" aria-label="Tailles">
+    <figure><img src="logo/png/ios/AppIcon-180.png" width="120" height="120" alt=""><figcaption>120 pt</figcaption></figure>
+    <figure><img src="logo/png/ios/AppIcon-120.png" width="80" height="80" alt=""><figcaption>80</figcaption></figure>
+    <figure><img src="logo/png/ios/AppIcon-120.png" width="60" height="60" alt=""><figcaption>60</figcaption></figure>
+    <figure><img src="logo/png/ios/AppIcon-80.png" width="40" height="40" alt=""><figcaption>40</figcaption></figure>
+    <figure><img src="logo/png/web/favicon-32.png" width="32" height="32" alt=""><figcaption>32 · favicon</figcaption></figure>
+    <figure><img src="logo/png/web/favicon-16.png" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+  </div>
+  <div class="home" aria-label="Aperçu écran d’accueil">
+    <div><i></i>Photos</div><div><img src="logo/png/ios/AppIcon-180.png" alt="">DYT</div><div><i></i>Banque</div><div><i></i>Météo</div>
+    <div><i></i>Notes</div><div><i></i>Cartes</div><div><i></i>Réglages</div><div><i></i>Musique</div>
+  </div>
+</div></section>
+
+<section id="animations"><div class="wrap">
+  <span class="eyebrow">03 · Chorégraphie</span>
+  <h2>Animations et effets</h2>
+  <p class="lead">Une seule séquence de 1,8 s pour un reçu confirmé, puis plus rien ne bouge (sauf l’indicateur « En cours », qui tourne tant que le serveur n’a pas confirmé). Durées en millisecondes depuis l’ouverture.</p>
+  <div class="tl" id="tl"></div>
+</div></section>
+
+<section id="tokens"><div class="wrap">
+  <span class="eyebrow">04 · Styles</span>
+  <h2>Couleurs et typographie</h2>
+  <p class="lead">Repris tels quels de votre application, plus la couleur de statut qui pilote badge, halo, frise et pastille.</p>
+  <div class="sw" id="sw"></div>
+  <div class="type">
+    <div><small>Montant · Satoshi Black 900 · 40/42 · −3 %</small><span style="font:900 40px/1.05 Satoshi;letter-spacing:-.03em">+0,02512 <span style="font-size:20px;color:var(--m)">BTC</span></span></div>
+    <div><small>Libellé · Satoshi 500 · 14 px · #7E867A</small><span style="font:500 16px Satoshi;color:var(--f)">Date et heure</span><br><small style="margin-top:12px">Valeur · Satoshi 700 · 14 px</small><b>30 nov. 2026, 13:42</b></div>
+    <div lang="ar" dir="rtl"><small>العربية · IBM Plex Sans Arabic 700</small><span style="font:700 26px 'IBM Plex Sans Arabic'">تم تأكيد التحويل</span></div>
+  </div>
+</div></section>
+
+<section id="telecharger"><div class="wrap">
+  <span class="eyebrow">05 · Fichiers</span>
+  <h2>Télécharger le kit</h2>
+  <p class="lead">Tout est inclus : composant, polices, icônes en toutes tailles et guide d’intégration détaillé.</p>
+  <div class="dl">
+    <a class="main" href="dyt-kit-recu-icone.zip" download><b>Kit complet (.zip)</b><span>Composant + icônes + polices + guide</span></a>
+    <a href="GUIDE.md" download><b>Guide d’intégration</b><span>Instructions, specs d’animation, règles</span></a>
+    <a href="logo/svg/dyt-icon-dark.svg" download><b>Icône SVG (master)</b><span>1024 × 1024, vectoriel</span></a>
+    <a href="receipt/dyt-receipt.js" download><b>Composant JS + CSS</b><span>dyt-receipt.js · dyt-receipt.css</span></a>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Kit maquette DYT · préparé pour <a href="https://yor-wallet.vercel.app">yor-wallet.vercel.app</a> · Données d’exemple.</div></footer>
+
+<script src="receipt/vendor/qrcode.js"></script>
+<script src="receipt/dyt-receipt.js"></script>
+<script>
+(function(){
+  var st={type:'swap',status:'confirmed',lang:'fr',theme:'dark',entrance:'rise'};
+  var el=document.getElementById('rc'), screen=document.getElementById('screen');
+  function render(anim){
+    var d=Object.assign({},DYTReceipt.samples[st.type],{status:st.status});
+    screen.classList.toggle('light',st.theme==='light');
+    screen.scrollTop=0;
+    DYTReceipt.mount(el,d,{lang:st.lang,theme:st.theme,entrance:st.entrance,animate:anim!==false});
+    document.querySelectorAll('.hi').forEach(function(h){h.setAttribute('aria-current',h.dataset.t===st.type)});
+  }
+  function sync(){document.querySelectorAll('.seg').forEach(function(s){s.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',st[s.dataset.k]===b.dataset.v)})})}
+  document.querySelectorAll('.seg').forEach(function(s){s.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st[s.dataset.k]=b.dataset.v;sync();render()})});
+  document.getElementById('replay').onclick=function(){render()};
+  // Historique
+  var H=[['swap','Échange USDT → BTC','30 nov. · 13:42','+0,02512 BTC',1,'M7 7h11l-3-3M17 17H6l3 3'],
+    ['deposit','Dépôt USDT','30 nov. · 13:46','+250,00 USDT',1,'M12 4v11M7 10l5 5 5-5M5 20h14'],
+    ['send','Envoi à Youssef A.','29 nov. · 18:20','−0,3500 ETH',0,'M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z'],
+    ['withdraw_bank','Retrait Bank Muscat','28 nov. · 10:05','−150,000 OMR',0,'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18'],
+    ['withdraw_crypto','Retrait XRP','27 nov. · 21:31','−120,00 XRP',0,'M12 20V9M7 14l5-5 5 5M5 4h14']];
+  document.getElementById('hist').innerHTML=H.map(function(h,i){return '<button class="hi" data-t="'+h[0]+'"><span class="ic"><svg viewBox="0 0 24 24"><path d="'+h[5]+'"/></svg></span><span><b>'+h[1]+'</b><small>'+h[2]+'</small></span><span class="amt"><b class="'+(h[4]?'in':'')+'">'+h[3]+'</b><span class="pill '+(i===3?'wait':'ok')+'">'+(i===3?'En cours':'Confirmé')+'</span></span></button>'}).join('');
+  document.getElementById('hist').addEventListener('click',function(e){var b=e.target.closest('.hi');if(!b)return;st.type=b.dataset.t;st.status=b.dataset.t==='withdraw_bank'?'pending':'confirmed';sync();render();if(innerWidth<900)document.querySelector('.phone').scrollIntoView({behavior:'smooth',block:'start'})});
+  // Frise d'animation
+  var T=[['Entrée du ticket',0,520,''],['Badge (pop ressort)',180,560,''],['Tracé de la coche',520,380,''],['Ondes ×2',620,1100,''],['Particules (14)',640,1000,''],['Titre → pastille (cascade)',300,600,''],['Compteur du montant',380,900,'g'],['Lignes (45 ms d’écart)',560,900,''],['Frise de suivi',1080,760,''],['Boutons',1100,420,''],['Brillance',1150,1300,''],['Vibration (haptique)',640,60,'w'],['Échec : secousse',700,420,'r']];
+  var max=2500;
+  document.getElementById('tl').innerHTML='<div class="tl-scale"><span></span><div><span>0</span><span>500</span><span>1000</span><span>1500</span><span>2000</span><span>2500 ms</span></div></div>'+T.map(function(t){return '<div class="tl-row"><span>'+t[0]+'</span><div class="tl-track"><span class="tl-bar '+t[3]+'" style="left:'+(t[1]/max*100)+'%;width:'+Math.max(1,t[2]/max*100)+'%" title="'+t[1]+' → '+(t[1]+t[2])+' ms"></span></div></div>'}).join('');
+  // Couleurs
+  var C=[['Fond','--rc-bg','#090B09'],['Surface','--rc-surface','#151916'],['Surface 2','--rc-surface-2','#1C211D'],['Texte','--rc-text','#F5F7F1'],['Atténué','--rc-muted','#B7BEB1'],['Discret','--rc-faint','#7E867A'],['Accent · Confirmé','--rc-accent','#D0F51D'],['Sur accent','--rc-on-accent','#111507'],['Hausse / entrant','--rc-up','#5BE38A'],['En cours','--rc-warn','#F5C451'],['Soumis','--rc-info','#8FB8FF'],['Échec','--rc-down','#FF6B6B']];
+  document.getElementById('sw').innerHTML=C.map(function(c){return '<div><i style="background:'+c[2]+'"></i><p><b>'+c[0]+'</b><code>'+c[1]+' · '+c[2]+'</code></p></div>'}).join('');
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(function(){render()});
+})();
+</script>
+</body>
+</html>

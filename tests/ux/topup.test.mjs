@@ -7,6 +7,8 @@ let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const cur = page => page.evaluate(() => R.current());
+/* the receipt (kit, 19.3.0) lives in a shadow root */
+const rcTxt = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerText : ''; });
 const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح إلى الرقم 96892888435. (TID: 872499275195989578).';
 {
   console.log('\n[administrateur — français]');
@@ -37,10 +39,10 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
       const tx = { id: 'tx-top-9', reference: 'DYT-TOP-0009', kind: 'CREDIT_TOPUP', type: 'TRANSFER', direction: 'OUT', status: 'SUCCESS', currency: 'OMR', amount: 1, fee: 0, vat: 0, total: 1, createdAt: Date.now(), beneficiary: { name: 'Omantel · 96898581978' }, topupPhone: '96898581978' };
       Runtime.transactions.unshift(tx);
       Runtime.receipts.push({ id: 'rc-top-9', transactionId: tx.id, status: 'SUCCESS', direction: 'OUT', kind: 'CREDIT_TOPUP', amount: 1, currency: 'OMR', fee: 0, total: 1, reference: tx.reference, createdAt: tx.createdAt, beneficiary: tx.beneficiary, topupPhone: tx.topupPhone });
-      R.go('receipt', { force: true });
-    }); await wait(1000);
-    assert.match(await page.evaluate(() => document.querySelector('#receipt').innerText), /Destinataire\s+MOHA#############EDRA/);
-    assert.match(await page.evaluate(() => document.querySelector('#receipt').innerText), /Numéro\s+\+968 9858 1978/, '19.2.2: the number next to the name');
+      ReceiptView.forget(); R.go('receipt', { force: true });
+    }); await page.waitForSelector('#rcx .rc-ticket', { timeout: 8000 }); await wait(1200);
+    assert.match(await rcTxt(page), /Nom\s+MOHA#############EDRA/);
+    assert.match(await rcTxt(page), /Numéro\s+\+968 9858 1978/, '19.2.2: the number next to the name');
     await page.evaluate(() => R.go('topup', { force: true })); await wait(900);
   });
   await ok('Envoyer : confirmé tout de suite, message exact, TID de l’opérateur, sans code ni deuxième étape', async () => {
@@ -79,13 +81,11 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
       const tx = { id: 'tx-top-7', reference: 'DYT-TOP-0007', kind: 'CREDIT_TOPUP', type: 'TRANSFER', direction: 'OUT', status: 'SUCCESS', currency: 'OMR', amount: 10, fee: 0, vat: 0, total: 10, createdAt: Date.now(), beneficiary: { name: 'Vodafone · 96879340117' }, topupPhone: '96879340117' };
       Runtime.transactions.unshift(tx);
       Runtime.receipts.push({ id: 'rc-top-7', transactionId: tx.id, status: 'SUCCESS', direction: 'OUT', kind: 'CREDIT_TOPUP', amount: 10, currency: 'OMR', fee: 0, total: 10, reference: tx.reference, createdAt: tx.createdAt, beneficiary: tx.beneficiary, topupPhone: tx.topupPhone });
-      R.go('receipt', { force: true });
-    }); await wait(1200);
-    const rc = await page.evaluate(() => document.querySelector('#receipt').innerText);
-    assert.match(rc, new RegExp('Destinataire\\s+' + NAME)); assert.match(rc, /Numéro\s+\+968 7934 0117/); assert.match(rc, /Transfert de crédit · \+968 7934 0117/);
-    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#receipt .mq-rows div')].every(d => d.scrollWidth <= d.clientWidth + 1)), 'no row overflows');
-    const pdf = await page.evaluate(() => { const v = window.__YOR_LAST_RECEIPT_VIEW__; return { number: v.number, who: v.who, svg: ReceiptExport.svg(window.__YOR_LAST_RECEIPT__, v) }; });
-    assert.equal(pdf.number, '+968 7934 0117'); assert.equal(pdf.who, NAME); assert.ok(pdf.svg.includes('+968 7934 0117') && pdf.svg.includes(NAME), 'the PDF / image has both');
+      ReceiptView.forget(); R.go('receipt', { force: true });
+    }); await page.waitForSelector('#rcx .rc-ticket', { timeout: 8000 }); await wait(1500);
+    const rc = await rcTxt(page);
+    assert.match(rc, new RegExp('Nom\\s+' + NAME)); assert.match(rc, /Numéro\s+\+968 7934 0117/); assert.match(rc, /Opérateur\s+Vodafone/);
+    assert.ok(await page.evaluate(() => { const r = document.querySelector('#rcx').shadowRoot.getElementById('rc-root'); return [...r.querySelectorAll('.rc-row')].every(d => d.scrollWidth <= d.clientWidth + 1); }), 'no row overflows');
   });
   await ok('pas d’erreur de page', async () => { assert.deepEqual(logs, []); });
   await ctx.close();

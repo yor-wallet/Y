@@ -7,6 +7,8 @@ description: Identité visuelle d'OM Wallet en deux couches — l'icône de l'ap
 
 Règle du propriétaire (25/11/2026) : « le logo est uniquement pour l'icône, le reste, crée un inédit ». Donc deux couches, qui ne se mélangent pas :
 
+> **30/11/2026 — la couche « Icône » est maintenant l'icône DYT du kit du propriétaire** (couronne, DYT, orbite : `brand/dyt-kit/`, copiée octet pour octet par `python3 -I brand/make_app_icon.py`). Le tableau ci-dessous décrit l'ancien logo OM : `brand/make_assets.py` est **obsolète** (il écraserait la nouvelle icône). Les écrans de démarrage iPhone (`assets/splash/`) montrent l'icône du kit au centre ; le reçu est le composant du kit.
+
 | Couche | Quoi | D'où ça vient |
 |---|---|---|
 | **Icône** (logo du propriétaire) | Icône du lanceur Android (couche adaptative, icône thématique), favicon, icônes PWA (192 / 512 / maskable / 1024), apple-touch, icône de boutique | `brand/originals/logo-om-noir-jaune.png` → `python3 -I brand/make_assets.py` |

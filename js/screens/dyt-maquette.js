@@ -124,7 +124,7 @@ Object.assign(TR.ar, { 'rc2.debited':'المبلغ المخصوم', 'rc2.credite
       const norm = v => (typeof dispId === 'function' ? dispId(String(v || '')) : String(v || '')).toUpperCase();
       const tx = list.find(x => norm(x.reference) === norm(ref) || String(x.id) === ref);
       try { sessionStorage.removeItem(K); } catch (e) {}
-      if (tx && typeof openTxReceipt === 'function') openTxReceipt(tx.id); else R.go('history', { force: true });
+      if (tx && typeof openTxReceipt === 'function') openTxReceipt(tx.id); else if (typeof ReceiptView !== 'undefined') ReceiptView.openRef(ref); else R.go('history', { force: true });
       return;
     }
     setTimeout(tick, 1000);

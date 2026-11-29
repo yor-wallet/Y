@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Regenerates the APP ICON files — and only those — from the owner's logo: brand/originals/logo-om-noir-jaune.png
+"""OBSOLETE since 19.3.0 — DO NOT RUN: the app icon is now the owner's DYT kit icon (brand/dyt-kit/, brand/make_app_icon.py); running this would overwrite it with the old OM logo.
+Regenerates the APP ICON files — and only those — from the owner's logo: brand/originals/logo-om-noir-jaune.png
    (black rounded square, yellow rim, yellow « OM » wallet mark; supplied by the owner on 25/11/2026).
    Owner's rule (25/11): « le logo est uniquement pour l'icône, le reste : une création inédite ». Everything that is not the icon
    (in-app mark, wordmark, lockups, sign-in / welcome artwork, splash, share images) comes from brand/make_brand.py (« Arche »).

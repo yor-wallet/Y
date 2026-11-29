@@ -1057,16 +1057,7 @@ function wire(id){
       };
     });
   });
-  if (id === 'receipt'){
-    const r = window.__YOR_LAST_RECEIPT__;
-    _wireRoot.querySelectorAll('[data-action="share-receipt"]').forEach(btn => { btn.onclick = () => ReceiptExport.run('share'); });
-    _wireRoot.querySelectorAll('[data-action="download-receipt"]').forEach(btn => { btn.onclick = () => ReceiptExport.run('png'); });
-    _wireRoot.querySelectorAll('[data-action="download-pdf"]').forEach(btn => { btn.onclick = () => ReceiptExport.run('pdf'); });
-    /* 12.4.0 : copy a reference / id (real clipboard result, never a fake "copied"), and print the receipt (print stylesheet in css/yor-ds.css) */
-    _wireRoot.querySelectorAll('[data-action="copy-ref"]').forEach(btn => { btn.onclick = () => copyText(btn.getAttribute('data-copy'), t('receipt.copied')); });
-    _wireRoot.querySelectorAll('[data-action="print-receipt"]').forEach(btn => { btn.onclick = () => { try { window.print(); } catch(e){ toast(t('errors.UNKNOWN_ERROR'), 'error'); } }; });
-    wireReceiptNotice(r);
-  }
+  /* 19.3.0 — the receipt screen (kit) wires its own buttons and the recipient-message block in js/screens/receipt.js */
   if (id === 'crypto'){
     const orb = document.querySelector('.screen.active .crypto-orb');
     const scr = document.querySelector('.screen.active');

@@ -132,6 +132,8 @@
       return dyOverview(); },
     beneficiary_lookup: function(a){ return FX.dyName && a.p_phone === '+96898765432' ? { found: true, name: FX.dyName } : { found: false }; },
     my_transactions: function(){ return txs; },
+    my_transaction_detail: function(a){ var r = txs.filter(function(x){ return (a.p_id && x.id === a.p_id) || (a.p_reference && x.reference === a.p_reference); })[0];
+      return r ? [Object.assign({}, r, { confirmed_at: r.status === 'CONFIRMED' ? new Date(NOW - 3600e3).toISOString() : null })] : []; },
     pin_status: function(){ return { has_pin: true, locked: false }; },
     verify_pin: function(){ (window.__pinLog = window.__pinLog || []).push(Date.now()); if (window.__dyFlipOnPin) dyS.enabled = true; return { ok: true, grant: 'grant-1' }; },
     set_pin: function(){ return { ok: true }; },

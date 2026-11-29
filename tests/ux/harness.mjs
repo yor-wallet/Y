@@ -107,13 +107,13 @@ export async function openApp(browser, base, opts = {}){
     /* 17.4.0: a first visit is sent to the showcase site; tests start as a returning visitor unless opts.firstRun */
     if (!o.firstRun) localStorage.setItem('yor_onboarded', '1'); } catch (e) {} }, opts);
   if (opts.net){ const c = await ctx.newCDPSession(page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', opts.net); }
-  await page.goto(base, { waitUntil: 'load' });
+  await page.goto(base + (opts.hash || ''), { waitUntil: 'load' });      /* opts.hash: open the app on an address such as #/receipt/<ref> (a QR, an e-mail button) */
   /* 17.4.0: signed out, the app now goes straight to sign-in (no presentation waiting for a tap): wait for it, so a test's own R.go() is not overridden */
   if (opts.signedOut && !opts.firstRun){ await page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(300); }
   if (!opts.signedOut && opts.unlock !== false){
     await page.waitForSelector('.yl', { timeout: 15000 });
     for (const k of (opts.pin || '482913')) await page.keyboard.press(k);
-    await page.waitForSelector('#home.active', { timeout: 15000 });
+    await page.waitForSelector(opts.hash ? '.screen.active' : '#home.active', { timeout: 15000 });      /* a deep link opens its own screen after the home screen */
     await page.waitForTimeout(opts.settle || 1600);
   }
   return { ctx, page, logs };

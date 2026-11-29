@@ -5,7 +5,7 @@
    - Hors ligne : l'application démarre depuis la copie locale ; si elle n'existe pas encore, « offline.html » explique la situation.
    - Il ne touche JAMAIS aux ressources d'autres sites (client Supabase sur le CDN, WalletConnect, chaîne) : le navigateur les charge lui-même.
      (12.11.0 interceptait le client Supabase : la CSP bloquait ce rechargement par le service worker et l'application ne démarrait plus dès la 2e ouverture.) */
-const CACHE = 'fp-shell-v19.2.2';
+const CACHE = 'fp-shell-v19.3.0';
 const SLOW_MS = 4500;      /* au-delà, on sert la copie locale si on en a une */
 
 const SHELL = [
@@ -15,8 +15,9 @@ const SHELL = [
   'assets/promo/promo-1-lime.jpg', 'assets/promo/promo-2-lime.jpg', 'assets/brand/dyt-mascot.webp', 'assets/brand/dyt-mascot-head.webp', 'assets/brand/dyt-wave.webp',
   'assets/fonts/sora-latin-var.woff2', 'assets/fonts/sora-latin-ext-var.woff2',
   'assets/fonts/tajawal-arabic-400.woff2', 'assets/fonts/tajawal-arabic-500.woff2', 'assets/fonts/tajawal-arabic-700.woff2', 'assets/fonts/tajawal-arabic-800.woff2',
-  'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/apple-touch-icon.png',
-  'assets/icons/dyt-app-32.png', 'assets/icons/dyt-app-180.png', 'assets/icons/dyt-app-192.png', 'assets/icons/dyt-app-512.png', 'assets/icons/dyt-app-maskable-192.png', 'assets/icons/dyt-app-maskable-512.png',
+  'js/vendor/qrcode.js', 'css/dyt-receipt.css',
+  'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon-180.png',
+  'assets/icons/favicon-16.png', 'assets/icons/favicon-32.png', 'assets/icons/favicon-48.png',
   'assets/icons/dyt-icone-32.png', 'assets/icons/dyt-icone-180.png', 'assets/icons/dyt-icone-192.png', 'assets/icons/dyt-icone-512.png', 'assets/icons/dyt-icone-maskable-192.png', 'assets/icons/dyt-icone-maskable-512.png', 'assets/icons/dyt-icone-orbite-y.svg',
   'assets/ui/snowflake.svg',
   /* 14.0.0 — official crypto and network logos (MIT, web3icons) */
@@ -101,8 +102,8 @@ self.addEventListener('push', e => {
   const title = String(d.title || 'DYT').slice(0, 80);
   const opts = {
     body: String(d.body || '').slice(0, 200),
-    icon: 'assets/icons/dyt-app-192.png',
-    badge: 'assets/icons/dyt-app-192.png',
+    icon: 'assets/icons/icon-192.png',
+    badge: 'assets/icons/icon-192.png',
     tag: String(d.tag || 'fp'),
     data: { url: typeof d.url === 'string' && d.url.charAt(0) === '#' ? d.url : '#/notifications' },
   };

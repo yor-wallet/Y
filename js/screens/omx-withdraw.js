@@ -26,7 +26,7 @@ Object.assign(TR.en, {
   'wd.s.SUBMIT':'Preparing your request…','wd.s.PENDING':'In progress','wd.s.APPROVED':'In progress','wd.s.PROCESSING':'In progress',
   'wd.s.PAID':'Paid to your bank account','wd.s.COMPLETED':'Confirmed on the blockchain','wd.s.REJECTED':'Refused — the amount was returned to your balance','wd.s.CANCELLED':'Cancelled — the amount was returned to your balance','wd.s.FAILED':'Not sent','wd.s.UNKNOWN':'Status unknown',
   'wd.ref':'Reference','wd.date':'Date','wd.hash':'Blockchain hash','wd.explorer':'View on the explorer','wd.bankRef':'Bank reference','wd.note':'Reason','wd.cancel':'Cancel the withdrawal','wd.cancelQ':'Cancel this withdrawal? The amount returns to your available balance.','wd.cancelled':'Withdrawal cancelled',
-  'wd.receipt':'Receipt (PDF)','wd.share':'Share','wd.back':'Back to withdrawals','wd.again':'Try again','wd.title.bank':'Bank withdrawal','wd.title.crypto':'Crypto withdrawal','wd.yes':'Yes, cancel','wd.no':'Keep it',
+  'wd.receipt':'Receipt','wd.share':'Share','wd.back':'Back to withdrawals','wd.again':'Try again','wd.title.bank':'Bank withdrawal','wd.title.crypto':'Crypto withdrawal','wd.yes':'Yes, cancel','wd.no':'Keep it',
   'op.CRYPTO_WITHDRAWAL':'Crypto withdrawal','op.BANK_WITHDRAWAL':'Bank withdrawal',
   'wd.updated':'Updated {t}'
 });
@@ -49,7 +49,7 @@ Object.assign(TR.fr, {
   'wd.s.SUBMIT':'Préparation de votre demande…','wd.s.PENDING':'En cours','wd.s.APPROVED':'En cours','wd.s.PROCESSING':'En cours',
   'wd.s.PAID':'Payé sur votre compte bancaire','wd.s.COMPLETED':'Confirmé sur la blockchain','wd.s.REJECTED':'Refusé — le montant a été restitué sur votre solde','wd.s.CANCELLED':'Annulé — le montant a été restitué sur votre solde','wd.s.FAILED':'Non envoyé','wd.s.UNKNOWN':'Statut inconnu',
   'wd.ref':'Référence','wd.date':'Date','wd.hash':'Hash blockchain','wd.explorer':'Voir sur l’explorateur','wd.bankRef':'Référence bancaire','wd.note':'Motif','wd.cancel':'Annuler le retrait','wd.cancelQ':'Annuler ce retrait ? Le montant revient sur votre solde disponible.','wd.cancelled':'Retrait annulé',
-  'wd.receipt':'Reçu (PDF)','wd.share':'Partager','wd.back':'Retour aux retraits','wd.again':'Réessayer','wd.title.bank':'Retrait bancaire','wd.title.crypto':'Retrait crypto','wd.yes':'Oui, annuler','wd.no':'Le garder',
+  'wd.receipt':'Reçu','wd.share':'Partager','wd.back':'Retour aux retraits','wd.again':'Réessayer','wd.title.bank':'Retrait bancaire','wd.title.crypto':'Retrait crypto','wd.yes':'Oui, annuler','wd.no':'Le garder',
   'op.CRYPTO_WITHDRAWAL':'Retrait crypto','op.BANK_WITHDRAWAL':'Retrait bancaire',
   'wd.updated':'Mis à jour {t}'
 });
@@ -72,7 +72,7 @@ Object.assign(TR.ar, {
   'wd.s.SUBMIT':'جارٍ تحضير طلبك…','wd.s.PENDING':'قيد التنفيذ','wd.s.APPROVED':'قيد التنفيذ','wd.s.PROCESSING':'قيد التنفيذ',
   'wd.s.PAID':'تم الدفع إلى حسابك المصرفي','wd.s.COMPLETED':'مؤكد على البلوكشين','wd.s.REJECTED':'مرفوض — أُعيد المبلغ إلى رصيدك','wd.s.CANCELLED':'أُلغي — أُعيد المبلغ إلى رصيدك','wd.s.FAILED':'لم يُرسل','wd.s.UNKNOWN':'الحالة غير معروفة',
   'wd.ref':'المرجع','wd.date':'التاريخ','wd.hash':'معرّف المعاملة على البلوكشين','wd.explorer':'عرض في المستكشف','wd.bankRef':'المرجع المصرفي','wd.note':'السبب','wd.cancel':'إلغاء السحب','wd.cancelQ':'إلغاء هذا السحب؟ يعود المبلغ إلى رصيدك المتاح.','wd.cancelled':'أُلغي السحب',
-  'wd.receipt':'الإيصال (PDF)','wd.share':'مشاركة','wd.back':'العودة إلى عمليات السحب','wd.again':'إعادة المحاولة','wd.title.bank':'سحب مصرفي','wd.title.crypto':'سحب رقمي','wd.yes':'نعم، إلغاء','wd.no':'الإبقاء عليه',
+  'wd.receipt':'الإيصال','wd.share':'مشاركة','wd.back':'العودة إلى عمليات السحب','wd.again':'إعادة المحاولة','wd.title.bank':'سحب مصرفي','wd.title.crypto':'سحب رقمي','wd.yes':'نعم، إلغاء','wd.no':'الإبقاء عليه',
   'op.CRYPTO_WITHDRAWAL':'سحب رقمي','op.BANK_WITHDRAWAL':'سحب مصرفي',
   'wd.updated':'آخر تحديث {t}'
 });
@@ -352,26 +352,28 @@ const OMXWithdraw = (() => {
       '<section class="omx-card wd-hero s-' + stateOf(st) + '" aria-live="polite">' + anim(st) + '<div class="wd-hamt ltr">' + amt + '</div><b>' + escapeHtml(t('wd.s.' + st) || st) + '</b>' + (st === 'PENDING' || st === 'APPROVED' || st === 'PROCESSING' ? '<div class="omx-prog" aria-hidden="true"><i></i><i></i><i></i></div>' : '') + (upd ? '<small class="ltr">' + escapeHtml(tf('wd.updated', { t: upd })) + '</small>' : '') + '</section>' +
       stages(tr.kind, st) + '<section class="omx-card"><dl class="wd-sum">' + rows + '</dl></section>' +
       '<div class="omx-btns">' + (exp ? '<a class="btn btn-secondary" href="' + escapeHtml(exp) + '" target="_blank" rel="noopener noreferrer">' + icon('globe', 18) + '<span>' + escapeHtml(t('wd.explorer')) + '</span></a>' : '') +
-        '<button class="btn btn-secondary" data-wd="pdf">' + icon('download', 18) + '<span>' + escapeHtml(t('wd.receipt')) + '</span></button><button class="btn btn-secondary" data-wd="share">' + icon('share', 18) + '<span>' + escapeHtml(t('wd.share')) + '</span></button></div>' +
+        '<button class="btn btn-secondary" data-wd="receipt">' + icon('doc', 18) + '<span>' + escapeHtml(t('wd.receipt')) + '</span></button></div>' +
       (st === 'PENDING' ? '<button class="btn btn-ghost btn-block wd-cancel" data-wd="cancel">' + escapeHtml(t('wd.cancel')) + '</button>' : '') + '</div>';
   }
-  function receipt(kind){
+  /* 19.3.0 — the receipt of a withdrawal is the kit's receipt, built from the REAL withdrawal row (status, times, bank / network, hash) */
+  function receipt(){
     const tr = S.track, it = tr && findItem(tr.kind, tr.id); if (!it) return;
-    const bank = tr.kind === 'bank', st = it.status, d = new Date(ms(it.created_at));
-    const loc = LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB';
-    const extra = [];
-    if (bank){ const b = ((S.bank && S.bank.banks) || []).find(x => x.code === it.bank_code); extra.push([t('wd.bankSel'), b ? bankName(b) : (it.bank_name || '')], [t('wd.acc'), it.account_number || '', 'mono']); if (it.paid_ref) extra.push([t('wd.bankRef'), it.paid_ref, 'mono']); }
-    else { const n = OMX_NETWORKS[it.network] || { name: it.network, std: '' }; extra.push([t('wd.network'), n.name + (n.std ? ' (' + n.std + ')' : '')], [t('wd.address'), String(it.address || ''), 'mono']); if (it.memo) extra.push([t('wd.memo'), it.memo, 'mono']); if (it.tx_hash) extra.push([t('wd.hash'), String(it.tx_hash), 'mono']); }
-    const fee = Number(it.fee || 0);
-    window.__YOR_LAST_RECEIPT__ = { id: it.id, transactionId: it.transaction_id || it.id, reference: it.reference, status: st, fee: bank ? 0 : fee };
-    window.__YOR_LAST_RECEIPT_VIEW__ = {
-      state: stateOf(st), title: t(bank ? 'wd.title.bank' : 'wd.title.crypto'), eyebrow: 'DYT', sub: t('wd.s.' + st),
-      amtFmt: bank ? OMRt(it.amount) : omxQty(it.amount, it.asset), feeFmt: bank ? OMRt(0) : omxQty(fee, it.asset),
-      totalFmt: bank ? OMRt(it.amount) : omxQty(Number(it.amount) + fee, it.asset), hasCost: true,
-      date: d.toLocaleDateString(loc, { day: '2-digit', month: 'long', year: 'numeric' }), time: d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' }),
-      statusTxt: t(stageLabel(st)), extra
-    };
-    ReceiptExport.run(kind);
+    const bank = tr.kind === 'bank', st = String(it.status || '').toUpperCase(), amount = Number(it.amount), created = ms(it.created_at);
+    const base = { ref: dispId(String(it.reference || it.id || '')), direction: 'out', amount };
+    let op;
+    if (bank){
+      const b = ((S.bank && S.bank.banks) || []).find(x => x.code === it.bank_code);
+      const usd = (typeof PinEngine !== 'undefined' && PinEngine.usdOf) ? PinEngine.usdOf(amount, 'OMR') : null;
+      op = { type: 'withdraw_bank', asset: 'OMR', decimals: 3, fee: 0, feeAsset: 'OMR', bank: b ? bankName(b) : (it.bank_name || ''), beneficiary: it.holder || '', iban: ReceiptView.rcMask(it.iban || it.account_number),
+        pin: !(usd != null && !PinEngine.needsCode({ usd })), times: [created, ms(it.decided_at) || created, ms(it.paid_at) || null], fiat: ReceiptView.rcUsd(amount, 'OMR', created) };
+    } else {
+      const fee = Number(it.fee || 0), a = String(it.asset || '').toUpperCase();
+      op = { type: 'withdraw_crypto', asset: a, decimals: ReceiptView.rcDec(a, amount), fee, feeAsset: a, network: ReceiptView.rcNet(it.network), to: String(it.address || ''), hash: it.tx_hash || '', pin: true,
+        times: [created, ms(it.processing_at) || ms(it.decided_at) || created, ms(it.completed_at) || null], fiat: ReceiptView.rcUsd(amount, a, created) };
+    }
+    if (st === 'CANCELLED') { op.titleOverride = t('wd.st.cancel'); op.reason = t('wd.s.CANCELLED'); }
+    else if (st === 'REJECTED' || st === 'FAILED') op.reason = it.admin_note || t('wd.s.' + st);
+    ReceiptView.openOperation({ id: it.id, transactionId: it.transaction_id || it.id, reference: it.reference, status: st === 'PAID' ? 'COMPLETED' : st, createdAt: created, direction: 'OUT', __op: Object.assign(base, op) }, 'withdraw-track');
   }
   function startPoll(){
     clearInterval(S.pollT);
@@ -450,8 +452,7 @@ const OMXWithdraw = (() => {
         else R.go(r.kind === 'bank' ? 'withdraw-bank' : 'withdraw-crypto', { replace: true });  /* the server refused the details: back to the form, as typed */
       }
       else if (a === 'hub'){ R.go('withdraw', { replace: true }); }
-      else if (a === 'pdf') receipt('pdf');
-      else if (a === 'share') receipt('share');
+      else if (a === 'receipt') receipt();
       else if (a === 'cancel'){
         const tr = S.track; if (!tr || !tr.id) return;
         if (!(await confirmSheet(t('wd.cancelQ'), t('wd.yes'), t('wd.no')))) return;

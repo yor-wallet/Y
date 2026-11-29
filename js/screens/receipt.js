@@ -168,119 +168,228 @@ function rcRow(label, valueHtml, opts){
     '<span class="receipt-row-value' + (opts.vcls ? ' ' + opts.vcls : '') + '">' + valueHtml + '</span></div>';
 }
 
-function renderReceipt(){
-  const snapshot = Runtime.receipts[Runtime.receipts.length - 1];
-  if (!snapshot){ R.go('home'); return ''; }
-  const tx = snapshot.transactionId ? Runtime.transactions.find(x => x.id === snapshot.transactionId) : null;
-  const r = tx ? Object.assign({}, snapshot, {
-    reference: tx.reference || snapshot.reference,
-    status: tx.status || snapshot.status,
-    createdAt: tx.createdAt || snapshot.createdAt,
-    amount: tx.amount != null ? tx.amount : snapshot.amount,
-    currency: tx.currency || snapshot.currency,
-    fee: tx.fee != null ? tx.fee : snapshot.fee,
-    vat: tx.vat != null ? tx.vat : snapshot.vat,
-    total: tx.total != null ? tx.total : snapshot.total,
-    asset: tx.asset || snapshot.asset,
-    network: tx.network || snapshot.network,
-    destinationAmount: tx.destinationAmount != null ? tx.destinationAmount : snapshot.destinationAmount,
-    destinationCurrency: tx.destinationCurrency || snapshot.destinationCurrency,
-    exchangeRate: tx.exchangeRate || snapshot.exchangeRate,
-    beneficiary: tx.beneficiary || snapshot.beneficiary,
-    topupPhone: tx.topupPhone || snapshot.topupPhone,
-    direction: tx.direction || snapshot.direction,
-    kind: tx.kind || snapshot.kind
-  }) : snapshot;
-  const state = txState(r.status);                 /* the REAL status decides the whole screen */
-  const isIn = r.direction === 'IN';
-  const isCrypto = !!r.asset;
-  const kindStr = String(r.kind || r.type || '').toUpperCase();
-  const isTransfer = !isCrypto || /SEND|TRANSFER|TO_BANK/.test(kindStr);
-  const country = r.beneficiary && r.beneficiary.country ? COUNTRY_DATA[r.beneficiary.country] : null;
-  const cName = country ? (country[LANG] || country.en) : (r.beneficiary && r.beneficiary.networkName) ? r.beneficiary.networkName : (r.network || '—');
-  const savedName = receiptSavedName(r.topupPhone);
-  const benName = savedName || receiptBenName(r.beneficiary);
-  const masked = benName ? ContactsEngine.mask(benName) : '';
-  const topupNumber = (r.topupPhone && !isIn) ? formatPhoneIntl(String(r.topupPhone)) : '';       /* « +968 7934 0117 » */
-  const amtFmt = isCrypto ? CurrencyEngine.formatCrypto(r.amount, r.asset) : CurrencyEngine.format(r.amount, r.currency || 'OMR');
-  const costInOMR = !!(r.costOMR && isCrypto);   /* crypto BUY: fee and total are paid in OMR */
-  const feeFmt = (isCrypto && !costInOMR) ? CurrencyEngine.formatCrypto(r.fee || 0, r.asset) : CurrencyEngine.format(r.fee || 0, costInOMR ? 'OMR' : (r.currency || 'OMR'));
-  const vatFmt = r.vat ? CurrencyEngine.format(r.vat, r.currency || 'OMR') : null;
-  const totalFmt = (isCrypto && !costInOMR) ? CurrencyEngine.formatCrypto(r.total, r.asset) : CurrencyEngine.format(r.total, costInOMR ? 'OMR' : (r.currency || 'OMR'));
-  /* Oman (OMR → OMR): nothing is converted, so no "recipient receives" line and no rate. Orange Money (OMR → XOF): both amounts are shown. */
-  const hasCost = isCrypto || !!r.fee || !!r.vat || (r.total != null && Math.abs(Number(r.total) - Number(r.amount)) > 0.0005);
-  const sameCur = !!(r.destinationCurrency && r.destinationCurrency === (r.currency || 'OMR'));
-  const destFmt = (r.destinationAmount != null && !sameCur) ? CurrencyEngine.format(r.destinationAmount, r.destinationCurrency || (country ? country.cur : 'OMR')) : null;
-  const rateTxt = (r.exchangeRate && r.destinationCurrency && !sameCur) ? ('1 ' + (r.currency || 'OMR') + ' = ' + Number(r.exchangeRate).toFixed(4) + ' ' + r.destinationCurrency) : '';
-  const fromPhone = (isCrypto || isIn) ? '' : receiptSenderPhone();
-  const title = state === 'failed' ? t('receipt.failed_title') : state === 'pending' ? t('receipt.pending_title2')
-    : isIn ? t('receipt.received_title') : isTransfer ? t('success.title') : t('receipt.done_title');
-  const sub = state === 'failed' ? t('receipt.failed_sub') : state === 'pending' ? t('receipt.pending_sub2') : '';
-  const statusTxt = state === 'success' ? t('receipt.ok') : state === 'failed' ? t('tx.st.failed') : t('receipt.pending_status');
-  const eyebrow = opLabel(r);
-  const partyLabel = isIn ? t('receipt.sender') : t('receipt.beneficiary');
-  const ref = dispId(String(r.reference || r.id || ''));
-  const txId = dispId(String(r.transactionId || r.id || ''));
-  window.__YOR_LAST_RECEIPT__ = r;
-  window.__YOR_LAST_RECEIPT_VIEW__ = { amtFmt, feeFmt, vatFmt, totalFmt, hasCost, destFmt, fromPhone, date: fmtDate(r.createdAt), time: fmtTime(r.createdAt),
-    statusTxt, state, title, sub, eyebrow, isIn, partyLabel,
-    who: (r.beneficiary && (benName || r.beneficiary.phone || dispId(r.beneficiary.yorId))) || (country ? (country[LANG] || country.en) : (r.network || '')),
-    rate: rateTxt, number: topupNumber };
-
-  const dytM = v => { const h = escapeHtml(String(v == null ? '' : v)); return LANG === 'ar' && /OMR/.test(h) ? '<bdi dir="rtl">' + h.replace(/\s*OMR\s*/, ' ').trim() + ' ر.ع.</bdi>' : h; };
-  const paidFmt = (!isIn && state !== 'failed' && hasCost) ? totalFmt : amtFmt;
-  const tail = v => String(v || '').replace(/[^0-9A-Za-z]/g, '').slice(-2);           /* masked as in the board: « DYT •••• 81 » */
-  /* 19.1.2: a credit transfer shows the name saved for its number EXACTLY as saved (e.g. « MOHA#############EDRA ») */
-  const partyVal = savedName ? savedName
-    : (r.beneficiary && r.beneficiary.yorId ? 'DYT •••• ' + tail(r.beneficiary.yorId) : (r.beneficiary && r.beneficiary.phone ? '•••• ' + tail(r.beneficiary.phone) : ''));
-  /* 19.1.0 — DYT board, screen 06, pixel for pixel (css/dyt-mq.css): back · « Reçu d'opération » · share ; big ✓ + status chip ; signed amount ; one muted line ;
-     dashed tear ; Type · Référence (copy) · Montant payé · Taux · Frais · Date (Muscat time) ; « Télécharger le PDF » + « Partager ».
-     Everything comes from the REAL status and data: a pending or refused operation never shows the green ✓ (clock / cross, its own chip).
-     The board's « Spécimen » line never appears in the app. Coins keep their official logos (owner's only exception; none on this screen). */
-  const I = '!important', ok = state === 'success', ko = state === 'failed', S2 = ok ? '' : ko ? ' mq-ko' : ' mq-wait';
-  const sw = (tx && tx.swap) || r.swap || null, isSwap = kindStr === 'CRYPTO_SWAP' && !!(sw && sw.to_asset);
-  const fA = isSwap ? (sw.from_asset || r.asset) : r.asset;
-  const big = isSwap ? (ok ? '+' : '') + mqQty(sw.to_amount, sw.to_asset)
-    : isCrypto ? (ok && isIn ? '+' : '') + mqQty(r.amount, r.asset)
-    : (ok && isIn ? '+' : '') + amtFmt;
-  const line = isSwap ? mqT('swapLineX').replace('{a}', String(fA || '').toUpperCase()).replace('{b}', String(sw.to_asset).toUpperCase())
-    : (eyebrow || '') + ((topupNumber || partyVal) ? ' · ' + (topupNumber ? (LANG === 'ar' ? '\u2066' + topupNumber + '\u2069' : topupNumber) : partyVal) : '');   /* Arabic: the « +968 … » number stays left-to-right */
-  const row = (k, vHtml) => '<div><span>' + escapeHtml(k) + '</span>' + vHtml + '</div>';
-  const numV = v => '<span class="mq-num">' + v + '</span>';
-  let rows3 = row(mqT('type'), '<span>' + escapeHtml(isSwap ? mqT('typeVal') : (eyebrow || '—')) + '</span>');
-  if (ref) rows3 += row(mqT('ref'), '<span class="mq-row" role="button" tabindex="0" data-action="copy-ref" data-copy="' + escapeHtml(ref) + '" aria-label="' + escapeHtml(t('receipt.copy_ref')) + '" style="gap:6px' + I + '">' +
-    '<span class="mq-num" id="receipt-ref">' + escapeHtml(ref) + '</span>' + mqI('copy', '', 'width:15px' + I + ';height:15px' + I + ';color:var(--accent)' + I) + '</span>');
-  if (isSwap) rows3 += row(mqT('paid'), numV(escapeHtml(mqQty(sw.from_amount != null ? sw.from_amount : r.amount, fA))));
-  else if (isIn) rows3 += row(t('rc2.credited'), numV(isCrypto ? escapeHtml(mqQty(r.amount, r.asset)) : dytM(amtFmt)));
-  else rows3 += row(mqT('paid'), numV(isCrypto ? escapeHtml(mqQty(hasCost && !ko ? r.total : r.amount, r.asset)) : dytM(paidFmt)));
-  const rate = isSwap ? mqRate(sw) : rateTxt;
-  if (rate) rows3 += row(mqT('rate'), numV(escapeHtml(rate)));
-  if (isSwap) rows3 += row(mqT('fees'), numV(escapeHtml(mqQty(r.fee || 0, fA))));
-  else if (!isIn) rows3 += row(mqT('fees'), numV(isCrypto ? escapeHtml(mqQty(r.fee || 0, r.asset)) : dytM(feeFmt)));
-  if (!isSwap && partyVal) rows3 += row(t(isIn ? 'dyt.from' : 'dyt.to'), savedName ? '<span class="mq-num mq-wrap">' + escapeHtml(partyVal) + '</span>' : numV(escapeHtml(partyVal)));
-  /* 19.2.2 (owner, Khedmah Pay receipt as model): a credit transfer shows the recipient's NUMBER next to the name saved for it */
-  if (!isSwap && !isIn && topupNumber) rows3 += row(t('dyt.number'), numV(escapeHtml(topupNumber)));
-  rows3 += row(mqT('date'), '<span>' + escapeHtml(mqWhen(r.createdAt)) + '</span>');
-  const chip = ok ? '<span class="mq-chip mq-chip-ok">' + escapeHtml(mqT('confirmed')) + '</span>'
-    : ko ? '<span class="mq-chip mq-chip-down">' + escapeHtml(t('dyt.stKo')) + '</span>' : '<span class="mq-chip mq-chip-acc">' + escapeHtml(t('dyt.stWait')) + '</span>';
-  return '<div class="mq mq-nobar"><div class="mq-body screen-body">' +
-    '<div class="mq-topnav"><button type="button" class="mq-iconbtn" data-action="done" aria-label="' + escapeHtml(t('receipt.back_home')) + '">' + mqI('back', 'flip') + '</button>' +
-      '<b style="font-size:17px' + I + '">' + escapeHtml(mqT('receipt')) + '</b>' +
-      '<button type="button" class="mq-iconbtn" data-action="share-receipt" aria-label="' + escapeHtml(mqT('share')) + '">' + mqI('share') + '</button></div>' +
-    '<div class="mq-card mq-receipt' + S2 + '" aria-live="polite">' +
-      '<div class="mq-head">' +
-        '<div class="mq-okbig' + S2 + '" role="img" aria-label="' + escapeHtml(statusTxt) + '">' + mqI(ok ? 'check' : ko ? 'x' : 'clock') + '</div>' + chip +
-        '<div class="mq-amt"><span class="mq-num">' + (isCrypto || isSwap ? escapeHtml(big) : dytM(big)) + '</span></div>' +
-        (line ? '<p class="mq-small" style="color:var(--muted)' + I + '">' + escapeHtml(line) + '</p>' : '') +
-        (sub ? '<p class="mq-small" style="color:var(--muted)' + I + ';margin-top:6px' + I + '">' + escapeHtml(sub) + '</p>' : '') +
-      '</div>' +
-      '<div class="mq-tear" aria-hidden="true"></div>' +
-      '<div class="mq-rows">' + rows3 + '</div>' +
-    '</div>' +
-    '<div class="mq-cta2" style="margin-top:14px' + I + '">' +
-      '<button type="button" class="mq-btn mq-btn-primary" data-action="download-pdf">' + mqI('file') + '<span>' + escapeHtml(mqT('pdf')) + '</span></button>' +
-      '<button type="button" class="mq-btn mq-btn-ghost" data-action="share-receipt">' + mqI('share') + '<span>' + escapeHtml(mqT('share')) + '</span></button>' +
-    '</div>' +
-    '<div id="receipt-notice" class="mq-card" style="display:none;margin-top:14px' + I + ';padding:14px 16px' + I + '" aria-live="polite"></div>' +
-  '</div></div>';
+/* ============================================================
+   19.3.0 — THE RECEIPT OF THE KIT (brand/dyt-kit, delivered by the owner 30/11/2026): js/screens/dyt-receipt.js + css/dyt-receipt.css, fed with the REAL data.
+   - the status shown is the server's (txState): « Confirmé » only once the server confirmed it, never before ; a line without data is not drawn ; nothing is invented
+     (no default refusal reason, no USD value that cannot be known, no time that does not exist) ;
+   - users only ever see « En cours » (never who decides) — the kit's wording already says « vérification », not who checks ;
+   - the QR of the ticket is https://yor-wallet.vercel.app/#/receipt/<ref> : that link (also the e-mail button) opens THIS receipt for the person signed in to that account ;
+   - animation: once per opening (from the history, right after a confirmation, when the status changes live) ; never again on a re-render ; reduced motion = final state.
+   ============================================================ */
+Object.assign(TR.en, { 'rcx.goneT':'Receipt not found', 'rcx.goneD':'This receipt is not in the account you are signed in to. Sign in with the account that made the operation, or open it from your Activity.', 'rcx.goneB':'Back to Home' });
+Object.assign(TR.fr, { 'rcx.goneT':'Reçu introuvable', 'rcx.goneD':'Ce reçu n’est pas dans le compte auquel vous êtes connecté. Connectez-vous avec le compte qui a fait l’opération, ou ouvrez-le depuis l’Activité.', 'rcx.goneB':'Retour à l’accueil' });
+Object.assign(TR.ar, { 'rcx.goneT':'الإيصال غير موجود', 'rcx.goneD':'هذا الإيصال ليس في الحساب المتصل به. سجّل الدخول بالحساب الذي أجرى العملية، أو افتحه من النشاط.', 'rcx.goneB':'العودة إلى الرئيسية' });
+const RCX = { sel: null, shown: '', status: '', poll: 0, qr: null, cur: null, detail: {} };
+const rcTheme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+/* decimals of the kit: OMR 3, BTC 5, ETH 4, USDT / USDC / XRP 2 ; a very small amount gets enough decimals to show something */
+function rcDec(asset, n){
+  const a = String(asset || '').toUpperCase(), v = Math.abs(Number(n) || 0);
+  if (a === 'OMR') return 3;
+  const base = ({ BTC: 5, ETH: 4, LTC: 4, SOL: 3, BNB: 3, USDT: 2, USDC: 2, XRP: 2 })[a];
+  if (base == null) return 2;
+  return v > 0 && v < Math.pow(10, -base) ? Math.min(8, Math.ceil(-Math.log10(v)) + 1) : base;
 }
+/* USD value, only when it can be known: stable coins and the pegged currencies always ; any other coin only while its price is today's (≤ 48 h old) */
+function rcUsd(amount, asset, atMs){
+  const a = String(asset || '').toUpperCase(), n = Number(amount);
+  if (!isFinite(n)) return null;
+  if (a === 'USDT' || a === 'USDC') return n;
+  try {
+    if (typeof OMX_FIAT_USD !== 'undefined' && OMX_FIAT_USD[a]) return n * OMX_FIAT_USD[a];
+    if (atMs && Date.now() - atMs > 48 * 3600e3) return null;
+    const k = typeof OMXMarket !== 'undefined' ? OMXMarket.get(a) : null;
+    return k && k.price > 0 ? n * k.price : null;
+  } catch(e){ return null; }
+}
+const rcStatusOf = st => { if (String(st || '').toUpperCase() === 'PAID') return 'confirmed'; const s = txState(st); return s === 'success' ? 'confirmed' : s === 'failed' ? 'failed' : 'pending'; };
+const rcNet = n => { const x = typeof OMX_NETWORKS !== 'undefined' ? OMX_NETWORKS[n] : null; return x ? x.name + (x.std ? ' (' + x.std + ')' : '') : (n || ''); };
+/* the server shows the IBAN's first and last four signs only ; an account number: its last four */
+const rcMask = v => { const s = String(v || '').replace(/\s+/g, ''); if (!s) return ''; return s.length > 10 ? s.slice(0, 4) + ' •••• •••• ' + s.slice(-4) : '•••• ' + s.slice(-4); };
+
+/* the reason the server gave when it refused an operation (read from the person's own notifications: never invented) */
+function rcReason(r){
+  try {
+    const id = r.transactionId || r.id;
+    const n = (Runtime.notifications || []).find(x => x.transactionId === id && x.data && x.data.reason);
+    return n ? String(n.data.reason) : '';
+  } catch(e){ return ''; }
+}
+
+/* a receipt (snapshot + live transaction row) → the data of the kit's component ; null when there is nothing to show */
+function rcOperation(r, tx){
+  if (!r) return null;
+  const kind = String(r.kind || r.type || '').toUpperCase();
+  const status = r.__status || rcStatusOf(r.status);
+  const created = Number(r.createdAt) || Date.now();
+  const sw = (tx && tx.swap) || r.swap || null;
+  const bn = r.beneficiary || {};
+  const asset = String(r.asset || r.currency || 'OMR').toUpperCase();
+  const dir = r.direction === 'IN' ? 'in' : 'out';
+  const amount = Number(r.amount);
+  const base = { status, ref: dispId(String(r.reference || r.transactionId || r.id || '')), times: [created, created, r.confirmedAt || (status === 'confirmed' ? created : null)] };
+  const fiat = (v, a) => { const u = rcUsd(v, a, created); return u == null ? undefined : u; };
+  const reason = status === 'failed' ? (r.reason || rcReason(r)) : '';
+  let op;
+  if (r.__op) op = Object.assign({}, r.__op);                                    /* built by the caller (withdrawals) */
+  else if (kind === 'CRYPTO_SWAP' || (sw && sw.to_asset)){
+    const fromA = String(sw.from_asset || asset).toUpperCase(), toA = String(sw.to_asset).toUpperCase();
+    const fromAmt = Number(sw.from_amount != null ? sw.from_amount : amount), toAmt = Number(sw.to_amount);
+    const p = Number(sw.price) > 0 ? Number(sw.price) : (fromAmt > 0 && toAmt > 0 ? toAmt / fromAmt : 0);
+    op = { type: 'swap', direction: 'in', amount: toAmt, asset: toA, decimals: rcDec(toA, toAmt), pay: { amount: fromAmt, asset: fromA, decimals: rcDec(fromA, fromAmt) },
+      fee: Number(r.fee) || 0, feeAsset: fromA, feeDec: rcDec(fromA, r.fee), pin: true,
+      fiat: sw.usd_value > 0 ? Number(sw.usd_value) : fiat(fromAmt, fromA) };
+    if (p > 0){ const big = p >= 1; op.priceBase = big ? fromA : toA; op.priceAsset = big ? toA : fromA; op.price = big ? p : 1 / p; op.priceDec = rcDec(op.priceAsset, op.price); }
+  } else if (kind === 'CREDIT_TOPUP'){
+    const tp = (tx && tx.topup) || r.topup || {};
+    const phone = r.topupPhone || tp.phone || '';
+    op = { type: 'topup', direction: 'out', amount, asset: 'OMR', decimals: 3, fiat: fiat(amount, 'OMR'),
+      operator: tp.operatorName || String(bn.name || '').split(' · ')[0] || '', number: phone ? formatPhoneIntl(String(phone)) : '', name: receiptSavedName(phone), tid: tp.tid || '' };
+  } else if (/^(CRYPTO_SEND|CRYPTO_TRANSFER)$/.test(kind) || (r.type === 'CRYPTO_SEND')){
+    if (dir === 'out') op = { type: 'send', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.fee) || 0, feeAsset: asset, feeDec: rcDec(asset, r.fee), pin: true,
+      recipient: (bn.name || bn.yorId) ? { name: bn.name || dispId(bn.yorId), id: bn.yorId ? dispId(bn.yorId) : '' } : null };
+    else op = { type: 'credit', direction: 'in', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), typeLabel: opLabel(r),
+      source: [bn.name, bn.yorId && bn.name !== dispId(bn.yorId) ? dispId(bn.yorId) : ''].filter(Boolean).join(' · ') };
+  } else if (/^(BANK_WITHDRAWAL)$/.test(kind)){
+    op = { type: 'withdraw_bank', direction: 'out', amount, asset: 'OMR', decimals: 3, fiat: fiat(amount, 'OMR'), fee: Number(r.fee) || 0, feeAsset: 'OMR' };
+  } else if (r.flow === 'CRYPTO_WITHDRAWAL' || kind === 'CRYPTO_WITHDRAWAL'){
+    op = { type: 'withdraw_crypto', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.networkFee || r.fee) || 0, feeAsset: asset, pin: true,
+      network: rcNet(r.network), to: (tx && tx.address) || r.address || '' };
+  } else if (dir === 'in'){
+    op = { type: 'credit', direction: 'in', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), typeLabel: opLabel(r), source: bn.name && bn.name !== dispId(bn.yorId || '') ? String(bn.name) : '' };
+  } else {                                                                      /* old money transfers (history stays readable) */
+    const fee = (Number(r.fee) || 0) + (Number(r.vat) || 0);
+    op = { type: 'transfer', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee, feeDec: rcDec(asset, fee), feeAsset: asset,
+      total: r.total != null ? Number(r.total) : undefined, name: receiptBenName(bn), number: bn.phone ? formatPhoneIntl(String(bn.phone)) : '', service: bn.networkName || r.network || '' };
+  }
+  const out = Object.assign(base, op);
+  out.status = status;                                                           /* the kit knows four statuses: the raw server status never reaches it */
+  if (status === 'failed' && reason && !out.reason) out.reason = reason;
+  if (r.__op) { if (!out.times) out.times = base.times; }
+  return out;
+}
+
+/* the receipt to show: (1) the one a screen asked for, (2) the one named by a link / QR (#/receipt/<ref>, opened by js/screens/dyt-maquette.js §7), (3) the last opened.
+   Returns { r, tx, ref } or { gone: ref } when the link names an operation that is not in this account (or not loaded yet). */
+function rcResolve(){
+  /* the choice is made ONCE when the screen opens and kept while it stays open (a live refresh reloads the lists: the receipt must not change under the eyes) */
+  let sel = RCX.sel;
+  if (!sel){ const last = Runtime.receipts[Runtime.receipts.length - 1] || null; if (!last) return null; sel = RCX.sel = { snap: last }; }
+  if (sel.override) return { r: sel.override.r, tx: null, ref: dispId(String(sel.override.r.reference || '')) };
+  const want = sel.ref ? dispId(String(sel.ref)).toUpperCase() : '';
+  const snap = sel.snap || null;
+  const byRef = want ? (Runtime.transactions || []).find(x => dispId(String(x.reference || '')).toUpperCase() === want) : null;
+  const tx = byRef || (snap && snap.transactionId ? (Runtime.transactions || []).find(x => x.id === snap.transactionId) : null) || null;
+  if (want && !byRef) return { gone: want };                        /* not among the loaded operations: asked of the server, which only answers for the person's own */
+  if (!snap && !tx) return null;
+  const s = snap;
+  const r = tx ? Object.assign({}, s || {}, {
+    id: (s && s.id) || tx.id, transactionId: tx.id, reference: tx.reference || (s && s.reference), status: tx.status || (s && s.status), createdAt: tx.createdAt || (s && s.createdAt),
+    amount: tx.amount != null ? tx.amount : s && s.amount, currency: tx.currency || (s && s.currency), fee: tx.fee != null ? tx.fee : s && s.fee, vat: tx.vat != null ? tx.vat : s && s.vat,
+    total: tx.total != null ? tx.total : s && s.total, asset: tx.asset || (s && s.asset), network: tx.network || (s && s.network),
+    destinationAmount: tx.destinationAmount != null ? tx.destinationAmount : s && s.destinationAmount, destinationCurrency: tx.destinationCurrency || (s && s.destinationCurrency),
+    exchangeRate: tx.exchangeRate || (s && s.exchangeRate), beneficiary: tx.beneficiary || (s && s.beneficiary), topupPhone: tx.topupPhone || (s && s.topupPhone),
+    direction: tx.direction || (s && s.direction), kind: tx.kind || (s && s.kind), flow: tx.flow, address: tx.address, networkFee: tx.networkFee
+  }) : snap;
+  const d = RCX.detail[r.transactionId || r.id];
+  if (d && d.confirmedAt) r.confirmedAt = d.confirmedAt;
+  return { r, tx, ref: dispId(String(r.reference || '')) };
+}
+
+/* the moment the server confirmed (my_transaction_detail) — read once per receipt ; an old server without that function simply gives no time */
+async function rcDetail(id, ref){
+  const key = id || ref; if (!key) return null;
+  if (RCX.detail[key] !== undefined) return RCX.detail[key];
+  let out = null;
+  try {
+    const { data, error } = await sb.rpc('my_transaction_detail', { p_id: id || null, p_reference: id ? null : ref });
+    if (!error && Array.isArray(data) && data[0]) out = { row: data[0], confirmedAt: data[0].confirmed_at ? new Date(data[0].confirmed_at).getTime() : 0 };
+  } catch(e){ /* no detail: the receipt is drawn without the confirmation time */ }
+  RCX.detail[key] = out; if (out && out.row && out.row.id) RCX.detail[out.row.id] = out;
+  return out;
+}
+/* the kit's stylesheet, read once and put in a SHADOW ROOT around the receipt: the (very specific) CSS of the application cannot reach inside, so the receipt looks exactly like the kit's demo */
+let _rcCss = null;
+const rcCss = () => _rcCss || (_rcCss = fetch('css/dyt-receipt.css').then(r => r.ok ? r.text() : '').catch(() => ''));
+function rcLoadQR(){
+  if (typeof window.qrcode === 'function') return Promise.resolve();
+  if (RCX.qr) return RCX.qr;
+  RCX.qr = new Promise(res => {
+    const s = document.createElement('script'); s.src = 'js/vendor/qrcode.js'; s.onload = () => res(); s.onerror = () => res(); document.head.appendChild(s);
+    setTimeout(res, 2500);                                                       /* without the library the ticket simply has no QR */
+  });
+  return RCX.qr;
+}
+
+function renderReceipt(){
+  const m = rcResolve();
+  if (!m){ R.go('home'); return ''; }
+  RCX.cur = m;
+  if (m.r){ window.__YOR_LAST_RECEIPT__ = m.r; window.__YOR_LAST_RECEIPT_VIEW__ = null; }
+  return '<div class="rcx"><div id="rcx" data-ref="' + escapeHtml(m.ref || m.gone || '') + '"></div><div id="rcx-gone"></div><div id="receipt-notice" class="rcx-notice" style="display:none" aria-live="polite"></div></div>';
+}
+
+function rcGoneHtml(){
+  return '<div class="rcx-gone" role="alert"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#D0F51D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>' +
+    '<h2>' + escapeHtml(t('rcx.goneT')) + '</h2><p>' + escapeHtml(t('rcx.goneD')) + '</p><button type="button" data-rcx="home">' + escapeHtml(t('rcx.goneB')) + '</button></div>';
+}
+
+async function rcMount(info){
+  const el = info.el, host = el && el.querySelector('#rcx'), gone = el && el.querySelector('#rcx-gone'); if (!host || !gone) return;
+  const m = RCX.cur; if (!m) return;
+  const token = (RCX.token = (RCX.token || 0) + 1);
+  const alive = () => token === RCX.token && R.current() === 'receipt' && document.body.contains(host);
+  gone.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-rcx="home"]')) R.go('home', { reset: true }); });
+  let r = m.r, tx = m.tx;
+  if (m.gone){
+    /* a link / QR to an operation that is not among the loaded ones: ask the server (it only answers for the person's own operations) */
+    const d = await rcDetail(null, m.gone);
+    if (!alive()) return;
+    if (!d || !d.row){ gone.innerHTML = rcGoneHtml(); return; }
+    const row = d.row, fiatKinds = ['FIAT_TRANSFER', 'FIAT_EXTERNAL', 'FIAT_SEND'];
+    r = Object.assign({}, row.meta || {}, { id: row.id, transactionId: row.id, reference: row.reference, kind: row.kind, direction: row.direction, status: row.status === 'CONFIRMED' ? 'SUCCESS' : row.status,
+      asset: fiatKinds.indexOf(row.kind) !== -1 ? undefined : row.asset, currency: fiatKinds.indexOf(row.kind) !== -1 ? row.asset : 'OMR', amount: Number(row.amount), fee: Number(row.fee), total: Number(row.total),
+      network: row.network || undefined, createdAt: new Date(row.created_at).getTime(), confirmedAt: d.confirmedAt || 0,
+      beneficiary: (row.counterparty_name || row.counterparty_yor_id) ? { name: row.counterparty_name || dispId(row.counterparty_yor_id), yorId: row.counterparty_yor_id || undefined } : undefined });
+    tx = r; window.__YOR_LAST_RECEIPT__ = r;
+  } else if (r && r.status && rcStatusOf(r.status) === 'confirmed' && !r.confirmedAt && (r.transactionId || r.id) && !(RCX.sel && RCX.sel.override)){
+    const d = await rcDetail(r.transactionId || r.id, null);
+    if (!alive()) return;
+    if (d && d.confirmedAt) r = Object.assign({}, r, { confirmedAt: d.confirmedAt });
+  }
+  const op = rcOperation(r, tx);
+  if (!op){ gone.innerHTML = rcGoneHtml(); return; }
+  await rcLoadQR();
+  const css = await rcCss();
+  if (!alive()) return;
+  const sr = host.shadowRoot || host.attachShadow({ mode: 'open' });
+  sr.innerHTML = '<style>:host{all:initial;display:block;width:100%;visibility:inherit;pointer-events:inherit}</style><style>' + css + '</style><div id="rc-root"></div>';
+  const root = sr.getElementById('rc-root');
+  /* once per opening: the celebration is not replayed by a re-render (back, rotation, refresh) ; a status that changes live plays again */
+  const changed = RCX.shown === op.ref && RCX.status !== op.status;
+  const animate = info.from !== 'receipt' || changed;
+  RCX.shown = op.ref; RCX.status = op.status;
+  DYTReceipt.mount(root, op, { lang: LANG, theme: rcTheme(), entrance: 'rise', animate, onBack: () => { const b = RCX.sel && RCX.sel.override && RCX.sel.override.backTo; if (b) R.go(b, { back: true }); else R.back(); } });
+  try { const h = '#/receipt/' + encodeURIComponent(op.ref); if (op.ref && location.hash !== h) history.replaceState(history.state, '', h); } catch(e){}   /* the address of the page is the link of the receipt (a reload reopens it: dyt-maquette.js §7) */
+  try { wireReceiptNotice(r); } catch(e){}
+  /* still « En cours »: look again every 10 s while the screen is open ; the new status replays the badge */
+  clearInterval(RCX.poll);
+  if (op.status === 'pending' && !(RCX.sel && RCX.sel.override)){
+    RCX.poll = setInterval(async () => {
+      if (document.visibilityState === 'hidden' || R.current() !== 'receipt') return;
+      const id = r.transactionId || r.id, before = op.status;
+      try { await AuthEngine.hydrateRuntime(); } catch(e){ return; }
+      const now = (Runtime.transactions || []).find(x => x.id === id);
+      if (now && rcStatusOf(now.status) !== before){ delete RCX.detail[id]; R.go('receipt', { force: true }); }
+    }, 10000);
+    R.onLeave(() => clearInterval(RCX.poll));
+  }
+}
+
+/* the withdrawal screens (bank / crypto) open the same receipt from the real withdrawal row */
+const ReceiptView = Object.freeze({
+  openOperation(r, backTo){ RCX.sel = { override: { r, backTo: backTo || '' } }; R.go('receipt', { force: true }); },
+  openRef(ref){ RCX.sel = { ref: String(ref || '') }; R.go('receipt', { force: true }); },
+  forget(){ RCX.sel = null; },
+  rcDec, rcUsd, rcMask, rcNet, rcStatusOf
+});
+R.on(info => { try { if (info.id === 'receipt') rcMount(info); else RCX.sel = null; } catch(e){ console.error('[receipt]', e); } });
