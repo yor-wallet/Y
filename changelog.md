@@ -1,3 +1,11 @@
+# DYT 19.2.1 — l'icône de l'application aussi sur l'écran de démarrage iPhone
+
+- **Écrans de démarrage iPhone** (24 images, sombre et clair) : ils montraient encore l'ancien logo ; ils montrent maintenant l'icône de l'application (la mascotte), au centre, sur la page noire (vagues en bas) ou ivoire.
+- **`/apple-touch-icon.png` à la racine** : l'iPhone le demande quand une page n'a pas de lien d'icône ; ajouté, et le lien d'icône ajouté aux pages 404, hors-ligne et d'action administrateur.
+- **Vitrine `/welcome`** : l'icône affichée est l'icône actuelle de l'application.
+- **Android** : icône de l'écran de démarrage (Android 12) = la mascotte (le paquet Android n'est pas reconstruit ici).
+- **Un iPhone garde l'icône qu'il a copiée à l'installation** : pour voir la nouvelle sur l'écran d'accueil, supprimer l'application de l'écran d'accueil puis la rajouter depuis Safari (Partager → Sur l'écran d'accueil).
+
 # DYT 19.2.0 — vérification d'identité et gel interne du premier retrait crypto
 
 - **Nouveau compte, premier retrait crypto vers une autre plateforme** : le retrait n'est pas effectué (le solde ne bouge pas). La personne voit un message clair (« Confirmez d'abord votre identité », avec la date d'ouverture) et reçoit un e-mail dans sa langue. Une seule fois : un second essai n'envoie pas un second e-mail.

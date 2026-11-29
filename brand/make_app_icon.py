@@ -8,6 +8,8 @@
    - assets/icons/apple-touch-icon.png (legacy path kept in the service worker)
    - android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png + ic_launcher_monochrome.png, drawable/ic_launcher_background.xml
    - brand/play-store-icon-512.png
+   - assets/splash/ios-*.jpg (iPhone start-up images: the icon on the black / ivory page, waves at the foot of the dark one), apple-touch-icon.png at the ROOT
+     (iOS asks for it when a page has no <link>), welcome/img/app-icon.webp (the showcase shows the current app icon), android/.../ic_splash.png (Android 12 splash)
    Usage (repo root):  python3 -I brand/make_app_icon.py [--out FOLDER]   (--out writes the same tree elsewhere: dry run)
    Needs: Pillow, numpy."""
 import argparse, os
@@ -87,4 +89,19 @@ sm = Image.fromarray((silh * 255).astype('uint8'), 'L').filter(ImageFilter.MaxFi
 al = np.asarray(sm).astype(float); al = np.clip((al - 90) / 80.0, 0, 1) * 255
 mono = Image.fromarray(np.dstack([np.zeros_like(al), np.zeros_like(al), np.zeros_like(al), al]).astype('uint8'), 'RGBA')
 save(mono, R + 'drawable-nodpi/ic_launcher_monochrome.png')
+
+# ---------- 4. iPhone home-screen app: start-up images, root apple-touch-icon; showcase copy; Android 12 splash ----------
+wave = Image.open('assets/brand/dyt-wave.webp').convert('RGBA')
+ico = rounded(ANY, 512)
+for f in sorted(os.listdir('assets/splash')):
+    if not (f.startswith('ios-') and f.endswith('.jpg')): continue
+    W, H = Image.open('assets/splash/' + f).size; dark = f.endswith('-dark.jpg')
+    c = Image.new('RGBA', (W, H), (9, 9, 9, 255) if dark else (245, 245, 240, 255))
+    s_ = int(min(W, H) * .30); c.alpha_composite(ico.resize((s_, s_), LANCZOS), ((W - s_) // 2, (H - s_) // 2 - int(H * .03)))
+    if dark:
+        wv = wave.resize((W, int(W * wave.height / wave.width)), LANCZOS); c.alpha_composite(wv, (0, H - wv.height))
+    c.convert('RGB').save(dest('assets/splash/' + f), quality=88, optimize=True, progressive=True)
+save(sq(ANY, 180), 'apple-touch-icon.png')
+rounded(ANY, 192).save(dest('welcome/img/app-icon.webp'), 'WEBP', quality=90, method=6)
+save(sq(SAFE, 432).convert('RGBA'), R + 'drawable-nodpi/ic_splash.png')
 print('app icon (mascot) written to', OUT, '· art', art.size, '· background', bg)
