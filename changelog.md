@@ -1,3 +1,8 @@
+# DYT 19.0.0 — Supabase Auth corrigé
+
+- **Lien de vérification de l'inscription** : l'« URL du site » de Supabase Auth pointait vers `x1e883.api.infobip.com` et `https://yor-wallet.vercel.app` n'était pas dans les adresses de retour autorisées : le lien de l'e-mail pouvait renvoyer vers Infobip au lieu de l'application. Corrigé via l'API de gestion (Site URL = `https://yor-wallet.vercel.app`, ajout de `https://yor-wallet.vercel.app/**`).
+- **Modèle de l'e-mail de vérification** : refusé par Supabase sur l'offre gratuite tant qu'aucun serveur SMTP personnel n'est configuré (« Email template modification is not available for free tier projects using the default email provider »). Le modèle est prêt (`supabase/templates/confirm-signup.html`) et sera installé dès que le SMTP Brevo est configuré.
+
 # DYT 19.0.0 — version majeure : maquette DYT complète
 
 Regroupe 18.1.x et 18.2.x : les six écrans de la maquette et l'écran Profil et réglages à l'identique, le reçu et l'e-mail de confirmation du modèle (avec le message du TID pour les transferts de crédit), le lien « Voir mon reçu », chiffres occidentaux partout. Modèle de l'e-mail de vérification prêt dans `supabase/templates/confirm-signup.html` (à installer dans Supabase Auth → Email Templates → Confirm signup).
