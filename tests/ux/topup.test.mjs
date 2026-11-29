@@ -22,6 +22,26 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
     assert.match(await page.locator('#tp-e-amt').innerText(), /montant n’est pas valide/);
     assert.equal(await page.evaluate(() => (window.__topupCalls || []).length), 0);
   });
+  await ok('numéro enregistré (19.1.2) : le nom exact, tel qu’enregistré, s’affiche dès la saisie ; correspondance exacte ; numéro inconnu = case pour l’enregistrer', async () => {
+    await page.evaluate(() => { Runtime.contacts.push({ id: 'CT-T1', name: 'MOHA#############EDRA', fullName: 'MOHA#############EDRA', digits: '98581978', number: '98581978', country: 'OM' }); });
+    await wait(1300); await page.fill('#tp-phone', '9858 1978'); await wait(1300);      /* the « decoding » effect lasts less than a second */
+    assert.equal((await page.locator('#tp-who .tp-name').innerText()).trim(), 'MOHA#############EDRA');
+    assert.match(await page.locator('#tp-who .tp-num').innerText(), /\+968 9858 1978/);
+    await page.fill('#tp-phone', '7758 1978'); await wait(300);                          /* same last six digits, another number: never the same name */
+    assert.equal(await page.locator('#tp-who .tp-name').count(), 0);
+    assert.equal(await page.locator('#tp-name').count(), 1); assert.equal(await page.locator('#tp-save').count(), 1);
+    await page.fill('#tp-phone', '');
+  });
+  await ok('reçu d’un transfert de crédit (19.1.2) : le nom enregistré pour le numéro, exactement comme enregistré', async () => {
+    await page.evaluate(() => {
+      const tx = { id: 'tx-top-9', reference: 'DYT-TOP-0009', kind: 'CREDIT_TOPUP', type: 'TRANSFER', direction: 'OUT', status: 'SUCCESS', currency: 'OMR', amount: 1, fee: 0, vat: 0, total: 1, createdAt: Date.now(), beneficiary: { name: 'Omantel · 96898581978' }, topupPhone: '96898581978' };
+      Runtime.transactions.unshift(tx);
+      Runtime.receipts.push({ id: 'rc-top-9', transactionId: tx.id, status: 'SUCCESS', direction: 'OUT', kind: 'CREDIT_TOPUP', amount: 1, currency: 'OMR', fee: 0, total: 1, reference: tx.reference, createdAt: tx.createdAt, beneficiary: tx.beneficiary, topupPhone: tx.topupPhone });
+      R.go('receipt', { force: true });
+    }); await wait(1000);
+    assert.match(await page.evaluate(() => document.querySelector('#receipt').innerText), /Destinataire\s+MOHA#############EDRA/);
+    await page.evaluate(() => R.go('topup', { force: true })); await wait(900);
+  });
   await ok('Envoyer : confirmé tout de suite, message exact, TID de l’opérateur, sans code ni deuxième étape', async () => {
     await wait(1300); await page.fill('#tp-phone', '9288 8435'); await page.click('[data-tp-amt="1"]'); await page.fill('#tp-tid', '872499275195989578'); await page.click('#tp-go'); await wait(1500);
     assert.equal(await cur(page), 'topup-done');

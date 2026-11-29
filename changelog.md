@@ -1,10 +1,11 @@
-# DYT 19.1.2 — crédit administrateur (non publié)
+# DYT 19.1.2 — crédit administrateur : nom du bénéficiaire (non publié)
 
-- **Écran Crédit (administrateur)** : dès que le numéro est saisi, le nom enregistré s'affiche en entier (« Enregistré sous … »).
-- **Numéro inconnu** : un champ « Nom du destinataire » et « Enregistrer ce numéro » l'ajoutent au carnet ; la fois suivante, le nom apparaît.
-- **Compte administrateur** : les noms s'affichent en entier, sans masquage « MOHA##EDRA ». Les autres personnes gardent le masquage.
+- **Écran Crédit (administrateur)** : dès que le numéro est saisi, le nom enregistré pour ce numéro s'affiche exactement comme il est enregistré (ex. « MOHA#############EDRA »), avec un court effet de déchiffrement (sans mouvement si « réduire les animations » est actif).
+- **Correspondance exacte** : le numéro entier (8 chiffres) doit être identique. Deux numéros qui ne partagent que les 6 derniers chiffres ne montrent plus le même nom.
+- **Numéro inconnu** : un champ « Nom du destinataire » et « Enregistrer ce numéro » l'ajoutent au carnet.
+- **Reçu d'un transfert de crédit** (et PDF / image) : le destinataire affiche le même nom, tel qu'enregistré. Sans nom enregistré, rien ne change.
+- Le démasquage ajouté par erreur en 19.1.1 pour l'administrateur est retiré : les noms gardent leur forme enregistrée.
 - Le transfert de crédit reste réservé au compte administrateur (vérifié côté serveur) ; il est confirmé dès l'envoi, sans autre étape.
-- **Reçu d'un transfert de crédit** : le destinataire affiche le nom enregistré pour ce numéro (en entier pour l'administrateur). Sans nom enregistré, le numéro reste affiché comme avant.
 
 # DYT 19.1.1 — chargement plus rapide (sans perte de qualité)
 

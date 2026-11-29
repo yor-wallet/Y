@@ -178,6 +178,13 @@ const ContactsEngine = Object.freeze({
       return cd === digits || (cd.length >= 6 && digits.length >= 6 && (cd.endsWith(digits.slice(-6)) || digits.endsWith(cd.slice(-6))));
     }) || null;
   },
+  /* 19.1.2 — EXACT match on the whole local number (8 digits, with or without 968): never the loose « last 6 digits » match, which could show
+     another person's name just before money is sent */
+  byExactNumber(num){
+    const local = v => { const d = String(v || '').replace(/\D/g, ''); return d.length >= 11 && d.startsWith('968') ? d.slice(3) : d; };
+    const n = local(num); if (n.length !== 8) return null;
+    return ContactsEngine.all().find(c => local(c.digits || c.number) === n) || null;
+  },
   async add({ number, name, fullName, country }){
     const uid = UserContext.requireCtx().uid;
     const digits = String(number || '').replace(/\D/g, '');
@@ -202,8 +209,6 @@ const ContactsEngine = Object.freeze({
   },
   mask(name){
     if (!name) return '—';
-    /* 19.1.1: the administrator account sees the name in full, as it was saved; other people keep the masked form */
-    if (typeof Runtime !== 'undefined' && Runtime.ctx && Runtime.ctx.role === 'admin') return String(name).trim().replace(/\s+/g, ' ').toUpperCase();
     const clean = String(name).toUpperCase().replace(/\s+/g, '');
     if (clean.length <= 6) return clean;
     const head = clean.slice(0, 3);

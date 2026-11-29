@@ -71,9 +71,8 @@ function receiptSenderPhone(){
 
 /* A phone transfer has no beneficiary name: the server then stores the number as the name. Do not show it twice. */
 /* 19.1.2: the name saved for this number in the address book (the administrator's « Crédit » screen), '' when none */
-function receiptSavedName(b, topupPhone){
-  const phone = topupPhone || (b && b.phone);
-  const c = phone ? ContactsEngine.byNumber(phone) : null;
+function receiptSavedName(topupPhone){
+  const c = topupPhone ? ContactsEngine.byExactNumber(topupPhone) : null;
   return c ? String(c.name || c.fullName || '').trim() : '';
 }
 function receiptBenName(b){
@@ -199,7 +198,7 @@ function renderReceipt(){
   const isTransfer = !isCrypto || /SEND|TRANSFER|TO_BANK/.test(kindStr);
   const country = r.beneficiary && r.beneficiary.country ? COUNTRY_DATA[r.beneficiary.country] : null;
   const cName = country ? (country[LANG] || country.en) : (r.beneficiary && r.beneficiary.networkName) ? r.beneficiary.networkName : (r.network || '—');
-  const savedName = receiptSavedName(r.beneficiary, r.topupPhone);
+  const savedName = receiptSavedName(r.topupPhone);
   const benName = savedName || receiptBenName(r.beneficiary);
   const masked = benName ? ContactsEngine.mask(benName) : '';
   const amtFmt = isCrypto ? CurrencyEngine.formatCrypto(r.amount, r.asset) : CurrencyEngine.format(r.amount, r.currency || 'OMR');
@@ -230,9 +229,8 @@ function renderReceipt(){
   const dytM = v => { const h = escapeHtml(String(v == null ? '' : v)); return LANG === 'ar' && /OMR/.test(h) ? '<bdi dir="rtl">' + h.replace(/\s*OMR\s*/, ' ').trim() + ' ر.ع.</bdi>' : h; };
   const paidFmt = (!isIn && state !== 'failed' && hasCost) ? totalFmt : amtFmt;
   const tail = v => String(v || '').replace(/[^0-9A-Za-z]/g, '').slice(-2);           /* masked as in the board: « DYT •••• 81 » */
-  const adminView = !!(Runtime.ctx && Runtime.ctx.role === 'admin');
-  /* 19.1.2: the administrator reads the saved name in full on the receipt; other people keep the masked form */
-  const partyVal = savedName && adminView ? ContactsEngine.mask(savedName)
+  /* 19.1.2: a credit transfer shows the name saved for its number EXACTLY as saved (e.g. « MOHA#############EDRA ») */
+  const partyVal = savedName ? savedName
     : (r.beneficiary && r.beneficiary.yorId ? 'DYT •••• ' + tail(r.beneficiary.yorId) : (r.beneficiary && r.beneficiary.phone ? '•••• ' + tail(r.beneficiary.phone) : ''));
   /* 19.1.0 — DYT board, screen 06, pixel for pixel (css/dyt-mq.css): back · « Reçu d'opération » · share ; big ✓ + status chip ; signed amount ; one muted line ;
      dashed tear ; Type · Référence (copy) · Montant payé · Taux · Frais · Date (Muscat time) ; « Télécharger le PDF » + « Partager ».

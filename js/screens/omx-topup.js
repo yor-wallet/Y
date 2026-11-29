@@ -53,7 +53,7 @@ Object.assign(TR.ar, { 'op.CREDIT_TOPUP':'تحويل رصيد' });
 const OMXTopup = (() => {
   const OPS = [['OOREDOO', 'Ooredoo'], ['OMANTEL', 'Omantel'], ['VODAFONE', 'Vodafone']];     /* names only: no operator logo is copied */
   const AMOUNTS = [1, 2, 5, 10];
-  const S = { f: { op: 'OOREDOO' }, done: null, busy: false, idem: '' };
+  const S = { f: { op: 'OOREDOO' }, done: null, busy: false, idem: '', shown: '', fx: 0 };
   const top = title => refTop(title);
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch(e){ return false; } };
   const isNetErr = e => { const m = String(e && e.message || e || ''); return /Failed to fetch|NetworkError|network|timeout|aborted|Load failed/i.test(m) && !/[a-z]+_[a-z_]+/.test(m); };
@@ -123,11 +123,38 @@ const OMXTopup = (() => {
       '<div class="omx-btns"><button class="btn btn-secondary" data-tp="again">' + escapeHtml(t('tp.again')) + '</button><button class="btn btn-primary" data-tp="home">' + escapeHtml(t('tp.done')) + '</button></div></div>';
   }
   /* 19.1.1 — the administrator's address book: as soon as the number is typed, the saved name shows in full; an unknown number can be saved once */
+  /* the name settles left to right out of random symbols (about 0.7 s); nothing moves with « reduced motion » */
+  function decode(node, text){
+    node.textContent = text;
+    const reduced = (() => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){ return false; } })();
+    if (reduced || !text) return;
+    const SET = '#@%&*+=?', t0 = performance.now(), per = Math.min(28, Math.floor(650 / text.length)), id = ++S.fx;
+    const step = now => {
+      if (S.fx !== id || !node.isConnected) return;
+      let out = '', done = true;
+      for (let i = 0; i < text.length; i++){
+        if (text[i] === ' ' || now - t0 >= i * per + 190) out += text[i]; else { out += SET.charAt(Math.floor(Math.random() * SET.length)); done = false; }
+      }
+      node.textContent = done ? text : out;
+      if (!done) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   function paintWho(el){
     const who = el && el.querySelector('#tp-who'); if (!who) return;
-    const f = S.f, p = phoneOf(f.phone), c = p ? ContactsEngine.byNumber(p) : null;
-    if (!p){ who.innerHTML = ''; return; }
-    if (c){ who.innerHTML = '<p class="tp-saved"><span>' + escapeHtml(t('tp.savedAs')) + '</span> <b>' + escapeHtml(c.name || c.fullName || '') + '</b></p>'; return; }
+    const f = S.f, p = phoneOf(f.phone), c = p ? ContactsEngine.byExactNumber(p) : null;
+    if (!p){ S.shown = ''; ++S.fx; who.innerHTML = ''; return; }
+    if (c){
+      const name = String(c.name || c.fullName || '').trim(), key = p + '|' + name;
+      if (S.shown === key && who.firstChild) return;                       /* same card: no new effect on every key */
+      S.shown = key;
+      who.innerHTML = '<div class="tp-card" role="group" aria-label="' + escapeHtml(t('tp.savedAs') + ' ' + name) + '"><span class="tp-lbl">' + escapeHtml(t('dyt.to')) + '</span>' +
+        '<b class="tp-name" aria-hidden="true"></b><span class="tp-num ltr" dir="ltr">' + escapeHtml(phoneShow(p)) + '</span></div>';
+      decode(who.querySelector('.tp-name'), name);
+      return;
+    }
+    if (S.shown === 'new|' + p && who.firstChild) return;
+    S.shown = 'new|' + p; ++S.fx;
     who.innerHTML = '<label for="tp-name">' + escapeHtml(t('tp.nameL')) + '</label><div class="tp-namerow"><input id="tp-name" class="input" maxlength="80" autocomplete="off" value="' + escapeHtml(f.name || '') + '"><button type="button" class="btn btn-secondary" id="tp-save">' + escapeHtml(t('tp.save')) + '</button></div>';
     const ni = who.querySelector('#tp-name'), sv = who.querySelector('#tp-save');
     if (ni) ni.oninput = () => { f.name = ni.value; };

@@ -295,8 +295,10 @@ html:root:root:root:root:root:root body #splash .sp3::before,html:root:root:root
 
 /* 19.1.1 — administrator « Crédit » screen: the saved name under the number, and the box to save an unknown number */
 .tp-who{margin-top:10px}
-.tp-saved{font-size:14px;color:var(--muted)}
-.tp-saved b{color:var(--text);font-weight:800;margin-inline-start:4px}
+.tp-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px;border-radius:14px;background:rgba(208,245,29,.07);border:1px solid rgba(208,245,29,.22)}
+.tp-lbl{font-size:12px;color:var(--muted)}
+.tp-name{display:inline-block;direction:ltr;unicode-bidi:isolate;font-size:16px;font-weight:800;letter-spacing:.04em;color:var(--text);word-break:break-all}
+.tp-num{font-size:13px;color:var(--muted)}
 .tp-namerow{display:flex;gap:8px;margin-top:6px}
 .tp-namerow .input{flex:1;min-width:0}
 .tp-namerow .btn{min-height:44px;padding:0 14px;white-space:nowrap}
