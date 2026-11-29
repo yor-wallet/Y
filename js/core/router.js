@@ -30,7 +30,7 @@ const R = (() => {
     'spot':'home', 'trade-review':'exchange', 'trade-done':'home',
     'send-internal':'wallet', 'send-internal-review':'send-internal', 'send-internal-done':'wallet',
     'topup':'home', 'topup-done':'home',
-    'withdraw':'home', 'withdraw-bank':'withdraw', 'withdraw-crypto':'withdraw', 'withdraw-confirm':'withdraw', 'withdraw-track':'withdraw'
+    'withdraw':'home', 'withdraw-bank':'withdraw', 'withdraw-crypto':'withdraw', 'withdraw-confirm':'withdraw', 'withdraw-track':'withdraw', 'verify':'account'
   };
   /* 14.0.0 — money transfers are retired from the app (their history and receipts stay readable). An old link, a saved screen or a
      shortcut to a transfer screen lands on the home screen; the server functions are not changed by this. */

@@ -77,6 +77,11 @@ Object.assign(TR.ar, {
   'wd.updated':'آخر تحديث {t}'
 });
 
+/* 19.2.0 — first crypto withdrawal of a new account: held, identity check first (the person is always told, here and by e-mail) */
+Object.assign(TR.en, { 'wd.hold.t':'Confirm your identity first','wd.hold.d':'For your security, withdrawing crypto to another platform requires your identity to be confirmed. Your balance is intact and nothing was withdrawn. The verification opens on {t}. We also sent you an e-mail.','wd.hold.go':'Go to verification','wd.hold.banner':'Verification opens on {t}' });
+Object.assign(TR.fr, { 'wd.hold.t':'Confirmez d’abord votre identité','wd.hold.d':'Pour votre sécurité, un retrait de crypto vers une autre plateforme exige la confirmation de votre identité. Votre solde est intact et rien n’a été retiré. La vérification s’ouvre le {t}. Nous vous avons aussi envoyé un e-mail.','wd.hold.go':'Aller à la vérification','wd.hold.banner':'La vérification s’ouvre le {t}' });
+Object.assign(TR.ar, { 'wd.hold.t':'أكّد هويتك أولاً','wd.hold.d':'لأمانك، يتطلب سحب العملات الرقمية إلى منصة أخرى تأكيد هويتك. رصيدك سليم ولم يُسحب شيء. يُفتح التحقق في {t}. أرسلنا لك أيضاً رسالة بريد إلكتروني.','wd.hold.go':'الانتقال إلى التحقق','wd.hold.banner':'يُفتح التحقق في {t}' });
+
 const OMXWithdraw = (() => {
   const S = { bank: null, crypto: null, loadErr: false, loading: false, form: { b: {}, c: {} }, review: null, track: null, pollT: 0, at: 0 };
   const ADDR = {
@@ -192,7 +197,8 @@ const OMXWithdraw = (() => {
     const k = OMXMarket.get(f.asset), amt = Number(String(f.amount || '').replace(',', '.')) || 0;
     return top(t('wd.title.crypto')) + '<div class="screen-body omx-page wd-form">' +
       (dis ? '<p class="omx-warn">' + icon('warn', 18) + escapeHtml(t('wd.e.withdraw_disabled')) + '</p>' : '') +
-      (S.crypto.kyc_required ? '<p class="omx-warn">' + icon('shield', 18) + escapeHtml(t('wd.e.kyc_required')) + '</p>' : '') +
+      (S.crypto.hold ? '<p class="omx-warn">' + icon('shield', 18) + escapeHtml(tf('wd.hold.banner', { t: dt(ms(S.crypto.hold.opens_at)) })) + ' <button type="button" class="omx-retry" data-nav="verify">' + escapeHtml(t('wd.hold.go')) + '</button></p>'
+        : S.crypto.kyc_required ? '<p class="omx-warn">' + icon('shield', 18) + escapeHtml(t('wd.e.kyc_required')) + ' <button type="button" class="omx-retry" data-nav="verify">' + escapeHtml(t('wd.hold.go')) + '</button></p>' : '') +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('wd.pickAsset')) + '</h2></div><div class="omx-grid">' +
         list.map(a => '<button type="button" class="omx-pick' + (a.sym === f.asset ? ' on' : '') + '" data-wd-asset="' + a.sym + '" aria-pressed="' + (a.sym === f.asset) + '">' + omxLogo(a.sym, 34) + '<b>' + a.sym + '</b><small class="ltr">' + escapeHtml(omxQty(a.avail, a.sym)) + '</small></button>').join('') + '</div></section>' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('wd.network')) + '</h2></div>' +
@@ -262,6 +268,10 @@ const OMXWithdraw = (() => {
     r.busy = false;
     if (res.error){
       S.track = { kind: r.kind, id: null, submitting: false, error: isNetErr(res.error) ? t('wd.e.uncertain') : errText(res.error), uncertain: isNetErr(res.error), review: r };
+    } else if (res.data && res.data.hold){
+      S.track = { kind: r.kind, id: null, submitting: false, hold: res.data };
+      S.review = null; S.form.c = {};
+      await load(true);
     } else {
       const d = res.data || {};
       S.track = { kind: r.kind, id: d.id, submitting: false };
@@ -306,6 +316,11 @@ const OMXWithdraw = (() => {
   function renderTrack(){
     const tr = S.track; if (!tr){ setTimeout(() => R.go('withdraw', { replace: true }), 0); return ''; }
     const line = (k, v) => '<div><dt>' + escapeHtml(k) + '</dt><dd class="ltr" dir="auto">' + v + '</dd></div>';
+    if (tr.hold){
+      return top(t('wd.title.crypto')) + '<div class="screen-body omx-page wd-track"><section class="omx-card wd-hero s-pending" aria-live="polite"><div class="wd-hamt">' + icon('shield', 56) + '</div><b>' + escapeHtml(t('wd.hold.t')) + '</b>' +
+        '<p class="wd-msg">' + escapeHtml(tf('wd.hold.d', { t: dt(ms(tr.hold.opens_at)) })) + '</p></section>' +
+        '<div class="omx-btns"><button class="btn btn-primary" data-nav="verify">' + escapeHtml(t('wd.hold.go')) + '</button><button class="btn btn-secondary" data-wd="hub">' + escapeHtml(t('wd.back')) + '</button></div></div>';
+    }
     if (tr.submitting || tr.error){
       const st = tr.submitting ? 'SUBMIT' : 'FAILED', r = tr.review || {};
       const amt = r.kind === 'bank' ? OMR(r.d.amount) : escapeHtml(omxQty(r.d.amount, r.d.asset));

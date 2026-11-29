@@ -84,6 +84,11 @@ const T: Record<Lang, Row> = {
     val: {
       kycSubject: "DYT — Votre identité est vérifiée", kycTitle: "Vérification d'identité acceptée",
       kycBody: "Notre équipe a examiné vos documents et votre photo, et les a acceptés. Votre compte est maintenant vérifié.",
+      holdSubject: "DYT — Vérification de sécurité requise", holdTitle: "Confirmez d'abord votre identité",
+      holdBody: "Pour votre sécurité, un retrait de crypto vers une autre plateforme n'est possible qu'après la confirmation de votre identité. Votre solde est intact et votre retrait n'a pas été effectué. La vérification s'ouvrira dans votre application à la date ci-dessous ; vous recevrez ensuite la réponse de notre équipe par e-mail.",
+      holdOpens: "Vérification disponible à partir du",
+      rejSubject: "DYT — Vérification d'identité non acceptée", rejTitle: "Votre vérification n'a pas été acceptée",
+      rejBody: "Notre équipe n'a pas pu accepter vos documents. Vous pouvez envoyer une nouvelle vérification depuis l'application.", rejReason: "Motif",
       invSubject: (r: string) => `DYT — Paiement confirmé (${r})`, invTitle: "Votre paiement est reçu et confirmé",
       invBody: "L'administrateur a vérifié la réception réelle du montant sur notre compte ; votre plan est actif.",
       wdSubject: (r: string) => `DYT — Retrait effectué (${r})`, wdTitle: "Votre demande de retrait est exécutée",
@@ -123,6 +128,11 @@ const T: Record<Lang, Row> = {
     val: {
       kycSubject: "DYT — Your identity is verified", kycTitle: "Identity verification accepted",
       kycBody: "Our team reviewed your documents and your photo and accepted them. Your account is now verified.",
+      holdSubject: "DYT — Security check required", holdTitle: "Please confirm your identity first",
+      holdBody: "For your security, withdrawing crypto to another platform is only possible after your identity is confirmed. Your balance is untouched and your withdrawal was not made. The verification opens in your app at the time below; our team's answer then arrives by e-mail.",
+      holdOpens: "Verification available from",
+      rejSubject: "DYT — Identity verification not accepted", rejTitle: "Your verification was not accepted",
+      rejBody: "Our team could not accept your documents. You can send a new verification from the app.", rejReason: "Reason",
       invSubject: (r: string) => `DYT — Payment confirmed (${r})`, invTitle: "Your payment is received and confirmed",
       invBody: "The administrator checked that the amount really reached our account; your plan is active.",
       wdSubject: (r: string) => `DYT — Withdrawal paid (${r})`, wdTitle: "Your withdrawal request is paid",
@@ -170,6 +180,11 @@ const T: Record<Lang, Row> = {
     val: {
       kycSubject: "DYT — تم التحقق من هويتك", kycTitle: "تم قبول التحقق من الهوية",
       kycBody: "راجع فريقنا وثائقك وصورتك الشخصية وتم قبولها. حسابك موثّق الآن.",
+      holdSubject: "DYT — مطلوب تحقق أمني", holdTitle: "يرجى تأكيد هويتك أولاً",
+      holdBody: "لأمانك، لا يمكن سحب العملات الرقمية إلى منصة أخرى إلا بعد تأكيد هويتك. رصيدك لم يتغيّر ولم يتم تنفيذ السحب. سيُفتح التحقق في تطبيقك في الموعد المذكور أدناه، ثم يصلك رد فريقنا عبر البريد الإلكتروني.",
+      holdOpens: "التحقق متاح اعتباراً من",
+      rejSubject: "DYT — لم يتم قبول التحقق من الهوية", rejTitle: "لم يتم قبول التحقق الخاص بك",
+      rejBody: "تعذّر على فريقنا قبول وثائقك. يمكنك إرسال تحقق جديد من التطبيق.", rejReason: "السبب",
       invSubject: (r: string) => `DYT — تم تأكيد دفعتك (${r})`, invTitle: "تم استلام دفعتك وتأكيدها",
       invBody: "تحقق المسؤول فعلياً من وصول المبلغ إلى حسابنا، وأصبحت خطتك فعّالة.",
       wdSubject: (r: string) => `DYT — تم تنفيذ سحبك (${r})`, wdTitle: "تم تنفيذ طلب السحب",
@@ -385,6 +400,16 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
   }
   // validation e-mails: in the person's language (Arabic, English or French), like every other e-mail
   if (type === "KYC_APPROVED") return { subject: t.val.kycSubject, html: layout(lang, t.val.kycTitle, t.val.kycBody, [], button(t.open)), text: textOf(t.val.kycTitle, [t.val.kycBody]) };
+  if (type === "KYC_HOLD") {      // 19.2.0: first crypto withdrawal of a new account → confirm your identity first (internal hold)
+    const p: Row = log.payload ?? {};
+    const rows: [string, string][] = p.opens_at ? [[t.val.holdOpens, when(String(p.opens_at), lang)]] : [];
+    return { subject: t.val.holdSubject, html: layout(lang, t.val.holdTitle, t.val.holdBody, rows, button(t.open)), text: textOf(t.val.holdTitle, [t.val.holdBody, "", ...rows.map(([k, v]) => `${k} : ${v}`)]) };
+  }
+  if (type === "KYC_REJECTED") {  // 19.2.0: verdict « not accepted » (published after the delay)
+    const p: Row = log.payload ?? {};
+    const rows: [string, string][] = p.reason ? [[t.val.rejReason, String(p.reason)]] : [];
+    return { subject: t.val.rejSubject, html: layout(lang, t.val.rejTitle, t.val.rejBody, rows, button(t.open)), text: textOf(t.val.rejTitle, [t.val.rejBody, "", ...rows.map(([k, v]) => `${k} : ${v}`)]) };
+  }
   if (type === "INVEST_CONFIRMED") {
     const p: Row = log.payload ?? {};
     const rows: [string, string][] = [[t.f.ref, dispId(p.reference)], [t.val.plan, t.val.plans[String(p.plan)] ?? String(p.plan ?? "")], [t.f.amount, money(p.amount, "OMR", lang)], [t.val.days, String(p.days ?? "")]];

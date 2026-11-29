@@ -103,7 +103,27 @@
       sender: { name: 'Khalid Al Rawahi', yor_id: 'YOR-KK5566', phone: null }, receiver: { name: 'Noor Al Lawati', yor_id: 'YOR-NN7788', phone: null, has_email: false }, email: null }
   ];
   window.__txAdm = txAdm; window.__txs = function(){ return txs; }; window.__txCredits = {}; window.__txMails = {};
+  /* 19.2.0 — held crypto withdrawal + identity checks. FX.hold: 'closed' (the check opens in 48 h) | 'open' (the 48 h have passed); FX.kycQueue: two documents waiting for the administrator */
+  var HR = 3600e3, hold = null, kycMe = null, kycQ = FX.kycQueue ? [
+    { id: 'kyc-1', user_id: 'u-new', yor_id: 'YOR-NW0001', full_name: 'Nadia Al Habsi', phone: '+96895551111', email: 'nadia@example.com', status: 'PENDING', reason: null, front_path: 'u-new/front-1.jpg', back_path: 'u-new/back-1.jpg', selfie_path: 'u-new/selfie-1.jpg', created_at: new Date(NOW - 2 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: true },
+    { id: 'kyc-2', user_id: 'u-old', yor_id: 'YOR-OL0002', full_name: 'Said Al Kindi', phone: '+96895552222', email: null, status: 'PENDING', reason: null, front_path: 'u-old/front-2.jpg', back_path: 'u-old/back-2.jpg', selfie_path: 'u-old/selfie-2.jpg', created_at: new Date(NOW - 5 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: false }] : [];
+  if (FX.hold){ profile.kyc = { status: 'UNVERIFIED', level: 0 }; }
+  var kycNeeded = function(){ return !!FX.hold && profile.kyc.status !== 'VERIFIED'; };
+  var holdOut = function(){ return hold && { started_at: hold.started_at, opens_at: hold.opens_at, can_submit: Date.now() >= new Date(hold.opens_at).getTime() }; };
+  window.__kyc = { subs: function(){ return kycMe || []; }, queue: function(){ return kycQ; }, hold: function(){ return hold; }, uploads: [] };
   var rpcs = {
+    kyc_status: function(){ var last = (kycMe || [])[0] || null, h = holdOut();
+      return { status: profile.kyc.status, last: last && { id: last.id, status: last.status, reason: last.reason, created_at: last.created_at, decided_at: null }, hold: profile.kyc.status === 'VERIFIED' ? null : h,
+        verdict_not_before: hold && last && last.status === 'PENDING' ? new Date(new Date(last.created_at).getTime() + 24 * HR).toISOString() : null }; },
+    kyc_submit: function(a){ if (profile.kyc.status === 'VERIFIED') throw { message: 'already_verified' }; if (hold && Date.now() < new Date(hold.opens_at).getTime()) throw { message: 'kyc_not_open' };
+      if ((kycMe || []).some(function(x){ return x.status === 'PENDING'; })) throw { message: 'request_pending' };
+      if (!a.p_front || !a.p_back || !a.p_selfie || a.p_front === a.p_back) throw { message: 'invalid_media' };
+      var r = { id: 'kyc-me-' + ((kycMe || []).length + 1), status: 'PENDING', reason: null, created_at: new Date().toISOString() }; kycMe = [r].concat(kycMe || []); profile.kyc = { status: 'PENDING', level: 0 }; return { ok: true, id: r.id }; },
+    admin_kyc_queue: function(a){ adm(); return kycQ.filter(function(x){ return !a.p_status || x.status === a.p_status; }); },
+    admin_kyc_decide: function(a){ adm(); var x = kycQ.filter(function(k){ return k.id === a.p_id; })[0]; if (!x) throw { message: 'not_found' }; if (x.status !== 'PENDING' || x.decision) throw { message: 'already_decided' };
+      if (!a.p_approve && String(a.p_reason || '').trim().length < 3) throw { message: 'reason_required' };
+      if (x.held){ x.decision = a.p_approve ? 'APPROVED' : 'REJECTED'; x.release_at = new Date(new Date(x.created_at).getTime() + 24 * HR).toISOString(); return { ok: true, status: 'PENDING', scheduled: true, release_at: x.release_at }; }
+      x.status = a.p_approve ? 'APPROVED' : 'REJECTED'; x.reason = a.p_reason || null; return { ok: true, status: x.status, scheduled: false }; },
     dy_status: function(){ return { enabled: dyS.enabled, updatedAt: dyS.updatedAt }; },
     admin_console_stats: function(){ if (!FX.admin) throw { message: 'forbidden', code: '42501' }; return { users: 21, transfers_total: 220, transactions_today: 2, balance_omr: 1284.5 }; },
     admin_dy_overview: function(){ if (!FX.admin) throw { message: 'forbidden', code: '42501' }; return dyOverview(); },
@@ -206,12 +226,14 @@
     withdraw_cancel: function(a){ var w = wdB.filter(function(x){ return x.id === a.p_id; })[0]; if (!w) throw { message: 'not_found' }; if (w.status !== 'PENDING') throw { message: 'invalid_state' };
       w.status = 'CANCELLED'; acc().available_balance += w.amount; acc().reserved_balance -= w.amount; return { ok: true }; },
     crypto_withdraw_overview: function(){ var bal = {}; tables.crypto_wallets.forEach(function(w){ bal[w.asset] = (bal[w.asset] || 0) + w.available_balance; });
-      return { enabled: wdEnabled, kyc_required: false, networks: [{ asset: 'BTC', network: 'bitcoin', fee: 0.0002 }, { asset: 'ETH', network: 'ethereum', fee: 0.002 }, { asset: 'USDT', network: 'ethereum', fee: 0 }, { asset: 'USDT', network: 'tron', fee: 0 }, { asset: 'USDT', network: 'bsc', fee: 0 }, { asset: 'XRP', network: 'xrp', fee: 0.2 }],
+      return { enabled: wdEnabled, kyc_required: kycNeeded(), hold: kycNeeded() ? holdOut() : null, networks: [{ asset: 'BTC', network: 'bitcoin', fee: 0.0002 }, { asset: 'ETH', network: 'ethereum', fee: 0.002 }, { asset: 'USDT', network: 'ethereum', fee: 0 }, { asset: 'USDT', network: 'tron', fee: 0 }, { asset: 'USDT', network: 'bsc', fee: 0 }, { asset: 'XRP', network: 'xrp', fee: 0.2 }],
         balances: bal, items: wdC.slice() }; },
     crypto_withdraw_request: function(a){
       var ex = wdC.filter(function(w){ return w._idem === a.p_idempotency_key; })[0]; if (ex) return { ok: true, id: ex.id, reference: ex.reference, status: ex.status, replayed: true };
       if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
       if (!wdEnabled) throw { message: 'withdraw_disabled' };
+      if (kycNeeded()){ if (!hold) hold = { started_at: new Date().toISOString(), opens_at: new Date(Date.now() + (FX.hold === 'open' ? -HR : 48 * HR)).toISOString() };
+        window.__holdMails = (window.__holdMails || 0) + (hold.mailed ? 0 : 1); hold.mailed = true; return { ok: false, hold: true, started_at: hold.started_at, opens_at: hold.opens_at }; }
       if (a.p_network === 'tron' && !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a.p_address)) throw { message: 'invalid_address' };
       if (/^TInternal/.test(a.p_address)) throw { message: 'internal_address_not_allowed' };
       var fee = a.p_asset === 'BTC' ? 0.0002 : 0, w0 = tables.crypto_wallets.filter(function(w){ return w.asset === a.p_asset; })[0];
@@ -270,6 +292,9 @@
       resetPasswordForEmail: function(){ return Promise.resolve({ data: {}, error: null }); },
       updateUser: function(){ return Promise.resolve({ data: {}, error: null }); }
     },
+    storage: { from: function(b){ return {
+      upload: function(path){ window.__kyc.uploads.push({ bucket: b, path: path }); return Promise.resolve({ data: { path: path }, error: null }); },
+      createSignedUrl: function(p){ return Promise.resolve({ data: { signedUrl: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=#' + encodeURIComponent(p) }, error: null }); } }; } },
     from: Q,
     rpc: function(name, args){
       var f = rpcs[name];

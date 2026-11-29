@@ -1,3 +1,13 @@
+# DYT 19.2.0 — vérification d'identité et gel interne du premier retrait crypto
+
+- **Nouveau compte, premier retrait crypto vers une autre plateforme** : le retrait n'est pas effectué (le solde ne bouge pas). La personne voit un message clair (« Confirmez d'abord votre identité », avec la date d'ouverture) et reçoit un e-mail dans sa langue. Une seule fois : un second essai n'envoie pas un second e-mail.
+- **Délais** : la vérification s'ouvre 48 h après ; la réponse (statut, notification, e-mail) est publiée au plus tôt 24 h après l'envoi des pièces, même si un administrateur décide plus tôt. Tout est réglable (`crypto_hold_open_hours`, `crypto_hold_verdict_hours`).
+- **Périmètre** : uniquement le retrait crypto externe ; uniquement les comptes créés à partir du 29/11/2026 et non vérifiés (`crypto_hold_since`). Les comptes existants gardent leur comportement.
+- **Écran « Vérification d'identité »** (Compte → Vérification, ou depuis le retrait) : pièce recto, verso, selfie ; photos réduites (1600 px) et envoyées dans le dossier privé de la personne ; état « documents reçus » ensuite.
+- **Administrateur** : onglet « Vérifications d'identité » (documents par liens signés de 5 min, Accepter / Refuser avec motif). Une décision sur un compte gelé est enregistrée tout de suite et publiée plus tard par une tâche planifiée ; la personne ne voit jamais la décision avant l'heure.
+- **E-mails** : `KYC_HOLD` (gel) et `KYC_REJECTED` (refus) en arabe, anglais, français ; `KYC_APPROVED` existait.
+- **Mise en service** : installé désactivé, activé après le déploiement (`crypto_hold_enabled`). Retour arrière : `20261129_crypto_hold_kyc_rollback.sql`.
+
 # DYT 19.1.3 — icône mascotte, œil sur Actifs, exemples sans prénom
 
 - **Icône de l'application = la mascotte** (demande du propriétaire, **uniquement** l'icône) : application installée (PWA, normale et « maskable »), favicon, icône iPhone (apple-touch), icône des notifications, lanceur Android (couches adaptative et thématique) et icône de la boutique. Nouveaux fichiers `assets/icons/dyt-app-*.png` et `favicon.ico`, générés par `brand/make_app_icon.py` à partir de l'image fournie (le bandeau noir du téléphone est coupé, rien n'est redessiné). Les e-mails et les écrans gardent leur logo. Pour voir la nouvelle icône sur un téléphone, il faut réinstaller l'application (l'icône d'une application déjà installée ne se met pas à jour).

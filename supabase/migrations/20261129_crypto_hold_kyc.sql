@@ -1,4 +1,3 @@
--- !!! BROUILLON — NON APPLIQUÉ, NON TESTÉ (19.2.0, en cours). Ne pas appliquer tel quel : le test de transaction annulée doit passer d abord, et admin_kyc_list sera remplacée par une nouvelle fonction admin_kyc_queue (plus de DROP). !!!
 -- ============================================================================================================================
 -- DYT 19.2.0 — « gel » INTERNE des retraits crypto des nouveaux comptes non vérifiés (décision du propriétaire, 29/11/2026)
 --
@@ -10,7 +9,7 @@
 --   3. Un administrateur décide quand il veut ; le verdict n'est publié (statut, notification, e-mail) que 24 h au plus tôt après l'envoi
 --      des pièces (crypto_hold_verdict_hours) : la décision est mise de côté dans kyc_scheduled (table sans aucune policy : invisible pour
 --      l'utilisateur, même par l'API) et appliquée par la tâche planifiée « kyc-release » (chaque minute).
---   4. Tout est interne : aucune page publique ; seuls les administrateurs voient la file (admin_kyc_list).
+--   4. Tout est interne : aucune page publique ; seuls les administrateurs voient la file (admin_kyc_queue).
 --   Périmètre : uniquement le retrait crypto externe ; les comptes créés avant crypto_hold_since gardent le comportement actuel (kyc_required).
 --   Réglages (app_settings, modifiables en SQL) : crypto_hold_enabled, crypto_hold_since, crypto_hold_open_hours, crypto_hold_verdict_hours.
 --   Retour arrière : 20261129_crypto_hold_kyc_rollback.sql (fonctions restaurées depuis public.function_backups, tag '19.2.0-before').
@@ -20,11 +19,11 @@
 insert into public.function_backups (tag, name, definition)
 select '19.2.0-before', p.oid::regprocedure::text, pg_get_functiondef(p.oid)
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-where n.nspname = 'public' and p.proname in ('crypto_withdraw_request', 'crypto_withdraw_overview', 'kyc_submit', 'kyc_status', 'admin_kyc_decide', 'admin_kyc_list');
+where n.nspname = 'public' and p.proname in ('crypto_withdraw_request', 'crypto_withdraw_overview', 'kyc_submit', 'kyc_status', 'admin_kyc_decide');
 
 -- 1. réglages
 insert into public.app_settings (key, value) values
-  ('crypto_hold_enabled', 'true'::jsonb),
+  ('crypto_hold_enabled', 'false'::jsonb),      -- installé INACTIF : activé (true) une fois l'application mise en ligne
   ('crypto_hold_since', to_jsonb('2026-11-29T00:00:00+00:00'::text)),
   ('crypto_hold_open_hours', '48'::jsonb),
   ('crypto_hold_verdict_hours', '24'::jsonb)
@@ -260,9 +259,8 @@ begin
   return n;
 end $function$;
 
--- 12. admin_kyc_list : + « decision » (mise de côté) et « release_at » (administrateurs seulement)
-drop function if exists public.admin_kyc_list(text, integer);
-create function public.admin_kyc_list(p_status text default 'PENDING'::text, p_limit integer default 100)
+-- 12. admin_kyc_queue (NOUVELLE fonction ; admin_kyc_list reste inchangée) : la file des vérifications + « decision » mise de côté et « release_at » (administrateurs seulement)
+create or replace function public.admin_kyc_queue(p_status text default 'PENDING'::text, p_limit integer default 100)
  returns table(id uuid, user_id uuid, yor_id text, full_name text, phone text, email text, status text, reason text, front_path text, back_path text, selfie_path text, created_at timestamp with time zone, decided_at timestamp with time zone, decision text, release_at timestamp with time zone)
  language plpgsql
  stable security definer
@@ -278,8 +276,8 @@ end $function$;
 
 -- 13. droits : les fonctions internes ne sont appelables par personne d'autre que la base ; les autres gardent « utilisateur connecté » (le contrôle de rôle est dans la fonction)
 revoke all on function public._crypto_hold_applies(uuid), public._crypto_hold_start(uuid), public._kyc_apply(uuid, boolean, text, uuid), public._kyc_release_due() from public, anon, authenticated;
-revoke all on function public.admin_kyc_list(text, integer) from public, anon;
-grant execute on function public.admin_kyc_list(text, integer) to authenticated;
+revoke all on function public.admin_kyc_queue(text, integer) from public, anon;
+grant execute on function public.admin_kyc_queue(text, integer) to authenticated;
 
 -- 14. tâche planifiée
 select cron.schedule('kyc-release', '* * * * *', $$select public._kyc_release_due()$$);

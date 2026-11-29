@@ -21,7 +21,7 @@ Object.assign(TR.en, {
   'px.edit':'Edit profile','px.personal':'Personal information','px.first':'First name','px.last':'Last name','px.phone':'Mobile number','px.email':'E-mail','px.country':'Country','px.accountId':'Account ID',
   'px.verif':'Account verification','px.kyc.VERIFIED':'Verified','px.kyc.PENDING':'Verification in progress','px.kyc.REJECTED':'Verification refused','px.kyc.UNVERIFIED':'Not verified',
   'px.kycD.VERIFIED':'Your identity has been confirmed by DYT.','px.kycD.PENDING':'Your documents are being reviewed. Nothing to do for now.',
-  'px.kycD.REJECTED':'Your verification was not accepted. Contact support to know what is needed.','px.kycD.UNVERIFIED':'Identity verification is not offered in the app yet. No document is requested for now.',
+  'px.kycD.REJECTED':'Your verification was not accepted. You can send a new one.','px.kycD.UNVERIFIED':'Confirm your identity to withdraw your crypto to another platform.',
   'px.security':'Security','px.pinChange':'Change personal code','px.pinChangeD':'6 digits, asked to confirm every transfer','px.pinOldT':'Current code','px.pinOldS':'Enter your current 6-digit code.','px.pinNewT':'New code','px.pinSame':'Choose a code different from the current one.','px.pinDone':'Personal code changed',
   'px.prefs':'Preferences','px.language':'Language','px.theme':'Theme','px.dispCur':'Display currency','px.support':'Help and information','px.version':'Version {v}',
   'px.save':'Save','px.saved':'Profile saved','px.nameErr':'Enter 1 to 60 letters (no digits).','px.readOnly':'Your mobile number identifies your account and your SMS confirmations. To change it, contact support.',
@@ -46,7 +46,7 @@ Object.assign(TR.fr, {
   'px.edit':'Modifier le profil','px.personal':'Informations personnelles','px.first':'Prénom','px.last':'Nom','px.phone':'Numéro de mobile','px.email':'E-mail','px.country':'Pays','px.accountId':'Identifiant du compte',
   'px.verif':'Vérification du compte','px.kyc.VERIFIED':'Vérifié','px.kyc.PENDING':'Vérification en cours','px.kyc.REJECTED':'Vérification refusée','px.kyc.UNVERIFIED':'Non vérifié',
   'px.kycD.VERIFIED':'Votre identité a été confirmée par DYT.','px.kycD.PENDING':'Vos documents sont en cours d’examen. Rien à faire pour le moment.',
-  'px.kycD.REJECTED':'Votre vérification n’a pas été acceptée. Contactez l’assistance pour savoir quoi fournir.','px.kycD.UNVERIFIED':'La vérification d’identité n’est pas encore proposée dans l’application. Aucun document n’est demandé pour le moment.',
+  'px.kycD.REJECTED':'Votre vérification n’a pas été acceptée. Vous pouvez en envoyer une nouvelle.','px.kycD.UNVERIFIED':'Confirmez votre identité pour retirer vos cryptos vers une autre plateforme.',
   'px.security':'Sécurité','px.pinChange':'Modifier le code personnel','px.pinChangeD':'6 chiffres, demandé pour confirmer chaque transfert','px.pinOldT':'Code actuel','px.pinOldS':'Saisissez votre code actuel à 6 chiffres.','px.pinNewT':'Nouveau code','px.pinSame':'Choisissez un code différent du code actuel.','px.pinDone':'Code personnel modifié',
   'px.prefs':'Préférences','px.language':'Langue','px.theme':'Thème','px.dispCur':'Devise d’affichage','px.support':'Aide et informations','px.version':'Version {v}',
   'px.save':'Enregistrer','px.saved':'Profil enregistré','px.nameErr':'Saisissez de 1 à 60 lettres (sans chiffres).','px.readOnly':'Votre numéro identifie votre compte et vos confirmations SMS. Pour le changer, contactez l’assistance.',
@@ -71,7 +71,7 @@ Object.assign(TR.ar, {
   'px.edit':'تعديل الملف','px.personal':'المعلومات الشخصية','px.first':'الاسم الأول','px.last':'اسم العائلة','px.phone':'رقم الهاتف','px.email':'البريد الإلكتروني','px.country':'الدولة','px.accountId':'معرّف الحساب',
   'px.verif':'التحقق من الحساب','px.kyc.VERIFIED':'تم التحقق','px.kyc.PENDING':'التحقق جارٍ','px.kyc.REJECTED':'رُفض التحقق','px.kyc.UNVERIFIED':'لم يتم التحقق',
   'px.kycD.VERIFIED':'تم تأكيد هويتك من قِبل DYT.','px.kycD.PENDING':'وثائقك قيد المراجعة. لا شيء مطلوب منك الآن.',
-  'px.kycD.REJECTED':'لم يُقبل التحقق. تواصل مع الدعم لمعرفة المطلوب.','px.kycD.UNVERIFIED':'التحقق من الهوية غير متاح في التطبيق بعد. لا تُطلب أي وثيقة حالياً.',
+  'px.kycD.REJECTED':'لم يُقبل التحقق. يمكنك إرسال تحقق جديد.','px.kycD.UNVERIFIED':'أكّد هويتك لسحب عملاتك الرقمية إلى منصة أخرى.',
   'px.security':'الأمان','px.pinChange':'تغيير الرمز الشخصي','px.pinChangeD':'6 أرقام، يُطلب لتأكيد كل تحويل','px.pinOldT':'الرمز الحالي','px.pinOldS':'أدخل رمزك الحالي المكوّن من 6 أرقام.','px.pinNewT':'الرمز الجديد','px.pinSame':'اختر رمزاً مختلفاً عن الرمز الحالي.','px.pinDone':'تم تغيير الرمز الشخصي',
   'px.prefs':'التفضيلات','px.language':'اللغة','px.theme':'المظهر','px.dispCur':'عملة العرض','px.support':'المساعدة والمعلومات','px.version':'الإصدار {v}',
   'px.save':'حفظ','px.saved':'تم حفظ الملف','px.nameErr':'أدخل من 1 إلى 60 حرفاً (بدون أرقام).','px.readOnly':'رقم هاتفك يعرّف حسابك ورسائل التأكيد. لتغييره تواصل مع الدعم.',
@@ -504,7 +504,7 @@ const Premium = (() => {
           (c ? info('globe', t('px.country'), '<span class="px-flag">' + flag(c.iso) + '</span> ' + escapeHtml(c[LANG] || c.en)) : '') +
           (yid ? info('wallet', t('px.accountId'), escapeHtml(yid), true) : '') +
         '</div>' +
-        settingsSection(t('px.verif')) + '<div class="settings-group"><div class="settings-row px-static"><div class="tile">' + icon('shield', 20) + '</div><div class="settings-row-body"><div class="settings-row-title">' + escapeHtml(t('px.kyc.' + kyc)) + '</div><div class="settings-row-sub">' + escapeHtml(t('px.kycD.' + kyc)) + '</div></div></div></div>' +
+        settingsSection(t('px.verif')) + '<div class="settings-group"><div class="settings-row px-static"><div class="tile">' + icon('shield', 20) + '</div><div class="settings-row-body"><div class="settings-row-title">' + escapeHtml(t('px.kyc.' + kyc)) + '</div><div class="settings-row-sub">' + escapeHtml(t('px.kycD.' + kyc)) + '</div></div></div>' + (kyc === 'VERIFIED' || kyc === 'PENDING' ? '' : '<button type="button" class="settings-row" data-nav="verify"><div class="tile">' + icon('shield', 20) + '</div><div class="settings-row-body"><div class="settings-row-title">' + escapeHtml(t('px.kycOpen')) + '</div></div></button>') + '</div>' +
         settingsSection(t('px.security')) + '<div class="settings-group">' +
           row('lock', t('px.pinChange'), t('px.pinChangeD'), 'data-px="pin"') +
           (typeof Mfa !== 'undefined' ? Mfa.row() : '') +
