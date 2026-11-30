@@ -27,11 +27,11 @@ const calls = page => page.evaluate(() => window.__transferCalls || []);
     await wait(1200);                                   /* a touch right after a form error is ignored by the app while it settles: wait ~1 s */
   });
   await ok('banque : compte OM + 21 chiffres (espaces ignorés), nom, montant → « Transfert confirmé » tout de suite, sans argent déplacé', async () => {
-    await page.fill('#at-bank', 'Bank Muscat'); await page.fill('#at-acc', 'OM81 0270 0000 0000 0004 821'); await page.fill('#at-name', 'Amira Al Said'); await page.fill('#at-amt', '150'); await page.fill('#at-tid', 'BM-778812');
+    await page.fill('#at-bank', 'Bank Muscat'); await page.fill('#at-acc', 'OM81 0270 0000 0000 0004 821'); await page.fill('#at-name', 'Amira Al Said'); await page.fill('#at-amt', '150');
     await page.click('#at-go'); await page.waitForSelector('#admin-transfer-done.active', { state: 'attached', timeout: 8000 }); await wait(1500);
     const c = (await calls(page))[0];
     assert.equal(c.p_channel, 'BANK'); assert.equal(c.p_bank, 'Bank Muscat'); assert.equal(c.p_account, 'OM810270000000000004821'); assert.equal(c.p_phone, null);
-    assert.equal(c.p_recipient, 'Amira Al Said'); assert.equal(c.p_amount, 150); assert.equal(c.p_tid, 'BM-778812'); assert.match(c.p_idempotency_key, /^[0-9a-f-]{36}$/);
+    assert.equal(c.p_recipient, 'Amira Al Said'); assert.equal(c.p_amount, 150); assert.equal(c.p_tid, null); assert.match(c.p_idempotency_key, /^[0-9a-f-]{36}$/);
     const t = await page.locator('#admin-transfer-done').innerText();
     assert.match(t, /Transfert confirmé/); assert.match(t, /150,000\s*OMR|150\.000\s*OMR/); assert.match(t, /Amira Al Said/); assert.match(t, /OMT0199/);
   });

@@ -1,3 +1,8 @@
+# DYT 19.3.8 — écran de transfert épuré
+
+- **Retirés de l'écran « Transfert »** (captures annotées du propriétaire) : la phrase d'introduction, les exemples écrits dans les champs « nom de la banque » et « compte / IBAN », le champ **« Référence (facultatif) »** avec son texte d'aide, et l'encadré « Confirmé tout de suite… ». L'écran de fin n'affiche plus de ligne de référence saisie ; le serveur reçoit `p_tid` vide.
+- Test mis à jour : `tests/ux/admin-transfer.test.mjs`.
+
 # DYT 19.3.7 — opérations crypto et transferts séparés
 
 - **L'onglet « Actifs » ne liste plus que les opérations crypto** (« Activité récente ») : les transferts de crédit et d'argent n'y sont plus mêlés (demande du propriétaire, capture de l'écran Portefeuille).
