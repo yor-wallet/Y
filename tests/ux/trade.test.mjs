@@ -26,7 +26,9 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     await page.click('#home .mq-body > .mq-row [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
     await page.evaluate(() => R.go('home', { force: true })); await wait(500);
     await page.click('#bottom-nav [data-nav="wallet"]'); await wait(700); assert.equal(await cur(page), 'wallet');
-    assert.ok(await page.locator('#wallet .lt-recent [data-action="view-tx"]').count() >= 1, 'les dernières opérations sont listées');
+    /* 19.3.7: « Actifs » lists the CRYPTO operations only (transfers have their own page): one is put in, a transfer must not show */
+    await page.evaluate(() => { const mk = (id, kind, asset) => ({ id, reference: 'REF-' + id, kind, type: kind, direction: 'OUT', status: 'SUCCESS', currency: 'OMR', amount: 5, fee: 0, vat: 0, total: 5, asset, confirm: asset ? 'ADMIN' : undefined, createdAt: Date.now() - 1000, beneficiary: { name: 'X' } }); Runtime.transactions = [mk('c9', 'CRYPTO_SWAP', 'USDT'), mk('t9', 'CREDIT_TOPUP')]; R.go('wallet', { force: true }); }); await wait(900);
+    assert.equal(await page.locator('#wallet .lt-recent [data-action="view-tx"]').count(), 1, 'seule l’opération crypto est listée');
     await page.click('#wallet .lt-recent [data-nav="history"]'); await wait(700); assert.equal(await cur(page), 'history');
   });
   await ok('Spot : logo, paire, état « En direct », carnet d’ordres et transactions qui arrivent', async () => {
