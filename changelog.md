@@ -1,3 +1,11 @@
+# DYT 19.3.4 — transfert d'argent par l'administrateur (banque ou numéro), confirmé tout de suite
+
+- **Nouvel écran « Transfert » pour l'administrateur** (accueil, à côté de « Crédit ») : choix **Compte bancaire** ou **Numéro de mobile**, nom de la banque et compte / IBAN (ou numéro omanais), nom du bénéficiaire, montant, référence facultative. « Transférer » enregistre l'opération **confirmée tout de suite**, comme le transfert de crédit, et affiche le reçu de l'opération.
+- **L'application ne déplace pas l'argent** : l'administrateur l'envoie lui-même depuis son compte, puis enregistre. Un autre compte ne voit pas le service.
+- **Serveur** : fonction `admin_transfer_send` (migration `20261202_admin_transfer_send.sql`, retour arrière `_rollback.sql`), réservée à `is_admin()`, avec clé d'idempotence (un envoi n'est jamais compté deux fois) et journal d'audit `TRANSFER_SENT`. Elle n'utilise ni `bank_send`, ni `fiat_send_external`, ni `intl_send` : ces circuits restent « en cours » avec simulation de démonstration et ne sont pas utilisés.
+- Vérifié sur la base réelle (annulé ensuite) : compte ordinaire refusé ; numéro et banque invalides refusés ; virement banque confirmé ; rejeu identique ; numéro « +968 9123 4567 » normalisé.
+- Tests : `tests/ux/admin-transfer.test.mjs` (accueil admin, champs vides, banque, numéro, utilisateur ordinaire, erreurs de page) ; `tests/ux/topup.test.mjs` met à jour la liste des boutons de l'accueil.
+
 # DYT 19.3.3 — le reçu sans ligne « Sécurité » ni mention « valide 30 s »
 
 - **Deux éléments de plus retirés du reçu**, à la demande du propriétaire (captures annotées d'un échange) : la ligne **« Sécurité — Code à 6 chiffres vérifié »** et la mention **« par le serveur · valide 30 s »** sous le prix fixé d'un échange (la ligne « Prix fixé » reste, avec son prix).

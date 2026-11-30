@@ -162,6 +162,15 @@
         meta: { confirm: 'DIRECT', topup: { operator: a.p_operator, operatorName: a.p_operator === 'OOREDOO' ? 'Ooredoo' : a.p_operator === 'OMANTEL' ? 'Omantel' : 'Vodafone', phone: a.p_phone, tid: tid } } }));
       return { ok: true, transaction_id: 'tx-tp' + n, reference: ref, status: 'CONFIRMED', operator: a.p_operator, phone: a.p_phone, amount: amt, tid: tid };
     },
+    /* 19.3.4 — money transfer to a bank account or a number, administrator only: confirmed right away, no wallet movement */
+    admin_transfer_send: function(a){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      (window.__transferCalls = window.__transferCalls || []).push(a);
+      var n = window.__transferCalls.length, ref = 'OMT0199' + (7000 + n), amt = Number(a.p_amount);
+      txs.unshift(tx(0, { id: 'tx-at' + n, reference: ref, kind: 'FIAT_EXTERNAL', direction: 'OUT', status: 'CONFIRMED', asset: 'OMR', amount: amt, total: amt, counterparty_name: a.p_recipient, counterparty_yor_id: null, created_at: new Date().toISOString(),
+        meta: { confirm: 'DIRECT', flow: 'ADMIN_DIRECT', channel: a.p_channel, recipientName: a.p_recipient, tid: a.p_tid || null } }));
+      return { ok: true, transaction_id: 'tx-at' + n, reference: ref, status: 'CONFIRMED', channel: a.p_channel, amount: amt, recipient: a.p_recipient, confirmed_at: new Date().toISOString() };
+    },
     /* 14.2 — internal crypto send: recorded PENDING (amount reserved), credited only when the administrator confirms */
     transfer_crypto: function(a){
       if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };

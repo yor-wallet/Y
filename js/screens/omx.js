@@ -190,7 +190,7 @@ const OMX = (() => {
         '<div class="mq-row" style="margin-top:6px' + I + '">' + (pct != null ? '<span class="mq-chip ' + (pct >= 0 ? 'mq-chip-up' : 'mq-chip-down') + '"><span class="mq-num">' + escapeHtml(omxPct(pct)) + '</span></span>' : '') +
           '<span class="mq-small">' + escapeHtml(mqT('today')) + '</span></div></div>' +
       '<div class="mq-actions">' + act2('deposit', 'down', mqT('deposit')) + act2('withdraw', 'up', mqT('withdraw')) + act2('send-internal', 'send', mqT('send'), true) + act2('exchange', 'swap', mqT('swap')) +
-        (Runtime.ctx && Runtime.ctx.role === 'admin' ? act2('topup', 'plus', t('tp.short')) : '') + '</div>' +
+        (Runtime.ctx && Runtime.ctx.role === 'admin' ? act2('topup', 'plus', t('tp.short')) + act2('admin-transfer', 'send', t('at.short')) : '') + '</div>' +
       '<div class="mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + '</span></div>' +
       '<div class="mq-card" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
     '</div></div>';
