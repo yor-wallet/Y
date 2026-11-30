@@ -1,5 +1,7 @@
 # DYT — portefeuille numérique
 
+© 2026 DYT — **tous droits réservés** : copie, reproduction et réutilisation interdites sans autorisation écrite (voir `LICENSE`).
+
 PWA statique (HTML / CSS / JS, sans framework) + application Android native + Supabase + Vercel.
 Production : https://yor-wallet.vercel.app · site vitrine : `/welcome` · pages légales : `/privacy.html`, `/terms.html`.
 
