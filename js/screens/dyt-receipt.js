@@ -14,6 +14,9 @@
      5. image PNG : une valeur longue (nom masqué de 40 signes) est réduite pour tenir sur sa ligne ;
      6. 19.3.1 — AUCUN bloc « Suivi » (la frise Soumis / En cours / Confirmé), à la demande du propriétaire : le statut reste dit par le badge, le titre et la pastille ;
         le ticket commence directement par « Détails ». (Retirés avec lui : la fonction track(), l'aide hm(), les textes « Suivi » et les noms d'étapes, et les règles .rc-track du CSS.)
+     7. 19.3.2 — à la demande du propriétaire (captures annotées), quatre éléments du kit n'existent plus : la pastille d'état sous le montant (« Vérifié par le serveur DYT »…), la note sous le ticket
+        (« Rien n'est « confirmé » tant que le serveur ne l'a pas confirmé… »), la ligne « Référence » (la référence reste dans le QR, l'image PNG et le texte de partage) et le bouton de copie du TID.
+        (Retirés avec eux : les textes chip / chipNoCredit / legal et les règles .rc-chip / .rc-legal du CSS.)
    ===================================================================== */
 (function (global) {
   'use strict';
@@ -29,7 +32,6 @@
         withdraw_bank: { submitted: 'Retrait demandé', pending: 'Retrait en vérification', confirmed: 'Retrait effectué', failed: 'Retrait refusé' },
         withdraw_crypto: { submitted: 'Retrait demandé', pending: 'Retrait en vérification', confirmed: 'Retrait envoyé', failed: 'Retrait refusé' }
       },
-      chip: { submitted: 'Reçu par le serveur', pending: 'Vérification avant crédit', confirmed: 'Vérifié par le serveur DYT', failed: 'Aucun montant débité' },
       type: { swap: 'Échange', deposit: 'Dépôt crypto', send: 'Envoi à un utilisateur', withdraw_bank: 'Retrait bancaire', withdraw_crypto: 'Retrait crypto' },
       k: { type: 'Type', date: 'Date et heure', ref: 'Référence', pay: 'Vous payez', get: 'Vous recevez', price: 'Prix fixé', priceNote: 'par le serveur · valide 30 s',
         fee: 'Frais', network: 'Réseau', from: 'Adresse d’origine', to: 'Adresse de destination', hash: 'Hash de transaction', recipient: 'Destinataire',
@@ -37,8 +39,7 @@
         pin: 'Code à 6 chiffres vérifié', reason: 'Motif', conf: 'Confirmations', details: 'Détails', account: 'Compte crédité' },
       free: 'Gratuit · 0 %', copied: 'Copié dans le presse-papiers', shared: 'Résumé copié — prêt à partager', saved: 'Image du reçu téléchargée',
       seal: 'Reçu authentique', sealP: 'Scannez le QR pour vérifier cette opération dans l’app DYT.',
-      legal: 'Rien n’est « confirmé » tant que le serveur ne l’a pas confirmé. Les cryptomonnaies sont volatiles.',
-      approx: '≈', yourWallet: 'Votre portefeuille DYT', chipNoCredit: 'Aucun montant crédité'
+      approx: '≈', yourWallet: 'Votre portefeuille DYT'
     },
     en: {
       receipt: 'Receipt', back: 'Back', share: 'Share', download: 'Download',
@@ -49,7 +50,6 @@
         withdraw_bank: { submitted: 'Withdrawal requested', pending: 'Withdrawal being checked', confirmed: 'Withdrawal completed', failed: 'Withdrawal declined' },
         withdraw_crypto: { submitted: 'Withdrawal requested', pending: 'Withdrawal being checked', confirmed: 'Withdrawal sent', failed: 'Withdrawal declined' }
       },
-      chip: { submitted: 'Received by the server', pending: 'Checked before credit', confirmed: 'Verified by the DYT server', failed: 'Nothing was debited' },
       type: { swap: 'Swap', deposit: 'Crypto deposit', send: 'Send to a user', withdraw_bank: 'Bank withdrawal', withdraw_crypto: 'Crypto withdrawal' },
       k: { type: 'Type', date: 'Date & time', ref: 'Reference', pay: 'You pay', get: 'You receive', price: 'Fixed price', priceNote: 'by the server · valid 30 s',
         fee: 'Fees', network: 'Network', from: 'From address', to: 'To address', hash: 'Transaction hash', recipient: 'Recipient',
@@ -57,8 +57,7 @@
         pin: '6-digit code verified', reason: 'Reason', conf: 'Confirmations', details: 'Details', account: 'Credited to' },
       free: 'Free · 0%', copied: 'Copied to clipboard', shared: 'Summary copied — ready to share', saved: 'Receipt image downloaded',
       seal: 'Authentic receipt', sealP: 'Scan the QR code to verify this operation in the DYT app.',
-      legal: 'Nothing is “confirmed” until the server has confirmed it. Cryptocurrencies are volatile.',
-      approx: '≈', yourWallet: 'Your DYT wallet', chipNoCredit: 'Nothing was credited'
+      approx: '≈', yourWallet: 'Your DYT wallet'
     },
     ar: {
       receipt: 'الإيصال', back: 'رجوع', share: 'مشاركة', download: 'تنزيل',
@@ -69,7 +68,6 @@
         withdraw_bank: { submitted: 'تم طلب السحب', pending: 'جارٍ التحقق من السحب', confirmed: 'تم السحب', failed: 'تم رفض السحب' },
         withdraw_crypto: { submitted: 'تم طلب السحب', pending: 'جارٍ التحقق من السحب', confirmed: 'تم إرسال السحب', failed: 'تم رفض السحب' }
       },
-      chip: { submitted: 'استلمه الخادم', pending: 'يتم التحقق قبل الإضافة', confirmed: 'تم التحقق من خادم DYT', failed: 'لم يتم خصم أي مبلغ' },
       type: { swap: 'تحويل', deposit: 'إيداع عملة رقمية', send: 'إرسال إلى مستخدم', withdraw_bank: 'سحب بنكي', withdraw_crypto: 'سحب عملة رقمية' },
       k: { type: 'النوع', date: 'التاريخ والوقت', ref: 'المرجع', pay: 'تدفع', get: 'تستلم', price: 'السعر الثابت', priceNote: 'من الخادم · صالح 30 ث',
         fee: 'الرسوم', network: 'الشبكة', from: 'عنوان المصدر', to: 'عنوان الوجهة', hash: 'معرّف المعاملة', recipient: 'المستلم',
@@ -77,8 +75,7 @@
         pin: 'تم التحقق من الرمز المكوّن من 6 أرقام', reason: 'السبب', conf: 'التأكيدات', details: 'التفاصيل', account: 'أُضيف إلى' },
       free: 'مجاني · 0٪', copied: 'تم النسخ', shared: 'تم نسخ الملخص للمشاركة', saved: 'تم تنزيل صورة الإيصال',
       seal: 'إيصال موثّق', sealP: 'امسح رمز QR للتحقق من هذه العملية في تطبيق DYT.',
-      legal: 'لا شيء «مؤكَّد» حتى يؤكده الخادم. العملات الرقمية متقلبة.',
-      approx: '≈', yourWallet: 'محفظتك في DYT', chipNoCredit: 'لم تتم إضافة أي مبلغ'
+      approx: '≈', yourWallet: 'محفظتك في DYT'
     }
   };
 
@@ -186,7 +183,7 @@
       add(T.k.operator, d.operator);
       add(T.k.number, d.number, { mono: 1 });
       add(T.k.name, d.name, { wrap: 1 });
-      add(T.k.tid, d.tid, { copy: d.tid, mono: 1 });
+      add(T.k.tid, d.tid, { mono: 1 });
     }
     if (d.type === 'transfer') {
       add(T.k.beneficiary, d.name);
@@ -200,7 +197,6 @@
     }
     if (d.pin) add(T.k.security, T.k.pin, { cls: 'ok' });
     if (d.status === 'failed' && d.reason) add(T.k.reason, d.reason);
-    add(T.k.ref, d.ref, { copy: d.ref, mono: 1 });
     return r;
   }
 
@@ -243,7 +239,7 @@
         + '<span class="swap-ic">' + svg('swap', 'rc-flip') + '</span>'
         + '<div class="side"><small>' + T.k.get + '</small><b class="num"><bdi>' + fmt(d.amount, d.decimals, lang) + ' ' + d.asset + '</bdi></b></div></div>';
     }
-    h += '<span class="rc-chip">' + (st === 'confirmed' ? svg('ok') .replace('<svg', '<svg width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:3"') : '') + (st === 'failed' && d.type === 'deposit' ? T.chipNoCredit : T.chip[st]) + '</span></header>';
+    h += '</header>';
     h += '<div class="rc-perf" aria-hidden="true"><i></i></div>';
     h += '<div class="rc-body"><p class="rc-section" style="--i:' + (i++) + '">' + T.k.details + '</p><dl style="margin:0">';
     R.forEach(function (r) {
@@ -254,7 +250,6 @@
     h += '</dl></div><div class="rc-perf" aria-hidden="true"><i></i></div>';
     h += '<footer class="rc-foot" style="--i:' + (i++) + '"><div class="rc-qr" role="img" aria-label="QR ' + esc(d.ref) + '">' + qrSVG('https://yor-wallet.vercel.app/#/receipt/' + d.ref) + '</div>'
       + '<div class="rc-seal"><b>' + SHIELD + T.seal + '</b>' + T.sealP + '</div></footer></article>';
-    h += '<p class="rc-legal">' + T.legal + '</p>';
     h += '<div class="rc-actions"><button class="rc-btn" type="button" data-act="share">' + svg('share') + T.share + '</button>'
       + '<button class="rc-btn primary" type="button" data-act="png">' + svg('down') + T.download + '</button></div>';
     h += '<div class="rc-toast" role="status" aria-live="polite"></div>';

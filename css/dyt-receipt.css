@@ -3,7 +3,7 @@
    Tokens alignés sur yor-wallet.vercel.app (/css/dyt-mq.css)
    ---------------------------------------------------------------------
    19.3.0 — copie du kit du propriétaire (brand/dyt-kit/receipt/dyt-receipt.css). INCHANGÉE, sauf : les six @font-face sont retirés (css/dyt-fonts.css déclare les mêmes fichiers,
-   octet pour octet) ; la règle « .rc-wrap » en fin de fichier s'ajoute (nom masqué qui passe à la ligne) ; 19.3.1 : les règles de la frise « Suivi » (.rc-track) sont retirées, le bloc n'existe plus.
+   octet pour octet) ; la règle « .rc-wrap » en fin de fichier s'ajoute (nom masqué qui passe à la ligne) ; 19.3.1 : les règles de la frise « Suivi » (.rc-track) sont retirées, le bloc n'existe plus. 19.3.2 : les règles de la pastille d'état (.rc-chip) et de la note sous le ticket (.rc-legal) sont retirées aussi.
    Ce fichier n'est PAS dans le paquet css/app.css : js/screens/receipt.js le lit et le pose dans un shadow root, si bien que le CSS de l'application (très spécifique) ne peut pas
    toucher le reçu : il s'affiche exactement comme dans le kit.
    ===================================================================== */
@@ -84,9 +84,6 @@
 .rc-amount .sign-in{color:var(--rc-up)}
 [data-status=failed] .rc-amount{color:var(--rc-faint)}[data-status=failed] .rc-amount .cnt{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:color-mix(in srgb,var(--rc-down) 70%,transparent)}[data-status=failed] .rc-amount .sign-in{color:inherit}
 .rc-fiat{margin:8px 0 0;color:var(--rc-faint);font-size:14px;font-weight:500}
-.rc-chip{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;
-  background:color-mix(in srgb,var(--rc-status) 14%,transparent);color:var(--rc-status);border:1px solid color-mix(in srgb,var(--rc-status) 30%,transparent)}
-[data-theme=light][data-status=confirmed] .rc-chip{color:#3E5200;background:color-mix(in srgb,var(--rc-accent) 40%,transparent)}
 
 /* Swap : paire de/vers */
 .rc-pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:18px 0 0}
@@ -131,7 +128,6 @@
 .rc-seal{font-size:12.5px;color:var(--rc-faint);line-height:1.45}
 .rc-seal b{display:flex;align-items:center;gap:6px;color:var(--rc-text);font-size:13.5px;margin-bottom:3px}
 .rc-seal b svg{width:16px;height:16px;fill:var(--rc-accent);flex:none}
-.rc-legal{font-size:11px;color:var(--rc-faint);text-align:center;margin:14px 8px 0;line-height:1.5}
 
 /* Actions */
 .rc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
@@ -175,9 +171,9 @@
 .dyt-rc.is-anim[data-status=confirmed] .rc-badge .ring{animation:rc-ring 900ms var(--rc-ease-out) 620ms both}
 .dyt-rc.is-anim[data-status=confirmed] .rc-badge .ring.r2{animation-delay:820ms}
 .dyt-rc.is-anim[data-status=failed] .rc-badge{animation:rc-shake 420ms var(--rc-ease-io) 700ms both}
-.dyt-rc.is-anim .rc-title,.dyt-rc.is-anim .rc-amount,.dyt-rc.is-anim .rc-fiat,.dyt-rc.is-anim .rc-chip,.dyt-rc.is-anim .rc-pair{animation:rc-fade-up 420ms var(--rc-ease-out) both}
+.dyt-rc.is-anim .rc-title,.dyt-rc.is-anim .rc-amount,.dyt-rc.is-anim .rc-fiat,.dyt-rc.is-anim .rc-pair{animation:rc-fade-up 420ms var(--rc-ease-out) both}
 .dyt-rc.is-anim .rc-title{animation-delay:300ms}.dyt-rc.is-anim .rc-amount{animation-delay:360ms}.dyt-rc.is-anim [data-status=failed] .rc-amount{color:var(--rc-faint)}[data-status=failed] .rc-amount .cnt{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:color-mix(in srgb,var(--rc-down) 70%,transparent)}[data-status=failed] .rc-amount .sign-in{color:inherit}
-.rc-fiat{animation-delay:420ms}.dyt-rc.is-anim .rc-chip{animation-delay:480ms}.dyt-rc.is-anim .rc-pair{animation-delay:520ms}
+.rc-fiat{animation-delay:420ms}.dyt-rc.is-anim .rc-pair{animation-delay:520ms}
 .dyt-rc.is-anim .rc-row,.dyt-rc.is-anim .rc-section,.dyt-rc.is-anim .rc-foot{animation:rc-fade-up 380ms var(--rc-ease-out) both;animation-delay:calc(560ms + var(--i,0) * 45ms)}
 .dyt-rc.is-anim .rc-actions{animation:rc-fade-up 420ms var(--rc-ease-out) 1100ms both}
 .dyt-rc.is-anim[data-status=confirmed] .rc-shine{animation:rc-shine 1300ms var(--rc-ease-io) 1150ms both}

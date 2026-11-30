@@ -1,3 +1,10 @@
+# DYT 19.3.2 — le reçu sans pastille, sans note, sans ligne « Référence »
+
+- **Quatre éléments retirés du reçu**, à la demande du propriétaire (captures annotées) : la **pastille d'état** sous le montant (« Vérifié par le serveur DYT », « Vérification avant crédit »…), la **note sous le ticket** (« Rien n'est « confirmé » tant que le serveur ne l'a pas confirmé. Les cryptomonnaies sont volatiles. »), la **ligne « Référence »** et le **bouton de copie du TID** (le TID reste affiché).
+- Partout : FR / EN / AR, sombre et clair, tous les types et tous les statuts. Le statut reste dit par le badge et le titre (« Échange en cours », « Crédit transféré »…) ; « Confirmé » n'apparaît toujours qu'après le serveur.
+- La référence n'est plus écrite dans la liste, mais elle reste dans le **QR** (lien `#/receipt/<réf>`), sur l'**image PNG** (à côté du QR) et dans le **texte de partage**.
+- Code : `js/screens/dyt-receipt.js` (écart n° 7 documenté en tête de fichier) et `css/dyt-receipt.css` (règles `.rc-chip` / `.rc-legal` retirées). Le kit d'origine `brand/dyt-kit/` n'est pas touché ; `receipt-kit` compare toujours pixel par pixel à la démo du kit, qui perd exactement les mêmes éléments.
+
 # DYT 19.3.1 — plus de bloc « Suivi » sur le reçu
 
 - **Le bloc « Suivi » (la frise Soumis / En cours / Confirmé, avec ses trois heures) est retiré du reçu**, à la demande du propriétaire (captures annotées). Le ticket garde le badge, le titre, le montant, la pastille de vérification, puis commence directement par **Détails**, le QR et les boutons « Partager » / « Télécharger ». Le statut reste dit par le badge, le titre et la pastille (rien n'est dit « Confirmé » avant le serveur).

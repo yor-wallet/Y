@@ -1,7 +1,8 @@
 /* DYT 19.3.0 — le reçu du kit du propriétaire (brand/dyt-kit), branché sur les vraies données.
    1. FIDÉLITÉ : le composant de l'application (shadow root + css/dyt-receipt.css + js/screens/dyt-receipt.js) est comparé PIXEL PAR PIXEL à la démo ORIGINALE du kit
       (brand/dyt-kit/receipt/*, page propre de même largeur) : 5 types, 4 statuts, FR / EN / AR, sombre et clair — même taille, presque aucun pixel différent.
-      Seul écart voulu (19.3.1, demande du propriétaire) : le bloc « Suivi » (frise Soumis / En cours / Confirmé) n'existe plus ; la référence le perd aussi (le titre « Suivi » et la frise).
+      Écarts voulus (demande du propriétaire) : 19.3.1 le bloc « Suivi » (frise Soumis / En cours / Confirmé) n'existe plus ; 19.3.2 la pastille d'état, la note sous le ticket et la ligne « Référence » non plus
+      (et le bouton de copie du TID). La référence perd exactement les mêmes éléments, rien d'autre.
    2. DONNÉES : statut = celui du serveur (jamais « Confirmé » avant lui), aucune ligne inventée, nom enregistré + numéro, motif de refus lu dans les notifications,
       lien / QR « #/receipt/<réf> » qui ouvre le bon reçu (ou « introuvable »), pas de rejeu de l'animation, retraits, image PNG téléchargée. */
 import assert from 'node:assert/strict';
@@ -16,6 +17,8 @@ const BG = { dark: '#090B09', light: '#EEF1E8' };
 /* the text of the receipt (it lives in a shadow root) */
 const txt = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerText : ''; });
 const html = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerHTML : ''; });
+/* since 19.3.2 the reference is not written in the list any more: the receipt that is open is told by the label of its QR (« QR <réf> ») */
+const qrRef = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const q = h && h.shadowRoot && h.shadowRoot.querySelector('.rc-qr'); return q ? q.getAttribute('aria-label') : ''; });
 async function diffPng(page, a, b){
   return page.evaluate(async ([x, y]) => {
     const load = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'data:image/png;base64,' + s; });
@@ -53,7 +56,9 @@ for (const key of Object.keys(MATRIX)) {
     await ok(`${key} · ${type} · ${status}`, async () => {
       await rp.evaluate(([t, st, l, th]) => {
         DYTReceipt.mount(document.getElementById('rc'), Object.assign({}, DYTReceipt.samples[t], { status: st }), { lang: l, theme: th, animate: false });
-        const tk = document.querySelector('#rc .rc-track'); tk.previousElementSibling.remove(); tk.remove();       /* 19.3.1: the owner dropped the « Suivi » block — the reference loses the same two elements, nothing else */
+        const root = document.getElementById('rc'), tk = root.querySelector('.rc-track'); tk.previousElementSibling.remove(); tk.remove();      /* 19.3.1: the owner dropped the « Suivi » block … */
+        root.querySelector('.rc-chip').remove(); root.querySelector('.rc-legal').remove();                                                           /* … 19.3.2: the state pill and the note under the ticket … */
+        const ref = DYTReceipt.samples[t].ref; [...root.querySelectorAll('.rc-row')].filter(r => { const b = r.querySelector('.rc-copy'); return b && b.dataset.copy === ref; }).forEach(r => r.remove());   /* … and the « Référence » row: the reference loses the same elements, nothing else */
       }, [type, status, lang, theme]);
       await rp.evaluate(() => document.fonts.ready); await wait(250);
       const ref = await (await rp.$('#rc')).screenshot();
@@ -94,7 +99,7 @@ console.log('\n[données réelles — français]');
       swap: { from_asset: 'USDT', from_amount: 250, to_asset: 'BTC', to_amount: 0.00262, price: 0.00001048, usd_value: 250, to_network: 'bitcoin' } });
     const t = await txt(page);
     assert.match(t, /Échange confirmé/); assert.match(t, /\+0,00262\s*BTC/); assert.match(t, /Vous payez\s+250,00 USDT/); assert.match(t, /Vous recevez\s+0,00262 BTC/);
-    assert.match(t, /1 BTC = 95\D?4\d\d,\d\d USDT/, t); assert.match(t, /Gratuit/); assert.match(t, /Code à 6 chiffres vérifié/); assert.match(t, /Vérifié par le serveur DYT/); assert.match(t, /≈\s*250,00\s*\$/);
+    assert.match(t, /1 BTC = 95\D?4\d\d,\d\d USDT/, t); assert.match(t, /Gratuit/); assert.match(t, /Code à 6 chiffres vérifié/); assert.doesNotMatch(t, /Vérifié par le serveur|Rien n’est|volatiles|Référence/, 'no state pill, no note under the ticket, no « Référence » row (owner, 19.3.2)'); assert.match(t, /≈\s*250,00\s*\$/);
     assert.ok((await html(page)).includes('<svg viewBox="0 0 '), 'the QR is drawn');
     assert.doesNotMatch(t, /Suivi|Soumis/, 'no « Suivi » block (owner, 19.3.1)'); assert.ok(!(await html(page)).includes('rc-track'), 'no tracking line in the markup');
     assert.match(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.querySelector('.rc-body .rc-section').textContent), /Détails/, 'the ticket body starts with « Détails »');
@@ -103,7 +108,7 @@ console.log('\n[données réelles — français]');
     await open({ id: 'tx-sw2', reference: 'OMS-1002', kind: 'CRYPTO_SWAP', type: 'CRYPTO_SWAP', direction: 'OUT', status: 'PENDING', currency: 'OMR', amount: 100, fee: 0, vat: 0, total: 100, asset: 'USDT', createdAt: NOW - 60e3,
       swap: { from_asset: 'USDT', from_amount: 100, to_asset: 'ETH', to_amount: 0.0285, price: 0.000285, usd_value: 100 } });
     const t = await txt(page);
-    assert.match(t, /Échange en cours/); assert.match(t, /Vérification avant crédit/); assert.doesNotMatch(t, /Échange confirmé|Vérifié par le serveur DYT/);
+    assert.match(t, /Échange en cours/); assert.doesNotMatch(t, /Échange confirmé|Vérifié par le serveur|Vérification avant crédit/);
     assert.equal(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.getElementById('rc-root').dataset.status), 'pending');
     assert.doesNotMatch(t, /Confirmé/, 'the word « Confirmé » does not appear before the server says so');
     assert.doesNotMatch(t, /administrat|admin/i, 'the person never reads who decides');
@@ -122,6 +127,7 @@ console.log('\n[données réelles — français]');
       beneficiary: { name: 'Vodafone · 96879340117' }, topupPhone: '96879340117', topup: { operatorName: 'Vodafone', phone: '96879340117', tid: '840322602199231001' } });
     const t = await txt(page);
     assert.match(t, /Crédit transféré/); assert.match(t, /Opérateur\s+Vodafone/); assert.match(t, /Numéro\s+\+968 7934 0117/); assert.ok(t.includes(NAME), 'the exact name'); assert.match(t, /TID\s+840322602199231001/);
+    assert.equal(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.querySelectorAll('.rc-copy, .rc-chip, .rc-legal').length), 0, 'no copy button on the TID, no state pill, no note under the ticket (owner, 19.3.2)'); assert.doesNotMatch(t, /Référence/);
     assert.match(t, /−10,000\s*OMR/); assert.match(t, /≈\s*26,01\s*\$/);
     assert.equal(await page.evaluate(() => { const r = document.querySelector('#rcx').shadowRoot.getElementById('rc-root'); return [...r.querySelectorAll('.rc-row')].every(d => d.scrollWidth <= d.clientWidth + 1); }), true, 'no row overflows');
   });
@@ -143,8 +149,8 @@ console.log('\n[données réelles — français]');
     await open({ id: 'tx-a', reference: 'OMA-6001', kind: 'ADMIN_DEPOSIT', type: 'ADMIN_DEPOSIT', direction: 'IN', status: 'SUCCESS', currency: 'OMR', amount: 1, fee: 0, vat: 0, total: 1, createdAt: NOW, beneficiary: { name: 'Live X Digitale' } });
     assert.equal(await page.evaluate(() => location.hash), '#/receipt/OMA-6001');
     await page.evaluate(() => ReceiptView.openRef('FRD-TX100001'));
-    await page.waitForFunction(() => /FRD-TX100001/.test((document.querySelector('#rcx').shadowRoot.getElementById('rc-root') || { innerText: '' }).innerText), null, { timeout: 8000 });
-    assert.doesNotMatch(await txt(page), /OMA-6001/); assert.equal(await page.evaluate(() => location.hash), '#/receipt/FRD-TX100001');
+    await page.waitForFunction(() => { const h = document.querySelector('#rcx'), q = h && h.shadowRoot && h.shadowRoot.querySelector('.rc-qr'); return !!q && /FRD-TX100001/.test(q.getAttribute('aria-label')); }, null, { timeout: 8000 });
+    assert.doesNotMatch(await qrRef(page), /OMA-6001/); assert.equal(await page.evaluate(() => location.hash), '#/receipt/FRD-TX100001');
     await page.evaluate(() => ReceiptView.openRef('OMX-INCONNU-1'));
     await page.waitForFunction(() => /Reçu introuvable/.test((document.getElementById('rcx-gone') || { innerText: '' }).innerText), null, { timeout: 8000 });
     assert.equal(await page.locator('#rcx-gone [data-rcx="home"]').count(), 1); assert.equal(await txt(page), '');
@@ -183,7 +189,7 @@ console.log('\n[lien / QR à l’ouverture de l’application]');
   await ok('l’adresse du QR ouvre directement le reçu de cette opération, rempli par le serveur', async () => {
     await page.waitForSelector('#rcx .rc-ticket', { timeout: 12000 }); await wait(500);
     assert.equal(await page.evaluate(() => R.current()), 'receipt');
-    const t = await txt(page); assert.match(t, /FRD-TX100003/); assert.match(t, /Transfert effectué|Transfert en cours/); assert.match(t, /Salim Al Harthy|Maryam Al Balushi|Noor Al Lawati|Hamad Al Siyabi|Khalid Al Rawahi|Fatma Al Kindi/);
+    const t = await txt(page); assert.match(await qrRef(page), /FRD-TX100003/); assert.match(t, /Transfert effectué|Transfert en cours/); assert.match(t, /Salim Al Harthy|Maryam Al Balushi|Noor Al Lawati|Hamad Al Siyabi|Khalid Al Rawahi|Fatma Al Kindi/);
     assert.ok((await page.evaluate(() => location.hash)).endsWith('FRD-TX100003'));
   });
   await ok('pas d’erreur de page', async () => assert.deepEqual(logs, []));
@@ -209,7 +215,7 @@ console.log('\n[retraits — le reçu s’ouvre depuis le suivi]');
     await page.click('#withdraw-track [data-wd="receipt"]'); await page.waitForSelector('#rcx .rc-ticket', { timeout: 8000 }); await wait(2300);
     const t = await txt(page);
     assert.match(t, /Withdrawal sent/); assert.match(t, /−40\.00\s*USDT/); assert.match(t, /Network\s+TRON/); assert.match(t, /To address\s+TR7NHq…jLj6t|TR7NHq…Lj6t/); assert.match(t, /Total debited\s+41\.00 USDT/); assert.match(t, /Transaction hash\s+0?x?aaaaaa…aaaa/);
-    assert.match(t, /Verified by the DYT server/); assert.match(t, /6-digit code verified/);
+    assert.doesNotMatch(t, /Verified by the DYT server|Reference/); assert.match(t, /6-digit code verified/);
     await page.locator('#rcx .rc-top .rc-icon-btn').first().click(); await wait(700);
     assert.equal(await page.evaluate(() => R.current()), 'withdraw-track');
   });
@@ -219,7 +225,7 @@ console.log('\n[retraits — le reçu s’ouvre depuis le suivi]');
         status: 'CANCELLED', admin_note: null, paid_ref: null, created_at: new Date(Date.now() - 7200e3).toISOString(), decided_at: null, paid_at: null }] }; OMXWithdraw.open('bank', 'b1'); });
     await page.waitForSelector('#withdraw-track [data-wd="receipt"]'); await page.click('#withdraw-track [data-wd="receipt"]'); await page.waitForSelector('#rcx .rc-ticket'); await wait(2300);
     const t = await txt(page);
-    assert.match(t, /Cancelled/); assert.match(t, /Reason\s+Cancelled — the amount was returned to your balance/); assert.match(t, /OM81 •••• •••• 4821/); assert.doesNotMatch(t, /0270000000000004821|0123456789/); assert.match(t, /Beneficiary\s+Amira Al Said/); assert.match(t, /Nothing was debited/);
+    assert.match(t, /Cancelled/); assert.match(t, /Reason\s+Cancelled — the amount was returned to your balance/); assert.match(t, /OM81 •••• •••• 4821/); assert.doesNotMatch(t, /0270000000000004821|0123456789/); assert.match(t, /Beneficiary\s+Amira Al Said/); assert.doesNotMatch(t, /Nothing was debited/);
   });
   await ok('pas d’erreur de page', async () => assert.deepEqual(logs, []));
   await ctx.close();
