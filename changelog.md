@@ -1,3 +1,10 @@
+# DYT 19.3.3 — le reçu sans ligne « Sécurité » ni mention « valide 30 s »
+
+- **Deux éléments de plus retirés du reçu**, à la demande du propriétaire (captures annotées d'un échange) : la ligne **« Sécurité — Code à 6 chiffres vérifié »** et la mention **« par le serveur · valide 30 s »** sous le prix fixé d'un échange (la ligne « Prix fixé » reste, avec son prix).
+- Partout : FR / EN / AR, sombre et clair, tous les types d'opération (échange, envoi, retrait…). L'image PNG suit la même liste de lignes.
+- Déjà retirés avant (19.3.1 et 19.3.2) : la frise « Suivi », la pastille d'état (« Vérifié par le serveur DYT »), la note sous le ticket, la ligne « Référence » et la copie du TID. Un téléphone qui les montre encore affiche une ancienne version en cache : fermer complètement l'application et la rouvrir.
+- Code : `js/screens/dyt-receipt.js` (écart n° 8 documenté en tête de fichier ; textes `security` / `pin` / `priceNote` retirés) et `js/screens/receipt.js` (le champ `pin` n'est plus envoyé). `receipt-kit` compare toujours pixel par pixel à la démo du kit, qui perd exactement les mêmes éléments.
+
 # DYT 19.3.2 (base de données, 30/11) — les transferts d'argent sont réservés à l'administrateur, côté serveur
 
 - **Décision du propriétaire** : le transfert de crédit et le transfert d'argent (par banque ou par numéro) ne sont accessibles qu'à l'administrateur. Le transfert de crédit l'était déjà (`admin_topup_send` contrôle `is_admin()`, `credit_topup_request` est fermé). Les écrans de transfert d'argent sont retirés de l'application depuis 17.3.0, **mais les fonctions serveur `bank_send`, `fiat_send_external`, `intl_send` et `transfer_fiat` restaient appelables par n'importe quel compte connecté** (appel direct de l'API : débit du compte et transfert « en cours » que personne ne paie).

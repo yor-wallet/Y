@@ -17,6 +17,8 @@
      7. 19.3.2 — à la demande du propriétaire (captures annotées), quatre éléments du kit n'existent plus : la pastille d'état sous le montant (« Vérifié par le serveur DYT »…), la note sous le ticket
         (« Rien n'est « confirmé » tant que le serveur ne l'a pas confirmé… »), la ligne « Référence » (la référence reste dans le QR, l'image PNG et le texte de partage) et le bouton de copie du TID.
         (Retirés avec eux : les textes chip / chipNoCredit / legal et les règles .rc-chip / .rc-legal du CSS.)
+     8. 19.3.3 — à la demande du propriétaire (captures annotées d'un échange), deux éléments de plus n'existent plus : la ligne « Sécurité — Code à 6 chiffres vérifié » (le champ pin n'est plus lu)
+        et la mention « par le serveur · valide 30 s » sous le prix fixé d'un échange (la ligne « Prix fixé » reste). (Retirés avec eux : les textes security / pin / priceNote.)
    ===================================================================== */
 (function (global) {
   'use strict';
@@ -33,10 +35,10 @@
         withdraw_crypto: { submitted: 'Retrait demandé', pending: 'Retrait en vérification', confirmed: 'Retrait envoyé', failed: 'Retrait refusé' }
       },
       type: { swap: 'Échange', deposit: 'Dépôt crypto', send: 'Envoi à un utilisateur', withdraw_bank: 'Retrait bancaire', withdraw_crypto: 'Retrait crypto' },
-      k: { type: 'Type', date: 'Date et heure', ref: 'Référence', pay: 'Vous payez', get: 'Vous recevez', price: 'Prix fixé', priceNote: 'par le serveur · valide 30 s',
+      k: { type: 'Type', date: 'Date et heure', ref: 'Référence', pay: 'Vous payez', get: 'Vous recevez', price: 'Prix fixé',
         fee: 'Frais', network: 'Réseau', from: 'Adresse d’origine', to: 'Adresse de destination', hash: 'Hash de transaction', recipient: 'Destinataire',
-        bank: 'Banque', iban: 'Compte (IBAN)', beneficiary: 'Bénéficiaire', netFee: 'Frais de réseau', total: 'Total débité', security: 'Sécurité',
-        pin: 'Code à 6 chiffres vérifié', reason: 'Motif', conf: 'Confirmations', details: 'Détails', account: 'Compte crédité' },
+        bank: 'Banque', iban: 'Compte (IBAN)', beneficiary: 'Bénéficiaire', netFee: 'Frais de réseau', total: 'Total débité',
+        reason: 'Motif', conf: 'Confirmations', details: 'Détails', account: 'Compte crédité' },
       free: 'Gratuit · 0 %', copied: 'Copié dans le presse-papiers', shared: 'Résumé copié — prêt à partager', saved: 'Image du reçu téléchargée',
       seal: 'Reçu authentique', sealP: 'Scannez le QR pour vérifier cette opération dans l’app DYT.',
       approx: '≈', yourWallet: 'Votre portefeuille DYT'
@@ -51,10 +53,10 @@
         withdraw_crypto: { submitted: 'Withdrawal requested', pending: 'Withdrawal being checked', confirmed: 'Withdrawal sent', failed: 'Withdrawal declined' }
       },
       type: { swap: 'Swap', deposit: 'Crypto deposit', send: 'Send to a user', withdraw_bank: 'Bank withdrawal', withdraw_crypto: 'Crypto withdrawal' },
-      k: { type: 'Type', date: 'Date & time', ref: 'Reference', pay: 'You pay', get: 'You receive', price: 'Fixed price', priceNote: 'by the server · valid 30 s',
+      k: { type: 'Type', date: 'Date & time', ref: 'Reference', pay: 'You pay', get: 'You receive', price: 'Fixed price',
         fee: 'Fees', network: 'Network', from: 'From address', to: 'To address', hash: 'Transaction hash', recipient: 'Recipient',
-        bank: 'Bank', iban: 'Account (IBAN)', beneficiary: 'Beneficiary', netFee: 'Network fee', total: 'Total debited', security: 'Security',
-        pin: '6-digit code verified', reason: 'Reason', conf: 'Confirmations', details: 'Details', account: 'Credited to' },
+        bank: 'Bank', iban: 'Account (IBAN)', beneficiary: 'Beneficiary', netFee: 'Network fee', total: 'Total debited',
+        reason: 'Reason', conf: 'Confirmations', details: 'Details', account: 'Credited to' },
       free: 'Free · 0%', copied: 'Copied to clipboard', shared: 'Summary copied — ready to share', saved: 'Receipt image downloaded',
       seal: 'Authentic receipt', sealP: 'Scan the QR code to verify this operation in the DYT app.',
       approx: '≈', yourWallet: 'Your DYT wallet'
@@ -69,10 +71,10 @@
         withdraw_crypto: { submitted: 'تم طلب السحب', pending: 'جارٍ التحقق من السحب', confirmed: 'تم إرسال السحب', failed: 'تم رفض السحب' }
       },
       type: { swap: 'تحويل', deposit: 'إيداع عملة رقمية', send: 'إرسال إلى مستخدم', withdraw_bank: 'سحب بنكي', withdraw_crypto: 'سحب عملة رقمية' },
-      k: { type: 'النوع', date: 'التاريخ والوقت', ref: 'المرجع', pay: 'تدفع', get: 'تستلم', price: 'السعر الثابت', priceNote: 'من الخادم · صالح 30 ث',
+      k: { type: 'النوع', date: 'التاريخ والوقت', ref: 'المرجع', pay: 'تدفع', get: 'تستلم', price: 'السعر الثابت',
         fee: 'الرسوم', network: 'الشبكة', from: 'عنوان المصدر', to: 'عنوان الوجهة', hash: 'معرّف المعاملة', recipient: 'المستلم',
-        bank: 'البنك', iban: 'الحساب (IBAN)', beneficiary: 'المستفيد', netFee: 'رسوم الشبكة', total: 'إجمالي الخصم', security: 'الأمان',
-        pin: 'تم التحقق من الرمز المكوّن من 6 أرقام', reason: 'السبب', conf: 'التأكيدات', details: 'التفاصيل', account: 'أُضيف إلى' },
+        bank: 'البنك', iban: 'الحساب (IBAN)', beneficiary: 'المستفيد', netFee: 'رسوم الشبكة', total: 'إجمالي الخصم',
+        reason: 'السبب', conf: 'التأكيدات', details: 'التفاصيل', account: 'أُضيف إلى' },
       free: 'مجاني · 0٪', copied: 'تم النسخ', shared: 'تم نسخ الملخص للمشاركة', saved: 'تم تنزيل صورة الإيصال',
       seal: 'إيصال موثّق', sealP: 'امسح رمز QR للتحقق من هذه العملية في تطبيق DYT.',
       approx: '≈', yourWallet: 'محفظتك في DYT'
@@ -151,7 +153,7 @@
     add(T.k.type, T.type[d.type]);
     if (d.times && d.times[0]) add(T.k.date, dt(d.times[0], lang));
     if (d.type === 'swap') {
-      if (d.price) add(T.k.price, '1 ' + (d.priceBase || d.asset) + ' = ' + fmt(d.price, d.priceDec != null ? d.priceDec : 2, lang) + ' ' + d.priceAsset, { sub: T.k.priceNote });
+      if (d.price) add(T.k.price, '1 ' + (d.priceBase || d.asset) + ' = ' + fmt(d.price, d.priceDec != null ? d.priceDec : 2, lang) + ' ' + d.priceAsset);
       add(T.k.fee, d.fee > 0 ? feeTxt(d.fee, d.feeDec != null ? d.feeDec : 2, d.feeAsset || d.asset) : T.free, { cls: d.fee > 0 ? '' : 'hl' });
     }
     if (d.type === 'deposit') {
@@ -195,7 +197,6 @@
     if (d.type === 'credit') {
       add(T.k.source, d.source);
     }
-    if (d.pin) add(T.k.security, T.k.pin, { cls: 'ok' });
     if (d.status === 'failed' && d.reason) add(T.k.reason, d.reason);
     return r;
   }

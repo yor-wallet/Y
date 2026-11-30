@@ -236,7 +236,7 @@ function rcOperation(r, tx){
     const fromAmt = Number(sw.from_amount != null ? sw.from_amount : amount), toAmt = Number(sw.to_amount);
     const p = Number(sw.price) > 0 ? Number(sw.price) : (fromAmt > 0 && toAmt > 0 ? toAmt / fromAmt : 0);
     op = { type: 'swap', direction: 'in', amount: toAmt, asset: toA, decimals: rcDec(toA, toAmt), pay: { amount: fromAmt, asset: fromA, decimals: rcDec(fromA, fromAmt) },
-      fee: Number(r.fee) || 0, feeAsset: fromA, feeDec: rcDec(fromA, r.fee), pin: true,
+      fee: Number(r.fee) || 0, feeAsset: fromA, feeDec: rcDec(fromA, r.fee),
       fiat: sw.usd_value > 0 ? Number(sw.usd_value) : fiat(fromAmt, fromA) };
     if (p > 0){ const big = p >= 1; op.priceBase = big ? fromA : toA; op.priceAsset = big ? toA : fromA; op.price = big ? p : 1 / p; op.priceDec = rcDec(op.priceAsset, op.price); }
   } else if (kind === 'CREDIT_TOPUP'){
@@ -245,14 +245,14 @@ function rcOperation(r, tx){
     op = { type: 'topup', direction: 'out', amount, asset: 'OMR', decimals: 3, fiat: fiat(amount, 'OMR'),
       operator: tp.operatorName || String(bn.name || '').split(' · ')[0] || '', number: phone ? formatPhoneIntl(String(phone)) : '', name: receiptSavedName(phone), tid: tp.tid || '' };
   } else if (/^(CRYPTO_SEND|CRYPTO_TRANSFER)$/.test(kind) || (r.type === 'CRYPTO_SEND')){
-    if (dir === 'out') op = { type: 'send', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.fee) || 0, feeAsset: asset, feeDec: rcDec(asset, r.fee), pin: true,
+    if (dir === 'out') op = { type: 'send', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.fee) || 0, feeAsset: asset, feeDec: rcDec(asset, r.fee),
       recipient: (bn.name || bn.yorId) ? { name: bn.name || dispId(bn.yorId), id: bn.yorId ? dispId(bn.yorId) : '' } : null };
     else op = { type: 'credit', direction: 'in', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), typeLabel: opLabel(r),
       source: [bn.name, bn.yorId && bn.name !== dispId(bn.yorId) ? dispId(bn.yorId) : ''].filter(Boolean).join(' · ') };
   } else if (/^(BANK_WITHDRAWAL)$/.test(kind)){
     op = { type: 'withdraw_bank', direction: 'out', amount, asset: 'OMR', decimals: 3, fiat: fiat(amount, 'OMR'), fee: Number(r.fee) || 0, feeAsset: 'OMR' };
   } else if (r.flow === 'CRYPTO_WITHDRAWAL' || kind === 'CRYPTO_WITHDRAWAL'){
-    op = { type: 'withdraw_crypto', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.networkFee || r.fee) || 0, feeAsset: asset, pin: true,
+    op = { type: 'withdraw_crypto', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.networkFee || r.fee) || 0, feeAsset: asset,
       network: rcNet(r.network), to: (tx && tx.address) || r.address || '' };
   } else if (dir === 'in'){
     op = { type: 'credit', direction: 'in', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), typeLabel: opLabel(r), source: bn.name && bn.name !== dispId(bn.yorId || '') ? String(bn.name) : '' };

@@ -2,7 +2,8 @@
    1. FIDÉLITÉ : le composant de l'application (shadow root + css/dyt-receipt.css + js/screens/dyt-receipt.js) est comparé PIXEL PAR PIXEL à la démo ORIGINALE du kit
       (brand/dyt-kit/receipt/*, page propre de même largeur) : 5 types, 4 statuts, FR / EN / AR, sombre et clair — même taille, presque aucun pixel différent.
       Écarts voulus (demande du propriétaire) : 19.3.1 le bloc « Suivi » (frise Soumis / En cours / Confirmé) n'existe plus ; 19.3.2 la pastille d'état, la note sous le ticket et la ligne « Référence » non plus
-      (et le bouton de copie du TID). La référence perd exactement les mêmes éléments, rien d'autre.
+      (et le bouton de copie du TID) ; 19.3.3 la ligne « Sécurité — Code à 6 chiffres vérifié » et la mention « par le serveur · valide 30 s » sous le prix fixé.
+      La référence perd exactement les mêmes éléments, rien d'autre.
    2. DONNÉES : statut = celui du serveur (jamais « Confirmé » avant lui), aucune ligne inventée, nom enregistré + numéro, motif de refus lu dans les notifications,
       lien / QR « #/receipt/<réf> » qui ouvre le bon reçu (ou « introuvable »), pas de rejeu de l'animation, retraits, image PNG téléchargée. */
 import assert from 'node:assert/strict';
@@ -58,7 +59,10 @@ for (const key of Object.keys(MATRIX)) {
         DYTReceipt.mount(document.getElementById('rc'), Object.assign({}, DYTReceipt.samples[t], { status: st }), { lang: l, theme: th, animate: false });
         const root = document.getElementById('rc'), tk = root.querySelector('.rc-track'); tk.previousElementSibling.remove(); tk.remove();      /* 19.3.1: the owner dropped the « Suivi » block … */
         root.querySelector('.rc-chip').remove(); root.querySelector('.rc-legal').remove();                                                           /* … 19.3.2: the state pill and the note under the ticket … */
-        const ref = DYTReceipt.samples[t].ref; [...root.querySelectorAll('.rc-row')].filter(r => { const b = r.querySelector('.rc-copy'); return b && b.dataset.copy === ref; }).forEach(r => r.remove());   /* … and the « Référence » row: the reference loses the same elements, nothing else */
+        const ref = DYTReceipt.samples[t].ref; [...root.querySelectorAll('.rc-row')].filter(r => { const b = r.querySelector('.rc-copy'); return b && b.dataset.copy === ref; }).forEach(r => r.remove());   /* … and the « Référence » row … */
+        const K = DYTReceipt.i18n[l].k;                                                                                                              /* … 19.3.3: the « Sécurité » row and the note under the fixed price: the reference loses the same elements, nothing else */
+        [...root.querySelectorAll('.rc-row')].filter(r => r.querySelector('dt').textContent === K.security).forEach(r => r.remove());
+        root.querySelectorAll('.rc-row dd small').forEach(sm => { if (sm.textContent === K.priceNote) sm.remove(); });
       }, [type, status, lang, theme]);
       await rp.evaluate(() => document.fonts.ready); await wait(250);
       const ref = await (await rp.$('#rc')).screenshot();
@@ -99,7 +103,7 @@ console.log('\n[données réelles — français]');
       swap: { from_asset: 'USDT', from_amount: 250, to_asset: 'BTC', to_amount: 0.00262, price: 0.00001048, usd_value: 250, to_network: 'bitcoin' } });
     const t = await txt(page);
     assert.match(t, /Échange confirmé/); assert.match(t, /\+0,00262\s*BTC/); assert.match(t, /Vous payez\s+250,00 USDT/); assert.match(t, /Vous recevez\s+0,00262 BTC/);
-    assert.match(t, /1 BTC = 95\D?4\d\d,\d\d USDT/, t); assert.match(t, /Gratuit/); assert.match(t, /Code à 6 chiffres vérifié/); assert.doesNotMatch(t, /Vérifié par le serveur|Rien n’est|volatiles|Référence/, 'no state pill, no note under the ticket, no « Référence » row (owner, 19.3.2)'); assert.match(t, /≈\s*250,00\s*\$/);
+    assert.match(t, /1 BTC = 95\D?4\d\d,\d\d USDT/, t); assert.match(t, /Gratuit/); assert.match(t, /Prix fixé\s+1 BTC/); assert.doesNotMatch(t, /Vérifié par le serveur|Rien n’est|volatiles|Référence/, 'no state pill, no note under the ticket, no « Référence » row (owner, 19.3.2)'); assert.doesNotMatch(t, /Sécurité|Code à 6 chiffres|valide 30 s/, 'no « Sécurité » row, no note under the fixed price (owner, 19.3.3)'); assert.match(t, /≈\s*250,00\s*\$/);
     assert.ok((await html(page)).includes('<svg viewBox="0 0 '), 'the QR is drawn');
     assert.doesNotMatch(t, /Suivi|Soumis/, 'no « Suivi » block (owner, 19.3.1)'); assert.ok(!(await html(page)).includes('rc-track'), 'no tracking line in the markup');
     assert.match(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.querySelector('.rc-body .rc-section').textContent), /Détails/, 'the ticket body starts with « Détails »');
@@ -143,7 +147,7 @@ console.log('\n[données réelles — français]');
     assert.match(t, /Transfert effectué/); assert.match(t, /Bénéficiaire\s+Salim Al Harthy/); assert.match(t, /Numéro\s+\+968 9911 2233/); assert.match(t, /Service\s+Orange Money/);
     await open({ id: 'tx-cs1', reference: 'OMC-5001', kind: 'CRYPTO_TRANSFER', type: 'CRYPTO_SEND', direction: 'OUT', status: 'SUCCESS', currency: 'OMR', amount: 40, fee: 0, vat: 0, total: 40, asset: 'USDT', createdAt: NOW - 1800e3, beneficiary: { name: 'Youssef A.', yorId: 'YOR-482107' } });
     t = await txt(page);
-    assert.match(t, /Envoi confirmé/); assert.match(t, /Destinataire\s+Youssef A\./); assert.match(t, /FRD-482107/); assert.match(t, /Code à 6 chiffres vérifié/); assert.match(t, /−40,00\s*USDT/);
+    assert.match(t, /Envoi confirmé/); assert.match(t, /Destinataire\s+Youssef A\./); assert.match(t, /FRD-482107/); assert.doesNotMatch(t, /Sécurité|Code à 6 chiffres/); assert.match(t, /−40,00\s*USDT/);
   });
   await ok('référence demandée (lien, QR, bouton du mail) : ouvre CE reçu même si un autre a été ouvert ; une référence inconnue : « Reçu introuvable » ; l’adresse suit le reçu', async () => {
     await open({ id: 'tx-a', reference: 'OMA-6001', kind: 'ADMIN_DEPOSIT', type: 'ADMIN_DEPOSIT', direction: 'IN', status: 'SUCCESS', currency: 'OMR', amount: 1, fee: 0, vat: 0, total: 1, createdAt: NOW, beneficiary: { name: 'Live X Digitale' } });
@@ -215,7 +219,7 @@ console.log('\n[retraits — le reçu s’ouvre depuis le suivi]');
     await page.click('#withdraw-track [data-wd="receipt"]'); await page.waitForSelector('#rcx .rc-ticket', { timeout: 8000 }); await wait(2300);
     const t = await txt(page);
     assert.match(t, /Withdrawal sent/); assert.match(t, /−40\.00\s*USDT/); assert.match(t, /Network\s+TRON/); assert.match(t, /To address\s+TR7NHq…jLj6t|TR7NHq…Lj6t/); assert.match(t, /Total debited\s+41\.00 USDT/); assert.match(t, /Transaction hash\s+0?x?aaaaaa…aaaa/);
-    assert.doesNotMatch(t, /Verified by the DYT server|Reference/); assert.match(t, /6-digit code verified/);
+    assert.doesNotMatch(t, /Verified by the DYT server|Reference|Security|6-digit code/);
     await page.locator('#rcx .rc-top .rc-icon-btn').first().click(); await wait(700);
     assert.equal(await page.evaluate(() => R.current()), 'withdraw-track');
   });
