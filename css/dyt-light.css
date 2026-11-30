@@ -1,0 +1,15 @@
+/* 19.4.0 — fond CLAIR sur mesure de l'application (thème clair) : ivoire chaud, halo lime en haut, lueur olive en bas à droite, vagues de la marque en olive très légères au pied de page.
+   Remplace l'ancien aplat gris-lavande (#F2F2F7). Seul le fond change : cartes, textes et couleurs d'état gardent leurs valeurs claires existantes.
+   Les écrans « maquette » (accueil, connexion, inscription, échange, reçu) gardent leur propre fond. */
+html[data-theme="light"]{background-color:#F3F6EC!important}
+html:root:root:root:root[data-theme="light"] body{
+  background-color:#F6F8F0!important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 260' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%237E9400'%3E%3Cpath d='M0 190C220 120 380 150 560 190s420 70 620-10 260-60 260-60' stroke-width='2' stroke-opacity='.17'/%3E%3Cpath d='M0 222c200-80 400-60 600-20s480 40 840-60' stroke-width='1.4' stroke-opacity='.12'/%3E%3Cpath d='M0 160C260 90 480 130 700 170s450 20 740-70' stroke-width='1' stroke-opacity='.09'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(80% 42% at 100% 100%,rgba(126,148,0,.13) 0%,transparent 70%),
+    radial-gradient(130% 55% at 50% -12%,rgba(215,230,0,.30) 0%,rgba(215,230,0,.09) 42%,transparent 72%),
+    linear-gradient(180deg,#F9FAF4 0%,#F1F4E8 62%,#E9EEDD 100%)!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 240px,auto,auto,auto!important;
+  background-position:center bottom,center,center,center!important;
+}

@@ -71,7 +71,7 @@
   /* 14.8.0 « Noir & Jaune »: dark by default, light only when the saved setting says so (« system » follows the phone) */
   var dk=t==='light'?false:t==='system'?!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):true;
   d.setAttribute('data-theme',dk?'dark':'light');d.setAttribute('data-tone',dk?'night':'day');
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#000000':'#F2F2F7');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#000000':'#F3F6EC');
 }catch(e){}})();
 </script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -149,6 +149,8 @@
 <link rel="stylesheet" href="css/dyt-maquette.css">
 <link rel="stylesheet" href="css/dyt-mq.css">
 <link rel="stylesheet" href="css/dyt-mq-stable.css">
+<link rel="stylesheet" href="css/dyt-transfer-pick.css">
+<link rel="stylesheet" href="css/dyt-light.css">
 <link rel="stylesheet" href="css/dyt-receipt-app.css">
 </head>
 <body>
@@ -239,6 +241,7 @@
 <script src="js/screens/omx-send.js" defer></script>
 <script src="js/screens/omx-trade.js" defer></script>
 <script src="js/screens/omx-topup.js" defer></script>
+<script src="js/data/transfer-catalog.js" defer></script>
 <script src="js/screens/omx-transfer.js" defer></script>
 <script src="js/screens/dyt-maquette.js" defer></script>
 <script src="js/ui/ios-motion.js" defer></script>

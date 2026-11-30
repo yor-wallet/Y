@@ -1,0 +1,167 @@
+{
+ "Bank Muscat": {
+  "qid": "Q806607",
+  "label": "BankMuscat",
+  "desc": "company",
+  "logo": null,
+  "names": {
+   "en": "BankMuscat",
+   "fr": "BankMuscat",
+   "ar": "بنك مسقط"
+  }
+ },
+ "Bank Dhofar": {
+  "qid": "Q131983377",
+  "label": "Bank Dhofar",
+  "desc": "Prominent financial institution in Oman, offering a comprehensive range of banking services to individuals, businesses, and corporate clients.",
+  "logo": null,
+  "names": {
+   "en": "Bank Dhofar",
+   "fr": null,
+   "ar": null
+  }
+ },
+ "National Bank of Oman": {
+  "qid": "Q6970910",
+  "label": "National Bank of Oman",
+  "desc": "financial organization of Oman",
+  "logo": null,
+  "names": {
+   "en": "National Bank of Oman",
+   "fr": "National Bank of Oman",
+   "ar": "البنك الوطني العماني"
+  }
+ },
+ "Alizz Islamic Bank": {
+  "qid": "Q22948711",
+  "label": "Alizz Islamic Bank",
+  "desc": "Islamic bank of Oman",
+  "logo": null,
+  "names": {
+   "en": "Alizz Islamic Bank",
+   "fr": null,
+   "ar": "بنك العز الإسلامي"
+  }
+ },
+ "Emirates NBD": {
+  "qid": "Q5372575",
+  "label": "Emirates NBD",
+  "desc": "Middle Eastern banking group",
+  "logo": null,
+  "names": {
+   "en": "Emirates NBD",
+   "fr": "Emirates NBD",
+   "ar": "بنك الإمارات دبي الوطني"
+  }
+ },
+ "First Abu Dhabi Bank": {
+  "qid": "Q29124183",
+  "label": "First Abu Dhabi Bank",
+  "desc": "bank in the United Arab Emirates",
+  "logo": "First Abu Dhabi Bank Logo.svg",
+  "names": {
+   "en": "First Abu Dhabi Bank",
+   "fr": "First Abu Dhabi Bank",
+   "ar": "بنك أبو ظبي الأول"
+  }
+ },
+ "Abu Dhabi Commercial Bank": {
+  "qid": "Q4670123",
+  "label": "Abu Dhabi Commercial Bank",
+  "desc": "bank in the United Arab Emirates",
+  "logo": "Abu Dhabi Commercial Bank logo.svg",
+  "names": {
+   "en": "Abu Dhabi Commercial Bank",
+   "fr": "Abu Dhabi Commercial Bank",
+   "ar": "بنك أبو ظبي التجاري"
+  }
+ },
+ "Dubai Islamic Bank": {
+  "qid": "Q5310570",
+  "label": "Dubai Islamic Bank",
+  "desc": "United Arab Emirates company",
+  "logo": null,
+  "names": {
+   "en": "Dubai Islamic Bank",
+   "fr": null,
+   "ar": "بنك دبي الإسلامي"
+  }
+ },
+ "Oman Arab Bank": {
+  "qid": "Q22948623",
+  "label": "Oman Arab Bank",
+  "desc": "commercial bank in Oman",
+  "logo": null,
+  "names": {
+   "en": "Oman Arab Bank",
+   "fr": null,
+   "ar": "بنك عمان العربي"
+  }
+ },
+ "Mashreq Bank": {
+  "qid": "Q1538829",
+  "label": "Mashreq",
+  "desc": "Middle Eastern banking group",
+  "logo": null,
+  "names": {
+   "en": null,
+   "fr": null,
+   "ar": null
+  }
+ },
+ "RAKBANK": {
+  "qid": "Q7275733",
+  "label": "RAKBANK",
+  "desc": "bank in the United Arab Emirates",
+  "logo": null,
+  "names": {
+   "en": "RAKBANK",
+   "fr": "RAKBANK",
+   "ar": "بنك رأس الخيمة الوطني"
+  }
+ },
+ "Commercial Bank of Dubai": {
+  "qid": "Q20829802",
+  "label": "Commercial Bank of Dubai",
+  "desc": "UAE bank",
+  "logo": null,
+  "names": {
+   "en": null,
+   "fr": null,
+   "ar": null
+  }
+ },
+ "Al Rajhi Bank": {
+  "qid": "Q19604286",
+  "label": "Al Rajhi Bank Malaysia",
+  "desc": "Malaysian bank",
+  "logo": null,
+  "names": {
+   "en": "Al Rajhi Bank Malaysia",
+   "fr": "Al Rajhi Bank Malaysia",
+   "ar": null
+  }
+ },
+ "Saudi National Bank": {
+  "qid": "Q1518238",
+  "label": "The Saudi National Bank",
+  "desc": "Saudi Arabian bank",
+  "logo": "Saudi National Bank Logo.svg",
+  "names": {
+   "en": "The Saudi National Bank",
+   "fr": "Saudi National Bank",
+   "ar": "البنك الأهلي السعودي"
+  }
+ },
+ "Riyad Bank": {
+  "qid": "Q3433985",
+  "label": "Riyad Bank",
+  "desc": "Financial institution in the Kingdom of Saudi Arabia",
+  "logo": null,
+  "names": {
+   "en": "Riyad Bank",
+   "fr": "Riyad Bank",
+   "ar": "بنك الرياض"
+  }
+ }
+}

@@ -1,3 +1,12 @@
+# DYT 19.4.0 — transferts par pays, banques et services ; fond clair sur mesure
+
+- **Écran « Transfert » de l'administrateur refait** : on choisit d'abord le **pays**, puis le **service** : portefeuilles mobiles (Orange Money, Wave, Moov Money, MTN, Free Money, JazzCash, Easypaisa, bKash, Nagad…) et **banques**. 14 pays : Oman, Émirats, Arabie saoudite, Qatar, Koweït, Bahreïn, Mali, Côte d'Ivoire, Sénégal, Maroc, Égypte, Inde, Pakistan, Bangladesh ; 81 services, noms écrits en arabe, français et anglais (`tools/build-transfer-catalog.py` génère `js/data/transfer-catalog.js`).
+- **Logos** : le logo officiel quand il a été trouvé (Wikimedia / Wikidata, ou l'icône que le service publie sur son propre site : `assets/logos/`, sources dans `SOURCES.md` et `SOURCES-SITES.md`). Sans logo trouvé, une **pastille à son nom** s'affiche : jamais un faux logo. `tools/fetch-site-icons.py` et le générateur peuvent être relancés pour compléter.
+- **Noms reconnus** : numéro ou compte déjà enregistré (tous pays) : le **nom exact enregistré** s'affiche tout seul et remplit le champ ; un nouveau bénéficiaire est enregistré après le transfert (nom + numéro, ou nom + compte / IBAN).
+- **Serveur** : `admin_transfer_send` accepte le pays et le service (migration `20261204_admin_transfer_catalog.sql`, vérifiée sur la base réelle, annulée ensuite) : numéro omanais strict pour Oman, 6 à 14 chiffres ailleurs, IBAN ou 6 à 20 chiffres pour un compte.
+- **Fond clair sur mesure** (`css/dyt-light.css`) : ivoire chaud, halo lime en haut, lueur olive en bas à droite, vagues de la marque en olive très légères ; remplace l'aplat gris-lavande ; couleur de la barre du téléphone alignée (`#F3F6EC`).
+- Tests : `tests/ux/admin-transfer.test.mjs` (pays, banque, numéro, autre pays, nom enregistré, enregistrement, arabe, utilisateur ordinaire).
+
 # DYT 19.3.9 — le transfert d'argent reconnaît le numéro et le nom enregistrés
 
 - **Reconnaissance** : sur l'écran « Transfert » (canal « Numéro »), dès que le numéro tapé est l'un des numéros enregistrés de l'administrateur, le **nom exact enregistré** s'affiche (carte avec l'effet de lecture du transfert de crédit) et remplit le champ « Nom du bénéficiaire ». Le nom enregistré l'emporte toujours à l'envoi. Si le numéro change, le nom rempli pour l'ancien numéro disparaît.
