@@ -1,3 +1,8 @@
+# DYT 19.3.5 (base de données, 1/12) — anciens circuits de virement retirés
+
+- Les fonctions `bank_send`, `fiat_send_external`, `intl_send` et `transfer_fiat` ne sont plus appelables par personne (droit d'exécution retiré). Elles mettaient les opérations « en cours » avec une simulation de démonstration ; plus aucun écran ne les utilise. **Rien n'est supprimé** : fonctions et données restent ; retour arrière `20261203_retire_old_transfer_rpc_rollback.sql`.
+- Aucun changement dans l'application : pas de nouvelle version.
+
 # DYT 19.3.4 — transfert d'argent par l'administrateur (banque ou numéro), confirmé tout de suite
 
 - **Nouvel écran « Transfert » pour l'administrateur** (accueil, à côté de « Crédit ») : choix **Compte bancaire** ou **Numéro de mobile**, nom de la banque et compte / IBAN (ou numéro omanais), nom du bénéficiaire, montant, référence facultative. « Transférer » enregistre l'opération **confirmée tout de suite**, comme le transfert de crédit, et affiche le reçu de l'opération.
