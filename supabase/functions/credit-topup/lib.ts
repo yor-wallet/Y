@@ -35,6 +35,31 @@ export function buildSmsText(amount: unknown, phone: string, tid: string): strin
   return `تمت عملية تحويل مبلغ ${formatAmount(amount)} ريال بنجاح إلى الرقم ${phone}. (TID: ${tid}).`;
 }
 
+/** An Omani mobile number as 968XXXXXXXX (00968, +968 or 8 digits starting 7/9 accepted); null when it is not one. */
+export function normalizeOmPhone(v: unknown): string | null {
+  let d = String(v ?? "").replace(/[^0-9]/g, "");
+  if (/^00968[79][0-9]{7}$/.test(d)) d = d.slice(2);
+  if (/^[79][0-9]{7}$/.test(d)) d = "968" + d;
+  return /^968[79][0-9]{7}$/.test(d) ? d : null;
+}
+
+/** « 30/11/2026 12:24 » in Muscat time (UTC+4), the date the owner's SMS shows. */
+export function muscatDate(iso: unknown): string {
+  const d = new Date(String(iso ?? ""));
+  if (isNaN(d.getTime())) throw new Error("invalid_date");
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Muscat", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d);
+  const g = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  return `${g("day")}/${g("month")}/${g("year")} ${g("hour")}:${g("minute")}`;
+}
+
+/** SMS to the person who receives a transfer by number: amount, date, reference and, when it is a valid number, the sender's number. */
+export function buildTransferSmsText(a: { amount: unknown; recipient: string; reference: string; date: string; sender: string | null }): string {
+  if (!/^968[79][0-9]{7}$/.test(a.recipient)) throw new Error("invalid_phone");
+  if (!/^[0-9A-Za-z-]{4,40}$/.test(a.reference)) throw new Error("invalid_reference");
+  const from = a.sender ? ` من الرقم ${a.sender}.` : "";
+  return `تم تحويل مبلغ ${formatAmount(a.amount)} ريال بنجاح إلى الرقم ${a.recipient} بتاريخ ${a.date}. المرجع: ${a.reference}.${from}`;
+}
+
 /** SMS sender name: the owner chooses it (Infobip registration). Default « TBAUTH » = the name the owner saw displayed on the phone (25/11/2026).
  *  Never « OM Wallet », and never the name of an operator or of Bank Muscat. */
 const FORBIDDEN_SENDERS = ["omwallet", "omantel", "ooredoo", "vodafone", "bankmuscat", "bmct", "nawras", "omanmobile", "omanmobiletelecom"];

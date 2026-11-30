@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
+import { buildSmsText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, muscatDate, normalizeOmPhone, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
 
 // ============================================================
 // credit-topup (15.0.0)
@@ -49,6 +49,7 @@ async function smsForConfirmed(req: Request): Promise<Response> {
   try { b = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
   const txId = String(b.tx_id ?? "");
   if (!UUID.test(txId)) return json({ error: "invalid_input" }, 400);
+  if (String(b.kind ?? "") === "transfer") return await smsForTransfer(txId);            // A2. transfer by number (administrator), from the database trigger
   const { data: tx } = await sb.from("transactions").select("id, kind, status, amount, sender_id, meta").eq("id", txId).maybeSingle();
   if (!tx || tx.kind !== "CREDIT_TOPUP") return json({ ok: false, skip: "not_a_credit_transfer" }, 200);
   if (tx.status !== "CONFIRMED") return json({ ok: false, skip: "not_confirmed" }, 200);      // never an SMS before the confirmation
@@ -64,6 +65,27 @@ async function smsForConfirmed(req: Request): Promise<Response> {
   const r = await deliverSms(to, text);
   await sb.from("sms_log").update({ status: r.status, provider_message_id: r.id, provider_response: r.detail, updated_at: new Date().toISOString() }).eq("event_id", `topup:${txId}`);
   await sb.rpc("topup_note_sms", { p_tx: txId, p_status: r.status });
+  return json({ ok: ["accepted", "delivered"].includes(r.status), status: r.status }, 200);
+}
+
+/** A2. the administrator's transfer by number: ONE SMS to the receiving number — amount, date, reference, the sender's number.
+ *  The recorded status is what the provider said (accepted / delivered / failed / processing); never « sent » without its acknowledgement. */
+async function smsForTransfer(txId: string): Promise<Response> {
+  const { data: secret } = await sb.rpc("get_webhook_secret");
+  const { data: tx } = await sb.from("transactions").select("id, kind, status, amount, sender_id, reference, confirmed_at, meta").eq("id", txId).maybeSingle();
+  if (!tx || tx.kind !== "FIAT_EXTERNAL") return json({ ok: false, skip: "not_a_transfer" }, 200);
+  const m = ((tx.meta ?? {}) as Record<string, unknown>);
+  if (tx.status !== "CONFIRMED" || m.flow !== "ADMIN_DIRECT" || m.channel !== "NUMBER") return json({ ok: false, skip: "not_sms_transfer" }, 200);
+  const to = normalizeOmPhone(m.phone);
+  if (!to) return json({ ok: false, skip: "invalid_recipient" }, 200);
+  const { data: prof } = await sb.from("profiles").select("phone").eq("id", tx.sender_id).maybeSingle();
+  const text = buildTransferSmsText({ amount: tx.amount, recipient: to, reference: String(tx.reference ?? ""), date: muscatDate(m.confirmedAt ?? tx.confirmed_at), sender: normalizeOmPhone(prof?.phone) });
+  // the unique event_id of sms_log is the « already sent » guard: a second call for the same transfer sends nothing
+  const { error: claimErr } = await sb.from("sms_log").insert({ event_id: `transfer:${txId}`, to_masked: maskPhone(to), template: "transfer_sent", lang: "ar", status: "processing", provider_response: {} });
+  if (claimErr) return json({ ok: true, duplicate: true }, 200);
+  const r = await deliverSms(to, text);
+  await sb.from("sms_log").update({ status: r.status, provider_message_id: r.id, provider_response: r.detail, updated_at: new Date().toISOString() }).eq("event_id", `transfer:${txId}`);
+  await sb.rpc("_transfer_sms_done", { p_tx: txId, p_patch: { status: r.status, at: new Date().toISOString(), to: maskPhone(to), id: r.id, detail: r.detail } });
   return json({ ok: ["accepted", "delivered"].includes(r.status), status: r.status }, 200);
 }
 
