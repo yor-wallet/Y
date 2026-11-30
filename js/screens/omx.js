@@ -218,7 +218,7 @@ const OMX = (() => {
     const sum = vals.reduce((n, x) => n + x.v, 0);
     let now = 0, before = 0;
     hs.forEach(h => { const k = OMXMarket.get(h.sym); if (k && k.pct != null){ const v = h.qty * k.price; now += v; before += v / (1 + k.pct / 100); } });
-    const diff = now - before, recent = visibleTransactions(Runtime.transactions || []).slice(0, 4);
+    const diff = now - before, recent = visibleTransactions(Runtime.transactions || []).filter(isCryptoTx).slice(0, 4);   /* 19.3.7: crypto operations only — transfers have their own page (« Transferts ») */
     return '<div class="w-assets lt-wallet">' +
       '<div class="w-title lt-title"><button class="w-sq" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '">' + icon('menu', 22) + '</button>' +
         '<h1>' + escapeHtml(t('lt.walletTab')) + '</h1><span class="lt-mark sm" role="img" aria-label="DYT"></span></div>' +

@@ -46,6 +46,10 @@ Object.assign(TR.ar, {
   'at.e.forbidden':'حسابك غير مخوّل لهذه العملية.','at.e.unknown':'تعذّر تسجيل التحويل. لم يُخصم أي مبلغ.','at.e.uncertain':'لا رد من الخادم. تحقق من القائمة قبل المحاولة من جديد.'
 });
 
+Object.assign(TR.en, { 'tf.title':'Transfers','tf.link':'See transfers','tf.empty':'No transfer yet','tf.emptyD':'Credit and money transfers appear here, apart from the crypto operations.' });
+Object.assign(TR.fr, { 'tf.title':'Transferts','tf.link':'Voir les transferts','tf.empty':'Aucun transfert','tf.emptyD':'Les transferts de crédit et d’argent apparaissent ici, séparés des opérations crypto.' });
+Object.assign(TR.ar, { 'tf.title':'التحويلات','tf.link':'عرض التحويلات','tf.empty':'لا توجد تحويلات','tf.emptyD':'تظهر تحويلات الرصيد والأموال هنا، منفصلة عن عمليات العملات الرقمية.' });
+
 const AdminTransfer = (() => {
   const S = { f: { ch: 'BANK' }, done: null, busy: false, idem: '' };
   const top = title => refTop(title);
@@ -75,7 +79,8 @@ const AdminTransfer = (() => {
       '<section class="omx-card wd-amt"><label for="at-amt">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in"><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"></div><p class="wd-err" id="at-e-amt" role="alert"></p>' +
         '<label for="at-tid">' + escapeHtml(t('at.tid')) + '</label><input id="at-tid" class="input ltr" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.tid || '') + '"><small class="omx-muted">' + escapeHtml(t('at.tidH')) + '</small><p class="wd-err" id="at-e-tid" role="alert"></p></section>' +
       '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('at.rule')) + '</span></p>' +
-      '<button class="btn btn-primary btn-block" id="at-go">' + icon('send', 18) + '<span>' + escapeHtml(t('at.go')) + '</span></button></div>';
+      '<button class="btn btn-primary btn-block" id="at-go">' + icon('send', 18) + '<span>' + escapeHtml(t('at.go')) + '</span></button>' +
+      '<button type="button" class="btn btn-secondary btn-block" data-nav="transfers">' + escapeHtml(t('tf.link')) + '</button></div>';
   }
 
   async function send(btn) {
@@ -132,6 +137,7 @@ const AdminTransfer = (() => {
         '<div><dt>' + escapeHtml(r.ch === 'BANK' ? t('at.bankName') : t('at.phone')) + '</dt><dd class="ltr">' + escapeHtml(to) + '</dd></div>' +
         (d.reference ? '<div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(d.reference) + '</dd></div>' : '') +
         (d.tid ? '<div><dt>' + escapeHtml(t('at.tid')) + '</dt><dd class="ltr">' + escapeHtml(d.tid) + '</dd></div>' : '') + '</dl></section>' : '') +
+      '<button type="button" class="btn btn-secondary btn-block" data-nav="transfers">' + escapeHtml(t('tf.link')) + '</button>' +
       '<div class="omx-btns"><button class="btn btn-secondary" data-at="again">' + escapeHtml(t('at.again')) + '</button><button class="btn btn-primary" data-at="home">' + escapeHtml(t('at.done')) + '</button></div></div>';
   }
 
@@ -152,7 +158,14 @@ const AdminTransfer = (() => {
     else if (b.getAttribute('data-at') === 'home') R.go('home', { reset: true });
   });
 
-  R.register({ 'admin-transfer': renderForm, 'admin-transfer-done': renderDone });
+  /* 19.3.7 — the transfers have their OWN page (credit and money transfers, newest first), apart from the crypto operations of the « Actifs » tab */
+  function renderTransfers() {
+    if (!isAdmin()) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
+    const list = (Runtime.transactions || []).filter(x => !isCryptoTx(x));
+    return top(t('tf.title')) + '<div class="screen-body omx-page lt-recent" id="tf-list">' +
+      (list.length ? txGroupedHtml(list, !!Runtime.hideBalance) : '<div class="rv-list">' + emptyState('history', t('tf.empty'), t('tf.emptyD')) + '</div>') + '</div>';
+  }
+  R.register({ 'admin-transfer': renderForm, 'admin-transfer-done': renderDone, transfers: renderTransfers });
   R.on(info => { try { bind(info); } catch (e) { console.error('[admin-transfer]', e); } });
   return { phoneOf, state: S };
 })();

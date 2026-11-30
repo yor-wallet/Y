@@ -1,3 +1,10 @@
+# DYT 19.3.7 — opérations crypto et transferts séparés
+
+- **L'onglet « Actifs » ne liste plus que les opérations crypto** (« Activité récente ») : les transferts de crédit et d'argent n'y sont plus mêlés (demande du propriétaire, capture de l'écran Portefeuille).
+- **Nouvelle page « Transferts »** (administrateur seulement) : transferts de crédit et d'argent, du plus récent au plus ancien, séparés du crypto. On y arrive par le bouton « Voir les transferts » de l'écran de transfert et de son écran de fin. Un utilisateur ordinaire est renvoyé à l'accueil.
+- L'historique complet (« Voir tout ») reste inchangé, avec ses filtres.
+- Test : `tests/ux/tx-sections.test.mjs`.
+
 # DYT 19.3.6 — l'écran de connexion et d'inscription ne bouge plus quand on remplit un champ
 
 - **Cause** : les vagues décoratives dépassaient de 6 % sous l'écran ; le conteneur (`overflow:hidden`) restait donc défilable (45 px sur un écran de 700 px) et le navigateur le faisait glisser pour montrer le champ touché.
