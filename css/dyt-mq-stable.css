@@ -1,0 +1,14 @@
+/* 19.3.6 — l'écran de connexion / d'inscription NE BOUGE PAS quand on remplit un champ.
+   Les vagues décoratives dépassent de 6 % sous l'écran (bottom:-6%) : avec « overflow:hidden » le conteneur restait défilable (45 px sur un écran de 700 px) et le navigateur
+   le faisait glisser pour montrer le champ touché. « overflow:clip » coupe pareil à l'œil mais interdit tout défilement, même par programme.
+   Fichier écrit à la main (css/dyt-mq.css est généré par tools/maquette : ne pas l'éditer). */
+html:root:root:root:root:root:root:root:root:root body :is(#login,#signup) .mq{overflow:clip!important;overscroll-behavior:none!important}
+/* écrans courts (iPhone SE, clavier ouvert) : on retire la phrase d'introduction et on resserre, pour que tous les champs tiennent sans défiler */
+@media (max-height:660px){
+  html:root:root:root:root:root:root:root:root:root body :is(#login,#signup) .mq .mq-lead{display:none!important}
+  html:root:root:root:root:root:root:root:root:root body :is(#login,#signup) .mq .mq-secure{display:none!important}
+  html:root:root:root:root:root:root:root:root:root body :is(#login,#signup) .mq .mq-sp{flex:0 0 12px!important;min-height:0!important;height:12px!important}
+}
+@media (max-height:600px){
+  html:root:root:root:root:root:root:root:root:root body :is(#login,#signup) .mq .mq-field{height:46px!important}
+}

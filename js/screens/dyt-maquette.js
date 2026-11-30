@@ -196,6 +196,6 @@ Object.assign(TR.ar, { 'mq.swapLineX':'مبادلة من {a} إلى {b}' });
 document.addEventListener('pointerdown', e => {
   const t0 = e.target, f = t0 && t0.closest && t0.closest('.mq .mq-field'); if (!f || t0.closest('input,button,a,[role="button"]')) return;
   const i = f.querySelector('input'); if (!i || i.disabled) return;
-  e.preventDefault(); i.focus();
+  e.preventDefault(); i.focus({ preventScroll: true });
   try { const n = i.value.length; i.setSelectionRange(n, n); } catch(err){ /* e-mail fields have no selection API */ }
 });

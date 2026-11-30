@@ -1,3 +1,11 @@
+# DYT 19.3.6 — l'écran de connexion et d'inscription ne bouge plus quand on remplit un champ
+
+- **Cause** : les vagues décoratives dépassaient de 6 % sous l'écran ; le conteneur (`overflow:hidden`) restait donc défilable (45 px sur un écran de 700 px) et le navigateur le faisait glisser pour montrer le champ touché.
+- **Correction** : `overflow:clip` sur les écrans de connexion et d'inscription (même aspect, aucun défilement possible, même par programme) + le focus d'un champ ne fait plus défiler (`preventScroll`). Nouveau fichier `css/dyt-mq-stable.css` (écrit à la main ; `css/dyt-mq.css` est généré).
+- **Petits écrans** (hauteur ≤ 660 px, ex. iPhone SE) : la phrase d'introduction et la ligne « sécurité » sont masquées et les champs resserrés (≤ 600 px) pour que tout tienne sans défiler.
+- Test : `tests/ux/signup-stable.test.mjs` (toucher chaque champ ne déplace rien, à 844, 700 et 568 px ; inscription et connexion).
+- Limite : quand le clavier d'un petit téléphone est ouvert, la zone visible est plus courte que le formulaire ; le navigateur peut alors encore décaler la fenêtre lui-même (iOS). Non vérifiable ici sans vrai téléphone.
+
 # DYT 19.3.5 (base de données, 1/12) — anciens circuits de virement retirés
 
 - Les fonctions `bank_send`, `fiat_send_external`, `intl_send` et `transfer_fiat` ne sont plus appelables par personne (droit d'exécution retiré). Elles mettaient les opérations « en cours » avec une simulation de démonstration ; plus aucun écran ne les utilise. **Rien n'est supprimé** : fonctions et données restent ; retour arrière `20261203_retire_old_transfer_rpc_rollback.sql`.
