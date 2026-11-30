@@ -168,7 +168,7 @@
       (window.__transferCalls = window.__transferCalls || []).push(a);
       var n = window.__transferCalls.length, ref = 'OMT0199' + (7000 + n), amt = Number(a.p_amount);
       txs.unshift(tx(0, { id: 'tx-at' + n, reference: ref, kind: 'FIAT_EXTERNAL', direction: 'OUT', status: 'CONFIRMED', asset: 'OMR', amount: amt, total: amt, counterparty_name: a.p_recipient, counterparty_yor_id: null, created_at: new Date().toISOString(),
-        meta: { confirm: 'DIRECT', flow: 'ADMIN_DIRECT', channel: a.p_channel, recipientName: a.p_recipient, tid: a.p_tid || null } }));
+        meta: { confirm: 'DIRECT', flow: 'ADMIN_DIRECT', channel: a.p_channel, recipientName: a.p_recipient, phone: a.p_phone || null, bankName: a.p_bank || null, accountMask: a.p_account ? '••••' + String(a.p_account).slice(-4) : null, tid: a.p_tid || null } }));
       return { ok: true, transaction_id: 'tx-at' + n, reference: ref, status: 'CONFIRMED', channel: a.p_channel, amount: amt, recipient: a.p_recipient, confirmed_at: new Date().toISOString() };
     },
     /* 14.2 — internal crypto send: recorded PENDING (amount reserved), credited only when the administrator confirms */

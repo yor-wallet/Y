@@ -1,3 +1,11 @@
+# DYT 19.3.9 — le transfert d'argent reconnaît le numéro et le nom enregistrés
+
+- **Reconnaissance** : sur l'écran « Transfert » (canal « Numéro »), dès que le numéro tapé est l'un des numéros enregistrés de l'administrateur, le **nom exact enregistré** s'affiche (carte avec l'effet de lecture du transfert de crédit) et remplit le champ « Nom du bénéficiaire ». Le nom enregistré l'emporte toujours à l'envoi. Si le numéro change, le nom rempli pour l'ancien numéro disparaît.
+- **Enregistrement** : après un transfert vers un numéro encore inconnu, le **nom et le numéro sont enregistrés** dans le système (même carnet d'adresses que le transfert de crédit) ; la fois suivante le nom s'affiche tout seul.
+- **Reçu** : un transfert de l'administrateur porte son bénéficiaire (nom exact, numéro, ou banque et compte masqué) jusqu'au reçu ; le nom enregistré complète le reçu quand il manque.
+- Tests : `tests/ux/admin-transfer.test.mjs` (reconnaissance, nom enregistré prioritaire, pas de doublon, nouveau numéro enregistré, bénéficiaire porté).
+- Pas encore fait (demandé, à cadrer) : pays et services de transfert avec logos officiels, banques, fond clair sur mesure.
+
 # DYT 19.3.8 — écran de transfert épuré
 
 - **Retirés de l'écran « Transfert »** (captures annotées du propriétaire) : la phrase d'introduction, les exemples écrits dans les champs « nom de la banque » et « compte / IBAN », le champ **« Référence (facultatif) »** avec son texte d'aide, et l'encadré « Confirmé tout de suite… ». L'écran de fin n'affiche plus de ligne de référence saisie ; le serveur reçoit `p_tid` vide.

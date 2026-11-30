@@ -259,7 +259,7 @@ function rcOperation(r, tx){
   } else {                                                                      /* old money transfers (history stays readable) */
     const fee = (Number(r.fee) || 0) + (Number(r.vat) || 0);
     op = { type: 'transfer', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee, feeDec: rcDec(asset, fee), feeAsset: asset,
-      total: r.total != null ? Number(r.total) : undefined, name: receiptBenName(bn), number: bn.phone ? formatPhoneIntl(String(bn.phone)) : '', service: bn.networkName || r.network || '' };
+      total: r.total != null ? Number(r.total) : undefined, name: receiptBenName(bn) || receiptSavedName(bn.phone), number: bn.phone ? formatPhoneIntl(String(bn.phone)) : String(bn.account || ''), service: bn.networkName || r.network || '' };
   }
   const out = Object.assign(base, op);
   out.status = status;                                                           /* the kit knows four statuses: the raw server status never reaches it */

@@ -42,6 +42,33 @@ const calls = page => page.evaluate(() => window.__transferCalls || []);
     await page.click('#at-go'); await page.waitForSelector('#admin-transfer-done.active', { state: 'attached', timeout: 8000 }); await wait(1500);
     const c = (await calls(page))[1];
     assert.equal(c.p_channel, 'NUMBER'); assert.equal(c.p_phone, '96891234567'); assert.equal(c.p_account, null); assert.equal(c.p_bank, null);
+    const b = await page.evaluate(() => { const t = (Runtime.transactions || []).find(x => x.kind === 'FIAT_EXTERNAL' && x.beneficiary && x.beneficiary.phone === '96891234567'); return t && t.beneficiary; });
+    assert.ok(b, 'the transfer carries its beneficiary for the receipt'); assert.equal(b.name, 'Salim Test'); assert.equal(b.phone, '96891234567');
+  });
+  await ok('numéro enregistré : le nom exact s’affiche et remplit le champ ; l’envoi garde ce nom ; rien n’est enregistré en double', async () => {
+    const NAME = 'RIYA' + '#'.repeat(32) + 'ARDI';
+    await page.evaluate(async n => { const u = (await sb.auth.getUser()).data.user; window.__tables.user_items.push({ user_id: u.id, collection: 'contacts', item_id: 'CT-R9', data: { id: 'CT-R9', name: n, fullName: n, digits: '79340117', number: '79340117', country: 'OM' } }); await AuthEngine.hydrateRuntime(); }, NAME);
+    await page.click('#admin-transfer-done [data-at="again"]'); await page.waitForSelector('#admin-transfer.active [data-at-ch="NUMBER"]', { state: 'attached', timeout: 8000 }); await wait(1200);
+    await page.click('#admin-transfer.active [data-at-ch="NUMBER"]'); await page.waitForSelector('#at-phone', { state: 'attached', timeout: 8000 }); await wait(1200);
+    await page.fill('#at-phone', '7934 0117'); await wait(1500);
+    assert.equal((await page.locator('#at-who .tp-name').innerText()).trim(), NAME);
+    assert.equal(await page.inputValue('#at-name'), NAME);
+    await page.fill('#at-name', 'AUTRE NOM'); await page.fill('#at-amt', '10'); await page.click('#at-go');
+    await page.waitForSelector('#admin-transfer-done.active', { state: 'attached', timeout: 8000 }); await wait(1200);
+    const c = (await calls(page))[2]; assert.equal(c.p_phone, '96879340117'); assert.equal(c.p_recipient, NAME, 'le nom enregistré l’emporte');
+    assert.ok((await page.locator('#admin-transfer-done').innerText()).includes(NAME));
+    assert.equal(await page.evaluate(() => Runtime.contacts.filter(x => String(x.number || x.digits).endsWith('79340117')).length), 1);
+  });
+  await ok('nouveau numéro : après le transfert, le nom et le numéro sont enregistrés dans le système', async () => {
+    await page.click('#admin-transfer-done [data-at="again"]'); await page.waitForSelector('#admin-transfer.active [data-at-ch="NUMBER"]', { state: 'attached', timeout: 8000 }); await wait(1200);
+    await page.click('#admin-transfer.active [data-at-ch="NUMBER"]'); await page.waitForSelector('#at-phone', { state: 'attached', timeout: 8000 }); await wait(1200);
+    await page.evaluate(() => { const o = UserDataEngine.writeSub; window.__writes = []; UserDataEngine.writeSub = function () { window.__writes.push([...arguments]); return o.apply(this, arguments); }; });   /* the fake server does not keep the address book: the WRITE is what is checked */
+    await page.fill('#at-phone', '9876 5432'); await wait(600); assert.equal(await page.locator('#at-who .tp-name').count(), 0, 'inconnu : pas de carte');
+    await page.fill('#at-name', 'Nouveau Client'); await page.fill('#at-amt', '5'); await page.click('#at-go');
+    await page.waitForSelector('#admin-transfer-done.active', { state: 'attached', timeout: 8000 }); await wait(1500);
+    const w = await page.evaluate(() => (window.__writes || []).filter(a => a[1] === 'contacts').map(a => a[3]));
+    assert.equal(w.length, 1, 'one contact written'); assert.equal(w[0].name, 'NOUVEAU CLIENT');      /* the address book keeps names in capitals */
+    assert.equal(w[0].digits, '96898765432'); assert.equal(await page.evaluate(() => AdminTransfer.state.saveErr), undefined);
   });
   await ok('pas d’erreur de page', async () => assert.deepEqual(logs, []));
   await ctx.close();

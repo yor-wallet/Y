@@ -51,7 +51,7 @@ Object.assign(TR.fr, { 'tf.title':'Transferts','tf.link':'Voir les transferts','
 Object.assign(TR.ar, { 'tf.title':'التحويلات','tf.link':'عرض التحويلات','tf.empty':'لا توجد تحويلات','tf.emptyD':'تظهر تحويلات الرصيد والأموال هنا، منفصلة عن عمليات العملات الرقمية.' });
 
 const AdminTransfer = (() => {
-  const S = { f: { ch: 'BANK' }, done: null, busy: false, idem: '' };
+  const S = { f: { ch: 'BANK' }, done: null, busy: false, idem: '', shown: '', fx: 0, auto: '' };
   const top = title => refTop(title);
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch (e) { return false; } };
   const isNetErr = e => { const m = String(e && e.message || e || ''); return /Failed to fetch|NetworkError|network|timeout|aborted|Load failed/i.test(m) && !/[a-z]+_[a-z_]+/.test(m); };
@@ -64,6 +64,41 @@ const AdminTransfer = (() => {
     return /^968[79][0-9]{7}$/.test(d) ? d : '';
   }
 
+  const phoneShow = p => p ? '+' + p.slice(0, 3) + ' ' + p.slice(3, 7) + ' ' + p.slice(7) : '';
+  const savedOf = p => { try { return p ? ContactsEngine.byExactNumber(p) : null; } catch (e) { return null; } };
+  const nameOf = c => String((c && (c.name || c.fullName)) || '').trim();
+  /* the name settles left to right out of random symbols (about 0.7 s); nothing moves with « reduced motion » */
+  function decode(node, text) {
+    node.textContent = text;
+    const reduced = (() => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } })();
+    if (reduced || !text) return;
+    const SET = '#@%&*+=?', t0 = performance.now(), per = Math.min(28, Math.floor(650 / text.length)), id = ++S.fx;
+    const step = now => {
+      if (S.fx !== id || !node.isConnected) return;
+      let out = '', done = true;
+      for (let i = 0; i < text.length; i++) { if (text[i] === ' ' || now - t0 >= i * per + 190) out += text[i]; else { out += SET.charAt(Math.floor(Math.random() * SET.length)); done = false; } }
+      node.textContent = done ? text : out;
+      if (!done) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  /* 19.3.9 — as soon as the typed number is one of the administrator's saved numbers, its EXACT saved name shows (as on the receipt) and fills the recipient field */
+  function paintWho() {
+    const who = document.getElementById('at-who'), ni = document.getElementById('at-name'); if (!who) return;
+    const f = S.f, p = f.ch === 'NUMBER' ? phoneOf(f.phone) : '', c = savedOf(p);
+    if (!c) {
+      S.shown = ''; ++S.fx; who.innerHTML = '';
+      if (S.auto && ni && ni.value === S.auto) { ni.value = ''; f.name = ''; }      /* the number changed: the name filled for the previous one goes away */
+      S.auto = ''; return;
+    }
+    const name = nameOf(c), key = p + '|' + name;
+    f.name = name; S.auto = name; if (ni) ni.value = name;
+    if (S.shown === key && who.firstChild) return;                                /* same card: no new effect on every key */
+    S.shown = key;
+    who.innerHTML = '<div class="tp-card" role="group" aria-label="' + escapeHtml(name) + '"><span class="tp-lbl">' + escapeHtml(t('dyt.to')) + '</span><b class="tp-name" aria-hidden="true"></b><span class="tp-num ltr" dir="ltr">' + escapeHtml(phoneShow(p)) + '</span></div>';
+    decode(who.querySelector('.tp-name'), name);
+  }
+
   function renderForm() {
     if (!isAdmin()) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const f = S.f, bank = f.ch === 'BANK';
@@ -74,7 +109,7 @@ const AdminTransfer = (() => {
       (bank
         ? '<section class="omx-card wd-fields"><label for="at-bank">' + escapeHtml(t('at.bankName')) + '</label><input id="at-bank" class="input" maxlength="80" value="' + escapeHtml(f.bank || '') + '">' +
           '<label for="at-acc">' + escapeHtml(t('at.account')) + '</label><input id="at-acc" class="input ltr" dir="ltr" maxlength="40" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.account || '') + '"><p class="wd-err" id="at-e-acc" role="alert"></p></section>'
-        : '<section class="omx-card wd-fields"><label for="at-phone">' + escapeHtml(t('at.phone')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true">+968</span><input id="at-phone" class="input ltr" dir="ltr" type="tel" inputmode="tel" maxlength="16" autocomplete="off" placeholder="9X XXX XXX" value="' + escapeHtml(f.phone || '') + '"></div><p class="wd-err" id="at-e-phone" role="alert"></p></section>') +
+        : '<section class="omx-card wd-fields"><label for="at-phone">' + escapeHtml(t('at.phone')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true">+968</span><input id="at-phone" class="input ltr" dir="ltr" type="tel" inputmode="tel" maxlength="16" autocomplete="off" placeholder="9X XXX XXX" value="' + escapeHtml(f.phone || '') + '"></div><div id="at-who" class="tp-who" aria-live="polite"></div><p class="wd-err" id="at-e-phone" role="alert"></p></section>') +
       '<section class="omx-card wd-fields"><label for="at-name">' + escapeHtml(t('at.recipient')) + '</label><input id="at-name" class="input" maxlength="80" placeholder="' + escapeHtml(t('at.recipientH')) + '" value="' + escapeHtml(f.name || '') + '"><p class="wd-err" id="at-e-name" role="alert"></p></section>' +
       '<section class="omx-card wd-amt"><label for="at-amt">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in"><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"></div><p class="wd-err" id="at-e-amt" role="alert"></p></section>' +
       '<button class="btn btn-primary btn-block" id="at-go">' + icon('send', 18) + '<span>' + escapeHtml(t('at.go')) + '</span></button>' +
@@ -87,6 +122,7 @@ const AdminTransfer = (() => {
     const fld = (id, key) => { const e = document.getElementById(id); if (e) S.f[key] = e.value; };
     fld('at-bank', 'bank'); fld('at-acc', 'account'); fld('at-phone', 'phone'); fld('at-name', 'name'); fld('at-amt', 'amount');
     const f = S.f, bank = f.ch === 'BANK';
+    { const c0 = !bank ? savedOf(phoneOf(f.phone)) : null; if (c0) f.name = nameOf(c0); }            /* a saved number always keeps its exact saved name */
     const name = String(f.name || '').trim(), raw = String(f.amount || '').trim().replace(',', '.'), amt = Number(raw);
     const acc = String(f.account || '').replace(/[\s+-]/g, '').toUpperCase(), p = phoneOf(f.phone);
     const eBank = bank && String(f.bank || '').trim().length < 2 ? t('at.e.missing_field:bank') : '';
@@ -115,7 +151,8 @@ const AdminTransfer = (() => {
     } else {
       const d = res.data; S.idem = '';
       S.done = { review, id: d.transaction_id, reference: d.reference };
-      S.f = { ch: f.ch };
+      if (!bank && p && !savedOf(p)) { try { await ContactsEngine.add({ number: p, name, fullName: name, country: 'OM' }); } catch (e) { S.saveErr = String((e && e.message) || e); /* the transfer is done; the name is saved next time */ } }   /* 19.3.9: the name and number of a new beneficiary are saved in the system */
+      S.f = { ch: f.ch }; S.shown = ''; S.auto = '';
       try { await AuthEngine.hydrateRuntime(); } catch (e) {}
     }
     R.go('admin-transfer-done', { reset: true });
@@ -143,6 +180,8 @@ const AdminTransfer = (() => {
     const g = sel => document.querySelector('#admin-transfer ' + sel);
     const ids = { 'at-bank': 'bank', 'at-acc': 'account', 'at-phone': 'phone', 'at-name': 'name', 'at-amt': 'amount' };
     Object.keys(ids).forEach(k => { const i = document.getElementById(k); if (i) i.oninput = () => { S.f[ids[k]] = i.value; }; });
+    const ph = document.getElementById('at-phone'); if (ph) ph.oninput = () => { S.f.phone = ph.value; paintWho(); };
+    paintWho();
     const go = document.getElementById('at-go'); if (go) go.onclick = () => send(go);
   }
   /* the taps of the two screens (form and result) go through the document: the screens are replaced on each step */
