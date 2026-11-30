@@ -11,7 +11,9 @@
         bonus, crédit de l'administrateur) — mêmes mots, mêmes lignes, mêmes animations ;
      3. la contre-valeur en USD est facultative (jamais inventée), le prix d'un échange peut s'écrire dans l'autre sens (le côté qui vaut plus de 1 d'abord) ;
      4. un titre peut être précisé (« Annulé » au lieu de « refusé »), le bouton retour appelle opts.onBack, les identifiants insérés dans le HTML sont échappés ;
-     5. image PNG : une valeur longue (nom masqué de 40 signes) est réduite pour tenir sur sa ligne.
+     5. image PNG : une valeur longue (nom masqué de 40 signes) est réduite pour tenir sur sa ligne ;
+     6. 19.3.1 — AUCUN bloc « Suivi » (la frise Soumis / En cours / Confirmé), à la demande du propriétaire : le statut reste dit par le badge, le titre et la pastille ;
+        le ticket commence directement par « Détails ». (Retirés avec lui : la fonction track(), l'aide hm(), les textes « Suivi » et les noms d'étapes, et les règles .rc-track du CSS.)
    ===================================================================== */
 (function (global) {
   'use strict';
@@ -20,7 +22,6 @@
   var I18N = {
     fr: {
       receipt: 'Reçu', back: 'Retour', share: 'Partager', download: 'Télécharger',
-      st: { submitted: 'Soumis', pending: 'En cours', confirmed: 'Confirmé', failed: 'Échoué' },
       title: {
         swap: { submitted: 'Échange soumis', pending: 'Échange en cours', confirmed: 'Échange confirmé', failed: 'Échange refusé' },
         deposit: { submitted: 'Dépôt détecté', pending: 'Dépôt en vérification', confirmed: 'Dépôt crédité', failed: 'Dépôt refusé' },
@@ -33,7 +34,7 @@
       k: { type: 'Type', date: 'Date et heure', ref: 'Référence', pay: 'Vous payez', get: 'Vous recevez', price: 'Prix fixé', priceNote: 'par le serveur · valide 30 s',
         fee: 'Frais', network: 'Réseau', from: 'Adresse d’origine', to: 'Adresse de destination', hash: 'Hash de transaction', recipient: 'Destinataire',
         bank: 'Banque', iban: 'Compte (IBAN)', beneficiary: 'Bénéficiaire', netFee: 'Frais de réseau', total: 'Total débité', security: 'Sécurité',
-        pin: 'Code à 6 chiffres vérifié', reason: 'Motif', conf: 'Confirmations', details: 'Détails', tracking: 'Suivi', account: 'Compte crédité' },
+        pin: 'Code à 6 chiffres vérifié', reason: 'Motif', conf: 'Confirmations', details: 'Détails', account: 'Compte crédité' },
       free: 'Gratuit · 0 %', copied: 'Copié dans le presse-papiers', shared: 'Résumé copié — prêt à partager', saved: 'Image du reçu téléchargée',
       seal: 'Reçu authentique', sealP: 'Scannez le QR pour vérifier cette opération dans l’app DYT.',
       legal: 'Rien n’est « confirmé » tant que le serveur ne l’a pas confirmé. Les cryptomonnaies sont volatiles.',
@@ -41,7 +42,6 @@
     },
     en: {
       receipt: 'Receipt', back: 'Back', share: 'Share', download: 'Download',
-      st: { submitted: 'Submitted', pending: 'In progress', confirmed: 'Confirmed', failed: 'Failed' },
       title: {
         swap: { submitted: 'Swap submitted', pending: 'Swap in progress', confirmed: 'Swap confirmed', failed: 'Swap declined' },
         deposit: { submitted: 'Deposit detected', pending: 'Deposit being checked', confirmed: 'Deposit credited', failed: 'Deposit declined' },
@@ -54,7 +54,7 @@
       k: { type: 'Type', date: 'Date & time', ref: 'Reference', pay: 'You pay', get: 'You receive', price: 'Fixed price', priceNote: 'by the server · valid 30 s',
         fee: 'Fees', network: 'Network', from: 'From address', to: 'To address', hash: 'Transaction hash', recipient: 'Recipient',
         bank: 'Bank', iban: 'Account (IBAN)', beneficiary: 'Beneficiary', netFee: 'Network fee', total: 'Total debited', security: 'Security',
-        pin: '6-digit code verified', reason: 'Reason', conf: 'Confirmations', details: 'Details', tracking: 'Tracking', account: 'Credited to' },
+        pin: '6-digit code verified', reason: 'Reason', conf: 'Confirmations', details: 'Details', account: 'Credited to' },
       free: 'Free · 0%', copied: 'Copied to clipboard', shared: 'Summary copied — ready to share', saved: 'Receipt image downloaded',
       seal: 'Authentic receipt', sealP: 'Scan the QR code to verify this operation in the DYT app.',
       legal: 'Nothing is “confirmed” until the server has confirmed it. Cryptocurrencies are volatile.',
@@ -62,7 +62,6 @@
     },
     ar: {
       receipt: 'الإيصال', back: 'رجوع', share: 'مشاركة', download: 'تنزيل',
-      st: { submitted: 'مُرسَل', pending: 'قيد التنفيذ', confirmed: 'مؤكَّد', failed: 'فشل' },
       title: {
         swap: { submitted: 'تم إرسال التحويل', pending: 'التحويل قيد التنفيذ', confirmed: 'تم تأكيد التحويل', failed: 'تم رفض التحويل' },
         deposit: { submitted: 'تم رصد الإيداع', pending: 'جارٍ التحقق من الإيداع', confirmed: 'تمت إضافة الإيداع', failed: 'تم رفض الإيداع' },
@@ -75,7 +74,7 @@
       k: { type: 'النوع', date: 'التاريخ والوقت', ref: 'المرجع', pay: 'تدفع', get: 'تستلم', price: 'السعر الثابت', priceNote: 'من الخادم · صالح 30 ث',
         fee: 'الرسوم', network: 'الشبكة', from: 'عنوان المصدر', to: 'عنوان الوجهة', hash: 'معرّف المعاملة', recipient: 'المستلم',
         bank: 'البنك', iban: 'الحساب (IBAN)', beneficiary: 'المستفيد', netFee: 'رسوم الشبكة', total: 'إجمالي الخصم', security: 'الأمان',
-        pin: 'تم التحقق من الرمز المكوّن من 6 أرقام', reason: 'السبب', conf: 'التأكيدات', details: 'التفاصيل', tracking: 'المتابعة', account: 'أُضيف إلى' },
+        pin: 'تم التحقق من الرمز المكوّن من 6 أرقام', reason: 'السبب', conf: 'التأكيدات', details: 'التفاصيل', account: 'أُضيف إلى' },
       free: 'مجاني · 0٪', copied: 'تم النسخ', shared: 'تم نسخ الملخص للمشاركة', saved: 'تم تنزيل صورة الإيصال',
       seal: 'إيصال موثّق', sealP: 'امسح رمز QR للتحقق من هذه العملية في تطبيق DYT.',
       legal: 'لا شيء «مؤكَّد» حتى يؤكده الخادم. العملات الرقمية متقلبة.',
@@ -143,7 +142,6 @@
   function fmt(n, dec, lang) { return new Intl.NumberFormat(loc(lang), { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n); }
   function usd(n, lang) { return new Intl.NumberFormat(loc(lang), { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' }).format(n); }
   function dt(t, lang) { return new Intl.DateTimeFormat(loc(lang), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Muscat' }).format(t); }
-  function hm(t, lang) { return new Intl.DateTimeFormat(loc(lang), { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Muscat' }).format(t); }
   function mid(s, a, b) { return s.length > a + b + 3 ? s.slice(0, a) + '…' + s.slice(-b) : s; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -228,7 +226,6 @@
     var lang = o.lang, T = I18N[lang], st = d.status;
     var sign = d.direction === 'in' ? '+' : '−';
     d.times = d.times || [];
-    var stepIdx = { submitted: 0, pending: 1, confirmed: 2, failed: 1 }[st];
     var R = rows(d, T, lang), i = 0;
     var h = '';
     h += '<div class="rc-top"><button class="rc-icon-btn" type="button" data-act="back" aria-label="' + T.back + '">' + svg('back', 'rc-flip') + '</button>'
@@ -248,14 +245,7 @@
     }
     h += '<span class="rc-chip">' + (st === 'confirmed' ? svg('ok') .replace('<svg', '<svg width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:3"') : '') + (st === 'failed' && d.type === 'deposit' ? T.chipNoCredit : T.chip[st]) + '</span></header>';
     h += '<div class="rc-perf" aria-hidden="true"><i></i></div>';
-    h += '<div class="rc-body"><p class="rc-section" style="--i:' + (i++) + '">' + T.k.tracking + '</p>';
-    h += '<ol class="rc-track" style="--i:' + (i++) + '" aria-label="' + T.k.tracking + '"><span class="fill" style="--p:0"></span>';
-    ['submitted', 'pending', 'confirmed'].forEach(function (s, k) {
-      var label = (st === 'failed' && k === 2) ? T.st.failed : T.st[s];
-      h += '<li data-k="' + k + '"><span class="pt">' + svg(st === 'failed' && k === 2 ? 'x' : 'ok') + '</span>' + label
-        + '<time>' + ((k <= stepIdx || (st === 'confirmed')) && d.times && d.times[k] ? hm(d.times[k], lang) : '—') + '</time></li>';
-    });
-    h += '</ol><p class="rc-section" style="--i:' + (i++) + '">' + T.k.details + '</p><dl style="margin:0">';
+    h += '<div class="rc-body"><p class="rc-section" style="--i:' + (i++) + '">' + T.k.details + '</p><dl style="margin:0">';
     R.forEach(function (r) {
       h += '<div class="rc-row" style="--i:' + (i++) + '"><dt>' + esc(r.k) + '</dt><dd><span><span class="' + (r.mono ? 'mono ' : '') + (r.wrap ? 'rc-wrap ' : '') + (r.cls || '') + '"><bdi>' + esc(r.v) + '</bdi></span>'
         + (r.sub ? '<small><bdi>' + esc(r.sub) + '</bdi></small>' : '') + '</span>'
@@ -284,17 +274,6 @@
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
-  }
-  function track(root, st, animate) {
-    var steps = { submitted: 0, pending: 1, confirmed: 2, failed: 2 }[st];
-    var fill = root.querySelector('.rc-track .fill'), lis = root.querySelectorAll('.rc-track li');
-    function apply(n) {
-      fill.style.setProperty('--p', n / 2);
-      lis.forEach(function (li, k) { li.classList.toggle('on', k <= n); li.classList.toggle('cur', k === n && st !== 'confirmed'); });
-    }
-    if (!animate || reduce) return apply(steps);
-    apply(0);
-    for (var n = 1; n <= steps; n++) (function (n) { setTimeout(function () { apply(n); }, 700 + n * 380); })(n);
   }
   function sparks(root) {
     if (reduce) return;
@@ -399,7 +378,6 @@
       if (d.status === 'confirmed') setTimeout(function () { sparks(root); }, 0);
       setTimeout(function () { haptic(d.status); }, 640);
     }
-    track(root, d.status, o.animate);
     return { root: root, toPNG: function () { return toPNG(d, o); } };
   }
 

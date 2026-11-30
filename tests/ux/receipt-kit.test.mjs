@@ -1,6 +1,7 @@
 /* DYT 19.3.0 — le reçu du kit du propriétaire (brand/dyt-kit), branché sur les vraies données.
    1. FIDÉLITÉ : le composant de l'application (shadow root + css/dyt-receipt.css + js/screens/dyt-receipt.js) est comparé PIXEL PAR PIXEL à la démo ORIGINALE du kit
       (brand/dyt-kit/receipt/*, page propre de même largeur) : 5 types, 4 statuts, FR / EN / AR, sombre et clair — même taille, presque aucun pixel différent.
+      Seul écart voulu (19.3.1, demande du propriétaire) : le bloc « Suivi » (frise Soumis / En cours / Confirmé) n'existe plus ; la référence le perd aussi (le titre « Suivi » et la frise).
    2. DONNÉES : statut = celui du serveur (jamais « Confirmé » avant lui), aucune ligne inventée, nom enregistré + numéro, motif de refus lu dans les notifications,
       lien / QR « #/receipt/<réf> » qui ouvre le bon reçu (ou « introuvable »), pas de rejeu de l'animation, retraits, image PNG téléchargée. */
 import assert from 'node:assert/strict';
@@ -50,7 +51,10 @@ for (const key of Object.keys(MATRIX)) {
   const { ctx, page, logs } = await openApp(browser, url, { lang, theme, settle: 600, width: 390, height: 1500 });
   for (const [type, status] of MATRIX[key]) {
     await ok(`${key} · ${type} · ${status}`, async () => {
-      await rp.evaluate(([t, st, l, th]) => { DYTReceipt.mount(document.getElementById('rc'), Object.assign({}, DYTReceipt.samples[t], { status: st }), { lang: l, theme: th, animate: false }); }, [type, status, lang, theme]);
+      await rp.evaluate(([t, st, l, th]) => {
+        DYTReceipt.mount(document.getElementById('rc'), Object.assign({}, DYTReceipt.samples[t], { status: st }), { lang: l, theme: th, animate: false });
+        const tk = document.querySelector('#rc .rc-track'); tk.previousElementSibling.remove(); tk.remove();       /* 19.3.1: the owner dropped the « Suivi » block — the reference loses the same two elements, nothing else */
+      }, [type, status, lang, theme]);
       await rp.evaluate(() => document.fonts.ready); await wait(250);
       const ref = await (await rp.$('#rc')).screenshot();
       await page.evaluate(([t, st, l]) => {
@@ -92,15 +96,16 @@ console.log('\n[données réelles — français]');
     assert.match(t, /Échange confirmé/); assert.match(t, /\+0,00262\s*BTC/); assert.match(t, /Vous payez\s+250,00 USDT/); assert.match(t, /Vous recevez\s+0,00262 BTC/);
     assert.match(t, /1 BTC = 95\D?4\d\d,\d\d USDT/, t); assert.match(t, /Gratuit/); assert.match(t, /Code à 6 chiffres vérifié/); assert.match(t, /Vérifié par le serveur DYT/); assert.match(t, /≈\s*250,00\s*\$/);
     assert.ok((await html(page)).includes('<svg viewBox="0 0 '), 'the QR is drawn');
-    assert.doesNotMatch(t, /Soumis\s+—|Confirmé\s+—/, 'the three steps have their time');
+    assert.doesNotMatch(t, /Suivi|Soumis/, 'no « Suivi » block (owner, 19.3.1)'); assert.ok(!(await html(page)).includes('rc-track'), 'no tracking line in the markup');
+    assert.match(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.querySelector('.rc-body .rc-section').textContent), /Détails/, 'the ticket body starts with « Détails »');
   });
-  await ok('en cours : jamais « Confirmé » avant le serveur ; pastille de vérification ; troisième étape sans heure', async () => {
+  await ok('en cours : jamais « Confirmé » avant le serveur ; pastille de vérification', async () => {
     await open({ id: 'tx-sw2', reference: 'OMS-1002', kind: 'CRYPTO_SWAP', type: 'CRYPTO_SWAP', direction: 'OUT', status: 'PENDING', currency: 'OMR', amount: 100, fee: 0, vat: 0, total: 100, asset: 'USDT', createdAt: NOW - 60e3,
       swap: { from_asset: 'USDT', from_amount: 100, to_asset: 'ETH', to_amount: 0.0285, price: 0.000285, usd_value: 100 } });
     const t = await txt(page);
     assert.match(t, /Échange en cours/); assert.match(t, /Vérification avant crédit/); assert.doesNotMatch(t, /Échange confirmé|Vérifié par le serveur DYT/);
     assert.equal(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.getElementById('rc-root').dataset.status), 'pending');
-    assert.match(t, /Confirmé\s+—/, 'no confirmation time yet');
+    assert.doesNotMatch(t, /Confirmé/, 'the word « Confirmé » does not appear before the server says so');
     assert.doesNotMatch(t, /administrat|admin/i, 'the person never reads who decides');
   });
   await ok('refusé : motif lu dans les notifications du serveur ; sans motif, aucune ligne « Motif » (rien d’inventé)', async () => {

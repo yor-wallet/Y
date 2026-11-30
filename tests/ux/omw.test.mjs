@@ -97,11 +97,11 @@ const cur = page => page.evaluate(() => R.current());
     assert.equal(await page.locator('#toasts .w-toast.success .w-ti svg').count(), 1);
     assert.equal(await page.locator('#toasts .w-toast .w-tb').count(), 1);
   });
-  await ok('reçu (19.3.0, kit) : ticket (badge, titre, montant, perforation, frise, détails, QR), « Partager » et « Télécharger » du kit, référence copiable, retour à l’accueil', async () => {
+  await ok('reçu (19.3.0, kit) : ticket (badge, titre, montant, perforation, détails, QR ; pas de frise « Suivi »), « Partager » et « Télécharger » du kit, référence copiable, retour à l’accueil', async () => {
     await page.evaluate(() => { Runtime.receipts.push({ id:'r9', transactionId:null, reference:'OMW-TX900001', status:'COMPLETED', createdAt: Date.now(), amount: 5, currency:'USDT', fee:0, vat:0, total:5, direction:'OUT', kind:'CRYPTO_TRANSFER', asset:'USDT', beneficiary:{ name:'Sara K.', yorId:'DYT-0081' } }); R.go('receipt', { force:true }); });
     await page.waitForSelector('#rcx .rc-ticket', { timeout: 8000 }); await wait(2300);
     const q = sel => page.locator('#rcx ' + sel);                                  /* the receipt lives in a shadow root: Playwright's CSS reaches inside */
-    assert.equal(await q('.rc-badge').count(), 1); assert.equal(await q('.rc-perf').count(), 2); assert.equal(await q('.rc-track li').count(), 3);
+    assert.equal(await q('.rc-badge').count(), 1); assert.equal(await q('.rc-perf').count(), 2); assert.equal(await q('.rc-track').count(), 0); assert.equal(await q('.rc-section').count(), 1);
     assert.ok(await q('.rc-row').count() >= 4);                                    /* Type · Date · Destinataire · Frais · Référence … */
     assert.match(await q('.rc-amount').innerText(), /5,00\s*USDT|5\.00\s*USDT/);
     assert.deepEqual(await page.$$eval('#rcx .rc-actions [data-act]', b => b.map(x => x.getAttribute('data-act'))), ['share', 'png']);

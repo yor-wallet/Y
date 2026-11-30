@@ -3,7 +3,7 @@
    Tokens alignés sur yor-wallet.vercel.app (/css/dyt-mq.css)
    ---------------------------------------------------------------------
    19.3.0 — copie du kit du propriétaire (brand/dyt-kit/receipt/dyt-receipt.css). INCHANGÉE, sauf : les six @font-face sont retirés (css/dyt-fonts.css déclare les mêmes fichiers,
-   octet pour octet) ; la règle « .rc-wrap » en fin de fichier s'ajoute (nom masqué qui passe à la ligne).
+   octet pour octet) ; la règle « .rc-wrap » en fin de fichier s'ajoute (nom masqué qui passe à la ligne) ; 19.3.1 : les règles de la frise « Suivi » (.rc-track) sont retirées, le bloc n'existe plus.
    Ce fichier n'est PAS dans le paquet css/app.css : js/screens/receipt.js le lit et le pose dans un shadow root, si bien que le CSS de l'application (très spécifique) ne peut pas
    toucher le reçu : il s'affiche exactement comme dans le kit.
    ===================================================================== */
@@ -124,19 +124,6 @@
 .rc-section{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--rc-faint);font-weight:700;margin:16px 0 4px}
 [dir=rtl] .rc-section{letter-spacing:0}
 
-/* Frise de suivi */
-.rc-track{list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
-.rc-track::before,.rc-track .fill{content:"";position:absolute;top:11px;inset-inline-start:16.66%;height:3px;border-radius:3px;background:var(--rc-line-2);width:66.66%}
-.rc-track .fill{background:var(--rc-status);width:calc(66.66% * var(--p,0));transition:width var(--rc-d-slow) var(--rc-ease-io)}
-.rc-track li{text-align:center;position:relative;font-size:12px;color:var(--rc-faint);font-weight:500}
-.rc-track li .pt{width:24px;height:24px;border-radius:50%;margin:0 auto 7px;background:var(--rc-surface-2);border:2px solid var(--rc-line-2);display:grid;place-items:center;position:relative;z-index:1;transition:all var(--rc-d-base) var(--rc-ease-out)}
-.rc-track li .pt svg{width:12px;height:12px;fill:none;stroke:var(--rc-on-accent);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
-.rc-track li.on{color:var(--rc-text)}
-.rc-track li.on .pt{background:var(--rc-status);border-color:var(--rc-status)}
-.rc-track li.on .pt svg{opacity:1}
-.rc-track li.cur .pt{box-shadow:0 0 0 5px color-mix(in srgb,var(--rc-status) 22%,transparent)}
-.rc-track li time{display:block;font-size:11px;color:var(--rc-faint);margin-top:2px}
-
 /* Pied : QR + sceau */
 .rc-foot{display:flex;align-items:center;gap:14px;padding:16px 22px 22px}
 .rc-qr{width:76px;height:76px;flex:none;background:#fff;border-radius:12px;padding:6px}
@@ -191,7 +178,7 @@
 .dyt-rc.is-anim .rc-title,.dyt-rc.is-anim .rc-amount,.dyt-rc.is-anim .rc-fiat,.dyt-rc.is-anim .rc-chip,.dyt-rc.is-anim .rc-pair{animation:rc-fade-up 420ms var(--rc-ease-out) both}
 .dyt-rc.is-anim .rc-title{animation-delay:300ms}.dyt-rc.is-anim .rc-amount{animation-delay:360ms}.dyt-rc.is-anim [data-status=failed] .rc-amount{color:var(--rc-faint)}[data-status=failed] .rc-amount .cnt{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:color-mix(in srgb,var(--rc-down) 70%,transparent)}[data-status=failed] .rc-amount .sign-in{color:inherit}
 .rc-fiat{animation-delay:420ms}.dyt-rc.is-anim .rc-chip{animation-delay:480ms}.dyt-rc.is-anim .rc-pair{animation-delay:520ms}
-.dyt-rc.is-anim .rc-row,.dyt-rc.is-anim .rc-section,.dyt-rc.is-anim .rc-track,.dyt-rc.is-anim .rc-foot{animation:rc-fade-up 380ms var(--rc-ease-out) both;animation-delay:calc(560ms + var(--i,0) * 45ms)}
+.dyt-rc.is-anim .rc-row,.dyt-rc.is-anim .rc-section,.dyt-rc.is-anim .rc-foot{animation:rc-fade-up 380ms var(--rc-ease-out) both;animation-delay:calc(560ms + var(--i,0) * 45ms)}
 .dyt-rc.is-anim .rc-actions{animation:rc-fade-up 420ms var(--rc-ease-out) 1100ms both}
 .dyt-rc.is-anim[data-status=confirmed] .rc-shine{animation:rc-shine 1300ms var(--rc-ease-io) 1150ms both}
 .dyt-rc .rc-spark.go{animation:rc-spark 900ms var(--rc-ease-out) var(--d,0ms) forwards}

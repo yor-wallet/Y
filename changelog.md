@@ -1,3 +1,10 @@
+# DYT 19.3.1 — plus de bloc « Suivi » sur le reçu
+
+- **Le bloc « Suivi » (la frise Soumis / En cours / Confirmé, avec ses trois heures) est retiré du reçu**, à la demande du propriétaire (captures annotées). Le ticket garde le badge, le titre, le montant, la pastille de vérification, puis commence directement par **Détails**, le QR et les boutons « Partager » / « Télécharger ». Le statut reste dit par le badge, le titre et la pastille (rien n'est dit « Confirmé » avant le serveur).
+- Partout : FR / EN / AR, sombre et clair, tous les types (échange, dépôt, envoi, retrait, transfert de crédit, fonds reçus). L'image PNG téléchargée ne contenait pas la frise (elle ne change pas).
+- Code : `js/screens/dyt-receipt.js` (le bloc, `track()`, `hm()` et les textes « Suivi » / noms d'étapes sont retirés ; écart n° 6 documenté en tête de fichier) et `css/dyt-receipt.css` (règles `.rc-track` retirées). Le kit d'origine `brand/dyt-kit/` n'est pas touché.
+- Tests : `receipt-kit` compare toujours pixel par pixel avec la démo d'origine du kit, qui perd les deux mêmes éléments (titre « Suivi » + frise) ; `omw` vérifie l'absence de frise.
+
 # DYT 19.3.0 — l'icône DYT et le reçu du kit du propriétaire
 
 - **Icône de l'application = celle du kit** (couronne, DYT en Satoshi Black italique, orbite et étincelle sur fond sombre), copiée **octet pour octet** : PWA 192 / 512 et « maskable » 512, favicon (le « Y couronné » lisible sous 48 px), icône iPhone 180 (aussi à la racine), les **24 écrans de démarrage iPhone**, Android (couches adaptatives, icône thématique, écran de démarrage Android 12, fiche Play Store) et la vitrine `/welcome`. Les sources du kit sont gardées dans `brand/dyt-kit/` ; `python3 -I brand/make_app_icon.py` les redistribue. La mascotte reste l'illustration du site et de l'accueil.
