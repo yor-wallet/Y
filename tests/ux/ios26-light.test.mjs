@@ -96,6 +96,8 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   await ok('dernier thème = clair, personne de connecté : la connexion est blanche (variables claires)', async () => {
     const r = await light.page.evaluate(() => { const m = document.querySelector('#login .mq'); return { th: document.documentElement.getAttribute('data-theme'), surface: m && getComputedStyle(m).getPropertyValue('--surface').trim(), btn: m && getComputedStyle(m.querySelector('.mq-btn-primary')).backgroundColor }; });
     assert.equal(r.th, 'light'); assert.match(r.surface, /^#(fff|ffffff)$/i); assert.equal(r.btn, 'rgb(215, 230, 0)');
+    const lg = await light.page.evaluate(() => ({ d: getComputedStyle(document.querySelector('#login .mq-logo.mq-lg-d')).display, l: getComputedStyle(document.querySelector('#login .mq-logo.mq-lg-l')).display }));
+    assert.deepEqual(lg, { d: 'none', l: 'block' });   /* black letters on white: the white-letter logo vanished on a white page */
     await light.ctx.close();
   });
 }

@@ -13,7 +13,7 @@ function renderLogin(){
   const I = (k) => '!important';
   return '<div class="mq mq-nobar">' + MQ_WAVES + '<div class="mq-body screen-body">' +
     '<div class="mq-topnav"><a class="mq-iconbtn" href="/welcome" aria-label="' + escapeHtml(t('ui.back')) + '">' + mqI('back', 'flip') + '</a>' +
-      '<img class="mq-logo" src="assets/brand/om-logo-horizontal-white.webp" alt="DYT" width="111" height="26"><span style="width:40px' + I() + '"></span></div>' +
+      '<img class="mq-logo mq-lg-d" src="assets/brand/om-logo-horizontal-white.webp" alt="DYT" width="111" height="26"><img class="mq-logo mq-lg-l" src="assets/brand/om-logo-horizontal.png" alt="" width="111" height="26"><span style="width:40px' + I() + '"></span></div>' +
     '<h2 class="mq-h2" style="margin-top:26px' + I() + '">' + escapeHtml(mqT('loginTitle')) + '</h2>' +
     '<p class="mq-lead" style="margin-top:4px' + I() + '">' + escapeHtml(mqT('loginSub')) + '</p>' +
     '<div style="margin-top:26px' + I() + '"><label class="mq-label" for="au-email">' + escapeHtml(mqT('email')) + '</label>' +

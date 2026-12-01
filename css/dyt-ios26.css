@@ -154,6 +154,10 @@ html:root:root:root:root:root:root:root:root:not([data-theme="light"]) body :is(
 /* « Vous recevez » : le montant porte l'accent en ligne (style=color:var(--accent)!important) ; sur blanc, l'accent est un lime illisible -> olive foncé pour cet élément */
 html:root:root:root:root:root:root:root:root[data-theme="light"] body #exchange .mq #sw-out{--accent:#566300!important}
 
+/* logo de la connexion / inscription : version à lettres noires en clair (les lettres blanches disparaissaient sur le blanc), version à lettres blanches en sombre */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-logo.mq-lg-d{display:none!important}
+html:root:root:root:root:root:root:root:root:not([data-theme="light"]) body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-logo.mq-lg-l{display:none!important}
+
 /* ---------- 6. feuilles (fenêtres du bas) ---------- */
 html:root:root:root:root:root:root[data-theme="light"] body .omx-sheet{
   background:rgba(255,255,255,.88)!important;
