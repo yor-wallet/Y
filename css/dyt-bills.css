@@ -8,3 +8,10 @@
 .bl-mid em { font-style: normal; opacity: .8; }
 .bl-row .omx-btns { margin-top: 12px; }
 .bl-empty { padding: 14px 4px; opacity: .75; font-size: 14px; }
+
+/* 20.0.0 — logos officiels des opérateurs */
+.bl-ops .xp-tile.omx-pick { min-height: 104px; }
+.bl-who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.bl-logo { width: 40px; height: 40px; }
+.bl-delay { margin: 4px 4px 0; font-size: 13px; line-height: 19px; opacity: .8; text-align: center; }
+.bl-ops .xp-logo { width: 56px; height: 56px; border-radius: 16px; }

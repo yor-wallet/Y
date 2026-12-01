@@ -93,7 +93,18 @@ const KitSettings = (() => {
     document.querySelectorAll('#ov-root .ks-th').forEach(b => { b.onclick = async () => {
       const th = b.getAttribute('data-th'), prev = savedThemeMode(); if (th === prev) return;
       const swap = () => { applyTheme(th); };
-      try { document.startViewTransition ? document.startViewTransition(swap) : swap(); } catch (e) { swap(); }      /* 300 ms cross-fade where the browser supports it */
+      /* 20.0.0 — the new theme spreads in a circle from the tapped button (View Transitions); instant with « reduce motion » or an old browser */
+      try {
+        const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (document.startViewTransition && !reduce) {
+          const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, root = document.documentElement;
+          root.style.setProperty('--tx', x + 'px'); root.style.setProperty('--ty', y + 'px');
+          root.style.setProperty('--tr', Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 'px');
+          root.setAttribute('data-theme-fx', '1');
+          const vt = document.startViewTransition(swap);
+          vt.finished.then(() => root.removeAttribute('data-theme-fx'), () => root.removeAttribute('data-theme-fx'));
+        } else swap();
+      } catch (e) { swap(); document.documentElement.removeAttribute('data-theme-fx'); }
       document.querySelectorAll('#ov-root .ks-th').forEach(c => { const on = c === b; c.setAttribute('aria-pressed', on); c.querySelector('.ks-dot').innerHTML = on ? icon('check', 14) : ''; });
       const v = document.querySelector(':is(#settings,#account) [data-k="look"] .kr-v'); if (v) v.textContent = modeName(th);
       try { await savePref({ theme: th }); } catch (e) { applyTheme(prev); toast(t('errors.UNKNOWN_ERROR'), 'error'); }

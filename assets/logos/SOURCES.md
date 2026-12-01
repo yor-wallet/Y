@@ -86,3 +86,7 @@ Un service sans logo trouvé n'a pas de fichier : l'application affiche une past
 | bd-dbbl | Dutch-Bangla Bank | — | — —  | (aucun logo trouvé) |
 | bd-ibbl | Islami Bank Bangladesh | — | — —  | (aucun logo trouvé) |
 | bd-sonali | Sonali Bank | — | — —  | (icône publiée par le site du service : voir SOURCES-SITES.md) |
+
+## Opérateurs de téléphonie d'Oman (ajoutés le 01/12/2026, version 20.0.0)
+
+Source : Wikimedia Commons, fichiers `Omantel.svg`, `Ooredoo logo.svg`, `Vodafone logo 2017.svg` (SVG d'origine, non modifié ; le PNG est le rendu de Wikimedia du même SVG). Ce sont des marques déposées : elles servent à désigner l'opérateur, jamais à suggérer un partenariat. Fichiers : `om-omantel.svg|png`, `om-ooredoo.svg|png`, `om-vodafone.svg|png`.

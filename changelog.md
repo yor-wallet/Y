@@ -1,3 +1,11 @@
+# DYT 20.0.0 — logos officiels des opérateurs, délai affiché, changement de thème animé
+
+- **Logos officiels** de **Omantel**, **Ooredoo** et **Vodafone** en SVG et en PNG (`assets/logos/om-*.svg|png`, source Wikimedia Commons notée dans `assets/logos/SOURCES.md`) sur l'écran « Factures » : tuiles d'opérateur et liste. Un fichier manquant donne une pastille au nom, jamais un faux logo. Ce sont des marques déposées : elles désignent l'opérateur, sans suggérer de partenariat.
+- **Délai affiché** sur l'écran « Factures » : « jusqu'à 8 h après la validation par l'opérateur local » (arabe, français, anglais). C'est le délai indiqué par le propriétaire ; l'application ne le mesure pas.
+- **Changement de thème animé** : le nouveau thème s'étend en cercle depuis le bouton touché (View Transitions, `css/dyt-theme-fx.css`) ; instantané avec « réduire les animations » ou sur un navigateur ancien.
+- **Test sur grand téléphone** (430 × 932) : `tests/ux/admin-bills.test.mjs` (logos, numéro contrôlé, facture payée à la saisie, délai, aucun défilement horizontal, arabe en RTL, utilisateur ordinaire sans accès).
+- **Pas fait, volontairement** : la consultation automatique de la facture sur le site officiel de l'opérateur. Aucune API officielle n'est branchée ; lire le site d'un opérateur sans son accord (captcha, conditions d'utilisation, données de tiers) n'est pas fait. Le montant reste celui que l'administrateur saisit d'après la facture de l'opérateur.
+
 # DYT 19.5.0 — paiement de factures Omantel / Ooredoo / Vodafone (administrateur seul)
 
 - **Écran « Factures » (administrateur)** : on saisit l'opérateur, le numéro (968 + 8 chiffres, 7 ou 9) et le montant. La facture est **payée tout de suite** : le montant est débité du solde OMR de l'administrateur, une transaction confirmée est créée, l'administrateur reçoit l'e-mail de transaction et le numéro concerné reçoit un SMS (montant, date, référence, numéro de l'expéditeur).

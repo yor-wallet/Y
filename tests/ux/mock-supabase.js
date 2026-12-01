@@ -162,6 +162,18 @@
         meta: { confirm: 'DIRECT', topup: { operator: a.p_operator, operatorName: a.p_operator === 'OOREDOO' ? 'Ooredoo' : a.p_operator === 'OMANTEL' ? 'Omantel' : 'Vodafone', phone: a.p_phone, tid: tid } } }));
       return { ok: true, transaction_id: 'tx-tp' + n, reference: ref, status: 'CONFIRMED', operator: a.p_operator, phone: a.p_phone, amount: amt, tid: tid };
     },
+    /* 19.5.0 / 20.0.0 — bill payment for the administrator: paid at once (debit, confirmed transaction, e-mail and SMS happen on the server) */
+    admin_bill_list: function(){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      return (window.__bills = window.__bills || []).slice().reverse();
+    },
+    admin_bill_create: function(a){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      (window.__billCalls = window.__billCalls || []).push(a);
+      if (!/^968[79][0-9]{7}$/.test(String(a.p_phone))) throw { message: 'invalid_phone', code: '22023' };
+      var n = (window.__bills = window.__bills || []).length + 1, b = { id: 'bill-' + n, reference: 'OMT0188' + (7000 + n), operator: a.p_operator, phone: a.p_phone, amount: Number(a.p_amount), status: 'PAID', created_at: new Date().toISOString() };
+      window.__bills.push(b); return b;
+    },
     /* 19.3.4 — money transfer to a bank account or a number, administrator only: confirmed right away, no wallet movement */
     admin_transfer_send: function(a){
       if (!FX.admin) throw { message: 'forbidden', code: '42501' };

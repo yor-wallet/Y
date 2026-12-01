@@ -1,0 +1,13 @@
+/* DYT 20.0.0 — changement de thème : le nouveau thème s'étend en cercle depuis le bouton touché.
+   Les variables --tx / --ty / --tr sont posées par js/features/kit-settings.js au moment du toucher. Rien ne bouge avec « réduire les animations ». */
+html[data-theme-fx]::view-transition-old(root),
+html[data-theme-fx]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-theme-fx]::view-transition-old(root) { z-index: 1; }
+html[data-theme-fx]::view-transition-new(root) { z-index: 2; animation: dyt-theme-reveal .6s cubic-bezier(.22, .8, .24, 1) both; }
+@keyframes dyt-theme-reveal {
+  from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 50%)); }
+  to { clip-path: circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 50%)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-fx]::view-transition-new(root) { animation: none; }
+}

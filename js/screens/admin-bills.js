@@ -10,8 +10,8 @@ Object.assign(TR.en, {
   'bl.short':'Bills','bl.title':'Pay bills','bl.operator':'Operator','bl.phone':'Mobile number','bl.amount':'Amount (OMR)',
   'bl.create':'Add bill','bl.pending':'Waiting for payment','bl.paid':'Paid','bl.cancelled':'Cancelled',
   'bl.confirm':'Payment made','bl.cancel':'Cancel','bl.sure':'Confirm that you paid this bill at the operator? The amount is debited from your OMR balance.',
-  'bl.none':'No bill yet','bl.noneD':'Bills you add appear here until you confirm the payment.','bl.ok':'Bill added','bl.paidOk':'Payment recorded',
-  'bl.balance':'Your OMR balance','bl.e.invalid_operator':'Choose an operator.','bl.e.invalid_phone':'Enter an Omani number (8 digits, starting with 7 or 9).',
+  'bl.none':'No bill yet','bl.noneD':'Bills you pay appear here.','bl.ok':'Bill added','bl.paidOk':'Payment recorded',
+  'bl.delay':'Delay: up to 8 h after validation by the local operator.','bl.balance':'Your OMR balance','bl.e.invalid_operator':'Choose an operator.','bl.e.invalid_phone':'Enter an Omani number (8 digits, starting with 7 or 9).',
   'bl.e.invalid_amount':'Enter an amount.','bl.e.insufficient_balance':'Insufficient balance. Nothing was debited.','bl.e.invalid_state':'This bill is no longer waiting.',
   'bl.e.forbidden':'Your account is not allowed to do this.','bl.e.unknown':'The bill could not be saved. Nothing was debited.','bl.e.uncertain':'No answer from the server. Check the list before trying again.'
 });
@@ -19,8 +19,8 @@ Object.assign(TR.fr, {
   'bl.short':'Factures','bl.title':'Payer des factures','bl.operator':'Opérateur','bl.phone':'Numéro de mobile','bl.amount':'Montant (OMR)',
   'bl.create':'Ajouter la facture','bl.pending':'En attente de paiement','bl.paid':'Payée','bl.cancelled':'Annulée',
   'bl.confirm':'Paiement effectué','bl.cancel':'Annuler','bl.sure':'Confirmer que vous avez payé cette facture chez l’opérateur ? Le montant sera débité de votre solde OMR.',
-  'bl.none':'Aucune facture','bl.noneD':'Les factures ajoutées apparaissent ici jusqu’à la confirmation du paiement.','bl.ok':'Facture ajoutée','bl.paidOk':'Paiement enregistré',
-  'bl.balance':'Votre solde OMR','bl.e.invalid_operator':'Choisissez un opérateur.','bl.e.invalid_phone':'Saisissez un numéro omanais (8 chiffres, commence par 7 ou 9).',
+  'bl.none':'Aucune facture','bl.noneD':'Les factures payées apparaissent ici.','bl.ok':'Facture ajoutée','bl.paidOk':'Paiement enregistré',
+  'bl.delay':'Délai : jusqu’à 8 h après la validation par l’opérateur local.','bl.balance':'Votre solde OMR','bl.e.invalid_operator':'Choisissez un opérateur.','bl.e.invalid_phone':'Saisissez un numéro omanais (8 chiffres, commence par 7 ou 9).',
   'bl.e.invalid_amount':'Saisissez un montant.','bl.e.insufficient_balance':'Solde insuffisant. Rien n’a été débité.','bl.e.invalid_state':'Cette facture n’est plus en attente.',
   'bl.e.forbidden':'Votre compte ne peut pas faire cette opération.','bl.e.unknown':'La facture n’a pas pu être enregistrée. Rien n’a été débité.','bl.e.uncertain':'Pas de réponse du serveur. Vérifiez la liste avant de recommencer.'
 });
@@ -28,15 +28,20 @@ Object.assign(TR.ar, {
   'bl.short':'الفواتير','bl.title':'دفع الفواتير','bl.operator':'المشغّل','bl.phone':'رقم الهاتف','bl.amount':'المبلغ (ريال)',
   'bl.create':'إضافة الفاتورة','bl.pending':'بانتظار الدفع','bl.paid':'مدفوعة','bl.cancelled':'ملغاة',
   'bl.confirm':'تم الدفع','bl.cancel':'إلغاء','bl.sure':'هل تؤكد أنك دفعت هذه الفاتورة لدى المشغّل؟ سيُخصم المبلغ من رصيدك بالريال.',
-  'bl.none':'لا توجد فواتير','bl.noneD':'تظهر الفواتير التي تضيفها هنا حتى تؤكد الدفع.','bl.ok':'تمت إضافة الفاتورة','bl.paidOk':'تم تسجيل الدفع',
-  'bl.balance':'رصيدك بالريال','bl.e.invalid_operator':'اختر مشغّلاً.','bl.e.invalid_phone':'أدخل رقماً عُمانياً (8 أرقام تبدأ بـ 7 أو 9).',
+  'bl.none':'لا توجد فواتير','bl.noneD':'تظهر الفواتير التي تدفعها هنا.','bl.ok':'تمت إضافة الفاتورة','bl.paidOk':'تم تسجيل الدفع',
+  'bl.delay':'المدة: حتى 8 ساعات بعد اعتماد المشغّل المحلي.','bl.balance':'رصيدك بالريال','bl.e.invalid_operator':'اختر مشغّلاً.','bl.e.invalid_phone':'أدخل رقماً عُمانياً (8 أرقام تبدأ بـ 7 أو 9).',
   'bl.e.invalid_amount':'أدخل مبلغاً.','bl.e.insufficient_balance':'الرصيد غير كافٍ. لم يُخصم أي مبلغ.','bl.e.invalid_state':'هذه الفاتورة لم تعد بانتظار الدفع.',
   'bl.e.forbidden':'حسابك غير مخوّل لهذه العملية.','bl.e.unknown':'تعذّر حفظ الفاتورة. لم يُخصم أي مبلغ.','bl.e.uncertain':'لا رد من الخادم. تحقق من القائمة قبل المحاولة من جديد.'
 });
 
 const AdminBills = (() => {
-  const OPS = [{ id: 'OMANTEL', name: 'Omantel' }, { id: 'OOREDOO', name: 'Ooredoo' }, { id: 'VODAFONE', name: 'Vodafone' }];
+  /* official logos (Wikimedia Commons, see assets/logos/SOURCES.md); a name badge shows if a file is missing, never a made-up logo */
+  const OPS = [{ id: 'OMANTEL', name: 'Omantel', logo: 'om-omantel', color: '#1B2E8F' }, { id: 'OOREDOO', name: 'Ooredoo', logo: 'om-ooredoo', color: '#E4002B' }, { id: 'VODAFONE', name: 'Vodafone', logo: 'om-vodafone', color: '#E60000' }];
+  const opOf = id => OPS.find(o => o.id === id) || { id, name: String(id || ''), logo: '', color: '#4B5563' };
+  const logoHtml = o => '<span class="xp-logo bl-logo" style="--xp:' + escapeHtml(o.color) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(o.name.slice(0, 2).toUpperCase()) + '</i>' +
+    (o.logo ? '<img src="assets/logos/' + escapeHtml(o.logo) + '.svg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'assets/logos/' + escapeHtml(o.logo) + '.png\'">' : '') + '</span>';
   const S = { op: '', phone: '', amount: '', busy: false, idem: '', list: null, err: '', okMsg: '' };
+  const top = title => refTop(title);
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch (e) { return false; } };
   const isNetErr = e => { const m = String(e && e.message || e || ''); return /Failed to fetch|NetworkError|network|timeout|aborted|Load failed/i.test(m) && !/[a-z]+_[a-z_]+/.test(m); };
   const errText = c => { const k = String(c || ''); return t(TR.en['bl.e.' + k] ? 'bl.e.' + k : 'bl.e.unknown'); };
@@ -52,18 +57,19 @@ const AdminBills = (() => {
 
   function renderPage() {
     if (!isAdmin()) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
-    const opBtns = OPS.map(o => '<button type="button" class="omx-pick xp-chip' + (S.op === o.id ? ' on' : '') + '" data-bl-op="' + o.id + '" aria-pressed="' + (S.op === o.id) + '"><b>' + escapeHtml(o.name) + '</b></button>').join('');
+    const opBtns = OPS.map(o => '<button type="button" class="omx-pick xp-tile' + (S.op === o.id ? ' on' : '') + '" data-bl-op="' + o.id + '" aria-pressed="' + (S.op === o.id) + '">' + logoHtml(o) + '<b>' + escapeHtml(o.name) + '</b></button>').join('');
     const rows = S.list === null ? '' : S.list.length ? S.list.map(b =>
-      '<li class="bl-row s-' + escapeHtml(String(b.status || '').toLowerCase()) + '"><div class="bl-top"><b>' + escapeHtml(String(b.operator || '')) + '</b><span class="ltr" dir="ltr">' + escapeHtml(phoneShow(b.phone)) + '</span></div>' +
+      '<li class="bl-row s-' + escapeHtml(String(b.status || '').toLowerCase()) + '"><div class="bl-top"><span class="bl-who">' + logoHtml(opOf(b.operator)) + '<b>' + escapeHtml(opOf(b.operator).name) + '</b></span><span class="ltr" dir="ltr">' + escapeHtml(phoneShow(b.phone)) + '</span></div>' +
       '<div class="bl-mid"><span class="ltr" dir="ltr">' + escapeHtml(omr(b.amount)) + '</span><em>' + escapeHtml(statusLabel(b.status)) + '</em></div>' +
       '</li>').join('') : '<li class="bl-empty">' + escapeHtml(t('bl.none')) + ' — ' + escapeHtml(t('bl.noneD')) + '</li>';
     return top(t('bl.title')) + '<div class="screen-body omx-page wd-form">' +
-      '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('bl.operator')) + '</h2></div><div class="xp-countries" role="group" aria-label="' + escapeHtml(t('bl.operator')) + '">' + opBtns + '</div><p class="wd-err" id="bl-e-op" role="alert"></p></section>' +
+      '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('bl.operator')) + '</h2></div><div class="xp-grid bl-ops" role="group" aria-label="' + escapeHtml(t('bl.operator')) + '">' + opBtns + '</div><p class="wd-err" id="bl-e-op" role="alert"></p></section>' +
       '<section class="omx-card wd-fields"><label for="bl-phone">' + escapeHtml(t('bl.phone')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true">+968</span><input id="bl-phone" class="input ltr" dir="ltr" type="tel" inputmode="tel" maxlength="18" autocomplete="off" value="' + escapeHtml(S.phone) + '"></div><p class="wd-err" id="bl-e-phone" role="alert"></p></section>' +
       '<section class="omx-card wd-amt"><label for="bl-amt">' + escapeHtml(t('bl.amount')) + '</label><div class="wd-amt-in"><input id="bl-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(S.amount) + '"></div><p class="wd-err" id="bl-e-amt" role="alert"></p></section>' +
       '<button class="btn btn-primary btn-block" id="bl-add">' + icon('send', 18) + '<span>' + escapeHtml(t('bl.create')) + '</span></button>' +
+      '<p class="bl-delay" id="bl-delay">' + escapeHtml(t('bl.delay')) + '</p>' +
       (S.okMsg ? '<p class="wd-msg" role="status">' + escapeHtml(S.okMsg) + '</p>' : '') +
-      '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('bl.title')) + '</h2></div><ul class="bl-list" id="bl-list">' + rows + '</ul></section>' +
+      '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('bl.short')) + '</h2></div><ul class="bl-list" id="bl-list">' + rows + '</ul></section>' +
       '</div>';
   }
 
