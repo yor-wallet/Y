@@ -36,7 +36,9 @@ Object.assign(TR.ar, {
 
 const AdminBills = (() => {
   /* official logos (Wikimedia Commons, see assets/logos/SOURCES.md); a name badge shows if a file is missing, never a made-up logo */
-  const OPS = [{ id: 'OMANTEL', name: 'Omantel', logo: 'om-omantel', color: '#1B2E8F' }, { id: 'OOREDOO', name: 'Ooredoo', logo: 'om-ooredoo', color: '#E4002B' }, { id: 'VODAFONE', name: 'Vodafone', logo: 'om-vodafone', color: '#E60000' }];
+  const OPS = [{ id: 'OMANTEL', name: 'Omantel', logo: 'om-omantel', color: '#1B2E8F' }, { id: 'OOREDOO', name: 'Ooredoo', logo: 'om-ooredoo', color: '#E4002B' }, { id: 'VODAFONE', name: 'Vodafone', logo: 'om-vodafone', color: '#E60000' },
+    /* Awasr : no official logo file yet (its site refuses automated requests) — a name badge, never an invented logo */
+    { id: 'AWASR', name: 'Awasr', logo: '', color: '#4B5563' }];
   const opOf = id => OPS.find(o => o.id === id) || { id, name: String(id || ''), logo: '', color: '#4B5563' };
   const logoHtml = o => '<span class="xp-logo bl-logo" style="--xp:' + escapeHtml(o.color) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(o.name.slice(0, 2).toUpperCase()) + '</i>' +
     (o.logo ? '<img src="assets/logos/' + escapeHtml(o.logo) + '.svg" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'assets/logos/' + escapeHtml(o.logo) + '.png\'">' : '') + '</span>';

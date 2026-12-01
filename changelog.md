@@ -1,3 +1,9 @@
+# DYT 20.0.1 — Awasr ajouté aux factures
+
+- **Awasr** s'ajoute à Omantel, Ooredoo et Vodafone dans l'écran « Factures » (migration `20261208_admin_bill_awasr.sql` : liste des opérateurs de la table et contrôle de `admin_bill_create`).
+- **Logo** : pas de logo officiel vérifié (le site `awasr.om` refuse les requêtes automatiques) : une **pastille « AW »** s'affiche, jamais un logo inventé. Pour le logo officiel, déposer `assets/logos/om-awasr.svg` (+ `.png`) et renseigner `logo: 'om-awasr'` dans `js/screens/admin-bills.js`.
+- **Correction de 19.5.0** : l'écran « Factures » appelait `top()` sans l'avoir défini et ne s'affichait pas ; corrigé dans 20.0.0, couvert par `tests/ux/admin-bills.test.mjs`.
+
 # DYT 20.0.0 — logos officiels des opérateurs, délai affiché, changement de thème animé
 
 - **Logos officiels** de **Omantel**, **Ooredoo** et **Vodafone** en SVG et en PNG (`assets/logos/om-*.svg|png`, source Wikimedia Commons notée dans `assets/logos/SOURCES.md`) sur l'écran « Factures » : tuiles d'opérateur et liste. Un fichier manquant donne une pastille au nom, jamais un faux logo. Ce sont des marques déposées : elles désignent l'opérateur, sans suggérer de partenariat.
