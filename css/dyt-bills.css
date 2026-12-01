@@ -1,0 +1,10 @@
+/* DYT 19.5.0 — liste des factures (écran réservé à l'administrateur) */
+.bl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.bl-row { padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+.bl-row.s-paid { opacity: .72; }
+.bl-row.s-cancelled { opacity: .5; }
+.bl-top, .bl-mid { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bl-mid { margin-top: 6px; font-size: 14px; }
+.bl-mid em { font-style: normal; opacity: .8; }
+.bl-row .omx-btns { margin-top: 12px; }
+.bl-empty { padding: 14px 4px; opacity: .75; font-size: 14px; }

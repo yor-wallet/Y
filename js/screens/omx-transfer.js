@@ -250,6 +250,7 @@ const AdminTransfer = (() => {
     if (!isAdmin()) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const list = (Runtime.transactions || []).filter(x => !isCryptoTx(x));
     return top(t('tf.title')) + '<div class="screen-body omx-page lt-recent" id="tf-list">' +
+      '<button type="button" class="btn btn-secondary btn-block" data-nav="admin-bills">' + escapeHtml(t('bl.short')) + '</button>' +
       (list.length ? txGroupedHtml(list, !!Runtime.hideBalance) : '<div class="rv-list">' + emptyState('history', t('tf.empty'), t('tf.emptyD')) + '</div>') + '</div>';
   }
   R.register({ 'admin-transfer': renderForm, 'admin-transfer-done': renderDone, transfers: renderTransfers });

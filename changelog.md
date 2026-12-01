@@ -1,3 +1,11 @@
+# DYT 19.5.0 — paiement de factures Omantel / Ooredoo / Vodafone (administrateur seul)
+
+- **Écran « Factures » (administrateur)** : on saisit l'opérateur, le numéro (968 + 8 chiffres, 7 ou 9) et le montant. La facture est **payée tout de suite** : le montant est débité du solde OMR de l'administrateur, une transaction confirmée est créée, l'administrateur reçoit l'e-mail de transaction et le numéro concerné reçoit un SMS (montant, date, référence, numéro de l'expéditeur).
+- **Accès** : bouton « Factures » sur la page Transferts (pas sur l'accueil, pour ne pas déborder sur petit téléphone).
+- **Base** : table `admin_bills` (sans accès direct) et quatre fonctions réservées à l'administrateur (`admin_bill_create`, `admin_bill_confirm`, `admin_bill_cancel`, `admin_bill_list`). Migrations `20261206` et `20261207` (retour arrière dans `*_rollback.sql`).
+- **Limite** : l'application n'envoie rien à l'opérateur. Le paiement chez Omantel / Ooredoo / Vodafone doit avoir été fait par l'administrateur avec son propre moyen de paiement ; l'application ne fait que l'enregistrer et débiter.
+- **Logo et icônes** : aucun nouveau logo ; icônes existantes de l'application (`send`, `history`).
+
 # DYT 19.4.0 — transferts par pays, banques et services ; fond clair sur mesure
 
 - **Écran « Transfert » de l'administrateur refait** : on choisit d'abord le **pays**, puis le **service** : portefeuilles mobiles (Orange Money, Wave, Moov Money, MTN, Free Money, JazzCash, Easypaisa, bKash, Nagad…) et **banques**. 14 pays : Oman, Émirats, Arabie saoudite, Qatar, Koweït, Bahreïn, Mali, Côte d'Ivoire, Sénégal, Maroc, Égypte, Inde, Pakistan, Bangladesh ; 81 services, noms écrits en arabe, français et anglais (`tools/build-transfer-catalog.py` génère `js/data/transfer-catalog.js`).
