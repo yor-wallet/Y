@@ -1,3 +1,7 @@
+# DYT 20.0.3 — reçu d'une facture enregistrée par l'administrateur
+
+- **Reçu** : une facture enregistrée par l'administrateur avec une référence de compte (ex. AWASR Internet, compte 400000030384) affiche maintenant le bénéficiaire, la référence et le service sur le reçu (`js/core/engines.js`, flux `ADMIN_BILL`). Le reçu s'ouvre depuis la page Transferts ou par son lien `#/receipt/<référence>`.
+
 # DYT 20.0.2 — logo d'Awasr
 
 - **Logo d'Awasr** : l'icône de l'application fournie par le propriétaire (`assets/logos/om-awasr.png`, 256 px, recadrée en carré aux coins arrondis) remplace la pastille « AW ». PNG seulement : un SVG n'a pas été fourni et n'a pas été redessiné ; source notée dans `assets/logos/SOURCES.md`. La capture d'origine est petite : remplacer le fichier par l'original quand il est disponible.
