@@ -81,7 +81,8 @@ const T: Record<Lang, Row> = {
       act: { subject: (r: string) => `DYT — Transfert de crédit à traiter (${r})`, title: "Un transfert de crédit attend votre décision",
         intro: (a: string, op: string, n: string) => `Un transfert de crédit de ${a} vers ${op} ${n} vient d'être enregistré. Envoyez le crédit, puis confirmez ; en cas de problème, refusez : le montant est rendu.` } },
     bl: { subject: (r: string) => `DYT — Facture payée (${r})`, title: "Facture payée", line: (op: string, a: string) => `Le paiement de votre facture ${op} de ${a.replace(" ", "\u00a0")} a été enregistré.`, ok: "Payée",
-      op: "Opérateur", num: "Numéro", acc: "Compte", delay: "Délai", delayV: "Jusqu'à 8 heures après la validation par l'opérateur local", bal: "Solde restant" },
+      op: "Opérateur", num: "Numéro", acc: "Compte", delay: "Délai", delayV: "Jusqu'à 8 heures après la validation par l'opérateur local", bal: "Solde restant",
+      note: "Les délais de livraison peuvent varier, à cause des différents fuseaux horaires. Tout dépend aussi du moment où l'opérateur confirmera la commande. Le paiement est déjà effectué : il suffit d'attendre la confirmation de l'opérateur." },
     cw: { subject: (r: string) => `DYT — Retrait confirmé sur la blockchain (${r})`, title: "Retrait confirmé sur la blockchain",
       line: (a: string) => `Votre retrait de ${a} a été confirmé par le réseau.`, ok: "Confirmé sur la blockchain." },
     tz: "heure d'Oman",
@@ -127,7 +128,8 @@ const T: Record<Lang, Row> = {
       act: { subject: (r: string) => `DYT — Credit transfer to review (${r})`, title: "A credit transfer is waiting for your decision",
         intro: (a: string, op: string, n: string) => `A credit transfer of ${a} to ${op} ${n} has just been recorded. Send the credit, then confirm; if there is a problem, refuse: the amount is returned.` } },
     bl: { subject: (r: string) => `DYT — Bill paid (${r})`, title: "Bill paid", line: (op: string, a: string) => `The payment of your ${op} bill of ${a.replace(" ", "\u00a0")} has been recorded.`, ok: "Paid",
-      op: "Operator", num: "Number", acc: "Account", delay: "Delivery time", delayV: "Up to 8 hours after validation by the local operator", bal: "Balance after" },
+      op: "Operator", num: "Number", acc: "Account", delay: "Delivery time", delayV: "Up to 8 hours after validation by the local operator", bal: "Balance after",
+      note: "Delivery times may vary because of the different time zones, and they also depend on when the operator confirms the order. The payment has already been made: please wait for the operator's confirmation." },
     cw: { subject: (r: string) => `DYT — Withdrawal confirmed on the blockchain (${r})`, title: "Withdrawal confirmed on the blockchain",
       line: (a: string) => `Your withdrawal of ${a} has been confirmed by the network.`, ok: "Confirmed on the blockchain." },
     tz: "Oman time",
@@ -173,7 +175,8 @@ const T: Record<Lang, Row> = {
       act: { subject: (r: string) => `DYT — تحويل رصيد بانتظار قرارك (${r})`, title: "تحويل رصيد ينتظر قرارك",
         intro: (a: string, op: string, n: string) => `تم تسجيل تحويل رصيد بقيمة \u2066${a}\u2069 إلى ${op} \u2066${n}\u2069 للتو. أرسل الرصيد ثم أكّد؛ وإن وُجدت مشكلة فارفض: يُعاد المبلغ.` } },
     bl: { subject: (r: string) => `DYT — تم دفع الفاتورة (${r})`, title: "تم دفع الفاتورة", line: (op: string, a: string) => `تم تسجيل دفع فاتورة ${op} بقيمة \u2066${a.replace(" ", "\u00a0")}\u2069.`, ok: "تم الدفع",
-      op: "المشغّل", num: "الرقم", acc: "الحساب", delay: "مدة التنفيذ", delayV: "حتى 8 ساعات بعد اعتماد المشغّل المحلي", bal: "الرصيد المتبقي" },
+      op: "المشغّل", num: "الرقم", acc: "الحساب", delay: "مدة التنفيذ", delayV: "حتى 8 ساعات بعد اعتماد المشغّل المحلي", bal: "الرصيد المتبقي",
+      note: "قد تختلف مدة التنفيذ بسبب اختلاف المناطق الزمنية، وتعتمد أيضًا على وقت تأكيد المشغّل للطلب. تم الدفع بالفعل، يُرجى انتظار تأكيد المشغّل." },
     cw: { subject: (r: string) => `DYT — تم تأكيد السحب على البلوكشين (${r})`, title: "تم تأكيد السحب على البلوكشين",
       line: (a: string) => `أكّدت الشبكة سحبك بقيمة ${a}.`, ok: "مؤكد على البلوكشين." },
     tz: "بتوقيت عُمان",
@@ -401,11 +404,13 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     rows.push([t.f.amount, amt], [t.f.date, at], [t.f.status, t.bl.ok], [t.bl.delay, t.bl.delayV]);
     if (debit.balance_after != null) rows.push([t.bl.bal, money(debit.balance_after, "OMR", lang)]);
     const c = RC[lang], al = t.dir === "rtl" ? "right" : "left", url = `${APP_URL}/#/receipt/${encodeURIComponent(ref)}`;
-    const btn = `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
+    // 20.1.0 — the owner's note on delivery times, in the language of the e-mail (Arabic for the administrator): the payment is made, the operator's confirmation is awaited
+    const noteBox = `<div style="margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#F0F2EC;border:1px solid #DDE2D6;color:${INK};font-size:14px;line-height:1.75">${esc(t.bl.note)}</div>`;
+    const btn = noteBox + `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
       `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(c.note)}</p>`;
     const line = t.bl.line(op, amt);
     return { subject: t.bl.subject(ref), html: layout(lang, t.bl.title, line, rows, btn),
-      text: textOf(t.bl.title, [line.replace(/[\u2066\u2069]/g, "").replace(/\u00a0/g, " "), "", ...rows.map(([k, v]) => `${k} : ${v}`), "", `${c.btn} : ${url}`, c.note]) };
+      text: textOf(t.bl.title, [line.replace(/[\u2066\u2069]/g, "").replace(/\u00a0/g, " "), "", ...rows.map(([k, v]) => `${k} : ${v}`), "", t.bl.note, "", `${c.btn} : ${url}`, c.note]) };
   }
 
   if (type === "CRYPTO_WITHDRAWAL_CONFIRMED") {

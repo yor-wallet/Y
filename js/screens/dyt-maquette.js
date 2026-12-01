@@ -161,8 +161,11 @@ document.addEventListener('keydown', e => {
 function mqBal(txt){ const m = /^(.*?)(\.\d+)$/.exec(String(txt)); return m ? escapeHtml(m[1]) + '<small>' + escapeHtml(m[2]) + '</small>' : escapeHtml(txt); }
 function mqCoin(sym, size){
   const S = escapeHtml(String(sym).toUpperCase()), z = size || 36;
-  const src = (typeof OMX_KIT_LOGOS !== 'undefined' && OMX_KIT_LOGOS.indexOf(S) !== -1) ? 'assets/crypto/kit/dark/' + S + '.svg' : 'assets/crypto/tokens/' + S + '.svg';
-  return '<span class="mq-coin mq-coin-logo"' + (z !== 36 ? ' style="width:' + z + 'px!important;height:' + z + 'px!important"' : '') + '><img src="' + src + '" alt="" width="' + z + '" height="' + z + '" decoding="async"></span>';
+  const kit = typeof OMX_KIT_LOGOS !== 'undefined' && OMX_KIT_LOGOS.indexOf(S) !== -1;
+  const im = (cls, src) => '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + src + '" alt="" width="' + z + '" height="' + z + '" decoding="async">';
+  /* 20.1.0 (white theme): both files of the kit are drawn, the one for the current theme is shown (dyt-ios26.css) */
+  const inner = kit ? im('mq-kl-d', 'assets/crypto/kit/dark/' + S + '.svg') + im('mq-kl-l', 'assets/crypto/kit/light/' + S + '.svg') : im('', 'assets/crypto/tokens/' + S + '.svg');
+  return '<span class="mq-coin mq-coin-logo"' + (z !== 36 ? ' style="width:' + z + 'px!important;height:' + z + 'px!important"' : '') + '>' + inner + '</span>';
 }
 /* the board's quantities: « 810.00 USDT », « 0.004194 BTC » (at least two decimals) */
 function mqQty(v, sym){

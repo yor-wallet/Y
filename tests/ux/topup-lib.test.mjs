@@ -1,7 +1,7 @@
 /* Crédit téléphonique (service Edge credit-topup) — règles pures : message exact du propriétaire, lecture de la réponse du fournisseur,
    nom d'expéditeur, erreurs, adresse Infobip. Aucune réponse inconnue ne doit jamais valoir « réussi ». */
 import assert from 'node:assert/strict';
-import { buildSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, normalizeOperator, parseProvider, senderName } from '../../supabase/functions/credit-topup/lib.ts';
+import { buildBillSmsText, buildSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, normalizeOperator, parseProvider, senderName } from '../../supabase/functions/credit-topup/lib.ts';
 let failed = 0;
 const ok = (n, f) => { try { f(); console.log('  ok  ', n); } catch (e) { failed++; console.log('  FAIL', n, '\n      ', String(e.message).split('\n').slice(0, 3).join(' | ')); } };
 
@@ -44,6 +44,15 @@ ok('nom d\'expéditeur : jamais « OM Wallet », ni un opérateur, ni une banque
 ok('erreurs de la base : codes connus seulement, jamais le message brut', () => {
   assert.equal(mapDbError('ERROR: insufficient_balance'), 'insufficient_balance'); assert.equal(mapDbError('limit_daily'), 'limit_daily'); assert.equal(mapDbError('pin_required'), 'pin_required');
   assert.equal(mapDbError('relation "x" does not exist'), 'server_error'); assert.equal(mapDbError(null), 'server_error');
+});
+ok('SMS d\'une facture (20.1.0) : montant, destination, date, référence, délai de 8 h et la note du propriétaire, en arabe, sans « تحويل »', () => {
+  const t = buildBillSmsText({ operator: 'AWASR', amount: 152, target: { account: '400000030384' }, reference: 'OMT03203203', date: '01/12/2026', sender: '96872629411' });
+  assert.ok(t.startsWith('تم دفع فاتورة أواصر بمبلغ 152.000 ريال للحساب 400000030384 بتاريخ 01/12/2026. المرجع: OMT03203203.'), t);
+  for (const w of ['من الرقم 96872629411', 'مدة التنفيذ: حتى 8 ساعات بعد اعتماد المشغّل المحلي', 'اختلاف المناطق الزمنية', 'وقت تأكيد المشغّل للطلب', 'تم الدفع بالفعل', 'يُرجى انتظار تأكيد المشغّل']) assert.ok(t.includes(w), w);
+  assert.ok(!/تحويل/.test(t), 'une facture n\'est pas un transfert');
+  const n = buildBillSmsText({ operator: 'OMANTEL', amount: '12.5', target: { phone: '96891234567' }, reference: 'OMT0188700', date: '01/12/2026', sender: null });
+  assert.ok(n.includes('للرقم 96891234567') && n.includes('عُمانتل') && !n.includes('من الرقم') && n.includes('انتظار تأكيد المشغّل'), n);
+  assert.throws(() => buildBillSmsText({ operator: 'AWASR', amount: 1, target: { account: 'x' }, reference: 'OMT1234', date: 'd', sender: null }));
 });
 ok('Infobip : seulement https://<compte>.api.infobip.com', () => {
   assert.equal(infobipUrl('abc12.api.infobip.com'), 'https://abc12.api.infobip.com/sms/2/text/advanced');

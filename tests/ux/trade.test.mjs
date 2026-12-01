@@ -159,11 +159,11 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(r.actBg, 'rgb(28, 33, 29)');                                    /* dark rounded action tiles */
     assert.equal(r.meta, '#000000');
   });
-  await ok('mode clair (réglage de la personne) : page crème, texte noir, même jaune', async () => {
+  await ok('mode clair (réglage de la personne) : page blanche iOS 26, texte noir, même jaune', async () => {
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'light' }); applyTheme('light'); }); await wait(400);
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
       tile: getComputedStyle(document.querySelector('#bottom-nav .nav-ind')).backgroundImage }));
-    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(246, 248, 240)');   /* 19.4.0: bespoke ivory light background (css/dyt-light.css) */ assert.equal(r.col, 'rgb(0, 0, 0)');
+    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(247, 248, 251)');   /* 20.1.0: « iOS 26 blanc » light background (css/dyt-light.css) — was ivory in 19.4.0 */ assert.equal(r.col, 'rgb(0, 0, 0)');
     assert.match(r.tile, /rgba\(215, 230, 0/);
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });

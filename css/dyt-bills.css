@@ -16,3 +16,6 @@
 .bl-delay { margin: 4px 4px 0; font-size: 13px; line-height: 19px; opacity: .8; text-align: center; }
 .bl-ops .xp-logo { width: 56px; height: 56px; border-radius: 16px; }
 .bl-ops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* 20.1.0 — la note du propriétaire sur les délais de livraison */
+.bl-note { margin: 12px 0 0; padding: 14px 16px; border-radius: 16px; font-size: 13px; line-height: 21px; text-align: start; background: rgba(127,127,127,.10); border: 1px solid rgba(127,127,127,.18); }

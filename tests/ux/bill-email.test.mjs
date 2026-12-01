@@ -41,9 +41,9 @@ const lg = { id: 'l-bill', email_type: 'BILL_PAID', user_id: U, transaction_id: 
 const plainOf = (b) => b.html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/[⁦⁩]/g, '').replace(/\s+/g, ' ');
 
 const W = {
-  fr: { subj: /^DYT — Facture payée \(OMT03203203\)$/, title: 'Facture payée', labels: ['Référence', 'Opérateur', 'Montant', 'Date et heure', 'Statut', 'Délai', 'Solde restant'], delay: 'Jusqu\'à 8 heures après la validation par l\'opérateur local', btn: 'Voir mon reçu', amt: '152,000 OMR', bal: '3 744,763' },
-  en: { subj: /^DYT — Bill paid \(OMT03203203\)$/, title: 'Bill paid', labels: ['Reference', 'Operator', 'Amount', 'Date and time', 'Status', 'Delivery time', 'Balance after'], delay: 'Up to 8 hours after validation by the local operator', btn: 'View my receipt', amt: '152.000 OMR', bal: '3,744.763' },
-  ar: { subj: /^DYT — تم دفع الفاتورة \(OMT03203203\)$/, title: 'تم دفع الفاتورة', labels: ['المرجع', 'المشغّل', 'المبلغ', 'التاريخ والوقت', 'الحالة', 'مدة التنفيذ', 'الرصيد المتبقي'], delay: 'حتى 8 ساعات بعد اعتماد المشغّل المحلي', btn: 'عرض الإيصال', amt: '152.000 OMR', bal: '3,744.763' },
+  fr: { subj: /^DYT — Facture payée \(OMT03203203\)$/, title: 'Facture payée', labels: ['Référence', 'Opérateur', 'Montant', 'Date et heure', 'Statut', 'Délai', 'Solde restant'], delay: 'Jusqu\'à 8 heures après la validation par l\'opérateur local', btn: 'Voir mon reçu', amt: '152,000 OMR', bal: '3 744,763', note: 'Les délais de livraison peuvent varier, à cause des différents fuseaux horaires. Tout dépend aussi du moment où l\'opérateur confirmera la commande. Le paiement est déjà effectué : il suffit d\'attendre la confirmation de l\'opérateur.' },
+  en: { subj: /^DYT — Bill paid \(OMT03203203\)$/, title: 'Bill paid', labels: ['Reference', 'Operator', 'Amount', 'Date and time', 'Status', 'Delivery time', 'Balance after'], delay: 'Up to 8 hours after validation by the local operator', btn: 'View my receipt', amt: '152.000 OMR', bal: '3,744.763', note: 'Delivery times may vary because of the different time zones, and they also depend on when the operator confirms the order. The payment has already been made: please wait for the operator\'s confirmation.' },
+  ar: { subj: /^DYT — تم دفع الفاتورة \(OMT03203203\)$/, title: 'تم دفع الفاتورة', labels: ['المرجع', 'المشغّل', 'المبلغ', 'التاريخ والوقت', 'الحالة', 'مدة التنفيذ', 'الرصيد المتبقي'], delay: 'حتى 8 ساعات بعد اعتماد المشغّل المحلي', btn: 'عرض الإيصال', amt: '152.000 OMR', bal: '3,744.763', note: 'قد تختلف مدة التنفيذ بسبب اختلاف المناطق الزمنية، وتعتمد أيضًا على وقت تأكيد المشغّل للطلب. تم الدفع بالفعل، يُرجى انتظار تأكيد المشغّل.' },
 };
 
 console.log('\n[reçu détaillé]');
@@ -61,6 +61,9 @@ for (const lang of ['ar', 'fr', 'en']) {
     assert.match(b.html, lang === 'ar' ? /dir="rtl"/ : /dir="ltr"/);
     assert.ok(b.text.includes('/#/receipt/OMT03203203') && b.text.includes('400000030384') && b.text.includes(w.delay), 'la partie texte a le lien, le compte et le délai');
     assert.ok(!plain.includes('+968'), 'pas de ligne numéro quand il n\'y a qu\'un compte');
+    assert.ok(plain.includes(w.note), 'la note du propriétaire sur les délais (' + lang + ') est dans l\'e-mail');
+    assert.ok(b.text.includes(w.note), 'et dans la partie texte');
+    assert.ok(b.html.indexOf(w.note.slice(0, 20).replace(/'/g, '&#39;')) < b.html.indexOf('/#/receipt/'), 'la note est avant le bouton');
   });
   await ok(lang + ' : facture par numéro (Omantel) — le numéro s\'affiche formaté', async () => {
     DB.transactions = [numberBill()]; DB.ledger_entries = ledger();

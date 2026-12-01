@@ -21,6 +21,8 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     const tiles = await page.$$eval('#admin-bills .xp-tile', a => a.map(b => b.getAttribute('data-bl-op') + ':' + (b.querySelector('img') || {}).getAttribute?.('src')));
     assert.deepEqual(tiles, ['OMANTEL:assets/logos/om-omantel.svg', 'OOREDOO:assets/logos/om-ooredoo.svg', 'VODAFONE:assets/logos/om-vodafone.svg', 'AWASR:assets/logos/om-awasr.png']);   /* Awasr : l'icône fournie par le propriétaire (PNG) */
     assert.match(await page.locator('#bl-delay').innerText(), /8 h/);
+    const note = await page.locator('#bl-note').innerText();   /* 20.1.0 : la note du propriétaire sur les délais de livraison */
+    assert.match(note, /délais de livraison peuvent varier/); assert.match(note, /fuseaux horaires/); assert.match(note, /l’opérateur confirmera la commande/); assert.match(note, /paiement est déjà effectué/); assert.match(note, /attendre la confirmation de l’opérateur/);
     assert.ok(fs.existsSync('assets/logos/om-awasr.png'), 'om-awasr png');
     for (const f of ['om-omantel', 'om-ooredoo', 'om-vodafone']) { assert.ok(fs.existsSync('assets/logos/' + f + '.svg') && fs.existsSync('assets/logos/' + f + '.png'), f + ' svg + png'); }
   });
@@ -64,6 +66,10 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     const d = await page.evaluate(() => ({ dir: document.documentElement.dir, delay: document.getElementById('bl-delay').textContent, imgs: document.querySelectorAll('#admin-bills .xp-tile img').length, sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     assert.equal(d.dir, 'rtl'); assert.match(d.delay, /8 ساعات/); assert.equal(d.imgs, 4); assert.ok(d.sw <= d.iw, 'défilement horizontal');
   });
+  await ok('arabe : la note du propriétaire sur les délais (fuseaux horaires, confirmation de l\'opérateur, paiement déjà fait) est affichée', async () => {
+    const n = await page.evaluate(() => { const e = document.getElementById('bl-note'); return e ? e.textContent : ''; });
+    assert.match(n, /اختلاف المناطق الزمنية/); assert.match(n, /وقت تأكيد المشغّل للطلب/); assert.match(n, /تم الدفع بالفعل/); assert.match(n, /انتظار تأكيد المشغّل/);
+  });
   await ok('le reçu d’une facture (référence de compte) dit « dépôt de facture payée », pas « transfert » : type, opérateur, numéro', async () => {
     await page.evaluate(async () => {
       const base = window.__txs().find(t => t.kind === 'FIAT_EXTERNAL') || window.__txs()[0], t = JSON.parse(JSON.stringify(base));
@@ -74,6 +80,7 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     await wait(3500);
     const txt = await page.evaluate(() => { const h = document.querySelector('#rcx'); return h && h.shadowRoot ? h.shadowRoot.textContent : ''; });
     assert.match(txt, /تم دفع الفاتورة/); assert.match(txt, /دفع فاتورة/); assert.match(txt, /Awasr/); assert.match(txt, /400000030384/); assert.doesNotMatch(txt, /تحويل/);
+    assert.doesNotMatch(txt, /المناطق الزمنية/, 'la note de délai n\'est pas sur le reçu du kit (rien qui ne vienne du serveur)');
   });
   await ok('la page Transferts dit « دفع فاتورة » pour une facture (pas « تحويل أموال »), pour les deux façons de l\'enregistrer', async () => {
     await page.evaluate(async () => {

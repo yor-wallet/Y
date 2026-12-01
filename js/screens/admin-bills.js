@@ -11,7 +11,7 @@ Object.assign(TR.en, {
   'bl.create':'Add bill','bl.pending':'Waiting for payment','bl.paid':'Paid','bl.cancelled':'Cancelled',
   'bl.confirm':'Payment made','bl.cancel':'Cancel','bl.sure':'Confirm that you paid this bill at the operator? The amount is debited from your OMR balance.',
   'bl.none':'No bill yet','bl.noneD':'Bills you pay appear here.','bl.ok':'Bill added','bl.paidOk':'Payment recorded',
-  'bl.delay':'Delay: up to 8 h after validation by the local operator.','bl.balance':'Your OMR balance','bl.e.invalid_operator':'Choose an operator.','bl.e.invalid_phone':'Enter an Omani number (8 digits, starting with 7 or 9).',
+  'bl.delay':'Delay: up to 8 h after validation by the local operator.','bl.note':'Delivery times may vary because of the different time zones, and they also depend on when the operator confirms the order. The payment has already been made: please wait for the operator’s confirmation.','bl.balance':'Your OMR balance','bl.e.invalid_operator':'Choose an operator.','bl.e.invalid_phone':'Enter an Omani number (8 digits, starting with 7 or 9).',
   'bl.e.invalid_amount':'Enter an amount.','bl.e.insufficient_balance':'Insufficient balance. Nothing was debited.','bl.e.invalid_state':'This bill is no longer waiting.',
   'bl.e.forbidden':'Your account is not allowed to do this.','bl.e.unknown':'The bill could not be saved. Nothing was debited.','bl.e.uncertain':'No answer from the server. Check the list before trying again.'
 });
@@ -20,7 +20,7 @@ Object.assign(TR.fr, {
   'bl.create':'Ajouter la facture','bl.pending':'En attente de paiement','bl.paid':'Payée','bl.cancelled':'Annulée',
   'bl.confirm':'Paiement effectué','bl.cancel':'Annuler','bl.sure':'Confirmer que vous avez payé cette facture chez l’opérateur ? Le montant sera débité de votre solde OMR.',
   'bl.none':'Aucune facture','bl.noneD':'Les factures payées apparaissent ici.','bl.ok':'Facture ajoutée','bl.paidOk':'Paiement enregistré',
-  'bl.delay':'Délai : jusqu’à 8 h après la validation par l’opérateur local.','bl.balance':'Votre solde OMR','bl.e.invalid_operator':'Choisissez un opérateur.','bl.e.invalid_phone':'Saisissez un numéro omanais (8 chiffres, commence par 7 ou 9).',
+  'bl.delay':'Délai : jusqu’à 8 h après la validation par l’opérateur local.','bl.note':'Les délais de livraison peuvent varier, à cause des différents fuseaux horaires. Tout dépend aussi du moment où l’opérateur confirmera la commande. Le paiement est déjà effectué : il suffit d’attendre la confirmation de l’opérateur.','bl.balance':'Votre solde OMR','bl.e.invalid_operator':'Choisissez un opérateur.','bl.e.invalid_phone':'Saisissez un numéro omanais (8 chiffres, commence par 7 ou 9).',
   'bl.e.invalid_amount':'Saisissez un montant.','bl.e.insufficient_balance':'Solde insuffisant. Rien n’a été débité.','bl.e.invalid_state':'Cette facture n’est plus en attente.',
   'bl.e.forbidden':'Votre compte ne peut pas faire cette opération.','bl.e.unknown':'La facture n’a pas pu être enregistrée. Rien n’a été débité.','bl.e.uncertain':'Pas de réponse du serveur. Vérifiez la liste avant de recommencer.'
 });
@@ -29,7 +29,7 @@ Object.assign(TR.ar, {
   'bl.create':'إضافة الفاتورة','bl.pending':'بانتظار الدفع','bl.paid':'مدفوعة','bl.cancelled':'ملغاة',
   'bl.confirm':'تم الدفع','bl.cancel':'إلغاء','bl.sure':'هل تؤكد أنك دفعت هذه الفاتورة لدى المشغّل؟ سيُخصم المبلغ من رصيدك بالريال.',
   'bl.none':'لا توجد فواتير','bl.noneD':'تظهر الفواتير التي تدفعها هنا.','bl.ok':'تمت إضافة الفاتورة','bl.paidOk':'تم تسجيل الدفع',
-  'bl.delay':'المدة: حتى 8 ساعات بعد اعتماد المشغّل المحلي.','bl.balance':'رصيدك بالريال','bl.e.invalid_operator':'اختر مشغّلاً.','bl.e.invalid_phone':'أدخل رقماً عُمانياً (8 أرقام تبدأ بـ 7 أو 9).',
+  'bl.delay':'المدة: حتى 8 ساعات بعد اعتماد المشغّل المحلي.','bl.note':'قد تختلف مدة التنفيذ بسبب اختلاف المناطق الزمنية، وتعتمد أيضًا على وقت تأكيد المشغّل للطلب. تم الدفع بالفعل، يُرجى انتظار تأكيد المشغّل.','bl.balance':'رصيدك بالريال','bl.e.invalid_operator':'اختر مشغّلاً.','bl.e.invalid_phone':'أدخل رقماً عُمانياً (8 أرقام تبدأ بـ 7 أو 9).',
   'bl.e.invalid_amount':'أدخل مبلغاً.','bl.e.insufficient_balance':'الرصيد غير كافٍ. لم يُخصم أي مبلغ.','bl.e.invalid_state':'هذه الفاتورة لم تعد بانتظار الدفع.',
   'bl.e.forbidden':'حسابك غير مخوّل لهذه العملية.','bl.e.unknown':'تعذّر حفظ الفاتورة. لم يُخصم أي مبلغ.','bl.e.uncertain':'لا رد من الخادم. تحقق من القائمة قبل المحاولة من جديد.'
 });
@@ -70,6 +70,7 @@ const AdminBills = (() => {
       '<section class="omx-card wd-amt"><label for="bl-amt">' + escapeHtml(t('bl.amount')) + '</label><div class="wd-amt-in"><input id="bl-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(S.amount) + '"></div><p class="wd-err" id="bl-e-amt" role="alert"></p></section>' +
       '<button class="btn btn-primary btn-block" id="bl-add">' + icon('send', 18) + '<span>' + escapeHtml(t('bl.create')) + '</span></button>' +
       '<p class="bl-delay" id="bl-delay">' + escapeHtml(t('bl.delay')) + '</p>' +
+      '<p class="bl-note" id="bl-note" role="note">' + escapeHtml(t('bl.note')) + '</p>' +   /* 20.1.0 : the owner's note on delivery times (the payment is already made; the operator's confirmation is awaited) */
       (S.okMsg ? '<p class="wd-msg" role="status">' + escapeHtml(S.okMsg) + '</p>' : '') +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('bl.short')) + '</h2></div><ul class="bl-list" id="bl-list">' + rows + '</ul></section>' +
       '</div>';

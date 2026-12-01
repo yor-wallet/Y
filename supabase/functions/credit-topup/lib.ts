@@ -70,7 +70,7 @@ export function buildBillSmsText(a: { operator: string; amount: unknown; target:
   else if (a.target.account) { if (!/^[0-9A-Za-z-]{4,40}$/.test(a.target.account)) throw new Error("invalid_account"); target = ` للحساب ${a.target.account}`; }
   const op = BILL_OPERATORS[String(a.operator || "").toUpperCase()] ?? "";
   const from = a.sender ? ` من الرقم ${a.sender}.` : "";
-  return `تم دفع فاتورة${op ? " " + op : ""} بمبلغ ${formatAmount(a.amount)} ريال${target} بتاريخ ${a.date}. المرجع: ${a.reference}.${from} مدة التنفيذ: حتى 8 ساعات بعد اعتماد المشغّل المحلي.`;
+  return `تم دفع فاتورة${op ? " " + op : ""} بمبلغ ${formatAmount(a.amount)} ريال${target} بتاريخ ${a.date}. المرجع: ${a.reference}.${from} مدة التنفيذ: حتى 8 ساعات بعد اعتماد المشغّل المحلي، وقد تختلف بسبب اختلاف المناطق الزمنية ووقت تأكيد المشغّل للطلب. تم الدفع بالفعل، يُرجى انتظار تأكيد المشغّل.`;
 }
 
 /** SMS sender name: the owner chooses it (Infobip registration). Default « TBAUTH » = the name the owner saw displayed on the phone (25/11/2026).

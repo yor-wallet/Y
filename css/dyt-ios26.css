@@ -1,0 +1,171 @@
+/* ==========================================================================================================================
+   DYT 20.1.0 — thème clair « iOS 26 blanc » (Liquid Glass)
+   Le thème clair (data-theme="light") devient blanc, façon iOS 26 : fond blanc, cartes blanches à liseré et reflet, grands arrondis,
+   boutons en capsule, barre d'onglets flottante en verre. Le verre (flou d'arrière-plan) n'est utilisé que là où du contenu défile dessous :
+   barre d'onglets, boutons ronds, feuilles ; les cartes restent opaques (pas de flou sur un fond fixe : plus léger pour le téléphone).
+   Le thème sombre (Noir & Jaune) ne change pas. Cette feuille est chargée en dernier ; l'historique de l'application utilise !important et des
+   « :root » répétés : chaque règle ci-dessous commence donc par html:root…[data-theme="light"] pour passer devant.
+   Les écrans « maquette » (connexion, inscription, accueil, échange, reçu : css/dyt-mq.css, GÉNÉRÉ, ne pas l'éditer) lisent leurs couleurs dans des
+   variables ; on leur donne ici les valeurs claires et on traite à part les quelques couleurs écrites en dur.
+   ========================================================================================================================== */
+
+/* ---------- 0. jetons ---------- */
+html:root:root:root:root[data-theme="light"]{
+  --i26-glass:rgba(255,255,255,.72);
+  --i26-glass-hi:rgba(255,255,255,.90);
+  --i26-edge:rgba(255,255,255,.92);
+  --i26-hair:rgba(60,60,67,.12);
+  --i26-hair-2:rgba(60,60,67,.20);
+  --i26-fill:rgba(120,120,128,.12);
+  --i26-shadow:0 14px 34px -18px rgba(24,32,60,.26),0 1px 2px rgba(24,32,60,.05);
+  --i26-shadow-hi:0 26px 60px -24px rgba(24,32,60,.38),0 2px 6px rgba(24,32,60,.07);
+  --i26-blur:blur(26px) saturate(180%);
+  --i26-tint:#D7E600;
+  --i26-tint-ink:#111507;
+  --i26-tint-text:#566300;
+  /* les anciennes familles de jetons suivent : plus de fond ivoire / lime nulle part */
+  --bg:#F7F8FB!important;--canvas:#F7F8FB!important;--bg-2:#F1F3F8!important;--grouped:#F1F3F8!important;
+  --ios-page:#F7F8FB!important;--lt-bg:#F7F8FB!important;--om-bg:#F7F8FB!important;--w-bg:#F7F8FB!important;--w-bg2:#F7F8FB!important;
+  --lt-card:#FFFFFF!important;--om-surface:#FFFFFF!important;--ios-group:#FFFFFF!important;--om-glass:#FFFFFF!important;--w-glass:#FFFFFF!important;--w-glass2:#FFFFFF!important;
+  --lt-card2:#F2F3F7!important;--ios-group2:#F2F3F7!important;--w-glass3:#F2F3F7!important;
+  --lt-nav:#FFFFFF!important;
+  --lt-edge:rgba(60,60,67,.14)!important;--w-line:rgba(60,60,67,.14)!important;--w-stroke:rgba(60,60,67,.14)!important;--om-border-glass:rgba(60,60,67,.14)!important;
+  --lt-hero:linear-gradient(180deg,rgba(215,230,0,.14) 0%,rgba(255,255,255,0) 70%)!important;
+  --om-r-card:28px!important;--px-r-card:28px!important;--r-xl:28px!important;--r-cell:24px!important;--ios-r-group:24px!important;--w-r-card:26px!important;
+  --shadow:var(--i26-shadow)!important;--om-shadow:var(--i26-shadow)!important;--px-sh-card:var(--i26-shadow)!important;--px-sh-2:var(--i26-shadow)!important;--el-2:var(--i26-shadow)!important;
+}
+
+/* ---------- 1. boutons ronds en verre (retour, cloche, actions d'en-tête) ---------- */
+html:root:root:root:root:root:root[data-theme="light"] body :is(.topbar-back,.w-sq,.hub-circ,.topbar-action,.rv-circ,.ios-cbar-back){
+  background:var(--i26-glass)!important;
+  -webkit-backdrop-filter:var(--i26-blur)!important;backdrop-filter:var(--i26-blur)!important;
+  border:1px solid var(--i26-edge)!important;
+  box-shadow:0 8px 20px -10px rgba(24,32,60,.30),0 0 0 .5px var(--i26-hair),inset 0 1px 0 rgba(255,255,255,.95)!important;
+  color:#111!important;
+}
+
+/* ---------- 2. cartes : blanc, liseré clair, reflet, grands arrondis ---------- */
+html:root:root:root:root:root:root[data-theme="light"] body :is(.omx-card,.dyt-me-card,.kg,.rv-list,.ds-list,.glass,.ds-empty,.omx-list:not(.omx-card .omx-list)){
+  background:var(--i26-glass-hi)!important;
+  border:1px solid var(--i26-edge)!important;
+  border-radius:var(--om-r-card)!important;
+  box-shadow:var(--i26-shadow),0 0 0 .5px var(--i26-hair),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+
+/* ---------- 3. boutons en capsule ---------- */
+html:root:root:root:root:root:root[data-theme="light"] body .btn.btn-primary.btn-block{
+  background:var(--i26-tint)!important;background-image:none!important;
+  color:var(--i26-tint-ink)!important;
+  border:0!important;border-radius:999px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.06),0 12px 24px -12px rgba(150,165,0,.7)!important;
+}
+
+/* note du propriétaire sur les délais (écran Factures) : carte blanche comme les autres */
+html:root:root:root:root:root:root[data-theme="light"] body .bl-note{
+  background:var(--i26-glass-hi)!important;border:1px solid var(--i26-edge)!important;border-radius:22px!important;color:#3A3C38!important;
+  box-shadow:var(--i26-shadow),0 0 0 .5px var(--i26-hair),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+
+/* ---------- 4. barre d'onglets : capsule de verre flottante ---------- */
+html:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav{
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0 14px calc(env(safe-area-inset-bottom,0px) + 10px)!important;pointer-events:none!important;
+}
+html:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-dock{
+  pointer-events:auto!important;max-width:404px!important;margin:0 auto!important;padding:6px!important;gap:2px!important;
+  border-radius:34px!important;
+  background:rgba(255,255,255,.68)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(185%)!important;backdrop-filter:blur(28px) saturate(185%)!important;
+  border:1px solid rgba(255,255,255,.85)!important;
+  box-shadow:0 16px 38px -14px rgba(24,32,60,.32),0 2px 8px rgba(24,32,60,.08),0 0 0 .5px rgba(60,60,67,.10),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+html:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-item{
+  border-radius:28px!important;justify-content:center!important;gap:2px!important;padding:7px 0 6px!important;
+  color:rgba(60,60,67,.68)!important;transition:background-color .25s ease,color .2s ease!important;
+}
+html:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-item[aria-current="page"]{
+  color:#2F3600!important;background:rgba(215,230,0,.34)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 .5px rgba(150,165,0,.28)!important;
+}
+
+/* ---------- 5. écrans « maquette » (connexion, inscription, accueil, échange, reçu) : variables claires ---------- */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{
+  --bg:#FFFFFF!important;--surface:#FFFFFF!important;--surface-2:#F2F3F7!important;
+  --line:rgba(60,60,67,.12)!important;--line-2:rgba(60,60,67,.20)!important;
+  --text:#0B0C0A!important;--muted:#565A52!important;--faint:#6F7468!important;
+  --accent:#D7E600!important;--on-accent:#111507!important;
+  --up:#12874D!important;--down:#D23F4B!important;--warn:#A86500!important;
+}
+/* halo du haut : lime très léger sur le blanc */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq::before{
+  background:radial-gradient(120% 60% at 50% -10%,rgba(215,230,0,.16),transparent 60%)!important;
+}
+/* textes qui prenaient l'accent (lime, illisible sur blanc) : olive foncé */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq :is(.mq-link,.mq-eyebrow,.mq-h1 em,.mq-chip-acc){color:var(--i26-tint-text)!important}
+/* cartes, boutons ronds, champs : blanc + liseré + ombre douce */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq :is(.mq-card,.mq-field){
+  background:var(--i26-glass-hi)!important;border:1px solid var(--i26-edge)!important;
+  box-shadow:var(--i26-shadow),0 0 0 .5px var(--i26-hair),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-card{border-radius:26px!important}
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-field:focus-within,
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-field.focus{
+  border-color:#B8C700!important;box-shadow:0 0 0 4px rgba(215,230,0,.28)!important;
+}
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-iconbtn{
+  background:var(--i26-glass)!important;-webkit-backdrop-filter:var(--i26-blur)!important;backdrop-filter:var(--i26-blur)!important;
+  border:1px solid var(--i26-edge)!important;border-radius:50%!important;
+  box-shadow:0 8px 20px -10px rgba(24,32,60,.30),0 0 0 .5px var(--i26-hair),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+/* solde : carte blanche teintée lime */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-balance{
+  background:linear-gradient(150deg,rgba(215,230,0,.26),rgba(255,255,255,.94) 62%)!important;
+  border:1px solid rgba(160,175,0,.30)!important;
+  box-shadow:var(--i26-shadow-hi),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+/* actions rapides : pastilles blanches, la première en lime */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-actions span.mq-ic{
+  background:var(--i26-glass-hi)!important;border:1px solid var(--i26-edge)!important;border-radius:20px!important;
+  box-shadow:var(--i26-shadow),0 0 0 .5px var(--i26-hair),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-actions div:first-child span.mq-ic{
+  background:var(--i26-tint)!important;color:var(--i26-tint-ink)!important;border-color:transparent!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 24px -12px rgba(150,165,0,.7)!important;
+}
+/* boutons : capsule */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-btn-primary{
+  border-radius:999px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(0,0,0,.06),0 12px 24px -12px rgba(150,165,0,.7)!important;
+}
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-btn-ghost{
+  border-radius:999px!important;background:var(--i26-glass)!important;border:1px solid var(--i26-hair-2)!important;
+}
+/* pastilles d'état */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-chip-acc{background:rgba(215,230,0,.26)!important}
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq :is(.mq-chip-up,.mq-chip-ok){background:rgba(18,135,77,.12)!important}
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-chip-down{background:rgba(210,63,75,.12)!important}
+/* barre fixe du haut des écrans maquette */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq.mq-fixbar{
+  background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:var(--i26-blur)!important;backdrop-filter:var(--i26-blur)!important;border-bottom:1px solid var(--i26-hair)!important;
+}
+/* logos des cryptos : fichier clair en thème clair, fichier sombre en thème sombre */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-coin.mq-coin-logo img.mq-kl-d{display:none!important}
+html:root:root:root:root:root:root:root:root:not([data-theme="light"]) body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-coin.mq-coin-logo img.mq-kl-l{display:none!important}
+/* « Vous recevez » : le montant porte l'accent en ligne (style=color:var(--accent)!important) ; sur blanc, l'accent est un lime illisible -> olive foncé pour cet élément */
+html:root:root:root:root:root:root:root:root[data-theme="light"] body #exchange .mq #sw-out{--accent:#566300!important}
+
+/* ---------- 6. feuilles (fenêtres du bas) ---------- */
+html:root:root:root:root:root:root[data-theme="light"] body .omx-sheet{
+  background:rgba(255,255,255,.88)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(185%)!important;backdrop-filter:blur(30px) saturate(185%)!important;
+  border:1px solid var(--i26-edge)!important;border-bottom:0!important;border-radius:34px 34px 0 0!important;
+  box-shadow:0 -18px 50px -20px rgba(24,32,60,.35),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+
+/* ---------- 7. console administrateur : les onglets passent à la ligne, la capsule 999 px devenait une énorme bulle ---------- */
+html:root:root:root:root:root:root[data-theme="light"] body nav.adm-tabs.chips{border-radius:26px!important;padding:8px!important;gap:6px!important}
+
+/* ---------- 8. champs de recherche : capsule grise, façon iOS 26 ---------- */
+html:root:root:root:root:root:root[data-theme="light"] body :is(.field-box.omx-search,.field-box.hist-search){
+  border-radius:999px!important;background:var(--i26-fill)!important;border:0!important;box-shadow:none!important;
+}
