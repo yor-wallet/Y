@@ -85,18 +85,21 @@
   var XT = {
     fr: { title: { topup: { submitted: 'Transfert de crédit soumis', pending: 'Transfert de crédit en cours', confirmed: 'Crédit transféré', failed: 'Transfert de crédit refusé' },
                    transfer: { submitted: 'Transfert soumis', pending: 'Transfert en cours', confirmed: 'Transfert effectué', failed: 'Transfert refusé' },
+                   bill: { submitted: 'Facture soumise', pending: 'Facture en cours', confirmed: 'Facture payée', failed: 'Facture refusée' },
                    credit: { submitted: 'Crédit détecté', pending: 'Crédit en cours', confirmed: 'Fonds reçus', failed: 'Crédit refusé' } },
-          type: { topup: 'Transfert de crédit', transfer: 'Transfert d’argent', credit: 'Fonds reçus' },
+          type: { topup: 'Transfert de crédit', transfer: 'Transfert d’argent', bill: 'Paiement de facture', credit: 'Fonds reçus' },
           k: { operator: 'Opérateur', number: 'Numéro', name: 'Nom', tid: 'TID', service: 'Service', sender: 'Expéditeur', source: 'Source', amountPaid: 'Montant' } },
     en: { title: { topup: { submitted: 'Credit transfer submitted', pending: 'Credit transfer in progress', confirmed: 'Credit transferred', failed: 'Credit transfer declined' },
                    transfer: { submitted: 'Transfer submitted', pending: 'Transfer in progress', confirmed: 'Transfer completed', failed: 'Transfer declined' },
+                   bill: { submitted: 'Bill submitted', pending: 'Bill in progress', confirmed: 'Bill paid', failed: 'Bill declined' },
                    credit: { submitted: 'Credit detected', pending: 'Credit in progress', confirmed: 'Funds received', failed: 'Credit declined' } },
-          type: { topup: 'Credit transfer', transfer: 'Money transfer', credit: 'Funds received' },
+          type: { topup: 'Credit transfer', transfer: 'Money transfer', bill: 'Bill payment', credit: 'Funds received' },
           k: { operator: 'Operator', number: 'Number', name: 'Name', tid: 'TID', service: 'Service', sender: 'Sender', source: 'Source', amountPaid: 'Amount' } },
     ar: { title: { topup: { submitted: 'تم إرسال تحويل الرصيد', pending: 'تحويل الرصيد قيد التنفيذ', confirmed: 'تم تحويل الرصيد', failed: 'تم رفض تحويل الرصيد' },
                    transfer: { submitted: 'تم إرسال التحويل', pending: 'التحويل قيد التنفيذ', confirmed: 'تم تنفيذ التحويل', failed: 'تم رفض التحويل' },
+                   bill: { submitted: 'تم إرسال الفاتورة', pending: 'الفاتورة قيد التنفيذ', confirmed: 'تم دفع الفاتورة', failed: 'تم رفض الفاتورة' },
                    credit: { submitted: 'تم رصد الرصيد', pending: 'الإضافة قيد التنفيذ', confirmed: 'تم استلام الأموال', failed: 'تم رفض الإضافة' } },
-          type: { topup: 'تحويل رصيد', transfer: 'تحويل أموال', credit: 'أموال مستلمة' },
+          type: { topup: 'تحويل رصيد', transfer: 'تحويل أموال', bill: 'دفع فاتورة', credit: 'أموال مستلمة' },
           k: { operator: 'المشغّل', number: 'الرقم', name: 'الاسم', tid: 'TID', service: 'الخدمة', sender: 'المرسل', source: 'المصدر', amountPaid: 'المبلغ' } }
   };
   ['fr', 'en', 'ar'].forEach(function (l) { Object.assign(I18N[l].title, XT[l].title); Object.assign(I18N[l].type, XT[l].type); Object.assign(I18N[l].k, XT[l].k); });
@@ -193,6 +196,10 @@
       add(T.k.service, d.service);
       if (d.fee > 0) add(T.k.fee, feeTxt(d.fee, d.feeDec != null ? d.feeDec : 3, d.feeAsset || d.asset));
       if (d.total != null && Math.abs(d.total - d.amount) > 1e-9) add(T.k.total, fmt(d.total, d.decimals, lang) + ' ' + d.asset);
+    }
+    if (d.type === 'bill') {                                    /* 20.0.4 — a bill paid by the administrator: operator and number / account, nothing else */
+      add(T.k.operator, d.operator);
+      add(T.k.number, d.number, { mono: 1 });
     }
     if (d.type === 'credit') {
       add(T.k.source, d.source);

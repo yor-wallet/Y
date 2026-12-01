@@ -182,7 +182,7 @@ Object.assign(TR.ar, {'errors.NOT_AVAILABLE':'غير متاح حالياً — �
 /* 12.4.0 — design refresh: transaction states, operation names, status-driven receipt */
 Object.assign(TR.en, {
   'tx.st.success':'Completed','tx.st.pending':'In progress','tx.st.failed':'Failed',
-  'op.FIAT_TRANSFER':'Wallet ID transfer','op.FIAT_EXTERNAL':'Money transfer','op.CRYPTO_TRANSFER':'Crypto transfer','op.CRYPTO_SEND':'Crypto send','op.CRYPTO_BUY':'Crypto purchase','op.CRYPTO_SELL':'Crypto sale','op.CRYPTO_SWAP':'Crypto swap','op.CRYPTO_TO_BANK':'Crypto to bank','op.ADMIN_DEPOSIT':'Deposit','op.TRANSFER':'Transfer','op.DEPOSIT':'Deposit',
+  'op.FIAT_TRANSFER':'Wallet ID transfer','op.FIAT_EXTERNAL':'Money transfer','op.CRYPTO_TRANSFER':'Crypto transfer','op.CRYPTO_SEND':'Crypto send','op.CRYPTO_BUY':'Crypto purchase','op.CRYPTO_SELL':'Crypto sale','op.CRYPTO_SWAP':'Crypto swap','op.CRYPTO_TO_BANK':'Crypto to bank','op.ADMIN_DEPOSIT':'Deposit','op.TRANSFER':'Transfer','op.BILL':'Bill payment','op.DEPOSIT':'Deposit',
   'receipt.failed_title':'Transfer failed','receipt.failed_sub':'This operation was not completed. Check your balance and history for the exact outcome.',
   'receipt.pending_title2':'Transfer in progress','receipt.pending_sub2':'The operation is still being processed. The final status will appear here and in your history.',
   'receipt.done_title':'Operation completed','receipt.sender':'Sender','receipt.operation':'Operation','receipt.paidFrom':'Paid from','receipt.paidFromVal':'DYT balance',
@@ -194,7 +194,7 @@ Object.assign(TR.en, {
 });
 Object.assign(TR.fr, {
   'tx.st.success':'Terminée','tx.st.pending':'En cours','tx.st.failed':'Échouée',
-  'op.FIAT_TRANSFER':'Transfert Wallet ID','op.FIAT_EXTERNAL':'Transfert d\'argent','op.CRYPTO_TRANSFER':'Transfert crypto','op.CRYPTO_SEND':'Envoi crypto','op.CRYPTO_BUY':'Achat crypto','op.CRYPTO_SELL':'Vente crypto','op.CRYPTO_SWAP':'Échange crypto','op.CRYPTO_TO_BANK':'Crypto vers banque','op.ADMIN_DEPOSIT':'Dépôt','op.TRANSFER':'Transfert','op.DEPOSIT':'Dépôt',
+  'op.FIAT_TRANSFER':'Transfert Wallet ID','op.FIAT_EXTERNAL':'Transfert d\'argent','op.CRYPTO_TRANSFER':'Transfert crypto','op.CRYPTO_SEND':'Envoi crypto','op.CRYPTO_BUY':'Achat crypto','op.CRYPTO_SELL':'Vente crypto','op.CRYPTO_SWAP':'Échange crypto','op.CRYPTO_TO_BANK':'Crypto vers banque','op.ADMIN_DEPOSIT':'Dépôt','op.TRANSFER':'Transfert','op.BILL':'Paiement de facture','op.DEPOSIT':'Dépôt',
   'receipt.failed_title':'Transfert échoué','receipt.failed_sub':'Cette opération n\'a pas abouti. Consultez votre solde et votre historique pour connaître le résultat exact.',
   'receipt.pending_title2':'Transfert en cours','receipt.pending_sub2':'L\'opération est encore en traitement. Le statut final apparaîtra ici et dans votre historique.',
   'receipt.done_title':'Opération terminée','receipt.sender':'Expéditeur','receipt.operation':'Opération','receipt.paidFrom':'Payé depuis','receipt.paidFromVal':'Solde DYT',
@@ -206,7 +206,7 @@ Object.assign(TR.fr, {
 });
 Object.assign(TR.ar, {
   'tx.st.success':'مكتملة','tx.st.pending':'قيد المعالجة','tx.st.failed':'فشلت',
-  'op.FIAT_TRANSFER':'تحويل عبر Wallet ID','op.FIAT_EXTERNAL':'تحويل أموال','op.CRYPTO_TRANSFER':'تحويل عملات رقمية','op.CRYPTO_SEND':'إرسال عملات رقمية','op.CRYPTO_BUY':'شراء عملات رقمية','op.CRYPTO_SELL':'بيع عملات رقمية','op.CRYPTO_SWAP':'مبادلة عملات رقمية','op.CRYPTO_TO_BANK':'من العملات الرقمية إلى البنك','op.ADMIN_DEPOSIT':'إيداع','op.TRANSFER':'تحويل','op.DEPOSIT':'إيداع',
+  'op.FIAT_TRANSFER':'تحويل عبر Wallet ID','op.FIAT_EXTERNAL':'تحويل أموال','op.CRYPTO_TRANSFER':'تحويل عملات رقمية','op.CRYPTO_SEND':'إرسال عملات رقمية','op.CRYPTO_BUY':'شراء عملات رقمية','op.CRYPTO_SELL':'بيع عملات رقمية','op.CRYPTO_SWAP':'مبادلة عملات رقمية','op.CRYPTO_TO_BANK':'من العملات الرقمية إلى البنك','op.ADMIN_DEPOSIT':'إيداع','op.TRANSFER':'تحويل','op.BILL':'دفع فاتورة','op.DEPOSIT':'إيداع',
   'receipt.failed_title':'فشل التحويل','receipt.failed_sub':'لم تكتمل هذه العملية. راجع رصيدك وسجلك لمعرفة النتيجة الدقيقة.',
   'receipt.pending_title2':'التحويل قيد المعالجة','receipt.pending_sub2':'ما زالت العملية قيد المعالجة. ستظهر الحالة النهائية هنا وفي سجلك.',
   'receipt.done_title':'اكتملت العملية','receipt.sender':'المرسل','receipt.operation':'العملية','receipt.paidFrom':'مدفوع من','receipt.paidFromVal':'رصيد DYT',

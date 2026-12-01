@@ -60,6 +60,19 @@ export function buildTransferSmsText(a: { amount: unknown; recipient: string; re
   return `تم تحويل مبلغ ${formatAmount(a.amount)} ريال بنجاح إلى الرقم ${a.recipient} بتاريخ ${a.date}. المرجع: ${a.reference}.${from}`;
 }
 
+/** Bill payment (Omantel / Ooredoo / Vodafone / Awasr): « bill paid » (not a transfer), amount, target (a number or an account reference), date, reference, sender number if any,
+ *  and the explanation of the delivery time (up to 8 h after the local operator's validation). */
+export const BILL_OPERATORS: Record<string, string> = { OMANTEL: "عُمانتل", OOREDOO: "أوريدو", VODAFONE: "فودافون", AWASR: "أواصر" };
+export function buildBillSmsText(a: { operator: string; amount: unknown; target: { phone?: string | null; account?: string | null }; reference: string; date: string; sender: string | null }): string {
+  if (!/^[0-9A-Za-z-]{4,40}$/.test(a.reference)) throw new Error("invalid_reference");
+  let target = "";
+  if (a.target.phone) { if (!/^968[79][0-9]{7}$/.test(a.target.phone)) throw new Error("invalid_phone"); target = ` للرقم ${a.target.phone}`; }
+  else if (a.target.account) { if (!/^[0-9A-Za-z-]{4,40}$/.test(a.target.account)) throw new Error("invalid_account"); target = ` للحساب ${a.target.account}`; }
+  const op = BILL_OPERATORS[String(a.operator || "").toUpperCase()] ?? "";
+  const from = a.sender ? ` من الرقم ${a.sender}.` : "";
+  return `تم دفع فاتورة${op ? " " + op : ""} بمبلغ ${formatAmount(a.amount)} ريال${target} بتاريخ ${a.date}. المرجع: ${a.reference}.${from} مدة التنفيذ: حتى 8 ساعات بعد اعتماد المشغّل المحلي.`;
+}
+
 /** SMS sender name: the owner chooses it (Infobip registration). Default « TBAUTH » = the name the owner saw displayed on the phone (25/11/2026).
  *  Never « OM Wallet », and never the name of an operator or of Bank Muscat. */
 const FORBIDDEN_SENDERS = ["omwallet", "omantel", "ooredoo", "vodafone", "bankmuscat", "bmct", "nawras", "omanmobile", "omanmobiletelecom"];

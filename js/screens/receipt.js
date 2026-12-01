@@ -254,6 +254,9 @@ function rcOperation(r, tx){
   } else if (r.flow === 'CRYPTO_WITHDRAWAL' || kind === 'CRYPTO_WITHDRAWAL'){
     op = { type: 'withdraw_crypto', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.networkFee || r.fee) || 0, feeAsset: asset,
       network: rcNet(r.network), to: (tx && tx.address) || r.address || '' };
+  } else if (kind === 'FIAT_EXTERNAL' && (r.flow === 'ADMIN_BILL' || r.billReference)){      /* 20.0.4: a bill, not a transfer (the administrator's payment to an operator) */
+    const opName = ({ OMANTEL: 'Omantel', OOREDOO: 'Ooredoo', VODAFONE: 'Vodafone', AWASR: 'Awasr' })[String(r.operator || '').toUpperCase()] || String(r.operator || '');
+    op = { type: 'bill', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), operator: opName, number: bn.phone ? formatPhoneIntl(String(bn.phone)) : String(bn.account || '') };
   } else if (dir === 'in'){
     op = { type: 'credit', direction: 'in', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), typeLabel: opLabel(r), source: bn.name && bn.name !== dispId(bn.yorId || '') ? String(bn.name) : '' };
   } else {                                                                      /* old money transfers (history stays readable) */
@@ -288,7 +291,7 @@ function rcResolve(){
     total: tx.total != null ? tx.total : s && s.total, asset: tx.asset || (s && s.asset), network: tx.network || (s && s.network),
     destinationAmount: tx.destinationAmount != null ? tx.destinationAmount : s && s.destinationAmount, destinationCurrency: tx.destinationCurrency || (s && s.destinationCurrency),
     exchangeRate: tx.exchangeRate || (s && s.exchangeRate), beneficiary: tx.beneficiary || (s && s.beneficiary), topupPhone: tx.topupPhone || (s && s.topupPhone),
-    direction: tx.direction || (s && s.direction), kind: tx.kind || (s && s.kind), flow: tx.flow, address: tx.address, networkFee: tx.networkFee
+    direction: tx.direction || (s && s.direction), kind: tx.kind || (s && s.kind), flow: tx.flow, address: tx.address, networkFee: tx.networkFee, operator: tx.operator, billReference: tx.billReference
   }) : snap;
   const d = RCX.detail[r.transactionId || r.id];
   if (d && d.confirmedAt) r.confirmedAt = d.confirmedAt;

@@ -23,6 +23,8 @@ import { fmtOmanPhone, operatorName, topupMessage } from "./topup.ts";
 //   - SWAP_CONFIRMED (14.5) : l'unique e-mail d'un échange, après la confirmation de l'administrateur ET le crédit de l'actif acheté au grand livre.
 //   - CREDIT_TOPUP_CONFIRMED (14.10) : l'unique e-mail d'un transfert de crédit (Omantel / Ooredoo / Vodafone), après la confirmation de l'administrateur ET le débit au grand livre ;
 //     le message est celui du propriétaire (topup.ts) avec le vrai montant, le vrai numéro et le TID. ADMIN_TX_ACTION porte l'opérateur et le numéro.
+//   - BILL_PAID (20.0.4) : le reçu DÉTAILLÉ d'une facture payée par l'administrateur (opérateur, numéro ou compte, montant, date, statut, délai de 8 h, solde restant, bouton « Voir mon reçu »),
+//     envoyé seulement si la transaction est CONFIRMED et que le grand livre montre le débit. Volontairement HORS de CONFIRM_TYPES : le modèle court n'afficherait pas les détails.
 // ============================================================
 const FROM_EMAIL = (Deno.env.get("EMAIL_FROM") || "yordigitalefinance@gmail.com").trim();
 const FROM_NAME = "DYT Wallet";
@@ -78,6 +80,8 @@ const T: Record<Lang, Row> = {
     tu: { subject: (r: string) => `DYT — Transfert de crédit confirmé (${r})`, title: "Transfert de crédit confirmé", ok: "Confirmé avec succès.", op: "Opérateur", num: "Numéro", tid: "TID",
       act: { subject: (r: string) => `DYT — Transfert de crédit à traiter (${r})`, title: "Un transfert de crédit attend votre décision",
         intro: (a: string, op: string, n: string) => `Un transfert de crédit de ${a} vers ${op} ${n} vient d'être enregistré. Envoyez le crédit, puis confirmez ; en cas de problème, refusez : le montant est rendu.` } },
+    bl: { subject: (r: string) => `DYT — Facture payée (${r})`, title: "Facture payée", line: (op: string, a: string) => `Le paiement de votre facture ${op} de ${a.replace(" ", "\u00a0")} a été enregistré.`, ok: "Payée",
+      op: "Opérateur", num: "Numéro", acc: "Compte", delay: "Délai", delayV: "Jusqu'à 8 heures après la validation par l'opérateur local", bal: "Solde restant" },
     cw: { subject: (r: string) => `DYT — Retrait confirmé sur la blockchain (${r})`, title: "Retrait confirmé sur la blockchain",
       line: (a: string) => `Votre retrait de ${a} a été confirmé par le réseau.`, ok: "Confirmé sur la blockchain." },
     tz: "heure d'Oman",
@@ -122,6 +126,8 @@ const T: Record<Lang, Row> = {
     tu: { subject: (r: string) => `DYT — Credit transfer confirmed (${r})`, title: "Credit transfer confirmed", ok: "Confirmed successfully.", op: "Operator", num: "Number", tid: "TID",
       act: { subject: (r: string) => `DYT — Credit transfer to review (${r})`, title: "A credit transfer is waiting for your decision",
         intro: (a: string, op: string, n: string) => `A credit transfer of ${a} to ${op} ${n} has just been recorded. Send the credit, then confirm; if there is a problem, refuse: the amount is returned.` } },
+    bl: { subject: (r: string) => `DYT — Bill paid (${r})`, title: "Bill paid", line: (op: string, a: string) => `The payment of your ${op} bill of ${a.replace(" ", "\u00a0")} has been recorded.`, ok: "Paid",
+      op: "Operator", num: "Number", acc: "Account", delay: "Delivery time", delayV: "Up to 8 hours after validation by the local operator", bal: "Balance after" },
     cw: { subject: (r: string) => `DYT — Withdrawal confirmed on the blockchain (${r})`, title: "Withdrawal confirmed on the blockchain",
       line: (a: string) => `Your withdrawal of ${a} has been confirmed by the network.`, ok: "Confirmed on the blockchain." },
     tz: "Oman time",
@@ -166,6 +172,8 @@ const T: Record<Lang, Row> = {
     tu: { subject: (r: string) => `DYT — تم تحويل الرصيد (${r})`, title: "تم تحويل الرصيد", ok: "تم بنجاح.", op: "المشغّل", num: "الرقم", tid: "TID",
       act: { subject: (r: string) => `DYT — تحويل رصيد بانتظار قرارك (${r})`, title: "تحويل رصيد ينتظر قرارك",
         intro: (a: string, op: string, n: string) => `تم تسجيل تحويل رصيد بقيمة \u2066${a}\u2069 إلى ${op} \u2066${n}\u2069 للتو. أرسل الرصيد ثم أكّد؛ وإن وُجدت مشكلة فارفض: يُعاد المبلغ.` } },
+    bl: { subject: (r: string) => `DYT — تم دفع الفاتورة (${r})`, title: "تم دفع الفاتورة", line: (op: string, a: string) => `تم تسجيل دفع فاتورة ${op} بقيمة \u2066${a.replace(" ", "\u00a0")}\u2069.`, ok: "تم الدفع",
+      op: "المشغّل", num: "الرقم", acc: "الحساب", delay: "مدة التنفيذ", delayV: "حتى 8 ساعات بعد اعتماد المشغّل المحلي", bal: "الرصيد المتبقي" },
     cw: { subject: (r: string) => `DYT — تم تأكيد السحب على البلوكشين (${r})`, title: "تم تأكيد السحب على البلوكشين",
       line: (a: string) => `أكّدت الشبكة سحبك بقيمة ${a}.`, ok: "مؤكد على البلوكشين." },
     tz: "بتوقيت عُمان",
@@ -372,6 +380,32 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     const rows: [string, string][] = [[t.f.ref, dispId(tx.reference)], [t.tu.op, operatorName(tp.operator)], [t.tu.num, fmtOmanPhone(tp.phone)], [t.f.amount, amt], [t.tu.tid, String(tp.tid)], [t.f.date, at], [t.f.status, t.tu.ok]];
     return { subject: t.tu.subject(dispId(tx.reference)), html: layout(lang, t.tu.title, msg, rows, button(t.open)),
       text: textOf(t.tu.title, [topupMessage(lang, tx.amount, tp.phone, tp.tid), "", ...rows.map(([k, v]) => `${k} : ${v}`)]) };
+  }
+
+  if (type === "BILL_PAID") {
+    // 20.0.4 — the detailed receipt of a bill the administrator paid: only once the transaction is CONFIRMED AND the ledger shows the debit (same guards as the other confirmation e-mails).
+    // Deliberately NOT in CONFIRM_TYPES: the short « view my receipt » model would hide the details the owner asked for.
+    const { data: tx } = await sb.from("transactions").select("id, reference, kind, amount, asset, status, confirmed_at, sender_id, meta").eq("id", log.transaction_id).maybeSingle();
+    if (!tx) return { skip: "transaction_not_found" };
+    const m: Row = tx.meta ?? {};
+    if (tx.kind !== "FIAT_EXTERNAL" || !(m.flow === "ADMIN_BILL" || m.billReference)) return { skip: "not_a_bill" };
+    if (tx.status !== "CONFIRMED" || !tx.confirmed_at) return { skip: `not_confirmed_${tx.status}`, retry: tx.status === "PENDING" };
+    if (tx.sender_id !== log.user_id) return { skip: "not_the_owner" };
+    const { data: led } = await sb.from("ledger_entries").select("delta, balance_after").eq("transaction_id", tx.id).eq("user_id", log.user_id);
+    const debit = (led ?? []).find((r: Row) => Number(r.delta) < 0);
+    if (!debit) return { skip: "ledger_missing", retry: true };
+    const op = operatorName(m.operator), amt = money(tx.amount, "OMR", lang), at = when(tx.confirmed_at, lang), ref = dispId(tx.reference);
+    const rows: [string, string][] = [[t.f.ref, ref], [t.bl.op, op]];
+    if (m.phone) rows.push([t.bl.num, fmtOmanPhone(m.phone)]);
+    if (m.accountRef) rows.push([t.bl.acc, String(m.accountRef)]);
+    rows.push([t.f.amount, amt], [t.f.date, at], [t.f.status, t.bl.ok], [t.bl.delay, t.bl.delayV]);
+    if (debit.balance_after != null) rows.push([t.bl.bal, money(debit.balance_after, "OMR", lang)]);
+    const c = RC[lang], al = t.dir === "rtl" ? "right" : "left", url = `${APP_URL}/#/receipt/${encodeURIComponent(ref)}`;
+    const btn = `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
+      `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(c.note)}</p>`;
+    const line = t.bl.line(op, amt);
+    return { subject: t.bl.subject(ref), html: layout(lang, t.bl.title, line, rows, btn),
+      text: textOf(t.bl.title, [line.replace(/[\u2066\u2069]/g, "").replace(/\u00a0/g, " "), "", ...rows.map(([k, v]) => `${k} : ${v}`), "", `${c.btn} : ${url}`, c.note]) };
   }
 
   if (type === "CRYPTO_WITHDRAWAL_CONFIRMED") {

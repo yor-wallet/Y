@@ -64,6 +64,30 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     const d = await page.evaluate(() => ({ dir: document.documentElement.dir, delay: document.getElementById('bl-delay').textContent, imgs: document.querySelectorAll('#admin-bills .xp-tile img').length, sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     assert.equal(d.dir, 'rtl'); assert.match(d.delay, /8 ساعات/); assert.equal(d.imgs, 4); assert.ok(d.sw <= d.iw, 'défilement horizontal');
   });
+  await ok('le reçu d’une facture (référence de compte) dit « dépôt de facture payée », pas « transfert » : type, opérateur, numéro', async () => {
+    await page.evaluate(async () => {
+      const base = window.__txs().find(t => t.kind === 'FIAT_EXTERNAL') || window.__txs()[0], t = JSON.parse(JSON.stringify(base));
+      Object.assign(t, { id: 'tx-awasr', reference: 'OMT03203203', kind: 'FIAT_EXTERNAL', direction: 'OUT', status: 'CONFIRMED', asset: 'OMR', amount: 152, total: 152, fee: 0, counterparty_name: null, counterparty_yor_id: null, created_at: new Date().toISOString(),
+        meta: { confirm: 'DIRECT', flow: 'ADMIN_BILL', operator: 'AWASR', recipientName: 'AWASR Internet', accountRef: '400000030384' } });
+      window.__txs().unshift(t); await AuthEngine.hydrateRuntime(); ReceiptView.openRef('OMT03203203');
+    });
+    await wait(3500);
+    const txt = await page.evaluate(() => { const h = document.querySelector('#rcx'); return h && h.shadowRoot ? h.shadowRoot.textContent : ''; });
+    assert.match(txt, /تم دفع الفاتورة/); assert.match(txt, /دفع فاتورة/); assert.match(txt, /Awasr/); assert.match(txt, /400000030384/); assert.doesNotMatch(txt, /تحويل/);
+  });
+  await ok('la page Transferts dit « دفع فاتورة » pour une facture (pas « تحويل أموال »), pour les deux façons de l\'enregistrer', async () => {
+    await page.evaluate(async () => {
+      const base = window.__txs().find(t => t.kind === 'FIAT_EXTERNAL') || window.__txs()[0], t = JSON.parse(JSON.stringify(base));
+      Object.assign(t, { id: 'tx-om', reference: 'OMT0188700', kind: 'FIAT_EXTERNAL', direction: 'OUT', status: 'CONFIRMED', asset: 'OMR', amount: 20, total: 20, fee: 0, counterparty_name: null, counterparty_yor_id: null, created_at: new Date().toISOString(),
+        meta: { confirm: 'DIRECT', flow: 'ADMIN_DIRECT', channel: 'NUMBER', operator: 'OMANTEL', phone: '96891234567', billReference: 'OMT0188', recipientName: 'Facture OMANTEL', bankName: 'OMANTEL' } });
+      window.__txs().unshift(t); await AuthEngine.hydrateRuntime(); R.go('transfers', { force: true });
+    });
+    await wait(2000);
+    const rows = await page.$$eval('#transfers.active .tx-row', a => a.map(r => r.textContent.replace(/\s+/g, ' ')));
+    const bills = rows.filter(r => /OMANTEL|AWASR/.test(r));
+    assert.equal(bills.length, 2, JSON.stringify(rows.slice(0, 4)));
+    for (const r of bills) { assert.ok(r.includes('دفع فاتورة'), r); assert.ok(!r.includes('تحويل أموال'), r); }
+  });
   await ctx.close();
 }
 {

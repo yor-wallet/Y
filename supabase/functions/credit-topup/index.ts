@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildSmsText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, muscatDate, normalizeOmPhone, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
+import { buildBillSmsText, buildSmsText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, muscatDate, normalizeOmPhone, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
 
 // ============================================================
 // credit-topup (15.0.0)
@@ -68,25 +68,41 @@ async function smsForConfirmed(req: Request): Promise<Response> {
   return json({ ok: ["accepted", "delivered"].includes(r.status), status: r.status }, 200);
 }
 
-/** A2. the administrator's transfer by number: ONE SMS to the receiving number — amount, date, reference, the sender's number.
+/** A2. the administrator's transfer by number, or a bill he paid: SMS with amount, date, reference.
+ *  A transfer: ONE SMS to the receiving number (with the sender's number). A BILL (« bill paid », not a transfer): the same text plus the explanation of the delivery time,
+ *  to the number of the bill when there is one AND to the administrator's own number (his main number in his profile); a bill by account reference goes to the administrator only.
  *  The recorded status is what the provider said (accepted / delivered / failed / processing); never « sent » without its acknowledgement. */
+async function sendOnce(key: string, to: string, text: string, template: string): Promise<{ status: string; id: string | null; detail: Record<string, unknown> } | null> {
+  // the unique event_id of sms_log is the « already sent » guard: a second call for the same operation sends nothing
+  const { error: claimErr } = await sb.from("sms_log").insert({ event_id: key, to_masked: maskPhone(to), template, lang: "ar", status: "processing", provider_response: {} });
+  if (claimErr) return null;
+  const r = await deliverSms(to, text);
+  await sb.from("sms_log").update({ status: r.status, provider_message_id: r.id, provider_response: r.detail, updated_at: new Date().toISOString() }).eq("event_id", key);
+  return r;
+}
 async function smsForTransfer(txId: string): Promise<Response> {
-  const { data: secret } = await sb.rpc("get_webhook_secret");
   const { data: tx } = await sb.from("transactions").select("id, kind, status, amount, sender_id, reference, confirmed_at, meta").eq("id", txId).maybeSingle();
   if (!tx || tx.kind !== "FIAT_EXTERNAL") return json({ ok: false, skip: "not_a_transfer" }, 200);
   const m = ((tx.meta ?? {}) as Record<string, unknown>);
-  if (tx.status !== "CONFIRMED" || m.flow !== "ADMIN_DIRECT" || m.channel !== "NUMBER") return json({ ok: false, skip: "not_sms_transfer" }, 200);
-  const to = normalizeOmPhone(m.phone);
-  if (!to) return json({ ok: false, skip: "invalid_recipient" }, 200);
+  const isBill = m.flow === "ADMIN_BILL" || !!m.billReference;
+  if (tx.status !== "CONFIRMED" || !(isBill || (m.flow === "ADMIN_DIRECT" && m.channel === "NUMBER"))) return json({ ok: false, skip: "not_sms_transfer" }, 200);
   const { data: prof } = await sb.from("profiles").select("phone").eq("id", tx.sender_id).maybeSingle();
-  const text = buildTransferSmsText({ amount: tx.amount, recipient: to, reference: String(tx.reference ?? ""), date: muscatDate(m.confirmedAt ?? tx.confirmed_at), sender: normalizeOmPhone(prof?.phone) });
-  // the unique event_id of sms_log is the « already sent » guard: a second call for the same transfer sends nothing
-  const { error: claimErr } = await sb.from("sms_log").insert({ event_id: `transfer:${txId}`, to_masked: maskPhone(to), template: "transfer_sent", lang: "ar", status: "processing", provider_response: {} });
-  if (claimErr) return json({ ok: true, duplicate: true }, 200);
-  const r = await deliverSms(to, text);
-  await sb.from("sms_log").update({ status: r.status, provider_message_id: r.id, provider_response: r.detail, updated_at: new Date().toISOString() }).eq("event_id", `transfer:${txId}`);
-  await sb.rpc("_transfer_sms_done", { p_tx: txId, p_patch: { status: r.status, at: new Date().toISOString(), to: maskPhone(to), id: r.id, detail: r.detail } });
-  return json({ ok: ["accepted", "delivered"].includes(r.status), status: r.status }, 200);
+  const adminPhone = normalizeOmPhone(prof?.phone), date = muscatDate(m.confirmedAt ?? tx.confirmed_at), reference = String(tx.reference ?? "");
+  const to = normalizeOmPhone(m.phone);
+  let main: { status: string; id: string | null; detail: Record<string, unknown> } | null = null, adminCopy: typeof main = null, target = to ?? adminPhone ?? "";
+  if (!isBill) {
+    if (!to) return json({ ok: false, skip: "invalid_recipient" }, 200);
+    main = await sendOnce(`transfer:${txId}`, to, buildTransferSmsText({ amount: tx.amount, recipient: to, reference, date, sender: adminPhone }), "transfer_sent");
+  } else {
+    const op = String(m.operator ?? ""), account = String(m.accountRef ?? "");
+    if (to) main = await sendOnce(`transfer:${txId}`, to, buildBillSmsText({ operator: op, amount: tx.amount, target: { phone: to }, reference, date, sender: adminPhone }), "bill_paid");
+    if (adminPhone && adminPhone !== to) adminCopy = await sendOnce(`transfer-admin:${txId}`, adminPhone, buildBillSmsText({ operator: op, amount: tx.amount, target: to ? { phone: to } : { account }, reference, date, sender: null }), "bill_paid_admin");
+    target = to ?? adminPhone ?? "";
+    if (!to && !adminPhone) return json({ ok: false, skip: "no_recipient" }, 200);
+  }
+  const r = main ?? adminCopy; if (!r) return json({ ok: true, duplicate: true }, 200);
+  await sb.rpc("_transfer_sms_done", { p_tx: txId, p_patch: { status: r.status, at: new Date().toISOString(), to: maskPhone(target), id: r.id, detail: r.detail, ...(adminCopy && main ? { admin: adminCopy.status } : {}) } });
+  return json({ ok: ["accepted", "delivered"].includes(r.status), status: r.status, admin: adminCopy ? adminCopy.status : undefined }, 200);
 }
 
 // ---------- B. provider mode (optional) ----------
