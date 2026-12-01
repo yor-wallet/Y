@@ -1,3 +1,7 @@
+# DYT 20.0.2 — logo d'Awasr
+
+- **Logo d'Awasr** : l'icône de l'application fournie par le propriétaire (`assets/logos/om-awasr.png`, 256 px, recadrée en carré aux coins arrondis) remplace la pastille « AW ». PNG seulement : un SVG n'a pas été fourni et n'a pas été redessiné ; source notée dans `assets/logos/SOURCES.md`. La capture d'origine est petite : remplacer le fichier par l'original quand il est disponible.
+
 # DYT 20.0.1 — Awasr ajouté aux factures
 
 - **Awasr** s'ajoute à Omantel, Ooredoo et Vodafone dans l'écran « Factures » (migration `20261208_admin_bill_awasr.sql` : liste des opérateurs de la table et contrôle de `admin_bill_create`).

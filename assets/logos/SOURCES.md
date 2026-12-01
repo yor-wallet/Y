@@ -90,3 +90,5 @@ Un service sans logo trouvé n'a pas de fichier : l'application affiche une past
 ## Opérateurs de téléphonie d'Oman (ajoutés le 01/12/2026, version 20.0.0)
 
 Source : Wikimedia Commons, fichiers `Omantel.svg`, `Ooredoo logo.svg`, `Vodafone logo 2017.svg` (SVG d'origine, non modifié ; le PNG est le rendu de Wikimedia du même SVG). Ce sont des marques déposées : elles servent à désigner l'opérateur, jamais à suggérer un partenariat. Fichiers : `om-omantel.svg|png`, `om-ooredoo.svg|png`, `om-vodafone.svg|png`.
+
+Awasr (01/12/2026, version 20.0.2) : `om-awasr.png`, icône de l'application Awasr fournie par le propriétaire (capture d'écran), recadrée en carré aux coins arrondis, 256 px. Pas de SVG : le fichier d'origine n'est pas disponible (ne pas redessiner).

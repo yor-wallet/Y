@@ -15,12 +15,13 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
 {
   const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true, width: 430, height: 932 });
   console.log('\n[administrateur — grand téléphone 430 × 932, français]');
-  await ok('l’écran montre Omantel, Ooredoo, Vodafone (logo officiel SVG) et Awasr (pastille au nom) avec la note de délai de 8 h', async () => {
+  await ok('l’écran montre Omantel, Ooredoo, Vodafone (logo officiel SVG) et Awasr (icône fournie par le propriétaire) avec la note de délai de 8 h', async () => {
     await open(page);
     assert.equal(await cur(page), 'admin-bills');
     const tiles = await page.$$eval('#admin-bills .xp-tile', a => a.map(b => b.getAttribute('data-bl-op') + ':' + (b.querySelector('img') || {}).getAttribute?.('src')));
-    assert.deepEqual(tiles, ['OMANTEL:assets/logos/om-omantel.svg', 'OOREDOO:assets/logos/om-ooredoo.svg', 'VODAFONE:assets/logos/om-vodafone.svg', 'AWASR:undefined']);   /* Awasr : pastille au nom, pas de logo inventé */
+    assert.deepEqual(tiles, ['OMANTEL:assets/logos/om-omantel.svg', 'OOREDOO:assets/logos/om-ooredoo.svg', 'VODAFONE:assets/logos/om-vodafone.svg', 'AWASR:assets/logos/om-awasr.png']);   /* Awasr : l'icône fournie par le propriétaire (PNG) */
     assert.match(await page.locator('#bl-delay').innerText(), /8 h/);
+    assert.ok(fs.existsSync('assets/logos/om-awasr.png'), 'om-awasr png');
     for (const f of ['om-omantel', 'om-ooredoo', 'om-vodafone']) { assert.ok(fs.existsSync('assets/logos/' + f + '.svg') && fs.existsSync('assets/logos/' + f + '.png'), f + ' svg + png'); }
   });
   await ok('aucun défilement horizontal sur un grand téléphone ; capture enregistrée', async () => {
@@ -61,7 +62,7 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
   await ok('arabe : écran en RTL, note de délai en arabe, logos présents, aucun défilement horizontal', async () => {
     await open(page);
     const d = await page.evaluate(() => ({ dir: document.documentElement.dir, delay: document.getElementById('bl-delay').textContent, imgs: document.querySelectorAll('#admin-bills .xp-tile img').length, sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
-    assert.equal(d.dir, 'rtl'); assert.match(d.delay, /8 ساعات/); assert.equal(d.imgs, 3); assert.ok(d.sw <= d.iw, 'défilement horizontal');
+    assert.equal(d.dir, 'rtl'); assert.match(d.delay, /8 ساعات/); assert.equal(d.imgs, 4); assert.ok(d.sw <= d.iw, 'défilement horizontal');
   });
   await ctx.close();
 }
