@@ -23,7 +23,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const dock = await css(page, '#bottom-nav .nav-dock', ['border-radius', 'backdrop-filter', 'background-color']);
     assert.ok(parseFloat(dock['border-radius']) >= 30, 'arrondi ' + dock['border-radius']); assert.match(dock['backdrop-filter'], /blur\(/); assert.match(dock['background-color'], /^rgba\(255, 255, 255, 0\.6/);
     const act = await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['background-color', 'color']);
-    assert.match(act['background-color'], /^rgba\(215, 230, 0/); assert.equal(act.color, 'rgb(47, 54, 0)');
+    assert.match(act['background-color'], /^rgba\(124, 196, 245/); assert.equal(act.color, 'rgb(11, 58, 92)');
     const box = await page.evaluate(() => { const r = document.querySelector('#bottom-nav .nav-dock').getBoundingClientRect(); return { l: r.left, r: innerWidth - r.right, b: innerHeight - r.bottom }; });
     assert.ok(box.l >= 12 && box.r >= 12 && box.b >= 8, 'flottante : marges ' + JSON.stringify(box));
   });
@@ -32,8 +32,8 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
       link: getComputedStyle(document.querySelector('#home .mq-link')).color, bal: getComputedStyle(document.querySelector('#home .mq-balance')).backgroundImage, card: getComputedStyle(document.querySelector('#omx-home-cr')).backgroundColor,
       sw: document.documentElement.scrollWidth, iw: innerWidth }; });
     const hex = x => String(x).toLowerCase().replace(/^#fff$/, '#ffffff');   /* the bundle is minified: #FFFFFF is written #fff */
-    assert.equal(hex(v.bg), '#ffffff'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text), '#0b0c0a'); assert.equal(hex(v.accent), '#d7e600');
-    assert.equal(v.link, 'rgb(86, 99, 0)', 'lien d\'accent lisible sur blanc'); assert.match(v.bal, /rgba\(215, 230, 0/); assert.match(v.card, /^rgba\(255, 255, 255/);
+    assert.equal(hex(v.bg), '#ffffff'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text), '#0b0c0a'); assert.equal(hex(v.accent), '#8fcbf5');
+    assert.equal(v.link, 'rgb(31, 111, 168)', 'lien d\'accent lisible sur blanc'); assert.match(v.bal, /rgba\(124, 196, 245/); assert.match(v.card, /^rgba\(255, 255, 255/);
     assert.ok(v.sw <= v.iw, 'défilement horizontal');
   });
   await ok('logos des cryptos de l\'accueil : fichier clair montré, fichier sombre caché (le XRP blanc était invisible sur blanc)', async () => {
@@ -43,7 +43,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   });
   await ok('échange : « Vous recevez » en olive foncé (pas de lime sur blanc)', async () => {
     await page.evaluate(() => { R.go('exchange', { force: true }); }); await page.waitForSelector('#exchange.active #sw-out', { timeout: 8000 }); await wait(600);
-    assert.equal((await css(page, '#exchange #sw-out', ['color'])).color, 'rgb(86, 99, 0)');
+    assert.equal((await css(page, '#exchange #sw-out', ['color'])).color, 'rgb(31, 111, 168)');
   });
   await ok('cartes blanches arrondies (Paramètres, Historique) et bouton rond de retour en verre', async () => {
     await page.evaluate(() => { R.go('settings', { force: true }); }); await wait(1300);
@@ -80,7 +80,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, nav: getComputedStyle(document.querySelector('#bottom-nav')).backgroundColor,
       dock: getComputedStyle(document.querySelector('#bottom-nav .nav-dock')).borderRadius, act: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).color,
       d: [...document.querySelectorAll('#home .mq-coin-logo img.mq-kl-d')].map(i => getComputedStyle(i).display), l: [...document.querySelectorAll('#home .mq-coin-logo img.mq-kl-l')].map(i => getComputedStyle(i).display) }));
-    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(9, 11, 9)'); assert.equal(r.nav, 'rgba(9, 11, 9, 0.92)'); assert.equal(r.dock, '0px'); assert.equal(r.act, 'rgb(208, 245, 29)');
+    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(9, 11, 9)'); assert.equal(r.nav, 'rgba(9, 11, 9, 0.92)'); assert.equal(r.dock, '0px'); assert.equal(r.act, 'rgb(143, 203, 245)');
     assert.ok(r.d.length >= 3 && r.d.every(x => x === 'block') && r.l.every(x => x === 'none'));
   });
   await ctx.close();
@@ -95,7 +95,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   const light = await openApp(browser, url, { lang: 'fr', signedOut: true, theme: 'light', width: 430, height: 932 });
   await ok('dernier thème = clair, personne de connecté : la connexion est blanche (variables claires)', async () => {
     const r = await light.page.evaluate(() => { const m = document.querySelector('#login .mq'); return { th: document.documentElement.getAttribute('data-theme'), surface: m && getComputedStyle(m).getPropertyValue('--surface').trim(), btn: m && getComputedStyle(m.querySelector('.mq-btn-primary')).backgroundColor }; });
-    assert.equal(r.th, 'light'); assert.match(r.surface, /^#(fff|ffffff)$/i); assert.equal(r.btn, 'rgb(215, 230, 0)');
+    assert.equal(r.th, 'light'); assert.match(r.surface, /^#(fff|ffffff)$/i); assert.equal(r.btn, 'rgb(143, 203, 245)');
     const lg = await light.page.evaluate(() => ({ d: getComputedStyle(document.querySelector('#login .mq-logo.mq-lg-d')).display, l: getComputedStyle(document.querySelector('#login .mq-logo.mq-lg-l')).display }));
     assert.deepEqual(lg, { d: 'none', l: 'block' });   /* black letters on white: the white-letter logo vanished on a white page */
     await light.ctx.close();

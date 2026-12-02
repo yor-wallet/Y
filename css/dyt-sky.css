@@ -1,0 +1,35 @@
+/* 20.2.0 — bleu ciel doux à la place du vert/lime, partout (clair et sombre) ; animations plus rapides et plus vives.
+   Chargé en dernier. Les fichiers de logo ne sont pas modifiés : seule leur teinte est tournée (filter) à l'affichage. */
+html:root:root:root:root:root[data-theme]{
+  --accent:#6DB8EE!important;--accent-600:#4A9AD8!important;--accent-soft:rgba(109,184,238,.16)!important;--accent-glow:rgba(109,184,238,.32)!important;--accent-subtle:rgba(109,184,238,.12)!important;
+  --tint:#6DB8EE!important;--tint-2:#4A9AD8!important;--ic2:#4A9AD8!important;--info:#4A9AD8!important;
+  --ios-tint:#8FCBF5!important;--ios-tint-soft:rgba(143,203,245,.26)!important;--ios-tint-text:#1F6FA8!important;--ios-on-tint:#0B2A40!important;
+  --lt-yellow:#8FCBF5!important;--lt-yellow-hi:#A9D9F8!important;--lt-yellow-lo:#6DB8EE!important;--lt-soft:#E3F2FD!important;--lt-link:#1F6FA8!important;--lt-on-yellow:#0B2A40!important;
+  --lt-glow:0 12px 28px -12px rgba(70,140,200,.6)!important;--btn-grad:#8FCBF5!important;--btn-glow:rgba(109,184,238,.4)!important;
+  --w-sky:#8FCBF5!important;--w-sky2:#E3F2FD!important;--w-tile:#E3F2FD!important;--w-violet:#8FCBF5!important;--w-blue:#1F6FA8!important;--w-blue2:#1F6FA8!important;--w-grad:linear-gradient(180deg,#A9D9F8,#6DB8EE)!important;
+  --om-sky:#8FCBF5!important;--om-sky-light:#E3F2FD!important;--om-sky-accent:#1F6FA8!important;--yor-violet:#4A9AD8!important;
+  --dyt-accent:#6DB8EE!important;--dyt-on-accent:#0B2A40!important;--on-accent:#0B2A40!important;--on-tint:#0B2A40!important;
+  /* animations : plus rapides */
+  --m-d-xs:.08s!important;--m-d-s:.14s!important;--m-d-m:.22s!important;--m-d-l:.32s!important;
+  --t-fast:.14s!important;--t-normal:.22s!important;--t-slow:.32s!important;--t-major:.32s!important;--t-instant:.08s!important;--t-ds-1:.08s!important;--t-ds-2:.14s!important;--t-ds-3:.22s!important;
+  --om-t-tap:.08s!important;--om-t-move:.22s!important;--om-t-sheet:.32s!important;
+}
+html:root:root:root:root:root[data-theme="light"]{--lt-hero:linear-gradient(180deg,rgba(124,196,245,.18),rgba(255,255,255,0) 70%)!important}
+html:root:root:root:root:root[data-theme="light"] body{background-image:radial-gradient(78% 34% at 104% -8%,rgba(124,196,245,.20),transparent 70%),radial-gradient(70% 30% at -6% 2%,rgba(170,220,255,.18),transparent 72%),linear-gradient(180deg,#fff 0%,#F6FAFE 50%,#EDF4FB 100%)!important}
+/* maquette (accueil, connexion, échange…) */
+html:root:root:root:root:root:root:root:root[data-theme] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--accent:#6DB8EE!important;--on-accent:#0B2A40!important}
+html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--accent:#8FCBF5!important}
+html:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq :is(.mq-link,.mq-eyebrow,.mq-h1 em,.mq-chip-acc){color:#8FCBF5!important}
+html:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq::before{background:radial-gradient(120% 60% at 50% -10%,rgba(109,184,238,.18),transparent 60%)!important}
+html:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-balance{background:linear-gradient(150deg,rgba(109,184,238,.22),rgba(21,25,22,.95) 60%)!important;border-color:rgba(109,184,238,.3)!important}
+html:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-item[aria-current="page"]{color:#8FCBF5!important}
+html:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-item[aria-current="page"]{color:#8FCBF5!important}
+/* logos : teinte tournée du lime vers le bleu ciel (fichiers intacts) */
+html body :is(.w-brand img,.mq-logo,.omx-brand img,img[src*="dyt-logo"],img[src*="om-logo-horizontal"],img[src*="dyt-icone"]){filter:hue-rotate(138deg) saturate(.9) brightness(1.05)}
+/* animations : ressort plus vif, entrée des blocs plus rapide */
+@media (prefers-reduced-motion:no-preference){
+  html body :is(.btn,.nav-item,.chip,.omx-row,.kr,.mq-asset,.mq-actions div,.item):active{transform:scale(.95)!important;transition:transform .08s cubic-bezier(.3,1.6,.5,1)!important}
+  html body #bottom-nav .nav-item{transition:background-color .16s ease,color .12s ease,transform .22s cubic-bezier(.3,1.6,.5,1)!important}
+  html body #bottom-nav .nav-item[aria-current="page"] .nav-ic{transform:translateY(-2px) scale(1.12)!important}
+  html body .screen.active{animation-duration:.24s!important}
+}

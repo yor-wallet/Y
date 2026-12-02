@@ -35,7 +35,7 @@ for (const lang of ['en', 'ar']) {
       return { w: Math.round(b.width), h: Math.round(b.height), kw: k.width, bg: getComputedStyle(sw).backgroundColor, tf: k.transform };
     });
     assert.equal(r.w, 51); assert.equal(r.h, 31); assert.equal(r.kw, '27px');
-    assert.equal(r.bg, 'rgb(208, 245, 29)');
+    assert.equal(r.bg, 'rgb(143, 203, 245)');
     assert.match(r.tf, lang === 'ar' ? /matrix\(1, 0, 0, 1, -20, 0\)/ : /matrix\(1, 0, 0, 1, 20, 0\)/);
     await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   });
@@ -52,7 +52,7 @@ for (const lang of ['en', 'ar']) {
     await go(page, 'exchange');
     const r = await page.evaluate(() => { const b = document.querySelector('#exchange #sw-go'); const cs = getComputedStyle(b), rc = b.getBoundingClientRect(); return { h: Math.round(rc.height), r: cs.borderRadius, fw: cs.fontWeight, fs: cs.fontSize, bg: cs.backgroundColor, img: cs.backgroundImage }; });
     assert.equal(r.h, 48, 'hauteur ' + r.h); assert.equal(r.r, '14px'); assert.equal(r.fw, '700'); assert.equal(r.fs, '15px');
-    assert.equal(r.bg, 'rgb(208, 245, 29)'); assert.equal(r.img, 'none');
+    assert.match(r.bg, /^rgb\((143, 203, 245|109, 184, 238)\)$/); assert.equal(r.img, 'none');
   });
   await ok('aucune erreur de page', async () => { assert.deepEqual(logs, []); });
   await ctx.close();

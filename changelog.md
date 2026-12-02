@@ -1,3 +1,9 @@
+# DYT 20.2.0 — bleu ciel doux à la place du vert, animations plus rapides
+
+- `css/dyt-sky.css` (nouveau, chargé en dernier) : accent bleu ciel (`#8FCBF5` / `#6DB8EE`, texte `#1F6FA8`) à la place du lime/olive, en clair et en sombre (jetons, écrans maquette, barre d'onglets, boutons, halos). Les couleurs vert/rouge des gains et pertes restent (sens financier).
+- Logos : fichiers inchangés (règle du kit) ; leur teinte est tournée vers le bleu à l'affichage (`filter: hue-rotate`). La mascotte garde ses couleurs.
+- Animations : durées globales raccourcies (0,08 à 0,32 s), appui en ressort plus vif, entrée d'écran 0,24 s ; « réduire les animations » respecté.
+
 # DYT 20.1.1 — logo de la connexion en clair
 
 - Connexion et inscription en thème clair : le logo à **lettres blanches** disparaissait sur le fond blanc (seul le tracé lime restait visible). `auth.js` dessine maintenant les deux fichiers (`om-logo-horizontal.png` à lettres noires, `om-logo-horizontal-white.webp` à lettres blanches) et `css/dyt-ios26.css` montre celui du thème ; le sombre est inchangé. Les captures de la 20.1.0 n'avaient pas montré ce défaut : la connexion n'était blanche qu'après la modification de `savedThemeMode()`. Version relevée (20.1.1) pour que les téléphones qui ont déjà la 20.1.0 en cache reçoivent la mise à jour.

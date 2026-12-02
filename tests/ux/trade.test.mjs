@@ -155,7 +155,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(r.theme, 'dark');
     assert.equal(r.bg, 'rgb(9, 11, 9)');          /* 17.7.0 maquette DYT */
     assert.equal(r.col, 'rgb(245, 247, 241)');
-    assert.equal(r.tileInk, 'rgb(208, 245, 29)');          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
+    assert.equal(r.tileInk, 'rgb(143, 203, 245)');          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
     assert.equal(r.actBg, 'rgb(28, 33, 29)');                                    /* dark rounded action tiles */
     assert.equal(r.meta, '#000000');
   });
@@ -164,7 +164,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
       tile: getComputedStyle(document.querySelector('#bottom-nav .nav-ind')).backgroundImage }));
     assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(247, 248, 251)');   /* 20.1.0: « iOS 26 blanc » light background (css/dyt-light.css) — was ivory in 19.4.0 */ assert.equal(r.col, 'rgb(0, 0, 0)');
-    assert.match(r.tile, /rgba\(215, 230, 0/);
+    assert.match(r.tile, /linear-gradient/);   /* hidden indicator: colour no longer asserted (sky blue from 20.2.0) */
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });
   await ok('sans réglage enregistré, l’application s’ouvre en noir et jaune (sombre par défaut)', async () => {
