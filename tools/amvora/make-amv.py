@@ -7,8 +7,8 @@ def R(old,new,count=1):
     src=src.replace(old,new)
 
 R("/* Amvora v3 — prototype interactif. Données fictives. */","/* Amvora — application (écrans de la maquette « Amvora Pay », copiés à l'identique) branchée sur les VRAIES données du compte.\n   Généré depuis la maquette par /tmp scripts mkamv.py : seules les sources de données et les actions d'argent réel changent.\n   Les données viennent de la page parente (AMVBridge) ; aucune donnée d'exemple n'est affichée. */")
-R("const A='assets/';","const A='/assets/amvora/';\nconst B=(()=>{try{return window.parent!==window&&window.parent.AMVBridge||null}catch(e){return null}})();\nif(!B){try{window.top.location.replace('/')}catch(e){location.replace('/')}}")
-R("const CI=s=>A+'crypto/'+s.toLowerCase()+'.svg';","const CI0=['BTC','ETH','USDT','XRP','SOL','BNB'],CIK=['LTC','TRX','USDC'];\nconst CI=s=>CI0.includes(s)?A+'crypto/'+s.toLowerCase()+'.svg':CIK.includes(s)?'/assets/crypto/kit/light/'+s+'.svg':(B&&B.logo?B.logo(s):A+'crypto/usdt.svg');")
+R("const A='assets/';","const A='../assets/amvora/';\nconst B=(()=>{try{return window.parent!==window&&window.parent.AMVBridge||null}catch(e){return null}})();\nif(!B){try{window.top.location.replace('../')}catch(e){location.replace('../')}}")
+R("const CI=s=>A+'crypto/'+s.toLowerCase()+'.svg';","const CI0=['BTC','ETH','USDT','XRP','SOL','BNB'],CIK=['LTC','TRX','USDC'];\nconst CI=s=>CI0.includes(s)?A+'crypto/'+s.toLowerCase()+'.svg':CIK.includes(s)?'../assets/crypto/kit/light/'+s+'.svg':(B&&B.logo?B.logo(s):A+'crypto/usdt.svg');")
 # self-test needs the demo prices: off
 R("(function selfTest(){const ok=[];","(function selfTest(){return;const ok=[];")
 # totals include the person's fiat accounts

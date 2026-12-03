@@ -25,7 +25,7 @@ for (const [width, lang] of [[390, 'ar'], [390, 'fr'], [1360, 'en']]) {
   });
   await ok(`${lang}/${width} : boutons vers la vraie application`, async () => {
     const hrefs = await page.$$eval('header a.cta, .stores a.store', a => a.map(x => x.getAttribute('href')));
-    assert.ok(hrefs.length >= 3 && hrefs.every(h => /^\/#\/(signup|login)$/.test(h)), hrefs.join());
+    assert.ok(hrefs.length >= 3 && hrefs.every(h => /^(\.\.)?\/#\/(signup|login)$/.test(h)), hrefs.join());
   });
   await ctx.close();
 }

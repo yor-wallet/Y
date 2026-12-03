@@ -4,13 +4,13 @@
 (function(){
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const A='/assets/amvora/';
+const A='../assets/amvora/';
 const B=(()=>{try{return window.parent!==window&&window.parent.AMVBridge||null}catch(e){return null}})();
-if(!B){try{window.top.location.replace('/')}catch(e){location.replace('/')}}
+if(!B){try{window.top.location.replace('../')}catch(e){location.replace('../')}}
 const OPS={ooredoo:A+'operateurs/ooredoo.svg',omantel:A+'operateurs/omantel.svg',vodafone:A+'operateurs/vodafone.svg',orange:A+'operateurs/orange.svg',awasr:A+'operateurs/awasr.png'};
 const PAYL={apple:A+'pay/applepay.svg',google:A+'pay/googlepay.svg',visa:A+'pay/visa.svg',mc:A+'pay/mastercard.svg',bm:A+'pay/bankmuscat.png'};
 const CI0=['BTC','ETH','USDT','XRP','SOL','BNB'],CIK=['LTC','TRX','USDC'];
-const CI=s=>CI0.includes(s)?A+'crypto/'+s.toLowerCase()+'.svg':CIK.includes(s)?'/assets/crypto/kit/light/'+s+'.svg':(B&&B.logo?B.logo(s):A+'crypto/usdt.svg');
+const CI=s=>CI0.includes(s)?A+'crypto/'+s.toLowerCase()+'.svg':CIK.includes(s)?'../assets/crypto/kit/light/'+s+'.svg':(B&&B.logo?B.logo(s):A+'crypto/usdt.svg');
 const MOBILE=['ooredoo','omantel','vodafone','orange'];
 
 /* =====================================================

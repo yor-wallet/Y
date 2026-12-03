@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const A='/assets/amvora/';
+const A='../assets/amvora/';
 const OPS={ooredoo:A+'operateurs/ooredoo.svg',omantel:A+'operateurs/omantel.svg',vodafone:A+'operateurs/vodafone.svg',orange:A+'operateurs/orange.svg',awasr:A+'operateurs/awasr.png'};
 const PAYL={apple:A+'pay/applepay.svg',google:A+'pay/googlepay.svg',visa:A+'pay/visa.svg',mc:A+'pay/mastercard.svg',bm:A+'pay/bankmuscat.png'};
 const CI=s=>A+'crypto/'+s.toLowerCase()+'.svg';
@@ -861,7 +861,7 @@ document.addEventListener('click',async e=>{
     case'unlock':unlock();break;
     case'lkcode':$('#lock').classList.add('pin');break;
     case'lkk':lkKey(b.dataset.k);break;
-    case'openapp':location.href='/#/login';break;
+    case'openapp':location.href='../#/login';break;
     case'inst':push(sheetInst());break;
     case'filter':ST.filter=b.dataset.f;$$('.chips button',pages[3]).forEach(x=>x.classList.toggle('on',x===b));renderHistOnly();break;
     case'fidretry':{const c=b.closest('#bs')||b.closest('#lock');c&&c._retry&&c._retry();break}

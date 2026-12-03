@@ -19,8 +19,8 @@ const AMVShell = (() => {
   const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 
   function logoUrl(sym){
-    try { const h = omxLogo(sym, 40); const m = /src="([^"]+)"/.exec(h); if (m) return m[1].charAt(0) === '/' ? m[1] : '/' + m[1]; } catch(e){}
-    return '/assets/amvora/crypto/usdt.svg';
+    try { const h = omxLogo(sym, 40); const m = /src="([^"]+)"/.exec(h); if (m) return new URL(m[1], document.baseURI).href; } catch(e){}
+    return new URL('assets/amvora/crypto/usdt.svg', document.baseURI).href;
   }
   function assets(){
     const q = {};
@@ -80,7 +80,7 @@ const AMVShell = (() => {
     if (!frame){
       frame = document.createElement('iframe');
       frame.id = 'amv-frame'; frame.title = 'Amvora'; frame.setAttribute('allow', 'clipboard-write; publickey-credentials-get *');
-      frame.src = '/amv/?lang=' + lang() + '&theme=' + theme();
+      frame.src = new URL('amv/', document.baseURI).href + '?lang=' + lang() + '&theme=' + theme();
       frame.addEventListener('load', () => { ready = true; });
       document.body.appendChild(frame);
     } else refresh();
