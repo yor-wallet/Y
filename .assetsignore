@@ -1,15 +1,16 @@
 # Fichiers du dépôt qui ne sont PAS publiés sur Cloudflare (équivalent des redirections de vercel.json)
+# Dossiers internes ancrés à la racine (« /brand ») : sans « / », « brand » excluait aussi assets/brand/ et assets/amvora/brand/ (404 en ligne, 20.4.3)
 .git
 .claude
 .github
 node_modules
-tools
-brand
-supabase
-tests
-android
-docs
-walletconnect
+/tools
+/brand
+/supabase
+/tests
+/android
+/docs
+/walletconnect
 *.md
 netlify.toml
 index.src.html

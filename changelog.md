@@ -1,3 +1,7 @@
+# Amvora 20.4.3 — Cloudflare : les images de assets/brand/ sont publiées
+
+- `.assetsignore` : la ligne `brand` (dossier interne à la racine) excluait aussi `assets/brand/` (23 fichiers : symbole du rial du solde, logos, mascotte, illustrations) et `assets/amvora/brand/` (logo et fond de la coque Amvora) : 404 sur https://y.dy-toure.workers.dev. Les dossiers internes sont maintenant ancrés à la racine (`/brand`, `/tools`, `/tests`…).
+
 # Amvora 20.4.2 — nouvelle adresse : https://y.dy-toure.workers.dev (Cloudflare)
 
 - Vercel a bloqué yor-wallet.vercel.app (451 DEPLOYMENT_DISABLED). L'application est servie par le Worker Cloudflare « y », qui se publie tout seul à chaque push sur la branche de développement.
