@@ -19,7 +19,11 @@ const AMVShell = (() => {
   const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
 
   function logoUrl(sym){
-    if (String(sym).toUpperCase() === 'OMR') return new URL('assets/brand/omr-symbol.svg', document.baseURI).href;
+    const S = String(sym).toUpperCase();
+    if (S === 'OMR') return new URL('assets/brand/omr-symbol.svg', document.baseURI).href;
+    /* other money accounts (XOF, AED…): no official mark in the kit, a plain disc with the currency code (never an invented logo) */
+    if (fiatRate(S) && !OMX_ASSETS.some(a => a.sym === S))
+      return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#E5141B"/><text x="20" y="24.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#fff">' + S.slice(0, 3) + '</text></svg>');
     try { const h = omxLogo(sym, 40); const m = /src="([^"]+)"/.exec(h); if (m) return new URL(m[1], document.baseURI).href; } catch(e){}
     return new URL('assets/amvora/crypto/usdt.svg', document.baseURI).href;
   }
@@ -30,11 +34,18 @@ const AMVShell = (() => {
       return { sym: a.sym, name: a.name, qty: q[a.sym] || 0, price, pct: a.sym === 'USDT' ? 0 : (k && k.pct != null ? num(k.pct) : null) }; });
     /* the person's own assets first (by value), then the others with a live price — never an asset we cannot price */
     /* 20.4.0 — every balance: the person's money accounts (OMR, AED…) are listed with the crypto, at the official peg (OMX_FIAT_USD) */
-    const FN = { OMR: 'Rial omanais', AED: 'Dirham' };
+    const FN = { OMR: 'Rial omanais', AED: 'Dirham', XOF: 'Franc CFA', XAF: 'Franc CFA', USD: 'Dollar', EUR: 'Euro', GBP: 'Livre sterling', SAR: 'Riyal saoudien', QAR: 'Riyal qatari', BHD: 'Dinar bahreïni', KWD: 'Dinar koweïtien', EGP: 'Livre égyptienne', GNF: 'Franc guinéen', SDG: 'Livre soudanaise' };
     const fiat = [];
-    (Runtime.accounts || []).forEach(a => { const c = String(a.currency || '').toUpperCase(); const r = OMX_FIAT_USD[c]; if (!r) return;
+    (Runtime.accounts || []).forEach(a => { const c = String(a.currency || '').toUpperCase(); const r = fiatRate(c); if (!r) return;
       const f = fiat.find(x => x.sym === c); if (f) f.qty += num(a.balance); else fiat.push({ sym: c, name: FN[c] || c, qty: num(a.balance), price: r, pct: 0, fiat: true }); });
     return fiat.concat(list.filter(a => a.qty > 0 || a.price > 0)).sort((x, y) => (y.qty * y.price) - (x.qty * x.price));
+  }
+  /* USD for 1 unit of a money account: the official pegs first (OMX_FIAT_USD), else the app's table FX_RATES (units per 1 OMR, same values as the server's fx_rates) */
+  function fiatRate(c){
+    if (OMX_FIAT_USD[c]) return OMX_FIAT_USD[c];
+    if (c === 'USD') return 1;
+    try { const usdPerOmr = OMX_FIAT_USD.OMR || FX_RATES.USD;
+      const u = FX_RATES[c]; return u && isFinite(u) && u > 0 ? usdPerOmr / u : 0; } catch(e){ return 0; }
   }
   function pct(list){
     let now = 0, ago = 0;

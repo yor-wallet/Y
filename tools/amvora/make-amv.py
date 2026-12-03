@@ -84,7 +84,7 @@ def R(old,new,count=1):
     src=src.replace(old,new)
 REAL_JS=r'''
 /* ---------- VRAIES DONNÉES (page parente) ---------- */
-const SC=c=>['USDT','USDC'].includes(c)?6:8, DPC=c=>c==='OMR'?3:c==='AED'?2:c==='BTC'?8:c==='ETH'?6:['USDT','USDC'].includes(c)?2:4;
+const SC=c=>['USDT','USDC'].includes(c)?6:8, DPC=c=>['OMR','BHD','KWD'].includes(c)?3:['XOF','XAF','GNF'].includes(c)?0:['AED','USD','EUR','GBP','SAR','QAR','EGP','SDG'].includes(c)?2:c==='BTC'?8:c==='ETH'?6:['USDT','USDC'].includes(c)?2:4;
 const dnum=(v,sc)=>{v=Number(v);if(!isFinite(v))v=0;return dec(v.toFixed(sc),sc)};
 D.soon_t=['قريباً','Bientôt disponible','Coming soon'];
 D.soon_cr=['خدمة تحويل الرصيد غير مفتوحة بعد لحسابك. لم يُخصم أي مبلغ.','Le transfert de crédit n’est pas encore ouvert pour votre compte. Aucun montant n’a été débité.','Credit transfer is not open for your account yet. Nothing was charged.'];
