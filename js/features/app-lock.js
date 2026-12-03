@@ -61,7 +61,7 @@ const AppLock = (() => {
     css(); close(); setInert(true);
     let entry = '', first = null, step = mode === 'create' ? 1 : 0, busy = false;
     ov = document.createElement('div'); ov.className = 'yl'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div id="yl-logo">' + logoLockup(56) + '</div>' +
+    ov.innerHTML = '<div id="yl-logo"><img class="yl-msc" src="assets/brand/dyt-mascot-head.webp" alt="" width="132" height="132" decoding="async">' + logoLockup(40) + '</div>' +
       '<div class="yl-title" id="yl-title"></div><p class="yl-sub" id="yl-sub"></p>' +
       '<div class="yl-dots fk-dots" id="yl-dots">' + '<i class="yl-dot"></i>'.repeat(6) + '</div>' +
       '<div class="yl-err" id="yl-err" role="alert"></div>' +

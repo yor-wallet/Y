@@ -28,7 +28,7 @@ const KitSettings = (() => {
   glassApply(glassGet());
   const SUPPORT = 'yordigitalefinance@gmail.com';
   /* coloured icon squares (30 px, 7 px corners, white glyph) */
-  const SQ = { gray: '#8E8E93', blue: '#0A84FF', green: '#30B350', red: '#FF453A', orange: '#FF9F0A', purple: '#8E5CF7', teal: '#2BB6C9', lime: '#D7E600' };
+  const SQ = { gray: '#8E8E93', blue: '#0A84FF', green: '#30B350', red: '#FF453A', orange: '#FF9F0A', purple: '#8E5CF7', teal: '#2BB6C9', lime: '#E5141B' };
   const sq = (c, ic) => '<span class="kr-i" style="background:' + SQ[c] + (c === 'lime' ? ';color:#090909' : '') + '">' + icon(ic, 17) + '</span>';
   const row = (c, ic, title, o) => { o = o || {};
     const attr = o.nav ? ' data-nav="' + o.nav + '"' : o.k ? ' data-k="' + o.k + '"' : o.px ? ' data-px="' + o.px + '"' : o.action ? ' data-action="' + o.action + '"' : '';

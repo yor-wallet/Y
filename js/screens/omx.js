@@ -167,7 +167,7 @@ const OMX = (() => {
     S.moverCard = card;
     return '<div class="omx-home w-home lt-home">' +
       '<section class="lt-hero">' +
-        '<header class="omx-head w-hdr lt-top"><button class="hub-circ lt-hb" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '">' + icon('menu', 22) + '</button>' +
+        '<header class="omx-head w-hdr lt-top amv-top"><button class="amv-av" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '"><i class="ltr">' + escapeHtml(((p.firstName||p.displayName||'A').trim().slice(0,2).toUpperCase())) + '</i><span><small>' + escapeHtml(t('hm.hello')) + '</small><b>' + escapeHtml(name) + '</b></span></button>' +
           '<span class="lt-mark" role="img" aria-label="Amvora"></span>' +
           '<span class="w-hdr-end"><button class="hub-circ lt-hb" data-nav="history" aria-label="' + escapeHtml(t('tr.activity')) + '">' + icon('history', 20) + '</button>' +
           '<button class="hub-circ lt-hb" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + icon('bell', 20) + (unread ? '<span class="lt-badge ltr">' + (unread > 99 ? '99+' : unread) + '</span>' : '') + '</button></span></header>' +

@@ -1,3 +1,9 @@
+# Amvora 17.9.0 (web) — accueil et verrouillage selon la maquette
+
+- Accueil : « Bonjour <prénom> » avec avatar (renvoie au profil), solde centré, tuiles d’action en verre avec Swap en rouge dégradé, halos rouges en fond.
+- Écran de verrouillage : mascotte rouge, logo Amvora, halo rouge (Face ID reste un déverrouillage local, PIN serveur inchangé).
+- Non fait (honnêtement) : les autres écrans gardent la structure actuelle (couleurs, logo, polices Amvora) ; la maquette montre des fonctions absentes de l’application (Télécom, Factures, parrainage) ; e-mails serveur, console admin, Android et déploiement (Vercel à reconnecter) restent à faire.
+
 # Amvora 17.8.0 (web) — phase 2 : application aux couleurs d’Amvora
 
 - Accent lime → rouge Amvora #E5141B (jetons `--lt-*`, texte blanc sur rouge, AA 4,72:1 ; test de palette ajusté de 7:1 à 4,5:1 pour ce bouton), logo Amvora (A + orbite) clair/sombre, mascotte rouge, nom « Amvora » partout dans l’application (DYT / Dream You Trade supprimés), Readex Pro + Amiri hébergées (`css/amvora.css`, `assets/fonts/amvora/`, mises en cache hors ligne), arabe et thème clair par défaut.
