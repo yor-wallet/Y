@@ -1,0 +1,12 @@
+// Cloudflare Workers (static assets) — same site as yor-wallet.vercel.app, built from `main`.
+// No server code: index.html, js/app.js, css/app.css are already built and committed (node tools/build.mjs).
+// Security headers come from `_headers` (same rules as vercel.json). Files that are not part of the site: `.assetsignore`.
+{
+  "name": "y",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
