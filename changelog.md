@@ -1,3 +1,9 @@
+# Amvora 20.4.0 — le reste de la maquette : barre d'onglets, page Télécom, présentation avec Amvo
+
+- **Barre d'onglets de la maquette** (style Amvora) : Accueil · Portefeuille · Télécom · Historique · Profil (`AmvUI.navHtml`, `js/screens/amv-ui.js`). « Télécom » n'apparaît que pour l'administrateur : crédit et factures sont réservés à l'administrateur côté serveur. Marchés, échange, dépôt, retrait comptent dans « Portefeuille » ; crédit et factures dans « Télécom ».
+- **Page Télécom** (pgTel de la maquette) : une carte par opérateur (Ooredoo, Omantel, Vodafone) avec « Crédit » (→ écran de transfert de crédit, opérateur présélectionné) et « Facture » (→ écran Factures), Awasr « Payer la facture ». Orange (dans la maquette) n'est pas pris en charge par le serveur : absent.
+- **Présentation en 5 pages avec Amvo** (showOnb de la maquette, `css/amvora-ui.css`), une seule fois après le premier déverrouillage : mascotte, devises (le solde affiché est le vrai), facture tamponnée, crédit et crypto, reçu. Les montants de démonstration de la maquette (« 9.500 OMR », « +2.000 », QR factice) sont retirés.
+
 # DYT → Amvora 20.3.0 — la maquette « Amvora Pay » appliquée à l'application
 
 - **Source** : le zip du propriétaire (`Amvora_Pay___Maquette.zip`, 03/12/2026) : marque Amvora, rouge · noir · blanc, Liquid Glass, galaxie animée, mascotte Amvo, police Readex Pro. Style par défaut (`<html data-skin="amvora">`) ; **Réglages → Apparence → Style → DYT** rend l'ancien look (clé `fp_skin`).

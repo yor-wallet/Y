@@ -55,8 +55,10 @@ const V12 = (() => {
   const vt = k => (D[LANG] && D[LANG][k]) || D.en[k] || k;
   function buildNav(){
     const nav = document.getElementById('bottom-nav');
-    if (!nav || nav.getAttribute('data-v12') === LANG) return;
-    nav.setAttribute('data-v12', LANG);
+    /* 20.4.0: the Amvora tab bar (and the administrator's Telecom tab) is part of the cache key */
+    const amv = typeof AmvUI !== 'undefined' && typeof AMV !== 'undefined' && AMV.on(), vkey = LANG + (amv ? '|amv|' + ((Runtime && Runtime.ctx && Runtime.ctx.role) || '') : '');
+    if (!nav || nav.getAttribute('data-v12') === vkey) return;
+    nav.setAttribute('data-v12', vkey);
     /* 15.2.0: every menu entry is a real link (#/route: crawlable, openable in a new tab); the click below prevents the jump and the router navigates */
     const it = (nav2, ic, lbl, cta) => cta
       ? '<a class="nav-item nav-cta" href="#/' + nav2 + '" data-nav="' + nav2 + '"><span class="nav-cta-tile">' + icon(ic, 26) + '</span><span class="nav-lb">' + lbl + '</span></a>'
@@ -66,6 +68,7 @@ const V12 = (() => {
        otherwise no tab was highlighted after unlocking until the first navigation */
     const was = nav.querySelector('.nav-item[aria-current="page"]'), key = was && was.getAttribute('data-nav');
     /* 17.6.0 (owner, 28/11: kit §4.2): Home · Markets · Swap · Wallet · Profile in a floating glass bar. Spot, Networks and Tokens stay reachable (see the links in Markets, Settings and Wallet). */
+    if (amv) nav.innerHTML = AmvUI.navHtml(); else
     nav.innerHTML = '<div class="nav-dock">' + it('home', 'home', t('dyt.tabHome')) + it('markets', 'chart', t('dyt.tabMarkets')) + it('exchange', 'swap', t('dyt.tabSwap')) + it('wallet', 'wallet', t('dyt.tabAssets')) + it('account', 'user', t('dyt.tabAccount')) + '<i class="nav-ind" aria-hidden="true"></i></div>';
     if (key){ const a = nav.querySelector('.nav-item[data-nav="' + key + '"]'); if (a) a.setAttribute('aria-current', 'page'); }
     requestAnimationFrame(placeInd);

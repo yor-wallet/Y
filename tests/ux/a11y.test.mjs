@@ -9,7 +9,7 @@ let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 
 console.log('\n[première page : présentation]');
-const { ctx, page } = await openApp(browser, url, { signedOut: true, lang: 'en', settle: 400 });
+const { ctx, page } = await openApp(browser, url, { skin: 'dyt', signedOut: true, lang: 'en', settle: 400 });
 await page.goto('about:blank'); await page.goto(url); await page.waitForTimeout(2800);
 /* 17.4.0: the presentation is no longer part of the launch (the showcase site is); its component is still checked here, opened directly */
 await page.evaluate(() => { if (typeof Onboarding !== 'undefined') Onboarding.show(() => {}); }); await new Promise(r => setTimeout(r, 900));
@@ -26,7 +26,7 @@ await ok('points du pager : cibles d’au moins 24 x 24 px', async () => {
 await ctx.close();
 
 console.log('\n[menus : de vrais liens]');
-const a = await openApp(browser, url, { lang: 'en', theme: 'dark', scheme: 'dark', width: 390, height: 844, touch: true });
+const a = await openApp(browser, url, { skin: 'dyt', lang: 'en', theme: 'dark', scheme: 'dark', width: 390, height: 844, touch: true });
 await ok('menu du bas : chaque entrée est un lien #/route', async () => {
   const r = await a.page.evaluate(() => [...document.querySelectorAll('#bottom-nav a.nav-item')].map(x => [x.getAttribute('data-nav'), x.getAttribute('href')]));
   assert.ok(r.length >= 5, 'entrées : ' + r.length);
@@ -45,7 +45,7 @@ await ok('un clic sur le menu du bas navigue une fois, sans entrée d’historiq
   assert.ok(after - before <= 1, 'entrées d’historique ajoutées : ' + (after - before));
 });
 await a.ctx.close();
-const d = await openApp(browser, url, { lang: 'en', theme: 'dark', scheme: 'dark', width: 1280, height: 800 });
+const d = await openApp(browser, url, { skin: 'dyt', lang: 'en', theme: 'dark', scheme: 'dark', width: 1280, height: 800 });
 await ok('un clic sur le menu latéral navigue aussi (largeur d’ordinateur)', async () => {
   await d.page.click('#side-nav a.side-item[data-nav="history"]'); await d.page.waitForTimeout(700);
   assert.equal(await d.page.evaluate(() => R.current()), 'history');

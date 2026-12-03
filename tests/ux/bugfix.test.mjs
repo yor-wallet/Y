@@ -10,7 +10,7 @@ let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 for (const lang of ['en', 'ar']){
-  const { ctx, page, logs } = await openApp(browser, url, { lang, settle: 500 });
+  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', lang, settle: 500 });
   console.log('\n[' + lang + ']');
   await ok('cartes virtuelles retirées : aucune entrée (accueil, services, compte, tiroir, recherche), le lien #/cards ne mène nulle part, plus de raccourci', async () => {
     for (const id of ['home', 'services', 'account', 'wallet', 'profile']){ await page.evaluate(i => R.go(i, { force: true }), id); await wait(450); assert.equal(await page.locator('#' + id + ' [data-nav="cards"], #' + id + ' [data-nav="cards-add"]').count(), 0, 'a card entry is still on ' + id); }
@@ -50,7 +50,7 @@ for (const lang of ['en', 'ar']){
   await ctx.close();
 }
 {
-  const { ctx, page, logs } = await openApp(browser, url, { settle: 500 });
+  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', settle: 500 });
   console.log('\n[14.0.0 — transferts retirés de l’interface]');
   await ok('aucun bouton de transfert : barre, accueil, services, recherche', async () => {
     for (const id of ['home', 'services', 'account', 'wallet']){ await page.evaluate(i => R.go(i, { force: true }), id); await wait(400);
@@ -85,7 +85,7 @@ for (const lang of ['en', 'ar']){
   await ctx.close();
 }
 {
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'ar', width: 360, height: 780, settle: 500 });
+  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', lang: 'ar', width: 360, height: 780, settle: 500 });
   console.log('\n[solde sur un téléphone étroit (360 px)]');
   for (const bal of [48.067, 1284.5, 12345678.9]){
     await ok('le solde ' + bal + ' tient dans sa carte (jamais coupé), sans débordement horizontal', async () => {

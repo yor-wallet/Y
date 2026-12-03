@@ -4,7 +4,7 @@
 const AMV = (() => {
   const root = document.documentElement;
   const on = () => root.getAttribute('data-skin') === 'amvora';
-  const set = v => { try { localStorage.setItem('fp_skin', v); } catch (e) { /* rien */ } root.setAttribute('data-skin', v === 'amvora' ? 'amvora' : 'dyt'); if (typeof applyTheme === 'function') applyTheme(typeof savedThemeMode === 'function' ? savedThemeMode() : 'light'); start(); };
+  const set = v => { try { localStorage.setItem('fp_skin', v); } catch (e) { /* rien */ } root.setAttribute('data-skin', v === 'amvora' ? 'amvora' : 'dyt'); if (typeof applyTheme === 'function') applyTheme(typeof savedThemeMode === 'function' ? savedThemeMode() : 'light'); start(); const n = document.getElementById('bottom-nav'); if (n) n.removeAttribute('data-v12'); if (typeof R !== 'undefined' && R.current && R.current()) R.go(R.current(), { force: true }); };
   const tone = () => root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
   const rnd = (() => { let s = 20261203; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
