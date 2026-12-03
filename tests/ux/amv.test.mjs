@@ -35,9 +35,10 @@ await ok('Échanger ouvre le vrai Swap, l’accueil ramène la coque', async () 
 await ok('crédit (client) : la dernière étape dit « Bientôt disponible », aucun reçu', async () => {
   await fr.locator('.qa [data-act="transfer"]').click(); await page.waitForTimeout(800);
   await fr.locator('#num').fill('92888435'); await fr.locator('[data-act="to-next"]').click(); await page.waitForTimeout(800);
-  await fr.locator('[data-act="quick"][data-v="2"]').click(); await fr.locator('[data-act="amt-review"]').click(); await page.waitForTimeout(800);
+  await fr.locator('[data-act="quick"][data-v="2"]').click(); await fr.locator('[data-act="amt-review"]').click(); await page.waitForTimeout(1600);
   const kb = await fr.locator('#sl .knob').boundingBox(), sw = (await fr.locator('#sl').boundingBox()).width;
-  await page.mouse.move(kb.x + 5, kb.y + 5); await page.mouse.down(); await page.mouse.move(kb.x + sw, kb.y + 5, { steps: 12 }); await page.mouse.up();
+  const cx = kb.x + kb.width / 2, cy = kb.y + kb.height / 2;   /* the knob is round: grab it by its centre */
+  await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + sw, cy, { steps: 12 }); await page.mouse.up();
   await page.waitForTimeout(3200);
   const bs = await fr.locator('#bs').innerText();
   assert.match(bs, /Bientôt disponible/); assert.match(bs, /Aucun montant/);
