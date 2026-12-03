@@ -31,3 +31,8 @@ html:root:root:root body{background-image:radial-gradient(60% 40% at 85% 8%,rgba
 html:root:root:root:root body .yl{background:radial-gradient(70% 45% at 50% 30%,rgba(229,20,27,.18),transparent 70%),var(--lt-bg)!important}
 html:root:root:root:root body .yl #yl-logo{display:grid;justify-items:center;gap:8px}
 html:root:root:root:root body .yl .yl-msc{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(229,20,27,.35))}
+
+/* ---------- coque Amvora (/amv/) : plein écran au-dessus de l'accueil ; le verrouillage de l'application reste au-dessus ---------- */
+#amv-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;display:none;background:var(--lt-bg)}
+#amv-frame.on{display:block}
+html.amv-on body #bottom-nav,html.amv-on body .bottom-nav{visibility:hidden}

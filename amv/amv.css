@@ -1,0 +1,6 @@
+/* Amvora 18.0.0 — compléments de la coque (états réels des opérations, initiale de la personne) ; le reste est styles.css de la maquette */
+.st.s-pending{background:rgba(247,144,9,.14)!important;color:#B54708!important}
+.st.s-failed{background:rgba(240,68,56,.12)!important;color:var(--down)!important}
+[data-theme="dark"] .st.s-pending{color:#FDB022!important}
+.coin.amv-ini{display:grid;place-items:center;background:linear-gradient(150deg,#FF3B3B,#A30008);color:#fff;font-weight:700;font-size:16px}
+.coin.amv-ini span{line-height:1}

@@ -1,3 +1,13 @@
+# Amvora 18.0.0 (web) — les écrans de la maquette dans l’application, avec les vraies données
+
+Demande du propriétaire (03/12) : « applique exactement tout ce qu’il y a dans la maquette » ; choix : écrans identiques + vraies données, fonctions absentes affichées comme dans la maquette.
+
+- **Coque Amvora** (`amv/` + `js/features/amv-bridge.js`) : sur l’accueil d’une personne connectée, les cinq onglets de la maquette (Accueil · Wallet · Télécom · Historique · Profil), son verre, sa galaxie animée, ses feuilles, son reçu, ses langues et thèmes, copiés à l’identique (`amv/amv-app.js` est généré depuis le code de la maquette par `tools/amvora/make-amv.py`, styles = `welcome/amvora.css`). Cadre de même origine : ses styles ne touchent pas l’application.
+- **Vraies données** : nom et initiales, e-mail, soldes crypto et comptes OMR, prix et variation 24 h en direct, historique réel (statuts Terminée / En cours / Échouée, reçu avec les vraies lignes et la vraie référence), dépenses du mois réelles. Aucune donnée d’exemple (Adam, 5 477,09 $, contacts, factures inventées) n’est affichée.
+- **Argent réel = écrans de l’application** (avec code, double vérification, serveur) : Échanger → Swap, Recevoir → Dépôt, Retirer → Retrait, Crédit (administrateur) → Transfert de crédit, cloche → Notifications, Profil → Réglages et Se déconnecter.
+- **Pas encore côté serveur** (factures, crédit pour les clients, Apple Pay / carte, parrainage) : écrans de la maquette conservés jusqu’à la dernière étape, qui dit « Bientôt disponible — aucun montant n’a été débité » (jamais de faux reçu).
+- Sécurité : le verrouillage de l’application reste au-dessus ; en-têtes `frame-ancestors`/`X-Frame-Options` passés de « aucun » à « même site seulement » (nécessaire pour le cadre), toujours interdits aux autres sites.
+
 # Amvora 17.9.0 (web) — accueil et verrouillage selon la maquette
 
 - Accueil : « Bonjour <prénom> » avec avatar (renvoie au profil), solde centré, tuiles d’action en verre avec Swap en rouge dégradé, halos rouges en fond.
