@@ -1,26 +1,80 @@
 {
   "id": "./",
-  "name": "DYT — Dream You Trade",
-  "short_name": "DYT",
-  "description": "Send money to a mobile number in Oman and manage your cards. Simple and secure.",
+  "name": "Amvora — أمفورا",
+  "short_name": "Amvora",
+  "description": "Amvora Pay : crypto, transfert de crédit et factures Ooredoo, Omantel, Vodafone, Orange et Awasr, en une seule app.",
   "lang": "en",
   "dir": "auto",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
-  "background_color": "#090B09",
-  "theme_color": "#090B09",
-  "categories": ["finance", "business"],
+  "background_color": "#050506",
+  "theme_color": "#050506",
+  "categories": [
+    "finance",
+    "business"
+  ],
   "icons": [
-    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/amvora/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/amvora/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/amvora/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Send money", "short_name": "Send", "url": "./#/country/select", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Receive money", "short_name": "Receive", "url": "./#/receive", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "History", "short_name": "History", "url": "./#/history", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    {
+      "name": "Send money",
+      "short_name": "Send",
+      "url": "./#/country/select",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Receive money",
+      "short_name": "Receive",
+      "url": "./#/receive",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "short_name": "History",
+      "url": "./#/history",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

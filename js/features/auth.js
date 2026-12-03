@@ -85,7 +85,7 @@ const AuthEngine = (() => {
       try {
         await hydrateRuntime();
         const cur = R.current();
-        if (['home','history','notifications','wallet','send-internal-done','receipt'].indexOf(cur) !== -1) R.go(cur, { force:true });   /* 14.2: balances and history refresh at once when DYT confirms */
+        if (['home','history','notifications','wallet','send-internal-done','receipt'].indexOf(cur) !== -1) R.go(cur, { force:true });   /* 14.2: balances and history refresh at once when Amvora confirms */
       } catch(e){}
     }, 350);
   }

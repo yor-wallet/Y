@@ -9,27 +9,27 @@ const KitSettings = (() => {
   const TXT = {
     en: { me: 'Personal information', profile: 'Profile', admin: 'Admin control', acc: 'Account', sec: 'Security', pref: 'Preferences', help: 'Help', about: 'About', id: 'Identity verification', qr: 'My receiving QR code', pin: '6-digit code', pw: 'Password', dev: 'Devices and sessions',
       look: 'Appearance', glass: 'Glass effect', lang: 'Language', cur: 'Display currency', notif: 'Notifications', hc: 'Help centre', sup: 'Contact support', rep: 'Report a problem', terms: 'Terms and policies', priv: 'Privacy', risk: 'Risk warning', ver: 'App version',
-      auto: 'Automatic', light: 'Light', dark: 'Dark', ultra: 'Ultra clear', tinted: 'Tinted', glassD: 'Transparency of the glass bars and buttons', out: 'Sign out', outQ: 'Sign out of DYT?', outD: 'You will need your e-mail and password to sign in again.', cancel: 'Cancel',
+      auto: 'Automatic', light: 'Light', dark: 'Dark', ultra: 'Ultra clear', tinted: 'Tinted', glassD: 'Transparency of the glass bars and buttons', out: 'Sign out', outQ: 'Sign out of Amvora?', outD: 'You will need your e-mail and password to sign in again.', cancel: 'Cancel',
       riskT: 'Crypto prices are volatile: the value of your assets can fall as well as rise. Only use money you can afford to lose.', verified: 'Verified', soon: 'Not verified', copy: 'Copy ID', sess: 'Sessions', bank: 'Bank accounts', net: 'Networks', conf: 'Confirm before sending', vib: 'Vibration', desk: 'Desktop layout' },
     fr: { me: 'Informations personnelles', profile: 'Profil', admin: 'Contrôle administrateur', acc: 'Compte', sec: 'Sécurité', pref: 'Préférences', help: 'Aide', about: 'À propos', id: 'Vérification d’identité', qr: 'Mon QR de réception', pin: 'Code à 6 chiffres', pw: 'Mot de passe', dev: 'Appareils et sessions',
       look: 'Apparence', glass: 'Effet verre', lang: 'Langue', cur: 'Devise d’affichage', notif: 'Notifications', hc: 'Centre d’aide', sup: 'Contacter le support', rep: 'Signaler un problème', terms: 'Conditions et politiques', priv: 'Confidentialité', risk: 'Avertissement sur les risques', ver: 'Version de l’app',
-      auto: 'Automatique', light: 'Clair', dark: 'Sombre', ultra: 'Ultra clair', tinted: 'Teinté', glassD: 'Transparence des barres et boutons en verre', out: 'Se déconnecter', outQ: 'Se déconnecter de DYT ?', outD: 'Il faudra votre e-mail et votre mot de passe pour vous reconnecter.', cancel: 'Annuler',
+      auto: 'Automatique', light: 'Clair', dark: 'Sombre', ultra: 'Ultra clair', tinted: 'Teinté', glassD: 'Transparence des barres et boutons en verre', out: 'Se déconnecter', outQ: 'Se déconnecter de Amvora ?', outD: 'Il faudra votre e-mail et votre mot de passe pour vous reconnecter.', cancel: 'Annuler',
       riskT: 'Les prix des cryptos sont volatils : la valeur de vos actifs peut baisser comme monter. N’utilisez que de l’argent que vous pouvez vous permettre de perdre.', verified: 'Vérifié', soon: 'Non vérifié', copy: 'Copier l’ID', sess: 'Sessions', bank: 'Comptes bancaires', net: 'Réseaux', conf: 'Confirmer avant l’envoi', vib: 'Vibration', desk: 'Mise en page bureau' },
     ar: { me: 'المعلومات الشخصية', profile: 'الملف الشخصي', admin: 'لوحة التحكم الإدارية', acc: 'الحساب', sec: 'الأمان', pref: 'التفضيلات', help: 'المساعدة', about: 'حول', id: 'التحقق من الهوية', qr: 'رمز QR للاستلام', pin: 'الرمز السري من 6 أرقام', pw: 'كلمة المرور', dev: 'الأجهزة والجلسات',
       look: 'المظهر', glass: 'تأثير الزجاج', lang: 'اللغة', cur: 'عملة العرض', notif: 'الإشعارات', hc: 'مركز المساعدة', sup: 'التواصل مع الدعم', rep: 'الإبلاغ عن مشكلة', terms: 'الشروط والسياسات', priv: 'الخصوصية', risk: 'تنبيه المخاطر', ver: 'إصدار التطبيق',
-      auto: 'تلقائي', light: 'فاتح', dark: 'داكن', ultra: 'شفاف جدًا', tinted: 'ملوّن', glassD: 'شفافية الأشرطة والأزرار الزجاجية', out: 'تسجيل الخروج', outQ: 'تسجيل الخروج من DYT؟', outD: 'ستحتاج إلى بريدك الإلكتروني وكلمة مرورك لتسجيل الدخول من جديد.', cancel: 'إلغاء',
+      auto: 'تلقائي', light: 'فاتح', dark: 'داكن', ultra: 'شفاف جدًا', tinted: 'ملوّن', glassD: 'شفافية الأشرطة والأزرار الزجاجية', out: 'تسجيل الخروج', outQ: 'تسجيل الخروج من Amvora؟', outD: 'ستحتاج إلى بريدك الإلكتروني وكلمة مرورك لتسجيل الدخول من جديد.', cancel: 'إلغاء',
       riskT: 'أسعار العملات الرقمية متقلبة: قد تنخفض قيمة أصولك كما قد ترتفع. استخدم فقط مبلغًا يمكنك تحمّل خسارته.', verified: 'موثّق', soon: 'غير موثّق', copy: 'نسخ المعرّف', sess: 'الجلسات', bank: 'الحسابات المصرفية', net: 'الشبكات', conf: 'التأكيد قبل الإرسال', vib: 'الاهتزاز', desk: 'تخطيط سطح المكتب' }
   };
   /* 18.1.0 — wording copied from the owner's 06_reglages-profil, word for word */
   Object.assign(TXT.fr, { acc:'Compte', sec:'Sécurité', pref:'Préférences', help:'Aide', about:'À propos', me:'Informations personnelles', id:'Vérification d’identité', verified:'Vérifié', qr:'Mon QR de réception', pin:'Code à 6 chiffres', on:'Activé', off:'Désactivée',
     mfa:'Double authentification', pw:'Mot de passe', dev:'Appareils et sessions', look:'Apparence', glass:'Effet verre', lang:'Langue', cur:'Devise d’affichage', notif:'Notifications', hc:'Centre d’aide', sup:'Contacter le support', rep:'Signaler un problème',
-    terms:'Conditions d’utilisation', priv:'Confidentialité', risk:'Avertissement sur les risques', ver:'Version', out:'Se déconnecter', outQ:'Voulez-vous vraiment vous déconnecter de DYT sur cet appareil ?' });
+    terms:'Conditions d’utilisation', priv:'Confidentialité', risk:'Avertissement sur les risques', ver:'Version', out:'Se déconnecter', outQ:'Voulez-vous vraiment vous déconnecter de Amvora sur cet appareil ?' });
   Object.assign(TXT.en, { acc:'Account', sec:'Security', pref:'Preferences', help:'Help', about:'About', me:'Personal information', id:'Identity verification', verified:'Verified', qr:'My receive QR', pin:'6-digit code', on:'On', off:'Off',
     mfa:'Two-step verification', pw:'Password', dev:'Devices and sessions', look:'Appearance', glass:'Glass effect', lang:'Language', cur:'Display currency', notif:'Notifications', hc:'Help centre', sup:'Contact support', rep:'Report a problem',
-    terms:'Terms of use', priv:'Privacy', risk:'Risk warning', ver:'Version', out:'Sign out', outQ:'Do you really want to sign out of DYT on this device?' });
+    terms:'Terms of use', priv:'Privacy', risk:'Risk warning', ver:'Version', out:'Sign out', outQ:'Do you really want to sign out of Amvora on this device?' });
   Object.assign(TXT.ar, { acc:'الحساب', sec:'الأمان', pref:'التفضيلات', help:'المساعدة', about:'حول', me:'المعلومات الشخصية', id:'التحقق من الهوية', verified:'موثّق', qr:'رمز الاستلام QR', pin:'الرمز المكوّن من 6 أرقام', on:'مفعّل', off:'غير مفعّلة',
     mfa:'التحقق بخطوتين', pw:'كلمة المرور', dev:'الأجهزة والجلسات', look:'المظهر', glass:'تأثير الزجاج', lang:'اللغة', cur:'عملة العرض', notif:'الإشعارات', hc:'مركز المساعدة', sup:'التواصل مع الدعم', rep:'الإبلاغ عن مشكلة',
-    terms:'شروط الاستخدام', priv:'الخصوصية', risk:'تحذير المخاطر', ver:'الإصدار', out:'تسجيل الخروج', outQ:'هل تريد حقًا تسجيل الخروج من DYT على هذا الجهاز؟' });
+    terms:'شروط الاستخدام', priv:'الخصوصية', risk:'تحذير المخاطر', ver:'الإصدار', out:'تسجيل الخروج', outQ:'هل تريد حقًا تسجيل الخروج من Amvora على هذا الجهاز؟' });
   const k = key => (TXT[LANG] || TXT.en)[key] || TXT.en[key] || key;
   /* glass amount: 0 = ultra clear … 1 = tinted (kept on this device) */
   const GKEY = 'dyt_glass';
@@ -59,7 +59,7 @@ const KitSettings = (() => {
       (opts.tab ? '<h1 class="ks-large">' + escapeHtml(k('profile')) + '</h1>' : '<div class="w-title lt-title"><button class="w-sq" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 22) + '</span></button><h1>' + escapeHtml(t('settings.title')) + '</h1><span class="w-sp"></span></div>') +
       '<section class="k-me dyt-me-card"><button type="button" class="k-me-go" data-nav="profile">' + (p.photo && typeof pxAvatar === 'function' ? pxAvatar(p) : '<span class="px-ava k-mascot"><img src="assets/brand/dyt-mascotte-avatar.webp" alt="" width="64" height="64" decoding="async"></span>') +
         '<span class="k-me-body"><b class="k-name">' + escapeHtml(name) + (verified ? ' <span class="k-badge">' + escapeHtml(k('verified')) + '</span>' : '') + (isAdmin ? ' <span class="k-ad">ADMIN</span>' : '') + '</b>' + (p.email ? '<small class="ltr" dir="ltr">' + escapeHtml(p.email) + '</small>' : '') + '</span><span class="kr-chev dir-flip">' + icon('chev', 16) + '</span></button>' +
-        '<div class="k-me-foot"><button type="button" class="k-id ltr" data-action="copy" data-copy="' + escapeHtml(yid) + '" aria-label="' + escapeHtml(k('copy') + ' ' + yid) + '"><span>DYT ID · ' + escapeHtml(yid) + '</span>' + icon('copy', 13) + '</button></div></section>';
+        '<div class="k-me-foot"><button type="button" class="k-id ltr" data-action="copy" data-copy="' + escapeHtml(yid) + '" aria-label="' + escapeHtml(k('copy') + ' ' + yid) + '"><span>Amvora ID · ' + escapeHtml(yid) + '</span>' + icon('copy', 13) + '</button></div></section>';
     /* 18.1.0 — groups, rows, colours and order of the owner's 06_reglages-profil; every row opens a real page or sheet */
     h += grp(k('acc'), row('blue', 'user', k('me'), { nav: 'profile' }) + row('green', 'shield', k('id'), { nav: 'profile', value: verified ? k('verified') : k('soon') }) + row('lime', 'qr', k('qr'), { nav: 'deposit' }) +
       (isAdmin ? row('purple', 'shield', k('admin'), { nav: 'dy-control' }) : ''));
@@ -89,7 +89,11 @@ const KitSettings = (() => {
   function openLook(){
     const cur = savedThemeMode();
     const cards = ['system', 'light', 'dark'].map(m => '<button type="button" class="ks-th" data-th="' + m + '" aria-pressed="' + (cur === m) + '">' + phone(m) + '<b>' + escapeHtml(modeName(m)) + '</b><span class="ks-dot">' + (cur === m ? icon('check', 14) : '') + '</span></button>').join('');
-    const close = sheet(k('look'), '<div class="ks-ths">' + cards + '</div>');
+    /* 20.3.0 — Style: Amvora (default) or the previous look */
+    const skinOn = typeof AMV !== 'undefined' && AMV.on(), styleT = LANG === 'ar' ? 'النمط' : LANG === 'fr' ? 'Style' : 'Style';
+    const styleBlock = '<h3 class="ks-p" style="margin:16px 4px 8px;font-weight:600">' + styleT + '</h3><div class="ks-list">' + [['amvora', 'Amvora'], ['dyt', 'DYT']].map(([v, n]) => '<button type="button" class="ks-opt" data-skin-set="' + v + '" aria-pressed="' + ((v === 'amvora') === skinOn) + '"><span class="ks-ot"><b>' + n + '</b></span>' + tick((v === 'amvora') === skinOn) + '</button>').join('') + '</div>';
+    const close = sheet(k('look'), '<div class="ks-ths">' + cards + '</div>' + styleBlock);
+    document.querySelectorAll('#ov-root [data-skin-set]').forEach(b => { b.onclick = () => { const v = b.getAttribute('data-skin-set'); if (typeof AMV !== 'undefined') AMV.set(v); close(); }; });
     document.querySelectorAll('#ov-root .ks-th').forEach(b => { b.onclick = async () => {
       const th = b.getAttribute('data-th'), prev = savedThemeMode(); if (th === prev) return;
       const swap = () => { applyTheme(th); };
@@ -151,7 +155,7 @@ const KitSettings = (() => {
     if (a === 'look') openLook(); else if (a === 'glass') openGlass(); else if (a === 'lang') openLang(); else if (a === 'cur') openCur(); else if (a === 'risk') openRisk(); else if (a === 'notifs') openNotifs(); else if (a === 'logout') openLogout();
     else if (a === 'password') { try { openRecovery(); } catch (er) {} }
     else if (a === 'support') location.href = 'mailto:' + SUPPORT;
-    else if (a === 'report') location.href = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('DYT — ' + k('rep'));
+    else if (a === 'report') location.href = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('Amvora — ' + k('rep'));
   }
   document.addEventListener('click', onClick);
   return { render, glassGet };

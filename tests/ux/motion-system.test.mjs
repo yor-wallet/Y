@@ -31,7 +31,7 @@ const entrances = (page, id) => page.evaluate(id => {
 const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? +m[1] : 1; };
 
 {
-  const { ctx, page, logs } = await openApp(browser, url, { touch: true, settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', touch: true, settle: 900 });
   console.log('\n[touch, motion on]');
 
   await ok('after start-up the current tab is highlighted at once (the bar used to be rebuilt after the router marked it: no pill until the first navigation)', async () => {
@@ -151,7 +151,7 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
 }
 
 {
-  const { ctx, page, logs } = await openApp(browser, url, { touch: true, reduced: true, settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', touch: true, reduced: true, settle: 900 });
   console.log('\n[reduce motion]');
   await ok('tabs and sheets only fade: nothing moves', async () => {
     const t = await frames(page, () => { document.querySelector('#bottom-nav [data-nav="markets"]').click(); },

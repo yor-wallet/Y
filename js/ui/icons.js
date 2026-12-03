@@ -93,14 +93,14 @@ const isArabicUi = () => typeof LANG === 'string' && LANG === 'ar';
 function logoMark(size){
   size = size || 48;
   /* « Arche » mark: a themed background (css/noirjaune.css), not an <img>, so it follows the dark / light page */
-  return '<span class="logo-mark" role="img" aria-label="DYT" style="width:calc(' + (size * 2.5) + 'px*var(--ui));height:calc(' + size + 'px*var(--ui))"></span>';   /* DYT logo: 5:2 */
+  return '<span class="logo-mark" role="img" aria-label="Amvora" style="width:calc(' + (size * 2.5) + 'px*var(--ui));height:calc(' + size + 'px*var(--ui))"></span>';   /* Amvora logo: 5:2 */
 }
 function logoLockup(size){
   size = size || 48;
-  /* arabe : mot-symbole « DYT » (jamais de lettres espacées : elles casseraient les liaisons de l'écriture arabe) */
+  /* arabe : mot-symbole « Amvora » (jamais de lettres espacées : elles casseraient les liaisons de l'écriture arabe) */
   const word = isArabicUi()
-    ? '<span class="logo-name logo-name-ar">DYT</span>'
-    : '<span class="logo-name">DYT</span><span class="logo-sub">DREAM YOU TRADE</span>';
+    ? '<span class="logo-name logo-name-ar">Amvora</span>'
+    : '<span class="logo-name">Amvora</span><span class="logo-sub">DREAM YOU TRADE</span>';
   return '<div class="logo-lockup">' + logoMark(size) + '<div class="logo-word">' + word + '</div></div>';
 }
 const ASSET_INITIALS = { BTC:'₿', ETH:'Ξ', USDT:'₮', USDC:'$', BNB:'BNB', SOL:'SOL', XRP:'XRP', LTC:'Ł' };

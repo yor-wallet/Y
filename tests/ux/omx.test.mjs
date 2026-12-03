@@ -176,7 +176,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     await page.evaluate(() => R.go('wallet')); await wait(700);
     await page.click('#wallet [data-nav="send-internal"]'); await page.waitForSelector('#send-internal.active #si-to');
     await page.fill('#si-to', 'FRD-NOBODY'); await page.dispatchEvent('#si-to', 'blur'); await wait(700);
-    assert.match(await page.locator('#si-e-to').innerText(), /Aucun compte DYT/);
+    assert.match(await page.locator('#si-e-to').innerText(), /Aucun compte (DYT|Amvora)/);
     await page.fill('#si-to', 'FRD-ZZ1122'); await page.dispatchEvent('#si-to', 'blur'); await wait(700);
     assert.match(await page.locator('#si-who').innerText(), /Salim Al Harthy/);
     await page.click('[data-si-src="USDT/tron"]'); await wait(500);

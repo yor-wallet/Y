@@ -1,6 +1,6 @@
 'use strict';
 
-/* 17.7.0 — texts of the DYT mobile mockup (owner's guide, §4 glossary). Arabic is copied as written in the glossary, never machine-translated. */
+/* 17.7.0 — texts of the Amvora mobile mockup (owner's guide, §4 glossary). Arabic is copied as written in the glossary, never machine-translated. */
 Object.assign(TR.fr, {
   'dyt.hello':'Bonjour,', 'dyt.today':'aujourd’hui', 'dyt.myAssets':'Mes actifs',
   'dyt.deposit':'Déposer', 'dyt.withdraw':'Retirer', 'dyt.send':'Envoyer', 'dyt.swap':'Échanger',

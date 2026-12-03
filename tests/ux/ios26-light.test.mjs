@@ -11,7 +11,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document.querySelector(s); if (!e) return null; const c = getComputedStyle(e); return Object.fromEntries(p.map(k => [k, c.getPropertyValue(k) || c[k]])); }, [sel, props]);
 
 {
-  const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true, width: 430, height: 932, theme: 'light' });
+  const { ctx, page } = await openApp(browser, url, { skin: 'dyt', lang: 'fr', settle: 900, admin: true, width: 430, height: 932, theme: 'light' });
   console.log('\n[clair — français, 430 × 932]');
   await ok('fond blanc : la page n\'est plus ivoire, aucun halo vert', async () => {
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') }));
@@ -64,7 +64,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   await ctx.close();
 }
 {
-  const { ctx, page } = await openApp(browser, url, { lang: 'ar', settle: 900, admin: true, width: 360, height: 700, theme: 'light' });
+  const { ctx, page } = await openApp(browser, url, { skin: 'dyt', lang: 'ar', settle: 900, admin: true, width: 360, height: 700, theme: 'light' });
   console.log('\n[clair — arabe (RTL), petit téléphone 360 × 700]');
   await ok('arabe : barre d\'onglets sans débordement, accueil sans défilement horizontal, étiquettes lisibles', async () => {
     const r = await page.evaluate(() => { const d = document.querySelector('#bottom-nav .nav-dock').getBoundingClientRect(); return { dir: document.documentElement.dir, dl: d.left, dr: innerWidth - d.right, sw: document.documentElement.scrollWidth, iw: innerWidth,
@@ -74,7 +74,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   await ctx.close();
 }
 {
-  const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true, width: 430, height: 932, theme: 'dark', scheme: 'dark' });
+  const { ctx, page } = await openApp(browser, url, { skin: 'dyt', lang: 'fr', settle: 900, admin: true, width: 430, height: 932, theme: 'dark', scheme: 'dark' });
   console.log('\n[sombre — inchangé]');
   await ok('sombre : fond noir, barre d\'onglets pleine largeur noire, onglet actif chartreuse, logos sombres', async () => {
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, nav: getComputedStyle(document.querySelector('#bottom-nav')).backgroundColor,
@@ -86,13 +86,13 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   await ctx.close();
 }
 {
-  const first = await openApp(browser, url, { lang: 'fr', signedOut: true, theme: 'none', width: 430, height: 932 });
+  const first = await openApp(browser, url, { skin: 'dyt', lang: 'fr', signedOut: true, theme: 'none', width: 430, height: 932 });
   console.log('\n[connexion : suit le dernier thème utilisé sur ce téléphone]');
   await ok('première visite, personne de connecté : sombre', async () => {
     assert.equal(await first.page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark');
     await first.ctx.close();
   });
-  const light = await openApp(browser, url, { lang: 'fr', signedOut: true, theme: 'light', width: 430, height: 932 });
+  const light = await openApp(browser, url, { skin: 'dyt', lang: 'fr', signedOut: true, theme: 'light', width: 430, height: 932 });
   await ok('dernier thème = clair, personne de connecté : la connexion est blanche (variables claires)', async () => {
     const r = await light.page.evaluate(() => { const m = document.querySelector('#login .mq'); return { th: document.documentElement.getAttribute('data-theme'), surface: m && getComputedStyle(m).getPropertyValue('--surface').trim(), btn: m && getComputedStyle(m.querySelector('.mq-btn-primary')).backgroundColor }; });
     assert.equal(r.th, 'light'); assert.match(r.surface, /^#(fff|ffffff)$/i); assert.equal(r.btn, 'rgb(143, 203, 245)');

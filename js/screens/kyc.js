@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   DYT 19.2 — IDENTITY VERIFICATION (screen « verify »)
+   Amvora 19.2 — IDENTITY VERIFICATION (screen « verify »)
    The person sends the front and back of an ID and a selfie (private bucket « kyc-docs », folder = their own id), then kyc_submit records the request.
    A new account whose first crypto withdrawal was held (crypto_withdraw_holds) can open the form only from `hold.opens_at` (the server refuses before: kyc_not_open).
    The answer arrives by e-mail and in the app; its publication time is decided by the server (kyc_status.verdict_not_before) — never by this screen.

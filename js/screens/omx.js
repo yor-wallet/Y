@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   DYT 14 — crypto screens: home (dashboard), Crypto (portfolio), Markets, asset detail, networks, deposit, exchange.
+   Amvora 14 — crypto screens: home (dashboard), Crypto (portfolio), Markets, asset detail, networks, deposit, exchange.
    Every figure comes from the account (Runtime.wallets / Runtime.accounts) or from OMXMarket (real Binance market data).
    What is not connected to a real service says so: deposit addresses (none configured), exchange (no real execution).
    ============================================================ */
@@ -15,11 +15,11 @@ Object.assign(TR.en, {
   'omx.sync':'Last sync {t}','omx.retry':'Try again','omx.source':'Source: live market data · prices in USDT ≈ USD',
   'omx.noChart':'Chart unavailable for now.','omx.chartLbl':'Price chart','omx.high':'24 h high','omx.low':'24 h low','omx.vol':'24 h volume','omx.yours':'Your balance',
   'omx.networks':'Networks','omx.contract':'Contract','omx.native':'Native coin','omx.chain':'Chain ID','omx.explorer':'Explorer','omx.fee':'Network fee','omx.avail':'Available',
-  'omx.unsupported':'Not supported by DYT','omx.wdOk':'Withdrawals','omx.depNo':'Deposits: no address configured',
+  'omx.unsupported':'Not supported by Amvora','omx.wdOk':'Withdrawals','omx.depNo':'Deposits: no address configured',
   'omx.favAdd':'Add to favourites','omx.favDel':'Remove from favourites','omx.noFav':'No favourite yet','omx.noFavD':'Tap the star of an asset to follow it here.',
   'omx.noResult':'No asset matches your search.',
   'omx.depT':'Deposit crypto','omx.dep1':'Choose the crypto','omx.dep2':'Choose the network','omx.depNoAddrT':'No deposit address for this network',
-  'omx.depNoAddrD':'DYT has no real receiving address for {a} on {n} yet. Do NOT send funds: there is no address to receive them. Deposits will open as soon as a real address is configured.',
+  'omx.depNoAddrD':'Amvora has no real receiving address for {a} on {n} yet. Do NOT send funds: there is no address to receive them. Deposits will open as soon as a real address is configured.',
   'omx.depWarn':'Send only {a} on {n}. Any other asset or network would be lost.','omx.depMemo':'This network needs a destination tag: always add it.',
   'omx.depErr':'The deposit address could not be read. Try again.',
   'omx.exT':'Exchange','omx.exNoT':'Crypto exchange is unavailable','omx.exNoD':'Exchange is not connected to a real trading service yet. It stays off so that no order is ever executed at an invented price.',
@@ -29,7 +29,7 @@ Object.assign(TR.en, {
   'omx.navCrypto':'Crypto',
   'omx.back':'Back','omx.copy':'Copy','omx.copied':'Copied',
   'omx.details':'View details','omx.myAssets':'My assets','omx.digital':'Digital wallet',
-  'omx.pr1':'Deposit your crypto safely','omx.pr1d':'Your own address and QR code','omx.pr2':'Send to an DYT user','omx.pr2d':'By e-mail, in a few steps','omx.pr3':'Follow the markets live','omx.pr3d':'Real prices from Binance'
+  'omx.pr1':'Deposit your crypto safely','omx.pr1d':'Your own address and QR code','omx.pr2':'Send to an Amvora user','omx.pr2d':'By e-mail, in a few steps','omx.pr3':'Follow the markets live','omx.pr3d':'Real prices from Binance'
 });
 Object.assign(TR.fr, {
   'omx.welcome':'Bienvenue, {n}','omx.total':'Total des actifs','omx.omr':'≈ {v} OMR','omx.chg':'24 h','omx.pfNote':'Valeur de vos avoirs actuels aux cours du marché (Binance)',
@@ -41,11 +41,11 @@ Object.assign(TR.fr, {
   'omx.sync':'Dernière synchro {t}','omx.retry':'Réessayer','omx.source':'Source : données de marché en direct · cours en USDT ≈ USD',
   'omx.noChart':'Graphique indisponible pour le moment.','omx.chartLbl':'Graphique du cours','omx.high':'Plus haut 24 h','omx.low':'Plus bas 24 h','omx.vol':'Volume 24 h','omx.yours':'Votre solde',
   'omx.networks':'Réseaux','omx.contract':'Contrat','omx.native':'Devise native','omx.chain':'Identifiant de chaîne','omx.explorer':'Explorateur','omx.fee':'Frais de réseau','omx.avail':'Disponible',
-  'omx.unsupported':'Non pris en charge par DYT','omx.wdOk':'Retraits','omx.depNo':'Dépôts : aucune adresse configurée',
+  'omx.unsupported':'Non pris en charge par Amvora','omx.wdOk':'Retraits','omx.depNo':'Dépôts : aucune adresse configurée',
   'omx.favAdd':'Ajouter aux favoris','omx.favDel':'Retirer des favoris','omx.noFav':'Aucun favori','omx.noFavD':'Touchez l’étoile d’un actif pour le suivre ici.',
   'omx.noResult':'Aucun actif ne correspond à votre recherche.',
   'omx.depT':'Déposer des cryptos','omx.dep1':'Choisissez la crypto','omx.dep2':'Choisissez le réseau','omx.depNoAddrT':'Aucune adresse de dépôt pour ce réseau',
-  'omx.depNoAddrD':'DYT n’a pas encore d’adresse de réception réelle pour {a} sur {n}. N’envoyez AUCUN fonds : aucune adresse ne pourrait les recevoir. Les dépôts ouvriront dès qu’une adresse réelle sera configurée.',
+  'omx.depNoAddrD':'Amvora n’a pas encore d’adresse de réception réelle pour {a} sur {n}. N’envoyez AUCUN fonds : aucune adresse ne pourrait les recevoir. Les dépôts ouvriront dès qu’une adresse réelle sera configurée.',
   'omx.depWarn':'Envoyez uniquement du {a} sur {n}. Tout autre actif ou réseau serait perdu.','omx.depMemo':'Ce réseau exige un tag de destination : ajoutez-le toujours.',
   'omx.depErr':'L’adresse de dépôt n’a pas pu être lue. Réessayez.',
   'omx.exT':'Échange','omx.exNoT':'L’échange crypto est indisponible','omx.exNoD':'L’échange n’est pas encore relié à un vrai service de marché. Il reste désactivé pour qu’aucun ordre ne soit jamais exécuté à un prix inventé.',
@@ -55,7 +55,7 @@ Object.assign(TR.fr, {
   'omx.navCrypto':'Crypto',
   'omx.back':'Retour','omx.copy':'Copier','omx.copied':'Copié',
   'omx.details':'Voir les détails','omx.myAssets':'Mes actifs','omx.digital':'Portefeuille numérique',
-  'omx.pr1':'Déposez vos cryptos en sécurité','omx.pr1d':'Votre adresse et votre QR code personnels','omx.pr2':'Envoyez à un utilisateur DYT','omx.pr2d':'Par e-mail, en quelques étapes','omx.pr3':'Suivez les marchés en direct','omx.pr3d':'Cours réels Binance'
+  'omx.pr1':'Déposez vos cryptos en sécurité','omx.pr1d':'Votre adresse et votre QR code personnels','omx.pr2':'Envoyez à un utilisateur Amvora','omx.pr2d':'Par e-mail, en quelques étapes','omx.pr3':'Suivez les marchés en direct','omx.pr3d':'Cours réels Binance'
 });
 Object.assign(TR.ar, {
   'omx.welcome':'مرحباً، {n}','omx.total':'إجمالي الأصول','omx.omr':'≈ {v} ر.ع.','omx.chg':'24 ساعة','omx.pfNote':'قيمة أصولك الحالية بأسعار السوق (Binance)',
@@ -67,11 +67,11 @@ Object.assign(TR.ar, {
   'omx.sync':'آخر مزامنة {t}','omx.retry':'إعادة المحاولة','omx.source':'المصدر: بيانات السوق المباشرة · الأسعار بعملة USDT ≈ دولار',
   'omx.noChart':'الرسم البياني غير متاح حالياً.','omx.chartLbl':'رسم بياني للسعر','omx.high':'أعلى 24 ساعة','omx.low':'أدنى 24 ساعة','omx.vol':'حجم 24 ساعة','omx.yours':'رصيدك',
   'omx.networks':'الشبكات','omx.contract':'العقد','omx.native':'العملة الأصلية','omx.chain':'معرّف السلسلة','omx.explorer':'المستكشف','omx.fee':'رسوم الشبكة','omx.avail':'المتاح',
-  'omx.unsupported':'غير مدعوم في DYT','omx.wdOk':'السحب','omx.depNo':'الإيداع: لا يوجد عنوان مُعدّ',
+  'omx.unsupported':'غير مدعوم في Amvora','omx.wdOk':'السحب','omx.depNo':'الإيداع: لا يوجد عنوان مُعدّ',
   'omx.favAdd':'إضافة إلى المفضلة','omx.favDel':'إزالة من المفضلة','omx.noFav':'لا توجد مفضلة بعد','omx.noFavD':'المس نجمة أي أصل لمتابعته هنا.',
   'omx.noResult':'لا يوجد أصل مطابق لبحثك.',
   'omx.depT':'إيداع عملات رقمية','omx.dep1':'اختر العملة','omx.dep2':'اختر الشبكة','omx.depNoAddrT':'لا يوجد عنوان إيداع لهذه الشبكة',
-  'omx.depNoAddrD':'لا يملك DYT بعد عنوان استلام حقيقياً لـ {a} على شبكة {n}. لا ترسل أي أموال: لا يوجد عنوان يستقبلها. سيُفتح الإيداع فور إعداد عنوان حقيقي.',
+  'omx.depNoAddrD':'لا يملك Amvora بعد عنوان استلام حقيقياً لـ {a} على شبكة {n}. لا ترسل أي أموال: لا يوجد عنوان يستقبلها. سيُفتح الإيداع فور إعداد عنوان حقيقي.',
   'omx.depWarn':'أرسل {a} فقط على شبكة {n}. أي أصل أو شبكة أخرى ستضيع.','omx.depMemo':'تتطلب هذه الشبكة وسم الوجهة: أضفه دائماً.',
   'omx.depErr':'تعذّرت قراءة عنوان الإيداع. حاول مرة أخرى.',
   'omx.exT':'التبادل','omx.exNoT':'تبادل العملات الرقمية غير متاح','omx.exNoD':'التبادل غير مرتبط بعد بخدمة تداول حقيقية. يبقى معطلاً حتى لا يُنفَّذ أي أمر بسعر غير حقيقي.',
@@ -81,7 +81,7 @@ Object.assign(TR.ar, {
   'omx.navCrypto':'الكريبتو',
   'omx.back':'رجوع','omx.copy':'نسخ','omx.copied':'تم النسخ',
   'omx.details':'عرض التفاصيل','omx.myAssets':'أصولي','omx.digital':'المحفظة الرقمية',
-  'omx.pr1':'أودع عملاتك الرقمية بأمان','omx.pr1d':'عنوانك ورمز QR الخاص بك','omx.pr2':'أرسل إلى مستخدم DYT','omx.pr2d':'عبر البريد الإلكتروني بخطوات قليلة','omx.pr3':'تابع الأسواق مباشرة','omx.pr3d':'أسعار حقيقية من Binance'
+  'omx.pr1':'أودع عملاتك الرقمية بأمان','omx.pr1d':'عنوانك ورمز QR الخاص بك','omx.pr2':'أرسل إلى مستخدم Amvora','omx.pr2d':'عبر البريد الإلكتروني بخطوات قليلة','omx.pr3':'تابع الأسواق مباشرة','omx.pr3d':'أسعار حقيقية من Binance'
 });
 
 const OMX = (() => {
@@ -119,7 +119,7 @@ const OMX = (() => {
   function assetRow(a, opts){
     const k = OMXMarket.get(a.sym), held = opts && opts.qty != null, mask = held && !!opts.mask;
     const pct = k ? k.pct : null, up = pct != null && pct >= 0;
-    if (opts && opts.mq){         /* 19.1.0 — DYT board, screen 04: « .asset » row, pixel for pixel; the coin is the official logo (owner's only exception) */
+    if (opts && opts.mq){         /* 19.1.0 — Amvora board, screen 04: « .asset » row, pixel for pixel; the coin is the official logo (owner's only exception) */
       const v = mask ? '••••' : held ? (k ? omxUsd(opts.qty * k.price) : '—') : (k ? omxUsd(k.price) : '—');
       return '<div class="mq-asset" role="button" tabindex="0" data-omx-asset="' + a.sym + '">' + mqCoin(a.sym) +
         '<div class="mq-n"><b>' + escapeHtml(a.sym) + '</b><span>' + escapeHtml(TR[LANG] && TR[LANG]['dyt.coin.' + a.sym] || a.name) + '</span></div>' +
@@ -173,13 +173,16 @@ const OMX = (() => {
         '<span class="lt-mv-f"><b class="ltr ' + (pct == null ? '' : up ? 'up' : 'down') + '" data-omx-p="' + a.sym + '">' + escapeHtml(omxPct(pct)) + '</b>' +
         '<span class="omx-rs" data-omx-spark="' + a.sym + '"><span class="omx-spark none"></span></span></span></button>'; };
     S.moverCard = card;
-    /* 19.1.0 — DYT board, screen 04, pixel for pixel (css/dyt-mq.css): avatar + « Hello, name » + bell, balance card, four actions, « My assets ». */
+    /* 19.1.0 — Amvora board, screen 04, pixel for pixel (css/dyt-mq.css): avatar + « Hello, name » + bell, balance card, four actions, « My assets ». */
     const I = '!important', pct = hide ? null : (tt.pct != null && tt.hasCrypto ? tt.pct : 0);      /* the board always shows the day's change: 0.00 % while there is no crypto yet */
     const act2 = (nav, ic, lbl, flip) => '<div role="button" tabindex="0" data-nav="' + nav + '"><span class="mq-ic">' + mqI(ic, flip ? 'flip' : '') + '</span><span>' + escapeHtml(lbl) + '</span></div>';
     return '<div class="mq"><div class="mq-body screen-body">' +
       '<div class="mq-row mq-between" style="height:44px' + I + '">' +
-        '<div class="mq-row"><span class="mq-iconbtn" role="button" tabindex="0" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '" style="border-radius:50%' + I + ';background:#E3EE00' + I + ';overflow:hidden' + I + ';padding:0' + I + '">' +
-          '<img src="welcome/img/dyt-mascotte-portrait.webp" alt="" style="width:100%' + I + ';height:100%' + I + ';object-fit:cover' + I + ';object-position:50% 20%' + I + '"></span>' +
+        '<div class="mq-row">' + (typeof AMV !== 'undefined' && AMV.on()
+          /* 20.3.0 — Amvora: round red avatar with the person's initials, as in the maquette */
+          ? '<span class="mq-iconbtn amv-ava" role="button" tabindex="0" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '">' + escapeHtml(((p.firstName || p.displayName || name || 'A').trim()[0] || 'A') + ((p.lastName || '').trim()[0] || ((p.firstName || p.displayName || name || '').trim()[1] || ''))).toUpperCase() + '</span>'
+          : '<span class="mq-iconbtn" role="button" tabindex="0" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '" style="border-radius:50%' + I + ';background:#E3EE00' + I + ';overflow:hidden' + I + ';padding:0' + I + '">' +
+          '<img src="welcome/img/dyt-mascotte-portrait.webp" alt="" style="width:100%' + I + ';height:100%' + I + ';object-fit:cover' + I + ';object-position:50% 20%' + I + '"></span>') +
           '<div><span class="mq-small">' + escapeHtml(mqT('hello')) + '</span><b style="display:block' + I + ';font-size:15px' + I + ';line-height:1.2' + I + '">' + escapeHtml(name) + '</b></div></div>' +
         '<button type="button" class="mq-iconbtn" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '" style="position:relative' + I + '">' + mqI('bell') +
           (unread ? '<i class="mq-bell-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true" style="position:absolute' + I + ';top:8px' + I + ';inset-inline-end:9px' + I + ';width:8px' + I + ';height:8px' + I + ';border-radius:50%' + I + ';background:var(--accent)' + I + '"></i>' : '') + '</button></div>' +
@@ -196,7 +199,7 @@ const OMX = (() => {
     '</div></div>';
   }
   /* the logo lockup heads the page, as in the owner's references (light and dark files) */
-  function omxLogoLine(){ return '<span class="omx-brand w-brand" role="img" aria-label="DYT"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="" width="150" height="54" decoding="async"><img class="w-d" src="assets/brand/om-logo-horizontal-white.webp" alt="" width="150" height="54" decoding="async"></span>'; }
+  function omxLogoLine(){ return '<span class="omx-brand w-brand" role="img" aria-label="Amvora"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="" width="150" height="54" decoding="async"><img class="w-d" src="assets/brand/om-logo-horizontal-white.webp" alt="" width="150" height="54" decoding="async"></span>'; }
   async function paintPortfolio(){
     const host = document.getElementById('omx-pf'); if (!host || Runtime.hideBalance) return;
     const hs = holdings(); if (!hs.length){ host.innerHTML = ''; return; }
@@ -221,7 +224,7 @@ const OMX = (() => {
     const diff = now - before, recent = visibleTransactions(Runtime.transactions || []).filter(isCryptoTx).slice(0, 4);   /* 19.3.7: crypto operations only — transfers have their own page (« Transferts ») */
     return '<div class="w-assets lt-wallet">' +
       '<div class="w-title lt-title"><button class="w-sq" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '">' + icon('menu', 22) + '</button>' +
-        '<h1>' + escapeHtml(t('lt.walletTab')) + '</h1><span class="lt-mark sm" role="img" aria-label="DYT"></span></div>' +
+        '<h1>' + escapeHtml(t('lt.walletTab')) + '</h1><span class="lt-mark sm" role="img" aria-label="Amvora"></span></div>' +
       '<section class="lt-wbal"><div class="lt-wl"><span class="lt-lbl">' + escapeHtml(t('omx.total')) + '</span>' +
         /* 19.1.3: the hide-balance button, as on the home screen */
         '<button type="button" class="lt-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 20) + '</button></div>' +

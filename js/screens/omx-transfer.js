@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   DYT 19.3.4 — TRANSFERT D'ARGENT PAR L'ADMINISTRATEUR (banque ou numéro) — RÉSERVÉ À L'ADMINISTRATEUR
+   Amvora 19.3.4 — TRANSFERT D'ARGENT PAR L'ADMINISTRATEUR (banque ou numéro) — RÉSERVÉ À L'ADMINISTRATEUR
    Circuit voulu par le propriétaire (30/11/2026) : l'administrateur choisit « Banque » ou « Numéro », saisit le compte ou le numéro,
    le nom du bénéficiaire et le montant, puis appuie sur « Transférer » : l'opération est CONFIRMÉE tout de suite (admin_transfer_send).
    L'application ne déplace pas l'argent : l'administrateur l'a envoyé lui-même. Aucun autre compte ne voit ce service.

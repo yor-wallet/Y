@@ -1,7 +1,7 @@
 'use strict';
 
 /* ============================================================
-   DYT 19.5.0 — PAIEMENT DE FACTURES OMANTEL / OOREDOO / VODAFONE — RÉSERVÉ À L'ADMINISTRATEUR
+   Amvora 19.5.0 — PAIEMENT DE FACTURES OMANTEL / OOREDOO / VODAFONE — RÉSERVÉ À L'ADMINISTRATEUR
    Circuit (décision du propriétaire, 01/12/2026) : l'administrateur saisit une facture (opérateur, numéro, montant) → « En attente ».
    Il paie la facture chez l'opérateur, hors de l'application, puis appuie sur « Paiement effectué » : seulement alors le montant
    est débité du solde OMR de l'administrateur (admin_bill_confirm). L'application n'envoie rien à l'opérateur elle-même.

@@ -5,14 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#090B09">
-<meta name="apple-mobile-web-app-title" content="DYT">
+<meta name="apple-mobile-web-app-title" content="Amvora">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="DYT — send money to a mobile number in Oman and manage your cards. Simple, secure, in English, Français and العربية.">
-<link rel="icon" href="favicon.ico" sizes="any">
+<meta name="description" content="Amvora — send money to a mobile number in Oman and manage your cards. Simple, secure, in English, Français and العربية.">
+<link rel="icon" href="assets/amvora/amvora-icon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png">
-<meta name="application-name" content="DYT">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/amvora/icons/icon-180.png">
+<meta name="application-name" content="Amvora">
 <meta name="format-detection" content="telephone=no">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DYT">
@@ -67,18 +67,22 @@
 }catch(e){}})();
 </script>
 <script>
+/* 20.3.0 Amvora skin (default) before the first paint ; « dyt » = previous look, chosen in Settings */
+(function(){try{document.documentElement.setAttribute("data-skin",localStorage.getItem("fp_skin")==="dyt"?"dyt":"amvora")}catch(e){document.documentElement.setAttribute("data-skin","amvora")}})();
+</script>
+<script>
 /* last theme used on this phone, applied before the first paint (the app confirms it once the account is known) */
 (function(){try{var t=localStorage.getItem('fp_theme'),d=document.documentElement;
   /* 14.8.0 « Noir & Jaune »: dark by default, light only when the saved setting says so (« system » follows the phone) */
   var dk=t==='light'?false:t==='system'?!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):true;
   d.setAttribute('data-theme',dk?'dark':'light');d.setAttribute('data-tone',dk?'night':'day');
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#000000':'#FFFFFF');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',document.documentElement.getAttribute("data-skin")==="amvora"?(dk?"#050506":"#F4F4F6"):(dk?"#000000":"#FFFFFF"));
 }catch(e){}})();
 </script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>DYT — Dream You Trade</title>
+<title>Amvora — أمفورا</title>
 <script>
 /* YOR responsive engine: computes --ui (global scale) + breakpoint/orientation/aspect flags */
 (function(){

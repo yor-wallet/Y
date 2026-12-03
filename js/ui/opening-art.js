@@ -2,7 +2,7 @@
 
 /* ============================================================
    OPENING ART (13.0.0) — splash + the four illustrations of the introduction.
-   DYT (13.2.0): the OM monogram on a translucent glass tile, sky-blue gradients on white.
+   Amvora (13.2.0): the OM monogram on a translucent glass tile, sky-blue gradients on white.
    No external image. Animations live in css/ui.css (section 13); with "reduce motion" every drawing is already in its final state.
    API (unchanged): OpeningArt.splash(lang), OpeningArt.hero(i), OpeningArt.DEFS, OpeningArt.count.
    ============================================================ */
@@ -23,9 +23,9 @@ const OpeningArt = (() => {
   function splash(lang){
     lang = lang || (typeof LANG === 'string' ? LANG : 'en');
     const ar = lang === 'ar';
-    /* 19.0.1 (owner) — démarrage pro et animé : noir uni ; le Y en orbite se dessine (orbite, Y, comète, étincelle), puis DYT en grosses lettres bien séparées (le Y en chartreuse) */
+    /* 19.0.1 (owner) — démarrage pro et animé : noir uni ; le Y en orbite se dessine (orbite, Y, comète, étincelle), puis Amvora en grosses lettres bien séparées (le Y en chartreuse) */
     const Y = 'M168 166h53l39 62 48-62h55l-81 99-7 78h-49l9-79z', ORB = 'M179 308c-29-2-46-12-50-27-7-29 42-72 104-102 57-27 114-36 143-22', COM = 'M382 201c6 27-35 69-96 99-62 30-127 42-152 18';
-    return '<div class="sp2 sp3" role="img" aria-label="DYT">' +
+    return '<div class="sp2 sp3" role="img" aria-label="Amvora">' +
       '<svg class="sp3-mark" viewBox="100 120 340 260" width="190" height="145" aria-hidden="true" focusable="false"><defs><linearGradient id="sp3l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDFF7A"/><stop offset="1" stop-color="#B9ED13"/></linearGradient></defs>' +
         '<path class="sp3-orb" pathLength="1" d="' + ORB + '" fill="none" stroke="#A7B98B" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"/>' +
         '<path class="sp3-y" d="' + Y + '" fill="url(#sp3l)"/>' +

@@ -1,3 +1,11 @@
+# DYT → Amvora 20.3.0 — la maquette « Amvora Pay » appliquée à l'application
+
+- **Source** : le zip du propriétaire (`Amvora_Pay___Maquette.zip`, 03/12/2026) : marque Amvora, rouge · noir · blanc, Liquid Glass, galaxie animée, mascotte Amvo, police Readex Pro. Style par défaut (`<html data-skin="amvora">`) ; **Réglages → Apparence → Style → DYT** rend l'ancien look (clé `fp_skin`).
+- `css/amvora.css` (nouveau, chargé en dernier) : jetons clair / sombre de la maquette (`--glass`, `--rim`, `--gshadow`…), cartes et barre d'onglets en verre (flou + reflet + liseré), boutons rouge dégradé, barre d'onglets capsule avec pastille rouge, écrans « maquette » (accueil, connexion, échange…) par variables, solde centré, avatar rouge à initiales, repère de marque (A + orbite, mot AMVORA). `css/amvora-fonts.css` : Readex Pro auto-hébergée (`assets/fonts/readex/`, SIL OFL). `js/features/amvora.js` : galaxie animée (canvas `#gxs`, port de `gxDraw`, 30 i/s, arrêt si l'onglet est caché, une image fixe avec « réduire les animations »).
+- **Marque** : nom « Amvora » dans toute l'interface (`DYT` → `Amvora` dans les textes ; le reçu du kit garde ses libellés d'origine), manifeste PWA, titre, icônes (`assets/amvora/icons/`, fournies par le propriétaire), couleur de barre d'état.
+- **Pas repris, volontairement** : les cartes de la maquette qui n'ont pas d'équivalent réel (invitation d'un ami « OMR 1.000 », « factures à venir » avec échéances, devises OMR/USD sur le solde, contacts récents) : aucune valeur ni bouton qui ne vienne pas du serveur. Le site vitrine, le portail « AMT Control », la présentation en 5 pages et le tutoriel guidé de la maquette ne sont pas encore portés.
+- Tests : `harness.mjs` accepte `skin` ; les suites de l'ancien look (`ios26-light`, `trade`, `motion-system`, `ios-settings`) tournent en `skin: 'dyt'`.
+
 # DYT 20.2.0 — bleu ciel doux à la place du vert, animations plus rapides
 
 - `css/dyt-sky.css` (nouveau, chargé en dernier) : accent bleu ciel (`#8FCBF5` / `#6DB8EE`, texte `#1F6FA8`) à la place du lime/olive, en clair et en sombre (jetons, écrans maquette, barre d'onglets, boutons, halos). Les couleurs vert/rouge des gains et pertes restent (sens financier).

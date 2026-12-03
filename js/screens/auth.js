@@ -8,12 +8,12 @@ function mainAccount(){
 }
 
 function renderLogin(){
-  /* 19.1.0 — DYT board, screen 02, pixel for pixel: the board's own markup and values (css/dyt-mq.css), with real fields.
+  /* 19.1.0 — Amvora board, screen 02, pixel for pixel: the board's own markup and values (css/dyt-mq.css), with real fields.
      « Rester connecté » is real: unticked, the session is forgotten when the browser closes (script at the top of index.src.html). */
   const I = (k) => '!important';
   return '<div class="mq mq-nobar">' + MQ_WAVES + '<div class="mq-body screen-body">' +
     '<div class="mq-topnav"><a class="mq-iconbtn" href="/welcome" aria-label="' + escapeHtml(t('ui.back')) + '">' + mqI('back', 'flip') + '</a>' +
-      '<img class="mq-logo mq-lg-d" src="assets/brand/om-logo-horizontal-white.webp" alt="DYT" width="111" height="26"><img class="mq-logo mq-lg-l" src="assets/brand/om-logo-horizontal.png" alt="" width="111" height="26"><span style="width:40px' + I() + '"></span></div>' +
+      '<img class="mq-logo mq-lg-d" src="assets/brand/om-logo-horizontal-white.webp" alt="Amvora" width="111" height="26"><img class="mq-logo mq-lg-l" src="assets/brand/om-logo-horizontal.png" alt="" width="111" height="26"><span style="width:40px' + I() + '"></span></div>' +
     '<h2 class="mq-h2" style="margin-top:26px' + I() + '">' + escapeHtml(mqT('loginTitle')) + '</h2>' +
     '<p class="mq-lead" style="margin-top:4px' + I() + '">' + escapeHtml(mqT('loginSub')) + '</p>' +
     '<div style="margin-top:26px' + I() + '"><label class="mq-label" for="au-email">' + escapeHtml(mqT('email')) + '</label>' +
@@ -43,7 +43,7 @@ function signupDialSelect(){
 }
 
 function renderSignup(){
-  /* 19.1.0 — DYT board, screen 03, pixel for pixel. Step 1 of 3 (account · verified e-mail · 6-digit code); the terms box is required and the
+  /* 19.1.0 — Amvora board, screen 03, pixel for pixel. Step 1 of 3 (account · verified e-mail · 6-digit code); the terms box is required and the
      password rule (8 characters, a digit, a symbol) is checked before sending (js/wire.js). */
   const I = () => '!important';
   return '<div class="mq mq-nobar">' + MQ_WAVES + '<div class="mq-body screen-body">' +

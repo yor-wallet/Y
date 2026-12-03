@@ -9,7 +9,7 @@ const go = async (page, id) => { await page.evaluate(i => R.go(i, { force: true 
 
 for (const lang of ['en', 'ar']) {
   console.log('\n[iOS — ' + lang + ']');
-  const { ctx, page, logs } = await openApp(browser, url, { lang, theme: 'dark', scheme: 'dark', width: 390, height: 844, touch: true, admin: true });
+  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', lang, theme: 'dark', scheme: 'dark', width: 390, height: 844, touch: true, admin: true });
   await ok('police : celle de l’iPhone d’abord (SF), Inter / IBM Plex Sans Arabic sinon ; chiffres tabulaires', async () => {
     const r = await page.evaluate(() => ({ f: getComputedStyle(document.body).fontFamily, n: getComputedStyle(document.body).fontVariantNumeric, cls: document.documentElement.className }));
     assert.match(r.f, /^(Satoshi|"IBM Plex Sans Arabic")/);      /* 17.7.0 : polices de la maquette DYT */
