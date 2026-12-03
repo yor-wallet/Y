@@ -1,3 +1,11 @@
+# Amvora 17.7.0 (web) — phase 1 : vitrine publique et identité Amvora
+
+Demande du propriétaire : appliquer la maquette « Amvora Pay » à l’identique, tout remplacer par Amvora.
+
+- **Vitrine /welcome** remplacée par la maquette (HTML/CSS/JS d’origine : `welcome/index.html`, `amvora.css`, `amvora.js`), ressources sous `assets/amvora/` (mascotte rouge, logos de paiement et opérateurs, cryptos, Face ID, QR), polices Readex Pro / Amiri hébergées (`assets/fonts/amvora/`), arabe par défaut (RTL), clair par défaut. Les boutons mènent à la vraie application (`/#/signup`, `/#/login`).
+- **Icône et manifeste** : icônes Amvora, nom « Amvora », fond/thème #050506.
+- **Pas encore fait (phases 2-3)** : écrans de l’application (jetons rouges, Readex Pro, écrans refaits), renommage DYT → Amvora dans l’application, console admin, écran de verrouillage Face ID, e-mails. Non déployé (aucun outil Vercel connecté).
+
 # DYT 17.5.0 (web) — kit iOS 27 : logos officiels, boutons en verre, ouverture cinématique, Apparence et Langue
 
 Demande du propriétaire (28/11) : appliquer le « Kit DYT — partie 2 » (`04_iOS27_UI_KIT.md`, `05_ios27-glass.css`, logos crypto officiels).
