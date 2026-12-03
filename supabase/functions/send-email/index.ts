@@ -29,7 +29,7 @@ import { fmtOmanPhone, operatorName, topupMessage } from "./topup.ts";
 const FROM_EMAIL = (Deno.env.get("EMAIL_FROM") || "yordigitalefinance@gmail.com").trim();
 const FROM_NAME = "DYT Wallet";
 const REPLY_TO = FROM_EMAIL;
-const APP_URL = (Deno.env.get("APP_URL") || "https://yor-wallet.vercel.app").trim();
+const APP_URL = (Deno.env.get("APP_URL") || "https://y.dy-toure.workers.dev").trim();
 let BREVO_KEY = (Deno.env.get("BREVO_API_KEY") ?? "").trim();
 const SMTP = {
   host: (Deno.env.get("SMTP_HOST") ?? "").trim(), port: Number(Deno.env.get("SMTP_PORT") || 465),

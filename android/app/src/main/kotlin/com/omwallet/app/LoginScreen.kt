@@ -118,7 +118,7 @@ fun LoginScreen(onSignUp: () -> Unit = {}) {
             FieldError(passErr ?: error?.let { errorText(it) })
             Text(
                 stringResource(R.string.login_forgot), style = MaterialTheme.typography.titleMedium, color = OmColors.Blue600,
-                modifier = Modifier.padding(top = 10.dp).pressable { openUrl(ctx, "https://yor-wallet.vercel.app/") }.padding(vertical = 6.dp),
+                modifier = Modifier.padding(top = 10.dp).pressable { openUrl(ctx, "https://y.dy-toure.workers.dev/") }.padding(vertical = 6.dp),
             )
             Spacer(Modifier.height(14.dp))
             OmPrimaryButton(stringResource(R.string.login_btn), loading = busy) { submit() }

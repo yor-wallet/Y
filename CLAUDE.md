@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Contexte
 
-DYT / OM Wallet : PWA statique (HTML/CSS/JS sans framework ni dépendance d'exécution) + application Android native (`android/`, Gradle multi-modules) + Supabase (projet `gebjmguoauvutiqvoswl`) + Vercel (production : https://yor-wallet.vercel.app). Le propriétaire écrit en français : répondre en français, de façon courte.
+DYT / OM Wallet : PWA statique (HTML/CSS/JS sans framework ni dépendance d'exécution) + application Android native (`android/`, Gradle multi-modules) + Supabase (projet `gebjmguoauvutiqvoswl`) + Vercel (bloqué depuis le 03/12/2026, 451) ; production actuelle : Cloudflare Worker « y », https://y.dy-toure.workers.dev, publié automatiquement à chaque push sur la branche de dév. Le propriétaire écrit en français : répondre en français, de façon courte.
 
 Lire d'abord `.claude/skills/om-wallet/SKILL.md` (règles non négociables du propriétaire : jamais de suppression de données, jamais de fausse adresse / fausse confirmation / bouton factice, seul l'administrateur confirme les transactions, les utilisateurs ne voient que « En cours »). `PASSATION.md`, `architecture.md` et `changelog.md` sont de l'historique daté : utiles, mais parfois en retard sur le code (l'ordre des feuilles de style et des scripts vit dans `index.src.html`).
 

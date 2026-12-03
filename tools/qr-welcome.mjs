@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const qrcode = require(path.resolve('js/crypto/qr-encoder.js'));
 for (const lang of ['fr', 'en', 'ar']) {
-  const url = 'https://yor-wallet.vercel.app/welcome?lang=' + lang;
+  const url = 'https://y.dy-toure.workers.dev/welcome?lang=' + lang;
   const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
   const n = qr.getModuleCount(), q = 4, size = n + 2 * q;
   let d = '';

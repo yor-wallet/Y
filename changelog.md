@@ -1,3 +1,8 @@
+# Amvora 20.4.2 — nouvelle adresse : https://y.dy-toure.workers.dev (Cloudflare)
+
+- Vercel a bloqué yor-wallet.vercel.app (451 DEPLOYMENT_DISABLED). L'application est servie par le Worker Cloudflare « y », qui se publie tout seul à chaque push sur la branche de développement.
+- Liens remplacés : QR du reçu (+ copie du kit), balises de partage, plan du site, `security.txt`, vitrine et ses QR (`tools/qr-welcome.mjs`), gabarit d'inscription, valeur par défaut d'`APP_URL` dans `send-email` (pas encore redéployée), Android.
+
 # Amvora 20.4.1 — le reste de la maquette dans l'application : barre d'onglets, page Télécom, présentation avec Amvo
 
 - **Barre d'onglets de la maquette** (style Amvora) : Accueil · Portefeuille · Télécom · Historique · Profil (`AmvUI.navHtml`, `js/screens/amv-ui.js`). « Télécom » n'apparaît que pour l'administrateur : crédit et factures sont réservés à l'administrateur côté serveur. Marchés, échange, dépôt, retrait comptent dans « Portefeuille » ; crédit et factures dans « Télécom ».
