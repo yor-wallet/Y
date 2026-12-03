@@ -1,8 +1,17 @@
-# Amvora 20.4.0 — le reste de la maquette : barre d'onglets, page Télécom, présentation avec Amvo
+# Amvora 20.4.1 — le reste de la maquette dans l'application : barre d'onglets, page Télécom, présentation avec Amvo
 
 - **Barre d'onglets de la maquette** (style Amvora) : Accueil · Portefeuille · Télécom · Historique · Profil (`AmvUI.navHtml`, `js/screens/amv-ui.js`). « Télécom » n'apparaît que pour l'administrateur : crédit et factures sont réservés à l'administrateur côté serveur. Marchés, échange, dépôt, retrait comptent dans « Portefeuille » ; crédit et factures dans « Télécom ».
 - **Page Télécom** (pgTel de la maquette) : une carte par opérateur (Ooredoo, Omantel, Vodafone) avec « Crédit » (→ écran de transfert de crédit, opérateur présélectionné) et « Facture » (→ écran Factures), Awasr « Payer la facture ». Orange (dans la maquette) n'est pas pris en charge par le serveur : absent.
 - **Présentation en 5 pages avec Amvo** (showOnb de la maquette, `css/amvora-ui.css`), une seule fois après le premier déverrouillage : mascotte, devises (le solde affiché est le vrai), facture tamponnée, crédit et crypto, reçu. Les montants de démonstration de la maquette (« 9.500 OMR », « +2.000 », QR factice) sont retirés.
+- Avec la coque `/amv/` (20.4.0, autre session) : la présentation de l'application ne s'affiche jamais quand la coque est montrée (`html.amv-on`), pour ne pas doubler celle de la maquette. Tests de l'ancien menu (a11y, bugfix, admin-console) : `skin: 'dyt'`.
+
+# Amvora 20.4.0 — les écrans de la maquette, à l'identique, avec tous les soldes réels
+
+- **Choix du propriétaire (03/12)** : « applique exactement tout ce qu'il y a dans la maquette », sur la 20.3.0 et **avec tous les soldes**. Les cinq onglets de la maquette (Accueil · Wallet · Télécom · Historique · Profil) tournent tels quels dans `/amv/` (cadre de même origine, plein écran au-dessus de l'accueil, seulement en style Amvora et pour une personne connectée ; le verrouillage reste au-dessus). Code : `amv/amv-app.js` est **généré** depuis la maquette par `python3 -I tools/amvora/make-amv.py` (remplacements exacts, arrêt si un motif ne correspond plus).
+- `js/features/amv-bridge.js` (`window.AMVBridge`) : nom, **tous les soldes** (comptes OMR / AED au cours officiel **et** cryptos), prix en direct, historique et statuts réels. Aucune donnée d'exemple de la maquette (Adam, contacts, factures, carte, code 650650).
+- L'argent réel passe par les écrans de l'application et leurs contrôles : Échanger → `exchange`, Recevoir → `deposit`, Retirer → `withdraw`, Crédit (administrateur) → `topup`, Factures (administrateur) → `admin-bills`. Ce que le serveur ne fait pas pour un client (crédit, factures, retrait banque/carte, parrainage) garde l'écran de la maquette, mais la dernière étape dit « Bientôt disponible — aucun montant n'a été débité » (aucun faux reçu).
+- En-têtes : `frame-ancestors 'self'`, `frame-src 'self' …`, `X-Frame-Options: SAMEORIGIN` (même site seulement ; `vercel.json` puis `node tools/vercel-to-cloudflare.mjs`).
+- Tests : `tests/ux/amv.test.mjs` ; `harness.mjs` coupe la coque pour les tests des écrans classiques (`opts.amv` la garde).
 
 # DYT → Amvora 20.3.0 — la maquette « Amvora Pay » appliquée à l'application
 

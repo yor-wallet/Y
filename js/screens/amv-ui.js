@@ -116,7 +116,8 @@ const AmvUI = (() => {
   R.on(info => {
     if (!info || info.id !== 'home' || !skinOn()) return;
     let done = false; try { done = localStorage.getItem(OKEY) === '1' || !!window.__AMV_NO_ONB; } catch (x) { done = true; }
-    if (!done) setTimeout(showOnb, 600);
+    /* the Amvora shell (/amv/, js/features/amv-bridge.js) has its own presentation: never show both */
+    if (!done) setTimeout(() => { if (!document.documentElement.classList.contains('amv-on')) showOnb(); }, 600);
   });
   return { navHtml, navKey, showOnb };
 })();
