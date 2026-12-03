@@ -8,9 +8,9 @@
 @font-face{font-family:Tajawal;src:url(/assets/fonts/tajawal-arabic-800.woff2) format("woff2");font-weight:800;font-display:swap}
 
 :root{
-  --bg:#090909;--card:#141414;--card2:#1C1C1C;--edge:#333333;--edge2:#292929;
-  --ink:#F5F5F0;--ink2:#BBBBB3;--ink3:#97978F;
-  --y:#D7E600;--y-hi:#E3EF3C;--y-lo:#C4D300;--on-y:#090909;--y-soft:#1E2208;--y-line:rgba(215,230,0,.30);
+  --bg:#090B09;--card:#151916;--card2:#1B201C;--edge:#2E352F;--edge2:#262C27;
+  --ink:#F5F7F1;--ink2:#B7BEB1;--ink3:#98A092;
+  --y:#D0F51D;--y-hi:#DDFA4A;--y-lo:#BFE212;--on-y:#111507;--y-soft:#1E2308;--y-line:rgba(215,230,0,.30);
   --pos:#8BC900;--neg:#FF5A6E;--warn:#FFB020;--chip-up:#1A2A08;--chip-dn:#35151B;
   --btn:linear-gradient(180deg,var(--y-hi) 0%,var(--y) 55%,var(--y-lo) 100%);
   --r-l:28px;--r-m:20px;--r-s:14px;
@@ -253,104 +253,52 @@ html[lang="ar"] .svc-h{letter-spacing:0}
 @media (prefers-reduced-motion:reduce){.svc,.svc-index a{transition:none}}
 @media (min-width:861px){.svc-grid>.svc:last-child:nth-child(odd){grid-column:1/-1}.svc-grid>.svc:last-child:nth-child(odd) .svc-steps{grid-template-columns:repeat(3,1fr)}}
 
-/* 16.8.0 — the DYT mascot (cut out of the owner's « Next Level » board, never retouched) replaces the gold coin; the gold sparks go */
-.aura .sparks{display:none}
-.coin-float.mascot{z-index:3;width:clamp(120px,14vw,170px);border-radius:28%;top:-2%;inset-inline-start:-24%;animation:mascot 6s ease-in-out infinite;
-  filter:drop-shadow(0 0 30px rgba(215,230,0,.38)) drop-shadow(0 20px 26px rgba(0,0,0,.6))}
-@keyframes mascot{50%{transform:translateY(-8px)}}
-@media (max-width:980px){.coin-float.mascot{inset-inline-start:-2%;top:2%}}
-@media (max-width:640px){.coin-float.mascot{display:block;width:30vw;inset-inline-start:-1%;top:0;z-index:3}}
-@media (prefers-reduced-motion:reduce){.coin-float.mascot{animation:none}}
 
-/* 17.4.0 — hero for a new visitor: the DYT logo arrives and catches the light, live lime ribbons in the background, a short promise, a CTA always at hand on a phone */
-.hero{position:relative;isolation:isolate}
-.hero-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9}
-.hero-logo{position:relative;display:inline-block;margin:0 0 18px;overflow:hidden;border-radius:6px;animation:logoIn .9s cubic-bezier(.2,.8,.2,1) both}
-.hero-logo img{display:block;width:clamp(200px,28vw,320px);height:auto}
-.hero-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%);transform:translate3d(-120%,0,0);animation:shine 4.8s 1s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
-@keyframes logoIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.96)}to{opacity:1;transform:none}}
-@keyframes shine{0%{transform:translate3d(-120%,0,0)}38%,100%{transform:translate3d(120%,0,0)}}
-.hero-copy > :is(.eyebrow,h1,.lead,.ctas,.hero-note,.hero-facts){animation:riseIn .8s cubic-bezier(.2,.8,.2,1) both}
-.hero-copy > .eyebrow{animation-delay:.12s}.hero-copy > h1{animation-delay:.2s}.hero-copy > .lead{animation-delay:.28s}.hero-copy > .ctas{animation-delay:.36s}.hero-copy > .hero-note{animation-delay:.42s}.hero-copy > .hero-facts{animation-delay:.48s}
-@keyframes riseIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
-.hero-note{margin:12px 0 0;color:var(--ink3);font-size:14px}
-.ctas .btn-primary{position:relative;overflow:hidden}
-.ctas .btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translate3d(-130%,0,0);animation:shine 3.6s 2s ease-in-out infinite;pointer-events:none}
-/* the phone CTA bar */
+/* 17.7.0 — first public screen (owner's cahier des charges, 28/11): static, legible hero; mascot large in front, one wallet preview behind, soft waves (static SVG), no canvas, no blocking intro. */
+.hero{position:relative;isolation:isolate;padding-top:clamp(28px,5vw,64px);padding-bottom:clamp(40px,6vw,88px)}
+.hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(60% 55% at 72% 38%,rgba(120,140,20,.28),transparent 70%),linear-gradient(180deg,#0B0E0B 0%,var(--bg) 100%)}
+.hero-bg img{position:absolute;left:0;bottom:0;width:100%;height:auto;min-height:300px;object-fit:cover;object-position:50% 100%;opacity:.9}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,11,9,.92) 0%,rgba(9,11,9,.55) 42%,transparent 70%)}
+[dir="rtl"] .hero-bg::after{background:linear-gradient(270deg,rgba(9,11,9,.92) 0%,rgba(9,11,9,.55) 42%,transparent 70%)}
+.hero-fade{position:absolute;inset:auto 0 0 0;height:120px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg))}
+.hero-in{display:grid;grid-template-columns:46fr 54fr;gap:clamp(20px,4vw,56px);align-items:center;max-width:1200px}
+.hero h1{font-size:clamp(2rem,5vw,4.5rem);line-height:1.08;margin:0 0 18px}
+html[lang="ar"] .hero h1{line-height:1.3}
+.hero .lead{font-size:clamp(16px,1.6vw,19px);max-width:34em}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero .ctas .btn{min-height:52px}
+.hero .btn-ghost{background:rgba(21,25,22,.85);border-color:var(--edge)}
+.hero-note{margin:14px 0 0;color:var(--ink3);font-size:14px}
+.hero-art{position:relative;min-height:clamp(420px,52vw,640px)}
+.hero-art .halo{position:absolute;inset:6% 4% 2% 14%;border-radius:50%;background:radial-gradient(circle,rgba(160,185,20,.38),transparent 68%)}
+.hero-art .phone.p-front{inset-inline-end:2%;top:2%;width:min(300px,56%)}
+.hero-mascot{position:absolute;z-index:3;inset-inline-start:-2%;bottom:0;width:min(46%,320px);margin:0}
+.hero-mascot img{width:100%;height:auto;border-radius:28px;box-shadow:0 0 0 1px rgba(208,245,29,.35),0 30px 60px -24px rgba(0,0,0,.9),0 0 60px -20px rgba(208,245,29,.35)}
+[dir="rtl"] .hero-mascot img{transform:none}
+.sample{position:absolute;z-index:4;inset-inline-end:2%;bottom:3%;padding:7px 12px;border-radius:999px;background:rgba(21,25,22,.92);border:1px solid var(--edge);color:var(--ink2);font-size:12px;font-weight:600}
+.hero .aura,.hero .glow,.hero .chip,.hero .phone.p-back{display:none}
+/* the opening is non-blocking: only the visual pieces move (opacity + translateY), text and buttons are there from the first paint */
+html.intro-run .hero-art .halo{animation:hIn .35s ease-out both}
+html.intro-run .hero-mascot{animation:hUp .55s .25s cubic-bezier(.2,.8,.2,1) both}
+html.intro-run .hero-art .phone.p-front{animation:hUp .55s .35s cubic-bezier(.2,.8,.2,1) both}
+html.intro-run .hero-bg img{animation:hIn .4s .8s ease-out both}
+@keyframes hIn{from{opacity:0}to{opacity:1}}
+@keyframes hUp{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+.intro-skip{position:fixed;z-index:30;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:rgba(21,25,22,.92);color:var(--ink);font:600 14px/1 var(--font);cursor:pointer}
+.intro-skip:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+html:not(.intro-run) .intro-skip{display:none}
+/* header: sign-in discreet but visible, sign-up accented */
+.top-end .btn-primary{min-height:44px}
+/* phone CTA bar */
 .m-cta{display:none}
+@media (max-width:980px){.hero-in{grid-template-columns:1fr}.hero-art{min-height:420px;max-width:480px;margin-inline:auto;width:100%}}
 @media (max-width:640px){
-  .m-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;transform:translate3d(0,140%,0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .top-end .btn-ghost{display:inline-flex}.top-end .btn-primary{display:none}
+  .hero{padding-top:18px}.hero h1{margin-bottom:12px}.hero .ctas{margin-top:18px}.hero .ctas .btn{flex:1 1 150px}
+  .hero-art{min-height:380px}
+  .m-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:25;transform:translate3d(0,140%,0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
   .m-cta.on{transform:none}
-  .m-cta .btn{width:100%;justify-content:center;box-shadow:0 18px 36px -14px rgba(0,0,0,.8),0 10px 26px -12px rgba(215,230,0,.6)}
+  .m-cta .btn{width:100%;justify-content:center;box-shadow:0 18px 36px -14px rgba(0,0,0,.8)}
 }
-@media (prefers-reduced-motion:reduce){
-  .hero-logo,.hero-copy > *,.hero-shine,.ctas .btn-primary::after{animation:none!important}
-  .m-cta{transition:none}
-}
-
-/* 17.5.0 — cinematic opening. Only transform and opacity are animated (compositor-driven, 120 Hz on ProMotion). */
-html.intro-on{overflow:hidden}
-.intro{position:fixed;inset:0;z-index:1000;background:#000;overflow:hidden;display:grid;place-items:center;transition:opacity .5s ease}
-.intro.out{opacity:0;pointer-events:none}
-.intro > *{will-change:transform,opacity}
-.in-halo{position:absolute;left:50%;top:50%;width:min(120vw,900px);aspect-ratio:1;margin:calc(min(120vw,900px) / -2) 0 0 calc(min(120vw,900px) / -2);border-radius:50%;background:radial-gradient(closest-side,rgba(215,230,0,.55),rgba(215,230,0,.12) 55%,transparent);opacity:0}
-.in-rays{position:absolute;inset:30% 0 auto 0;height:40%;opacity:0;transform:translate3d(-120%,0,0)}
-.in-rays svg{width:100%;height:100%}
-.in-skip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));inset-inline-end:16px;z-index:5;min-height:44px;padding:0 18px;border:0;border-radius:999px;color:#fff;font:600 15px/1 inherit;font-family:inherit;
-  background:rgba(60,60,62,.55);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 0 0 .5px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3)}
-.in-logo{position:absolute;left:50%;top:50%;width:min(300px,70vw);margin:-42px 0 0 calc(min(300px,70vw) / -2);text-align:center;opacity:0}
-.in-logo img{width:100%;height:auto;display:block}
-.in-word{margin:10px 0 0;font:700 13px/1 var(--font);letter-spacing:.34em;color:#fff;white-space:nowrap;display:flex;justify-content:center}
-.in-word b{display:inline-block;opacity:0;font-weight:700}.in-word b.y{color:#D7E600}.in-word i.sp{width:.7em}
-.in-stage{position:relative;width:min(300px,62vw,38vh * .5 * 1.54);perspective:1600px;transform-style:preserve-3d;opacity:0;transform:translate3d(0,40vh,0) rotateX(22deg)}
-.in-phone{position:relative;aspect-ratio:300/650;border-radius:56px;background:#1C1C1E;padding:10px;box-shadow:0 0 0 2px #3a3a3c,0 0 0 3px #0b0b0c,0 40px 80px -30px rgba(0,0,0,.9),0 0 90px -30px rgba(215,230,0,.35)}
-.in-island{position:absolute;top:18px;left:50%;width:30%;height:26px;margin-left:-15%;border-radius:999px;background:#000;z-index:3}
-.in-screen{position:relative;height:100%;border-radius:46px;overflow:hidden;background:#090909}
-.in-row img{width:28px;height:28px;flex:none;display:block}
-.in-gloss{position:absolute;inset:0;border-radius:56px;background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 28%);pointer-events:none}
-.in-tap{position:absolute;left:50%;top:56%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 .5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);opacity:0}
-.in-mascot{position:absolute;inset-inline-end:-46%;bottom:-4%;width:62%;height:auto;border-radius:18px;opacity:0;transform:translate3d(60px,0,0)}
-.in-ok{position:absolute;left:50%;top:58%;transform:translate3d(-50%,10px,0);display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 7px;border-radius:999px;background:#1A2A08;border:1px solid rgba(139,201,0,.45);color:#D7E600;font:700 14px/1 var(--font);white-space:nowrap;opacity:0}
-.in-ok i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#D7E600;color:#090909;font-style:normal;font-size:13px}
-/* the timeline (seconds from « play ») — storyboard of the kit */
-.intro.play .in-halo{animation:inHalo .4s linear both}
-.intro.play .in-rays{animation:inRays .8s .4s cubic-bezier(.32,.72,0,1) both}
-.intro.play .in-logo{animation:inLogoIn .9s .8s cubic-bezier(.34,1.4,.64,1) both,inLogoOut .8s 1.8s cubic-bezier(.32,.72,0,1) both}
-.intro.play .in-word b{animation:inLetter .35s ease-out both}
-.intro.play .in-stage{animation:inStage .8s 1.8s cubic-bezier(.32,.72,0,1) both}
-.intro.play .in-mascot{animation:inMascot .8s 3.6s cubic-bezier(.34,1.3,.64,1) both}
-.intro.play .in-tap{animation:inTap .6s 4.4s ease-out both}
-.intro.play .in-ok{animation:inOk .5s 4.75s cubic-bezier(.34,1.4,.64,1) both}
-.intro.play .in-halo{animation-name:inHalo,inHaloOut}
-@keyframes inHalo{to{opacity:.6}}
-@keyframes inRays{0%{opacity:0;transform:translate3d(-120%,0,0)}30%{opacity:.9}100%{opacity:.5;transform:translate3d(120%,0,0)}}
-@keyframes inLogoIn{from{opacity:0;transform:translate3d(0,-20px,0) scale(.96)}to{opacity:1;transform:none}}
-@keyframes inLogoOut{to{opacity:0;transform:translate3d(0,-38vh,0) scale(.08)}}
-@keyframes inLetter{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
-@keyframes inStage{from{opacity:0;transform:translate3d(0,40vh,0) rotateX(22deg)}to{opacity:1;transform:none}}
-@keyframes inScreen{to{opacity:1;transform:none}}
-@keyframes inMascot{from{opacity:0;transform:translate3d(60px,0,0)}60%{opacity:1;transform:translate3d(-8px,0,0)}to{opacity:1;transform:none}}
-@keyframes inTap{0%{opacity:0;transform:translate3d(0,24px,0) scale(1)}35%{opacity:1;transform:none}60%{opacity:1;transform:scale(.88)}100%{opacity:0;transform:scale(1)}}
-@keyframes inOk{from{opacity:0;transform:translate3d(-50%,10px,0) scale(.9)}to{opacity:1;transform:translate3d(-50%,0,0) scale(1)}}
-@keyframes inHaloOut{from{opacity:.6}to{opacity:.35}}
-[dir="rtl"] .in-mascot{transform:translate3d(-60px,0,0)}
-@media (max-width:640px){.in-mascot{inset-inline-end:-22%;width:44%}}
-/* the app screen drawn in the phone (17.6.0): balance as odometer rollers (translateY), sparkline drawn with stroke-dashoffset, rows in a cascade */
-.in-app{position:absolute;inset:44px 14px 14px;display:flex;flex-direction:column;gap:8px;color:#fff;font-family:var(--font)}
-.in-lbl{font:600 11px/1 var(--font);color:rgba(255,255,255,.6);letter-spacing:.04em;text-transform:uppercase}
-.in-bal{display:flex;align-items:flex-start;font:800 30px/30px var(--font);height:30px;overflow:hidden;font-variant-numeric:tabular-nums;color:#fff}
-.in-bal i{font-style:normal;opacity:.7}.in-bal .dg{display:block;height:30px;overflow:hidden}
-.in-bal .dg b{display:block;font-weight:800;line-height:30px;width:.62em;word-break:break-all;white-space:normal}
-.in-chg{align-self:flex-start;padding:4px 10px;border-radius:999px;background:#34C759;color:#000;font:700 12px/1 var(--font)}
-.in-spark{width:100%;height:52px;margin:4px 0}.in-spark path{fill:none;stroke:#D7E600;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
-.in-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#1C1C1E;opacity:0;transform:translate3d(0,10px,0)}
-.in-row b{font:600 13px/1 var(--font);flex:none}.in-bar{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(215,230,0,.7),rgba(215,230,0,.15))}
-.in-swap{margin-top:auto;min-height:44px;display:grid;place-items:center;border-radius:999px;background:#D7E600;color:#090909;font:700 15px/1 var(--font)}
-.intro.play .in-bal .dg b{animation:inRoll .9s var(--d) cubic-bezier(.32,.72,0,1) both}
-.intro.play .in-spark path{animation:inDraw 1s 2.7s ease-out both}
-.intro.play .in-row{animation:inRow .5s both}
-.intro.play .in-swap{animation:inPress .5s 4.55s ease-in-out both}
-@keyframes inRoll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,calc(var(--n) * -30px),0)}}
-@keyframes inDraw{to{stroke-dashoffset:0}}
-@keyframes inRow{to{opacity:1;transform:none}}
-@keyframes inPress{40%{transform:scale(.96)}100%{transform:none}}
+@media (max-width:360px){.hero .ctas .btn{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){html.intro-run .hero-art .halo,html.intro-run .hero-mascot,html.intro-run .hero-art .phone.p-front,html.intro-run .hero-bg img{animation:none!important}.m-cta{transition:none}}
