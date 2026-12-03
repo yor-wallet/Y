@@ -9,19 +9,19 @@
    - light mode = cream yellow page, white cards, black text, the same yellow (Liv X light screens).
    What is NOT taken: their mascots, line art, photos, logos, names, screens. Real OM Wallet data and functions only.
    Appearance only: markup hooks (ids, data-*), handlers, data and server calls are unchanged. Loads LAST (replaces clair.css).
-   16.6.0 (27/11): owner's « Next Level » palette — lime #D7E600 (accent), green #8BC900 (gains), ivory #F5F5F0, black #090909, charcoal #292929.
+   16.6.0 (27/11): owner's « Next Level » palette — lime #E5141B (accent), green #8BC900 (gains), ivory #F5F5F0, black #090909, charcoal #292929.
    Colours only: structure, components and functions unchanged. Token NAMES keep « yellow » (= the single accent).
    ========================================================================== */
 
 /* ---------- tokens: LIGHT (cream yellow) ---------- */
 html:root:root:root{
-  --lt-yellow:#D7E600; --lt-yellow-hi:#E3EF3C; --lt-yellow-lo:#C4D300; --lt-on-yellow:#090909;
+  --lt-yellow:#E5141B; --lt-yellow-hi:#E5141B; --lt-yellow-lo:#A30008; --lt-on-yellow:#FFFFFF;
   /* 17.6.0 (owner: kit §3) iOS surfaces and labels; the accent stays the lime of the board. Secondary labels are the solid equivalents of the kit's translucent ones, darkened to keep WCAG AA (4.5 : 1). */
   --lt-bg:#F2F2F7; --lt-card:#FFFFFF; --lt-card2:#E9E9EE; --lt-edge:#D6D6DB;
-  --lt-ink:#000000; --lt-ink2:#5C5C61; --lt-ink3:#66666B; --lt-link:#5E6B00; --lt-soft:#EEF4C0; --lt-active:#000000;
+  --lt-ink:#000000; --lt-ink2:#5C5C61; --lt-ink3:#66666B; --lt-link:#B80F16; --lt-soft:#FDE8E9; --lt-active:#000000;
   --lt-pos:#18702D; --lt-neg:#C50013; --lt-chip-up:#DDF5E4; --lt-chip-dn:#FFE6E8;
-  --lt-hero:linear-gradient(180deg,#ECF49A 0%,#F2F5D8 58%,#F2F2F7 100%);
-  --lt-nav:#FFFFFF; --lt-glow:0 12px 28px -12px rgba(190,205,0,.7); --lt-lift:0 10px 26px -14px rgba(30,30,20,.3);
+  --lt-hero:linear-gradient(180deg,#FFD3D5 0%,#FBE9EA 58%,#F2F2F7 100%);
+  --lt-nav:#FFFFFF; --lt-glow:0 12px 28px -12px rgba(163,0,8,.7); --lt-lift:0 10px 26px -14px rgba(30,30,20,.3);
   --w-bg:var(--lt-bg); --w-bg2:var(--lt-bg); --w-ink:var(--lt-ink); --w-ink2:var(--lt-ink2); --w-ink3:var(--lt-ink3);
   --w-blue:var(--lt-link); --w-blue2:var(--lt-link); --w-sky:var(--lt-yellow); --w-sky2:var(--lt-soft);
   --w-pos:var(--lt-pos); --w-neg:var(--lt-neg); --w-warn:#B25E00; --w-violet:var(--lt-yellow);
@@ -41,10 +41,10 @@ html:root:root:root{
 /* ---------- tokens: DARK (black and yellow — the default) ---------- */
 html:root:root:root[data-theme="dark"]{
   --lt-bg:#000000; --lt-card:#1C1C1E; --lt-card2:#2C2C2E; --lt-edge:#38383A;
-  --lt-ink:#FFFFFF; --lt-ink2:#AEAEB2; --lt-ink3:#98989D; --lt-link:#D7E600; --lt-soft:#1E2208; --lt-active:#D7E600;
+  --lt-ink:#FFFFFF; --lt-ink2:#AEAEB2; --lt-ink3:#98989D; --lt-link:#FF5A5F; --lt-soft:#2A0A0C; --lt-active:#FF4A50;
   --lt-pos:#30D158; --lt-neg:#FF5A5D; --lt-chip-up:#0F2E19; --lt-chip-dn:#3A1416;
-  --lt-hero:radial-gradient(90% 75% at 50% -10%,rgba(215,230,0,.24) 0%,rgba(215,230,0,.07) 46%,transparent 74%);
-  --lt-nav:#1C1C1E; --lt-glow:0 12px 30px -14px rgba(215,230,0,.55); --lt-lift:0 14px 30px -18px rgba(0,0,0,.8);
+  --lt-hero:radial-gradient(90% 75% at 50% -10%,rgba(229,20,27,.24) 0%,rgba(229,20,27,.07) 46%,transparent 74%);
+  --lt-nav:#1C1C1E; --lt-glow:0 12px 30px -14px rgba(229,20,27,.55); --lt-lift:0 14px 30px -18px rgba(0,0,0,.8);
   --w-warn:#FF9230; --w-shadow-lg:0 30px 70px -28px rgba(0,0,0,.9); --st-wait:#FFB020;
   color-scheme:dark;
 }
@@ -76,7 +76,7 @@ html:root:root:root body .chips{background:var(--lt-card2)!important;border:0!im
 html:root:root:root body .chip{background:transparent!important;color:var(--lt-ink3)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;font-weight:700}
 html:root:root:root body :is(.chip[aria-pressed="true"],.chip.on){background:var(--lt-yellow)!important;color:var(--lt-on-yellow)!important;box-shadow:none!important}
 html:root:root:root body :is(.input,.field-box){background:var(--lt-card2)!important;border:1px solid var(--lt-edge)!important;color:var(--lt-ink)!important;box-shadow:none!important}
-html:root:root:root body :is(.input,.field-box):focus-within,html:root:root:root body .input:focus{border-color:var(--lt-yellow)!important;box-shadow:0 0 0 4px rgba(215,230,0,.2)!important}
+html:root:root:root body :is(.input,.field-box):focus-within,html:root:root:root body .input:focus{border-color:var(--lt-yellow)!important;box-shadow:0 0 0 4px rgba(229,20,27,.2)!important}
 html:root:root:root body :is(input,textarea,select){color:var(--lt-ink)}
 html:root:root:root body :is(input,textarea)::placeholder{color:var(--lt-ink3)!important}
 html:root:root:root body .switch{background:var(--lt-edge)!important;border:0!important}
@@ -212,7 +212,7 @@ html:root:root:root body :is(.omx-info,.omx-note){background:var(--lt-soft)!impo
 html:root:root:root body :is(.omx-info,.omx-note) svg{color:var(--lt-link)!important;stroke:currentColor}
 html:root:root:root body :is(.omx-empty,.wd-empty,.ds-empty) svg{color:var(--lt-link)}
 html:root:root:root body :is(.tr-max,.omx-max){background:var(--lt-soft)!important;color:var(--lt-link)!important;border:0!important;border-radius:999px!important;font-weight:800}
-html:root:root:root body :is(.omx-pick.on,.omx-net.pick.on,.omx-pick[aria-pressed="true"],.omx-net[aria-pressed="true"],.tr-asset.on){border-color:var(--lt-yellow)!important;box-shadow:0 0 0 2px rgba(215,230,0,.25)!important}
+html:root:root:root body :is(.omx-pick.on,.omx-net.pick.on,.omx-pick[aria-pressed="true"],.omx-net[aria-pressed="true"],.tr-asset.on){border-color:var(--lt-yellow)!important;box-shadow:0 0 0 2px rgba(229,20,27,.25)!important}
 
 /* ---------- OPENING PRESENTATION: always black and yellow (photos are baked black / yellow duotones) ---------- */
 html:root:root:root body .wp{background:#090909}
@@ -235,7 +235,7 @@ html:root:root:root[data-theme="dark"] body .w-auth-icon{background-image:url(..
 /* in-app mark (logoMark() in js/ui/icons.js): original « Arche » mark, no tile, black arch on cream / yellow arch on black */
 html:root:root:root body .logo-mark{display:inline-block;flex:none;border-radius:0!important;box-shadow:none!important;filter:none!important;background:url(../assets/brand/logo-mark-light.svg) center/contain no-repeat}
 html:root:root:root[data-theme="dark"] body .logo-mark{background-image:url(../assets/brand/logo-mark.svg)}
-html:root:root:root body .w-auth-word,html:root:root:root[data-theme="dark"] body .w-auth-word{background:linear-gradient(180deg,#FFFFFF 10%,#D7E600 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+html:root:root:root body .w-auth-word,html:root:root:root[data-theme="dark"] body .w-auth-word{background:linear-gradient(180deg,#FFFFFF 10%,#E5141B 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 html:root:root:root[data-theme="light"] body .w-auth-word,html:root:root:root:not([data-theme="dark"]) body .w-auth-word{background:linear-gradient(180deg,#090909 20%,#4F5A00 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 
 @media (prefers-reduced-motion:reduce){
@@ -259,7 +259,7 @@ html:root:root:root body .omx-act.p i,html:root:root:root body .omx-act.p span{c
 
 /* 3. blue / violet leftovers */
 html:root:root:root body .hub-edit{background:linear-gradient(180deg,var(--lt-yellow-hi),var(--lt-yellow-lo))!important;color:var(--lt-on-yellow)!important;box-shadow:0 6px 14px -6px rgba(0,0,0,.55)!important}
-html:root:root:root body .switch[aria-checked="true"],html:root:root:root body .settings-row[role="switch"][aria-checked="true"] .switch{box-shadow:0 6px 14px -8px rgba(215,230,0,.6)!important}
+html:root:root:root body .switch[aria-checked="true"],html:root:root:root body .settings-row[role="switch"][aria-checked="true"] .switch{box-shadow:0 6px 14px -8px rgba(229,20,27,.6)!important}
 html:root:root:root body img.omx-logo{box-shadow:0 6px 14px -8px rgba(0,0,0,.6)!important}
 html:root:root:root body .contact-avatar{background:linear-gradient(180deg,var(--lt-yellow-hi),var(--lt-yellow-lo))!important;color:var(--lt-on-yellow)!important}
 html:root:root:root body .hub-badges{background:var(--lt-card2)!important}
@@ -379,7 +379,7 @@ html:root:root:root body .wp-dots button{box-sizing:border-box;width:24px!import
 html:root:root:root body .wp-dots button[aria-current="true"]{width:40px!important}
 /* 16.2.0 — « check your e-mail » after sign-up */
 html:root:root:root body .ce-card{display:grid;gap:12px;text-align:center;justify-items:center}
-html:root:root:root body .ce-ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--lt-accent-soft,rgba(215,230,0,.14));color:var(--lt-link,#D7E600)}
+html:root:root:root body .ce-ic{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:var(--lt-accent-soft,rgba(229,20,27,.14));color:var(--lt-link,#E5141B)}
 html:root:root:root body .ce-t{font-size:22px;font-weight:700;margin:4px 0 0}
 html:root:root:root body .ce-p{color:var(--lt-ink2,#BBBBB3);font-size:15px;line-height:1.5;margin:0;overflow-wrap:anywhere}
 html:root:root:root body .ce-p.small{font-size:13px}

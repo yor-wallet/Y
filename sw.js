@@ -1,11 +1,11 @@
-/* DYT service worker (15.3.0) : coquille de l'application hors ligne + réception des notifications push.
+/* Amvora service worker (15.3.0) : coquille de l'application hors ligne + réception des notifications push.
    - Il ne met JAMAIS en cache le trafic Supabase / API / chaîne : soldes et transactions viennent toujours du serveur.
    - Réseau d'abord (toujours la dernière version quand on est en ligne), avec repli sur la copie locale si le réseau est absent ou trop lent.
    - Seules les réponses réussies (200) du même site sont gardées : une page d'erreur n'est jamais servie plus tard comme si c'était l'application.
    - Hors ligne : l'application démarre depuis la copie locale ; si elle n'existe pas encore, « offline.html » explique la situation.
    - Il ne touche JAMAIS aux ressources d'autres sites (client Supabase sur le CDN, WalletConnect, chaîne) : le navigateur les charge lui-même.
      (12.11.0 interceptait le client Supabase : la CSP bloquait ce rechargement par le service worker et l'application ne démarrait plus dès la 2e ouverture.) */
-const CACHE = 'fp-shell-v17.7.0';
+const CACHE = 'fp-shell-v17.8.0';
 const SLOW_MS = 4500;      /* au-delà, on sert la copie locale si on en a une */
 
 const SHELL = [
@@ -13,6 +13,7 @@ const SHELL = [
   'css/app.css', 'js/app.js',
   'assets/brand/logo-mark.svg', 'assets/brand/logo-mark-light.svg', 'assets/brand/om-wordmark-white.png', 'assets/brand/om-empty.svg', 'assets/brand/om-empty-light.svg', 'assets/brand/om-logo-horizontal.png', 'assets/brand/om-logo-horizontal-white.png', 'assets/brand/omr-symbol.svg', 'public/branding/om-wallet-favicon.svg', 'public/branding/apple-touch-icon.png',
   'assets/promo/promo-1-lime.jpg', 'assets/promo/promo-2-lime.jpg', 'assets/brand/dyt-mascot.webp', 'assets/brand/dyt-mascot-head.webp', 'assets/brand/dyt-wave.webp',
+  'assets/fonts/amvora/fonts.css', 'assets/fonts/amvora/ReadexPro-300-arabic.woff2', 'assets/fonts/amvora/ReadexPro-300-latin.woff2', 'assets/fonts/amvora/ReadexPro-300-latin-ext.woff2',
   'assets/fonts/sora-latin-var.woff2', 'assets/fonts/sora-latin-ext-var.woff2',
   'assets/fonts/tajawal-arabic-400.woff2', 'assets/fonts/tajawal-arabic-500.woff2', 'assets/fonts/tajawal-arabic-700.woff2', 'assets/fonts/tajawal-arabic-800.woff2',
   'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/apple-touch-icon.png',
@@ -96,7 +97,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; }
   catch (err) { try { d = { body: e.data.text() }; } catch (err2) { d = {}; } }
   if (!d || typeof d !== 'object') d = {};
-  const title = String(d.title || 'DYT').slice(0, 80);
+  const title = String(d.title || 'Amvora').slice(0, 80);
   const opts = {
     body: String(d.body || '').slice(0, 200),
     icon: 'assets/icons/icon-192.png',

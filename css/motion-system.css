@@ -106,8 +106,8 @@ html:root:root:root:root body #bottom-nav .nav-dock{position:relative}
 html:root:root:root:root body #bottom-nav .nav-ind{display:block!important;position:absolute;left:0;top:8px;bottom:auto;height:52px!important;border-radius:20px!important;
   border:0!important;transform-origin:0 50%;transition:opacity .2s ease!important;z-index:0;pointer-events:none;
   /* a drop of tinted glass: light from above and a hairline rim, which stretch with the drop */
-  background:linear-gradient(180deg,rgba(228,240,90,.19),rgba(215,230,0,.085) 72%)!important;
-  box-shadow:inset 0 1px 0 rgba(255,232,160,.20),inset 0 0 0 .5px rgba(228,240,90,.14)!important}
+  background:linear-gradient(180deg,rgba(255,59,59,.19),rgba(229,20,27,.085) 72%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,232,160,.20),inset 0 0 0 .5px rgba(255,59,59,.14)!important}
 html:root:root:root:root[data-theme="light"] body #bottom-nav .nav-ind{background:linear-gradient(180deg,rgba(150,108,0,.13),rgba(122,88,0,.075) 72%)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 .5px rgba(122,88,0,.12)!important}
 html:root:root:root:root body #bottom-nav .nav-item{position:relative;z-index:1}
@@ -219,7 +219,7 @@ html:root:root:root:root body :is(.lt-amt,.tr-amt,[data-amt]).lv-type{animation:
 /* ---------- 11. 16.8.0 — components as on the owner's « Next Level » board (colours and finish only; markup, sizes and motion unchanged) ---------- */
 /* bottom bar: the current tab's icon sits in a lime disc with a dark glyph, its label in the accent (board: « Accueil ») */
 html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta) .nav-ic{width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;transition:background-color .2s ease,color .2s ease,transform var(--m-snappy-d,360ms) var(--m-snappy,var(--m-out))}
-html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-ic{background:var(--lt-yellow);color:var(--lt-on-yellow);box-shadow:0 6px 16px -8px rgba(215,230,0,.75)}
+html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-ic{background:var(--lt-yellow);color:var(--lt-on-yellow);box-shadow:0 6px 16px -8px rgba(229,20,27,.75)}
 html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-ic svg{color:var(--lt-on-yellow)!important;stroke:var(--lt-on-yellow)!important}
 html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-lb{color:var(--lt-link)!important}
 html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta) .nav-lb{margin-top:-2px}
@@ -236,16 +236,16 @@ html:root:root:root:root[data-theme="light"] body .omx-chip.up{background:#34C75
 /* cards: a hairline of light on the top edge, as on the board's dark panels */
 html:root:root:root:root[data-theme="dark"] body :is(.omx-card,.settings-group,.rv-list,.ds-list,.hub-card,.card,.wd-card,.w-glass){box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important}
 /* the DYT mascot (owner's board, cut out as drawn) replaces the gold arch + coin on sign-in, sign-up and the 3rd welcome page; it does not move */
-html:root:root:root:root body :is(.w-auth-icon,.wp-third .wp-icon){background:url(../assets/brand/dyt-mascot.webp) center/contain no-repeat!important;animation:none!important;filter:drop-shadow(0 18px 34px rgba(215,230,0,.28))!important}
+html:root:root:root:root body :is(.w-auth-icon,.wp-third .wp-icon){background:url(../assets/brand/dyt-mascot.webp) center/contain no-repeat!important;animation:none!important;filter:drop-shadow(0 18px 34px rgba(229,20,27,.28))!important}
 html:root:root:root:root body :is(.w-auth-icon,.wp-third .wp-icon)::before,html:root:root:root:root body :is(.w-auth-icon,.wp-third .wp-icon)::after{display:none!important;content:none!important}
 html:root:root:root:root body .w-auth-icon{width:min(56vw,220px)!important;aspect-ratio:398/702!important;height:auto!important;margin:0 auto 10px!important}
 html:root:root:root:root body .wp-third .wp-icon{width:min(48vw,200px)!important;aspect-ratio:398/702!important;height:auto!important}
 html:root:root:root:root body :is(.w-emblem,.w-promo-art){background-image:url(../assets/brand/dyt-mascot-head.webp)!important}
 /* start-up screen: black (ivory) page, a soft lime light, the DYT icon, a lime progress line — no blue left */
 html:root:root:root:root body #splash{background:var(--lt-bg)!important;color:var(--lt-ink)!important}
-html:root:root:root:root body .sp2{background:radial-gradient(70% 45% at 50% 38%,rgba(215,230,0,.16),rgba(215,230,0,0) 70%)!important}
-html:root:root:root:root body .sp2::before{background:radial-gradient(circle,rgba(215,230,0,.14),rgba(215,230,0,0) 64%)!important}
-html:root:root:root:root body .sp2-mark.sp2-dyt{width:min(34vw,148px);height:auto;border-radius:0;filter:drop-shadow(0 16px 30px rgba(215,230,0,.25))!important}
+html:root:root:root:root body .sp2{background:radial-gradient(70% 45% at 50% 38%,rgba(229,20,27,.16),rgba(229,20,27,0) 70%)!important}
+html:root:root:root:root body .sp2::before{background:radial-gradient(circle,rgba(229,20,27,.14),rgba(229,20,27,0) 64%)!important}
+html:root:root:root:root body .sp2-mark.sp2-dyt{width:min(34vw,148px);height:auto;border-radius:0;filter:drop-shadow(0 16px 30px rgba(229,20,27,.25))!important}
 html:root:root:root:root body .sp2-word{color:var(--lt-ink)!important;font-weight:800}
 html:root:root:root:root body .sp2-word span{display:block;margin-top:6px;font-size:13px;line-height:18px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--lt-link)!important}
 html:root:root:root:root body .sp2-tag{color:var(--lt-ink2)!important}
@@ -258,27 +258,27 @@ html:root:root:root:root body .sp2-bar i{background:var(--lt-yellow)!important}
 html:root:root:root:root body .wp-art{position:absolute;left:0;right:0;top:0;height:52%;display:grid;place-items:center;padding-top:calc(58px + env(safe-area-inset-top,0px));
   transform:translate3d(var(--wp-par,0px),0,0);transition:transform .75s var(--w-ease);will-change:transform;overflow:visible;pointer-events:none}
 html:root:root:root:root body .wp-halo{position:absolute;left:50%;top:56%;width:min(130vw,620px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(closest-side,rgba(215,230,0,.26),rgba(215,230,0,.08) 55%,rgba(215,230,0,0))}
+  background:radial-gradient(closest-side,rgba(229,20,27,.26),rgba(229,20,27,.08) 55%,rgba(229,20,27,0))}
 html:root:root:root:root body .wp-wavelight{position:absolute;left:-12%;width:124%;height:auto;bottom:-40px;opacity:.95;z-index:0}
 html:root:root:root:root body .wp-card{position:relative;z-index:1;height:min(calc(var(--art-h,440px) - 70px - env(safe-area-inset-top,0px)),400px);width:auto;max-width:72vw;object-fit:contain;border-radius:8.04%/4.56%;
-  box-shadow:0 26px 60px -24px rgba(215,230,0,.45),0 30px 50px -30px rgba(0,0,0,.9);transform:translate3d(0,16px,0) scale(.97);opacity:.4;transition:transform .8s var(--w-ease),opacity .5s ease}
+  box-shadow:0 26px 60px -24px rgba(229,20,27,.45),0 30px 50px -30px rgba(0,0,0,.9);transform:translate3d(0,16px,0) scale(.97);opacity:.4;transition:transform .8s var(--w-ease),opacity .5s ease}
 html:root:root:root:root body .wp-head{position:relative;z-index:1;width:min(44vw,190px);height:auto;margin-top:-16%;border-radius:19.7%;
-  box-shadow:0 22px 50px -22px rgba(215,230,0,.5),0 26px 44px -28px rgba(0,0,0,.9);transform:translate3d(0,16px,0) scale(.97);opacity:.4;transition:transform .8s var(--w-ease),opacity .5s ease}
+  box-shadow:0 22px 50px -22px rgba(229,20,27,.5),0 26px 44px -28px rgba(0,0,0,.9);transform:translate3d(0,16px,0) scale(.97);opacity:.4;transition:transform .8s var(--w-ease),opacity .5s ease}
 html:root:root:root:root body .wp-slide.on :is(.wp-card,.wp-head){transform:none;opacity:1}
 html:root:root:root:root body .wp-acts{position:absolute;z-index:2;left:0;right:0;bottom:14%;display:flex;justify-content:center;gap:clamp(18px,7vw,34px)}
 html:root:root:root:root body .wp-act{display:flex;flex-direction:column;align-items:center;gap:8px;transform:translate3d(0,18px,0);opacity:0;transition:transform .7s var(--w-ease),opacity .5s ease}
 html:root:root:root:root body .wp-slide.on .wp-act{transform:none;opacity:1}
 html:root:root:root:root body .wp-slide.on .wp-act:nth-child(2){transition-delay:.06s}
 html:root:root:root:root body .wp-slide.on .wp-act:nth-child(3){transition-delay:.12s}
-html:root:root:root:root body .wp-act i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#D7E600;color:#090909;box-shadow:0 10px 24px -10px rgba(215,230,0,.8)}
-html:root:root:root:root body .wp-act i svg{color:#090909;stroke:#090909}
+html:root:root:root:root body .wp-act i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#E5141B;color:#FFFFFF;box-shadow:0 10px 24px -10px rgba(229,20,27,.8)}
+html:root:root:root:root body .wp-act i svg{color:#FFFFFF;stroke:#FFFFFF}
 html:root:root:root:root body .wp-act b{font-size:13px;font-weight:700;color:#F5F5F0}
 html:root:root:root:root body .wp-chip{position:absolute;z-index:2;left:50%;bottom:9%;display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 7px;border-radius:999px;white-space:nowrap;
-  background:#1A2A08;border:1px solid rgba(139,201,0,.35);color:#D7E600;font-size:14px;font-weight:700;box-shadow:0 12px 26px -14px rgba(0,0,0,.9);
+  background:#1A2A08;border:1px solid rgba(139,201,0,.35);color:#E5141B;font-size:14px;font-weight:700;box-shadow:0 12px 26px -14px rgba(0,0,0,.9);
   transform:translate3d(-50%,14px,0);opacity:0;transition:transform .7s .1s var(--w-ease),opacity .5s .1s ease}
 html:root:root:root:root body .wp-slide.on .wp-chip{transform:translate3d(-50%,0,0);opacity:1}
-html:root:root:root:root body .wp-chip i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#D7E600}
-html:root:root:root:root body .wp-chip i svg{color:#090909;stroke:#090909;stroke-width:3}
+html:root:root:root:root body .wp-chip i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#E5141B}
+html:root:root:root:root body .wp-chip i svg{color:#FFFFFF;stroke:#FFFFFF;stroke-width:3}
 /* the card and the corner buttons: solid, no backdrop blur (it would be recomputed every frame while the pages slide) */
 html:root:root:root:root body .wp-glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#111111!important}
 html:root:root:root:root body :is(.wp-skip,.wp-langs button){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(22,22,22,.92)!important}
@@ -287,7 +287,7 @@ html:root:root:root:root body .wp-track{will-change:transform}
 /* start-up screen leaves with opacity + transform only (the blur it had is a full-screen repaint per frame) */
 html:root:root:root:root body #splash.is-hidden{filter:none!important}
 /* sign-in hero: glow drawn with a shadow on the rounded box, not a filter */
-html:root:root:root:root body .w-auth-icon{filter:none!important;border-radius:8.04%/4.56%;box-shadow:0 22px 50px -24px rgba(215,230,0,.45)}
+html:root:root:root:root body .w-auth-icon{filter:none!important;border-radius:8.04%/4.56%;box-shadow:0 22px 50px -24px rgba(229,20,27,.45)}
 @media (prefers-reduced-motion:reduce){
   html:root:root:root:root body :is(.wp-art,.wp-card,.wp-head,.wp-act,.wp-chip){transition:none!important}
 }
@@ -492,7 +492,7 @@ html:root:root:root:root[data-theme="light"] body .btn-secondary.btn-secondary{b
 html:root:root:root:root body :is(.topbar-back,.w-sq,.hub-circ,.rv-circ){width:44px!important;height:44px!important;min-width:44px;border-radius:50%!important;display:inline-grid!important;place-items:center;padding:0!important}
 html:root:root:root:root body :is(.topbar-back,.w-sq,.hub-circ,.rv-circ) svg{stroke-width:2.25!important}
 /* primary: a soft reflection on top of the lime, like tinted glass */
-html:root:root:root:root body :is(.btn-primary,a.btn.btn-primary){min-height:52px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 .5px rgba(0,0,0,.25),0 10px 28px -10px rgba(215,230,0,.45)!important}
+html:root:root:root:root body :is(.btn-primary,a.btn.btn-primary){min-height:52px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 .5px rgba(0,0,0,.25),0 10px 28px -10px rgba(229,20,27,.45)!important}
 /* states: pressed = scale .96 in 120 ms then a spring back; disabled 40 %; keyboard focus = 3 px lime ring offset 2 px */
 html:root:root:root:root body :is(.btn,.topbar-back,.w-sq,.hub-circ,.rv-circ){transition:transform 120ms var(--spring-snappy),opacity 120ms,background-color .2s!important}
 html:root:root:root:root body :is(.btn,.topbar-back,.w-sq,.hub-circ,.rv-circ):is(.m-down,:active){transform:scale(.96)!important}
@@ -511,8 +511,8 @@ html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta) .nav-ic,html:r
 html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-ic svg{color:var(--lt-link)!important;stroke:currentColor!important}
 html:root:root:root:root body #bottom-nav .nav-item:not(.nav-cta)[aria-current="page"] .nav-lb{color:var(--lt-link)!important}
 html:root:root:root:root body #bottom-nav .nav-ind{display:block!important;top:5px!important;height:54px!important;border-radius:999px!important;
-  background:linear-gradient(180deg,rgba(215,230,0,.30),rgba(215,230,0,.14))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(215,230,0,.35)!important}
-html:root:root:root:root[data-theme="light"] body #bottom-nav .nav-ind{background:linear-gradient(180deg,rgba(215,230,0,.55),rgba(215,230,0,.30))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(94,107,0,.25)!important}
+  background:linear-gradient(180deg,rgba(229,20,27,.30),rgba(229,20,27,.14))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(229,20,27,.35)!important}
+html:root:root:root:root[data-theme="light"] body #bottom-nav .nav-ind{background:linear-gradient(180deg,rgba(229,20,27,.55),rgba(229,20,27,.30))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 .5px rgba(94,107,0,.25)!important}
 /* Markets: quick links to Spot and Networks (they left the bottom bar) — tinted buttons (kit §4) */
 html:root:root:root:root body .mk-links{display:flex;gap:8px;margin:2px 0 12px}
 html:root:root:root:root body .btn-tinted{background:color-mix(in srgb,var(--lt-yellow) 15%,transparent)!important;color:var(--lt-link)!important;border:0!important;box-shadow:none!important;min-height:44px;padding:0 18px;border-radius:999px!important;font-weight:600}
@@ -561,14 +561,14 @@ html[lang="ar"] .kg-h{letter-spacing:0;text-transform:none;font-size:14px}
 .ks-ths{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ks-th{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;color:var(--lt-ink);padding:4px}
 .ks-th b{font:500 14px/18px var(--ios-sans)}
-.ks-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--lt-edge);display:grid;place-items:center;color:#090909}
+.ks-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--lt-edge);display:grid;place-items:center;color:#FFFFFF}
 .ks-th[aria-pressed="true"] .ks-dot{background:var(--lt-yellow);border-color:var(--lt-yellow)}
 .ks-ph{position:relative;width:78px;height:128px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1.5px var(--lt-edge);display:flex;flex-direction:column;gap:6px;padding:14px 8px 8px;background:#F2F2F7}
-.ks-ph i{display:block;height:16px;border-radius:5px;background:#fff}.ks-ph i:first-child{height:26px;background:#D7E600}
-.ks-ph-dark{background:#000}.ks-ph-dark i{background:#1C1C1E}.ks-ph-dark i:first-child{background:#D7E600}
-.ks-ph-system{background:linear-gradient(115deg,#F2F2F7 50%,#000 50%)}.ks-ph-system i{background:linear-gradient(115deg,#fff 50%,#1C1C1E 50%)}.ks-ph-system i:first-child{background:#D7E600}
+.ks-ph i{display:block;height:16px;border-radius:5px;background:#fff}.ks-ph i:first-child{height:26px;background:#E5141B}
+.ks-ph-dark{background:#000}.ks-ph-dark i{background:#1C1C1E}.ks-ph-dark i:first-child{background:#E5141B}
+.ks-ph-system{background:linear-gradient(115deg,#F2F2F7 50%,#000 50%)}.ks-ph-system i{background:linear-gradient(115deg,#fff 50%,#1C1C1E 50%)}.ks-ph-system i:first-child{background:#E5141B}
 .ks-ph[class*=ks-ph-]::after{content:"";position:absolute;top:5px;left:50%;width:22px;height:6px;margin-left:-11px;border-radius:99px;background:#000;opacity:.8}
 .ks-sl{display:flex;align-items:center;gap:12px;padding:6px 4px}.ks-sl small{color:var(--lt-ink2);font-size:13px;white-space:nowrap}
-.ks-sl input[type=range]{flex:1;accent-color:#D7E600;height:32px}
+.ks-sl input[type=range]{flex:1;accent-color:#E5141B;height:32px}
 .btn-danger-fill{background:var(--lt-neg)!important;color:#fff!important;width:100%;min-height:52px;border-radius:999px;border:0;font-weight:600}
 html:root:root:root:root body #settings.kit-set .settings-row > .tile, html:root:root:root:root body #settings .kit-set .settings-row > .tile{display:grid!important}

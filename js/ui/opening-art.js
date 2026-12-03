@@ -2,7 +2,7 @@
 
 /* ============================================================
    OPENING ART (13.0.0) — splash + the four illustrations of the introduction.
-   DYT (13.2.0): the OM monogram on a translucent glass tile, sky-blue gradients on white.
+   Amvora (13.2.0): the OM monogram on a translucent glass tile, sky-blue gradients on white.
    No external image. Animations live in css/ui.css (section 13); with "reduce motion" every drawing is already in its final state.
    API (unchanged): OpeningArt.splash(lang), OpeningArt.hero(i), OpeningArt.DEFS, OpeningArt.count.
    ============================================================ */
@@ -23,9 +23,9 @@ const OpeningArt = (() => {
   function splash(lang){
     lang = lang || (typeof LANG === 'string' ? LANG : 'en');
     const ar = lang === 'ar';
-    return '<div class="sp2" role="img" aria-label="' + (ar ? 'DYT' : 'DYT') + '">' +
-      '<img class="sp2-mark sp2-dyt" src="assets/icons/icon-512.png" alt="" width="148" height="148" decoding="async">' +   /* 16.8.0: the DYT icon (owner's logo) */
-      '<div class="sp2-word" aria-hidden="true">DYT <span>Dream You Trade</span></div>' +
+    return '<div class="sp2" role="img" aria-label="' + (ar ? 'Amvora' : 'Amvora') + '">' +
+      '<img class="sp2-mark sp2-dyt" src="assets/icons/icon-512.png" alt="" width="148" height="148" decoding="async">' +   /* 16.8.0: the Amvora icon (owner's logo) */
+      '<div class="sp2-word" aria-hidden="true">Amvora</div>' +
       '<p class="sp2-tag">' + esc(SPLASH_TXT[lang] || SPLASH_TXT.en) + '</p>' +
       '<span class="sp2-bar" aria-hidden="true"><i></i></span></div>';
   }

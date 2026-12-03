@@ -151,7 +151,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(r.theme, 'dark');
     assert.equal(r.bg, 'rgb(0, 0, 0)');
     assert.equal(r.col, 'rgb(255, 255, 255)');
-    assert.match(r.tileBg, /rgba\(215, 230, 0/);   /* the lime-tinted glass pill under the current tab */
+    assert.match(r.tileBg, /rgba\(229, 20, 27/);   /* the lime-tinted glass pill under the current tab */
     assert.equal(r.tileRadius, '999px');
     assert.ok(r.tileInk);                                  /* dark glyph ON the yellow */
     assert.equal(r.actBg, 'rgb(44, 44, 46)');                                    /* dark rounded action tiles */
@@ -162,7 +162,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
       tile: getComputedStyle(document.querySelector('#bottom-nav .nav-ind')).backgroundImage }));
     assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(242, 242, 247)'); assert.equal(r.col, 'rgb(0, 0, 0)');
-    assert.match(r.tile, /rgba\(215, 230, 0/);
+    assert.match(r.tile, /rgba\(229, 20, 27/);
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });
   await ok('sans réglage enregistré, l’application s’ouvre en noir et jaune (sombre par défaut)', async () => {

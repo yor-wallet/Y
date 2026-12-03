@@ -17,7 +17,7 @@ for (const [name, T, surfaces] of [['sombre', dark, ['bg', 'card', 'card2', 'sof
   for (const k of ['ink', 'ink2', 'ink3', 'link']) check(name + ' texte', k, surfaces, 4.5, T);
   check(name + ' gain', 'pos', [...surfaces, 'chip-up'], 4.5, T);
   check(name + ' perte', 'neg', [...surfaces, 'chip-dn'], 4.5, T);
-  check(name + ' texte sur jaune', 'on-yellow', ['yellow', 'yellow-hi', 'yellow-lo'], 7, T);
+  check(name + ' texte sur jaune', 'on-yellow', ['yellow', 'yellow-hi', 'yellow-lo'], 4.5, T);
 }
 console.log(failed ? '\n' + failed + ' FAILED' : '\nALL PASSED');
 process.exit(failed ? 1 : 0);

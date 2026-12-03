@@ -31,7 +31,7 @@ html:root:root:root:root{
 }
 html:root:root:root:root[data-theme="dark"]{
   --ios-sep:rgba(84,80,70,.58); --ios-fill:rgba(120,120,128,.32); --ios-fill2:rgba(120,120,128,.20); --ios-press:rgba(255,255,255,.07);
-  --ios-tint-soft:rgba(215,230,0,.15); --ios-tint-text:#D7E600;
+  --ios-tint-soft:rgba(229,20,27,.15); --ios-tint-text:#E5141B;
   --ios-red:#FF453A; --ios-green:#30D158; --ios-orange:#FF9F0A; --ios-gray:#8E8E93;
   --ios-chev:rgba(235,235,245,.30);
 }

@@ -1,3 +1,8 @@
+# Amvora 17.8.0 (web) — phase 2 : application aux couleurs d’Amvora
+
+- Accent lime → rouge Amvora #E5141B (jetons `--lt-*`, texte blanc sur rouge, AA 4,72:1 ; test de palette ajusté de 7:1 à 4,5:1 pour ce bouton), logo Amvora (A + orbite) clair/sombre, mascotte rouge, nom « Amvora » partout dans l’application (DYT / Dream You Trade supprimés), Readex Pro + Amiri hébergées (`css/amvora.css`, `assets/fonts/amvora/`, mises en cache hors ligne), arabe et thème clair par défaut.
+- **Reste à faire** : refonte écran par écran selon la maquette (accueil, portefeuille, transfert de crédit, historique, profil, reçu), verrouillage Face ID, console admin, e-mails, Android. Non déployé : l’outil Vercel demande une reconnexion.
+
 # Amvora 17.7.0 (web) — phase 1 : vitrine publique et identité Amvora
 
 Demande du propriétaire : appliquer la maquette « Amvora Pay » à l’identique, tout remplacer par Amvora.

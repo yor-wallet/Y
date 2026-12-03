@@ -1,0 +1,11 @@
+/* Amvora 17.8.0 — identité de la maquette « Amvora Pay » : Readex Pro (Amiri pour les citations), rouge #E5141B, verre.
+   Chargée en dernier. Les jetons de couleur sont dans noirjaune.css (--lt-*, « yellow » = l'unique accent, désormais rouge). */
+html:root:root:root{
+  --font:'Readex Pro',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --font-ui:var(--font); --font-num:var(--font); --font-ar:'Readex Pro','Amiri',system-ui,sans-serif;
+  --w-font:var(--font); --w-font-ar:var(--font-ar);
+  --ios-sans:var(--font); --ios-sans-ar:var(--font-ar);
+}
+html:root:root:root body,html:root:root:root body :is(button,input,select,textarea){font-family:var(--font)}
+html:root:root:root[dir="rtl"] body,html:root:root:root[dir="rtl"] body :is(button,input,select,textarea){font-family:var(--font-ar)}
+html:root:root:root body :is(blockquote,.quote,.amv-quote){font-family:'Amiri','Readex Pro',serif}

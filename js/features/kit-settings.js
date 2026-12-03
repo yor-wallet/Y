@@ -9,15 +9,15 @@ const KitSettings = (() => {
   const TXT = {
     en: { me: 'Personal information', acc: 'Account', sec: 'Security', pref: 'Preferences', help: 'Help', about: 'About', id: 'Identity verification', qr: 'My receiving QR code', pin: '6-digit code', pw: 'Password', dev: 'Devices and sessions',
       look: 'Appearance', glass: 'Glass effect', lang: 'Language', cur: 'Display currency', notif: 'Notifications', hc: 'Help centre', sup: 'Contact support', rep: 'Report a problem', terms: 'Terms and policies', priv: 'Privacy', risk: 'Risk warning', ver: 'App version',
-      auto: 'Automatic', light: 'Light', dark: 'Dark', ultra: 'Ultra clear', tinted: 'Tinted', glassD: 'Transparency of the glass bars and buttons', out: 'Sign out', outQ: 'Sign out of DYT?', outD: 'You will need your e-mail and password to sign in again.', cancel: 'Cancel',
+      auto: 'Automatic', light: 'Light', dark: 'Dark', ultra: 'Ultra clear', tinted: 'Tinted', glassD: 'Transparency of the glass bars and buttons', out: 'Sign out', outQ: 'Sign out of Amvora?', outD: 'You will need your e-mail and password to sign in again.', cancel: 'Cancel',
       riskT: 'Crypto prices are volatile: the value of your assets can fall as well as rise. Only use money you can afford to lose.', verified: 'Verified', soon: 'Not verified', copy: 'Copy ID', sess: 'Sessions', bank: 'Bank accounts', net: 'Networks', conf: 'Confirm before sending', vib: 'Vibration', desk: 'Desktop layout' },
     fr: { me: 'Informations personnelles', acc: 'Compte', sec: 'Sécurité', pref: 'Préférences', help: 'Aide', about: 'À propos', id: 'Vérification d’identité', qr: 'Mon QR de réception', pin: 'Code à 6 chiffres', pw: 'Mot de passe', dev: 'Appareils et sessions',
       look: 'Apparence', glass: 'Effet verre', lang: 'Langue', cur: 'Devise d’affichage', notif: 'Notifications', hc: 'Centre d’aide', sup: 'Contacter le support', rep: 'Signaler un problème', terms: 'Conditions et politiques', priv: 'Confidentialité', risk: 'Avertissement sur les risques', ver: 'Version de l’app',
-      auto: 'Automatique', light: 'Clair', dark: 'Sombre', ultra: 'Ultra clair', tinted: 'Teinté', glassD: 'Transparence des barres et boutons en verre', out: 'Se déconnecter', outQ: 'Se déconnecter de DYT ?', outD: 'Il faudra votre e-mail et votre mot de passe pour vous reconnecter.', cancel: 'Annuler',
+      auto: 'Automatique', light: 'Clair', dark: 'Sombre', ultra: 'Ultra clair', tinted: 'Teinté', glassD: 'Transparence des barres et boutons en verre', out: 'Se déconnecter', outQ: 'Se déconnecter de Amvora ?', outD: 'Il faudra votre e-mail et votre mot de passe pour vous reconnecter.', cancel: 'Annuler',
       riskT: 'Les prix des cryptos sont volatils : la valeur de vos actifs peut baisser comme monter. N’utilisez que de l’argent que vous pouvez vous permettre de perdre.', verified: 'Vérifié', soon: 'Non vérifié', copy: 'Copier l’ID', sess: 'Sessions', bank: 'Comptes bancaires', net: 'Réseaux', conf: 'Confirmer avant l’envoi', vib: 'Vibration', desk: 'Mise en page bureau' },
     ar: { me: 'المعلومات الشخصية', acc: 'الحساب', sec: 'الأمان', pref: 'التفضيلات', help: 'المساعدة', about: 'حول', id: 'التحقق من الهوية', qr: 'رمز QR للاستلام', pin: 'الرمز السري من 6 أرقام', pw: 'كلمة المرور', dev: 'الأجهزة والجلسات',
       look: 'المظهر', glass: 'تأثير الزجاج', lang: 'اللغة', cur: 'عملة العرض', notif: 'الإشعارات', hc: 'مركز المساعدة', sup: 'التواصل مع الدعم', rep: 'الإبلاغ عن مشكلة', terms: 'الشروط والسياسات', priv: 'الخصوصية', risk: 'تنبيه المخاطر', ver: 'إصدار التطبيق',
-      auto: 'تلقائي', light: 'فاتح', dark: 'داكن', ultra: 'شفاف جدًا', tinted: 'ملوّن', glassD: 'شفافية الأشرطة والأزرار الزجاجية', out: 'تسجيل الخروج', outQ: 'تسجيل الخروج من DYT؟', outD: 'ستحتاج إلى بريدك الإلكتروني وكلمة مرورك لتسجيل الدخول من جديد.', cancel: 'إلغاء',
+      auto: 'تلقائي', light: 'فاتح', dark: 'داكن', ultra: 'شفاف جدًا', tinted: 'ملوّن', glassD: 'شفافية الأشرطة والأزرار الزجاجية', out: 'تسجيل الخروج', outQ: 'تسجيل الخروج من Amvora؟', outD: 'ستحتاج إلى بريدك الإلكتروني وكلمة مرورك لتسجيل الدخول من جديد.', cancel: 'إلغاء',
       riskT: 'أسعار العملات الرقمية متقلبة: قد تنخفض قيمة أصولك كما قد ترتفع. استخدم فقط مبلغًا يمكنك تحمّل خسارته.', verified: 'موثّق', soon: 'غير موثّق', copy: 'نسخ المعرّف', sess: 'الجلسات', bank: 'الحسابات المصرفية', net: 'الشبكات', conf: 'التأكيد قبل الإرسال', vib: 'الاهتزاز', desk: 'تخطيط سطح المكتب' }
   };
   const k = key => (TXT[LANG] || TXT.en)[key] || TXT.en[key] || key;
@@ -125,7 +125,7 @@ const KitSettings = (() => {
     if (a === 'look') openLook(); else if (a === 'glass') openGlass(); else if (a === 'lang') openLang(); else if (a === 'cur') openCur(); else if (a === 'risk') openRisk(); else if (a === 'logout') openLogout();
     else if (a === 'password') { try { openRecovery(); } catch (er) {} }
     else if (a === 'support') location.href = 'mailto:' + SUPPORT;
-    else if (a === 'report') location.href = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('DYT — ' + k('rep'));
+    else if (a === 'report') location.href = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('Amvora — ' + k('rep'));
   }
   document.addEventListener('click', onClick);
   return { render, glassGet };
