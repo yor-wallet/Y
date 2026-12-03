@@ -1,0 +1,49 @@
+/* Amvora 18.0.0 — la coque Amvora (écrans de la maquette) sur l'accueil, avec les VRAIES données
+   - visible sur l'accueil d'une personne connectée, cachée ailleurs ; aucune donnée d'exemple de la maquette
+   - nom, soldes, historique réels ; les opérations d'argent ouvrent les écrans réels
+   - fonction absente côté serveur : la dernière étape dit « Bientôt disponible », rien n'est débité, aucun reçu */
+import assert from 'node:assert/strict';
+import { serve, launch, openApp } from './harness.mjs';
+const { srv, url } = await serve(); const browser = await launch();
+let failed = 0;
+const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
+console.log('\n[coque Amvora]');
+const { page, logs } = await openApp(browser, url, { lang: 'fr', amv: true });
+await page.waitForTimeout(3000);
+const fr = page.frame({ url: /\/amv\// });
+const on = () => page.evaluate(() => document.getElementById('amv-frame').classList.contains('on'));
+await ok('affichée sur l’accueil, avec le vrai nom et sans données d’exemple', async () => {
+  assert.ok(fr, 'cadre /amv/'); assert.equal(await on(), true);
+  const txt = await fr.evaluate(() => document.body.innerText);
+  const name = await page.evaluate(() => { const p = Runtime.profile || {}; return String(p.displayName || p.firstName || ''); });
+  assert.ok(name && txt.includes(name.split(' ')[0]), 'nom réel');
+  assert.doesNotMatch(txt, /Adam|5,477|Salim\b.*9123|ADAM26/);
+});
+await ok('historique réel : autant de lignes que d’opérations visibles', async () => {
+  await fr.locator('#tabbar [data-n="3"]').click(); await page.waitForTimeout(800);
+  const n = await fr.locator('#hl [data-act="rcpt"]').count();
+  const real = await page.evaluate(() => visibleTransactions(Runtime.transactions || []).length);
+  assert.equal(n, Math.min(real, 200));
+  await fr.locator('#tabbar [data-n="0"]').click(); await page.waitForTimeout(600);
+});
+await ok('Échanger ouvre le vrai Swap, l’accueil ramène la coque', async () => {
+  await fr.locator('.qa [data-act="swap"]').click(); await page.waitForTimeout(900);
+  assert.equal(await page.evaluate(() => R.current()), 'exchange'); assert.equal(await on(), false);
+  await page.evaluate(() => R.go('home')); await page.waitForTimeout(700);
+  assert.equal(await on(), true);
+});
+await ok('crédit (client) : la dernière étape dit « Bientôt disponible », aucun reçu', async () => {
+  await fr.locator('.qa [data-act="transfer"]').click(); await page.waitForTimeout(800);
+  await fr.locator('#num').fill('92888435'); await fr.locator('[data-act="to-next"]').click(); await page.waitForTimeout(800);
+  await fr.locator('[data-act="quick"][data-v="2"]').click(); await fr.locator('[data-act="amt-review"]').click(); await page.waitForTimeout(800);
+  const kb = await fr.locator('#sl .knob').boundingBox(), sw = (await fr.locator('#sl').boundingBox()).width;
+  await page.mouse.move(kb.x + 5, kb.y + 5); await page.mouse.down(); await page.mouse.move(kb.x + sw, kb.y + 5, { steps: 12 }); await page.mouse.up();
+  await page.waitForTimeout(3200);
+  const bs = await fr.locator('#bs').innerText();
+  assert.match(bs, /Bientôt disponible/); assert.match(bs, /Aucun montant/);
+  assert.equal(await fr.locator('.sheet.rc').count(), 0);
+});
+await ok('aucune erreur de page', async () => { assert.deepEqual(logs, []); });
+await browser.close(); srv.close();
+if (failed) { console.log(`\n${failed} FAILED`); process.exit(1); }
+console.log('\nall passed');

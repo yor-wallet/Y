@@ -111,6 +111,7 @@ const AMVShell = (() => {
   function onRoute(id){ if (id === 'home' && signedIn()) show(); else hide(); }
   function init(){
     if (typeof FEATURES !== 'undefined' && FEATURES.amvShell === false) return;
+    if (window.__noAmvShell) return;   /* tests of the classic screens underneath (tests/ux/harness.mjs) */
     try { R.on(info => onRoute(info.id)); } catch(e){}
     setInterval(() => { if (frame && frame.classList.contains('on') && !document.hidden){ syncLook(); } }, 1500);
     /* balances, prices and history change on the server: the screens follow */

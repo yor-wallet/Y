@@ -61,6 +61,7 @@ export async function openApp(browser, base, opts = {}){
   });
   const page = await ctx.newPage();
   const logs = []; page.on('pageerror', e => logs.push('PAGEERROR ' + e.message)); page.on('console', m => { if (m.type() === 'error') logs.push('console.error ' + m.text()); });
+  if (!opts.amv) await page.addInitScript(() => { window.__noAmvShell = 1; });   /* 18.0.0: the Amvora shell covers Home; classic-screen tests look underneath */
   await page.addInitScript(() => { document.addEventListener('securitypolicyviolation', e => console.error('CSP violation: ' + e.violatedDirective + ' ' + e.blockedURI)); });
   await page.route('**/*', route => {
     const u = route.request().url();
