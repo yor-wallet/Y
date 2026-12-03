@@ -21,7 +21,7 @@ const cur = page => page.evaluate(() => R.current());
     await fr.page.waitForURL(/\/welcome$/, { timeout: 15000 }).catch(() => {});
     await ok('première ouverture : le site de présentation s’affiche (et non un écran de l’application)', async () => {
       assert.match(fr.page.url(), /\/welcome$/);
-      assert.ok(await fr.page.locator('a[href="/#/signup"]').count() >= 1, 'un bouton « créer mon compte » vers l’application');
+      assert.ok(await fr.page.locator('a[href$="/#/signup"]').count() >= 1, 'un bouton « créer mon compte » vers l’application');
     });
     await ok('« Créer mon compte » du site ouvre l’inscription ; la visite suivante va à la connexion', async () => {
       await fr.page.evaluate(() => { location.href = '/#/signup'; }); await fr.page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'signup', null, { timeout: 15000 });
