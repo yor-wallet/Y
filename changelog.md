@@ -1,3 +1,11 @@
+# Amvora 20.4.0 — les écrans de la maquette, à l'identique, avec tous les soldes réels
+
+- **Choix du propriétaire (03/12)** : « applique exactement tout ce qu'il y a dans la maquette », sur la 20.3.0 et **avec tous les soldes**. Les cinq onglets de la maquette (Accueil · Wallet · Télécom · Historique · Profil) tournent tels quels dans `/amv/` (cadre de même origine, plein écran au-dessus de l'accueil, seulement en style Amvora et pour une personne connectée ; le verrouillage reste au-dessus). Code : `amv/amv-app.js` est **généré** depuis la maquette par `python3 -I tools/amvora/make-amv.py` (remplacements exacts, arrêt si un motif ne correspond plus).
+- `js/features/amv-bridge.js` (`window.AMVBridge`) : nom, **tous les soldes** (comptes OMR / AED au cours officiel **et** cryptos), prix en direct, historique et statuts réels. Aucune donnée d'exemple de la maquette (Adam, contacts, factures, carte, code 650650).
+- L'argent réel passe par les écrans de l'application et leurs contrôles : Échanger → `exchange`, Recevoir → `deposit`, Retirer → `withdraw`, Crédit (administrateur) → `topup`, Factures (administrateur) → `admin-bills`. Ce que le serveur ne fait pas pour un client (crédit, factures, retrait banque/carte, parrainage) garde l'écran de la maquette, mais la dernière étape dit « Bientôt disponible — aucun montant n'a été débité » (aucun faux reçu).
+- En-têtes : `frame-ancestors 'self'`, `frame-src 'self' …`, `X-Frame-Options: SAMEORIGIN` (même site seulement ; `vercel.json` puis `node tools/vercel-to-cloudflare.mjs`).
+- Tests : `tests/ux/amv.test.mjs` ; `harness.mjs` coupe la coque pour les tests des écrans classiques (`opts.amv` la garde).
+
 # DYT → Amvora 20.3.0 — la maquette « Amvora Pay » appliquée à l'application
 
 - **Source** : le zip du propriétaire (`Amvora_Pay___Maquette.zip`, 03/12/2026) : marque Amvora, rouge · noir · blanc, Liquid Glass, galaxie animée, mascotte Amvo, police Readex Pro. Style par défaut (`<html data-skin="amvora">`) ; **Réglages → Apparence → Style → DYT** rend l'ancien look (clé `fp_skin`).
