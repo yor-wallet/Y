@@ -94,6 +94,11 @@ D.soon_buddy=['برنامج الدعوة سيتوفر قريباً.','Le parrain
 D.ok_got=['حسناً','Compris','Got it'];
 D.set_s=['الرمز، التحقق بخطوتين، الأجهزة','Code, double vérification, appareils','Code, two-step check, devices'];
 D.logout=['تسجيل الخروج','Se déconnecter','Sign out'];
+D.a_buy=['شراء','Acheter','Buy'];D.a_sell=['بيع','Vendre','Sell'];D.a_hist=['السجل','Historique','History'];
+D.cs_buy=['شراء','Acheter','Buy'];D.cs_buy_d=['ادفع من رصيد حسابك','Payer avec le solde de votre compte','Pay with your account balance'];
+D.cs_sell=['بيع','Vendre','Sell'];D.cs_sell_d=['استلم على رصيد حسابك','Recevoir sur le solde de votre compte','Receive to your account balance'];
+D.cs_swap=['مبادلة','Échanger','Swap'];D.cs_swap_d=['حوّل بين العملات الرقمية','Convertir entre cryptos','Convert between cryptos'];
+D.cs_recv=['استلام','Recevoir','Receive'];D.cs_recv_d=['إيداع من محفظة أخرى','Déposer depuis une autre adresse','Deposit from another address'];
 function loadReal(){
   if(!B)return;let s;try{s=B.snapshot()}catch(e){return}if(!s)return;
   REAL=Object.assign(REAL,s.profile||{});
@@ -128,6 +133,22 @@ R2("function txIcon(x,cls=''){if(x.type==='gen')return x.op?logo(x.op,'sq '+cls)
    "function txIcon(x,cls=''){if(x.type==='gen')return x.op?logo(x.op,'sq '+cls):x.crypto?`<span class=\"coin ${cls}\"><img src=\"${CI(x.c||'USDT')}\" alt=\"${x.c||''}\"></span>`:`<span class=\"coin amv-ini ${cls}\"><span>${String(x.title||'A').trim().charAt(0).toUpperCase()}</span></span>`;")
 R2("    case'bill':push(sheetBill(b.dataset.op));break;","    case'bill':if(REAL.admin){B.go('admin-bills');break}soon('bill');break;")
 R2('<div class="okb"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></div>','${x.type===\'gen\'&&x.state!==\'ok\'?\'\':\'<div class="okb"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5 10 17l9-10"/></svg></div>\'}')
+# ---- Achat / Vente crypto depuis la coque (écrans réels crypto-buy / crypto-sell / crypto-swap / crypto-receive) ----
+# ligne crypto : un appui ouvre la feuille de services de la pièce (animations/textures de la maquette)
+R2('<button class="it w press" data-act="swap" data-c="${c===\'USDT\'?\'BTC\':c}">',
+   '<button class="it w press" data-act="coinsvc" data-c="${c}">')
+# accueil : actions bien rangées (crypto puis compte), boutons identiques à la maquette
+R2('<div class="qa"><button class="press" data-act="transfer"><span class="ic p">${ic(\'send\',\'flip\')}</span>${t(\'a_credit\')}</button><button class="press" data-act="tab" data-n="2"><span class="ic lg">${ic(\'bill\')}</span>${t(\'a_bills\')}</button><button class="press" data-act="swap" data-c="BTC"><span class="ic lg">${ic(\'swap\')}</span>${t(\'a_swap\')}</button><button class="press" data-act="withdraw"><span class="ic lg">${ic(\'up\')}</span>${t(\'a_wd\')}</button></div>',
+   '<div class="qa"><button class="press" data-act="buy" data-c="BTC"><span class="ic p">${ic(\'down\')}</span>${t(\'a_buy\')}</button><button class="press" data-act="sell" data-c="BTC"><span class="ic lg">${ic(\'up\')}</span>${t(\'a_sell\')}</button><button class="press" data-act="swap" data-c="BTC"><span class="ic lg">${ic(\'swap\')}</span>${t(\'a_swap\')}</button><button class="press" data-act="receive"><span class="ic lg">${ic(\'wallet\')}</span>${t(\'a_recv\')}</button><button class="press" data-act="transfer"><span class="ic lg">${ic(\'send\',\'flip\')}</span>${t(\'a_credit\')}</button><button class="press" data-act="tab" data-n="2"><span class="ic lg">${ic(\'bill\')}</span>${t(\'a_bills\')}</button><button class="press" data-act="withdraw"><span class="ic lg">${ic(\'bank\')}</span>${t(\'a_wd\')}</button><button class="press" data-act="tab" data-n="3"><span class="ic lg">${ic(\'clock\')}</span>${t(\'a_hist\')}</button></div>')
+# portefeuille : Acheter (principal) · Vendre · Échanger (Recevoir reste dans l'en-tête)
+R2('<div style="display:flex;gap:8px;margin:14px 0 4px"><button class="btn btn-p press" style="height:48px;font-size:14.5px" data-act="swap" data-c="BTC">${ic(\'swap\')}${t(\'a_swap\')}</button><button class="btn lg press" style="height:48px;font-size:14.5px" data-act="receive">${ic(\'down\')}${t(\'a_recv\')}</button><button class="btn lg press" style="height:48px;font-size:14.5px" data-act="withdraw">${ic(\'up\')}${t(\'a_wd\')}</button></div>',
+   '<div style="display:flex;gap:8px;margin:14px 0 4px"><button class="btn btn-p press" style="height:48px;font-size:14.5px" data-act="buy" data-c="BTC">${ic(\'down\')}${t(\'a_buy\')}</button><button class="btn lg press" style="height:48px;font-size:14.5px" data-act="sell" data-c="BTC">${ic(\'up\')}${t(\'a_sell\')}</button><button class="btn lg press" style="height:48px;font-size:14.5px" data-act="swap" data-c="BTC">${ic(\'swap\')}${t(\'a_swap\')}</button></div>')
+# nouvelles actions du routeur
+R2("    case'coin':sh.st.c=b.dataset.c;sh.st.a='';sh.draw();vib(6);break;",
+   "    case'coin':sh.st.c=b.dataset.c;sh.st.a='';sh.draw();vib(6);break;\n    case'coinsvc':push(sheetCoin(b.dataset.c));vib(6);break;\n    case'buy':B.goAsset('buy',b.dataset.c);break;\n    case'sell':B.goAsset('sell',b.dataset.c);break;\n    case'cs-buy':popAll();B.goAsset('buy',b.dataset.c);break;\n    case'cs-sell':popAll();B.goAsset('sell',b.dataset.c);break;\n    case'cs-swap':popAll();B.goAsset('swap',b.dataset.c);break;\n    case'cs-recv':popAll();B.go('deposit');break;")
+# feuille de services d'une crypto (texture « Réglages » de la maquette, services décrits)
+R2("document.addEventListener('click',async e=>{\n  const th=e.target.closest('[data-theme-set]');",
+   "function sheetCoin(c){const sh={kind:'coinsvc'};\n  sh.draw=()=>{const m=COIN[c],up=!m.ch.startsWith('-'),z=m.ch==='0.00'||m.ch==='+0.00';\n    const r=(act,icn,lab,desc)=>`<button class=\"r press\" data-act=\"${act}\" data-c=\"${c}\"><span class=\"ic\">${ic(icn)}</span><span class=\"x\">${t(lab)}<span>${t(desc)}</span></span>${ic('chev','flip')}</button>`;\n    sh.sc.innerHTML=`${back(m.n)}\n<div class=\"it\" style=\"margin:2px 0 16px\">${coin(c)}<div><b>${m.n}</b><span class=\"s num\">${fmt(H[c],m.sc,m.dp)} ${c}</span></div><div class=\"v\"><b class=\"num\">${USD(valUsd(c))}</b><span class=\"num ${z?'mut':up?'up':'dn'}\">${z?'0.00%':(up?'+':'−')+m.ch.replace(/^[-+]/,'')+'%'}</span></div></div>\n<div class=\"set lg\">${r('cs-buy','down','cs_buy','cs_buy_d')}${r('cs-sell','up','cs_sell','cs_sell_d')}${r('cs-swap','swap','cs_swap','cs_swap_d')}${r('cs-recv','wallet','cs_recv','cs_recv_d')}</div>`;\n  };\n  return sh;}\ndocument.addEventListener('click',async e=>{\n  const th=e.target.closest('[data-theme-set]');")
 open('amv/amv-app.js','w',encoding='utf-8').write(src)
 print('ok2')
 # usage (depuis la racine du dépôt) : python3 -I tools/amvora/make-amv.py

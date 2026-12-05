@@ -331,6 +331,10 @@ const OMXTrade = (() => {
     el.textContent = a > 0 && p ? tf('tr.est', { v: S.side === 'BUY' ? omxQty(a / p, S.base) : omxQty(a * p, 'USDT') }) : '';
   }
   function renderSpot(){
+    /* intention d'entrée (coque Amvora : Acheter / Vendre une pièce précise) — appliquée une fois */
+    try { const si = Runtime.spotIntent; if (si){ Runtime.spotIntent = null;
+      if (si.side === 'BUY' || si.side === 'SELL'){ if (si.side !== S.side) S.amt = ''; S.side = si.side; }
+      if (si.base && PAIRS.indexOf(si.base) !== -1 && si.base !== S.base){ S.base = si.base; S.amt = ''; } } } catch(e){}
     const b = S.base, k = OMXMarket.get(b), L = spotLegs(), av = avail(L.fa, L.fn), buy = S.side === 'BUY';
     const tfs = Object.keys(TFS).map(x => '<button class="chip" data-tr-tf="' + x + '" aria-pressed="' + (S.tf === x) + '">' + x + '</button>').join('');
     return top(t('tr.spot'), false) + '<div class="screen-body omx-page tr-page" id="tr-spot">' +

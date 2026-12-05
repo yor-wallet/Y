@@ -315,6 +315,11 @@ D.soon_buddy=['برنامج الدعوة سيتوفر قريباً.','Le parrain
 D.ok_got=['حسناً','Compris','Got it'];
 D.set_s=['الرمز، التحقق بخطوتين، الأجهزة','Code, double vérification, appareils','Code, two-step check, devices'];
 D.logout=['تسجيل الخروج','Se déconnecter','Sign out'];
+D.a_buy=['شراء','Acheter','Buy'];D.a_sell=['بيع','Vendre','Sell'];D.a_hist=['السجل','Historique','History'];
+D.cs_buy=['شراء','Acheter','Buy'];D.cs_buy_d=['ادفع من رصيد حسابك','Payer avec le solde de votre compte','Pay with your account balance'];
+D.cs_sell=['بيع','Vendre','Sell'];D.cs_sell_d=['استلم على رصيد حسابك','Recevoir sur le solde de votre compte','Receive to your account balance'];
+D.cs_swap=['مبادلة','Échanger','Swap'];D.cs_swap_d=['حوّل بين العملات الرقمية','Convertir entre cryptos','Convert between cryptos'];
+D.cs_recv=['استلام','Recevoir','Receive'];D.cs_recv_d=['إيداع من محفظة أخرى','Déposer depuis une autre adresse','Deposit from another address'];
 function loadReal(){
   if(!B)return;let s;try{s=B.snapshot()}catch(e){return}if(!s)return;
   REAL=Object.assign(REAL,s.profile||{});
@@ -430,7 +435,7 @@ function pgHome(){
 <div class="bal2 ${ST.hide?'hide':''}" id="bal"><div class="r1"><span class="lb"><i class="live"></i>${t('total')}</span><button class="ib" data-act="hide" aria-label="hide">${ic('eye')}</button></div>
 <div class="amtw"><div class="amt" id="balamt">${balHTML()}</div><span class="shades" aria-hidden="true">${SHADES}</span></div>
 <div class="r2"><span class="chg ${REAL.pct!=null&&REAL.pct<0?'dn':''}" id="balchg">${REAL.pct!=null&&REAL.pct<0?'▼':'▲'} ${N(pctTxt())}</span><div class="pillsw">${ST.curs.map(c=>`<button data-act="cur" data-c="${c}" class="${ST.cur===c?'on':''}">${c}</button>`).join('')}<button class="addc" data-act="addcur" aria-label="+">+</button></div></div></div>
-<div class="qa"><button class="press" data-act="transfer"><span class="ic p">${ic('send','flip')}</span>${t('a_credit')}</button><button class="press" data-act="tab" data-n="2"><span class="ic lg">${ic('bill')}</span>${t('a_bills')}</button><button class="press" data-act="swap" data-c="BTC"><span class="ic lg">${ic('swap')}</span>${t('a_swap')}</button><button class="press" data-act="withdraw"><span class="ic lg">${ic('up')}</span>${t('a_wd')}</button></div>
+<div class="qa"><button class="press" data-act="buy" data-c="BTC"><span class="ic p">${ic('down')}</span>${t('a_buy')}</button><button class="press" data-act="sell" data-c="BTC"><span class="ic lg">${ic('up')}</span>${t('a_sell')}</button><button class="press" data-act="swap" data-c="BTC"><span class="ic lg">${ic('swap')}</span>${t('a_swap')}</button><button class="press" data-act="receive"><span class="ic lg">${ic('wallet')}</span>${t('a_recv')}</button><button class="press" data-act="transfer"><span class="ic lg">${ic('send','flip')}</span>${t('a_credit')}</button><button class="press" data-act="tab" data-n="2"><span class="ic lg">${ic('bill')}</span>${t('a_bills')}</button><button class="press" data-act="withdraw"><span class="ic lg">${ic('bank')}</span>${t('a_wd')}</button><button class="press" data-act="tab" data-n="3"><span class="ic lg">${ic('clock')}</span>${t('a_hist')}</button></div>
 <button class="buddy lg press" data-act="buddy"><span class="bimg"><img src="${A}mascot/mascot-head.webp" alt="Amvo"><i class="glint"></i></span><span class="bt"><b>${t('bd_t')}</b><span class="sub">${t('bd_s')}</span></span><span class="patch"></span><span class="go">${ic('arrow','flip')}</span></button>
 ${due.length?`<div class="sec-t"><h3>${t('upcoming')}</h3></div><div class="hscroll">${due.map(([k,b])=>{const d=daysLeft(b.due);return`<button class="duec lg press" data-act="bill" data-op="${k}"><span class="t">${logo(k,'sq')}<span style="flex:1"><b>${t('n_'+k)}</b><span class="sub">${inDays(d)}</span></span></span><span class="am">${N(OMR(b.amt))}</span><span class="prog"><i style="width:${Math.max(8,100-d/30*100)}%"></i></span></button>`}).join('')}</div>`:''}
 <div class="sec-t"><h3>${t('recent')}</h3><button data-act="tab" data-n="3">${t('seeall')}</button></div>
@@ -441,9 +446,9 @@ function pgWallet(){
   const tot=totalUsd();
   return `<div class="hdr"><h2>${t('wallet')}</h2><button class="ib lg press" data-act="receive" aria-label="receive">${ic('down')}</button></div>
 <span class="sub">${t('total')}</span><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-size:36px;font-weight:700;letter-spacing:-.02em">${N(USD(tot))}</b><span class="sub">${N('≈ '+curFull(tot,ST.cur==='USD'?'OMR':ST.cur))}</span></div>
-<div style="display:flex;gap:8px;margin:14px 0 4px"><button class="btn btn-p press" style="height:48px;font-size:14.5px" data-act="swap" data-c="BTC">${ic('swap')}${t('a_swap')}</button><button class="btn lg press" style="height:48px;font-size:14.5px" data-act="receive">${ic('down')}${t('a_recv')}</button><button class="btn lg press" style="height:48px;font-size:14.5px" data-act="withdraw">${ic('up')}${t('a_wd')}</button></div>
+<div style="display:flex;gap:8px;margin:14px 0 4px"><button class="btn btn-p press" style="height:48px;font-size:14.5px" data-act="buy" data-c="BTC">${ic('down')}${t('a_buy')}</button><button class="btn lg press" style="height:48px;font-size:14.5px" data-act="sell" data-c="BTC">${ic('up')}${t('a_sell')}</button><button class="btn lg press" style="height:48px;font-size:14.5px" data-act="swap" data-c="BTC">${ic('swap')}${t('a_swap')}</button></div>
 <div class="sec-t"><h3>${t('assets')}</h3><span class="sub">${N(String(Object.keys(COIN).length))}</span></div>
-<div class="list lg">${Object.keys(COIN).map((c,i)=>{const m=COIN[c],up=!m.ch.startsWith('-'),z=m.ch==='0.00'||m.ch==='+0.00';return`<button class="it w press" data-act="swap" data-c="${c==='USDT'?'BTC':c}">${coin(c)}<div><b>${m.n}</b><span class="s num">${fmt(H[c],m.sc,m.dp)} ${c}</span></div>${spark(i*97+13,up)}<div class="v"><b class="num">${USD(valUsd(c))}</b><span class="num ${z?'mut':up?'up':'dn'}">${z?'0.00%':(up?'+':'−')+m.ch.replace(/^[-+]/,'')+'%'}</span></div></button>`}).join('')}</div>`;
+<div class="list lg">${Object.keys(COIN).map((c,i)=>{const m=COIN[c],up=!m.ch.startsWith('-'),z=m.ch==='0.00'||m.ch==='+0.00';return`<button class="it w press" data-act="coinsvc" data-c="${c}">${coin(c)}<div><b>${m.n}</b><span class="s num">${fmt(H[c],m.sc,m.dp)} ${c}</span></div>${spark(i*97+13,up)}<div class="v"><b class="num">${USD(valUsd(c))}</b><span class="num ${z?'mut':up?'up':'dn'}">${z?'0.00%':(up?'+':'−')+m.ch.replace(/^[-+]/,'')+'%'}</span></div></button>`}).join('')}</div>`;
 }
 function pgTel(){
   const tile=k=>{const b=BILLS[k];return`<div class="opt lg">${logo(k)}<div><b>${t('n_'+k)}</b><span class="s">${t('mobile')}</span></div><div class="duo"><button class="press p" data-act="transfer" data-op="${k}">${t('credit')}</button><button class="press" data-act="bill" data-op="${k}">${b.paid?'✓ ':''}${t('bill')}</button></div></div>`};
@@ -866,6 +871,14 @@ function soon(k){popAll();openInfo(t('soon_t'),t(k==='bill'?'soon_bill':k==='wd'
 function openInfo(title,body){bs.innerHTML=`<div class="grab"></div><h4>${title}</h4><p class="sub" style="margin:6px 2px 16px;font-size:14.5px;line-height:1.6">${body}</p><button class="btn btn-p press" data-act="bs-close">${t('ok_got')}</button>`;bs.classList.add('open');bsbg.classList.add('open');vib(8)}
 function toast(msg,kind){const el=$('#toast');el.innerHTML=(kind==='warn'?'<span style="color:var(--down)">●</span>':'<span style="color:var(--up)">●</span>')+msg;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1800)}
 async function copy(v){try{await navigator.clipboard.writeText(v)}catch(e){const ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(_){}ta.remove()}toast(t('copied'));vib(8)}
+function sheetCoin(c){const sh={kind:'coinsvc'};
+  sh.draw=()=>{const m=COIN[c],up=!m.ch.startsWith('-'),z=m.ch==='0.00'||m.ch==='+0.00';
+    const r=(act,icn,lab,desc)=>`<button class="r press" data-act="${act}" data-c="${c}"><span class="ic">${ic(icn)}</span><span class="x">${t(lab)}<span>${t(desc)}</span></span>${ic('chev','flip')}</button>`;
+    sh.sc.innerHTML=`${back(m.n)}
+<div class="it" style="margin:2px 0 16px">${coin(c)}<div><b>${m.n}</b><span class="s num">${fmt(H[c],m.sc,m.dp)} ${c}</span></div><div class="v"><b class="num">${USD(valUsd(c))}</b><span class="num ${z?'mut':up?'up':'dn'}">${z?'0.00%':(up?'+':'−')+m.ch.replace(/^[-+]/,'')+'%'}</span></div></div>
+<div class="set lg">${r('cs-buy','down','cs_buy','cs_buy_d')}${r('cs-sell','up','cs_sell','cs_sell_d')}${r('cs-swap','swap','cs_swap','cs_swap_d')}${r('cs-recv','wallet','cs_recv','cs_recv_d')}</div>`;
+  };
+  return sh;}
 document.addEventListener('click',async e=>{
   const th=e.target.closest('[data-theme-set]');if(th){setTheme(th.dataset.themeSet);return}
   const lg=e.target.closest('[data-lang]');if(lg){setLang(lg.dataset.lang);return}
@@ -917,6 +930,13 @@ document.addEventListener('click',async e=>{
     case'pm':sh.m=b.dataset.m;sh.draw();vib(6);break;
     case'method-go':startBill(sh);break;
     case'coin':sh.st.c=b.dataset.c;sh.st.a='';sh.draw();vib(6);break;
+    case'coinsvc':push(sheetCoin(b.dataset.c));vib(6);break;
+    case'buy':B.goAsset('buy',b.dataset.c);break;
+    case'sell':B.goAsset('sell',b.dataset.c);break;
+    case'cs-buy':popAll();B.goAsset('buy',b.dataset.c);break;
+    case'cs-sell':popAll();B.goAsset('sell',b.dataset.c);break;
+    case'cs-swap':popAll();B.goAsset('swap',b.dataset.c);break;
+    case'cs-recv':popAll();B.go('deposit');break;
     case'flip':sh.st.dir=sh.st.dir==='buy'?'sell':'buy';sh.st.a='';const r=($('#flip',sh.sc).dataset.r|0)+180;sh.draw();const f=$('#flip',sh.sc);f.style.transform=`rotate(${r-180}deg)`;requestAnimationFrame(()=>{f.style.transform=`rotate(${r}deg)`;f.dataset.r=r});vib(8);break;
     case'swap-review':startSwap(sh);break;
     case'bs-close':closeBS();break;

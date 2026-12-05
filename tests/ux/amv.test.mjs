@@ -39,6 +39,22 @@ await ok('Échanger ouvre le vrai Swap, l’accueil ramène la coque', async () 
   await page.evaluate(() => R.go('home')); await page.waitForTimeout(700);
   assert.equal(await on(), true);
 });
+await ok('Acheter ouvre le vrai écran Spot en achat, l’accueil ramène la coque', async () => {
+  await fr.locator('.qa [data-act="buy"]').click(); await page.waitForTimeout(900);
+  assert.equal(await page.evaluate(() => R.current()), 'spot'); assert.equal(await on(), false);
+  await page.evaluate(() => R.go('home')); await page.waitForTimeout(700);
+  assert.equal(await on(), true);
+});
+await ok('appui sur une crypto : feuille Acheter · Vendre · Échanger · Recevoir', async () => {
+  await fr.locator('#tabbar [data-n="1"]').click(); await page.waitForTimeout(600);
+  await fr.locator('.list [data-act="coinsvc"]').first().click(); await page.waitForTimeout(700);
+  const svc = await fr.locator('.sheet.open .set').innerText();
+  assert.match(svc, /Acheter/); assert.match(svc, /Vendre/); assert.match(svc, /Échanger/); assert.match(svc, /Recevoir/);
+  await fr.locator('.sheet.open [data-act="cs-sell"]').click(); await page.waitForTimeout(900);
+  assert.equal(await page.evaluate(() => R.current()), 'spot'); assert.equal(await on(), false);
+  await page.evaluate(() => R.go('home')); await page.waitForTimeout(700);
+  assert.equal(await on(), true);
+});
 await ok('crédit (client) : la dernière étape dit « Bientôt disponible », aucun reçu', async () => {
   await fr.locator('.qa [data-act="transfer"]').click(); await page.waitForTimeout(800);
   await fr.locator('#num').fill('92888435'); await fr.locator('[data-act="to-next"]').click(); await page.waitForTimeout(800);

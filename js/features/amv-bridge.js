@@ -117,6 +117,18 @@ const AMVShell = (() => {
   window.AMVBridge = {
     snapshot, logo: logoUrl,
     go(route){ hide(); R.go(route); },
+    /* Acheter / Vendre / Échanger une crypto : les écrans réels et activés de l'app (Spot = ordre réel au marché, PIN serveur ; Échanger = conversion). La pièce et le sens sont présélectionnés via Runtime.spotIntent, lu une fois par l'écran Spot. */
+    goAsset(action, sym){
+      let target = 'spot';
+      try {
+        const S = String(sym || '').toUpperCase();
+        if (action === 'buy' || action === 'sell'){
+          Runtime.spotIntent = { side: action === 'buy' ? 'BUY' : 'SELL', base: (S && S !== 'USDT') ? S : null };
+          target = 'spot';
+        } else if (action === 'swap'){ target = 'exchange'; }
+      } catch(e){ target = 'spot'; }
+      hide(); R.go(target);
+    },
     notifications(){ hide(); R.go('notifications'); },
     viewTx(id){ hide(); try { openTxReceipt(id); } catch(e){ R.go('history'); } },
     async logout(){ hide(); try { await AuthEngine.signOut(); } catch(e){} R.go('login', { reset: true, force: true }); },
