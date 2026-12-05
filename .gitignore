@@ -1,3 +1,6 @@
 
 # python bytecode of brand/*.py
 __pycache__/
+
+# scratch de la CLI Supabase
+supabase/.temp/
