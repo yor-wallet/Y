@@ -27,7 +27,7 @@ import { fmtOmanPhone, operatorName, topupMessage } from "./topup.ts";
 //     envoyé seulement si la transaction est CONFIRMED et que le grand livre montre le débit. Volontairement HORS de CONFIRM_TYPES : le modèle court n'afficherait pas les détails.
 // ============================================================
 const FROM_EMAIL = (Deno.env.get("EMAIL_FROM") || "yordigitalefinance@gmail.com").trim();
-const FROM_NAME = "DYT Wallet";
+const FROM_NAME = "Amvora";
 const REPLY_TO = FROM_EMAIL;
 const APP_URL = (Deno.env.get("APP_URL") || "https://y.dy-toure.workers.dev").trim();
 let BREVO_KEY = (Deno.env.get("BREVO_API_KEY") ?? "").trim();
@@ -60,145 +60,145 @@ type Row = Record<string, any>;
 
 // OM Wallet palette (application : css/glass.css)
 /* 18.2.0 — the owner's « Reçu et e-mail de confirmation » model: dark header, white card, chartreuse button */
-const SKY = "#D0F51D", SKY_LIGHT = "#DDE2D6", INK = "#111507", BG = "#E9ECE4", MUTED = "#5E665A", LINE = "#E4E8DF", DARK = "#161A15";
+const SKY = "#E5141B", ON_SKY = "#FFFFFF", SKY_LIGHT = "#E3E3E8", INK = "#0B0B0D", BG = "#F3F3F5", MUTED = "#8A8A93", LINE = "#E8E8EC", DARK = "#121214";
 
 const T: Record<Lang, Row> = {
   fr: {
     dir: "ltr", locale: "fr-FR",
-    welcomeSubject: "Bienvenue sur DYT", welcomeSubjectReward: (a: string) => `Bienvenue sur DYT — ${a} offerts`,
-    welcomeTitle: (n: string) => `Bienvenue sur DYT, ${n} !`,
-    welcomeBody: "Votre compte est confirmé. Vous pouvez dès maintenant gérer vos actifs en toute sécurité avec DYT.",
+    welcomeSubject: "Bienvenue sur Amvora", welcomeSubjectReward: (a: string) => `Bienvenue sur Amvora — ${a} offerts`,
+    welcomeTitle: (n: string) => `Bienvenue sur Amvora, ${n} !`,
+    welcomeBody: "Votre compte est confirmé. Vous pouvez dès maintenant gérer vos actifs en toute sécurité avec Amvora.",
     rewardLine: (a: string) => `Cadeau de bienvenue : ${a} ont été ajoutés à votre portefeuille.`,
-    open: "Ouvrir DYT Wallet", supportLine: "Besoin d'aide ? Écrivez-nous :", company: "DYT Wallet", privacy: "Confidentialité", terms: "Conditions",
+    open: "Ouvrir Amvora", supportLine: "Besoin d'aide ? Écrivez-nous :", company: "Amvora", privacy: "Confidentialité", terms: "Conditions",
     f: { amount: "Montant", ref: "Référence", date: "Date et heure", status: "Statut", network: "Réseau", address: "Adresse de destination", hash: "Hash de la transaction",
       name: "Nom", phone: "Téléphone", country: "Pays", email: "E-mail", yor: "Wallet ID", from: "De", to: "À", note: "Note" },
-    funds: { subject: "DYT — Fonds reçus", title: "Fonds reçus", line: (a: string) => `Vous avez reçu ${a} sur votre compte DYT.`, ok: "Crédité avec succès." },
-    act: { subject: (r: string) => `DYT — Transfert à traiter (${r})`, title: "Un transfert attend votre décision", intro: (a: string) => `Un transfert de ${a} vient d'être enregistré. Choisissez une action :`,
+    funds: { subject: "Amvora — Fonds reçus", title: "Fonds reçus", line: (a: string) => `Vous avez reçu ${a} sur votre compte Amvora.`, ok: "Crédité avec succès." },
+    act: { subject: (r: string) => `Amvora — Transfert à traiter (${r})`, title: "Un transfert attend votre décision", intro: (a: string) => `Un transfert de ${a} vient d'être enregistré. Choisissez une action :`,
       confirm: "Confirmer", reject: "Refuser", pause: "Mettre en pause", expires: "Ces boutons sont personnels et valables 72 heures. Chacun ouvre une page de confirmation." },
-    tc: { subject: (r: string) => `DYT — Transfert confirmé (${r})`, title: "Transfert confirmé", line: (a: string, to: string) => `Votre transfert de ${a} vers ${to} a été confirmé.`, ok: "Confirmé avec succès." },
-    sw: { subject: (r: string) => `DYT — Échange confirmé (${r})`, title: "Échange confirmé", line: (a: string, b: string) => `Votre échange de ${a} contre ${b} a été confirmé. Le montant est disponible sur votre compte.`, ok: "Confirmé et crédité.", row: "Échange", rate: "Prix fixé à la demande" },
-    tu: { subject: (r: string) => `DYT — Transfert de crédit confirmé (${r})`, title: "Transfert de crédit confirmé", ok: "Confirmé avec succès.", op: "Opérateur", num: "Numéro", tid: "TID",
-      act: { subject: (r: string) => `DYT — Transfert de crédit à traiter (${r})`, title: "Un transfert de crédit attend votre décision",
+    tc: { subject: (r: string) => `Amvora — Transfert confirmé (${r})`, title: "Transfert confirmé", line: (a: string, to: string) => `Votre transfert de ${a} vers ${to} a été confirmé.`, ok: "Confirmé avec succès." },
+    sw: { subject: (r: string) => `Amvora — Échange confirmé (${r})`, title: "Échange confirmé", line: (a: string, b: string) => `Votre échange de ${a} contre ${b} a été confirmé. Le montant est disponible sur votre compte.`, ok: "Confirmé et crédité.", row: "Échange", rate: "Prix fixé à la demande" },
+    tu: { subject: (r: string) => `Amvora — Transfert de crédit confirmé (${r})`, title: "Transfert de crédit confirmé", ok: "Confirmé avec succès.", op: "Opérateur", num: "Numéro", tid: "TID",
+      act: { subject: (r: string) => `Amvora — Transfert de crédit à traiter (${r})`, title: "Un transfert de crédit attend votre décision",
         intro: (a: string, op: string, n: string) => `Un transfert de crédit de ${a} vers ${op} ${n} vient d'être enregistré. Envoyez le crédit, puis confirmez ; en cas de problème, refusez : le montant est rendu.` } },
-    bl: { subject: (r: string) => `DYT — Facture payée (${r})`, title: "Facture payée", line: (op: string, a: string) => `Le paiement de votre facture ${op} de ${a.replace(" ", "\u00a0")} a été enregistré.`, ok: "Payée",
+    bl: { subject: (r: string) => `Amvora — Facture payée (${r})`, title: "Facture payée", line: (op: string, a: string) => `Le paiement de votre facture ${op} de ${a.replace(" ", "\u00a0")} a été enregistré.`, ok: "Payée",
       op: "Opérateur", num: "Numéro", acc: "Compte", delay: "Délai", delayV: "Jusqu'à 8 heures après la validation par l'opérateur local", bal: "Solde restant",
       note: "Les délais de livraison peuvent varier, à cause des différents fuseaux horaires. Tout dépend aussi du moment où l'opérateur confirmera la commande. Le paiement est déjà effectué : il suffit d'attendre la confirmation de l'opérateur." },
-    cw: { subject: (r: string) => `DYT — Retrait confirmé sur la blockchain (${r})`, title: "Retrait confirmé sur la blockchain",
+    cw: { subject: (r: string) => `Amvora — Retrait confirmé sur la blockchain (${r})`, title: "Retrait confirmé sur la blockchain",
       line: (a: string) => `Votre retrait de ${a} a été confirmé par le réseau.`, ok: "Confirmé sur la blockchain." },
     tz: "heure d'Oman",
     val: {
-      kycSubject: "DYT — Votre identité est vérifiée", kycTitle: "Vérification d'identité acceptée",
+      kycSubject: "Amvora — Votre identité est vérifiée", kycTitle: "Vérification d'identité acceptée",
       kycBody: "Notre équipe a examiné vos documents et votre photo, et les a acceptés. Votre compte est maintenant vérifié.",
-      holdSubject: "DYT — Vérification de sécurité requise", holdTitle: "Confirmez d'abord votre identité",
+      holdSubject: "Amvora — Vérification de sécurité requise", holdTitle: "Confirmez d'abord votre identité",
       holdBody: "Pour votre sécurité, un retrait de crypto vers une autre plateforme n'est possible qu'après la confirmation de votre identité. Votre solde est intact et votre retrait n'a pas été effectué. La vérification s'ouvrira dans votre application à la date ci-dessous ; vous recevrez ensuite la réponse de notre équipe par e-mail.",
       holdOpens: "Vérification disponible à partir du",
-      rejSubject: "DYT — Vérification d'identité non acceptée", rejTitle: "Votre vérification n'a pas été acceptée",
+      rejSubject: "Amvora — Vérification d'identité non acceptée", rejTitle: "Votre vérification n'a pas été acceptée",
       rejBody: "Notre équipe n'a pas pu accepter vos documents. Vous pouvez envoyer une nouvelle vérification depuis l'application.", rejReason: "Motif",
-      invSubject: (r: string) => `DYT — Paiement confirmé (${r})`, invTitle: "Votre paiement est reçu et confirmé",
+      invSubject: (r: string) => `Amvora — Paiement confirmé (${r})`, invTitle: "Votre paiement est reçu et confirmé",
       invBody: "L'administrateur a vérifié la réception réelle du montant sur notre compte ; votre plan est actif.",
-      wdSubject: (r: string) => `DYT — Retrait effectué (${r})`, wdTitle: "Votre demande de retrait est exécutée",
+      wdSubject: (r: string) => `Amvora — Retrait effectué (${r})`, wdTitle: "Votre demande de retrait est exécutée",
       wdBody: "L'administrateur a confirmé le virement du montant vers votre compte bancaire. Son apparition sur votre relevé peut prendre un peu de temps selon la banque.",
       plan: "Plan", days: "Durée (jours)", bank: "Banque", bankRef: "Référence du virement bancaire",
       plans: { ESSENTIAL: "Essentiel", GROWTH: "Croissance", PREMIUM: "Premium" },
     },
     admin: { subject: (n: string) => `Nouveau membre : ${n}`, title: "Un nouveau membre vient de s'inscrire", intro: "Voici ses informations d'inscription." },
     sec: {
-      SEC_PASSWORD_CHANGED: ["Votre mot de passe a été modifié", "Le mot de passe de votre compte DYT vient d'être modifié."],
-      SEC_EMAIL_CHANGED: ["L'adresse e-mail de votre compte a changé", "L'adresse e-mail de votre compte DYT vient d'être modifiée"],
-      SEC_PIN_CHANGED: ["Votre code PIN a été modifié", "Le code PIN de votre compte DYT vient d'être modifié."],
-      SEC_NEW_DEVICE: ["Nouvelle connexion à votre compte", "Une connexion à votre compte DYT a été détectée depuis un nouvel appareil."],
+      SEC_PASSWORD_CHANGED: ["Votre mot de passe a été modifié", "Le mot de passe de votre compte Amvora vient d'être modifié."],
+      SEC_EMAIL_CHANGED: ["L'adresse e-mail de votre compte a changé", "L'adresse e-mail de votre compte Amvora vient d'être modifiée"],
+      SEC_PIN_CHANGED: ["Votre code PIN a été modifié", "Le code PIN de votre compte Amvora vient d'être modifié."],
+      SEC_NEW_DEVICE: ["Nouvelle connexion à votre compte", "Une connexion à votre compte Amvora a été détectée depuis un nouvel appareil."],
       warn: "Si ce n'est pas vous, contactez immédiatement notre support :",
     },
   },
   en: {
     dir: "ltr", locale: "en-GB",
-    welcomeSubject: "Welcome to DYT", welcomeSubjectReward: (a: string) => `Welcome to DYT — ${a} on us`,
-    welcomeTitle: (n: string) => `Welcome to DYT, ${n}!`,
-    welcomeBody: "Your account is confirmed. You can now manage your assets securely with DYT.",
+    welcomeSubject: "Welcome to Amvora", welcomeSubjectReward: (a: string) => `Welcome to Amvora — ${a} on us`,
+    welcomeTitle: (n: string) => `Welcome to Amvora, ${n}!`,
+    welcomeBody: "Your account is confirmed. You can now manage your assets securely with Amvora.",
     rewardLine: (a: string) => `Welcome gift: ${a} has been added to your wallet.`,
-    open: "Open DYT Wallet", supportLine: "Need help? Write to us:", company: "DYT Wallet", privacy: "Privacy", terms: "Terms",
+    open: "Open Amvora", supportLine: "Need help? Write to us:", company: "Amvora", privacy: "Privacy", terms: "Terms",
     f: { amount: "Amount", ref: "Reference", date: "Date and time", status: "Status", network: "Network", address: "Destination address", hash: "Transaction hash",
       name: "Name", phone: "Phone", country: "Country", email: "E-mail", yor: "Wallet ID", from: "From", to: "To", note: "Note" },
-    funds: { subject: "DYT — Funds received", title: "Funds received", line: (a: string) => `You have received ${a} on your DYT account.`, ok: "Credited successfully." },
-    act: { subject: (r: string) => `DYT — Transfer to review (${r})`, title: "A transfer is waiting for your decision", intro: (a: string) => `A transfer of ${a} has just been recorded. Choose an action:`,
+    funds: { subject: "Amvora — Funds received", title: "Funds received", line: (a: string) => `You have received ${a} on your Amvora account.`, ok: "Credited successfully." },
+    act: { subject: (r: string) => `Amvora — Transfer to review (${r})`, title: "A transfer is waiting for your decision", intro: (a: string) => `A transfer of ${a} has just been recorded. Choose an action:`,
       confirm: "Confirm", reject: "Refuse", pause: "Pause", expires: "These buttons are personal and valid for 72 hours. Each one opens a confirmation page." },
-    tc: { subject: (r: string) => `DYT — Transfer confirmed (${r})`, title: "Transfer confirmed", line: (a: string, to: string) => `Your transfer of ${a} to ${to} has been confirmed.`, ok: "Confirmed successfully." },
-    sw: { subject: (r: string) => `DYT — Swap confirmed (${r})`, title: "Swap confirmed", line: (a: string, b: string) => `Your swap of ${a} for ${b} has been confirmed. The amount is available in your account.`, ok: "Confirmed and credited.", row: "Swap", rate: "Price fixed at request" },
-    tu: { subject: (r: string) => `DYT — Credit transfer confirmed (${r})`, title: "Credit transfer confirmed", ok: "Confirmed successfully.", op: "Operator", num: "Number", tid: "TID",
-      act: { subject: (r: string) => `DYT — Credit transfer to review (${r})`, title: "A credit transfer is waiting for your decision",
+    tc: { subject: (r: string) => `Amvora — Transfer confirmed (${r})`, title: "Transfer confirmed", line: (a: string, to: string) => `Your transfer of ${a} to ${to} has been confirmed.`, ok: "Confirmed successfully." },
+    sw: { subject: (r: string) => `Amvora — Swap confirmed (${r})`, title: "Swap confirmed", line: (a: string, b: string) => `Your swap of ${a} for ${b} has been confirmed. The amount is available in your account.`, ok: "Confirmed and credited.", row: "Swap", rate: "Price fixed at request" },
+    tu: { subject: (r: string) => `Amvora — Credit transfer confirmed (${r})`, title: "Credit transfer confirmed", ok: "Confirmed successfully.", op: "Operator", num: "Number", tid: "TID",
+      act: { subject: (r: string) => `Amvora — Credit transfer to review (${r})`, title: "A credit transfer is waiting for your decision",
         intro: (a: string, op: string, n: string) => `A credit transfer of ${a} to ${op} ${n} has just been recorded. Send the credit, then confirm; if there is a problem, refuse: the amount is returned.` } },
-    bl: { subject: (r: string) => `DYT — Bill paid (${r})`, title: "Bill paid", line: (op: string, a: string) => `The payment of your ${op} bill of ${a.replace(" ", "\u00a0")} has been recorded.`, ok: "Paid",
+    bl: { subject: (r: string) => `Amvora — Bill paid (${r})`, title: "Bill paid", line: (op: string, a: string) => `The payment of your ${op} bill of ${a.replace(" ", "\u00a0")} has been recorded.`, ok: "Paid",
       op: "Operator", num: "Number", acc: "Account", delay: "Delivery time", delayV: "Up to 8 hours after validation by the local operator", bal: "Balance after",
       note: "Delivery times may vary because of the different time zones, and they also depend on when the operator confirms the order. The payment has already been made: please wait for the operator's confirmation." },
-    cw: { subject: (r: string) => `DYT — Withdrawal confirmed on the blockchain (${r})`, title: "Withdrawal confirmed on the blockchain",
+    cw: { subject: (r: string) => `Amvora — Withdrawal confirmed on the blockchain (${r})`, title: "Withdrawal confirmed on the blockchain",
       line: (a: string) => `Your withdrawal of ${a} has been confirmed by the network.`, ok: "Confirmed on the blockchain." },
     tz: "Oman time",
     val: {
-      kycSubject: "DYT — Your identity is verified", kycTitle: "Identity verification accepted",
+      kycSubject: "Amvora — Your identity is verified", kycTitle: "Identity verification accepted",
       kycBody: "Our team reviewed your documents and your photo and accepted them. Your account is now verified.",
-      holdSubject: "DYT — Security check required", holdTitle: "Please confirm your identity first",
+      holdSubject: "Amvora — Security check required", holdTitle: "Please confirm your identity first",
       holdBody: "For your security, withdrawing crypto to another platform is only possible after your identity is confirmed. Your balance is untouched and your withdrawal was not made. The verification opens in your app at the time below; our team's answer then arrives by e-mail.",
       holdOpens: "Verification available from",
-      rejSubject: "DYT — Identity verification not accepted", rejTitle: "Your verification was not accepted",
+      rejSubject: "Amvora — Identity verification not accepted", rejTitle: "Your verification was not accepted",
       rejBody: "Our team could not accept your documents. You can send a new verification from the app.", rejReason: "Reason",
-      invSubject: (r: string) => `DYT — Payment confirmed (${r})`, invTitle: "Your payment is received and confirmed",
+      invSubject: (r: string) => `Amvora — Payment confirmed (${r})`, invTitle: "Your payment is received and confirmed",
       invBody: "The administrator checked that the amount really reached our account; your plan is active.",
-      wdSubject: (r: string) => `DYT — Withdrawal paid (${r})`, wdTitle: "Your withdrawal request is paid",
+      wdSubject: (r: string) => `Amvora — Withdrawal paid (${r})`, wdTitle: "Your withdrawal request is paid",
       wdBody: "The administrator confirmed the transfer of the amount to your bank account. It may take some time to appear on your statement, depending on the bank.",
       plan: "Plan", days: "Duration (days)", bank: "Bank", bankRef: "Bank transfer reference",
       plans: { ESSENTIAL: "Essential", GROWTH: "Growth", PREMIUM: "Premium" },
     },
     admin: { subject: (n: string) => `New member: ${n}`, title: "A new member just signed up", intro: "Here are their sign-up details." },
     sec: {
-      SEC_PASSWORD_CHANGED: ["Your password was changed", "The password of your DYT account was just changed."],
-      SEC_EMAIL_CHANGED: ["Your account e-mail address changed", "The e-mail address of your DYT account was just changed"],
-      SEC_PIN_CHANGED: ["Your PIN was changed", "The PIN of your DYT account was just changed."],
-      SEC_NEW_DEVICE: ["New sign-in to your account", "A sign-in to your DYT account was detected from a new device."],
+      SEC_PASSWORD_CHANGED: ["Your password was changed", "The password of your Amvora account was just changed."],
+      SEC_EMAIL_CHANGED: ["Your account e-mail address changed", "The e-mail address of your Amvora account was just changed"],
+      SEC_PIN_CHANGED: ["Your PIN was changed", "The PIN of your Amvora account was just changed."],
+      SEC_NEW_DEVICE: ["New sign-in to your account", "A sign-in to your Amvora account was detected from a new device."],
       warn: "If this wasn't you, contact our support immediately:",
     },
   },
   ar: {
     dir: "rtl", locale: "ar-OM-u-nu-latn",
-    welcomeSubject: "مرحباً بك في DYT", welcomeSubjectReward: (a: string) => `مرحباً بك في DYT — ${a} هدية منّا`,
-    welcomeTitle: (n: string) => `مرحباً بك في DYT يا ${n}!`,
-    welcomeBody: "تم تأكيد حسابك. يمكنك الآن إدارة أصولك بأمان مع DYT.",
+    welcomeSubject: "مرحباً بك في Amvora", welcomeSubjectReward: (a: string) => `مرحباً بك في Amvora — ${a} هدية منّا`,
+    welcomeTitle: (n: string) => `مرحباً بك في Amvora يا ${n}!`,
+    welcomeBody: "تم تأكيد حسابك. يمكنك الآن إدارة أصولك بأمان مع Amvora.",
     rewardLine: (a: string) => `هدية الترحيب: تمت إضافة ${a} إلى محفظتك.`,
-    open: "فتح DYT Wallet", supportLine: "هل تحتاج إلى مساعدة؟ راسلنا:", company: "DYT Wallet", privacy: "الخصوصية", terms: "الشروط",
+    open: "فتح Amvora", supportLine: "هل تحتاج إلى مساعدة؟ راسلنا:", company: "Amvora", privacy: "الخصوصية", terms: "الشروط",
     f: { amount: "المبلغ", ref: "المرجع", date: "التاريخ والوقت", status: "الحالة", network: "الشبكة", address: "عنوان الوجهة", hash: "معرّف المعاملة",
       name: "الاسم", phone: "الهاتف", country: "الدولة", email: "البريد الإلكتروني", yor: "Wallet ID", from: "من", to: "إلى", note: "ملاحظة" },
-    funds: { subject: "DYT — تم استلام الأموال", title: "تم استلام الأموال", line: (a: string) => `لقد استلمت ${a} في حسابك على DYT.`, ok: "أُضيف المبلغ بنجاح." },
-    act: { subject: (r: string) => `DYT — تحويل بانتظار قرارك (${r})`, title: "تحويل ينتظر قرارك", intro: (a: string) => `تم تسجيل تحويل بقيمة \u2066${a}\u2069 للتو. اختر إجراءً:`,
+    funds: { subject: "Amvora — تم استلام الأموال", title: "تم استلام الأموال", line: (a: string) => `لقد استلمت ${a} في حسابك على Amvora.`, ok: "أُضيف المبلغ بنجاح." },
+    act: { subject: (r: string) => `Amvora — تحويل بانتظار قرارك (${r})`, title: "تحويل ينتظر قرارك", intro: (a: string) => `تم تسجيل تحويل بقيمة \u2066${a}\u2069 للتو. اختر إجراءً:`,
       confirm: "تأكيد", reject: "رفض", pause: "إيقاف مؤقت", expires: "هذه الأزرار شخصية وصالحة لمدة 72 ساعة، وكل زر يفتح صفحة تأكيد." },
-    tc: { subject: (r: string) => `DYT — تم تأكيد التحويل (${r})`, title: "تم تأكيد التحويل", line: (a: string, to: string) => `تم تأكيد تحويلك بقيمة \u2066${a}\u2069 إلى \u2068${to}\u2069.`, ok: "تم التأكيد بنجاح." },
-    sw: { subject: (r: string) => `DYT — تم تأكيد التبديل (${r})`, title: "تم تأكيد التبديل", line: (a: string, b: string) => `تم تأكيد تبديل \u2066${a}\u2069 مقابل \u2066${b}\u2069. المبلغ متاح في حسابك.`, ok: "تم التأكيد والإضافة.", row: "تبديل", rate: "السعر المثبّت عند الطلب" },
-    tu: { subject: (r: string) => `DYT — تم تحويل الرصيد (${r})`, title: "تم تحويل الرصيد", ok: "تم بنجاح.", op: "المشغّل", num: "الرقم", tid: "TID",
-      act: { subject: (r: string) => `DYT — تحويل رصيد بانتظار قرارك (${r})`, title: "تحويل رصيد ينتظر قرارك",
+    tc: { subject: (r: string) => `Amvora — تم تأكيد التحويل (${r})`, title: "تم تأكيد التحويل", line: (a: string, to: string) => `تم تأكيد تحويلك بقيمة \u2066${a}\u2069 إلى \u2068${to}\u2069.`, ok: "تم التأكيد بنجاح." },
+    sw: { subject: (r: string) => `Amvora — تم تأكيد التبديل (${r})`, title: "تم تأكيد التبديل", line: (a: string, b: string) => `تم تأكيد تبديل \u2066${a}\u2069 مقابل \u2066${b}\u2069. المبلغ متاح في حسابك.`, ok: "تم التأكيد والإضافة.", row: "تبديل", rate: "السعر المثبّت عند الطلب" },
+    tu: { subject: (r: string) => `Amvora — تم تحويل الرصيد (${r})`, title: "تم تحويل الرصيد", ok: "تم بنجاح.", op: "المشغّل", num: "الرقم", tid: "TID",
+      act: { subject: (r: string) => `Amvora — تحويل رصيد بانتظار قرارك (${r})`, title: "تحويل رصيد ينتظر قرارك",
         intro: (a: string, op: string, n: string) => `تم تسجيل تحويل رصيد بقيمة \u2066${a}\u2069 إلى ${op} \u2066${n}\u2069 للتو. أرسل الرصيد ثم أكّد؛ وإن وُجدت مشكلة فارفض: يُعاد المبلغ.` } },
-    bl: { subject: (r: string) => `DYT — تم دفع الفاتورة (${r})`, title: "تم دفع الفاتورة", line: (op: string, a: string) => `تم تسجيل دفع فاتورة ${op} بقيمة \u2066${a.replace(" ", "\u00a0")}\u2069.`, ok: "تم الدفع",
+    bl: { subject: (r: string) => `Amvora — تم دفع الفاتورة (${r})`, title: "تم دفع الفاتورة", line: (op: string, a: string) => `تم تسجيل دفع فاتورة ${op} بقيمة \u2066${a.replace(" ", "\u00a0")}\u2069.`, ok: "تم الدفع",
       op: "المشغّل", num: "الرقم", acc: "الحساب", delay: "مدة التنفيذ", delayV: "حتى 8 ساعات بعد اعتماد المشغّل المحلي", bal: "الرصيد المتبقي",
       note: "قد تختلف مدة التنفيذ بسبب اختلاف المناطق الزمنية، وتعتمد أيضًا على وقت تأكيد المشغّل للطلب. تم الدفع بالفعل، يُرجى انتظار تأكيد المشغّل." },
-    cw: { subject: (r: string) => `DYT — تم تأكيد السحب على البلوكشين (${r})`, title: "تم تأكيد السحب على البلوكشين",
+    cw: { subject: (r: string) => `Amvora — تم تأكيد السحب على البلوكشين (${r})`, title: "تم تأكيد السحب على البلوكشين",
       line: (a: string) => `أكّدت الشبكة سحبك بقيمة ${a}.`, ok: "مؤكد على البلوكشين." },
     tz: "بتوقيت عُمان",
     admin: { subject: (n: string) => `عضو جديد: ${n}`, title: "انضم عضو جديد للتو", intro: "هذه بيانات التسجيل الخاصة به." },
     sec: {
-      SEC_PASSWORD_CHANGED: ["تم تغيير كلمة المرور", "تم تغيير كلمة مرور حسابك في DYT للتو."],
-      SEC_EMAIL_CHANGED: ["تم تغيير البريد الإلكتروني لحسابك", "تم تغيير البريد الإلكتروني لحسابك في DYT للتو"],
-      SEC_PIN_CHANGED: ["تم تغيير رمز PIN", "تم تغيير رمز PIN لحسابك في DYT للتو."],
-      SEC_NEW_DEVICE: ["تسجيل دخول جديد إلى حسابك", "تم رصد تسجيل دخول إلى حسابك في DYT من جهاز جديد."],
+      SEC_PASSWORD_CHANGED: ["تم تغيير كلمة المرور", "تم تغيير كلمة مرور حسابك في Amvora للتو."],
+      SEC_EMAIL_CHANGED: ["تم تغيير البريد الإلكتروني لحسابك", "تم تغيير البريد الإلكتروني لحسابك في Amvora للتو"],
+      SEC_PIN_CHANGED: ["تم تغيير رمز PIN", "تم تغيير رمز PIN لحسابك في Amvora للتو."],
+      SEC_NEW_DEVICE: ["تسجيل دخول جديد إلى حسابك", "تم رصد تسجيل دخول إلى حسابك في Amvora من جهاز جديد."],
       warn: "إذا لم تكن أنت، تواصل مع الدعم فوراً:",
     },
     val: {
-      kycSubject: "DYT — تم التحقق من هويتك", kycTitle: "تم قبول التحقق من الهوية",
+      kycSubject: "Amvora — تم التحقق من هويتك", kycTitle: "تم قبول التحقق من الهوية",
       kycBody: "راجع فريقنا وثائقك وصورتك الشخصية وتم قبولها. حسابك موثّق الآن.",
-      holdSubject: "DYT — مطلوب تحقق أمني", holdTitle: "يرجى تأكيد هويتك أولاً",
+      holdSubject: "Amvora — مطلوب تحقق أمني", holdTitle: "يرجى تأكيد هويتك أولاً",
       holdBody: "لأمانك، لا يمكن سحب العملات الرقمية إلى منصة أخرى إلا بعد تأكيد هويتك. رصيدك لم يتغيّر ولم يتم تنفيذ السحب. سيُفتح التحقق في تطبيقك في الموعد المذكور أدناه، ثم يصلك رد فريقنا عبر البريد الإلكتروني.",
       holdOpens: "التحقق متاح اعتباراً من",
-      rejSubject: "DYT — لم يتم قبول التحقق من الهوية", rejTitle: "لم يتم قبول التحقق الخاص بك",
+      rejSubject: "Amvora — لم يتم قبول التحقق من الهوية", rejTitle: "لم يتم قبول التحقق الخاص بك",
       rejBody: "تعذّر على فريقنا قبول وثائقك. يمكنك إرسال تحقق جديد من التطبيق.", rejReason: "السبب",
-      invSubject: (r: string) => `DYT — تم تأكيد دفعتك (${r})`, invTitle: "تم استلام دفعتك وتأكيدها",
+      invSubject: (r: string) => `Amvora — تم تأكيد دفعتك (${r})`, invTitle: "تم استلام دفعتك وتأكيدها",
       invBody: "تحقق المسؤول فعلياً من وصول المبلغ إلى حسابنا، وأصبحت خطتك فعّالة.",
-      wdSubject: (r: string) => `DYT — تم تنفيذ سحبك (${r})`, wdTitle: "تم تنفيذ طلب السحب",
+      wdSubject: (r: string) => `Amvora — تم تنفيذ سحبك (${r})`, wdTitle: "تم تنفيذ طلب السحب",
       wdBody: "أكّد المسؤول تحويل المبلغ إلى حسابك المصرفي. قد يستغرق ظهوره في كشف الحساب بعض الوقت حسب البنك.",
       plan: "الخطة", days: "المدة (أيام)", bank: "البنك", bankRef: "مرجع التحويل المصرفي",
       plans: { ESSENTIAL: "الأساسية", GROWTH: "النمو", PREMIUM: "بريميوم" },
@@ -232,43 +232,43 @@ function layout(lang: Lang, title: string, intro: string, rows: [string, string]
   const body = rows.map(([k, v]) =>
     `<tr><td style="padding:11px 0;color:${MUTED};font-size:14px;text-align:${al};border-bottom:1px solid ${LINE}">${esc(k)}</td>` +
     `<td style="padding:11px 0;color:${INK};font-size:14px;font-weight:700;text-align:${ar};border-bottom:1px solid ${LINE}${wrap(v)}" dir="auto">${esc(v)}</td></tr>`).join("");
-  const logo = APP_URL ? `<img src="${esc(APP_URL)}/assets/icons/dyt-icone-192.png" width="38" height="38" alt="" style="display:inline-block;width:38px;height:38px;border-radius:9px;vertical-align:middle;border:0">` : "";
+  const logo = APP_URL ? `<img src="${esc(APP_URL)}/assets/amvora/icons/icon-192.png" width="38" height="38" alt="" style="display:inline-block;width:38px;height:38px;border-radius:9px;vertical-align:middle;border:0">` : "";
   const font = lang === "ar" ? "'IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,'Geeza Pro',Arial,sans-serif" : "Satoshi,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   return `<!doctype html><html lang="${lang}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
     `<body style="margin:0;background:${BG};font-family:${font}" dir="${t.dir}">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG}"><tr><td align="center" style="padding:28px 12px">` +
     `<table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid ${SKY_LIGHT}" cellpadding="0" cellspacing="0">` +
     `<tr><td style="background:${DARK};padding:20px 24px;text-align:${al}">${logo}` +
-    `<span style="color:#F5F7F1;font-size:15px;font-weight:800;letter-spacing:3px;margin:0 12px;vertical-align:middle;font-family:Satoshi,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">DYT WALLET</span></td></tr>` +
+    `<span style="color:#F4F6FB;font-size:15px;font-weight:800;letter-spacing:3px;margin:0 12px;vertical-align:middle;font-family:Satoshi,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">AMVORA</span></td></tr>` +
     `<tr><td style="padding:30px 24px 26px;text-align:${al}"><h1 style="margin:0 0 14px;font-size:26px;line-height:1.25;font-weight:800;color:${INK}">${esc(title)}</h1>` +
-    (intro ? `<p style="margin:0 0 22px;font-size:16px;line-height:1.6;color:#3B4236">${esc(intro)}</p>` : "") +
+    (intro ? `<p style="margin:0 0 22px;font-size:16px;line-height:1.6;color:#55555E">${esc(intro)}</p>` : "") +
     (rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${body}</table>` : "") +
     extraHtml + `</td></tr></table>` +
     `<table role="presentation" width="100%" style="max-width:560px" cellpadding="0" cellspacing="0"><tr><td style="padding:16px 24px 0;font-size:12px;line-height:1.7;color:${MUTED};text-align:${al}">` +
-    `${esc(t.supportLine)} <a href="mailto:${REPLY_TO}" style="color:${INK}">${REPLY_TO}</a><br>DYT Wallet</td></tr></table>` +
+    `${esc(t.supportLine)} <a href="mailto:${REPLY_TO}" style="color:${INK}">${REPLY_TO}</a><br>Amvora</td></tr></table>` +
     `</td></tr></table></body></html>`;
 }
 /* 18.2.0 — the confirmation e-mail of the model: « Opération confirmée », the short reference, « Voir mon reçu » (the amount lives in the receipt, not in the e-mail) */
 const RC: Record<Lang, { subject: string; title: string; body: string; ref: string; btn: string; note: string }> = {
-  fr: { subject: "Votre opération DYT est confirmée", title: "Opération confirmée", body: "Retrouvez le détail de votre opération et son reçu dans votre espace DYT.", ref: "Référence", btn: "Voir mon reçu", note: "La connexion à votre compte peut être nécessaire." },
-  en: { subject: "Your DYT transaction is confirmed", title: "Transaction confirmed", body: "Find the details of your transaction and its receipt in your DYT space.", ref: "Reference", btn: "View my receipt", note: "You may need to sign in to your account." },
-  ar: { subject: "تم تأكيد عمليتك على DYT", title: "تم تأكيد العملية", body: "تجد تفاصيل عمليتك وإيصالها في حسابك على DYT.", ref: "المرجع", btn: "عرض الإيصال", note: "قد يلزم تسجيل الدخول إلى حسابك." },
+  fr: { subject: "Votre opération Amvora est confirmée", title: "Opération confirmée", body: "Retrouvez le détail de votre opération et son reçu dans votre espace Amvora.", ref: "Référence", btn: "Voir mon reçu", note: "La connexion à votre compte peut être nécessaire." },
+  en: { subject: "Your Amvora transaction is confirmed", title: "Transaction confirmed", body: "Find the details of your transaction and its receipt in your Amvora space.", ref: "Reference", btn: "View my receipt", note: "You may need to sign in to your account." },
+  ar: { subject: "تم تأكيد عمليتك على Amvora", title: "تم تأكيد العملية", body: "تجد تفاصيل عمليتك وإيصالها في حسابك على Amvora.", ref: "المرجع", btn: "عرض الإيصال", note: "قد يلزم تسجيل الدخول إلى حسابك." },
 };
 function confirmedMail(lang: Lang, ref: string, msg = ""): Built {
   const c = RC[lang], t = T[lang], al = t.dir === "rtl" ? "right" : "left", ar = t.dir === "rtl" ? "left" : "right";
   const url = `${APP_URL}/#/receipt/${encodeURIComponent(ref)}`;
-  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F0F2EC;border-radius:10px"><tr>` +
-    `<td style="padding:15px 16px;font-size:14px;color:#4A5244;text-align:${al}">${esc(c.ref)}</td>` +
+  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F2F4;border-radius:10px"><tr>` +
+    `<td style="padding:15px 16px;font-size:14px;color:#8A8A93;text-align:${al}">${esc(c.ref)}</td>` +
     `<td style="padding:15px 16px;font-size:14px;font-weight:800;color:${INK};text-align:${ar}" dir="ltr">${esc(ref)}</td></tr></table>`;
-  const btn = `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
+  const btn = `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
     `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(c.note)}</p>`;
   /* 18.2.1 (owner): a credit transfer keeps the owner's message with the TID, in its own box above the reference */
-  const note = msg ? `<p style="margin:0 0 18px;padding:14px 16px;border-radius:10px;background:#F6F9E4;border:1px solid #E1EA9C;color:${INK};font-size:15px;line-height:1.7;font-weight:700;text-align:${al}" dir="${t.dir}">${esc(msg)}</p>` : "";
-  return { subject: c.subject, html: layout(lang, c.title, c.body, [], note + box + btn), text: [c.title, "", c.body, "", ...(msg ? [msg.replace(/[\u2066\u2069]/g, ""), ""] : []), `${c.ref} : ${ref}`, "", `${c.btn} : ${url}`, c.note, "", "DYT Wallet"].join("\n") };
+  const note = msg ? `<p style="margin:0 0 18px;padding:14px 16px;border-radius:10px;background:#FDECEC;border:1px solid #F7C9C9;color:${INK};font-size:15px;line-height:1.7;font-weight:700;text-align:${al}" dir="${t.dir}">${esc(msg)}</p>` : "";
+  return { subject: c.subject, html: layout(lang, c.title, c.body, [], note + box + btn), text: [c.title, "", c.body, "", ...(msg ? [msg.replace(/[\u2066\u2069]/g, ""), ""] : []), `${c.ref} : ${ref}`, "", `${c.btn} : ${url}`, c.note, "", "Amvora"].join("\n") };
 }
-const button = (label: string) => APP_URL ? `<p style="margin:24px 0 0;text-align:center"><a href="${esc(APP_URL)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 40px;border-radius:10px;font-size:16px">${esc(label)}</a></p>` : "";
-const rewardBox = (text: string) => `<div style="margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#F0F2EC;border:1px solid #DDE2D6;color:${INK};font-size:15px;font-weight:700;line-height:1.5">${esc(text)}</div>`;
-const textOf = (title: string, lines: string[]) => [title, "", ...lines, "", "DYT Wallet"].join("\n");
+const button = (label: string) => APP_URL ? `<p style="margin:24px 0 0;text-align:center"><a href="${esc(APP_URL)}" style="display:inline-block;background:${SKY};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 40px;border-radius:10px;font-size:16px">${esc(label)}</a></p>` : "";
+const rewardBox = (text: string) => `<div style="margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#F2F2F4;border:1px solid #DDE2D6;color:${INK};font-size:15px;font-weight:700;line-height:1.5">${esc(text)}</div>`;
+const textOf = (title: string, lines: string[]) => [title, "", ...lines, "", "Amvora"].join("\n");
 
 const AR_COUNTRIES = ["OM", "AE", "SA", "QA", "KW", "BH", "EG", "JO", "LB", "IQ", "SY", "YE", "MA", "DZ", "TN", "LY", "SD", "PS", "MR"];
 const FR_COUNTRIES = ["FR", "BE", "CH", "LU", "MC", "ML", "CI", "SN", "BF", "NE", "GN", "BJ", "TG", "CM", "GA", "CG", "CD", "MG", "TD", "CF", "HT"];
@@ -325,8 +325,8 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     rows.push([t.f.date, when(String(p.created_at ?? log.created_at), lang)]);
     const url = (tok: string) => `${APP_URL}/admin-action#t=${tok}`;
     const btn = (label: string, color: string, tok: string) => `<a href="${esc(url(String(tok)))}" style="display:inline-block;margin:6px;background:${color};color:#fff;text-decoration:none;font-weight:800;padding:13px 22px;border-radius:14px;font-size:15px">${esc(label)}</a>`;
-    const extra = `<div style="margin:24px 0 0;text-align:center">${btn(t.act.confirm, "#1FAF72", tk.confirm)}${btn(t.act.reject, "#D94F5B", tk.reject)}${btn(t.act.pause, "#E5A332", tk.pause)}</div>` +
-      `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#74879A">${esc(t.act.expires)}</p>`;
+    const extra = `<div style="margin:24px 0 0;text-align:center">${btn(t.act.confirm, "#E5141B", tk.confirm)}${btn(t.act.reject, "#55555E", tk.reject)}${btn(t.act.pause, "#F79009", tk.pause)}</div>` +
+      `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#8A8A93">${esc(t.act.expires)}</p>`;
     const a = tp ? t.tu.act : t.act, intro = tp ? t.tu.act.intro(amt, operatorName(tp.operator), fmtOmanPhone(tp.phone)) : t.act.intro(amt);
     return { subject: a.subject(dispId(p.reference)), html: layout(lang, a.title, intro, rows, extra),
       text: textOf(a.title, [intro, "", ...rows.map(([k, v]) => `${k} : ${v}`), "", `${t.act.confirm} : ${url(String(tk.confirm))}`, `${t.act.reject} : ${url(String(tk.reject))}`, `${t.act.pause} : ${url(String(tk.pause))}`, "", t.act.expires]) };
@@ -405,8 +405,8 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     if (debit.balance_after != null) rows.push([t.bl.bal, money(debit.balance_after, "OMR", lang)]);
     const c = RC[lang], al = t.dir === "rtl" ? "right" : "left", url = `${APP_URL}/#/receipt/${encodeURIComponent(ref)}`;
     // 20.1.0 — the owner's note on delivery times, in the language of the e-mail (Arabic for the administrator): the payment is made, the operator's confirmation is awaited
-    const noteBox = `<div style="margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#F0F2EC;border:1px solid #DDE2D6;color:${INK};font-size:14px;line-height:1.75">${esc(t.bl.note)}</div>`;
-    const btn = noteBox + `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${INK};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
+    const noteBox = `<div style="margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#F2F2F4;border:1px solid #DDE2D6;color:${INK};font-size:14px;line-height:1.75">${esc(t.bl.note)}</div>`;
+    const btn = noteBox + `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
       `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(c.note)}</p>`;
     const line = t.bl.line(op, amt);
     return { subject: t.bl.subject(ref), html: layout(lang, t.bl.title, line, rows, btn),
@@ -479,7 +479,7 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
   if (type.startsWith("SEC_")) {
     const pair = t.sec[type];
     if (!pair) return { skip: "unknown_security_type" };
-    const extra = `<p style="margin:20px 0 0;font-size:14px;color:#b91c1c">${esc(t.sec.warn)} <a href="mailto:${REPLY_TO}" style="color:#b91c1c">${REPLY_TO}</a></p>`;
+    const extra = `<p style="margin:20px 0 0;font-size:14px;color:#A30008">${esc(t.sec.warn)} <a href="mailto:${REPLY_TO}" style="color:#A30008">${REPLY_TO}</a></p>`;
     let intro = pair[1];
     if (type === "SEC_EMAIL_CHANGED" && log.payload?.new_email) intro += ` (${log.payload.new_email}).`;
     return { subject: pair[0], html: layout(lang, pair[0], intro, [], extra) };

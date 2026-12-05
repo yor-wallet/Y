@@ -1,4 +1,4 @@
-/* DYT 14.6.0 — showcase site (/welcome), separate from the app but linked to it
+/* Amvora 20.7.0 — showcase site (/welcome), separate from the app but linked to it
    - loads with the production security policy, no page error, no horizontal scroll on a phone
    - three languages (fr / en / ar right to left), real screenshots per language, remembered choice
    - live prices: real Binance public data only; network down -> an honest « unavailable », never a made-up number
@@ -51,7 +51,7 @@ async function site(opts = {}){
     await page.click('[data-lang="en"]:visible'); await page.waitForTimeout(200);
     assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
   });
-  await ok('identité Noir & Jaune : aucune couleur bleue dessinée par la feuille de style, thème sombre, marque « Arche », icône actuelle', async () => {
+  await ok('identité Amvora : aucune couleur bleue dessinée par la feuille de style, thème sombre, logotype Amvora, icône actuelle', async () => {
     const blues = await page.evaluate(() => {
       const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; return [h, s, l]; };
       const bad = new Set();
@@ -69,7 +69,8 @@ async function site(opts = {}){
     assert.deepEqual(blues, [], 'bleu restant : ' + blues.join(' | '));
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(0, 0, 0)');
     assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#000000');
-    assert.match(await page.locator('.top .brand img').getAttribute('src'), /om-logo-horizontal-white\.(png|webp)/);
+    assert.match(await page.locator('.top .brand img').getAttribute('src'), /amvora-mark\.svg/);
+    assert.equal(await page.locator('.top .brand .wm').innerText(), 'AMVORA');
     assert.match(await page.locator('.final-in img').getAttribute('src'), /app-icon\.webp/);
     assert.equal(await page.locator('.hx-art .hx-mascot img').count(), 1, 'la mascotte au premier plan');
     assert.equal(await page.locator('.hx-art .hx-wallet').count(), 1, 'un seul aperçu du wallet');
@@ -136,7 +137,7 @@ async function site(opts = {}){
 }
 {
   console.log('\n[site vitrine — prestations (16.1.0)]');
-  for (const [loc, lang, titre, bouton] of [['fr-FR', 'fr', /Toutes les prestations/, /Créer un compte pour les utiliser/], ['en-US', 'en', /Everything DYT offers/, /Create account to use them/], ['ar-OM', 'ar', /كل ما يقدّمه/, /أنشئ حسابي/]]){
+  for (const [loc, lang, titre, bouton] of [['fr-FR', 'fr', /Toutes les prestations/, /Créer un compte pour les utiliser/], ['en-US', 'en', /Everything Amvora offers/, /Create account to use them/], ['ar-OM', 'ar', /كل ما يقدّمه/, /أنشئ حسابي/]]){
     const { ctx, page, errs } = await site({ locale: loc });
     await ok(lang + ' : catalogue de 7 prestations, index, guide en 3 étapes chacune, sans erreur ni défilement horizontal', async () => {
       assert.deepEqual(errs, []);
@@ -157,7 +158,7 @@ async function site(opts = {}){
   }
 }
 {
-  console.log('\n[accueil DYT — cahier des charges : deux actions, mascotte, vagues, ouverture courte]');
+  console.log('\n[accueil Amvora — cahier des charges : deux actions, mascotte, vagues, ouverture courte]');
   const T3 = { fr: ['Ton compte en quelques minutes', 'Ton wallet crypto, simple et sûr.', 'Dépose, échange et suis tes cryptos au même endroit. Chaque opération est vérifiée avant d’être créditée.', 'Créer un compte', 'Se connecter', 'Découvrir les services', 'Aperçu · Données d’exemple'],
     en: ['Your account in minutes', 'Your crypto wallet, simple and safe.', 'Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.', 'Create account', 'Sign in', 'Explore services', 'Preview · Sample data'],
     ar: ['حسابك جاهز في دقائق', 'محفظتك للعملات الرقمية، بسيطة وآمنة.', 'أودِع عملاتك الرقمية وبادِلها وتابِعها في مكان واحد. نتحقّق من كل عملية قبل إضافتها إلى رصيدك.', 'إنشاء حساب', 'تسجيل الدخول', 'استكشاف الخدمات', 'معاينة · بيانات تجريبية'] };
@@ -268,7 +269,7 @@ async function site(opts = {}){
   await ok('nouveau visiteur (navigateur en français, aucun choix enregistré) : le site s’ouvre en anglais', async () => {
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
     assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
-    assert.equal(await page.title(), 'DYT — Simple and safe crypto wallet');
+    assert.equal(await page.title(), 'Amvora — Simple and safe crypto wallet');
   });
   await ok('le choix du visiteur est retenu : FR puis rechargement = français, titre avec sa partie en couleur', async () => {
     await page.click('[data-lang="fr"]:visible'); await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(800);

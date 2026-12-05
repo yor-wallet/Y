@@ -62,7 +62,7 @@ const confirmedLog = { id: 'l1', email_type: 'CREDIT_TOPUP_CONFIRMED', user_id: 
 
 console.log('\n[e-mail de confirmation]');
 /* 18.2.0 — the owner's model « Reçu et e-mail de confirmation »: « Opération confirmée », the short reference, « Voir mon reçu » (the amount lives in the receipt) */
-const SUBJ = { fr: 'Votre opération DYT est confirmée', en: 'Your DYT transaction is confirmed', ar: 'تم تأكيد عمليتك على DYT' };
+const SUBJ = { fr: 'Votre opération Amvora est confirmée', en: 'Your Amvora transaction is confirmed', ar: 'تم تأكيد عمليتك على Amvora' };
 const BTN = { fr: 'Voir mon reçu', en: 'View my receipt', ar: 'عرض الإيصال' };
 for (const lang of ['ar', 'fr', 'en']) {
   await ok(lang + ': the confirmation e-mail follows the model — subject, reference, « Voir mon reçu » to the receipt, no amount', async () => {
@@ -71,7 +71,7 @@ for (const lang of ['ar', 'fr', 'en']) {
     assert.ok(!('skip' in b), JSON.stringify(b));
     const plain = b.html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
     assert.equal(b.subject, SUBJ[lang]);
-    assert.ok(plain.includes('OMT01031008') && plain.includes(BTN[lang]) && plain.includes('DYT WALLET'), plain.slice(0, 500));
+    assert.ok(plain.includes('OMT01031008') && plain.includes(BTN[lang]) && plain.includes('AMVORA'), plain.slice(0, 500));
     assert.match(b.html, /href="https:\/\/y\.dy-toure\.workers\.dev\/#\/receipt\/OMT01031008"/);
     const msg = T.topupMessage(lang, 1, '96892888435', '872499275195989578');      /* 18.2.1 (owner): the TID message stays in the e-mail */
     assert.ok(plain.replace(/[\u2066\u2069]/g, '').includes(msg), 'TID message missing: ' + msg);

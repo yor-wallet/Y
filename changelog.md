@@ -1,3 +1,17 @@
+# Amvora 20.7.0 — la vitrine et les e-mails passent à Amvora
+
+- **Demande du propriétaire (05/12)** : finir la refonte de marque là où « DYT » restait visible — la vitrine `/welcome` et les e-mails. Fait, sans toucher aux identifiants techniques.
+- **Vitrine `/welcome`** : plus aucun « DYT » ni aucun lime.
+  - *Nom et logotype* : nouveau logotype `.lockup` (marque + mot « AMVORA »), fidèle à la maquette — `assets/brand/amvora-mark.svg` (A blanc, orbite rouge, pixels `#E5141B`). Remplace l'ancien logo OM dans l'en-tête, la maquette téléphone et le pied de page.
+  - *Couleurs* : les deux palettes de la page (jetons `--y*` et jetons `--hx-*` du héros) passent au rouge Amvora `#E5141B` / `#FF3B3B` / `#A30008`, texte blanc sur les boutons, positif en corail `#FF8A80`. Les vagues décoratives et l'orbite du héros sont recolorées ; `assets/brand/amvora-vagues.svg` est ajouté (l'original `dyt-vagues.svg` reste pour le repli « dyt »).
+  - *Police* : Readex Pro (auto-hébergée, latin + arabe), comme l'application.
+  - *Maquette téléphone* : `/css/dyt-mq.css` est **généré** et n'est pas touché ; ses variables sont repassées en Amvora depuis `welcome/site.css` avec une spécificité supérieure (`html:root` × 9 sur `#mq-site .mq`).
+  - *Images* : les 12 captures `welcome/img/*-{fr,en,ar}.webp` sont **régénérées depuis l'application réelle** (`node tools/site-shots.mjs`), donc en Amvora. La mascotte est re-teintée (jaune/vert → rouge) dans `amvora-mascotte-{crop,portrait}.webp` ; les originaux DYT sont conservés.
+  - *Textes* : les 20 chaînes i18n fr/en/ar de `welcome/site.js` et les textes de `welcome/index.html` disent « Amvora ».
+- **E-mails (`supabase/functions/send-email`)** : en-tête « AMVORA » avec l'icône Amvora (`assets/amvora/icons/icon-192.png`), palette Amvora claire (fond `#F3F3F5`, en-tête `#121214`, bouton `#E5141B` texte blanc, encadré `#FDECEC`), plus aucun vert — le `#1FAF72` du bouton « Confirmer » de l'administrateur devient le rouge Amvora, « Refuser » passe en gris `#55555E` et « Suspendre » en ambre `#F79009`, pour que les trois restent bien distincts. Les 71 occurrences de « DYT » deviennent « Amvora ».
+- **Non modifié, volontairement** : l'icône de l'application (`welcome/img/app-icon.webp`, icône du propriétaire — jamais redessinée) et `css/dyt-mq.css` (généré).
+- Tests : attentes de marque et de domaine mises à jour dans `site`, `topup-email` et `bill-email`. 36/36 verts.
+
 # Amvora 20.6.0 — zéro vert, couleurs et nom de la maquette
 
 - **Demande du propriétaire (05/12)** : « refais toutes les animations pour qu'elles soient conformes aux couleurs d'Amvora / enlève le vert, ce n'est plus la peine / le nouveau nom c'est celui de la maquette, les couleurs aussi ». Fait.

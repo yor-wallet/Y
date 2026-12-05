@@ -25,9 +25,10 @@
 <link rel="alternate" hreflang="fr" href="https://y.dy-toure.workers.dev/welcome?lang=fr">
 <link rel="alternate" hreflang="en" href="https://y.dy-toure.workers.dev/welcome?lang=en">
 <link rel="alternate" hreflang="ar" href="https://y.dy-toure.workers.dev/welcome?lang=ar">
-<link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin media="(min-width:641px)">
+<link rel="preload" href="/assets/fonts/readex/readex-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/satoshi-900.woff2" as="font" type="font/woff2" crossorigin media="(max-width:640px)">
 <script>(function(){var d=document.documentElement,l=(new URLSearchParams(location.search).get("lang")||"").slice(0,2);if(!/^(en|fr|ar)$/.test(l)){try{l=localStorage.getItem("omw.site.lang")||""}catch(e){l=""}}if(l==="ar"){d.lang="ar";d.dir="rtl"}else if(l==="fr"){d.lang="fr"}})()</script>
+<link rel="stylesheet" href="/css/amvora-fonts.css">
 <link rel="stylesheet" href="/css/dyt-fonts.css">
 <link rel="stylesheet" href="/css/dyt-mq.css">
 <link rel="stylesheet" href="/welcome/site.css">
@@ -36,14 +37,14 @@
 <body>
 <a class="skip" href="#main" data-i="skip">Skip to content</a>
 
-<!-- 19.1.0 — phones (≤ 640 px): the DYT board, screen 01, pixel for pixel (/css/dyt-mq.css, measured against the board).
+<!-- 19.1.0 — phones (≤ 640 px): the Amvora board, screen 01, pixel for pixel (/css/dyt-mq.css, measured against the board).
      The two buttons stay at the top while scrolling (board: « collants au défilement »). Wider screens keep the header and the hero below. -->
 <div id="mq-site">
   <div class="mq mq-nobar mq-site">
-    <img class="mq-waves" src="/assets/brand/dyt-vagues.svg" alt="" aria-hidden="true">
+    <img class="mq-waves" src="/assets/brand/amvora-vagues.svg" alt="" aria-hidden="true">
     <div class="mq-body">
       <div class="mq-row mq-between">
-        <a href="/welcome" aria-label="DYT"><img class="mq-logo" src="/assets/brand/om-logo-horizontal-white.webp" alt="DYT" width="111" height="26"></a>
+        <a class="lockup" href="/welcome" aria-label="Amvora"><img class="mq-logo" src="/assets/brand/amvora-mark.svg" alt="" width="32" height="27"><span class="wm">AMVORA</span></a>
         <div class="mq-mini-lang" role="group" aria-label="Langue"><button type="button" lang="ar" data-lang="ar" aria-pressed="false" aria-label="العربية">ع</button><button type="button" data-lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button></div>
       </div>
       <div class="mq-cta2" id="mq-cta"><a class="mq-btn mq-btn-primary" href="/#/signup"><svg class="mq-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span data-i="cta.signup">Create account</span></a><a class="mq-btn mq-btn-ghost" href="/#/login"><svg class="mq-i flip" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span data-i="cta.login">Sign in</span></a></div>
@@ -51,7 +52,7 @@
       <h1 class="mq-h1" style="margin-top:8px!important" data-i="hero.title" data-html>Your crypto wallet, <em>simple and safe.</em></h1>
       <p class="mq-lead" style="margin-top:8px!important" data-i="hero.lead">Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.</p>
       <div class="mq-mascot" aria-hidden="true">
-        <div class="mq-art"><img src="/welcome/img/dyt-mascotte-portrait.webp" alt="" width="625" height="795" fetchpriority="high" decoding="async"></div>
+        <div class="mq-art"><img src="/welcome/img/amvora-mascotte-portrait.webp" alt="" width="625" height="795" fetchpriority="high" decoding="async"></div>
         <div class="mq-float mq-f1"><span class="mq-dot"></span><span data-i="fl.live">Live prices</span></div>
         <div class="mq-float mq-f2"><span class="mq-ok"><svg class="mq-i" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5 10 17l9-10"/></svg></span><span data-i="fl.ok">Swap confirmed</span></div>
         <div class="mq-float mq-f3"><span data-i="fl.fee">Swap fees</span> <b class="mq-num" style="color:var(--accent)!important">0%</b></div>
@@ -65,7 +66,7 @@
 
 <header class="top" id="top">
   <div class="wrap top-in">
-    <a class="brand" href="/welcome" aria-label="DYT"><img src="/assets/brand/om-logo-horizontal-white.webp" alt="DYT" width="150" height="43"></a>
+    <a class="brand lockup" href="/welcome" aria-label="Amvora"><img src="/assets/brand/amvora-mark.svg" alt="" width="40" height="33"><span class="wm">AMVORA</span></a>
     <nav class="nav" aria-label="Menu">
       <a href="#services" data-i="nav.services">Services</a>
       <a href="#markets" data-i="nav.markets">Markets</a>
@@ -89,9 +90,9 @@
 </header>
 
 <main id="main">
-  <!-- HERO (cahier des charges DYT : deux actions, mascotte en premier plan, un seul aperçu du wallet, vagues décoratives) -->
+  <!-- HERO (cahier des charges Amvora : deux actions, mascotte en premier plan, un seul aperçu du wallet, vagues décoratives) -->
   <section class="hero" id="hero">
-    <svg class="hx-waves" aria-hidden="true" focusable="false" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="hxw" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#c4ef1c" stop-opacity="0"/><stop offset=".18" stop-color="#c4ef1c" stop-opacity=".11"/><stop offset=".6" stop-color="#d0f51d" stop-opacity=".33"/><stop offset=".83" stop-color="#d5fa31" stop-opacity=".69"/><stop offset="1" stop-color="#bddf27" stop-opacity=".08"/></linearGradient></defs><g fill="none" stroke="url(#hxw)" vector-effect="non-scaling-stroke"><path d="M-20 337C166 279 251 286 407 329s219 67 361 3c136-62 221-157 389-103 106 35 194 88 303 44" stroke-width="2"/><path d="M-20 390c166-75 310-58 454-20s249 58 386-9c152-74 221-126 361-75 103 36 191 65 279 30" stroke-width="1.2" opacity=".72"/><path d="M-20 304c130-56 275-51 440-14 163 37 215 57 350-4 144-65 218-146 360-106 100 29 217 95 330 47" opacity=".5"/></g></svg>
+    <svg class="hx-waves" aria-hidden="true" focusable="false" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="hxw" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#E5141B" stop-opacity="0"/><stop offset=".18" stop-color="#E5141B" stop-opacity=".11"/><stop offset=".6" stop-color="#FF3B3B" stop-opacity=".33"/><stop offset=".83" stop-color="#FF6B6B" stop-opacity=".69"/><stop offset="1" stop-color="#CF1620" stop-opacity=".08"/></linearGradient></defs><g fill="none" stroke="url(#hxw)" vector-effect="non-scaling-stroke"><path d="M-20 337C166 279 251 286 407 329s219 67 361 3c136-62 221-157 389-103 106 35 194 88 303 44" stroke-width="2"/><path d="M-20 390c166-75 310-58 454-20s249 58 386-9c152-74 221-126 361-75 103 36 191 65 279 30" stroke-width="1.2" opacity=".72"/><path d="M-20 304c130-56 275-51 440-14 163 37 215 57 350-4 144-65 218-146 360-106 100 29 217 95 330 47" opacity=".5"/></g></svg>
     <div class="wrap hx-in">
       <div class="hx-copy">
         <p class="eyebrow"><span class="hx-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Your account in minutes</span></p>
@@ -106,9 +107,9 @@
       </div>
       <div class="hx-art">
         <div class="hx-halo" aria-hidden="true"></div>
-        <svg class="hx-orbit" aria-hidden="true" focusable="false" viewBox="0 0 400 300"><path d="M36 214C-6 170 70 96 190 54s214-34 200 14" fill="none" stroke="#D0F51D" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/><path d="M382 64c2 10 8 15 18 16-10 2-16 7-18 18-2-11-8-16-18-18 10-1 16-6 18-16z" fill="#E7FF76" transform="translate(-8 -4)"/></svg>
+        <svg class="hx-orbit" aria-hidden="true" focusable="false" viewBox="0 0 400 300"><path d="M36 214C-6 170 70 96 190 54s214-34 200 14" fill="none" stroke="#E5141B" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><path d="M382 64c2 10 8 15 18 16-10 2-16 7-18 18-2-11-8-16-18-18 10-1 16-6 18-16z" fill="#FF8A80" transform="translate(-8 -4)"/></svg>
         <figure class="hx-wallet"><img data-shot="home" src="/welcome/img/home-fr.webp" alt="" width="300" height="650" loading="lazy" decoding="async"><figcaption data-i="hero.sample">Preview · Sample data</figcaption></figure>
-        <figure class="hx-mascot"><picture><source media="(max-width:640px)" srcset="/welcome/img/dyt-mascotte-portrait.webp" width="625" height="795"><img src="/welcome/img/dyt-mascotte-crop.webp" alt="" width="750" height="1386" fetchpriority="high" decoding="async"></picture></figure>
+        <figure class="hx-mascot"><picture><source media="(max-width:640px)" srcset="/welcome/img/amvora-mascotte-portrait.webp" width="625" height="795"><img src="/welcome/img/amvora-mascotte-crop.webp" alt="" width="750" height="1386" fetchpriority="high" decoding="async"></picture></figure>
         <div class="hx-float f1"><span class="hx-dot" aria-hidden="true"></span><span data-i="fl.live">Live prices</span></div><div class="hx-float f2"><span class="hx-ok" aria-hidden="true">✓</span><span data-i="fl.ok">Swap confirmed</span></div><div class="hx-float f3"><span data-i="fl.fee">Swap fees</span> <b class="num">0%</b></div>
         <button type="button" class="hx-skip" hidden data-i="hero.skip">Skip intro</button>
       </div>
@@ -130,14 +131,14 @@
   <!-- SERVICES -->
   <section class="services" id="services" aria-labelledby="sv-t">
     <div class="wrap">
-      <div class="sec-head"><p class="eyebrow" data-i="sv.eyebrow">Services</p><h2 id="sv-t" data-i="sv.title">Everything DYT offers</h2>
+      <div class="sec-head"><p class="eyebrow" data-i="sv.eyebrow">Services</p><h2 id="sv-t" data-i="sv.title">Everything Amvora offers</h2>
         <p class="lead" data-i="sv.lead">Every service below exists in the app today. You can explore it here without creating an account.</p></div>
       <nav class="svc-index" aria-label="Prestations"><a href="#svc-dep" data-i="sv.dep.t">Deposit crypto</a><a href="#svc-swp" data-i="sv.swp.t">Swap</a><a href="#svc-mkt" data-i="sv.mkt.t">Markets and Spot</a><a href="#svc-snd" data-i="sv.snd.t">Send to a user</a><a href="#svc-wd" data-i="sv.wd.t">Withdraw</a><a href="#svc-hst" data-i="sv.hst.t">Tracking and history</a><a href="#svc-acc" data-i="sv.acc.t">Account and devices</a></nav>
       <div class="svc-grid">
 <article class="svc" id="svc-dep"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z"/></svg></span><h3 data-i="sv.dep.t">Deposit crypto</h3><p class="svc-p" data-i="sv.dep.p">Receive Bitcoin, Ethereum, USDT or XRP on your personal address, created by our server for your account.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.dep.s1">Open Deposit and choose the asset and the network.</span></li><li><span data-i="sv.dep.s2">Copy your address or scan its QR code.</span></li><li><span data-i="sv.dep.s3">Send from your other wallet or platform; the amount is credited once the operation is checked.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.dep.k">Only send the chosen asset on the chosen network. If an address is not available, the app says so: it never makes one up.</span></p></article>
 <article class="svc" id="svc-swp"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><h3 data-i="sv.swp.t">Swap</h3><p class="svc-p" data-i="sv.swp.p">Convert one asset into another at a price fixed by the server, valid for 30 seconds, with no swap fee.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.swp.s1">Choose the asset to pay, the one to receive, then the amount.</span></li><li><span data-i="sv.swp.s2">Check the price and the amount you receive before confirming.</span></li><li><span data-i="sv.swp.s3">Follow the operation: “In progress”, then “Confirmed”, with an e-mail in your language.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.swp.k">Minimum: 1 USD of value. The price is never calculated by your device.</span></p></article>
 <article class="svc" id="svc-mkt"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8M15 8h5v5"/></svg></span><h3 data-i="sv.mkt.t">Markets and Spot</h3><p class="svc-p" data-i="sv.mkt.p">Follow BTC, ETH, BNB, SOL, XRP, LTC and USDC: chart, order book and latest trades in real time.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.mkt.s1">Open Markets to see prices and your favourites.</span></li><li><span data-i="sv.mkt.s2">Tap an asset: its chart shows over several periods.</span></li><li><span data-i="sv.mkt.s3">Go to Spot for the order book and the latest trades.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.mkt.k">Live public prices. Cryptocurrencies are volatile: their value can fall as well as rise.</span></p></article>
-<article class="svc" id="svc-snd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9 6 9-6M3 5h18v14H3z"/></svg></span><h3 data-i="sv.snd.t">Send to a user</h3><p class="svc-p" data-i="sv.snd.p">Send crypto to another DYT user without copying a blockchain address.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.snd.s1">Tap Send on the home screen.</span></li><li><span data-i="sv.snd.s2">Enter the recipient’s DYT ID or e-mail address, then the amount.</span></li><li><span data-i="sv.snd.s3">Check the summary, then confirm.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.snd.k">The recipient must already have an DYT account.</span></p></article>
+<article class="svc" id="svc-snd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9 6 9-6M3 5h18v14H3z"/></svg></span><h3 data-i="sv.snd.t">Send to a user</h3><p class="svc-p" data-i="sv.snd.p">Send crypto to another Amvora user without copying a blockchain address.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.snd.s1">Tap Send on the home screen.</span></li><li><span data-i="sv.snd.s2">Enter the recipient’s Amvora ID or e-mail address, then the amount.</span></li><li><span data-i="sv.snd.s3">Check the summary, then confirm.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.snd.k">The recipient must already have an Amvora account.</span></p></article>
 <article class="svc" id="svc-wd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><h3 data-i="sv.wd.t">Withdraw</h3><p class="svc-p" data-i="sv.wd.p">Withdraw to an Omani rial bank account or to an external crypto address.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.wd.s1">Open Withdraw and choose bank or crypto.</span></li><li><span data-i="sv.wd.s2">Enter the details and the amount; any fees are shown before you confirm.</span></li><li><span data-i="sv.wd.s3">Follow the request step by step until “Confirmed”.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.wd.k">A withdrawal request is checked before it is carried out: it stays “In progress” until then.</span></p></article>
 <article class="svc" id="svc-hst"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5"/></svg></span><h3 data-i="sv.hst.t">Tracking and history</h3><p class="svc-p" data-i="sv.hst.p">Every operation has its status, its receipt and its confirmation e-mail in your language.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.hst.s1">History lists all your operations.</span></li><li><span data-i="sv.hst.s2">Tap an operation to see its details and receipt.</span></li><li><span data-i="sv.hst.s3">Notifications tell you about movements on your account.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.hst.k">Nothing is “confirmed” until the server has confirmed it.</span></p></article>
 <article class="svc" id="svc-acc"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></span><h3 data-i="sv.acc.t">Account and devices</h3><p class="svc-p" data-i="sv.acc.p">Arabic, English or French, dark or light theme, and management of your sessions and connected devices.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.acc.s1">Settings: language, theme and notifications.</span></li><li><span data-i="sv.acc.s2">Devices and sessions: see where your account is open.</span></li><li><span data-i="sv.acc.s3">Help: frequently asked questions and support contact.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.acc.k">Web app: nothing to install, or add it to your phone’s home screen.</span></p></article>
@@ -161,7 +162,7 @@
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></span>
           <h3 data-i="f3.t">Spot and live markets</h3><p data-i="f3.p">Charts, order book and latest trades in real time for BTC, ETH, BNB, SOL, XRP, LTC and USDC.</p></article>
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-          <h3 data-i="f4.t">Send to a user</h3><p data-i="f4.p">Send crypto to another DYT user with their ID or e-mail address, with no blockchain address to copy.</p></article>
+          <h3 data-i="f4.t">Send to a user</h3><p data-i="f4.p">Send crypto to another Amvora user with their ID or e-mail address, with no blockchain address to copy.</p></article>
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span>
           <h3 data-i="f5.t">Bank and crypto withdrawals</h3><p data-i="f5.p">Withdraw to a bank account in Omani rial or to a crypto address. Every request is followed step by step.</p></article>
         <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>
@@ -258,7 +259,7 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div><img src="/assets/brand/om-logo-horizontal-white.webp" alt="DYT" width="130" height="37" loading="lazy">
+    <div><span class="lockup"><img src="/assets/brand/amvora-mark.svg" alt="" width="34" height="28" loading="lazy"><span class="wm">AMVORA</span></span>
       <p data-i="ftr.p">Crypto wallet in Arabic, English and French.</p></div>
     <div class="foot-links">
       <a href="/#/login" data-i="cta.login">Sign in</a>
@@ -270,7 +271,7 @@
   </div>
   <div class="wrap foot-legal">
     <p data-i="ftr.risk">Cryptocurrencies are volatile assets: their value can go down. Only invest what you can afford to lose. Prices shown: Binance public API.</p>
-    <p>© <span id="yr">2026</span> DYT</p>
+    <p>© <span id="yr">2026</span> Amvora</p>
   </div>
 </footer>
 <script src="/welcome/site.js" defer></script>
