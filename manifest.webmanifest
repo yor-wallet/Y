@@ -33,7 +33,7 @@
       "purpose": "any"
     },
     {
-      "src": "assets/amvora/icons/icon-512.png",
+      "src": "assets/amvora/icons/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

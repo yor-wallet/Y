@@ -1,3 +1,22 @@
+# Amvora 20.8.0 — l'icône Amvora, le film d'ouverture, l'arrière-plan refait
+
+- **Demande du propriétaire (05/12)** : « fais l'icône Amvora », « une toute nouvelle animation bien travaillée », puis « les mêmes qualités d'image, d'animation et d'effet au maximum… même avec arrière-plan niveau god ». Les trois sont faits.
+- **Icône de l'application** — la marque Amvora remplace l'icône DYT partout : le A creux, l'orbite rouge et son point, sur le noir `#050506`. Même géométrie que l'ouverture et que `assets/brand/amvora-mark.svg` : l'icône, le démarrage et le site sont enfin le même dessin.
+  - *Chaîne de fabrication* : `brand/amvora-kit/*.svg` (6 maîtres : tuile arrondie, pleine page pour Android, avant/arrière adaptatifs, favicon, favicon 16 px dédié) → `node brand/amvora-kit/render.mjs` (Chromium, rendu 1024 fidèle aux dégradés) → `python3 -I brand/make_amvora_icon.py` → les 42 fichiers servis (PWA, favicons, `favicon.ico` 16/32/48, apple-touch, Android adaptatif + démarrage, Play Store, 20 écrans de démarrage iPhone, vitrine).
+  - *Détails de dessin* : les trois « pixels » de la maquette sont retirés des maîtres (à la taille d'un lanceur ils passaient pour de la poussière) ; le favicon 16 px a son propre maître (à cette taille l'orbite et le A se confondaient).
+  - *Correction* : `manifest.webmanifest` faisait pointer « maskable » sur la tuile **arrondie** — Android recoupait des coins déjà arrondis. Il pointe maintenant sur le maître pleine page.
+  - *Retour en arrière* : rien n'est supprimé. `brand/dyt-kit/` et `brand/make_app_icon.py` sont intacts ; `python3 -I brand/make_app_icon.py` remet l'ancienne icône.
+- **Ouverture « Allumage »** (`js/ui/opening-art.js`, chorégraphie dans `css/dyt-maquette.css`) : le halo respire, l'orbite arrière se trace, le A s'écrit au trait puis se remplit, l'orbite avant balaie, le point se pose avec son onde, AMVORA monte lettre par lettre, un filet rouge souligne. Tout est joué en 1,40 s, dans le budget de 1,9 s de `boot.js` ; au retour (coupure à 400 ms) le A est déjà complet. Le dernier bleu de l'ancienne identité OM disparaît des quatre illustrations de la présentation.
+- **Arrière-plan (`js/features/amvora.js`, canvas `#gxs`)** — refait de fond en comble.
+  - *Nuages* : quatre bandes de gaz en bruit fractal à coordonnées tordues (des filaments et des voies sombres, plus des ronds flous), posées le long du disque, chacune à sa vitesse et à sa profondeur de parallaxe.
+  - *Étoiles* : trois profondeurs, scintillement et teinte propres, halo doux, et des branches de diffraction sur les plus brillantes.
+  - *Bulbe* : le repère est aplati au lieu de découper une ellipse dans un dégradé rond — l'ancien bord net a disparu ; un souffle de lumière suit l'axe du disque.
+  - *Bras* : spirale plus serrée, disque plus ouvert, voies de poussière, amas de gaz.
+  - *Comète* : une courbe, avec une queue qui s'affine et s'éteint derrière une tête lumineuse.
+  - *Finition* : vignette et grain de film.
+  - *Thème clair* : plus aucun point sombre (ils passaient pour de la saleté sur une page blanche) — une brume chaude et de minuscules braises rouges.
+  - *Coût* : tout ce qui est cher est cuit une fois hors écran (masques de nuages à la première image, jamais au chargement ; lutins au premier thème ; fond, poussière fixe et vignette à chaque redimensionnement). 30 im/s, pause quand l'onglet est caché, et la densité retombe toute seule si l'appareil ne suit pas. « Mouvement réduit » : une seule image, fixe.
+- **Tests** : `tests/ux/dyt-icon.test.mjs` devient `app-icon.test.mjs` et change de règle — au lieu de comparer au kit DYT octet pour octet, il **relance le générateur dans un dossier à part et compare les 42 fichiers** : la garantie « rien n'est retouché à la main » est conservée, pour la bonne icône. Nouvel outil de mesure `tests/ux/shot-gxs.mjs` (capture l'arrière-plan seul, clair et sombre, et vérifie qu'aucune image ne décroche).
 # Amvora 20.7.0 — la vitrine et les e-mails passent à Amvora
 
 - **Demande du propriétaire (05/12)** : finir la refonte de marque là où « DYT » restait visible — la vitrine `/welcome` et les e-mails. Fait, sans toucher aux identifiants techniques.

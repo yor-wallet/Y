@@ -13,8 +13,9 @@ Lire d'abord `.claude/skills/om-wallet/SKILL.md` (règles non négociables du pr
 ```bash
 node tools/build.mjs                    # index.src.html -> index.html + js/app.js + css/app.css (minifiés). À relancer après toute modif JS/CSS/HTML
 node tests/ux/<nom>.test.mjs            # une suite (Chromium + Playwright, serveur statique local, faux Supabase) ; à lancer depuis la racine du dépôt
-ls tests/ux/*.test.mjs | xargs -P 4 -I{} node {}   # toutes les suites (28), 4 en parallèle
-python3 -I brand/make_app_icon.py       # icônes de l'application (mascotte) ; Pillow + numpy
+ls tests/ux/*.test.mjs | xargs -P 4 -I{} node {}   # toutes les suites (36), 4 en parallèle
+node brand/amvora-kit/render.mjs        # maîtres de l'icône : SVG -> PNG 1024 (Chromium)
+python3 -I brand/make_amvora_icon.py    # les 42 fichiers d'icône servis (PWA, favicons, Android, démarrage iPhone) ; Pillow + numpy
 ```
 
 Pas de linter ni de `package.json` à la racine (`tools/package.json` : esbuild + lightningcss pour le build seulement). `tests/ux/*.mjs` sans `.test.` (perf, audit, shot…) sont des outils de mesure, pas des suites.
@@ -48,6 +49,6 @@ Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et ser
 
 ## Pièges
 
-- Marque : l'icône de l'application = **celle du kit du propriétaire** (couronne + DYT + orbite, `brand/dyt-kit/`), copiée octet pour octet par `python3 -I brand/make_app_icon.py` ; ne jamais la redessiner. La mascotte n'est plus l'icône (illustration du site et de l'accueil seulement). `brand/make_assets.py` (ancien logo OM) est obsolète : le lancer écraserait la nouvelle icône.
+- Marque : l'icône de l'application = **la marque Amvora** depuis 20.8.0 (le A creux, l'orbite rouge, son point), à la demande explicite du propriétaire le 05/12/2026 — elle remplace l'icône DYT du kit, qui était jusque-là intouchable. Chaîne : `brand/amvora-kit/*.svg` → `node brand/amvora-kit/render.mjs` (Chromium) → `python3 -I brand/make_amvora_icon.py` (42 fichiers). **Ne jamais retoucher un PNG à la main** : modifier le SVG puis relancer les deux étapes (`tests/ux/app-icon.test.mjs` relance le générateur et compare octet pour octet). Rien n'est supprimé : `brand/dyt-kit/` et `brand/make_app_icon.py` sont intacts, `python3 -I brand/make_app_icon.py` remet l'ancienne icône. La mascotte n'est plus l'icône (illustration du site et de l'accueil seulement). `brand/make_assets.py` (ancien logo OM) est obsolète : le lancer écraserait l'icône.
 - Secrets : des clés API ont déjà été collées dans le chat ; ne jamais les écrire dans le dépôt, ne pas les utiliser, rappeler de les révoquer.
 - Branche de développement : `claude/blissful-goldberg-426zi7` ; ne pas créer de PR sans demande.

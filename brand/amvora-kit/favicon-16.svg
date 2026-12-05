@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<!-- AMVORA — maître du favicon 16 px. À cette taille l'orbite et le A se confondent en une tache :
+     il ne reste que le A, très gras, et le point rouge. C'est la version lue dans un onglet. -->
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2=".55" y2="1">
+    <stop offset="0" stop-color="#1A1A1F"/><stop offset="1" stop-color="#050506"/>
+  </linearGradient>
+  <clipPath id="squircle"><rect width="1024" height="1024" rx="228"/></clipPath>
+</defs>
+<g clip-path="url(#squircle)">
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- le A seul, porté à 700 de large : chaque jambage fait ~2 px à 16 px -->
+  <path transform="translate(77 73) scale(8.75)" d="M20 90 52 12H68l32 78H81L60 36 39 90Z" fill="#FFFFFF"/>
+  <circle cx="830" cy="250" r="96" fill="#FF3B3B"/>
+</g>
+</svg>

@@ -274,24 +274,46 @@ html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).s
   html:root:root:root:root:root:root[data-theme="dark"] body .kit-set .kr + .kr::before{inset-inline-start:56px}
 }
 /* --- 18.2.0 reçu « modèle » (Reçu et e-mail de confirmation, dans l'application) --- */
-/* 19.0.1 — écran de démarrage pro : noir uni ; orbite → Y → comète → étincelle, puis D · Y · T en grosses lettres espacées */
-html:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root[data-theme] body #splash{background:#000!important;color:#fff!important}
-html:root:root:root:root:root:root body #splash .sp3{background:none!important;position:static!important;width:auto;height:auto;display:flex;flex-direction:column;align-items:center;gap:26px}
-html:root:root:root:root:root:root body #splash .sp3::before,html:root:root:root:root:root:root body #splash .sp3::after{display:none!important;content:none!important}
-#splash .sp3-mark{overflow:visible;display:block}
-#splash .sp3-orb{stroke-dasharray:1;stroke-dashoffset:1;animation:sp3Draw .9s .05s cubic-bezier(.4,0,.2,1) forwards}
-#splash .sp3-y{opacity:0;transform-box:fill-box;transform-origin:50% 70%;animation:sp3Y .6s .45s cubic-bezier(.2,.9,.2,1) forwards}
-#splash .sp3-cm0,#splash .sp3-cm{stroke-dasharray:1;stroke-dashoffset:1;animation:sp3Draw .75s .85s cubic-bezier(.4,0,.2,1) forwards}
-#splash .sp3-cm0{animation-delay:.85s}
-#splash .sp3-star{opacity:0;transform-box:fill-box;transform-origin:center;animation:sp3Star .5s 1.45s ease-out forwards}
-#splash .sp3-word{display:flex;gap:.34em;font:900 40px/1 Satoshi,'Inter',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;letter-spacing:0;direction:ltr}
-#splash .sp3-word b{font-weight:900;color:#F5F7F1;opacity:0;transform:translateY(14px);animation:sp3Up .55s cubic-bezier(.2,.9,.2,1) forwards}
-#splash .sp3-word b:nth-child(1){animation-delay:1.1s}#splash .sp3-word b:nth-child(2){animation-delay:1.22s;color:#D0F51D}#splash .sp3-word b:nth-child(3){animation-delay:1.34s}
-@keyframes sp3Draw{to{stroke-dashoffset:0}}
-@keyframes sp3Y{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
-@keyframes sp3Star{0%{opacity:0;transform:scale(.2) rotate(-40deg)}60%{opacity:1;transform:scale(1.25) rotate(0)}100%{opacity:1;transform:scale(1)}}
-@keyframes sp3Up{to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#splash .sp3 *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}}
+/* 20.8.0 — écran de démarrage « Allumage » (demande du propriétaire, 05/12/2026).
+   Le dessin est celui de l'icône de l'application (brand/amvora-kit/) : la même marque s'écrit à l'ouverture.
+   Minutage — halo 0 ; orbite arrière .03→.55 ; le A s'écrit .16→.62 puis se remplit .52→.82 ;
+   orbite avant .46→.98 ; le point se pose .86 avec son onde ; AMVORA .82→1.62 ; filet 1.14→1.44.
+   Tout est fini à 1,62 s (boot.js laisse 1,9 s à la première ouverture) ; au retour l'écran ne dure que
+   400 ms : à cet instant le A est déjà écrit, l'image reste donc lisible même coupée.
+   Le markup vient de OpeningArt.splash() (js/ui/opening-art.js). */
+html:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root[data-theme] body #splash{background:#050506!important;color:#fff!important}
+html:root:root:root:root:root:root body #splash .amv{background:none!important;position:static!important;width:auto;height:auto;display:flex;align-items:center;justify-content:center}
+html:root:root:root:root:root:root body #splash .amv::before,html:root:root:root:root:root:root body #splash .amv::after{display:none!important;content:none!important}
+#splash .amv-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:24px;isolation:isolate}
+/* le halo : il naît avec l'orbite, puis pulse une fois quand le point se pose */
+#splash .amv-bloom{position:absolute;left:50%;top:38%;width:min(86vw,420px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.7);border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,59,59,.34),rgba(229,20,27,.12) 42%,rgba(229,20,27,0) 70%);opacity:0;animation:amvBloom 1.5s cubic-bezier(.3,.8,.3,1) forwards}
+#splash .amv-mark{overflow:visible;display:block}
+#splash .amv-arc-b{stroke-dasharray:1;stroke-dashoffset:1;animation:amvDraw .52s .03s cubic-bezier(.33,0,.2,1) forwards}
+#splash .amv-ink{stroke-dasharray:1;stroke-dashoffset:1;animation:amvDraw .46s .16s cubic-bezier(.33,0,.2,1) forwards,amvInkOut .20s .56s linear forwards}
+#splash .amv-fill{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:amvFill .30s .52s cubic-bezier(.2,.9,.25,1.06) forwards}
+#splash .amv-arc-f{stroke-dasharray:1;stroke-dashoffset:1;animation:amvDraw .52s .46s cubic-bezier(.33,0,.2,1) forwards}
+#splash .amv-dot{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:amvDot .42s .86s cubic-bezier(.2,1.2,.3,1) forwards}
+#splash .amv-wave{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:amvWave .64s .92s cubic-bezier(.2,.7,.3,1) forwards}
+#splash .amv-word{display:flex;gap:.30em;direction:ltr;font:800 34px/1 'Readex Pro',Satoshi,'Inter',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;letter-spacing:.16em;text-indent:.16em}
+#splash .amv-word b{font-weight:800;color:#F4F6FB;opacity:0;transform:translateY(16px);animation:amvUp .52s cubic-bezier(.2,.9,.22,1) forwards;animation-delay:calc(.82s + var(--i) * .055s)}
+#splash .amv-rule{display:block;height:2px;width:132px;margin-top:-10px;border-radius:2px;transform-origin:50% 50%;transform:scaleX(0);
+  background:linear-gradient(90deg,rgba(255,138,128,0),#FF3B3B 32%,#E5141B 68%,rgba(163,0,8,0));animation:amvRule .30s 1.14s cubic-bezier(.33,0,.2,1) forwards}
+@keyframes amvDraw{to{stroke-dashoffset:0}}
+@keyframes amvInkOut{to{stroke-opacity:0}}                 /* le trait s'efface sous le remplissage : il ne double pas le contour */
+@keyframes amvFill{from{opacity:0;transform:translateY(7px) scaleY(.94)}to{opacity:1;transform:none}}
+@keyframes amvDot{0%{opacity:0;transform:scale(.1)}100%{opacity:1;transform:scale(1)}}
+@keyframes amvWave{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+@keyframes amvUp{to{opacity:1;transform:none}}
+@keyframes amvRule{to{transform:scaleX(1)}}
+@keyframes amvBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}42%{opacity:.75;transform:translate(-50%,-50%) scale(1)}
+  68%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:.62;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  #splash .amv *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}
+  #splash .amv-ink{stroke-opacity:0!important}
+  #splash .amv-wave{opacity:0!important}
+  #splash .amv-bloom{opacity:.62!important;transform:translate(-50%,-50%)!important}
+  #splash .amv-rule{transform:translateX(0)!important}}
 
 /* 19.1.1 — administrator « Crédit » screen: the saved name under the number, and the box to save an unknown number */
 .tp-who{margin-top:10px}
