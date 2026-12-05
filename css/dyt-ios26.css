@@ -95,7 +95,7 @@ html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login
   --line:rgba(60,60,67,.12)!important;--line-2:rgba(60,60,67,.20)!important;
   --text:#0B0C0A!important;--muted:#565A52!important;--faint:#6F7468!important;
   --accent:#8FCBF5!important;--on-accent:#0B2A40!important;
-  --up:#12874D!important;--down:#D23F4B!important;--warn:#A86500!important;
+  --up:#C8372E!important;--down:#D23F4B!important;--warn:#A86500!important;
 }
 /* halo du haut : lime très léger sur le blanc */
 html:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq::before{

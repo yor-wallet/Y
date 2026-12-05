@@ -77,10 +77,10 @@ async function site(opts = {}){
   await ok('partage : balises Open Graph absolues sur le site en ligne, image 1200 x 630, aucun ancien domaine', async () => {
     const html = await page.content();
     assert.doesNotMatch(html, /netlify/);
-    assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /^https:\/\/yor-wallet\.vercel\.app\/assets\/share\/og-en\.png$/);
+    assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /^https:\/\/y\.dy-toure\.workers\.dev\/assets\/share\/og-en\.png$/);
     assert.equal(await page.locator('meta[property="og:image:width"]').getAttribute('content'), '1200');
     assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
-    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://yor-wallet.vercel.app/welcome');
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://y.dy-toure.workers.dev/welcome');
     assert.equal(await page.locator('link[rel="alternate"][hreflang]').count(), 4);      /* fr, en, ar + x-default (anglais) */
   });
   await ok('un prix qui bouge : la carte reste (mise à jour sur place) et le chiffre clignote vert / rouge', async () => {

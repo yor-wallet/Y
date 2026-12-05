@@ -1,3 +1,10 @@
+# Amvora 20.6.0 — zéro vert, couleurs et nom de la maquette
+
+- **Demande du propriétaire (05/12)** : « refais toutes les animations pour qu'elles soient conformes aux couleurs d'Amvora / enlève le vert, ce n'est plus la peine / le nouveau nom c'est celui de la maquette, les couleurs aussi ». Fait.
+- **Plus aucun vert** (choix « Famille Amvora » du propriétaire) : les hausses / le positif passent au **corail `#FF8A80`** (désambiguïsé par les flèches ▲/▼), la validation / le succès (coches, interrupteurs, tampons « Payé », pastilles « Confirmé », anneaux, curseurs) passent au **dégradé rouge Amvora** `#FF6B6B → #E5141B → #A30008`. Recoloré dans `welcome/amvora.css` (coque et écrans de la maquette), `css/amvora.css` (surcharge chargée en dernier), `css/amvora-ui.css`, `css/omw.css`, `css/dyt-ios26.css`, et les animations JS de la coque via le générateur `tools/amvora/make-amv.py` (anneaux, coches, points, burst, opérateurs). Le repli `data-skin="dyt"` garde son identité d'origine.
+- **Nom** : `APP.name` = **Amvora** ; `og:site_name`, `og:title`, `twitter:title`, texte `noscript` et balises de tête de la vitrine passés à Amvora. Les identifiants techniques (`data-skin`, clés `dyt_*`, classes/fichiers `css/dyt-*`) restent inchangés.
+- Reste à faire (signalé) : la vitrine `/welcome` (corps de page, 20 textes i18n de `welcome/site.js`, ancien logo OM) — refonte de marque distincte, non incluse ici.
+
 # Amvora 20.5.0 — acheter et vendre des cryptos depuis la coque
 
 - **Demande du propriétaire (05/12)** : « possibilité d'acheter des crypto avec le compte / et inversement / bien organisé chaque bouton et les services qu'il inclut / appliquer exactement les animations et textures ». Acheter et Vendre ouvrent les **vrais écrans activés** de l'app : **Spot** (ordre réel au marché, montant mis de côté puis confirmé, PIN serveur) en achat ou en vente, **Échanger** (conversion) et **Dépôt** pour recevoir. Les anciens écrans `crypto-*` restent désactivés (section crypto `FEATURES.crypto:false`).

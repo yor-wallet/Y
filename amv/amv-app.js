@@ -217,7 +217,7 @@ const BILLS={
   orange:{amt:dec('4.350',3),due:startToday+12*DAY,num:'7911 2034',plan:'Go 4',u:[[6,10,'GB'],[95,200,''],[12,50,'']],h:['4.350','4.100','4.350','4.800','4.350','4.350']},
   vodafone:{amt:dec('6.200',3),due:startToday+15*DAY,num:'7120 8841',plan:'Flex 6',u:[[18,30,'GB'],[300,500,''],[60,150,'']],h:['6.200','5.900','6.200','6.700','6.200','6.200']}
 };
-const CONTACTS0=[{n:['سالم','Salim','Salim'],num:'9123 4567',op:'ooredoo',c:'#F04438'},{n:['مريم','Mariam','Mariam'],num:'7234 1180',op:'omantel',c:'#FF2D55'},{n:['خالد','Khalid','Khalid'],num:'9988 2210',op:'vodafone',c:'#12B76A'},{n:['ليلى','Layla','Layla'],num:'7911 2034',op:'orange',c:'#F79009'}];
+const CONTACTS0=[{n:['سالم','Salim','Salim'],num:'9123 4567',op:'ooredoo',c:'#F04438'},{n:['مريم','Mariam','Mariam'],num:'7234 1180',op:'omantel',c:'#FF2D55'},{n:['خالد','Khalid','Khalid'],num:'9988 2210',op:'vodafone',c:'#FF8A80'},{n:['ليلى','Layla','Layla'],num:'7911 2034',op:'orange',c:'#F79009'}];
 const CONTACTS=[];
 const ST={hide:false,cur:'USD',curs:['USD','OMR'],faceid:true,notif:true,filter:'all',q:'',themePref:'light',tab:0};
 let TX=[], seq=48213;
@@ -607,7 +607,7 @@ ${keypad()}
 function sheetBill(op){const sh={kind:'bill',op,intro:billIntro};const B0=BILLS[op];sh.iv=setInterval(()=>{const c=sh.sc&&$('#bcd',sh.sc);if(c)c.textContent=cdTxt(B0.due)},1000);sh.onClose=()=>clearInterval(sh.iv);
   sh.draw=()=>{const b=BILLS[op],d=daysLeft(b.due),avg=b.h.reduce((s,x)=>s+dec(x,3),0n)/6n,mx=b.h.reduce((m,x)=>{const v=dec(x,3);return v>m?v:m},0n);
     const months=[...Array(6)].map((_,i)=>new Intl.DateTimeFormat(LOC(),{month:'short',timeZone:TZ}).format(new Date(Date.UTC(2026,5+i,15))));
-    const use=b.fiber?`<div class="lg">${ring(1,'#E5141B')}<b class="num">1.2 TB</b><span>${t('data')} · ${t('unl')}</span></div><div class="lg">${ring(.92,'#FF8A80')}<b class="num">500 Mbps</b><span>${t('speed')}</span></div><div class="lg">${ring(.999,'#12B76A')}<b class="num">99.9%</b><span>${t('uptime')}</span></div>`
+    const use=b.fiber?`<div class="lg">${ring(1,'#E5141B')}<b class="num">1.2 TB</b><span>${t('data')} · ${t('unl')}</span></div><div class="lg">${ring(.92,'#FF8A80')}<b class="num">500 Mbps</b><span>${t('speed')}</span></div><div class="lg">${ring(.999,'#FF8A80')}<b class="num">99.9%</b><span>${t('uptime')}</span></div>`
       :b.u.map((u,i)=>`<div class="lg">${ring(u[0]/u[1],['#E5141B','#FF8A80','#FF2D55'][i])}<b class="num">${u[0]}/${u[1]}${u[2]?' '+u[2]:''}</b><span>${t(['data','mins','sms'][i])}</span></div>`).join('');
     const sp=billSplit(b),invNo='FAC‑'+op.slice(0,2).toUpperCase()+'‑'+dayKey(b.due).slice(2,7).replace('-','')+'‑'+b.num.replace(/\D/g,'').slice(-4);sh.el.style.setProperty('--tc',OPC[op]);
     const PAID=L==='ar'?'مدفوعة':L==='fr'?'PAYÉE':'PAID';
@@ -732,7 +732,7 @@ function processing(amountText,cb){
   proc.innerHTML=`<div class="orb"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--line-2)" stroke-width="4"/><g class="rot" style="transform-origin:60px 60px"><circle cx="60" cy="60" r="54" fill="none" stroke="url(#gpr)" stroke-width="4" stroke-linecap="round" stroke-dasharray="90 260"/></g><defs><linearGradient id="gpr"><stop offset="0" stop-color="#FF6B6B"/><stop offset="1" stop-color="#E5141B"/></linearGradient></defs></svg><div class="emb" style="position:absolute;inset:24px">${EMB()}</div></div><div><p>${t('proc')}</p><small>${ic('lock')} ${t('proc_s')}</small></div>`;
   proc.classList.add('open');
   $('#il1').innerHTML=`<span style="width:18px;display:block">${mark({tone:'dark'})}</span>Amvora`;$('#il2').innerHTML=`<span class="num">${amountText}</span>`;island.classList.add('live');
-  setTimeout(()=>{proc.classList.remove('open');$('#il2').innerHTML=`<span style="color:#12B76A">✓</span> <span class="num">${amountText}</span>`;vib([15,50,25]);cb();setTimeout(()=>island.classList.remove('live'),2600)},1500);
+  setTimeout(()=>{proc.classList.remove('open');$('#il2').innerHTML=`<span style="color:#E5141B">✓</span> <span class="num">${amountText}</span>`;vib([15,50,25]);cb();setTimeout(()=>island.classList.remove('live'),2600)},1500);
 }
 
 /* =====================================================
@@ -771,7 +771,7 @@ function rExtra(x){
 }
 function sheetRcpt(x,mode){const sh={kind:'rcpt',x,mode};
   sh.draw=()=>{const m=rcptMain(x),rows=rcptRows(x),last=rows.length;sh.el.style.setProperty('--tc',tcol(x));
-    const conf=mode==='new'?[...Array(26)].map((_,i)=>{const a=i/26*Math.PI*2+Math.random()*.3,r=110+Math.random()*90;return`<span style="--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--r:${(Math.random()*540-270).toFixed(0)}deg;background:${['#E5141B','#FF6B6B','#FF8A80','#FF2D55','#12B76A','#FDB022','#FF4D6D'][i%7]};animation-delay:${.35+Math.random()*.15}s;${i%3?'':'border-radius:50%;'}"></span>`}).join(''):'';
+    const conf=mode==='new'?[...Array(26)].map((_,i)=>{const a=i/26*Math.PI*2+Math.random()*.3,r=110+Math.random()*90;return`<span style="--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--r:${(Math.random()*540-270).toFixed(0)}deg;background:${['#E5141B','#FF6B6B','#FF8A80','#FF2D55','#FF8A80','#FDB022','#FF4D6D'][i%7]};animation-delay:${.35+Math.random()*.15}s;${i%3?'':'border-radius:50%;'}"></span>`}).join(''):'';
     sh.sc.innerHTML=`${mode==='view'?back(t('r_view')):'<div style="height:6px"></div>'}
 ${mode==='new'?'<div class="burst"><i></i><i></i><i></i></div><div class="conf">'+conf+'</div>':''}
 ${mode==='new'?`<img class="peek" src="${A}mascot/mascot-head.webp" alt="">`:''}
@@ -822,7 +822,7 @@ async function receiptPNG(x){
   const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
   const mk=await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mark({tone:themeTone()})));if(mk)g.drawImage(mk,W/2-90,70,180,150);
   g.textAlign='center';g.fillStyle=fg;g.font='700 34px "Readex Pro"';g.direction='ltr';g.fillText('AMVORA',W/2,240);
-  g.fillStyle='#12B76A';g.beginPath();g.arc(W/2,370,62,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=12;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(W/2-28,372);g.lineTo(W/2-6,394);g.lineTo(W/2+32,350);g.stroke();
+  g.fillStyle='#E5141B';g.beginPath();g.arc(W/2,370,62,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=12;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(W/2-28,372);g.lineTo(W/2-6,394);g.lineTo(W/2+32,350);g.stroke();
   const rtl=L==='ar';g.direction=rtl?'rtl':'ltr';g.fillStyle=fg;g.font='700 44px "Readex Pro"';g.fillText(txTitle(x),W/2,500);
   const m=rcptMain(x);g.direction='ltr';g.font='700 92px "Readex Pro"';g.fillText(m.big+' '+m.cur,W/2,610);g.fillStyle=mu;g.font='500 32px "Readex Pro"';g.fillText(m.eq,W/2,660);
   g.setLineDash([14,12]);g.strokeStyle=dark?'rgba(255,255,255,.2)':'rgba(10,13,20,.15)';g.lineWidth=3;g.beginPath();g.moveTo(120,710);g.lineTo(W-120,710);g.stroke();g.setLineDash([]);

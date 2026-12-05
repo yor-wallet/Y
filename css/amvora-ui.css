@@ -61,7 +61,7 @@
 .ov3 .pt b{font-size:20px;color:#E5141B}
 .ov3 .laser{position:absolute;left:0;right:0;top:0;height:46px;background:linear-gradient(180deg,transparent,rgba(229,20,27,.18) 80%,#E5141B 98%,transparent);animation:lsr 2.4s ease-in-out infinite}
 @keyframes lsr{0%{transform:translateY(-50px)}50%{transform:translateY(260px)}100%{transform:translateY(-50px)}}
-.ov3 .stamp{position:absolute;inset-inline-end:14px;bottom:62px;padding:5px 12px;border:3px solid #12B76A;color:#12B76A;border-radius:10px;font-weight:800;font-size:17px;transform:rotate(-14deg) scale(2.2);opacity:0}
+.ov3 .stamp{position:absolute;inset-inline-end:14px;bottom:62px;padding:5px 12px;border:3px solid #E5141B;color:#E5141B;border-radius:10px;font-weight:800;font-size:17px;transform:rotate(-14deg) scale(2.2);opacity:0}
 .os.on .ov3 .stamp{animation:stin .45s 1.4s var(--pop) forwards}
 @keyframes stin{to{opacity:.92;transform:rotate(-14deg) scale(1)}}
 /* 4 : crédit + crypto */
@@ -81,7 +81,7 @@
 .ov5 .tk{width:210px;border-radius:24px;background:#fff;color:#0B0B0D;padding:20px 18px;display:flex;flex-direction:column;align-items:center;box-shadow:0 30px 60px -24px rgba(0,0,0,.45);transform:translateY(40px) rotate(3deg);opacity:0}
 .os.on .ov5 .tk{animation:tkin .8s .1s var(--pop) forwards}
 @keyframes tkin{to{opacity:1;transform:rotate(3deg)}}
-.ov5 .ck{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#4BE3A0,#12B76A 60%,#039855);color:#fff;transform:scale(0)}
+.ov5 .ck{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FF6B6B,#E5141B 60%,#A30008);color:#fff;transform:scale(0)}
 .os.on .ov5 .ck{animation:cbin .5s .6s var(--pop) both;transform:none}
 .ov5 .ck .i{width:26px;height:26px}
 .ov5 .w1{width:70%}.ov5 .w2{width:50%;margin-bottom:14px}

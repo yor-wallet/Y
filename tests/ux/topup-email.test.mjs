@@ -72,7 +72,7 @@ for (const lang of ['ar', 'fr', 'en']) {
     const plain = b.html.replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
     assert.equal(b.subject, SUBJ[lang]);
     assert.ok(plain.includes('OMT01031008') && plain.includes(BTN[lang]) && plain.includes('DYT WALLET'), plain.slice(0, 500));
-    assert.match(b.html, /href="https:\/\/yor-wallet\.vercel\.app\/#\/receipt\/OMT01031008"/);
+    assert.match(b.html, /href="https:\/\/y\.dy-toure\.workers\.dev\/#\/receipt\/OMT01031008"/);
     const msg = T.topupMessage(lang, 1, '96892888435', '872499275195989578');      /* 18.2.1 (owner): the TID message stays in the e-mail */
     assert.ok(plain.replace(/[\u2066\u2069]/g, '').includes(msg), 'TID message missing: ' + msg);
     assert.ok(b.text.includes(msg), 'plain-text part has the TID message');

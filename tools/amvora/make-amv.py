@@ -149,6 +149,12 @@ R2("    case'coin':sh.st.c=b.dataset.c;sh.st.a='';sh.draw();vib(6);break;",
 # feuille de services d'une crypto (texture « Réglages » de la maquette, services décrits)
 R2("document.addEventListener('click',async e=>{\n  const th=e.target.closest('[data-theme-set]');",
    "function sheetCoin(c){const sh={kind:'coinsvc'};\n  sh.draw=()=>{const m=COIN[c],up=!m.ch.startsWith('-'),z=m.ch==='0.00'||m.ch==='+0.00';\n    const r=(act,icn,lab,desc)=>`<button class=\"r press\" data-act=\"${act}\" data-c=\"${c}\"><span class=\"ic\">${ic(icn)}</span><span class=\"x\">${t(lab)}<span>${t(desc)}</span></span>${ic('chev','flip')}</button>`;\n    sh.sc.innerHTML=`${back(m.n)}\n<div class=\"it\" style=\"margin:2px 0 16px\">${coin(c)}<div><b>${m.n}</b><span class=\"s num\">${fmt(H[c],m.sc,m.dp)} ${c}</span></div><div class=\"v\"><b class=\"num\">${USD(valUsd(c))}</b><span class=\"num ${z?'mut':up?'up':'dn'}\">${z?'0.00%':(up?'+':'−')+m.ch.replace(/^[-+]/,'')+'%'}</span></div></div>\n<div class=\"set lg\">${r('cs-buy','down','cs_buy','cs_buy_d')}${r('cs-sell','up','cs_sell','cs_sell_d')}${r('cs-swap','swap','cs_swap','cs_swap_d')}${r('cs-recv','wallet','cs_recv','cs_recv_d')}</div>`;\n  };\n  return sh;}\ndocument.addEventListener('click',async e=>{\n  const th=e.target.closest('[data-theme-set]');")
+# ---- zéro vert dans les animations : hausse -> corail, succès -> rouge Amvora ----
+R2("${ring(.999,'#12B76A')}","${ring(.999,'#FF8A80')}")
+R2('<span style="color:#12B76A">✓</span>','<span style="color:#E5141B">✓</span>')
+R2("'#FF2D55','#12B76A','#FDB022'","'#FF2D55','#FF8A80','#FDB022'")
+R2("g.fillStyle='#12B76A';g.beginPath();g.arc(W/2,370,62,0,7)","g.fillStyle='#E5141B';g.beginPath();g.arc(W/2,370,62,0,7)")
+R2("op:'vodafone',c:'#12B76A'","op:'vodafone',c:'#FF8A80'")
 open('amv/amv-app.js','w',encoding='utf-8').write(src)
 print('ok2')
 # usage (depuis la racine du dépôt) : python3 -I tools/amvora/make-amv.py

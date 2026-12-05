@@ -57,7 +57,7 @@ for (const lang of ['ar', 'fr', 'en']) {
     for (const v of [w.title, ...w.labels, 'OMT03203203', 'Awasr', '400000030384', w.amt, w.delay, '22:56', w.btn]) assert.ok(plain.includes(v), v + ' manquant : ' + plain.slice(0, 700));
     assert.ok(plain.includes(w.bal + ' OMR'), 'solde restant ' + w.bal + ' OMR : ' + plain.slice(0, 800));
     assert.ok(!/transf|تحويل/i.test(b.subject + plain), 'ne dit pas « transfert »');
-    assert.match(b.html, /href="https:\/\/yor-wallet\.vercel\.app\/#\/receipt\/OMT03203203"/);
+    assert.match(b.html, /href="https:\/\/y\.dy-toure\.workers\.dev\/#\/receipt\/OMT03203203"/);
     assert.match(b.html, lang === 'ar' ? /dir="rtl"/ : /dir="ltr"/);
     assert.ok(b.text.includes('/#/receipt/OMT03203203') && b.text.includes('400000030384') && b.text.includes(w.delay), 'la partie texte a le lien, le compte et le délai');
     assert.ok(!plain.includes('+968'), 'pas de ligne numéro quand il n\'y a qu\'un compte');
