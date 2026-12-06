@@ -194,6 +194,11 @@ const OMX = (() => {
           '<span class="mq-small">' + escapeHtml(mqT('today')) + '</span></div></div>' +
       '<div class="mq-actions">' + act2('deposit', 'down', mqT('deposit')) + act2('withdraw', 'up', mqT('withdraw')) + act2('send-internal', 'send', mqT('send'), true) + act2('exchange', 'swap', mqT('swap')) +
         (Runtime.ctx && Runtime.ctx.role === 'admin' ? act2('topup', 'plus', t('tp.short')) + act2('admin-transfer', 'send', t('at.short')) : '') + '</div>' +
+      /* 20.9.2 — « Installer Amvora sur ce téléphone » (PxInstall, 12.14.0). La carte n'existait que sur
+         l'accueil « premium » ; depuis que la peau Amvora rend CET accueil-ci, elle n'apparaissait plus nulle
+         part. Elle s'efface d'elle-même quand l'application tourne déjà depuis son icône, et « Plus tard »
+         la masque 14 jours. Le câblage est déjà fait : premium.js appelle PxInstall.wire pour l'écran `home`. */
+      (typeof PxInstall !== 'undefined' ? PxInstall.cardMq() : '') +
       '<div class="mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + '</span></div>' +
       '<div class="mq-card" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
     '</div></div>';

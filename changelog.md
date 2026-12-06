@@ -1,3 +1,29 @@
+# Amvora 20.9.2 — l'icône sur l'écran d'accueil, et un son léger
+
+- **« Installer Amvora sur ce téléphone » revient sur l'accueil.** La carte existe depuis 12.14.0
+  (`PxInstall`) mais elle n'était posée que sur l'accueil « premium » ; depuis que la peau Amvora rend
+  l'accueil « maquette » (`js/screens/omx.js`), elle n'apparaissait plus nulle part — d'où la question du
+  propriétaire : « où est l'icône app ? ». Elle est maintenant sur l'accueil, et elle montre **l'icône réelle**
+  qui va se poser sur l'écran d'accueil (`assets/amvora/icons/icon-180.png`, le même fichier que
+  `apple-touch-icon` et le manifeste), plus la marque à plat : on voit exactement ce qu'on obtiendra.
+  Rien n'est inventé : sur iPhone, Apple n'offre aucun bouton d'installation à une page web, la carte montre
+  donc les deux vrais gestes (Partager → « Sur l'écran d'accueil ») ; sur Android et sur ordinateur, c'est
+  l'invite du navigateur. Elle disparaît d'elle-même quand l'application tourne déjà depuis son icône, et
+  « Plus tard » la masque 14 jours. Elle reste aussi dans Réglages.
+- **Deuxième écriture de la carte** (`PxInstall.cardMq`) dans le vocabulaire de la maquette : `css/dyt-mq.css`
+  (généré) remet à zéro marges et marges intérieures de **tous** les descendants d'un écran « maquette »
+  (`.mq *{margin:0;padding:0}` en `!important` derrière un identifiant), et la carte « premium » y arrivait
+  écrasée. La coquille est une `.mq-card`, les boutons des `.mq-btn` : la peau et la matière les habillent
+  toutes seules. La décision, la mise en veille et l'invite du navigateur restent celles du module d'origine.
+- **Son de notification léger** (`UIKit.sound`) : deux notes douces, un sinus pur sous enveloppe, ~0,19 s,
+  volume très bas. Il est synthétisé au moment où il sert (Web Audio) — aucun fichier à télécharger, rien de
+  plus en cache, et la politique de sécurité du site n'a pas à autoriser un hôte de plus. Il accompagne le
+  bandeau (`toast`), suit le même interrupteur que la vibration (Réglages → Vibration), se tait si le
+  navigateur refuse le son avant un geste de l'utilisateur, et jamais deux fois dans la même demi-seconde.
+- **Contacts de l'administrateur** : la capture du reçu OMPAY du 06/12 ajoute `KHAL##########################YABI`
+  / `+968 92940044` (`CT-K9Y2940A`). Le numéro `+968 9899 5517` de la bannière de notification n'a **aucun nom
+  affiché** : il n'est pas enregistré, conformément à la règle (ne rien inventer).
+
 # Amvora 20.9.1 — le verre repassé écran par écran
 
 Suite directe de 20.9.0 (« continue ») : passage de tous les écrans sous la matière « Liquid Glass », à la

@@ -171,3 +171,30 @@ html:root:root:root:root:root:root:root:root:root:root[data-skin=amvora] body :i
 
 /* les vagues de la marque : le dessin et les mesures du fichier DYT, les couleurs d'Amvora (fichier d'origine intact) */
 html:root:root:root:root[data-skin=amvora] body .mq-waves{content:url(../assets/brand/amvora-vagues.svg)}
+
+/* ==========================================================================================================
+   20.9.2 — carte « Installer Amvora sur ce téléphone » dans l'accueil « maquette » (PxInstall.cardMq).
+   Elle est écrite dans le vocabulaire de la maquette : la coquille est une `.mq-card`, les boutons des
+   `.mq-btn`. Seules ses pièces propres sont décrites ici. Le poids est obligatoire : `css/dyt-mq.css`
+   (généré) remet à zéro marges et marges intérieures de TOUS les descendants d'un écran « maquette »
+   (`.mq *{margin:0!important;padding:0!important}` derrière un identifiant, poids 1-9-2) ; il faut passer
+   au-dessus pour rendre sa boîte à la carte. Pas de peau ici : l'accueil est le même sous DYT.
+   ========================================================================================================== */
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi{padding:16px!important;margin-top:16px!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-h{display:flex!important;align-items:center!important;gap:12px!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-h b{display:block!important;font-size:15px!important;font-weight:700!important;line-height:1.25!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-h .mq-small{display:block!important;margin-top:3px!important;line-height:1.4!important;color:var(--muted)!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .pi-appicon{flex:0 0 auto!important;display:block!important;border-radius:22%!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-steps{list-style:none!important;display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:14px!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-steps li{display:flex!important;align-items:center!important;gap:10px!important;padding:10px 12px!important;border-radius:14px!important;background:var(--surface-2)!important;font-size:13.5px!important;font-weight:600!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-steps li > span:nth-child(2){flex:1!important;min-width:0!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-n{flex:0 0 auto!important;width:24px!important;height:24px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:var(--accent)!important;color:var(--on-accent)!important;font-size:12px!important;font-weight:800!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-ic{flex:0 0 auto!important;width:34px!important;height:34px!important;border-radius:11px!important;display:grid!important;place-items:center!important;background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-ic.is-logo{background:transparent!important;border-color:transparent!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-acts{display:flex!important;gap:8px!important;margin-top:14px!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-acts .mq-btn{flex:1!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-acts .mq-btn:not(.mq-btn-primary){background:var(--surface-2)!important;color:var(--text)!important}
+html:root:root:root:root:root:root:root:root:root body :is(#home) .mq .mq-pi-note{font-size:11.5px!important;line-height:1.45!important;color:var(--faint)!important;margin-top:10px!important}
+/* la carte « premium » (accueil hors maquette) montre elle aussi l'icône réelle */
+html:root:root:root:root body .pi-appicon{flex:0 0 auto;display:block;border-radius:22%}
+html:root:root:root:root[data-skin=amvora] body .pi-ic{color:var(--accent)}

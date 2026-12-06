@@ -114,6 +114,8 @@ const OMW = (() => {
     el.querySelector('.w-tt').textContent = msg;
     c.appendChild(el);
     try { if (typeof UIKit !== 'undefined' && UIKit.haptic) UIKit.haptic(kind === 'error' ? 'warning' : kind === 'success' ? 'success' : 'tap'); } catch(e){ /* rien */ }
+    /* 20.9.2 — le son léger de notification accompagne le bandeau (UIKit.sound, même interrupteur que la vibration) */
+    try { if (typeof UIKit !== 'undefined' && UIKit.sound) UIKit.sound(kind); } catch(e){ /* rien */ }
     let gone = false;
     const leave = () => { if (gone) return; gone = true; el.classList.add('leaving'); setTimeout(() => el.remove(), 360); };
     let y0 = null;

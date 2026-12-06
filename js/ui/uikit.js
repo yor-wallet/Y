@@ -15,6 +15,32 @@ const UIKit = (() => {
       navigator.vibrate(kind === 'success' ? [12, 40, 12] : kind === 'error' ? [40, 30, 40] : 8);
     } catch(e){}
   }
+  /* 20.9.2 — son de notification léger (demande du propriétaire, 06/12). Il est SYNTHÉTISÉ au moment où il sert
+     (Web Audio) : aucun fichier à télécharger, rien de plus à mettre en cache, et la politique de sécurité du
+     site n'a pas à autoriser un hôte de plus. Deux notes douces, un sinus pur sous enveloppe, ~0,19 s, volume
+     très bas. Il suit le même interrupteur que la vibration (Réglages → Vibration), se tait si le navigateur
+     refuse le son avant un geste de l'utilisateur, et ne se déclenche pas deux fois dans la même demi-seconde. */
+  let AC = null, lastSnd = 0;
+  function sound(kind){
+    try {
+      if (Runtime.settings && Runtime.settings.vibration === false) return;
+      const now = Date.now(); if (now - lastSnd < 500) return; lastSnd = now;
+      const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+      if (!AC) AC = new Ctx();
+      if (AC.state === 'suspended'){ try { AC.resume(); } catch(e){} }
+      const t0 = AC.currentTime + 0.01;
+      const notes = kind === 'error' ? [622.25, 466.16] : kind === 'success' ? [783.99, 1174.66] : [880, 1108.73];
+      notes.forEach((f, i) => {
+        const o = AC.createOscillator(), g = AC.createGain(), s = t0 + i * 0.085;
+        o.type = 'sine'; o.frequency.setValueAtTime(f, s);
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(0.045, s + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + 0.17);
+        o.connect(g); g.connect(AC.destination);
+        o.start(s); o.stop(s + 0.19);
+      });
+    } catch(e){}
+  }
   function loading(btn, on){
     if (!btn) return;
     btn.classList.toggle('is-loading', !!on);
@@ -89,6 +115,6 @@ const UIKit = (() => {
     if (host && window.MutationObserver) new MutationObserver(schedule).observe(host, { childList:true, subtree:true });
     schedule();
   }
-  return { init, enhance, enhanceSync, enhanceAll, schedule, haptic, loading };
+  return { init, enhance, enhanceSync, enhanceAll, schedule, haptic, sound, loading };
 })();
 

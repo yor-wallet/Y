@@ -380,3 +380,13 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 
 /* sous le verre, les vagues de la marque se taisent : la maquette n'en a pas, son fond vivant tient déjà le bas de l'écran */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-waves{display:none!important}
+
+/* ---------- 20. « Installer Amvora sur ce téléphone » (PxInstall, carte « maquette ») ----------------------------------- */
+/* La coquille est une `.mq-card` : elle passe au verre par la §5 toute seule. Ici, seulement ses pièces. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-pi-steps li{
+  background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-pi-ic{
+  background:rgba(255,255,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)!important;border:0!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-pi-ic.is-logo{background:transparent!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-pi-n{background:var(--g-brand)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-pi-note{color:var(--g-ink-3)!important}
