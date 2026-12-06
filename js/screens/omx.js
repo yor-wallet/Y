@@ -235,7 +235,7 @@ const OMX = (() => {
         '<button type="button" class="lt-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 20) + '</button></div>' +
         '<div class="lt-wv"><b class="ltr" data-omx-total>' + (hide ? '••••••' : balHtml(omxUsd(tt.usd, { dp: 2 }))) + '</b>' +
           (!hide && tt.pct != null && tt.hasCrypto ? '<span class="omx-chip ' + (tt.pct >= 0 ? 'up' : 'down') + '">' + escapeHtml(omxPct(tt.pct)) + '</span>' : '') + '</div>' +
-        (!hide && before > 0 ? '<p class="lt-chg ' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '↗ ' : '↘ ') + escapeHtml(tf('lt.chg24', { v: '\u2066' + (diff >= 0 ? '+' : '−') + omxUsd(Math.abs(diff), { dp: 2 }) + '\u2069' })) + '</p>' : '') +
+        (!hide && before > 0 ? '<p class="lt-chg ' + (diff >= 0 ? 'up' : 'down') + '">' + icon(diff >= 0 ? 'arrowUpRight' : 'arrowDownRight', 14) + ' ' + escapeHtml(tf('lt.chg24', { v: '\u2066' + (diff >= 0 ? '+' : '−') + omxUsd(Math.abs(diff), { dp: 2 }) + '\u2069' })) + '</p>' : '') +
         (!hide && sum > 0 ? '<div class="lt-alloc" aria-label="' + escapeHtml(t('lt.share')) + '">' + vals.map(x => '<span class="lt-al">' + omxLogo(x.sym, 18) + '<span class="ltr">' + escapeHtml(x.sym + ': ' + (x.v / sum * 100).toFixed(1) + '%') + '</span></span>').join('') + '</div>' : '') +
         '<div class="lt-two"><button class="btn btn-primary" data-nav="send-internal">' + icon('send', 18) + '<span>' + escapeHtml(t('si.short')) + '</span></button>' +
           '<button class="btn btn-primary" data-nav="deposit">' + icon('receive', 18) + '<span>' + escapeHtml(t('lt.receive')) + '</span></button></div>' +
@@ -293,7 +293,7 @@ const OMX = (() => {
     return '<div class="omx-net">' + omxNetLogo(id, 34) + '<div class="omx-nt"><b>' + escapeHtml(n.name) + ' <small>' + escapeHtml(n.std) + '</small></b>' +
       '<small>' + escapeHtml(t('omx.native')) + ' ' + escapeHtml(n.native) + (n.chain ? ' · ' + escapeHtml(t('omx.chain')) + ' ' + n.chain : '') + (fee != null ? ' · ' + escapeHtml(t('omx.fee')) + ' ' + escapeHtml(fee > 0 ? omxQty(fee, sym) : '0') : '') + '</small>' +
       (c ? '<small class="omx-ct ltr" dir="ltr">' + escapeHtml(t('omx.contract')) + ' ' + escapeHtml(c.slice(0, 8) + '…' + c.slice(-6)) + '</small>' : '') +
-      '<span class="omx-tags"><span class="omx-tag ' + (withdrawOk ? 'ok' : 'no') + '">' + escapeHtml(withdrawOk ? t('omx.wdOk') + ' ✓' : t('omx.unsupported')) + '</span><span class="omx-tag no">' + escapeHtml(t('omx.depNo')) + '</span></span></div></div>';
+      '<span class="omx-tags"><span class="omx-tag ' + (withdrawOk ? 'ok' : 'no') + '">' + (withdrawOk ? escapeHtml(t('omx.wdOk')) + ' ' + icon('check', 12) : escapeHtml(t('omx.unsupported'))) + '</span><span class="omx-tag no">' + escapeHtml(t('omx.depNo')) + '</span></span></div></div>';
   }
   async function paintChart(){
     const host = document.getElementById('omx-ch'); if (!host) return;

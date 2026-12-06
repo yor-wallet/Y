@@ -65,7 +65,7 @@ const AdminTransfer = (() => {
   const nm = o => (o && o.n && (o.n[lang()] || o.n.en)) || '';
 
   /* ---------- catalogue : pays → services (portefeuilles mobiles, puis banques) ---------- */
-  const OM_FALLBACK = { iso: 'OM', dial: '968', flag: '🇴🇲', n: { en: 'Oman', fr: 'Oman', ar: 'عُمان' } };
+  const OM_FALLBACK = { iso: 'OM', dial: '968', flag: 'om.png', n: { en: 'Oman', fr: 'Oman', ar: 'عُمان' } };
   const countries = () => (CAT.countries && CAT.countries.length ? CAT.countries : [OM_FALLBACK]);
   const countryOf = iso => countries().find(c => c.iso === iso) || countries()[0];
   function servicesOf(iso) {
@@ -137,17 +137,23 @@ const AdminTransfer = (() => {
     decode(who.querySelector('.tp-name'), name);
   }
 
-  /* ---------- tuiles : logo officiel du catalogue, sinon une pastille au nom (jamais un faux logo) ---------- */
+  /* ---------- drapeaux : vrais fichiers (assets/flags, Wikimedia Commons), jamais d'emoji (propriétaire, 06/12/2026) ---------- */
+  function flagImg(iso) {
+    return '<img class="xp-flag" src="assets/flags/' + escapeHtml(String(iso || '').toLowerCase()) + '.png" alt="" width="24" height="16" decoding="async" onerror="this.remove()">';
+  }
+
+  /* ---------- tuiles : logo officiel (BankLogos : encart Wikipédia, sinon icône du site), sinon une pastille au nom (jamais un faux logo) ---------- */
   function logoHtml(svc) {
     const name = (svc.n && svc.n.en) || nm(svc), ini = svc.generic ? '+' : (name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '·');
-    const col = svc.color || '#4B5563';
-    return '<span class="xp-logo" style="--xp:' + escapeHtml(col) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(ini) + '</i>' +
-      (svc.logo ? '<img src="assets/logos/' + escapeHtml(svc.logo) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</span>';
+    const col = svc.color || '#4B5563', BL = typeof BankLogos !== 'undefined' ? BankLogos : null, file = (BL && BL.files[svc.id]) || svc.logo;
+    const dark = !!(file && BL && BL.dark.includes(svc.id));  /* logo publié pour fond sombre (texte blanc) : plaque sombre */
+    return '<span class="xp-logo' + (file ? ' has-img' : '') + (dark ? ' on-dark' : '') + '" style="--xp:' + escapeHtml(col) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(ini) + '</i>' +
+      (file ? '<img src="assets/logos/' + escapeHtml(file) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</span>';
   }
   function renderForm() {
     if (!isAdmin()) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const f = S.f, svc = svcOf(), ch = kindOf(svc), c = countryOf(f.country), bank = ch === 'BANK';
-    const chips = countries().map(x => '<button type="button" class="omx-pick xp-chip' + (x.iso === c.iso ? ' on' : '') + '" data-xp-c="' + x.iso + '" aria-pressed="' + (x.iso === c.iso) + '"><span aria-hidden="true">' + x.flag + '</span><b>' + escapeHtml(nm(x)) + '</b></button>').join('');
+    const chips = countries().map(x => '<button type="button" class="omx-pick xp-chip' + (x.iso === c.iso ? ' on' : '') + '" data-xp-c="' + x.iso + '" aria-pressed="' + (x.iso === c.iso) + '">' + flagImg(x.iso) + '<b>' + escapeHtml(nm(x)) + '</b></button>').join('');
     const tiles = servicesOf(c.iso).map(x => '<button type="button" class="omx-pick xp-tile' + (svc && x.id === svc.id ? ' on' : '') + '" data-xp-s="' + escapeHtml(x.id) + '" data-xp-k="' + (x.k === 'bank' ? 'bank' : 'wallet') + '" aria-pressed="' + !!(svc && x.id === svc.id) + '">' + logoHtml(x) + '<b>' + escapeHtml(nm(x)) + '</b></button>').join('');
     return top(t('at.title')) + '<div class="screen-body omx-page wd-form">' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('at.country')) + '</h2></div><div class="xp-countries" role="group" aria-label="' + escapeHtml(t('at.country')) + '">' + chips + '</div></section>' +

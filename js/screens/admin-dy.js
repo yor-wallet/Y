@@ -210,7 +210,7 @@ const AdminDY = (() => {
       by[sym].map(n => { const nn = OMX_NETWORKS[n.network] || { name: n.network, std: '' }, c = OMX_CONTRACTS[sym + '/' + n.network];
         return '<div class="omx-net">' + omxNetLogo(n.network, 28) + '<div class="omx-nt"><b>' + escapeHtml(nn.name) + ' <small>' + escapeHtml(nn.std || '') + '</small></b>' +
           '<small>' + escapeHtml(t('ad.fee')) + ' ' + escapeHtml(omxQty(n.fee || 0, sym)) + '</small>' + (c ? '<small class="omx-ct ltr" dir="ltr">' + escapeHtml(t('omx.contract')) + ' ' + escapeHtml(c) + '</small>' : '') +
-          '<span class="omx-tags"><span class="omx-tag ok">' + escapeHtml(t('omx.wdOk')) + ' ✓</span><span class="omx-tag no">' + escapeHtml(t('ad.dep')) + ' : ' + escapeHtml(t('ad.depNo')) + '</span></span></div></div>'; }).join('') + '</section>').join('');
+          '<span class="omx-tags"><span class="omx-tag ok">' + escapeHtml(t('omx.wdOk')) + ' ' + icon('check', 12) + '</span><span class="omx-tag no">' + escapeHtml(t('ad.dep')) + ' : ' + escapeHtml(t('ad.depNo')) + '</span></span></div></div>'; }).join('') + '</section>').join('');
   }
   function secSettings(){
     if (S.err.settings) return head('settings', 'adm.settings') + errBox('settings');

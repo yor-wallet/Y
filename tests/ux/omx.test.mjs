@@ -146,7 +146,11 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     await page.fill('#wb-amt', '5'); await page.dispatchEvent('#wb-amt', 'input'); await page.click('#wb-next');
     assert.match(await page.locator('#wb-e-amt').innerText(), /minimum/i);
     assert.match(await page.locator('#wb-e-bank').innerText(), /banque/);
-    await page.fill('#wb-amt', '25'); await page.selectOption('#wb-bank', 'BMCT'); await page.fill('#wb-acc', '0123456789'); await page.fill('#wb-iban', 'OM81 0180 0000 0123 4567 891');
+    assert.equal(await page.locator('#withdraw-bank [data-wb-bank="BMUS"] img[src$="wiki/om-bank-muscat.png"]').count(), 1, '20.9.8 : logo officiel de la banque (encart Wikipédia)');
+    assert.equal(await page.locator('#withdraw-bank [data-wb-bank="OTHR"] img').count(), 0, 'autre banque : aucune image, jamais un faux logo');
+    await page.fill('#wb-amt', '25'); await page.click('#withdraw-bank [data-wb-bank="BMUS"]');
+    assert.equal(await page.getAttribute('#withdraw-bank [data-wb-bank="BMUS"]', 'aria-checked'), 'true'); assert.equal(await page.inputValue('#wb-bank'), 'BMUS');
+    await page.fill('#wb-acc', '0123456789'); await page.fill('#wb-iban', 'OM81 0180 0000 0123 4567 891');
     await page.dispatchEvent('#wb-amt', 'input'); await page.dispatchEvent('#wb-acc', 'input'); await page.dispatchEvent('#wb-iban', 'input'); await wait(900); await page.click('#wb-next');
     assert.match(await page.locator('#wb-e-iban').innerText(), /IBAN/);
     await page.fill('#wb-iban', ''); await page.dispatchEvent('#wb-iban', 'input'); await wait(900); await page.click('#wb-next');
@@ -154,7 +158,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     assert.equal(await page.locator('.ps #ps-dots').count(), 0, '16.4.0 : 25 OMR (~65 USD) — aucun code sous 500 USD');
     await page.waitForSelector('#withdraw-track.active .wd-steps', { timeout: 8000 }); await wait(800);
     const a = (await calls(page, 'withdraw_request'))[0].args;
-    assert.equal(a.p_amount, 25); assert.equal(a.p_bank_code, 'BMCT'); assert.equal(a.p_iban, null); assert.ok(a.p_key.length >= 16);
+    assert.equal(a.p_amount, 25); assert.equal(a.p_bank_code, 'BMUS'); assert.equal(a.p_iban, null); assert.ok(a.p_key.length >= 16);
     assert.match(await page.locator('#withdraw-track').innerText(), /WD-TEST0001/);
   });
   await ok('IBAN : contrôle mod-97 (valide accepté, faux refusé)', async () => {

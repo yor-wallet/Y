@@ -140,7 +140,7 @@ def dominant(path):
     return '#%02X%02X%02X' % (r, g, b)
 
 def write_outputs():
-    countries = [{'iso': c[0], 'dial': c[1], 'cur': c[2], 'flag': c[3], 'n': {'en': c[4], 'fr': c[5], 'ar': c[6]}} for c in COUNTRIES]
+    countries = [{'iso': c[0], 'dial': c[1], 'cur': c[2], 'flag': c[0].lower() + '.png', 'n': {'en': c[4], 'fr': c[5], 'ar': c[6]}} for c in COUNTRIES]
     js = "'use strict';\n/* Généré par tools/build-transfer-catalog.py (19.4.0) — noms et logos : Wikidata / Wikimedia Commons (voir assets/logos/SOURCES.md). Ne pas éditer à la main. */\nconst TransferCatalog = Object.freeze(" + json.dumps({'countries': countries, 'services': out_services}, ensure_ascii=False, indent=1) + ");\n"
     open('js/data/transfer-catalog.js', 'w', encoding='utf-8').write(js)
     open(f'{LOGO_DIR}/SOURCES.md', 'w', encoding='utf-8').write("# Logos des banques et services de transfert\n\nNoms et logos : Wikidata (propriété logo image) et Wikimedia Commons. Les marques et logos appartiennent à leurs propriétaires ; ils ne servent qu'à reconnaître le service choisi.\nUn service sans logo trouvé n'a pas de fichier : l'application affiche une pastille à son nom.\n\n| id | recherche | Wikidata | entité retenue | fichier Commons |\n|---|---|---|---|---|\n" + "\n".join(sources) + "\n")

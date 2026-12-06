@@ -174,7 +174,7 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
   box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px -6px color-mix(in srgb,var(--g-brand) 70%,transparent)!important}
 
 /* ---------- 7. plaques de logos d'opérateur (maquette : .logo, 96 × 44, blanc 92 %) -------------------------------------- */
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.amv-logo,.bl-logo){
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.xp-logo.has-img,.amv-logo,.bl-logo){
   border-radius:14px!important;background:rgba(255,255,255,.92)!important;
   box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.2)!important;padding:7px 10px!important;display:grid;place-items:center}
 /* le logo REMPLIT sa plaque et garde ses proportions (object-fit:contain).
@@ -182,7 +182,10 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
    om-omantel.svg et om-vodafone.svg n'ont qu'un viewBox — sans taille intrinsèque, ils se repliaient à 0 × 0
    (plaques blanches vides). Et om-awasr.png, carré, débordait de la plaque au lieu de s'y borner.
    Les fichiers des logos ne sont pas touchés : c'est la règle du dépôt (sources Wikimedia / site officiel). */
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.amv-logo) img{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;object-fit:contain!important;display:block}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.xp-logo.has-img,.amv-logo) img{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;object-fit:contain!important;display:block}
+
+/* 20.9.8 — logo publié pour fond sombre (BankLogos.dark) : plaque sombre ; trois classes pour passer le :is() ci-dessus (poids de .bl-ops .xp-logo) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .xp-logo.has-img.on-dark{background:#1c1836!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 12px rgba(0,0,0,.2)!important}
 
 /* ---------- 8. listes (maquette : .list / .row) -------------------------------------------------------------------------- */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-row,.settings-row,.kr,.item,.tx-row,.rv-list > *){background:transparent!important;border:0!important}

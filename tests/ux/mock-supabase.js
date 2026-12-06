@@ -235,7 +235,7 @@
     my_deposit_addresses: function(){ return [{ network: 'tron', address: 'TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY', qr_svg: '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="100%" height="100%" fill="white"/><rect x="2" y="2" width="6" height="6" fill="black"/></svg>' }]; },
     admin_tx_pause: function(a){ adm(); var x = txAdm.filter(function(t){ return t.id === a.p_tx; })[0]; if (!x) throw { message: 'not_found' }; if (x.status !== 'PENDING') throw { message: 'invalid_state' };
       if (x.paused) return { ok: true, already: true, status: 'PENDING', paused: true }; x.paused = true; window.__txPauses = (window.__txPauses || 0) + 1; return { ok: true, status: 'PENDING', paused: true }; },
-    withdraw_overview: function(){ return { items: wdB.slice(), banks: [{ code: 'BMCT', en: 'Bank Muscat', fr: 'Bank Muscat', ar: 'بنك مسقط' }, { code: 'NBO', en: 'National Bank of Oman', fr: 'National Bank of Oman', ar: 'البنك الوطني العماني' }],
+    withdraw_overview: function(){ return { items: wdB.slice(), banks: [{ code: 'BMUS', en: 'Bank Muscat', fr: 'Bank Muscat', ar: 'بنك مسقط' }, { code: 'NBOB', en: 'National Bank of Oman', fr: 'National Bank of Oman', ar: 'البنك الوطني العماني' }, { code: 'OTHR', en: 'Other bank', fr: 'Autre banque', ar: 'بنك آخر' }],
       available: acc().available_balance, reserved: acc().reserved_balance, min: 10, enabled: wdEnabled }; },
     withdraw_request: function(a){
       if (!a.p_key || a.p_key.length < 8) throw { message: 'idempotency_key_required' };

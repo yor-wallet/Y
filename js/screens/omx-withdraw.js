@@ -97,6 +97,17 @@ const OMXWithdraw = (() => {
   const errText = e => { const m = String(e && (e.message || e.code) || e || ''); const k = (m.match(/[a-z_]{5,}/g) || []).find(x => TR.en['wd.e.' + x]); return t(k ? 'wd.e.' + k : 'wd.e.unknown'); };
   const isNetErr = e => { const m = String(e && e.message || e || ''); return /Failed to fetch|NetworkError|network|timeout|aborted|Load failed/i.test(m) && !/[a-z]+_[a-z_]+/.test(m); };
   const bankName = b => b ? (b[LANG] || b.en || b.code) : '';
+  /* 20.9.8 — logo officiel de chaque banque (BankLogos, généré par tools/fetch-wiki-logos.py : encart Wikipédia, sinon icône du site),
+     sinon une pastille à ses initiales ; « Autre banque » (OTHR) = icône. Jamais un faux logo, jamais d'emoji. */
+  const bankLogoFile = code => { try { const id = BankLogos.codes[code]; return (id && BankLogos.files[id]) || ''; } catch (e) { return ''; } };
+  const bankDark = code => { try { return BankLogos.dark.includes(BankLogos.codes[code]); } catch (e) { return false; } };
+  const bankIni = name => String(name || '').replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '·';
+  function bankLogo(b, small) {
+    const file = bankLogoFile(b && b.code), other = b && b.code === 'OTHR';
+    return '<span class="xp-logo' + (file && !small ? ' has-img' : '') + (file && bankDark(b && b.code) ? ' on-dark' : '') + (small ? ' wd-blogo' : '') + '" aria-hidden="true">' +
+      '<i class="xp-mono' + (other ? ' xp-ico' : '') + '">' + (other ? icon('bank', small ? 14 : 22) : escapeHtml(bankIni(bankName(b)))) + '</i>' +
+      (file ? '<img src="assets/logos/' + escapeHtml(file) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</span>';
+  }
 
   /* ---------- data ---------- */
   async function load(force){
@@ -162,7 +173,8 @@ const OMXWithdraw = (() => {
         '<div class="wd-meta"><span>' + escapeHtml(t('wd.avail')) + ' <b class="ltr">' + OMR(S.bank.available) + '</b></span><span>' + escapeHtml(tf('wd.min', { v: OMRt(S.bank.min || 10) })) + '</span></div><p class="wd-err" id="wb-e-amt" role="alert"></p></section>' +
       '<section class="omx-card wd-fields">' +
         '<label for="wb-holder">' + escapeHtml(t('wd.holder')) + '</label><input id="wb-holder" class="input" autocomplete="name" maxlength="80" value="' + escapeHtml(f.holder || '') + '"><p class="wd-err" id="wb-e-holder" role="alert"></p>' +
-        '<label for="wb-bank">' + escapeHtml(t('wd.bankSel')) + '</label><select id="wb-bank" class="input"><option value="">' + escapeHtml(t('wd.bankPick')) + '</option>' + banks.map(b => '<option value="' + escapeHtml(b.code) + '"' + (f.bank === b.code ? ' selected' : '') + '>' + escapeHtml(bankName(b)) + '</option>').join('') + '</select><p class="wd-err" id="wb-e-bank" role="alert"></p>' +
+        '<label id="wb-bank-l">' + escapeHtml(t('wd.bankSel')) + '</label><input type="hidden" id="wb-bank" value="' + escapeHtml(f.bank || '') + '">' +
+        '<div class="xp-grid wb-banks" role="radiogroup" aria-labelledby="wb-bank-l">' + banks.map(b => '<button type="button" class="omx-pick xp-tile' + (f.bank === b.code ? ' on' : '') + '" role="radio" aria-checked="' + (f.bank === b.code) + '" data-wb-bank="' + escapeHtml(b.code) + '">' + bankLogo(b) + '<b>' + escapeHtml(bankName(b)) + '</b></button>').join('') + '</div><p class="wd-err" id="wb-e-bank" role="alert"></p>' +
         '<label for="wb-acc">' + escapeHtml(t('wd.acc')) + '</label><input id="wb-acc" class="input ltr" dir="ltr" inputmode="text" autocomplete="off" maxlength="34" value="' + escapeHtml(f.acc || '') + '"><p class="wd-err" id="wb-e-acc" role="alert"></p>' +
         '<label for="wb-iban">' + escapeHtml(t('wd.iban')) + '</label><input id="wb-iban" class="input ltr" dir="ltr" autocomplete="off" maxlength="42" placeholder="OM" value="' + escapeHtml(f.iban || '') + '"><small class="wd-hint">' + escapeHtml(t('wd.ibanH')) + '</small><p class="wd-err" id="wb-e-iban" role="alert"></p>' +
       '</section><p class="omx-muted">' + escapeHtml(t('wd.manual')) + '</p>' +
@@ -237,7 +249,7 @@ const OMXWithdraw = (() => {
     let body;
     if (r.kind === 'bank'){
       const b = ((S.bank && S.bank.banks) || []).find(x => x.code === r.d.bank);
-      body = '<div class="wd-rv-amt ltr">' + OMR(r.d.amount) + '</div><dl class="wd-sum">' + line(t('wd.holder'), escapeHtml(r.d.holder)) + line(t('wd.bankSel'), escapeHtml(bankName(b))) + line(t('wd.acc'), escapeHtml(r.d.acc)) +
+      body = '<div class="wd-rv-amt ltr">' + OMR(r.d.amount) + '</div><dl class="wd-sum">' + line(t('wd.holder'), escapeHtml(r.d.holder)) + line(t('wd.bankSel'), bankLogo(b, true) + '<span>' + escapeHtml(bankName(b)) + '</span>') + line(t('wd.acc'), escapeHtml(r.d.acc)) +
         (r.d.iban ? line('IBAN', escapeHtml(r.d.iban.replace(/(.{4})/g, '$1 ').trim())) : '') + line(t('wd.fee'), OMR(0)) + line(t('wd.total'), OMR(r.d.amount), 'tot') + '</dl>';
     } else {
       const n = OMX_NETWORKS[r.d.net], k = OMXMarket.get(r.d.asset);
@@ -336,7 +348,7 @@ const OMXWithdraw = (() => {
     let rows = line(t('wd.ref'), escapeHtml(dispId(it.reference || ''))) + line(t('wd.date'), escapeHtml(dt(ms(it.created_at))));
     if (bank){
       const b = ((S.bank && S.bank.banks) || []).find(x => x.code === it.bank_code);
-      rows += line(t('wd.holder'), escapeHtml(it.holder || '')) + line(t('wd.bankSel'), escapeHtml(b ? bankName(b) : (it.bank_name || it.bank_code || ''))) + line(t('wd.acc'), escapeHtml(it.account_number || '')) +
+      rows += line(t('wd.holder'), escapeHtml(it.holder || '')) + line(t('wd.bankSel'), b ? bankLogo(b, true) + '<span>' + escapeHtml(bankName(b)) + '</span>' : escapeHtml(it.bank_name || it.bank_code || '')) + line(t('wd.acc'), escapeHtml(it.account_number || '')) +
         (it.iban ? line('IBAN', escapeHtml(it.iban)) : '') + line(t('wd.fee'), OMR(0)) + (it.paid_ref ? line(t('wd.bankRef'), escapeHtml(it.paid_ref)) : '');
     } else {
       const n = OMX_NETWORKS[it.network] || { name: it.network, std: '' };
@@ -402,7 +414,13 @@ const OMXWithdraw = (() => {
     if (id === 'withdraw-bank'){
       const f = S.form.b;
       [['wb-amt', 'amount'], ['wb-holder', 'holder'], ['wb-acc', 'acc'], ['wb-iban', 'iban']].forEach(x => { const i = el.querySelector('#' + x[0]); if (i) i.oninput = () => { f[x[1]] = i.value; }; });
-      const sel = el.querySelector('#wb-bank'); if (sel) sel.onchange = () => { f.bank = sel.value; };
+      const grid = el.querySelector('.wb-banks'), hid = el.querySelector('#wb-bank');
+      if (grid) grid.onclick = ev => {
+        const btn = ev.target.closest('[data-wb-bank]'); if (!btn) return;
+        f.bank = btn.getAttribute('data-wb-bank'); if (hid) hid.value = f.bank;
+        grid.querySelectorAll('[data-wb-bank]').forEach(x => { const on = x === btn; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+        const er = el.querySelector('#wb-e-bank'); if (er) er.textContent = '';
+      };
       const nx = el.querySelector('#wb-next'); if (nx) nx.onclick = () => { const d = checkBank(true); if (!d) { const e = el.querySelector('.wd-err:not(:empty)'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } S.review = { kind: 'bank', d, idem: uuid() }; R.go('withdraw-confirm'); };
     }
     if (id === 'withdraw-crypto'){

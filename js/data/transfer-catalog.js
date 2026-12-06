@@ -6,7 +6,7 @@ const TransferCatalog = Object.freeze({
    "iso": "OM",
    "dial": "968",
    "cur": "OMR",
-   "flag": "🇴🇲",
+   "flag": "om.png",
    "n": {
     "en": "Oman",
     "fr": "Oman",
@@ -17,7 +17,7 @@ const TransferCatalog = Object.freeze({
    "iso": "AE",
    "dial": "971",
    "cur": "AED",
-   "flag": "🇦🇪",
+   "flag": "ae.png",
    "n": {
     "en": "United Arab Emirates",
     "fr": "Émirats arabes unis",
@@ -28,7 +28,7 @@ const TransferCatalog = Object.freeze({
    "iso": "SA",
    "dial": "966",
    "cur": "SAR",
-   "flag": "🇸🇦",
+   "flag": "sa.png",
    "n": {
     "en": "Saudi Arabia",
     "fr": "Arabie saoudite",
@@ -39,7 +39,7 @@ const TransferCatalog = Object.freeze({
    "iso": "QA",
    "dial": "974",
    "cur": "QAR",
-   "flag": "🇶🇦",
+   "flag": "qa.png",
    "n": {
     "en": "Qatar",
     "fr": "Qatar",
@@ -50,7 +50,7 @@ const TransferCatalog = Object.freeze({
    "iso": "KW",
    "dial": "965",
    "cur": "KWD",
-   "flag": "🇰🇼",
+   "flag": "kw.png",
    "n": {
     "en": "Kuwait",
     "fr": "Koweït",
@@ -61,7 +61,7 @@ const TransferCatalog = Object.freeze({
    "iso": "BH",
    "dial": "973",
    "cur": "BHD",
-   "flag": "🇧🇭",
+   "flag": "bh.png",
    "n": {
     "en": "Bahrain",
     "fr": "Bahreïn",
@@ -72,7 +72,7 @@ const TransferCatalog = Object.freeze({
    "iso": "ML",
    "dial": "223",
    "cur": "XOF",
-   "flag": "🇲🇱",
+   "flag": "ml.png",
    "n": {
     "en": "Mali",
     "fr": "Mali",
@@ -83,7 +83,7 @@ const TransferCatalog = Object.freeze({
    "iso": "CI",
    "dial": "225",
    "cur": "XOF",
-   "flag": "🇨🇮",
+   "flag": "ci.png",
    "n": {
     "en": "Côte d’Ivoire",
     "fr": "Côte d’Ivoire",
@@ -94,7 +94,7 @@ const TransferCatalog = Object.freeze({
    "iso": "SN",
    "dial": "221",
    "cur": "XOF",
-   "flag": "🇸🇳",
+   "flag": "sn.png",
    "n": {
     "en": "Senegal",
     "fr": "Sénégal",
@@ -105,7 +105,7 @@ const TransferCatalog = Object.freeze({
    "iso": "MA",
    "dial": "212",
    "cur": "MAD",
-   "flag": "🇲🇦",
+   "flag": "ma.png",
    "n": {
     "en": "Morocco",
     "fr": "Maroc",
@@ -116,7 +116,7 @@ const TransferCatalog = Object.freeze({
    "iso": "EG",
    "dial": "20",
    "cur": "EGP",
-   "flag": "🇪🇬",
+   "flag": "eg.png",
    "n": {
     "en": "Egypt",
     "fr": "Égypte",
@@ -127,7 +127,7 @@ const TransferCatalog = Object.freeze({
    "iso": "IN",
    "dial": "91",
    "cur": "INR",
-   "flag": "🇮🇳",
+   "flag": "in.png",
    "n": {
     "en": "India",
     "fr": "Inde",
@@ -138,7 +138,7 @@ const TransferCatalog = Object.freeze({
    "iso": "PK",
    "dial": "92",
    "cur": "PKR",
-   "flag": "🇵🇰",
+   "flag": "pk.png",
    "n": {
     "en": "Pakistan",
     "fr": "Pakistan",
@@ -149,7 +149,7 @@ const TransferCatalog = Object.freeze({
    "iso": "BD",
    "dial": "880",
    "cur": "BDT",
-   "flag": "🇧🇩",
+   "flag": "bd.png",
    "n": {
     "en": "Bangladesh",
     "fr": "Bangladesh",

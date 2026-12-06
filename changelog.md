@@ -1,3 +1,30 @@
+# Amvora 20.9.8 — logos officiels des banques, drapeaux en images, aucun emoji
+
+- **Demande du propriétaire (06/12)** : « transfert et retrait avec le logo / l'icône officiel de chaque banque bien
+  respecté » ; « télécharge les logos sur le net ou génère-les, mais jamais d'emoji ».
+- **Logos officiels** : 54 logos pris dans l'encart de l'article Wikipédia de chaque banque / service, 12 fichiers
+  de Wikimedia Commons retenus après contrôle à l'œil (Oman Arab Bank, RAKBANK, NBK, Burgan, Orange Money, Moov Money,
+  Coris, CBAO, Crédit Agricole du Maroc) et 3 SVG pris sur le site de la banque elle-même (Bank Dhofar, Bank Nizwa,
+  Sohar International — `www.sib.om`) : `tools/fetch-wiki-logos.py` (`--sites` pour les SVG) → `assets/logos/wiki/`
+  et `assets/logos/site/`, sources dans `assets/logos/SOURCES-WIKIPEDIA.md` et `assets/logos/site/SOURCES.md`, carte
+  `js/data/bank-logos.js` (`BankLogos`, générée). Écartés : les homonymes (« ABK » = Al Ahli Bank of Kuwait, pas
+  Ahli Bank Oman ; « BDM » = B Medical), les photos de siège. Sohar International ne publie que son logo à texte
+  blanc : il est posé sur une plaque sombre (`BankLogos.dark`), le fichier n'est pas retouché.
+- **Proportions respectées** : chaque tuile porte une plaque blanche pleine largeur, le logo y tient entier
+  (`object-fit: contain`, jamais étiré ni rogné). Palette de 256 couleurs : 1,8 Mo → 0,4 Mo, identique à l'œil.
+- **Retrait bancaire** : la liste déroulante devient une grille de tuiles à logo (comme le transfert) ; petit logo dans
+  le récapitulatif et dans le suivi. 13 des 16 banques du retrait ont leur logo officiel ; Ahli Bank (site protégé
+  contre les robots), Maisarah (aucune page) et Oman Development Bank (site injoignable) gardent une pastille à
+  leurs initiales (jamais un faux logo). « Autre banque » : icône de banque.
+- **Drapeaux** : les 14 drapeaux du transfert sont des images de Wikimedia Commons (`tools/fetch-flags.py` →
+  `assets/flags/`), plus aucun emoji de drapeau. Symboles texte ✓ ↗ ↘ remplacés par des icônes dessinées.
+- **Réseau** : `upload.wikimedia.org` répond 429 (Retry-After 600) à l'adresse partagée du proxy ; l'outil passe par
+  `thumb.php` des serveurs du wiki (`commons.wikimedia.org`, `en.wikipedia.org`), tailles standard seulement.
+  L'environnement « OM Wallet » autorise désormais aussi les sites de Sohar (`sib.om`, `res.cloudinary.com`),
+  Bank Nizwa, Bank Dhofar, Ahli Bank et ODB (accord du propriétaire).
+- **Essais** : le faux serveur des tests prend les vrais codes de `public.oman_banks` (BMUS, NBOB, OTHR) ;
+  `omx.test.mjs` vérifie le logo officiel, « Autre banque » sans image et le choix par tuile.
+
 # Amvora 20.9.3 — écran qui se décale et faux zoom corrigés
 
 - iOS Safari zoomait tout seul quand un champ de moins de 16 px prenait le focus, puis la page restait décalée à

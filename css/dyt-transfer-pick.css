@@ -11,3 +11,18 @@
 .xp-mono{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:15px;color:#fff;background:var(--xp,#4B5563)}
 .xp-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;background:#fff}
 @media (max-width:340px){.xp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 20.9.8 — drapeaux en image (assets/flags, proportions officielles : largeur libre, 16 px de haut), jamais d'emoji */
+.xp-flag{flex:none;height:16px;width:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+/* le logo officiel occupe toute la largeur de la tuile (plaque blanche 46 px, comme les factures) : un logo en longueur garde ses proportions */
+.xp-grid .xp-logo{width:100%;height:46px;border-radius:12px}
+.xp-grid .xp-logo img{padding:7px 10px}
+.xp-mono.xp-ico{color:#fff}
+.xp-mono.xp-ico svg{width:22px;height:22px}
+/* retrait : petit logo devant le nom de la banque (récapitulatif, suivi) */
+.xp-logo.wd-blogo{display:inline-block;position:relative;vertical-align:middle;width:58px;height:26px;border-radius:7px;margin-inline-end:8px}
+.xp-logo.wd-blogo img{padding:3px 6px}
+.xp-logo.wd-blogo .xp-mono{font-size:11px}
+.xp-logo.wd-blogo .xp-ico svg{width:14px;height:14px}
+.wb-banks{margin:4px 0 2px}
+/* 20.9.8 — logo officiel dessiné pour un fond sombre (Sohar International : texte blanc, seule version publiée) : plaque sombre, logo intact */
+.xp-logo.on-dark,.xp-logo.on-dark img{background:#1c1836}

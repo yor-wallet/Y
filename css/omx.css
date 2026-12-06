@@ -377,3 +377,6 @@ html:root body .rv-auth .rv-lang button[aria-pressed="true"]{background:transpar
 .kv-tx small{opacity:.7}
 .ak-docs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .ak-docs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+
+/* 20.9.8 : icônes dessinées à la place des symboles texte (✓ ↗ ↘) */
+.omx-tag .ic,.lt-chg .ic{vertical-align:-.15em}
