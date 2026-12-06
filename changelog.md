@@ -1,3 +1,21 @@
+# Amvora 20.9.10 — l'application ne se recharge plus toute seule
+
+- **Demande du propriétaire (06/12)** : « Il y a un bug de chargement, il se recharge à chaque fois. »
+- **Cause** (reproduite avec un vrai service worker, `tests/ux/app-update.test.mjs`) : en 20.9.9, `AppUpdate` rechargeait la
+  page dès que le NOUVEAU service worker prenait la main. Or à la première ouverture après une mise en ligne, la page vient
+  du réseau : elle est déjà à jour, et c'est justement ce qui installe le nouveau service worker, quelques secondes plus
+  tard. L'accueil s'affichait donc, puis tout se rechargeait (retour au code) juste après la saisie du code.
+- **Correctif** (`js/boot.js`) : la page compare SA version à celle que le serveur annonce (le numéro écrit dans `sw.js`,
+  lu sans copie intermédiaire), au retour dans l'application et une fois 6 s après le chargement. Seule une DIFFÉRENCE
+  déclenche un rechargement, à un moment sûr (arrière-plan, ou écran d'onglet sans saisie ni feuille ouverte), et au plus
+  un rechargement automatique toutes les 2 minutes (`sessionStorage['fp.upd']`) : si le serveur annonce une version que la
+  page ne peut pas atteindre, jamais de boucle. Plus aucun rechargement sur « le service worker vient de changer ».
+- Tests : `tests/ux/app-update.test.mjs` (nouveau, vrai service worker et vrais caches, serveur de déploiement simulé) :
+  ouverture à froid pendant l'installation du nouveau service worker = zéro rechargement ; page restée ouverte avec
+  l'ancienne version = un rechargement au retour, puis plus jamais ; version inatteignable = un seul rechargement ;
+  rien pendant la saisie, la mise à jour attend le prochain écran. Contrôles par mutation : sans disjoncteur, sans moment
+  sûr, en rechargeant à version égale, ou avec l'ancien déclencheur, le test prévu échoue à chaque fois.
+
 # Amvora 20.9.9 — l'accueil en verre (plus d'ancienne coque), un écran qui ne bouge plus tout seul
 
 - **Demande du propriétaire (06/12)** : « Pourquoi c'est encore l'ancien thème qui s'affiche ? Et puis l'écran bouge

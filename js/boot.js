@@ -45,17 +45,20 @@ function healServiceWorker(){
   } catch(e){ return false; }
 }
 
-/* 20.9.9 — LA NOUVELLE VERSION ARRIVE SANS FERMER L'APPLICATION.
+/* 20.9.10 — LA NOUVELLE VERSION ARRIVE SANS FERMER L'APPLICATION, ET SANS JAMAIS RECHARGER UNE PAGE DÉJÀ À JOUR.
    Une application installée (iPhone, Android) reste en mémoire : rouverte depuis l'écran d'accueil, elle reprend la page déjà
-   chargée, donc l'ANCIENNE version, tant que le téléphone ne la ferme pas — le propriétaire voyait encore l'ancien thème après
-   une mise en ligne. Ici : à chaque retour dans l'application on demande au navigateur s'il existe un nouveau service worker ;
-   quand la nouvelle version prend la main, la page se recharge à un moment SÛR uniquement : application en arrière-plan ou au
-   retour, ou sur un écran d'onglet (accueil, portefeuille, historique…) sans champ en cours de saisie ni feuille ouverte.
-   Jamais au milieu d'un envoi ou d'un formulaire : on attend le prochain écran sûr. Le premier service worker d'une première
-   visite (« claim ») n'est pas une mise à jour : aucun rechargement. */
+   chargée, donc l'ANCIENNE version, tant que le téléphone ne la ferme pas. Ici la page compare SA version à celle que le serveur
+   annonce (le numéro écrit dans sw.js, lu sans copie intermédiaire) : au retour dans l'application, et une fois quelques secondes
+   après le chargement (démarrage lent servi par la copie locale). Seule une DIFFÉRENCE déclenche un rechargement, à un moment SÛR :
+   application en arrière-plan, ou sur un écran d'onglet (accueil, portefeuille, historique…) sans champ en cours de saisie ni feuille
+   ouverte — jamais au milieu d'un envoi ou d'un formulaire : on attend le prochain écran sûr. Au plus UN rechargement automatique
+   toutes les 2 minutes (si le serveur annonce une version que la page ne peut pas atteindre : jamais de boucle).
+   20.9.9 se fiait à « le nouveau service worker vient de prendre la main » : à la première ouverture après une mise en ligne, la
+   page, chargée du réseau donc déjà à jour, se rechargeait toute seule juste après la saisie du code (« il se recharge »). */
 const AppUpdate = (() => {
   const SAFE = ['home', 'wallet', 'history', 'telecom', 'markets', 'notifications', 'profile', 'settings', 'account', 'services', 'crypto', 'login'];
-  let pending = false, reloading = false, armed = false;
+  const KEY = 'fp.upd', GAP = 120000, LATE = 6000;
+  let pending = false, reloading = false, armed = false, busy = false;
   function safe(){
     try {
       if (document.hidden) return true;
@@ -65,18 +68,30 @@ const AppUpdate = (() => {
       return SAFE.indexOf(R.current()) !== -1;
     } catch(e){ return false; }
   }
-  function maybe(){
-    if (!pending || reloading || !safe()) return;
-    reloading = true;
-    try { location.reload(); } catch(e){ reloading = false; }
+  /* Disjoncteur : sans stockage de session lisible on ne recharge pas tout seul (on ne saurait pas qu'on vient de le faire). */
+  function allowed(){
+    try { return Date.now() - (parseInt(sessionStorage.getItem(KEY) || '0', 10) || 0) > GAP; } catch(e){ return false; }
   }
-  function check(){ try { navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); } catch(e){ /* rien */ } }
+  function maybe(){
+    if (!pending || reloading || !safe() || !allowed()) return;
+    reloading = true;
+    try { sessionStorage.setItem(KEY, String(Date.now())); location.reload(); } catch(e){ reloading = false; }
+  }
+  /* la version annoncée par le serveur : sw.js n'est jamais servi ni gardé par le service worker (voir sw.js, « se met à jour lui-même ») */
+  function deployed(){
+    return fetch('sw.js?u=' + Date.now(), { cache: 'no-store' })
+      .then(r => (r.ok ? r.text() : ''))
+      .then(src => { const m = /\bCACHE\s*=\s*'fp-shell-v([^']+)'/.exec(src); return m ? m[1] : null; });
+  }
+  function check(){
+    if (busy) return; busy = true;
+    deployed().then(v => { if (v && v !== CONFIG.APP.version) pending = true; }).catch(() => {}).then(() => { busy = false; maybe(); });
+  }
   function arm(){
     if (armed) return; armed = true;
-    const swc = navigator.serviceWorker, hadController = !!swc.controller;
-    swc.addEventListener('controllerchange', () => { if (!hadController) return; pending = true; maybe(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) maybe(); else { check(); maybe(); } });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) maybe(); else check(); });
     window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+    if (document.readyState === 'complete') setTimeout(check, LATE); else window.addEventListener('load', () => setTimeout(check, LATE));
     try { R.on(() => setTimeout(maybe, 400)); } catch(e){ /* rien */ }
   }
   return { arm, check, get pending(){ return pending; } };
