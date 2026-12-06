@@ -1,3 +1,10 @@
+# Amvora 20.9.3 — écran qui se décale et faux zoom corrigés
+
+- iOS Safari zoomait tout seul quand un champ de moins de 16 px prenait le focus, puis la page restait décalée à
+  gauche ou à droite. Tous les champs sont à 16 px minimum, `maximum-scale=1` verrouille le zoom automatique,
+  et la page ne défile plus jamais à l'horizontale (`overflow-x:clip` + `touch-action:pan-y`). Les bandes
+  qui défilent exprès (chips, marchés) gardent leur propre défilement.
+
 # Amvora 20.9.2 — l'icône sur l'écran d'accueil, et un son léger
 
 - **« Installer Amvora sur ce téléphone » revient sur l'accueil.** La carte existe depuis 12.14.0
