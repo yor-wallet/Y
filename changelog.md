@@ -76,6 +76,12 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.9.4 — Verre : boutons pilules, tuiles Télécom, plaques oubliées
+
+- Boutons (`.btn`, `.mq-btn`, `.act`, `.chip`…) : pilule de la maquette partout (50 px, rayon 99, dégradé de marque) ; ils restaient à 12/18 px car §6 n'avait pas `!important`.
+- Tuiles opérateurs, services, paiements : verre ; tuile Télécom = carte `.op` de la maquette (logo 44 px, boutons pilule).
+- Tuiles creuses (stats, réseaux, minuteur, infos) : plaque translucide à filet.
+
 ## La matière « Liquid Glass » (la maquette, telle quelle)
 
 - **Une matière, pas une peau** : `html[data-mat="glass"]`, retenue dans `fp_mat` et posée avant le premier rendu par le script en ligne de `index.src.html`. Elle se superpose à la peau Amvora — **les écrans, les boutons, les routes et les réglages du site ne changent pas**, seule leur apparence change. Réglages → Apparence → **Matière** : « Liquid Glass » (par défaut) ou « Amvora » (l'aspect d'avant). Le bloc n'apparaît que sous la peau Amvora : qui choisit le style DYT retrouve exactement le style DYT, sans verre par-dessus.

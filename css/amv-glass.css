@@ -103,7 +103,7 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(
   .mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,
   .omx-sheet,.ios-sheet,.sheet,.dyt-card,.k-me,.w-assets,.hx-tabs,.field-box,.mq-swapbox,
-  .nav-dock,.bottom-nav,.topbar,.ios-cbar,.px-prof,.amv-glass
+  .nav-dock,.bottom-nav,.topbar,.ios-cbar,.px-prof,.opt,.yb-grid,.po-card,.amv-glass
   /* ATTENTION — chaque élément de cette liste doit rester UNE seule classe. Un `:is()` prend le poids de son
      argument le plus lourd : `.kit-set .kg` et `.set-body>.kg` (deux classes, et de toute façon déjà couverts
      par `.kg`) donnaient à toute la règle une classe de plus que §9 et §10, qui ne gagnaient donc jamais —
@@ -390,3 +390,37 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-pi-ic.is-logo{background:transparent!important;box-shadow:none!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-pi-n{background:var(--g-brand)!important;color:#fff!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-pi-note{color:var(--g-ink-3)!important}
+
+/* ---------- 21. ce que l'audit du 06/12 a trouvé hors du verre ------------------------------------------------------------ */
+/* Mesuré avec tests/ux : plaques sans `backdrop-filter` (tuiles opérateurs, services, paiements, stats, réseaux, minuteur)
+   et boutons au rayon de 12 / 18 px au lieu de la pilule de la maquette (`.act` : 99 px, 50 px de haut, 14,5 px / 600). */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.opt,.yb-grid,.po-card){border-radius:var(--g-lg)!important}
+/* tuiles creuses (maquette : .stat, .bill) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-stat,.omx-net,.mq-timer,.omx-info,.settings-row.px-static){
+  background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)!important;border:0!important;border-radius:var(--g-md)!important}
+/* boutons : la pilule de la maquette partout (le §6 n'avait pas `!important`, les vieilles règles gagnaient) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.btn,.mq-btn,.act,button.press,.btn-secondary,.btn-tinted,.btn-primary){
+  height:50px!important;min-height:50px!important;border-radius:99px!important;font-size:14.5px!important;font-weight:600!important;letter-spacing:0!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:0!important;
+  transition:transform .35s var(--g-ease),background .3s!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.btn-primary,.mq-btn-primary,.act.primary,button.press.p){
+  background:linear-gradient(180deg,color-mix(in srgb,var(--g-brand) 92%,#fff 8%),color-mix(in srgb,var(--g-brand) 85%,#000 15%))!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 6px rgba(0,0,0,.2),0 8px 22px -6px color-mix(in srgb,var(--g-brand) 70%,transparent)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.btn-secondary,.btn-tinted,.act.ghost,.mq-btn:not(.mq-btn-primary),.btn:not(.btn-primary),button.press:not(.p)){
+  background:rgba(255,255,255,.12)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.btn,.mq-btn,.act,button.press):active{transform:scale(.96)!important}
+/* les pastilles de filtre sont des pilules (maquette : .seg button, .op-pick button) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.chip,.px-chip,.chip-sm){border-radius:99px!important}
+/* Télécom : la tuile opérateur = la carte `.op` de la maquette (padding 16, logo 44 de haut, deux boutons pilule) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #telecom .opt{padding:16px!important;gap:14px!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #telecom .opt b{font-size:16px!important;font-weight:600!important;letter-spacing:-.01em!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #telecom .opt .s{font-size:13px!important;color:var(--g-ink-2)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #telecom .duo{gap:10px!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #telecom .duo button{height:44px!important;min-height:44px!important;font-size:13.5px!important}
+/* la plaque du logo : 44 de haut, rayon 14, blanc à 92 %, filet de lumière (maquette : .logo) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .amv-logo{height:44px!important;border-radius:14px!important;padding:7px 10px!important;background:rgba(255,255,255,.92)!important;
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.2)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #telecom .opt .amv-logo{width:100%!important;height:44px!important}
+/* les boutons des écrans « maquette » gardent leurs 48 px : à 568 px de haut, 2 px de plus faisaient défiler l'inscription au toucher d'un champ */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) button.mq-btn.mq-btn{height:48px!important;min-height:48px!important}
