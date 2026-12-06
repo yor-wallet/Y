@@ -80,7 +80,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, nav: getComputedStyle(document.querySelector('#bottom-nav')).backgroundColor,
       dock: getComputedStyle(document.querySelector('#bottom-nav .nav-dock')).borderRadius, act: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).color,
       d: [...document.querySelectorAll('#home .mq-coin-logo img.mq-kl-d')].map(i => getComputedStyle(i).display), l: [...document.querySelectorAll('#home .mq-coin-logo img.mq-kl-l')].map(i => getComputedStyle(i).display) }));
-    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(9, 11, 9)'); assert.equal(r.nav, 'rgba(9, 11, 9, 0.92)'); assert.equal(r.dock, '0px'); assert.equal(r.act, 'rgb(208, 245, 29)');
+    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(9, 11, 9)'); assert.equal(r.nav, 'rgba(22, 24, 22, 0.58)');   /* 20.1.1.5 : barre d'onglets en verre iOS (flou derrière) */ assert.equal(r.dock, '0px'); assert.equal(r.act, 'rgb(208, 245, 29)');
     assert.ok(r.d.length >= 3 && r.d.every(x => x === 'block') && r.l.every(x => x === 'none'));
   });
   await ctx.close();

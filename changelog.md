@@ -1,3 +1,16 @@
+# Amvora 20.1.1.6 — le verre qui respire
+
+- **Demande du propriétaire (06/12)** : « le cœur respire iOS ». Le cœur iOS était déjà là (ressorts physiques, retour par glissement du bord, grands titres, feuilles, retours haptiques : `js/ui/ios-motion.js`) ; ajouté :
+- Un reflet glisse lentement (9 s, aller-retour) sur la carte du solde, le solde du portefeuille et la barre d'onglets, comme le verre d'iOS 26.
+- Sur les téléphones qui donnent leur inclinaison sans autorisation (Android), le reflet suit l'inclinaison (`js/ui/ios-tilt.js`) ; sur iPhone, aucune fenêtre d'autorisation n'est montrée : le reflet respire seul. Mouvement réduit / `w-lite` : reflet fixe.
+- Test : `ios26-light.test.mjs` attend la barre d'onglets en verre (20.1.1.5).
+
+# Amvora 20.1.1.5 — matière iOS 26 / 27, toucher à ressort, notifications iOS
+
+- **Demande du propriétaire (06/12)** : style iOS 26 / 27, textures tactiles, thèmes blanc et nuit, notifications iOS ; portée choisie : la matière iOS SUR la maquette (mise en page et couleurs de la maquette inchangées).
+- `css/ios-glass.css` (chargé en dernier) : cartes, listes, barre d'onglets et feuilles en verre (flou + saturation + reflet de bord), nuit et blanc ; appui qui enfonce (échelle .965) et relâchement à ressort ; mouvement réduit : opacité seulement ; téléphones modestes (`w-lite`) : pas de flou.
+- **Notifications** : bannière iOS (coins 26 px, verre, icône Amvora, entrée à ressort depuis le haut), qui se ferme en la faisant glisser vers le haut.
+
 # Amvora 20.1.1.4 — logo Amvora (option 3), fonds vivants
 
 - **Demande du propriétaire (06/12, en arabe)** : option 3 de la planche (le A et l'orbite d'Amvora, en vert citron comme la maquette), « sans rien qui rappelle l'ancien » ; et des fonds / mouvements de couleurs pris de ses quatre images, pour plus d'élégance.

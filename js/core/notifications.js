@@ -38,6 +38,13 @@ const InAppNotif = Object.freeze({
       '</div>';
     if (onClick) el.onclick = () => { InAppNotif.dismiss(el); onClick(); };
     layer.appendChild(el);
+    /* 20.1.1.5 — comme sur iPhone : on fait glisser la bannière vers le haut pour la fermer (touche ou souris) */
+    let y0 = null, dy = 0, moved = false;
+    el.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; moved = false; el.classList.add('dragging'); try { el.setPointerCapture(e.pointerId); } catch(_){} });
+    el.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.min(8, e.clientY - y0); if (Math.abs(dy) > 4) moved = true; el.style.transform = 'translateY(' + dy + 'px)'; });
+    const up = () => { if (y0 == null) return; y0 = null; el.classList.remove('dragging'); if (dy < -24) InAppNotif.dismiss(el); else el.style.transform = ''; };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('click', e => { if (moved){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     setTimeout(() => InAppNotif.dismiss(el), durationMs);
     try { if (navigator.vibrate) navigator.vibrate(15); } catch(e){}
   },
