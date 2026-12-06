@@ -9,7 +9,7 @@
 
 :root{
   --bg:#050506;--card:#121214;--card2:#1A1A1E;--edge:#2A2A30;--edge2:#222228;
-  --ink:#F4F6FB;--ink2:#A9B1C2;--ink3:#6F788B;
+  --ink:#F4F6FB;--ink2:#A9B1C2;--ink3:#98A1B4;
   --y:#E5141B;--y-hi:#FF3B3B;--y-lo:#A30008;--on-y:#FFFFFF;--y-soft:#3A0508;--y-line:rgba(229,20,27,.42);
   --pos:#FF8A80;--neg:#F04438;--warn:#F79009;--chip-up:#3A1A18;--chip-dn:#35151B;
   --btn:linear-gradient(180deg,var(--y-hi) 0%,var(--y) 55%,var(--y-lo) 100%);
@@ -425,7 +425,7 @@ body::before{display:none}
 html:root:root:root:root:root:root:root:root:root body #mq-site .mq{
   --bg:#060607!important;--surface:#121214!important;--surface-2:rgba(255,255,255,.10)!important;
   --line:rgba(255,255,255,.08)!important;--line-2:rgba(255,255,255,.15)!important;
-  --text:#F4F6FB!important;--muted:#A9B1C2!important;--faint:#6F788B!important;
+  --text:#F4F6FB!important;--muted:#A9B1C2!important;--faint:#98A1B4!important;
   --accent:#FF3B3B!important;--on-accent:#fff!important;
   --up:#FF8A80!important;--down:#F04438!important;--warn:#F79009!important;
   --latin:'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif!important;
@@ -446,3 +446,8 @@ html:root:root:root:root:root:root:root:root:root body #mq-site .mq :is(.mq-link
 #mq-site .lockup .wm{font-size:13px;letter-spacing:.18em}
 @media (max-width:640px){.lockup img{height:28px}.lockup .wm{font-size:13px}}
 @media (max-width:380px){.lockup .wm{letter-spacing:.14em}}
+
+/* 20.9.14 — lisibilité : les petits titres rouges passent à un rouge clair (7:1 sur le fond sombre, 4,4:1 avant) */
+.eyebrow,.svc-h,.hx-copy .eyebrow{color:#FF7A7A}
+.langs button[aria-pressed="true"]{background:#C20F18;color:#fff;font-weight:700}
+html:root:root:root:root:root:root:root:root:root body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-mini-lang button[aria-pressed="true"]{background:#C20F18!important;color:#fff!important}

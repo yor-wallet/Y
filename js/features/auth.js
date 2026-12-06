@@ -119,7 +119,7 @@ const AuthEngine = (() => {
           await hydrateRuntime();
           startRealtime(user.id);
           try { if (typeof Mfa !== 'undefined') Mfa.refresh(); } catch(e){}
-          try { if (typeof Push !== 'undefined') Push.sync(); } catch(e){}           /* 12.13.0 : réenregistre l'appareil des alertes (adresse de livraison renouvelée, autre personne) */
+          try { if (typeof Push !== 'undefined'){ Push.sync(); Push.autoAsk(); } } catch(e){}           /* 12.13.0 : réenregistre l'appareil des alertes (adresse de livraison renouvelée, autre personne) */
           if (typeof onChange === 'function') onChange(true, event);
           return;
         }

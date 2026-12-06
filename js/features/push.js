@@ -190,5 +190,27 @@ const Push = (() => {
     });
   }
 
-  return { state, enable, disable, sync, forget, test, syncBadge, unreadCount, listen, mountRow, rowHtml, isIos, isStandalone, FIAT_TYPES };
+  /* 20.9.14 — demande automatique : un navigateur n'autorise une alerte système que sur un geste de la personne, personne ne peut la forcer.
+     On pose donc la demande sur le PREMIER toucher qui suit la connexion (la fenêtre du système s'ouvre d'elle-même, sans aller dans les Réglages).
+     Refusée : on ne redemande pas avant 7 jours (le navigateur la bloquerait de toute façon) ; iPhone hors écran d'accueil : un rappel par jour. */
+  const ASK_KEY = 'fp_push_ask';
+  const lastAsk = () => { try { return Number(localStorage.getItem(ASK_KEY)) || 0; } catch(e){ return 0; } };
+  const markAsk = () => { try { localStorage.setItem(ASK_KEY, String(Date.now())); } catch(e){} };
+  let armed = false;
+  async function autoAsk(){
+    if (armed) return;
+    let st; try { st = await state(); } catch(e){ return; }
+    if (st === 'install'){ if (Date.now() - lastAsk() > 864e5){ markAsk(); try { toast(t('push.sub.install'), 'info'); } catch(e){} } return; }
+    if (st !== 'off') return;
+    if (Date.now() - lastAsk() < 7 * 864e5) return;
+    armed = true;
+    const go = () => {
+      document.removeEventListener('pointerup', go, true);
+      armed = false; markAsk();
+      enable().then(r => { if (r && r.ok){ try { toast(t('push.toast.on'), 'success'); } catch(e){} } }).catch(() => {});
+    };
+    document.addEventListener('pointerup', go, true);
+  }
+
+  return { autoAsk, state, enable, disable, sync, forget, test, syncBadge, unreadCount, listen, mountRow, rowHtml, isIos, isStandalone, FIAT_TYPES };
 })();

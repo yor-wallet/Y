@@ -1,3 +1,10 @@
+# Amvora 20.9.14 — alertes du téléphone demandées d'office, textes plus lisibles
+
+- **Demande du propriétaire (06/12)** : corriger les erreurs, rendre tous les textes (page de présentation comprise) faciles à lire, donner accès aux notifications système du téléphone « par force », et une notification plus un e-mail.
+- **Alertes système** : un navigateur n'autorise une alerte que sur un geste de la personne, personne ne peut la forcer. Après la connexion, `Push.autoAsk()` pose donc la demande sur le premier toucher : la fenêtre du système s'ouvre d'elle-même, sans passer par les Réglages. Refusée : pas de nouvelle demande avant 7 jours ; iPhone hors écran d'accueil : un rappel par jour (l'application doit être ajoutée à l'écran d'accueil, règle d'Apple). Le serveur (fonction `push-send`, déclencheur `notifications_push`) et les e-mails de transaction (`email_logs`) existaient déjà : chaque opération donne une alerte système, une notification dans l'application et un e-mail.
+- **Lisibilité** (mesurée en contraste WCAG, 4,5:1 minimum) : page de présentation (gris des noms de cryptos, petits titres rouges, bouton de langue), profil (identifiant), rouge « baisse » et vert « hausse » en thème clair, ambre « En cours ».
+- Tests : `tests/ux/push-auto.test.mjs`, `tests/ux/readable.test.mjs` (43 suites).
+
 # Amvora 20.9.13 — navigation plus rapide
 
 - **Demande du propriétaire (06/12)** : adapter la maquette DYT à l'application (elle y est déjà : Réglages → Apparence → style DYT ; aucune donnée factice de la maquette n'est affichée, tout vient du serveur) et accélérer la navigation et les gestes.

@@ -577,3 +577,13 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-pi .mq-pi{margin-top:0!important}
 /* l'apparition de la maquette : seulement à l'ouverture de l'écran (§14) */
 html.amv-enter:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .screen.active .gl-op{animation:amvRise .7s var(--g-ease-out) both}
+
+/* §26 (20.9.14) — lisibilité : chaque texte atteint au moins 4,5:1 (norme WCAG AA), mesuré écran par écran.
+   Sombre : le rouge « baisse » passe à #FF6B63, l'identifiant du profil à 72 % de blanc. Clair : les gris et l'ambre sont plus foncés. */
+html:root:root:root:root:root:root:root:root:root body :is(.mq-num,.ltr).down{color:#FF6B63!important}
+html:root:root:root:root:root:root:root:root:root[data-theme="light"] body :is(.mq-num,.ltr).down{color:#B4121C!important}
+html:root:root:root:root:root:root:root:root:root[data-theme="light"] body :is(.mq-num,.ltr).up{color:#0B6B3A!important}
+html:root:root:root:root:root:root:root:root:root[data-theme="light"][data-mat="plain"] body .mq .mq-small{color:#5C5C66!important}
+html:root:root:root:root:root:root:root:root:root[data-theme="light"] body .st-pending{color:#8A3F07!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body .k-id,
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body .k-id *{color:rgba(255,255,255,.76)!important}
