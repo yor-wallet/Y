@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="480" viewBox="0 0 1440 480" fill="none" preserveAspectRatio="xMidYMax slice">
   <defs>
-    <linearGradient id="wave" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+    <linearGradient id="amvwave" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
       <stop stop-color="#E5141B" stop-opacity="0"/>
       <stop offset=".18" stop-color="#E5141B" stop-opacity=".11"/>
-      <stop offset=".6" stop-color="#FF3B3B" stop-opacity=".33"/>
-      <stop offset=".83" stop-color="#FF6B6B" stop-opacity=".69"/>
-      <stop offset="1" stop-color="#CF1620" stop-opacity=".08"/>
+      <stop offset=".6" stop-color="#FF6B6B" stop-opacity=".33"/>
+      <stop offset=".83" stop-color="#FF8A80" stop-opacity=".69"/>
+      <stop offset="1" stop-color="#FF3B3B" stop-opacity=".08"/>
     </linearGradient>
     <linearGradient id="sheen" x1="785" y1="189" x2="1056" y2="470" gradientUnits="userSpaceOnUse">
       <stop stop-color="#A30008" stop-opacity="0"/>
-      <stop offset=".6" stop-color="#C21119" stop-opacity=".10"/>
-      <stop offset="1" stop-color="#C21119" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#E5141B" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#E5141B" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <path d="M-20 337C166 279 251 286 407 329s219 67 361 3c136-62 221-157 389-103 106 35 194 88 303 44v208H-20z" fill="url(#sheen)"/>
-  <g stroke="url(#wave)" vector-effect="non-scaling-stroke">
+  <g stroke="url(#amvwave)" vector-effect="non-scaling-stroke">
     <path d="M-20 337C166 279 251 286 407 329s219 67 361 3c136-62 221-157 389-103 106 35 194 88 303 44" stroke-width="2"/>
     <path d="M-20 390c166-75 310-58 454-20s249 58 386-9c152-74 221-126 361-75 103 36 191 65 279 30" stroke-width="1.2" opacity=".72"/>
     <path d="M-20 304c130-56 275-51 440-14 163 37 215 57 350-4 144-65 218-146 360-106 100 29 217 95 330 47" opacity=".5"/>

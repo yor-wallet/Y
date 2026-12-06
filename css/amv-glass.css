@@ -102,8 +102,12 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
    js/features/amv-glass.js : la lueur et le liseré suivent la lumière, comme dans la maquette. */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(
   .mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,
-  .omx-sheet,.ios-sheet,.sheet,.dyt-card,.k-me,.kit-set .kg,.w-assets,.hx-tabs,.field-box,.mq-swapbox,
-  .nav-dock,.bottom-nav,.topbar,.ios-cbar,.px-prof,.set-body>.kg,.amv-glass
+  .omx-sheet,.ios-sheet,.sheet,.dyt-card,.k-me,.w-assets,.hx-tabs,.field-box,.mq-swapbox,
+  .nav-dock,.bottom-nav,.topbar,.ios-cbar,.px-prof,.amv-glass
+  /* ATTENTION — chaque élément de cette liste doit rester UNE seule classe. Un `:is()` prend le poids de son
+     argument le plus lourd : `.kit-set .kg` et `.set-body>.kg` (deux classes, et de toute façon déjà couverts
+     par `.kg`) donnaient à toute la règle une classe de plus que §9 et §10, qui ne gagnaient donc jamais —
+     la barre du haut gardait la plaque des cartes et son bord net barrait l'écran. */
 ){
   position:relative;isolation:isolate;
   background:linear-gradient(135deg,var(--g-tint-2),var(--g-tint) 45%,rgba(255,255,255,.06))!important;
@@ -137,7 +141,7 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 
 /* ---------- 4. les rayons de la maquette ------------------------------------------------------------------------------ */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.px-hero,.lt-wallet,.mq-swapbox){border-radius:var(--g-xl)!important}
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.omx-list,.set-body .kg){border-radius:var(--g-lg)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.omx-list){border-radius:var(--g-lg)!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.stat,.px-static,.bill,.hx-period,.chip,.px-chip,.st,.mq-coin-logo,.omx-logo,.kit-logo){border-radius:var(--g-md)!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-sheet,.ios-sheet){border-radius:42px 42px 0 0!important}
 
@@ -173,12 +177,24 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.amv-logo,.bl-logo){
   border-radius:14px!important;background:rgba(255,255,255,.92)!important;
   box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.2)!important;padding:7px 10px!important;display:grid;place-items:center}
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.amv-logo) img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+/* le logo REMPLIT sa plaque et garde ses proportions (object-fit:contain).
+   `width:auto;height:auto` ne marche que si le fichier déclare sa taille : om-ooredoo.svg a width/height,
+   om-omantel.svg et om-vodafone.svg n'ont qu'un viewBox — sans taille intrinsèque, ils se repliaient à 0 × 0
+   (plaques blanches vides). Et om-awasr.png, carré, débordait de la plaque au lieu de s'y borner.
+   Les fichiers des logos ne sont pas touchés : c'est la règle du dépôt (sources Wikimedia / site officiel). */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.amv-logo) img{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;object-fit:contain!important;display:block}
 
 /* ---------- 8. listes (maquette : .list / .row) -------------------------------------------------------------------------- */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-row,.settings-row,.kr,.item,.tx-row,.rv-list > *){background:transparent!important;border:0!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-row,.settings-row,.kr,.item,.tx-row) + :is(.omx-row,.settings-row,.kr,.item,.tx-row){border-top:1px solid rgba(255,255,255,.09)!important}
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.stat,.px-static,.mq-asset){background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important;border:0!important}
+/* `.stat` et `.px-static` sont les tuiles creuses de la maquette (son `.ln-grid > div` : « Credit balance »,
+   « Data left ») : une plaque arrondie avec un liseré. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.stat,.px-static){background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important;border:0!important;border-radius:18px!important}
+/* `.mq-asset` n'en est PAS une : c'est une LIGNE de liste à l'intérieur d'une carte (les actifs de l'accueil).
+   Avec la plaque, les quatre lignes collées bord à bord formaient un bloc gris opaque par-dessus le verre
+   (capture de l'accueil du 06/12/2026) ; la maquette sépare ce genre de lignes par un filet, pas par une plaque. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-asset{background:transparent!important;box-shadow:none!important;border:0!important;border-top:1px solid rgba(255,255,255,.12)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-asset:first-child{border-top:0!important}
 
 /* ---------- 9. barre d'onglets flottante (maquette : .tabbar + .tab-lens) ------------------------------------------------ */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-dock,#bottom-nav,.bottom-nav){
@@ -200,20 +216,30 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 
 /* ---------- 10. barres du haut : translucides, dégradées, comme la barre d'état de la maquette --------------------------- */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.topbar,.ios-cbar,.px-topbar){
-  background:linear-gradient(180deg,rgba(10,12,28,.55),rgba(10,12,28,0))!important;
-  -webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+  background:linear-gradient(180deg,rgba(10,12,28,.62),rgba(10,12,28,.34) 55%,rgba(10,12,28,0))!important;
+  /* le flou est retiré ici (et §5 ne doit pas le remettre) : il s'arrête net au bas de la barre et dessinait un
+     trait en travers de l'écran (capture « Envoyer à un utilisateur » du 06/12/2026). La maquette n'a pas de
+     barre floutée en haut — un dégradé qui s'éteint suffit à garder le titre lisible sur le fond vivant. */
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   box-shadow:none!important;border:0!important;color:#fff!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.topbar,.ios-cbar,.px-topbar)::before,
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.topbar,.ios-cbar,.px-topbar)::after{display:none!important}
 
 /* ---------- 11. champs de saisie (maquette : .field input) --------------------------------------------------------------- */
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.field-box,input,textarea,select,.hist-search){
+/* la maquette n'a pas d'enveloppe : son `.field input` EST la plaque. Nos écrans « maquette » en ont une
+   (`.mq-field` porte l'icône, le champ et le bouton « œil »), donc la plaque va sur l'enveloppe et le champ
+   redevient transparent — sans cette remise à zéro on voyait deux plaques l'une dans l'autre (cf. captures
+   de la connexion et de l'inscription du 06/12/2026). */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-field,.field-box,input,textarea,select,.hist-search){
   border-radius:18px!important;border:0!important;color:#fff!important;
   background:rgba(255,255,255,.10)!important;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 2px 6px rgba(0,0,0,.15)!important;
   transition:box-shadow .25s}
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.field-box:focus-within,input:focus,textarea:focus){
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-field,.field-box) :is(input,textarea,select){
+  background:transparent!important;box-shadow:none!important;border-radius:0!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-field:focus-within,.field-box:focus-within,input:focus,textarea:focus){
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),0 0 0 4px rgba(255,255,255,.08)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-field,.field-box):focus-within :is(input,textarea,select){box-shadow:none!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(input,textarea)::placeholder{color:var(--g-ink-3)!important}
 
 /* ---------- 12. pastilles et états ---------------------------------------------------------------------------------------- */
@@ -339,6 +365,11 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 /* le logotype suit le FOND, pas le thème : sous le verre la page est sombre dans les deux thèmes,
    donc c'est toujours la marque à « A » clair (en thème clair, la variante à « A » sombre disparaissait sur le fond). */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.logo-mark,.lt-mark){background-image:url(../assets/brand/amvora-mark.svg)!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
+/* même raison pour les deux fichiers des logos des cryptos et du logotype de la connexion : en thème clair
+   c'était la variante à l'encre sombre qui s'affichait, et elle s'éteignait sur le fond vivant (Ethereum, capture
+   de l'accueil en clair du 06/12/2026). Sous le verre, on garde toujours la variante du thème sombre. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(img.mq-kl-d,img.mq-lg-d){display:block!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(img.mq-kl-l,img.mq-lg-l){display:none!important}
 
 /* « Réduire les animations » : §15 pose la règle générale sur `*`, mais les règles de §19 sont plus précises
    (une classe bat l'étoile) et gardaient leur demi-seconde. On la leur retire ici, après elles. */
@@ -346,3 +377,6 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
   html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.set-chips .chips,.chips[data-pill]:not(.hx-tabs)) > .chip-pill{transition:none!important}
   html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.success-ring,.toast){animation:none!important}
 }
+
+/* sous le verre, les vagues de la marque se taisent : la maquette n'en a pas, son fond vivant tient déjà le bas de l'écran */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-waves{display:none!important}

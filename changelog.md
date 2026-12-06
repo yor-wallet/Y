@@ -1,3 +1,44 @@
+# Amvora 20.9.1 — le verre repassé écran par écran
+
+Suite directe de 20.9.0 (« continue ») : passage de tous les écrans sous la matière « Liquid Glass », à la
+loupe, et correction de ce que les captures ont montré.
+
+- **Un piège de cascade trouvé et refermé** : dans `css/amv-glass.css`, la liste de la §5 (les cartes) contenait
+  `.kit-set .kg` et `.set-body>.kg`. Un `:is()` prend le poids de son argument le plus lourd : toute la règle
+  valait donc une classe de plus que la §9 (barre d'onglets) et la §10 (barres du haut), qui ne gagnaient jamais.
+  Les deux arguments étaient de toute façon déjà couverts par `.kg` ; ils sont retirés, et un avertissement est
+  écrit dans la feuille. Conséquence visible : la barre du haut portait la plaque des cartes, dont le bord net
+  barrait l'écran en travers. Elle est maintenant un dégradé qui s'éteint, sans flou, comme la maquette.
+- **Champs de saisie** : la maquette n'a pas d'enveloppe, son `.field input` **est** la plaque ; nos écrans
+  « maquette » en ont une (`.mq-field` porte l'icône, le champ et l'œil). On voyait donc deux plaques l'une dans
+  l'autre à la connexion et à l'inscription. La plaque va sur l'enveloppe, le champ redevient transparent.
+- **Liste des actifs de l'accueil** : `.mq-asset` est une **ligne** de liste, pas une tuile. Les quatre lignes
+  collées bord à bord faisaient un bloc gris opaque par-dessus le verre ; elles sont séparées par un filet,
+  comme la maquette sépare ce genre de lignes. Les vraies tuiles creuses (`.stat`, `.px-static`) gardent leur
+  plaque et reçoivent le rayon de 18 px de la maquette.
+- **Marque de la connexion** : le mot « Amvora » était écrit en `::after` sur `.mq-logo` — un navigateur ne
+  dessine pas de pseudo-élément sur une **image**, il n'était donc jamais apparu. C'est un vrai élément, et le
+  signe et le mot sont réunis dans une enveloppe (`.mq-brand`) : sans elle, `.mq-topnav` (`space-between`)
+  envoyait le mot à l'autre bout de la barre. Sous Amvora, le signe est carré : la boîte de 111 px du logotype
+  DYT laissait 80 px de vide, elle passe à 32 px. Masqué sous la peau DYT, qui a son logotype dans l'image.
+- **Logos selon le fond, pas selon le thème** : sous le verre la page est sombre dans les deux thèmes, mais les
+  logos à deux fichiers (cryptos de l'accueil et de l'échange, logotype de la connexion) suivaient `data-theme`
+  et sortaient leur variante à l'encre sombre en thème clair — Ethereum s'éteignait sur le fond vivant. Sous le
+  verre, c'est toujours la variante claire.
+- **Plaques des opérateurs** (Ooredoo, Omantel, Vodafone, Awasr) : `width:auto;height:auto` ne marche que si le
+  fichier déclare sa taille. `om-omantel.svg` et `om-vodafone.svg` n'ont qu'un `viewBox` : sans taille
+  intrinsèque ils se repliaient à 0 × 0 (plaques blanches vides), et `om-awasr.png`, carré, débordait. Le logo
+  remplit sa plaque et garde ses proportions. Aucun fichier de logo n'est retouché (règle du dépôt : sources
+  Wikimedia / site officiel).
+- **`css/dyt-sky.css` rendu à la peau DYT** : ses 15 sélecteurs n'étaient liés à aucune peau et teintaient
+  Amvora en bleu ; son `filter:hue-rotate(138deg)` sur `.mq-logo` faisait virer au vert la marque Amvora de
+  l'écran de connexion. Tout est désormais sous `[data-skin="dyt"]` (même traitement que `dyt-maquette.css`).
+- **Vagues de la marque** : `assets/brand/amvora-vagues.svg`, le dessin et les mesures du fichier DYT avec les
+  couleurs d'Amvora (le fichier d'origine est intact). Sous le verre elles se taisent : la maquette n'en a pas,
+  son fond vivant tient déjà le bas de l'écran.
+- **Essais** : les 36 suites passent. Deux échecs vus en parallèle à 4 processus (`threshold`, `crypto-hold`)
+  ne se reproduisent ni seuls ni à 2 : ce sont des courses de temps, pas des régressions.
+
 # Amvora 20.9.0 — la maquette « Liquid Glass » appliquée, la charte refermée
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».

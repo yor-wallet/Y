@@ -13,7 +13,15 @@ function renderLogin(){
   const I = (k) => '!important';
   return '<div class="mq mq-nobar">' + MQ_WAVES + '<div class="mq-body screen-body">' +
     '<div class="mq-topnav"><a class="mq-iconbtn" href="/welcome" aria-label="' + escapeHtml(t('ui.back')) + '">' + mqI('back', 'flip') + '</a>' +
-      '<img class="mq-logo mq-lg-d" src="assets/brand/om-logo-horizontal-white.webp" alt="Amvora" width="111" height="26"><img class="mq-logo mq-lg-l" src="assets/brand/om-logo-horizontal.png" alt="" width="111" height="26"><span style="width:40px' + I() + '"></span></div>' +
+      /* 20.9.0 — le signe et le mot de la marque dans une même enveloppe. Le mot était écrit en `::after` sur
+         `.mq-logo` dans css/amvora.css : un navigateur ne dessine pas de pseudo-élément sur une image, donc il
+         n'apparaissait jamais. C'est un vrai élément, masqué sous la peau DYT (qui a son propre logotype dans
+         l'image). L'enveloppe est nécessaire : `.mq-topnav` répartit ses enfants (`space-between`), et sans elle
+         le mot partait à l'autre bout de la barre. */
+      '<span class="mq-brand">' +
+        '<img class="mq-logo mq-lg-d" src="assets/brand/om-logo-horizontal-white.webp" alt="Amvora" width="111" height="26"><img class="mq-logo mq-lg-l" src="assets/brand/om-logo-horizontal.png" alt="" width="111" height="26">' +
+        '<span class="mq-wordmark" aria-hidden="true">Amvora</span></span>' +
+      '<span style="width:40px' + I() + '"></span></div>' +
     '<h2 class="mq-h2" style="margin-top:26px' + I() + '">' + escapeHtml(mqT('loginTitle')) + '</h2>' +
     '<p class="mq-lead" style="margin-top:4px' + I() + '">' + escapeHtml(mqT('loginSub')) + '</p>' +
     '<div style="margin-top:26px' + I() + '"><label class="mq-label" for="au-email">' + escapeHtml(mqT('email')) + '</label>' +
