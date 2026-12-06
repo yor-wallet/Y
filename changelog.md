@@ -76,6 +76,10 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.9.6 — Champ montant
+
+- Envoi / retrait : le champ montant est une seule plaque de verre (le champ transparent dedans), « Max » devient une petite pilule claire (avant : double plaque et carré rouge sombre).
+
 ## 20.9.5 — Clavier et décalage
 
 - Touche du clavier « Suivant » / « OK » posée toute seule sur les champs qui n'en avaient pas.
