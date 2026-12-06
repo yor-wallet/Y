@@ -1,3 +1,11 @@
+# Amvora 20.1.1.10 — le film et la vie
+
+- **Demande du propriétaire (06/12)** : « des films en temps réel, des animations de vie au menu principal, partout ».
+- Scène vivante (`js/ui/live-scene.js`) : particules et orbite Amvora derrière l'application ; vitesse, sens et teinte suivent la moyenne des variations 24 h du marché (neutre sans données).
+- Film d'ouverture de 4,5 s (`assets/film/amvora-open.*`), une fois par session, sautable d'un toucher.
+- Entrée en cascade des écrans, pièces qui respirent, icône d'onglet qui rebondit (`css/life.css`).
+- Tout est coupé avec « mouvement réduit », mode économie et économiseur de données.
+
 # Amvora 20.1.1.9 — tous les noms suivent AMVORA
 
 - **Demande du propriétaire (06/12)** : « tous les noms doivent suivre AMVORA, tout ».
