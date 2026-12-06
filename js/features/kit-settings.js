@@ -126,7 +126,7 @@ const KitSettings = (() => {
   }
   function openCur(){
     const cur = displayCurrency();
-    const close = sheet(k('cur'), '<div class="ks-list">' + ['OMR', 'USD', 'EUR', 'GBP', 'AED', 'SAR', 'XOF', 'XAF', 'QAR', 'EGP'].map(c => opt(' data-c="' + c + '"', c, '', c === cur)).join('') + '</div>');
+    const close = sheet(k('cur'), '<div class="ks-list">' + ['USDT', 'OMR', 'USD', 'EUR', 'GBP', 'AED', 'SAR', 'XOF', 'XAF', 'QAR', 'EGP'].map(c => opt(' data-c="' + c + '"', c, '', c === cur)).join('') + '</div>');
     document.querySelectorAll('#ov-root [data-c]').forEach(b => { b.onclick = async () => {
       const c = b.getAttribute('data-c'); try { await savePref({ primaryCurrency: c }); toast(c, 'success'); } catch (e) { toast(t('errors.UNKNOWN_ERROR'), 'error'); }
       close(); const v = document.querySelector(':is(#settings,#account) [data-k="cur"] .kr-v'); if (v) v.textContent = c;

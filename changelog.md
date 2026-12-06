@@ -1,3 +1,10 @@
+# Amvora 20.1.1.3 — devise de base des soldes : USDT
+
+- **Demande du propriétaire (06/12, en arabe)** : les montants des comptes s'affichent en USDT par défaut (« De base »).
+- Affichage seulement : la devise d'affichage par défaut passe du dollar à l'USDT (1 USDT = 1 USD, cours du tableau intégré) ; le montant d'origine reste écrit à côté (ex. « USDT 26,01 (OMR 10,000) »). Aucun solde de la base n'est modifié ; opérations, frais et reçus gardent leur devise.
+- Un compte qui a déjà choisi une devise la garde. USDT est le premier choix des deux listes (Réglages).
+- Test : `base-currency.test.mjs` (43 suites).
+
 # Amvora 20.1.1.2 — chiffres en temps réel, netteté 3x
 
 - **Demande du propriétaire (06/12, en arabe)** : une animation « réelle, en temps réel », une qualité « Full HD 4K » jusque dans les détails, un mouvement plus professionnel, plus pratique et plus beau.

@@ -123,7 +123,8 @@ const TX_STATE_ICON = { success:'check', pending:'clock', failed:'close' };
 
 /* ============================================================
    12.6.0 — DISPLAY CURRENCY OF BALANCES (changeable in Settings › Primary currency)
-   20.9.0 — la devise par défaut est le DOLLAR (demande du propriétaire, 05/12/2026). Elle ne vaut que pour qui n'a
+   20.1.1.3 — la devise de base (par défaut) est l'USDT (demande du propriétaire) ; 1 USDT = 1 USD (cours du tableau intégré).
+   20.9.0 — la devise par défaut était le DOLLAR (demande du propriétaire, 05/12/2026). Elle ne vaut que pour qui n'a
    jamais choisi : un compte qui a déjà une préférence enregistrée la garde. Le rial omanais reste dans la liste.
    Only BALANCES are shown converted. Transfers, fees, receipts and history keep the currency they were made in.
    The rate comes from ExchangeEngine.rate (FX_RATES): the omani rial is pegged to the dollar (1 OMR = 2.6008 USD) — a fixed,
@@ -132,8 +133,8 @@ const TX_STATE_ICON = { success:'check', pending:'clock', failed:'close' };
    Nothing is converted when a rate is missing (the original amount is then shown as is).
    ============================================================ */
 function displayCurrency(){
-  const c = String((typeof Runtime !== 'undefined' && Runtime.settings && Runtime.settings.primaryCurrency) || 'USD').toUpperCase();
-  return (c === 'OMR' || (typeof FX_RATES !== 'undefined' && FX_RATES[c] != null)) ? c : 'OMR';
+  const c = String((typeof Runtime !== 'undefined' && Runtime.settings && Runtime.settings.primaryCurrency) || 'USDT').toUpperCase();
+  return (c === 'OMR' || c === 'USDT' || (typeof FX_RATES !== 'undefined' && FX_RATES[c] != null)) ? c : 'OMR';
 }
 function balanceView(amount, cur){
   const from = String(cur || 'OMR').toUpperCase(), to = displayCurrency();

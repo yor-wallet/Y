@@ -110,7 +110,7 @@ function renderSettingsPrev(){
   const notifsOn = setts.notifications !== false;
   const vibOn = setts.vibration !== false;
   const txConfirmOn = sec.transactionConfirmationRequired !== false;
-  const primaryCur = displayCurrency();   /* 12.6.0: default USD */
+  const primaryCur = displayCurrency();   /* 20.1.1.3: default USDT */
   const contactCount = Runtime.contacts.length;
   const bankCount = Runtime.bankAccounts.length;
   const isAdmin = Runtime.ctx && Runtime.ctx.role === 'admin';
@@ -168,7 +168,7 @@ function renderSettingsPrev(){
     (FEATURES.crypto ? settingsLinkRow({ icon:'bank', title:t('settings.banks'), sub: t('banks.choose_account') + ' · ' + bankCount, nav:'banks', value: String(bankCount) }) +
     settingsLinkRow({ icon:'network', title:t('settings.networks'), sub:t('crypto.networks'), nav:'crypto-networks' }) : '') +
     '<div class="settings-row" style="cursor:default"><div class="tile">' + icon('banknote', 20) + '</div><div class="settings-row-body"><div class="settings-row-title">' + t('settings.primaryCurrency') + '</div><div class="settings-row-sub">' + t('settings.primaryCurrencyDesc') + '</div></div><span class="settings-value" id="set-cur-value">' + escapeHtml(primaryCur) + '</span></div>' +
-    chipRow('<div class="chips" style="padding-top:2px;flex-wrap:wrap">' + ['OMR','USD','EUR','GBP','AED','SAR','XOF','XAF','QAR','EGP'].map(c => '<button class="chip" data-currency="' + c + '" ' + (primaryCur === c ? 'aria-pressed="true"' : 'aria-pressed="false"') + '>' + c + '</button>').join('') + '</div>' +
+    chipRow('<div class="chips" style="padding-top:2px;flex-wrap:wrap">' + ['USDT','OMR','USD','EUR','GBP','AED','SAR','XOF','XAF','QAR','EGP'].map(c => '<button class="chip" data-currency="' + c + '" ' + (primaryCur === c ? 'aria-pressed="true"' : 'aria-pressed="false"') + '>' + c + '</button>').join('') + '</div>' +
       '<p class="set-mini">' + escapeHtml(t('set.curNote')) + '</p>') +
   '</div>';
   /* 17.3.0 (owner, 28/11): the list of linked numbers and « add a number » are no longer shown to users (stored data untouched) */
