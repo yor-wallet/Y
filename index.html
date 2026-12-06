@@ -69,6 +69,8 @@
 <script>
 /* 20.3.0 Amvora skin (default) before the first paint ; « dyt » = previous look, chosen in Settings */
 (function(){try{document.documentElement.setAttribute("data-skin",localStorage.getItem("fp_skin")==="dyt"?"dyt":"amvora")}catch(e){document.documentElement.setAttribute("data-skin","amvora")}})();
+/* 20.9.0 matière « Liquid Glass » (la maquette du propriétaire), par défaut ; « plain » = l'aspect Amvora d'avant. Posée avant le premier rendu : aucun écran ne clignote. */
+(function(){try{document.documentElement.setAttribute("data-mat",localStorage.getItem("fp_mat")==="plain"?"plain":"glass")}catch(e){document.documentElement.setAttribute("data-mat","glass")}})();
 </script>
 <script>
 /* last theme used on this phone, applied before the first paint (the app confirms it once the account is known) */

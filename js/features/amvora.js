@@ -12,8 +12,15 @@
    si l'appareil n'arrive pas à suivre. « Mouvement réduit » : une seule image, fixe. */
 const AMV = (() => {
   const root = document.documentElement;
+  /* `on()` = la PEAU Amvora (les écrans s'en servent pour choisir l'avatar à initiales, les icônes, les libellés) :
+     elle ne dépend que de data-skin, jamais de la matière.
+     20.9.0 — `gx()` = la GALAXIE tourne-t-elle : sous la matière « Liquid Glass », c'est le fond vivant de la maquette
+     (js/features/amv-glass.js) qui tient le fond ; deux fonds animés l'un sur l'autre, ce serait deux fois la dépense
+     pour un seul écran. (Au début de 20.9.0 cette condition était dans `on()` : elle a rendu la mascotte DYT à l'accueil
+     sous le verre — `on()` répondait « non » à des écrans qui demandaient la peau, pas la galaxie.) */
   const on = () => root.getAttribute('data-skin') === 'amvora';
-  const set = v => { try { localStorage.setItem('fp_skin', v); } catch (e) { /* rien */ } root.setAttribute('data-skin', v === 'amvora' ? 'amvora' : 'dyt'); if (typeof applyTheme === 'function') applyTheme(typeof savedThemeMode === 'function' ? savedThemeMode() : 'light'); start(); const n = document.getElementById('bottom-nav'); if (n) n.removeAttribute('data-v12'); if (typeof R !== 'undefined' && R.current && R.current()) R.go(R.current(), { force: true }); };
+  const gx = () => on() && root.getAttribute('data-mat') !== 'glass';
+  const set = v => { try { localStorage.setItem('fp_skin', v); } catch (e) { /* rien */ } root.setAttribute('data-skin', v === 'amvora' ? 'amvora' : 'dyt'); if (typeof applyTheme === 'function') applyTheme(typeof savedThemeMode === 'function' ? savedThemeMode() : 'light'); start(); if (typeof AMVGlass !== 'undefined' && AMVGlass.start) AMVGlass.start(); const n = document.getElementById('bottom-nav'); if (n) n.removeAttribute('data-v12'); if (typeof R !== 'undefined' && R.current && R.current()) R.go(R.current(), { force: true }); };
   const tone = () => root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
   const rnd = (() => { let s = 20261203; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
@@ -261,14 +268,14 @@ const AMV = (() => {
     if (Q === 2 && dt < 120) { acc += performance.now() - t0; if (++frames >= 40) { if (acc / frames > 11) { Q = 1; skyKey = ''; } acc = 0; frames = 0; } }
   }
   function start() {
-    if (!on()) { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv) { cv.remove(); cv = null; } return; }
+    if (!gx()) { if (raf) cancelAnimationFrame(raf); raf = 0; if (cv) { cv.remove(); cv = null; } return; }
     if (!cv) { cv = document.getElementById('gxs') || document.createElement('canvas'); cv.id = 'gxs'; cv.setAttribute('aria-hidden', 'true'); if (!cv.isConnected) document.body.insertBefore(cv, document.body.firstChild); }
     if (RM) { requestAnimationFrame(t => draw(t)); return; }
     if (!raf) raf = requestAnimationFrame(loop);
   }
   document.addEventListener('pointermove', e => { pxT = e.clientX / innerWidth - .5; pyT = e.clientY / innerHeight - .5; }, { passive: true });
   addEventListener('resize', () => { skyKey = ''; draw(performance.now()); });
-  new MutationObserver(() => { skyKey = ''; if (on() && RM) draw(performance.now()); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => { skyKey = ''; if (gx() && RM) draw(performance.now()); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  return { on, set, start };
+  return { on, gx, set, start, restart: start };
 })();

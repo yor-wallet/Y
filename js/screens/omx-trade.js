@@ -382,7 +382,7 @@ const OMXTrade = (() => {
         '<div class="mq-top"><span>' + escapeHtml(mqT('receive')) + '</span></div>' +
         '<div class="mq-mid"><span class="mq-big mq-num" id="sw-out" style="color:var(--accent)' + I + '">' + (out != null ? escapeHtml(fmtQ(out)) : '0.00') + '</span>' + tok('to', s.to) + '</div></div>' +
       '<div class="mq-timer"><span class="mq-ring" id="sw-ring"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(245,247,241,.15)" stroke-width="3"/>' +
-        '<circle cx="18" cy="18" r="15" fill="none" stroke="#D0F51D" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><b>30</b></span>' +
+        '<circle cx="18" cy="18" r="15" fill="none" stroke="#E5141B" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><b>30</b></span>' +
         '<span>' + escapeHtml(mqT('fixed')) + '</span></div>' +
       '<div class="mq-card mq-quote"><div><span>' + escapeHtml(mqT('rate')) + '</span><span class="mq-num" id="sw-rate-q">' + (r ? escapeHtml(rateTxt(s.from, s.to, r, false)) : '—') + '</span></div>' +
         '<div><span>' + escapeHtml(mqT('fees')) + '</span><span class="mq-num up">0.00 ' + escapeHtml(s.from) + '</span></div>' +

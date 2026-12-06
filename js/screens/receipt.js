@@ -332,7 +332,7 @@ function renderReceipt(){
 }
 
 function rcGoneHtml(){
-  return '<div class="rcx-gone" role="alert"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#D0F51D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>' +
+  return '<div class="rcx-gone" role="alert"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#E5141B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>' +
     '<h2>' + escapeHtml(t('rcx.goneT')) + '</h2><p>' + escapeHtml(t('rcx.goneD')) + '</p><button type="button" data-rcx="home">' + escapeHtml(t('rcx.goneB')) + '</button></div>';
 }
 

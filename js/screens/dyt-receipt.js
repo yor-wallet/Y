@@ -40,8 +40,8 @@
         bank: 'Banque', iban: 'Compte (IBAN)', beneficiary: 'Bénéficiaire', netFee: 'Frais de réseau', total: 'Total débité',
         reason: 'Motif', conf: 'Confirmations', details: 'Détails', account: 'Compte crédité' },
       free: 'Gratuit · 0 %', copied: 'Copié dans le presse-papiers', shared: 'Résumé copié — prêt à partager', saved: 'Image du reçu téléchargée',
-      seal: 'Reçu authentique', sealP: 'Scannez le QR pour vérifier cette opération dans l’app DYT.',
-      approx: '≈', yourWallet: 'Votre portefeuille DYT'
+      seal: 'Reçu authentique', sealP: 'Scannez le QR pour vérifier cette opération dans l’app Amvora.',
+      approx: '≈', yourWallet: 'Votre portefeuille Amvora'
     },
     en: {
       receipt: 'Receipt', back: 'Back', share: 'Share', download: 'Download',
@@ -58,8 +58,8 @@
         bank: 'Bank', iban: 'Account (IBAN)', beneficiary: 'Beneficiary', netFee: 'Network fee', total: 'Total debited',
         reason: 'Reason', conf: 'Confirmations', details: 'Details', account: 'Credited to' },
       free: 'Free · 0%', copied: 'Copied to clipboard', shared: 'Summary copied — ready to share', saved: 'Receipt image downloaded',
-      seal: 'Authentic receipt', sealP: 'Scan the QR code to verify this operation in the DYT app.',
-      approx: '≈', yourWallet: 'Your DYT wallet'
+      seal: 'Authentic receipt', sealP: 'Scan the QR code to verify this operation in the Amvora app.',
+      approx: '≈', yourWallet: 'Your Amvora wallet'
     },
     ar: {
       receipt: 'الإيصال', back: 'رجوع', share: 'مشاركة', download: 'تنزيل',
@@ -76,8 +76,8 @@
         bank: 'البنك', iban: 'الحساب (IBAN)', beneficiary: 'المستفيد', netFee: 'رسوم الشبكة', total: 'إجمالي الخصم',
         reason: 'السبب', conf: 'التأكيدات', details: 'التفاصيل', account: 'أُضيف إلى' },
       free: 'مجاني · 0٪', copied: 'تم النسخ', shared: 'تم نسخ الملخص للمشاركة', saved: 'تم تنزيل صورة الإيصال',
-      seal: 'إيصال موثّق', sealP: 'امسح رمز QR للتحقق من هذه العملية في تطبيق DYT.',
-      approx: '≈', yourWallet: 'محفظتك في DYT'
+      seal: 'إيصال موثّق', sealP: 'امسح رمز QR للتحقق من هذه العملية في تطبيق Amvora.',
+      approx: '≈', yourWallet: 'محفظتك في Amvora'
     }
   };
 
@@ -220,10 +220,10 @@
     var q = global.qrcode(0, 'M'); q.addData(text); q.make();
     var n = q.getModuleCount(), p = '';
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) p += 'M' + x + ' ' + y + 'h1v1h-1z';
-    return '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path fill="#090B09" d="' + p + '"/></svg>';
+    return '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path fill="#0B0B0D" d="' + p + '"/></svg>';
   }
 
-  var WAVES = '<svg class="rc-waves" viewBox="0 0 420 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rcw" x1="0" x2="1"><stop stop-color="#D0F51D" stop-opacity="0"/><stop offset=".6" stop-color="#D0F51D" stop-opacity=".35"/><stop offset="1" stop-color="#D0F51D" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#rcw)"><path d="M0 70C70 52 110 56 170 66s100 12 150-8 70-26 100-14" stroke-width="1.6"/><path d="M0 82c60-22 120-16 180-6s100 10 150-6 60-20 90-10" opacity=".6"/></g></svg>';
+  var WAVES = '<svg class="rc-waves" viewBox="0 0 420 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rcw" x1="0" x2="1"><stop stop-color="#E5141B" stop-opacity="0"/><stop offset=".6" stop-color="#E5141B" stop-opacity=".45"/><stop offset="1" stop-color="#E5141B" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#rcw)"><path d="M0 70C70 52 110 56 170 66s100 12 150-8 70-26 100-14" stroke-width="1.6"/><path d="M0 82c60-22 120-16 180-6s100 10 150-6 60-20 90-10" opacity=".6"/></g></svg>';
 
   /* ---------------- Rendu HTML ---------------- */
   function html(d, o) {
@@ -301,11 +301,12 @@
   function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function toPNG(d, o) {
     var T = I18N[o.lang], lang = o.lang, R = rows(d, T, lang), light = o.theme === 'light', rtl = lang === 'ar';
-    var col = light ? { bg: '#EEF1E8', s: '#FFFFFF', t: '#111507', m: '#4A5245', f: '#6E7569', l: 'rgba(17,21,7,.10)' } : { bg: '#090B09', s: '#151916', t: '#F5F7F1', m: '#B7BEB1', f: '#7E867A', l: 'rgba(245,247,241,.12)' };
-    var stc = { confirmed: '#D0F51D', pending: '#F5C451', submitted: '#8FB8FF', failed: '#FF6B6B' }[d.status];
+    /* 20.9.0 — l'image PNG suit la palette Amvora, comme le reçu à l'écran (elle était restée sur l'ancienne charte DYT). */
+    var col = light ? { bg: '#F3F3F5', s: '#FFFFFF', t: '#0B0B0D', m: '#55555E', f: '#86868F', l: 'rgba(11,11,13,.10)' } : { bg: '#050506', s: '#121214', t: '#F4F6FB', m: '#A9B1C2', f: '#6F788B', l: 'rgba(244,246,251,.12)' };
+    var stc = { confirmed: light ? '#0B0B0D' : '#FFFFFF', pending: '#F79009', submitted: light ? '#55555E' : '#A9B1C2', failed: '#F04438' }[d.status];
     var W = 1080, pad = 70, rowH = 92, H = 760 + R.length * rowH + 260;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    var c = cv.getContext('2d'), F = rtl ? "'IBM Plex Sans Arabic', sans-serif" : "Satoshi, system-ui, sans-serif";
+    var c = cv.getContext('2d'), F = rtl ? "'Readex Pro', 'IBM Plex Sans Arabic', sans-serif" : "'Readex Pro', system-ui, sans-serif";
     c.fillStyle = col.bg; c.fillRect(0, 0, W, H);
     var g = c.createRadialGradient(W / 2, 120, 10, W / 2, 120, 520); g.addColorStop(0, stc + '55'); g.addColorStop(1, stc + '00');
     rrect(c, 40, 40, W - 80, H - 80, 56); c.fillStyle = col.s; c.fill(); c.save(); c.clip(); c.fillStyle = g; c.fillRect(0, 0, W, 700); c.restore();
@@ -330,7 +331,7 @@
     var y = 700, xs = rtl ? W - pad - 40 : pad + 40, xe = rtl ? pad + 40 : W - pad - 40;
     R.forEach(function (r, k) {
       c.textAlign = rtl ? 'right' : 'left'; c.fillStyle = col.f; c.font = '500 34px ' + F; c.fillText(r.k, xs, y);
-      c.textAlign = rtl ? 'left' : 'right'; c.fillStyle = r.cls === 'ok' ? (light ? '#1F9D55' : '#5BE38A') : (r.cls === 'hl' ? (light ? '#4D6600' : '#D0F51D') : col.t);
+      c.textAlign = rtl ? 'left' : 'right'; c.fillStyle = r.cls === 'ok' ? (light ? '#C21017' : '#FF8A80') : (r.cls === 'hl' ? (light ? '#C21017' : '#FF8A80') : col.t);
       var vf = (r.mono ? '600 30px ui-monospace, Menlo, monospace' : '700 34px ' + F), room = W - 2 * (pad + 40) - c.measureText(r.k).width - 36;
       c.font = vf; var vw = c.measureText(r.v).width;
       if (vw > room) { var px = Math.max(18, Math.floor((r.mono ? 30 : 34) * room / vw)); c.font = vf.replace(/\d+px/, px + 'px'); }
@@ -341,11 +342,11 @@
     // QR + sceau
     y += 10; var qx = rtl ? W - pad - 40 - 190 : pad + 40;
     rrect(c, qx, y, 190, 190, 24); c.fillStyle = '#fff'; c.fill();
-    if (global.qrcode) { var q = global.qrcode(0, 'M'); q.addData('https://y.dy-toure.workers.dev/#/receipt/' + d.ref); q.make(); var n = q.getModuleCount(), ms = 166 / n; c.fillStyle = '#090B09';
+    if (global.qrcode) { var q = global.qrcode(0, 'M'); q.addData('https://y.dy-toure.workers.dev/#/receipt/' + d.ref); q.make(); var n = q.getModuleCount(), ms = 166 / n; c.fillStyle = '#0B0B0D';
       for (var a = 0; a < n; a++) for (var b = 0; b < n; b++) if (q.isDark(a, b)) c.fillRect(qx + 12 + b * ms, y + 12 + a * ms, ms + .5, ms + .5); }
     c.textAlign = rtl ? 'right' : 'left'; var tx = rtl ? qx - 36 : qx + 226;
     c.fillStyle = col.t; c.font = '700 36px ' + F; c.fillText(T.seal, tx, y + 70);
-    c.fillStyle = col.f; c.font = '500 28px ' + F; c.fillText('DYT · ' + d.ref, tx, y + 118); c.fillText(dt(d.times[0], lang), tx, y + 158);
+    c.fillStyle = col.f; c.font = '500 28px ' + F; c.fillText('Amvora · ' + d.ref, tx, y + 118); c.fillText(dt(d.times[0], lang), tx, y + 158);
     return cv;
   }
 
@@ -367,8 +368,8 @@
       if (b.dataset.act === 'back') { if (o.onBack) o.onBack(); return; }
       if (b.dataset.copy) { copy(b.dataset.copy); b.classList.add('done'); setTimeout(function () { b.classList.remove('done'); }, 1400); toast(T.copied); }
       if (b.dataset.act === 'share') {
-        var txt = 'DYT — ' + (d.titleOverride || T.title[d.type][d.status]) + '\n' + (d.direction === 'in' ? '+' : '−') + fmt(d.amount, d.decimals, o.lang) + ' ' + d.asset + '\n' + T.k.ref + ' : ' + d.ref + '\n' + dt(d.times[0], o.lang);
-        if (navigator.share) navigator.share({ title: 'DYT', text: txt }).catch(function () {}); else { copy(txt); toast(T.shared); }
+        var txt = 'Amvora — ' + (d.titleOverride || T.title[d.type][d.status]) + '\n' + (d.direction === 'in' ? '+' : '−') + fmt(d.amount, d.decimals, o.lang) + ' ' + d.asset + '\n' + T.k.ref + ' : ' + d.ref + '\n' + dt(d.times[0], o.lang);
+        if (navigator.share) navigator.share({ title: 'Amvora', text: txt }).catch(function () {}); else { copy(txt); toast(T.shared); }
       }
       if (b.dataset.act === 'png') {
         var cv = toPNG(d, o);

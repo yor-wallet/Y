@@ -29,6 +29,26 @@ html:root:root:root:root:root:root[data-skin="amvora"][data-theme="dark"]{--amv-
   --glass:rgba(255,255,255,.06);--glass-2:rgba(255,255,255,.1);--glass-3:rgba(255,255,255,.16);--rim:rgba(255,255,255,.32);--rim-b:rgba(255,255,255,.06);--gshadow:0 18px 40px -18px rgba(0,0,0,.9);--line-2:rgba(255,255,255,.15);
   --up:#FF8A80;--down:#F04438;--warn:#F79009}
 
+/* ==========================================================================================================================
+   20.9.0 — DERNIERS JETONS DE L'ANCIENNE CHARTE. Les blocs ci-dessus repeignent les fonds, les textes et les traits, mais une
+   poignée de jetons hérités (iOS, « Next Level », maquette DYT) gardaient leurs couleurs d'origine : un vert iOS pour les
+   montants positifs, un citron vert pour l'élément actif et la lueur de l'accueil, un bleu pour le dégradé clair, trois ambres
+   différents pour l'attente. Amvora n'a qu'une famille : le rouge de la marque, ses dérivés clairs, un seul orangé d'attente.
+   Le signe d'un montant est déjà dit par « + » ou « − » et par sa place : la teinte n'a pas à redire ce que le signe dit.
+   ========================================================================================================================== */
+html:root:root:root:root:root:root:root[data-skin="amvora"][data-theme="dark"]{
+  --lt-pos:#FF8A80!important;--lt-neg:#F04438!important;--lt-chip-up:#2A0E10!important;--lt-chip-dn:#3A1416!important;
+  --ios-green:#FF8A80!important;--ios-red:#F04438!important;--ios-orange:#F79009!important;
+  --ios-tint-text:#FF3B3B!important;--ios-tint-soft:rgba(255,59,59,.15)!important;
+  --lt-active:#FF3B3B!important;--st-wait:#F79009!important;--w-warn:#F79009!important;
+  --lt-hero:radial-gradient(90% 75% at 50% -10%,rgba(229,20,27,.26) 0%,rgba(229,20,27,.07) 46%,transparent 74%)!important}
+html:root:root:root:root:root:root:root[data-skin="amvora"][data-theme="light"]{
+  --lt-pos:#C21017!important;--lt-neg:#D92D20!important;--lt-chip-up:#FDE7E7!important;--lt-chip-dn:#FFE6E8!important;
+  --ios-green:#C21017!important;--ios-red:#D92D20!important;--ios-orange:#B45309!important;
+  --ios-tint-text:#E5141B!important;--ios-tint-soft:rgba(229,20,27,.12)!important;
+  --lt-active:#E5141B!important;--st-wait:#B45309!important;--w-warn:#B45309!important;
+  --lt-hero:linear-gradient(180deg,rgba(229,20,27,.10),rgba(255,255,255,0) 70%)!important}
+
 /* ---------- 1. page : galaxie (canvas #gxs) derrière tout ---------- */
 html[data-skin="amvora"]{background:var(--page)!important}
 html:root:root:root:root:root:root[data-skin="amvora"] body{background:transparent!important;background-image:none!important;font-family:var(--amv-font)!important}
@@ -123,3 +143,18 @@ html:root:root:root:root:root:root[data-skin="amvora"] body .success-ring{color:
 html:root:root:root:root:root:root[data-skin="amvora"] body .success-ring::before{background:radial-gradient(closest-side,rgba(229,20,27,.38),transparent 72%)!important}
 html:root:root:root:root:root:root[data-skin="amvora"] body .swipe-thumb.success{background:linear-gradient(180deg,#FF6B6B,#E5141B)!important}
 html:root:root:root:root:root:root[data-skin="amvora"][data-theme="dark"] body .dyt-secure svg{color:var(--amv-acc)!important}
+
+/* 20.9.0 — dernier bleu : le montant reçu de l'échange en thème clair (css/dyt-ios26.css le teintait en #1F6FA8, hérité du thème « ciel »). Sous Amvora, c'est le rouge de la marque. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-theme="light"] body #exchange .mq #sw-out{--accent:#E5141B!important}
+
+/* 20.9.0 — le verrou par code, le repli de secours, la barre latérale, le choix de la langue et la page « À propos » dessinaient encore
+   .logo-mark : l'ancien logotype DYT vert citron, posé à côté du mot « Amvora ». Il passe à la marque Amvora, sur les deux thèmes.
+   La boîte du logotype DYT était en 5:2 ; la marque Amvora est en 6:5 : sa largeur suit sa hauteur au lieu d'être étirée. */
+html:root:root:root:root[data-skin=amvora] body .logo-mark{width:auto!important;aspect-ratio:6/5;background-image:url(../assets/brand/amvora-mark-light.svg)!important}
+html:root:root:root:root[data-skin=amvora][data-theme=dark] body .logo-mark{background-image:url(../assets/brand/amvora-mark.svg)!important}
+
+/* 20.9.0 — l'illustration des états vides (l'arche) restait au jaune de « Noir & Jaune » (css/noirjaune.css, règle non bornée à une peau) :
+   c'était la dernière grande tache hors charte. Même dessin, mêmes mesures ; seules les couleurs passent au rouge de marque
+   (assets/brand/amvora-empty*.svg, repris de om-empty*.svg — conservés intacts). */
+html:root:root:root:root[data-skin=amvora] body :is(.omx-empty,.ds-empty)::before{background-image:url(../assets/brand/amvora-empty-light.svg)!important}
+html:root:root:root:root[data-skin=amvora][data-theme=dark] body :is(.omx-empty,.ds-empty)::before{background-image:url(../assets/brand/amvora-empty.svg)!important}

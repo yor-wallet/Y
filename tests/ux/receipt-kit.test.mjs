@@ -1,4 +1,7 @@
-/* DYT 19.3.0 — le reçu du kit du propriétaire (brand/dyt-kit), branché sur les vraies données.
+/* Amvora 20.9.0 — le reçu du kit, branché sur les vraies données.
+   RÉFÉRENCE : depuis 20.9.0 le kit du reçu est `brand/amvora-kit/receipt/` (charte Amvora : rouge de marque, fond #050506 / #F3F3F5, Readex Pro).
+   C'est une reprise de `brand/dyt-kit/receipt/` — conservé intact, rien n'est supprimé — avec les seules couleurs, la police et le nom de la marque changés ;
+   le dessin, les mesures et les animations sont ceux du kit d'origine. Le propriétaire a demandé cette nouvelle version du reçu le 05/12/2026.
    1. FIDÉLITÉ : le composant de l'application (shadow root + css/dyt-receipt.css + js/screens/dyt-receipt.js) est comparé PIXEL PAR PIXEL à la démo ORIGINALE du kit
       (brand/dyt-kit/receipt/*, page propre de même largeur) : 5 types, 4 statuts, FR / EN / AR, sombre et clair — même taille, presque aucun pixel différent.
       Écarts voulus (demande du propriétaire) : 19.3.1 le bloc « Suivi » (frise Soumis / En cours / Confirmé) n'existe plus ; 19.3.2 la pastille d'état, la note sous le ticket et la ligne « Référence » non plus
@@ -13,8 +16,8 @@ const { srv, url } = await serve(); const browser = await launch();
 let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 5).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const KIT = 'brand/dyt-kit/receipt/';
-const BG = { dark: '#090B09', light: '#EEF1E8' };
+const KIT = 'brand/amvora-kit/receipt/';
+const BG = { dark: '#050506', light: '#F3F3F5' };
 /* the text of the receipt (it lives in a shadow root) */
 const txt = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerText : ''; });
 const html = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerHTML : ''; });
@@ -34,11 +37,11 @@ async function diffPng(page, a, b){
 /* the ORIGINAL kit files in a clean page (served by the same server so the very same fonts load) */
 async function refPage(theme){
   const c = await browser.newContext({ viewport: { width: 390, height: 1500 }, deviceScaleFactor: 1 }), p = await c.newPage();
-  const body = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/css/dyt-fonts.css"><style>' + fs.readFileSync(KIT + 'dyt-receipt.css', 'utf8').replace(/@font-face\{[^}]*\}/g, '') +
+  const body = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/css/amvora-fonts.css"><style>' + fs.readFileSync(KIT + 'dyt-receipt.css', 'utf8').replace(/@font-face\{[^}]*\}/g, '') +
     '</style></head><body style="margin:0;background:' + BG[theme] + '"><div style="padding:16px"><div id="rc"></div></div></body></html>';
   await p.route(url + '__ref.html', r => r.fulfill({ contentType: 'text/html', body })); await p.goto(url + '__ref.html');
   await p.addScriptTag({ content: fs.readFileSync(KIT + 'vendor/qrcode.js', 'utf8') }); await p.addScriptTag({ content: fs.readFileSync(KIT + 'dyt-receipt.js', 'utf8') });
-  await p.evaluate(t => document.documentElement.style.setProperty('--rc-page', t === 'light' ? '#EEF1E8' : '#090B09'), theme);
+  await p.evaluate(t => document.documentElement.style.setProperty('--rc-page', t === 'light' ? '#F3F3F5' : '#050506'), theme);
   return { c, p };
 }
 const MATRIX = {
@@ -135,7 +138,7 @@ console.log('\n[données réelles — français]');
     assert.match(t, /−10,000\s*OMR/); assert.match(t, /≈\s*26,01\s*\$/);
     assert.equal(await page.evaluate(() => { const r = document.querySelector('#rcx').shadowRoot.getElementById('rc-root'); return [...r.querySelectorAll('.rc-row')].every(d => d.scrollWidth <= d.clientWidth + 1); }), true, 'no row overflows');
   });
-  await ok('fonds reçus (crédit de l’administrateur) : montant vert signé « + », source, aucune valeur inventée', async () => {
+  await ok('fonds reçus (crédit de l’administrateur) : montant signé « + », source, aucune valeur inventée', async () => {
     await open({ id: 'tx-cr1', reference: 'OMA-3001', kind: 'ADMIN_DEPOSIT', type: 'ADMIN_DEPOSIT', direction: 'IN', status: 'SUCCESS', currency: 'OMR', amount: 300, fee: 0, vat: 0, total: 300, asset: undefined, createdAt: NOW - 900e3, beneficiary: { name: 'Live X Digitale' } });
     const t = await txt(page);
     assert.match(t, /Fonds reçus/); assert.match(t, /\+300,000\s*OMR/); assert.match(t, /Source\s+Live X Digitale/); assert.doesNotMatch(t, /Réseau|Hash|Adresse/);
@@ -178,7 +181,7 @@ console.log('\n[données réelles — français]');
     const png = fs.readFileSync(await d.path()); assert.equal(png.readUInt32BE(16), 1080, 'width 1080');
     await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); window.__copied = ''; navigator.clipboard.writeText = t => { window.__copied = t; return Promise.resolve(); }; });
     await page.locator('#rcx .rc-actions .rc-btn:not(.primary)').click(); await wait(300);
-    assert.match(await page.evaluate(() => window.__copied), /DYT — Fonds reçus\n\+7,000 OMR\nRéférence : OMA-8001/);
+    assert.match(await page.evaluate(() => window.__copied), /Amvora — Fonds reçus\n\+7,000 OMR\nRéférence : OMA-8001/);
   });
   await ok('le bouton retour ramène à l’accueil ; pas d’erreur de page', async () => {
     await page.locator('#rcx .rc-top .rc-icon-btn').first().click(); await wait(700);

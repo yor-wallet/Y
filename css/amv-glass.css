@@ -1,0 +1,348 @@
+/* NOTE DE SPÉCIFICITÉ — « body:not(#amv-never):not(#amv-never-2) » : css/dyt-mq.css (généré, jamais édité à la main) pose ses règles avec un
+   identifiant d'écran (#home, #login…) et !important. Un identifiant bat n'importe quel nombre de classes : sans ce :not(),
+   la matière Verre n'aurait jamais pu repeindre les cartes de la maquette. :not(#amv-never) ne correspond à rien dans la page
+   (aucun élément ne porte ces identifiants) : ils n'ajoutent que le poids de deux identifiants, de quoi passer devant toute règle à un seul, sans rien sélectionner de plus.
+   ========================================================================================================================== */
+/* ==========================================================================================================================
+   AMVORA 20.9.0 — « LIQUID GLASS », la maquette du propriétaire (zip « Telco Wallet · Liquid Glass 2 », 05/12/2026).
+   Consigne : « tout l'interface apparence suivant exactement comme la maquette, les mêmes thèmes, les mêmes animations,
+   sans aucun changement — avec les boutons et les paramètres du site actuel. »
+
+   C'est une MATIÈRE, pas une peau : `html[data-mat="glass"]`, et elle ne s'applique que SOUS la peau Amvora
+   (`html[data-skin="amvora"][data-mat="glass"]`) : qui choisit le style DYT dans les Réglages retrouve le style DYT, pas du verre par-dessus. La structure, les écrans, les boutons et les réglages de
+   l'application ne bougent pas ; ce sont leur fond, leur verre, leurs rayons, leur typographie et leurs ressorts qui
+   deviennent exactement ceux de la maquette. `data-mat="plain"` rend l'aspect Amvora d'avant ; la peau « DYT » reste
+   intacte en dessous. Rien n'est supprimé.
+
+   La maquette n'a qu'une apparence : le verre clair sur un fond vivant sombre. Elle n'a pas de variante blanche.
+   La matière Verre s'affiche donc pareil que le thème soit clair ou sombre — c'est la maquette, à la lettre.
+   Qui veut le blanc garde la matière « Amvora » dans Réglages → Apparence.
+
+   Valeurs reprises telles quelles de la maquette (style.css) : rayons 34 / 26 / 18 / 99, flou 22 px, saturation 180 %,
+   luminosité 1.06, les cinq ombres internes du verre, le liseré en dégradé conique, la lueur spéculaire qui suit la
+   lumière, les deux ressorts (.2,.9,.25,1.15) et (.16,1,.3,1), et le fond à quatre taches en « screen » avec son grain.
+   Police : la maquette demande General Sans (Fontshare) ; la politique de sécurité du site interdit un hébergeur de
+   polices extérieur. Satoshi, de la même fonderie et du même dessin géométrique, est déjà servi par nous : c'est elle.
+   ========================================================================================================================== */
+
+html[data-skin="amvora"][data-mat="glass"]{
+  --g-ink:#ffffff; --g-ink-2:rgba(255,255,255,.72); --g-ink-3:rgba(255,255,255,.5);
+  --g-tint:rgba(255,255,255,.10); --g-tint-2:rgba(255,255,255,.16);
+  --g-rim:rgba(255,255,255,.55); --g-rim-soft:rgba(255,255,255,.18);
+  --g-shadow:0 18px 50px -12px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.18);
+  --g-xl:34px; --g-lg:26px; --g-md:18px;
+  --g-ease:cubic-bezier(.2,.9,.25,1.15); --g-ease-out:cubic-bezier(.16,1,.3,1);
+  --g-blur:22px;
+  --g-brand:#E5141B;                                   /* la marque de l'app tient la place de la marque d'opérateur de la maquette */
+  --g-font:'Satoshi','General Sans',-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;
+  --g-font-ar:'Readex Pro','IBM Plex Sans Arabic','Noto Sans Arabic',system-ui,sans-serif;
+}
+
+/* ---------- 1. les jetons de l'application, repeints par la maquette ----------------------------------------------------
+   Le verre est clair sur un fond sombre : tout ce qui est « texte » devient blanc, tout ce qui est « surface » devient
+   translucide. On écrase les jetons des deux thèmes, parce que la maquette n'en a qu'un. */
+html:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2),
+html:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"]{
+  --text:var(--g-ink)!important; --text-2:var(--g-ink-2)!important; --text-3:var(--g-ink-3)!important;
+  --ink:var(--g-ink)!important; --lt-ink:var(--g-ink)!important; --lt-ink2:var(--g-ink-2)!important; --lt-ink3:var(--g-ink-3)!important;
+  --ios-label:var(--g-ink)!important; --ios-label2:var(--g-ink-2)!important; --ios-label3:var(--g-ink-3)!important;
+  --w-ink:var(--g-ink)!important; --w-ink2:var(--g-ink-2)!important; --om-text:var(--g-ink)!important; --om-text-2:var(--g-ink-2)!important;
+  --muted:var(--g-ink-2)!important; --faint:var(--g-ink-3)!important;
+  --bg:transparent!important; --canvas:transparent!important; --page:transparent!important; --bg-2:transparent!important;
+  --grouped:transparent!important; --ios-page:transparent!important; --lt-bg:transparent!important; --om-bg:transparent!important;
+  --w-bg:transparent!important; --w-bg2:transparent!important; --surface:var(--g-tint)!important; --surface-2:var(--g-tint-2)!important;
+  --lt-card:var(--g-tint)!important; --lt-card2:var(--g-tint-2)!important; --ios-group:var(--g-tint)!important; --ios-group2:var(--g-tint-2)!important;
+  --line:rgba(255,255,255,.12)!important; --line-2:var(--g-rim-soft)!important; --sep:rgba(255,255,255,.12)!important;
+  --border:rgba(255,255,255,.12)!important; --lt-edge:rgba(255,255,255,.14)!important; --ios-sep:rgba(255,255,255,.12)!important;
+  --w-line:rgba(255,255,255,.14)!important; --w-stroke:rgba(255,255,255,.14)!important; --ios-fill:rgba(255,255,255,.10)!important;
+  --ios-fill2:rgba(255,255,255,.07)!important; --ios-press:rgba(255,255,255,.08)!important;
+  --accent:var(--g-brand)!important; --amv-acc:var(--g-brand)!important; --lt-yellow:var(--g-brand)!important;
+  --lt-link:#fff!important; --lt-active:#fff!important; --ios-tint:var(--g-brand)!important; --ios-tint-text:#fff!important;
+  --on-accent:#fff!important; --lt-on-yellow:#fff!important; --ios-on-tint:#fff!important;
+  --up:#fff!important; --down:#ff6961!important; --lt-pos:#fff!important; --lt-neg:#ff6961!important;
+  --warn:#ffd60a!important; --st-wait:#ffd60a!important; --w-warn:#ffd60a!important; --ios-orange:#ffd60a!important;
+  --lt-hero:none!important; --lt-nav:transparent!important;
+  --font:var(--g-font)!important; --font-ui:var(--g-font)!important; --font-num:var(--g-font)!important;
+  --latin:var(--g-font)!important; --ios-sans:var(--g-font)!important; --w-font:var(--g-font)!important;
+  --dyt-latin:var(--g-font)!important; --rc-font:var(--g-font)!important;
+}
+html:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"][dir="rtl"] body:not(#amv-never):not(#amv-never-2){--font:var(--g-font-ar)!important;--font-ui:var(--g-font-ar)!important;--latin:var(--g-font-ar)!important;--ios-sans:var(--g-font-ar)!important;--w-font:var(--g-font-ar)!important}
+
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2){
+  font-family:var(--g-font); color:var(--g-ink); background:transparent!important;
+  -webkit-font-smoothing:antialiased;
+}
+/* la galaxie d'Amvora se tait sous le verre : c'est le fond vivant de la maquette qui prend la place */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] #gxs{display:none!important}
+
+/* ---------- 2. le fond vivant (maquette : .backdrop, .blob b1..b4, .grain) ---------------------------------------------- */
+html[data-skin="amvora"][data-mat="glass"] #amv-bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(120% 80% at 10% 0%,#1b2a6b 0%,transparent 60%),
+    radial-gradient(90% 70% at 100% 100%,#4a1236 0%,transparent 60%),
+    linear-gradient(160deg,#0a1030,#12081f 60%,#1a0d10)}
+#amv-bg .blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.9;mix-blend-mode:screen;animation:amvFloat 22s ease-in-out infinite alternate}
+#amv-bg .b1{width:46vmax;height:46vmax;left:-10vmax;top:-8vmax;background:radial-gradient(circle at 30% 30%,#ed1c24,#ed1c2400 70%)}
+#amv-bg .b2{width:42vmax;height:42vmax;right:-12vmax;top:10vh;background:radial-gradient(circle at 50% 50%,#ff7900,#ff790000 70%);animation-duration:26s;animation-delay:-6s}
+#amv-bg .b3{width:50vmax;height:50vmax;left:10vw;bottom:-20vmax;background:radial-gradient(circle,#283d90,#283d9000 70%);animation-duration:30s;animation-delay:-12s}
+#amv-bg .b4{width:30vmax;height:30vmax;right:8vw;bottom:5vh;background:radial-gradient(circle,#5ac8fa,#5ac8fa00 70%);animation-duration:19s;animation-delay:-3s;opacity:.6}
+@keyframes amvFloat{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(6vmax,4vmax,0) scale(1.12)}
+  100%{transform:translate3d(-4vmax,8vmax,0) scale(.94)}}
+#amv-bg .grain{position:absolute;inset:0;opacity:.07;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* les écrans et leurs conteneurs laissent voir le fond — sauf le reçu : c'est le composant du kit, un document
+   posé dans un shadow root avec sa propre page (css/dyt-receipt-app.css). Rendu transparent, le fond vivant
+   traversait son en-tête et ses découpes ; il garde donc sa page à lui, noire ou ivoire selon le thème. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] :is(#app,#view,.screen:not(#receipt),.screen-body,.mq,.mq-body,main,.app-main,#main){background:transparent!important}
+
+/* ---------- 3. la matière verre (maquette : .glass) ----------------------------------------------------------------------
+   Une seule règle, posée sur toutes les surfaces de l'application. `--lx/--ly` et `--ang` sont écrits par
+   js/features/amv-glass.js : la lueur et le liseré suivent la lumière, comme dans la maquette. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(
+  .mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,
+  .omx-sheet,.ios-sheet,.sheet,.dyt-card,.k-me,.kit-set .kg,.w-assets,.hx-tabs,.field-box,.mq-swapbox,
+  .nav-dock,.bottom-nav,.topbar,.ios-cbar,.px-prof,.set-body>.kg,.amv-glass
+){
+  position:relative;isolation:isolate;
+  background:linear-gradient(135deg,var(--g-tint-2),var(--g-tint) 45%,rgba(255,255,255,.06))!important;
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(180%) brightness(1.06)!important;
+  backdrop-filter:blur(var(--g-blur)) saturate(180%) brightness(1.06)!important;
+  box-shadow:var(--g-shadow),inset 0 1px 0 0 rgba(255,255,255,.55),inset 0 -1px 0 0 rgba(255,255,255,.12),
+    inset 0 0 0 1px var(--g-rim-soft),inset 0 0 22px rgba(255,255,255,.06)!important;
+  border:0!important;color:var(--g-ink);
+  --lx:30%;--ly:0%;
+}
+/* Chromium sait mettre un filtre SVG dans backdrop-filter : la vraie réfraction de la maquette */
+html:root:root:root:root:root:root:root:root:root.refract[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.nav-dock,.omx-sheet,.amv-glass){
+  -webkit-backdrop-filter:url(#amv-refract) blur(4px) saturate(170%) brightness(1.05)!important;
+  backdrop-filter:url(#amv-refract) blur(4px) saturate(170%) brightness(1.05)!important}
+/* la lueur spéculaire qui suit la lumière */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.nav-dock,.omx-sheet,.amv-glass)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(140px 140px at var(--lx) var(--ly),rgba(255,255,255,.32),transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.14),transparent 38%);
+  mix-blend-mode:overlay;transition:background .2s}
+/* le liseré réfractif : un dégradé conique qui tourne avec la lumière */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.nav-dock,.omx-sheet,.amv-glass)::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.2px;
+  background:conic-gradient(from calc(var(--ang,200) * 1deg) at 50% 50%,
+    rgba(255,255,255,.85),rgba(255,255,255,.08) 22%,rgba(255,255,255,.05) 45%,
+    rgba(255,255,255,.6) 55%,rgba(255,255,255,.08) 75%,rgba(255,255,255,.85));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:.7}
+
+/* ---------- 4. les rayons de la maquette ------------------------------------------------------------------------------ */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.px-hero,.lt-wallet,.mq-swapbox){border-radius:var(--g-xl)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.omx-list,.set-body .kg){border-radius:var(--g-lg)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.stat,.px-static,.bill,.hx-period,.chip,.px-chip,.st,.mq-coin-logo,.omx-logo,.kit-logo){border-radius:var(--g-md)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-sheet,.ios-sheet){border-radius:42px 42px 0 0!important}
+
+/* ---------- 5. typographie de la maquette ------------------------------------------------------------------------------ */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(h1,.topbar-title,.lt-title,.w-title,.ios-large h1){font-weight:700;letter-spacing:-.03em;line-height:1.1}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-sec-h,.lt-sec,.w-sec-t,.kg-h,.sec){font-size:20px;font-weight:600;letter-spacing:-.02em}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-amt,.lt-wbal,.ds-bal-amt,.mq-big){font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-small,.lt-lbl,.settings-row-sub,.omx-rs,.item-sub,.stat small){color:var(--g-ink-3)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.item-amount,.omx-rv,.mq-v,.ra,.settings-value,.kr-v){font-variant-numeric:tabular-nums;font-weight:600}
+
+/* ---------- 6. boutons (maquette : .act.primary / .act.ghost / .btn-wide) ----------------------------------------------- */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.btn,.mq-btn,.act){height:50px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-weight:600;font-size:14.5px;border:0;transition:transform .35s var(--g-ease),background .3s}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.btn-primary,.mq-btn-primary,.act.primary,.btn.primary){
+  background:linear-gradient(180deg,color-mix(in srgb,var(--g-brand) 92%,#fff 8%),color-mix(in srgb,var(--g-brand) 85%,#000 15%))!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 6px rgba(0,0,0,.2),0 8px 22px -6px color-mix(in srgb,var(--g-brand) 70%,transparent)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.btn-secondary,.act.ghost,.mq-btn:not(.mq-btn-primary),.btn:not(.btn-primary)){
+  background:rgba(255,255,255,.12)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.btn,.mq-btn,.act):active{transform:scale(.96)}
+/* les boutons ronds d'action de l'accueil (Acheter, Vendre…) : la pastille de verre de la maquette */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-ic,.w-sq,.omx-act i,.mq-iconbtn){
+  background:rgba(255,255,255,.12)!important;color:#fff!important;border:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18)!important;
+  transition:transform .35s var(--g-ease)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-ic,.w-sq,.mq-iconbtn):active{transform:scale(.9)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-actions > :first-child .mq-ic,
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .omx-act.p i{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--g-brand) 92%,#fff 8%),color-mix(in srgb,var(--g-brand) 85%,#000 15%))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px -6px color-mix(in srgb,var(--g-brand) 70%,transparent)!important}
+
+/* ---------- 7. plaques de logos d'opérateur (maquette : .logo, 96 × 44, blanc 92 %) -------------------------------------- */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.amv-logo,.bl-logo){
+  border-radius:14px!important;background:rgba(255,255,255,.92)!important;
+  box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.2)!important;padding:7px 10px!important;display:grid;place-items:center}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.bl-ops .xp-logo,.amv-logo) img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+
+/* ---------- 8. listes (maquette : .list / .row) -------------------------------------------------------------------------- */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-row,.settings-row,.kr,.item,.tx-row,.rv-list > *){background:transparent!important;border:0!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-row,.settings-row,.kr,.item,.tx-row) + :is(.omx-row,.settings-row,.kr,.item,.tx-row){border-top:1px solid rgba(255,255,255,.09)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.stat,.px-static,.mq-asset){background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)!important;border:0!important}
+
+/* ---------- 9. barre d'onglets flottante (maquette : .tabbar + .tab-lens) ------------------------------------------------ */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-dock,#bottom-nav,.bottom-nav){
+  border-radius:99px!important;padding:6px!important;border:0!important;
+  background:linear-gradient(135deg,var(--g-tint-2),var(--g-tint) 45%,rgba(255,255,255,.06))!important;
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(180%) brightness(1.06)!important;
+  backdrop-filter:blur(var(--g-blur)) saturate(180%) brightness(1.06)!important;
+  box-shadow:var(--g-shadow),inset 0 1px 0 0 rgba(255,255,255,.55),inset 0 0 0 1px var(--g-rim-soft)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-item,#bottom-nav .nav-item){position:relative;z-index:1;border-radius:99px!important;
+  color:var(--g-ink-2)!important;font-weight:600;background:transparent!important;transition:color .3s,transform .3s var(--g-ease)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-item[aria-current="page"],.nav-item.active,#bottom-nav .nav-item[aria-current="page"]){color:#fff!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .nav-item:active{transform:scale(.88)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .nav-item::before,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .nav-item::after{display:none!important}
+/* la lentille qui glisse sous l'onglet actif */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #amv-lens{position:absolute;top:6px;bottom:6px;left:6px;border-radius:99px;z-index:0;pointer-events:none;
+  background:rgba(255,255,255,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -6px 12px rgba(255,255,255,.06);
+  transition:transform .55s var(--g-ease),width .55s var(--g-ease)}
+
+/* ---------- 10. barres du haut : translucides, dégradées, comme la barre d'état de la maquette --------------------------- */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.topbar,.ios-cbar,.px-topbar){
+  background:linear-gradient(180deg,rgba(10,12,28,.55),rgba(10,12,28,0))!important;
+  -webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;
+  box-shadow:none!important;border:0!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.topbar,.ios-cbar,.px-topbar)::before,
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.topbar,.ios-cbar,.px-topbar)::after{display:none!important}
+
+/* ---------- 11. champs de saisie (maquette : .field input) --------------------------------------------------------------- */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.field-box,input,textarea,select,.hist-search){
+  border-radius:18px!important;border:0!important;color:#fff!important;
+  background:rgba(255,255,255,.10)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 2px 6px rgba(0,0,0,.15)!important;
+  transition:box-shadow .25s}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.field-box:focus-within,input:focus,textarea:focus){
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),0 0 0 4px rgba(255,255,255,.08)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(input,textarea)::placeholder{color:var(--g-ink-3)!important}
+
+/* ---------- 12. pastilles et états ---------------------------------------------------------------------------------------- */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.chip,.px-chip,.chip-sm,.op-plan){
+  background:rgba(255,255,255,.14)!important;color:#fff!important;border:0!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important;font-weight:600}
+/* le seul jaune de la maquette (#ffd60a) sert à « une facture est due » : il reste sur l'état « en attente »,
+   mais pas sur la ligne d'état du marché — .omx-status.st-polling porte la classe sur TOUTE la ligne, qui virait
+   au jaune comme une alerte alors qu'elle dit seulement « actualisé toutes les 20 s ». Là, seule la pastille la garde. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.st-pending,.due,.omx-status.st-polling i,.omx-status.st-connecting i){color:#ffd60a!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-status.st-polling i,.omx-status.st-connecting i){background:#ffd60a!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .omx-status:is(.st-polling,.st-connecting,.st-live),
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .omx-status:is(.st-polling,.st-connecting,.st-live) :is(span,small){color:var(--g-ink-3)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.st-failed,.failed,.down,.tx-out .item-amount){color:#ff6961!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.st-success,.up,.tx-in .item-amount){color:#fff!important}
+
+/* ---------- 13. feuilles (maquette : .sheet, verre plus sombre et plus flou) --------------------------------------------- */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-sheet,.ios-sheet){
+  --g-tint:rgba(30,34,52,.38);--g-tint-2:rgba(255,255,255,.16);--g-blur:30px;
+  transition:transform .6s var(--g-ease-out)!important}
+
+/* ---------- 14. apparition des cartes (maquette : @keyframes rise) ------------------------------------------------------- */
+@keyframes amvRise{from{opacity:0;transform:translateY(18px) scale(.98)}}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .screen.active :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.settings-group,.px-hero,.omx-list){
+  animation:amvRise .7s var(--g-ease-out) both}
+
+/* ---------- 15. respect des préférences système -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] #amv-bg .blob{animation:none}
+  html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) *,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) *::before,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-transparency:reduce){
+  html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.nav-dock,.omx-sheet){
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(28,30,44,.94)!important}}
+
+
+/* ---------- 16. retouches de lisibilité sur le verre -------------------------------------------------------------------
+   Les écrans « maquette » (css/dyt-mq.css, généré) peignent leurs textes secondaires en gris ardoise et écrivent le prénom
+   en dégradé découpé dans le texte. Les deux marchaient sur un fond plat ; sur le verre, le gris disparaît et le dégradé
+   devient transparent. La maquette Liquid Glass n'a que trois encres : blanc, blanc 72 %, blanc 50 %. On s'y tient. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-small,.lt-lbl,.op-num,.eyebrow,.label){color:var(--g-ink-2)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.settings-row-sub,.omx-rs,.item-sub,.tx-when,.stat small,.rt small,.k-id,.note){color:var(--g-ink-3)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-row > div > b,.mq-h1 em,.mq-chip-acc,.mq-link,.lt-title,.w-title,.topbar-title){
+  background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-link{color:var(--g-ink-2)!important;-webkit-text-fill-color:var(--g-ink-2)!important;font-weight:600}
+/* la pastille de l'avatar restait sur un jaune-vert de l'ancienne charte : c'est du verre, comme le reste */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.amv-ava,span.mq-iconbtn,.px-ava,.k-mascot){background:rgba(255,255,255,.14)!important;color:#fff!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important;border:0!important}
+/* l'onglet actif n'a plus sa pastille rouge : c'est la lentille de verre qui glisse (maquette : .tab-lens) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-item[aria-current=page],.nav-item.active)::before,
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-item[aria-current=page],.nav-item.active)::after,
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .nav-item :is(.nav-ic,.nav-lb){background:none!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .nav-item .nav-ic{background:transparent!important;color:inherit!important}
+
+
+/* ---------- 17. derniers détails --------------------------------------------------------------------------------------- */
+/* la rangée Envoyer / Recevoir est une rangée, pas une carte : deux boutons séparés, l'écart de la maquette */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .lt-two{background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .lt-two::before,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .lt-two::after{display:none!important}
+/* le montant reçu de l'échange : blanc, comme tous les montants de la maquette (le rouge y dit la marque, pas une valeur) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #exchange .mq #sw-out{--accent:#fff!important;color:#fff!important}
+/* les illustrations d'état vide étaient encore l'arche dorée de l'ancienne identité OM : teintées sur la famille Amvora */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.ds-empty,.rv-empty,.w-empty) :is(img,svg,i){filter:hue-rotate(-42deg) saturate(1.5) brightness(1.08)}
+
+
+/* ---------- 18. les jetons REDÉFINIS LOCALEMENT ------------------------------------------------------------------------
+   css/amvora.css et css/dyt-mq.css reposent --text, --muted, --faint, --accent… directement SUR le bloc .mq (et sur les
+   cartes). Une propriété personnalisée se résout sur l'élément le plus proche qui la déclare : la déclaration posée sur
+   .mq l'emporte donc sur la nôtre, posée sur <html>, quelle que soit la spécificité. Il faut la reposer au même endroit. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq,.mq-card,.mq-body,.omx-card,.tile,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.px-prof,.omx-list,.omx-sheet,.lt-wallet,.k-me,.set-body,.hx,.screen){
+  --text:var(--g-ink)!important;--text-2:var(--g-ink-2)!important;--text-3:var(--g-ink-3)!important;
+  --ink:var(--g-ink)!important;--muted:var(--g-ink-2)!important;--faint:var(--g-ink-3)!important;
+  --lt-ink:var(--g-ink)!important;--lt-ink2:var(--g-ink-2)!important;--lt-ink3:var(--g-ink-3)!important;
+  --ios-label:var(--g-ink)!important;--ios-label2:var(--g-ink-2)!important;--ios-label3:var(--g-ink-3)!important;
+  --surface:var(--g-tint)!important;--surface-2:var(--g-tint-2)!important;--bg:transparent!important;
+  --line:rgba(255,255,255,.12)!important;--line-2:var(--g-rim-soft)!important;
+  --accent:var(--g-brand)!important;--on-accent:#fff!important;--up:#fff!important;--down:#ff6961!important;--warn:#ffd60a!important;
+  --latin:var(--g-font)!important;--font:var(--g-font)!important;color:var(--g-ink)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2)[dir=rtl] :is(.mq,.mq-card,.mq-body,.screen){--latin:var(--g-font-ar)!important;--font:var(--g-font-ar)!important}
+
+/* le dernier texte sombre : la flèche de retour des barres du haut, peinte en #111 par le thème clair */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.topbar-back,.ios-cbar-back,.px-topbar .topbar-back){color:#fff!important}
+
+/* sous le verre, les deux thèmes se posent sur le même fond sombre : l'arche garde sa version claire-sur-sombre */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.omx-empty,.ds-empty)::before{background-image:url(../assets/brand/amvora-empty.svg)!important}
+
+/* ---------- 19. les trois derniers mouvements de la maquette ---------------------------------------------------------
+   La maquette a cinq pièces animées : la lentille des onglets (§9), l'apparition des cartes (§14), la pastille du
+   sélecteur, le cercle de réussite et le bandeau. Les deux premières sont déjà posées ; voici les trois autres,
+   sur les éléments que l'application a DÉJÀ (aucun bouton, aucun écran n'est ajouté).
+   Le glisser-pour-confirmer de la maquette (.slider) n'a pas d'équivalent ici : l'application confirme par bouton
+   puis par code — on ne remplace pas un geste de sécurité pour une ressemblance. */
+
+/* 19a. la pastille du sélecteur (maquette : .seg-pill) — l'application la fait déjà glisser (css/motion.css),
+   elle change seulement de matière : verre blanc, et le même ressort d'une demi-seconde.
+   Seuls les sélecteurs qui ONT une pastille sont repris : la frise de filtres de l'historique (.hx-tabs) est un jeu
+   d'onglets soulignés, pas un sélecteur — en capsule, son dernier libellé touchait le bord. On la laisse telle quelle. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.set-chips .chips,.chips[data-pill]:not(.hx-tabs)){background:var(--g-tint)!important;box-shadow:inset 0 1px 0 var(--g-rim-soft),inset 0 0 0 1px rgba(255,255,255,.14)!important;border:0!important;border-radius:99px!important;padding:4px!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.set-chips .chips,.chips[data-pill]:not(.hx-tabs)) > .chip-pill{
+  background:rgba(255,255,255,.22)!important;border-radius:99px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.2)!important;
+  transition:transform .5s var(--g-ease),width .5s var(--g-ease)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.set-chips .chips,.chips[data-pill]:not(.hx-tabs)) > .chip{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--g-ink-2)!important;border-radius:99px!important;font-weight:600!important;transition:color .3s!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.set-chips .chips,.chips[data-pill]:not(.hx-tabs)) > .chip:is([aria-pressed="true"],.on){color:#fff!important}
+
+/* 19b. le cercle de réussite (maquette : .ring + @keyframes pop / draw) : le tracé de l'application est conservé,
+   il prend le disque de marque, le reflet en haut à gauche et l'entrée « pop » de la maquette. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .success-ring{color:#fff!important;animation:amvPop .7s var(--g-ease) both!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 60%),color-mix(in srgb,var(--g-brand) 75%,transparent)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 14px 40px -8px var(--g-brand)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .success-ring::before{background:none!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .success-ring :is(.sr-c,.sr-k){stroke:#fff!important;filter:none!important}
+@keyframes amvPop{from{transform:scale(.4);opacity:0}}
+
+/* 19c. le bandeau (maquette : .toast) : une capsule de verre qui descend du haut sur le même ressort. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .toast{
+  border-radius:99px!important;padding:12px 18px!important;font-size:14px!important;font-weight:600!important;color:#fff!important;
+  background:var(--g-tint-2)!important;border:0!important;
+  -webkit-backdrop-filter:blur(var(--g-blur)) saturate(180%) brightness(1.06)!important;backdrop-filter:blur(var(--g-blur)) saturate(180%) brightness(1.06)!important;
+  box-shadow:inset 0 1px 0 var(--g-rim),inset 0 0 0 1px rgba(255,255,255,.18),var(--g-shadow)!important;
+  animation:amvToast .55s var(--g-ease) both!important}
+@keyframes amvToast{from{opacity:0;transform:translateY(-140%)}}
+
+/* le logotype suit le FOND, pas le thème : sous le verre la page est sombre dans les deux thèmes,
+   donc c'est toujours la marque à « A » clair (en thème clair, la variante à « A » sombre disparaissait sur le fond). */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.logo-mark,.lt-mark){background-image:url(../assets/brand/amvora-mark.svg)!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
+
+/* « Réduire les animations » : §15 pose la règle générale sur `*`, mais les règles de §19 sont plus précises
+   (une classe bat l'étoile) et gardaient leur demi-seconde. On la leur retire ici, après elles. */
+@media (prefers-reduced-motion:reduce){
+  html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.set-chips .chips,.chips[data-pill]:not(.hx-tabs)) > .chip-pill{transition:none!important}
+  html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.success-ring,.toast){animation:none!important}
+}

@@ -1,3 +1,45 @@
+# Amvora 20.9.0 — la maquette « Liquid Glass » appliquée, la charte refermée
+
+- **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
+
+## La matière « Liquid Glass » (la maquette, telle quelle)
+
+- **Une matière, pas une peau** : `html[data-mat="glass"]`, retenue dans `fp_mat` et posée avant le premier rendu par le script en ligne de `index.src.html`. Elle se superpose à la peau Amvora — **les écrans, les boutons, les routes et les réglages du site ne changent pas**, seule leur apparence change. Réglages → Apparence → **Matière** : « Liquid Glass » (par défaut) ou « Amvora » (l'aspect d'avant). Le bloc n'apparaît que sous la peau Amvora : qui choisit le style DYT retrouve exactement le style DYT, sans verre par-dessus.
+- `css/amv-glass.css` (20 sections) reprend la maquette au jeton près : les trois encres (blanc, blanc 72 %, blanc 50 %), les teintes de verre, les liserés, l'ombre, les rayons 34/26/18, les deux ressorts `(.2,.9,.25,1.15)` et `(.16,1,.3,1)`, le flou de 22 px.
+- `js/features/amv-glass.js` pose ce que le CSS ne peut pas poser : le **fond vivant** (quatre taches en « screen » + grain fractal), les deux filtres SVG de réfraction de la maquette (Chromium seul les accepte dans `backdrop-filter`), la **lumière** qui suit le pointeur, l'inclinaison du téléphone et qui dérive toute seule (chaque surface reçoit `--lx`, `--ly`, `--ang`), et la **lentille** qui glisse sous l'onglet actif.
+- **Mouvements repris** : la lentille des onglets, l'apparition des cartes (`rise`), la pastille du sélecteur, le cercle de réussite (`pop` + tracé) et le bandeau qui descend du haut. Le glisser-pour-confirmer de la maquette n'a **pas** été repris : l'application confirme par bouton puis par code, et on ne remplace pas un geste de sécurité pour une ressemblance.
+- **La galaxie se tait sous le verre** : deux fonds animés l'un sur l'autre, ce serait deux fois la dépense pour un seul écran. Elle revient avec la matière « Amvora ».
+- **Police** : la maquette demande General Sans (Fontshare) ; la CSP interdit les hébergeurs de polices extérieurs, donc c'est **Satoshi** (même fonderie, déjà servie par le dépôt) ; l'arabe garde Readex Pro.
+- **Le reçu garde sa page** : c'est le composant du kit, un document posé dans un shadow root. Rendu transparent comme les autres écrans, le fond vivant traversait son en-tête et ses découpes.
+- Deux pièges de cascade documentés dans la feuille : `css/dyt-mq.css` (généré) porte des identifiants et des `!important`, donc la matière s'appuie sur `body:not(#amv-never):not(#amv-never-2)` (qui ne retire rien mais pèse deux identifiants) ; et `css/amvora.css` déclare `--text`/`--muted`/`--faint` **sur `.mq` lui-même**, donc une surcharge au niveau de `html` ne gagne jamais — les jetons sont redéclarés sur les mêmes portées (§18).
+
+## Couleurs : la charte refermée
+
+- **Zéro vert, zéro lime, zéro bleu iOS.** `css/dyt-maquette.css` (223 sélecteurs à six `:root` et `!important`) n'était borné à aucune peau : il repeignait des morceaux d'Amvora en vert citron. Il est désormais borné à `[data-skin="dyt"]`. Les jetons hérités (`--lt-pos`, `--ios-green`, `--ios-tint-text`, `--lt-hero`…) sont retracés sur la palette Amvora. Un balayage par teinte sur 18 écrans × 2 thèmes est passé de 32 valeurs hors charte à 18, toutes le même orange d'avertissement `#F79009`, voulu.
+- **Les huit carrés des Réglages** ne sont plus ceux d'iOS (gris, bleu, vert, rouge, orange, violet, turquoise, lime) : une seule échelle, du rouge profond au gris ardoise.
+- **Le logotype** : l'écran de code, le repli de secours, la barre latérale, le choix de la langue et « À propos » dessinaient encore l'ancien logotype DYT vert citron à côté du mot « Amvora » (la capture du propriétaire). Il passe à la marque Amvora, avec une variante à « A » sombre pour les pages claires (`assets/brand/amvora-mark-light.svg`) ; sous le verre, c'est toujours la variante claire, parce que la page est sombre dans les deux thèmes.
+- **L'illustration des états vides** (l'arche) restait au jaune de « Noir & Jaune » : même dessin, mêmes mesures, couleurs de la marque (`assets/brand/amvora-empty*.svg`).
+- **L'avatar des Réglages** sans photo montrait la mascotte DYT : ce sont les initiales de la personne, comme partout ailleurs. La mascotte reste sur le site et l'illustration d'accueil, où le propriétaire l'a voulue.
+
+## Le reçu
+
+- **Nouvelle version, charte Amvora** : fond `#050506` / `#F3F3F5`, rouge de marque, Readex Pro. Règle inscrite dans la feuille : *le rouge de la marque ne dit jamais l'état* — `--rc-accent` = la marque et l'action, `--rc-status` = l'état seul, dans des teintes qui ne sont pas le rouge.
+- **Rien ne revient** : la frise « Suivi », la pastille d'état, la note sous le ticket, la ligne « Référence », le bouton de copie du TID, la ligne « Sécurité » et la mention « valide 30 s » restent retirés, comme le propriétaire l'a confirmé.
+- **L'image téléchargée** (PNG 1080) suivait encore l'ancienne charte DYT : elle suit maintenant le reçu à l'écran.
+- **Nouveau kit de référence** : `brand/amvora-kit/receipt/` (reprise de `brand/dyt-kit/receipt/`, **conservé intact** — seules les couleurs, la police et le nom de la marque changent). `tests/ux/receipt-kit.test.mjs` compare le reçu de l'application à ce kit, pixel par pixel, sur 5 types × 4 états × fr/en/ar × sombre/clair.
+
+## Logos des opérateurs
+
+- Les plaques des factures sont **larges** (comme l'écran Télécom de la maquette) et non plus carrées : un logotype en 5:1 comme Ooredoo n'occupait qu'un cinquième de la hauteur d'une plaque carrée, à côté d'Awasr qui la remplissait. À largeur égale, ils pèsent pareil à l'œil. Les fichiers eux-mêmes ne sont pas redessinés (règle du dépôt : Wikimedia / site officiel, jamais un logo inventé).
+
+## Devise
+
+- **Le dollar est la devise par défaut** des soldes affichés, pour qui n'a jamais choisi ; un compte qui a déjà une préférence enregistrée la garde, et le rial omanais reste dans la liste (Réglages → Devise principale). Seuls les **soldes** sont convertis : les transferts, les frais, les reçus et l'historique gardent la devise réelle de l'opération, le montant d'origine est toujours affiché à côté et le taux est écrit.
+
+## Essais
+
+- Les 36 suites passent. Fait au passage : la pastille du sélecteur respecte « réduire les animations » ; `AMV.on()` dit de nouveau quelle **peau** est choisie (il avait pris le sens de « la galaxie tourne-t-elle », ce qui rendait la mascotte DYT à l'accueil sous le verre) — `AMV.gx()` répond maintenant à cette seconde question.
+
 # Amvora 20.8.0 — l'icône Amvora, le film d'ouverture, l'arrière-plan refait
 
 - **Demande du propriétaire (05/12)** : « fais l'icône Amvora », « une toute nouvelle animation bien travaillée », puis « les mêmes qualités d'image, d'animation et d'effet au maximum… même avec arrière-plan niveau god ». Les trois sont faits.

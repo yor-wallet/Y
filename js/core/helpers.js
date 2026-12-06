@@ -122,14 +122,17 @@ function txState(status){
 const TX_STATE_ICON = { success:'check', pending:'clock', failed:'close' };
 
 /* ============================================================
-   12.6.0 — DISPLAY CURRENCY OF BALANCES (default: Omani rial since 13.2.0 — three decimals; changeable in Settings › Primary currency)
+   12.6.0 — DISPLAY CURRENCY OF BALANCES (changeable in Settings › Primary currency)
+   20.9.0 — la devise par défaut est le DOLLAR (demande du propriétaire, 05/12/2026). Elle ne vaut que pour qui n'a
+   jamais choisi : un compte qui a déjà une préférence enregistrée la garde. Le rial omanais reste dans la liste.
    Only BALANCES are shown converted. Transfers, fees, receipts and history keep the currency they were made in.
-   The rate comes from ExchangeEngine.rate (FX_RATES): the omani rial is pegged to the dollar (1 OMR = 2.6008 USD); every other pair
-   comes from the built-in INDICATIVE table (FX_META) — the original amount is always shown next to the converted one and the rate is written out.
+   The rate comes from ExchangeEngine.rate (FX_RATES): the omani rial is pegged to the dollar (1 OMR = 2.6008 USD) — a fixed,
+   real peg, not an estimate; every other pair comes from the built-in INDICATIVE table (FX_META) — the original amount is always
+   shown next to the converted one and the rate is written out.
    Nothing is converted when a rate is missing (the original amount is then shown as is).
    ============================================================ */
 function displayCurrency(){
-  const c = String((typeof Runtime !== 'undefined' && Runtime.settings && Runtime.settings.primaryCurrency) || 'OMR').toUpperCase();
+  const c = String((typeof Runtime !== 'undefined' && Runtime.settings && Runtime.settings.primaryCurrency) || 'USD').toUpperCase();
   return (c === 'OMR' || (typeof FX_RATES !== 'undefined' && FX_RATES[c] != null)) ? c : 'OMR';
 }
 function balanceView(amount, cur){

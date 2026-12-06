@@ -2,21 +2,21 @@
    Intégration dans l'application (19.3.0) — la page autour du reçu (le reçu lui-même est dans un shadow root : css/dyt-receipt.css)
    ===================================================================== */
 /* la page du reçu a la couleur de page du kit : les encoches de la perforation ont celle du fond, elles se lisent comme des trous */
-html body #receipt.screen{background:#090B09!important}
-html[data-theme=light] body #receipt.screen{background:#EEF1E8!important}
+html body #receipt.screen{background:#050506!important}
+html[data-theme=light] body #receipt.screen{background:#F3F3F5!important}
 #receipt .rcx{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(28px + env(safe-area-inset-bottom,0px));width:100%}
 /* messages au destinataire (SMS / e-mail), lus au serveur : sous le ticket, mêmes surfaces que le kit */
-#receipt .rcx-notice{max-width:420px;margin:14px auto 0;padding:14px 16px;background:var(--rc-surface,#151916);color:var(--rc-text,#F5F7F1);border:1px solid var(--rc-line,rgba(245,247,241,.10));border-radius:var(--rc-radius,24px);font-family:var(--rc-font,Satoshi,system-ui,sans-serif);font-size:13px}
-html[data-theme=light] #receipt .rcx-notice{--rc-surface:#FFFFFF;--rc-text:#111507;--rc-line:rgba(17,21,7,.09)}
+#receipt .rcx-notice{max-width:420px;margin:14px auto 0;padding:14px 16px;background:var(--rc-surface,#121214);color:var(--rc-text,#F4F6FB);border:1px solid var(--rc-line,rgba(244,246,251,.10));border-radius:var(--rc-radius,24px);font-family:var(--rc-font,'Readex Pro',system-ui,sans-serif);font-size:13px}
+html[data-theme=light] #receipt .rcx-notice{--rc-surface:#FFFFFF;--rc-text:#0B0B0D;--rc-line:rgba(11,11,13,.09)}
 #receipt .rcx-notice .receipt-row{display:flex;align-items:center;gap:10px;padding:8px 0;border:0;background:none}
-#receipt .rcx-notice .receipt-row-label{flex:1;color:var(--rc-faint,#7E867A);font-weight:500}
+#receipt .rcx-notice .receipt-row-label{flex:1;color:var(--rc-faint,#6F788B);font-weight:500}
 #receipt .rcx-notice .receipt-row-value{font-weight:700;text-align:end}
-#receipt .rcx-notice .receipt-benef-label{color:var(--rc-faint,#7E867A);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-#receipt .rcx-notice .receipt-row-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--rc-surface-2,#1C211D);flex:none}
+#receipt .rcx-notice .receipt-benef-label{color:var(--rc-faint,#6F788B);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+#receipt .rcx-notice .receipt-row-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--rc-surface-2,#1A1A1E);flex:none}
 /* reçu introuvable (lien ou QR d'un reçu qui n'est pas dans ce compte) */
-#receipt .rcx-gone{max-width:420px;margin:60px auto 0;text-align:center;font-family:var(--rc-font,Satoshi,system-ui,sans-serif);color:#F5F7F1}
-html[data-theme=light] #receipt .rcx-gone{color:#111507}
+#receipt .rcx-gone{max-width:420px;margin:60px auto 0;text-align:center;font-family:var(--rc-font,'Readex Pro',system-ui,sans-serif);color:#F4F6FB}
+html[data-theme=light] #receipt .rcx-gone{color:#0B0B0D}
 #receipt .rcx-gone h2{font-size:19px;margin:16px 0 8px}
-#receipt .rcx-gone p{margin:0 0 20px;color:#B7BEB1;font-size:14px;line-height:1.5}
-html[data-theme=light] #receipt .rcx-gone p{color:#4A5245}
-#receipt .rcx-gone button{height:52px;padding:0 28px;border-radius:16px;border:0;background:#D0F51D;color:#111507;font:700 15px/1 inherit;cursor:pointer}
+#receipt .rcx-gone p{margin:0 0 20px;color:#A9B1C2;font-size:14px;line-height:1.5}
+html[data-theme=light] #receipt .rcx-gone p{color:#55555E}
+#receipt .rcx-gone button{height:52px;padding:0 28px;border-radius:16px;border:0;background:#E5141B;color:#FFFFFF;font:700 15px/1 inherit;cursor:pointer}
