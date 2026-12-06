@@ -267,9 +267,9 @@ const OMX = (() => {
       '<section class="omx-card omx-asset"><div class="omx-ah">' + omxLogo(a.sym, 52) + '<div><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(a.sym) + '</small></div>' +
         '<button type="button" class="omx-star' + (isFav ? ' on' : '') + '" data-omx="fav" aria-pressed="' + isFav + '" aria-label="' + escapeHtml(t(isFav ? 'omx.favDel' : 'omx.favAdd')) + '">' + icon('star', 20) + '</button></div>' +
         '<div class="omx-ap ltr" data-omx-v="' + a.sym + '">' + escapeHtml(k ? omxUsd(k.price) : '—') + '</div>' +
-        '<div class="omx-apc ' + (k && k.pct != null ? (k.pct >= 0 ? 'up' : 'down') : '') + ' ltr" data-omx-p="' + a.sym + '">' + escapeHtml(k ? omxPct(k.pct) + ' · 24 h' : '—') + '</div>' +
+        '<div class="omx-apc ' + (k && k.pct != null ? (k.pct >= 0 ? 'up' : 'down') : '') + ' ltr" data-omx-p="' + a.sym + '">' + escapeHtml(k ? omxPct(k.pct) + ' · ' + h24Label() : '—') + '</div>' +
         '<div class="omx-ch" id="omx-ch"></div>' +
-        '<div class="chips omx-per" role="group">' + Object.keys(OMXMarket.PERIODS).map(p => '<button class="chip" data-omx-per="' + p + '" aria-pressed="' + (S.period === p) + '">' + p + '</button>').join('') + '</div>' +
+        '<div class="chips omx-per" role="group">' + Object.keys(OMXMarket.PERIODS).map(p => '<button class="chip" data-omx-per="' + p + '" aria-pressed="' + (S.period === p) + '">' + escapeHtml(periodLabel(p)) + '</button>').join('') + '</div>' +
         statusLine() + '</section>' +
       '<section class="omx-card omx-stats">' + stat(t('omx.high'), k && k.high ? omxUsd(k.high) : '—') + stat(t('omx.low'), k && k.low ? omxUsd(k.low) : '—') + stat(t('omx.vol'), k && k.qvol ? omxUsd(k.qvol, { dp: 0 }) : '—') +
         stat(t('omx.yours'), hide ? '••••' : omxQty(qty, a.sym)) + '</section>' +
@@ -368,7 +368,7 @@ const OMX = (() => {
     const id = R.current();
     if (id === 'markets'){ const h = document.getElementById('omx-mk'); if (h){ if (!MOTION.patchList(h, marketRows())) fillSparks(h); } }           /* 14.10.0: numbers are patched in place (flash, no flicker) */
     document.querySelectorAll('.omx-status').forEach(el => { if (!MOTION.patchStatus(el, statusLine())) el.outerHTML = statusLine(); });
-    document.querySelectorAll('[data-omx-p]').forEach(el => { const k = OMXMarket.get(el.getAttribute('data-omx-p')); if (k){ MOTION.setText(el, omxPct(k.pct) + (el.classList.contains('omx-apc') ? ' · 24 h' : '')); el.classList.toggle('up', k.pct >= 0); el.classList.toggle('down', k.pct < 0); } });   /* 20.1.1.2: written only when it changed (a running roll is not cut) */
+    document.querySelectorAll('[data-omx-p]').forEach(el => { const k = OMXMarket.get(el.getAttribute('data-omx-p')); if (k){ MOTION.setText(el, omxPct(k.pct) + (el.classList.contains('omx-apc') ? ' · ' + h24Label() : '')); el.classList.toggle('up', k.pct >= 0); el.classList.toggle('down', k.pct < 0); } });   /* 20.1.1.2: written only when it changed (a running roll is not cut) */
     if (id === 'asset'){ const el = document.querySelector('.omx-ap'), k = OMXMarket.get(S.cur); if (el && k) MOTION.setText(el, omxUsd(k.price)); }
     if (id === 'home' || id === 'wallet'){
       document.querySelectorAll('[data-omx-v]').forEach(el => {

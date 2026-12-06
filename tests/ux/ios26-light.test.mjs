@@ -15,7 +15,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   console.log('\n[clair — français, 430 × 932]');
   await ok('fond blanc : la page n\'est plus ivoire, aucun halo vert', async () => {
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') }));
-    assert.equal(r.th, 'light'); assert.equal(r.bg, 'rgb(247, 248, 251)'); assert.equal(r.meta, '#FFFFFF');
+    assert.equal(r.th, 'light'); assert.equal(r.bg, 'rgb(242, 242, 247)');   /* 20.1.1.7 : fond groupé du système Apple (#F2F2F7) */ assert.equal(r.meta, '#FFFFFF');
   });
   await ok('barre d\'onglets : capsule de verre flottante (fond transparent, flou, grand arrondi), onglet actif sur une pastille lime', async () => {
     const nav = await css(page, '#bottom-nav', ['background-color', 'border-top-width', 'pointer-events']);
@@ -32,7 +32,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
       link: getComputedStyle(document.querySelector('#home .mq-link')).color, bal: getComputedStyle(document.querySelector('#home .mq-balance')).backgroundImage, card: getComputedStyle(document.querySelector('#omx-home-cr')).backgroundColor,
       sw: document.documentElement.scrollWidth, iw: innerWidth }; });
     const hex = x => String(x).toLowerCase().replace(/^#fff$/, '#ffffff');   /* the bundle is minified: #FFFFFF is written #fff */
-    assert.equal(hex(v.bg), '#ffffff'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text), '#0b0c0a'); assert.equal(hex(v.accent), '#d7e600');
+    assert.equal(hex(v.bg), '#f2f2f7'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text).replace(/^#000$/, '#000000'), '#000000');   /* 20.1.1.7 : couleurs système Apple */ assert.equal(hex(v.accent), '#d7e600');
     assert.equal(v.link, 'rgb(86, 99, 0)', 'lien d\'accent lisible sur blanc'); assert.match(v.bal, /rgba\(215, 230, 0/); assert.match(v.card, /^rgba\(255, 255, 255/);
     assert.ok(v.sw <= v.iw, 'défilement horizontal');
   });
@@ -76,11 +76,11 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
 {
   const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true, width: 430, height: 932, theme: 'dark', scheme: 'dark' });
   console.log('\n[sombre — inchangé]');
-  await ok('sombre : fond noir, barre d\'onglets pleine largeur noire, onglet actif chartreuse, logos sombres', async () => {
+  await ok('sombre : fond noir Apple, barre d\'onglets en capsule de verre, onglet actif chartreuse, logos sombres', async () => {
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, nav: getComputedStyle(document.querySelector('#bottom-nav')).backgroundColor,
       dock: getComputedStyle(document.querySelector('#bottom-nav .nav-dock')).borderRadius, act: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).color,
       d: [...document.querySelectorAll('#home .mq-coin-logo img.mq-kl-d')].map(i => getComputedStyle(i).display), l: [...document.querySelectorAll('#home .mq-coin-logo img.mq-kl-l')].map(i => getComputedStyle(i).display) }));
-    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(9, 11, 9)'); assert.equal(r.nav, 'rgba(22, 24, 22, 0.58)');   /* 20.1.1.5 : barre d'onglets en verre iOS (flou derrière) */ assert.equal(r.dock, '0px'); assert.equal(r.act, 'rgb(208, 245, 29)');
+    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(0, 0, 0)'); assert.equal(r.nav, 'rgba(0, 0, 0, 0)');   /* 20.1.1.7 : noir Apple, barre d'onglets = capsule de verre sombre flottante */ assert.ok(parseFloat(r.dock) >= 30, 'capsule ' + r.dock); assert.equal(r.act, 'rgb(208, 245, 29)');
     assert.ok(r.d.length >= 3 && r.d.every(x => x === 'block') && r.l.every(x => x === 'none'));
   });
   await ctx.close();

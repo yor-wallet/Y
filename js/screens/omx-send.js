@@ -30,7 +30,7 @@ Object.assign(TR.fr, {
 });
 Object.assign(TR.ar, {
   'si.short':'إرسال','si.title':'إرسال إلى مستخدم Amvora','si.lead':'عملات رقمية إلى حساب Amvora آخر.',
-  'si.to':'معرّف Wallet ID للمستلم','si.toPh':'مثال FRD-A1B2C3','si.found':'المستلم','si.nf':'لا يوجد حساب Amvora نشط بهذا المعرّف.','si.self':'هذا معرّفك أنت.','si.looking':'جارٍ البحث…',
+  'si.to':'معرّف المحفظة للمستلم','si.toPh':'مثال FRD-A1B2C3','si.found':'المستلم','si.nf':'لا يوجد حساب Amvora نشط بهذا المعرّف.','si.self':'هذا معرّفك أنت.','si.looking':'جارٍ البحث…',
   'si.asset':'العملة المراد إرسالها','si.none':'لا يوجد رصيد رقمي للإرسال','si.noneD':'يتطلب الإرسال رصيداً رقمياً متاحاً.','si.note':'ملاحظة (اختياري)',
   'si.review':'راجع عملية الإرسال','si.go':'إرسال','si.rule':'يُحجز المبلغ لهذا الإرسال أثناء المعالجة.',
   'si.s.SUBMIT':'جارٍ تسجيل الإرسال…','si.s.PENDING':'قيد التنفيذ','si.s.CONFIRMED':'تم تأكيد التحويل','si.s.REJECTED':'مرفوض — أُعيد المبلغ إلى رصيدك','si.s.FAILED':'لم يُرسل',
@@ -97,7 +97,7 @@ const OMXSend = (() => {
     const line = (a, b, cls) => '<div class="' + (cls || '') + '"><dt>' + escapeHtml(a) + '</dt><dd class="ltr" dir="auto">' + b + '</dd></div>';
     return top(t('si.review')) + '<div class="screen-body omx-page wd-form"><section class="omx-card wd-review"><div class="wd-rv-amt ltr">' + omxLogo(r.asset, 34) + escapeHtml(omxQty(r.amount, r.asset)) + '</div>' +
       (k ? '<p class="wd-rv-usd ltr">≈ ' + escapeHtml(omxUsd(r.amount * k.price)) + '</p>' : '') +
-      '<dl class="wd-sum">' + line(t('si.found'), escapeHtml(r.name)) + line('Wallet ID', escapeHtml(dispId(r.to))) + line(t('wd.network'), omxNetLogo(r.network, 20) + ' ' + escapeHtml(n.name + (n.std ? ' (' + n.std + ')' : ''))) +
+      '<dl class="wd-sum">' + line(t('si.found'), escapeHtml(r.name)) + line(t('transfer.yor_id_label'), escapeHtml(dispId(r.to))) + line(t('wd.network'), omxNetLogo(r.network, 20) + ' ' + escapeHtml(n.name + (n.std ? ' (' + n.std + ')' : ''))) +
         line(t('wd.fee'), escapeHtml('0 ' + r.asset)) + (r.note ? line(t('si.note'), escapeHtml(r.note)) : '') + line(t('wd.total'), escapeHtml(omxQty(r.amount, r.asset)), 'tot') + '</dl></section>' +
       '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('si.rule')) + '</span></p>' +
       '<button class="btn btn-primary btn-block" id="si-go">' + icon('lock', 18) + '<span>' + escapeHtml(t('si.go')) + '</span></button></div>';

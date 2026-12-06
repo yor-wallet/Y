@@ -153,24 +153,24 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
         tileBg: px(tile).backgroundImage, tileRadius: px(tile).borderTopLeftRadius, tileInk: px(tile).color, actBg: px(act).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') };
     });
     assert.equal(r.theme, 'dark');
-    assert.equal(r.bg, 'rgb(9, 11, 9)');          /* 17.7.0 maquette DYT */
-    assert.equal(r.col, 'rgb(245, 247, 241)');
+    assert.equal(r.bg, 'rgb(0, 0, 0)');          /* 20.1.1.7 : noir Apple (17.7.0 : maquette DYT 9,11,9) */
+    assert.equal(r.col, 'rgb(255, 255, 255)');   /* 20.1.1.7 : texte blanc du système Apple */
     assert.equal(r.tileInk, 'rgb(208, 245, 29)');          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
-    assert.equal(r.actBg, 'rgb(28, 33, 29)');                                    /* dark rounded action tiles */
+    assert.equal(r.actBg, 'rgb(44, 44, 46)');                                    /* dark rounded action tiles — 20.1.1.7 : gris système Apple (tertiaire) */
     assert.equal(r.meta, '#000000');
   });
   await ok('mode clair (réglage de la personne) : page blanche iOS 26, texte noir, même jaune', async () => {
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'light' }); applyTheme('light'); }); await wait(400);
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
       tile: getComputedStyle(document.querySelector('#bottom-nav .nav-ind')).backgroundImage }));
-    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(247, 248, 251)');   /* 20.1.0: « iOS 26 blanc » light background (css/dyt-light.css) — was ivory in 19.4.0 */ assert.equal(r.col, 'rgb(0, 0, 0)');
+    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(242, 242, 247)');   /* 20.1.1.7 : fond groupé Apple ; 20.1.0: « iOS 26 blanc » light background (css/dyt-light.css) — was ivory in 19.4.0 */ assert.equal(r.col, 'rgb(0, 0, 0)');
     assert.match(r.tile, /rgba\(215, 230, 0/);
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });
   await ok('sans réglage enregistré, l’application s’ouvre en noir et jaune (sombre par défaut)', async () => {
     const o = await openApp(browser, url, { lang: 'fr', settle: 700, theme: 'none' });
     const th = await o.page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor }));
-    assert.equal(th.t, 'dark'); assert.equal(th.bg, 'rgb(9, 11, 9)');
+    assert.equal(th.t, 'dark'); assert.equal(th.bg, 'rgb(0, 0, 0)');
     await o.ctx.close();
   });
   await ok('le solde garde son texte exact, décimales plus légères', async () => {

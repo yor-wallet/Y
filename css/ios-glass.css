@@ -4,11 +4,11 @@
 :root{--ig-spring:cubic-bezier(.2,1.25,.35,1);--ig-ease:cubic-bezier(.22,1,.36,1)}
 
 /* ---------- matière : cartes, listes, barre d'onglets, feuilles ---------- */
-html:root:root:root:root:root:root:root[data-theme="dark"] body :is(.omx-card,.dyt-me-card,.kg,.rv-list,.ds-list,.omx-list,.mq-card,.lt-wbal,.ds-empty){
+html:root:root:root:root:root:root:root[data-theme="dark"] body :is(.omx-card,.dyt-me-card,.kg,.rv-list,.ds-list,.omx-list,.mq-card,.ds-empty){
   background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.035))!important;
   -webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);
   box-shadow:inset 0 .5px 0 rgba(255,255,255,.28),inset 0 -.5px 0 rgba(255,255,255,.06),0 10px 30px -14px rgba(0,0,0,.65)!important}
-html:root:root:root:root:root:root:root[data-theme="light"] body :is(.omx-card,.dyt-me-card,.kg,.rv-list,.ds-list,.omx-list,.mq-card,.lt-wbal,.ds-empty){
+html:root:root:root:root:root:root:root[data-theme="light"] body :is(.omx-card,.dyt-me-card,.kg,.rv-list,.ds-list,.omx-list,.mq-card,.ds-empty){
   background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.62))!important;
   -webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);
   box-shadow:inset 0 .5px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(60,70,90,.07),0 12px 30px -16px rgba(40,60,90,.28)!important}
@@ -61,24 +61,24 @@ html:root:root body .notif-ios{position:relative}
   html:root:root body :is(.notif-ios,.notif-call){animation:none}
 }
 /* téléphones modestes (w-lite) : pas de flou en direct, fonds pleins un peu plus opaques */
-html.w-lite body :is(.omx-card,.dyt-me-card,.kg,.rv-list,.ds-list,.omx-list,.mq-card,.lt-wbal,.ds-empty,#bottom-nav,.omx-sheet,.notif-ios,.notif-call){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.w-lite body :is(.omx-card,.dyt-me-card,.kg,.rv-list,.ds-list,.omx-list,.mq-card,.ds-empty,#bottom-nav,.omx-sheet,.notif-ios,.notif-call){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
-/* ---------- le verre qui respire (iOS 26) : un reflet glisse lentement sur la carte du solde, le solde du portefeuille et la barre
+/* ---------- le verre qui respire (iOS 26) : un reflet glisse lentement sur la carte du solde et la barre
    d'onglets ; sur un téléphone qui donne son inclinaison sans demander d'autorisation (Android), le reflet suit l'inclinaison.
    Calque ::before sous le contenu (isolation), opacité / position seulement. ---------- */
 @property --ig-x{syntax:'<percentage>';initial-value:30%;inherits:true}
 @property --ig-y{syntax:'<percentage>';initial-value:0%;inherits:true}
-html:root:root body :is(.mq-balance,.lt-wbal){position:relative;isolation:isolate}
-html:root:root body :is(.mq-balance,.lt-wbal,#bottom-nav)::before{
+html:root:root body :is(.mq-balance){position:relative;isolation:isolate}
+html:root:root body :is(.mq-balance,#bottom-nav)::before{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
   background:radial-gradient(70% 120% at var(--ig-x) var(--ig-y),rgba(255,255,255,.16),rgba(255,255,255,.05) 38%,transparent 66%)}
 /* la respiration ne tourne que sur l'écran affiché (jamais d'animation sans fin sur un écran caché) */
-html:root:root body :is(.screen.active :is(.mq-balance,.lt-wbal),#bottom-nav)::before{animation:igBreath 9s ease-in-out infinite alternate}
-html:root:root[data-theme="light"] body :is(.mq-balance,.lt-wbal,#bottom-nav)::before{background:radial-gradient(70% 120% at var(--ig-x) var(--ig-y),rgba(255,255,255,.85),rgba(255,255,255,.25) 38%,transparent 66%)}
+html:root:root body :is(.screen.active :is(.mq-balance),#bottom-nav)::before{animation:igBreath 9s ease-in-out infinite alternate}
+html:root:root[data-theme="light"] body :is(.mq-balance,#bottom-nav)::before{background:radial-gradient(70% 120% at var(--ig-x) var(--ig-y),rgba(255,255,255,.85),rgba(255,255,255,.25) 38%,transparent 66%)}
 html:root:root body #bottom-nav::before{z-index:0}
-html:root:root.ig-tilt body :is(.screen.active :is(.mq-balance,.lt-wbal),#bottom-nav)::before{animation:none}
+html:root:root.ig-tilt body :is(.screen.active :is(.mq-balance),#bottom-nav)::before{animation:none}
 @keyframes igBreath{0%{--ig-x:12%;--ig-y:-10%}50%{--ig-x:55%;--ig-y:10%}100%{--ig-x:92%;--ig-y:-6%}}
-@media (prefers-reduced-motion:reduce){html:root:root body :is(.screen.active :is(.mq-balance,.lt-wbal),#bottom-nav)::before{animation:none}}
-html.w-lite body :is(.screen.active :is(.mq-balance,.lt-wbal),#bottom-nav)::before{animation:none}
+@media (prefers-reduced-motion:reduce){html:root:root body :is(.screen.active :is(.mq-balance),#bottom-nav)::before{animation:none}}
+html.w-lite body :is(.screen.active :is(.mq-balance),#bottom-nav)::before{animation:none}
 html.w-lite[data-theme="dark"] body :is(.notif-ios,.notif-call){background:rgb(36,38,36)!important}
 html.w-lite[data-theme="light"] body :is(.notif-ios,.notif-call){background:rgb(250,250,252)!important}

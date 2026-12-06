@@ -9,15 +9,15 @@
    Transfers were removed from the app: the DY switch is no longer offered; its history and blocked attempts stay readable (archive),
    and the old transfer payouts stay reachable (data-nav="payouts"). Nothing is deleted.
    ============================================================ */
-Object.assign(TR.en, { 'adm.dash':'Dashboard','adm.transfers':'Transfers (archive)','adm.settings':'System Settings','adm.logs':'Activity Logs','adm.exit':'Back to app','adm.status':'System Status','adm.online':'Online','adm.offline':'Not reachable',
+Object.assign(TR.en, { 'adm.ctl':'Admin Control','badge.admin':'ADMIN','adm.dash':'Dashboard','adm.transfers':'Transfers (archive)','adm.settings':'System Settings','adm.logs':'Activity Logs','adm.exit':'Back to app','adm.status':'System Status','adm.online':'Online','adm.offline':'Not reachable',
   'adm.users':'Users','adm.tt':'Total Transfers','adm.today':'Today’s Transactions','adm.bal':'Total Balance','adm.role':'Administrator','adm.note':'Note',
   'adm.txs':'Transactions to confirm','adm.wdBank':'Bank withdrawals','adm.wdCrypto':'Crypto withdrawals','adm.assets':'Assets & networks','adm.open':'Open withdrawals',
   'adm.n1':'Transfers are removed from the app. Their history, receipts and payouts stay available (archive).','adm.n2':'A crypto withdrawal is confirmed only with the real blockchain hash of the payment.' });
-Object.assign(TR.fr, { 'adm.dash':'Tableau de bord','adm.transfers':'Transferts (archives)','adm.settings':'Paramètres du système','adm.logs':'Journal d’activité','adm.exit':'Retour à l’application','adm.status':'État du système','adm.online':'En ligne','adm.offline':'Injoignable',
+Object.assign(TR.fr, { 'adm.ctl':'Admin Control','badge.admin':'ADMIN','adm.dash':'Tableau de bord','adm.transfers':'Transferts (archives)','adm.settings':'Paramètres du système','adm.logs':'Journal d’activité','adm.exit':'Retour à l’application','adm.status':'État du système','adm.online':'En ligne','adm.offline':'Injoignable',
   'adm.users':'Utilisateurs','adm.tt':'Total des transferts','adm.today':'Opérations du jour','adm.bal':'Solde total','adm.role':'Administrateur','adm.note':'Remarque',
   'adm.txs':'Transactions à confirmer','adm.wdBank':'Retraits bancaires','adm.wdCrypto':'Retraits crypto','adm.assets':'Actifs et réseaux','adm.open':'Retraits en cours',
   'adm.n1':'Les transferts sont retirés de l’application. Leur historique, leurs reçus et leurs paiements restent consultables (archives).','adm.n2':'Un retrait crypto n’est confirmé qu’avec le vrai hash blockchain du paiement.' });
-Object.assign(TR.ar, { 'adm.dash':'الرئيسية','adm.transfers':'التحويلات (أرشيف)','adm.settings':'إعدادات النظام','adm.logs':'سجل النشاط','adm.exit':'العودة إلى التطبيق','adm.status':'حالة النظام','adm.online':'يعمل الآن','adm.offline':'غير متاح',
+Object.assign(TR.ar, { 'adm.ctl':'لوحة تحكم الإدارة','badge.admin':'مدير','adm.dash':'الرئيسية','adm.transfers':'التحويلات (أرشيف)','adm.settings':'إعدادات النظام','adm.logs':'سجل النشاط','adm.exit':'العودة إلى التطبيق','adm.status':'حالة النظام','adm.online':'يعمل الآن','adm.offline':'غير متاح',
   'adm.users':'المستخدمون','adm.tt':'إجمالي التحويلات','adm.today':'عمليات اليوم','adm.bal':'الرصيد الكلي','adm.role':'المدير','adm.note':'ملاحظة',
   'adm.txs':'معاملات بانتظار التأكيد','adm.wdBank':'السحب المصرفي','adm.wdCrypto':'السحب الرقمي','adm.assets':'الأصول والشبكات','adm.open':'عمليات سحب قيد التنفيذ',
   'adm.n1':'أُزيلت التحويلات من التطبيق. يبقى سجلها وإيصالاتها ومدفوعاتها متاحة (أرشيف).','adm.n2':'لا يُؤكَّد السحب الرقمي إلا بمعرّف المعاملة الحقيقي على البلوكشين.' });
@@ -56,7 +56,8 @@ Object.assign(TR.en, { 'adm.kyc':'Identity checks','ak.docs':'View documents','a
 Object.assign(TR.fr, { 'adm.kyc':'Vérifications d’identité','ak.docs':'Voir les documents','ak.hide':'Masquer les documents','ak.pending':'En attente','ak.APPROVED':'Acceptées','ak.REJECTED':'Refusées','ak.none':'Aucune vérification ici.','ak.sched':'Décision enregistrée — publiée {t}','ak.schedA':'Acceptation','ak.schedR':'Refus','ak.hold':'Nouveau compte (gel)','ak.sent':'Envoyée','ak.approve':'Accepter','ak.reject':'Refuser','ak.docErr':'Les documents n’ont pas pu être ouverts.','ak.rule':'Une décision sur un compte dont le retrait a été gelé est enregistrée tout de suite et publiée (statut, e-mail, notification) au moins 24 heures après l’envoi des documents. Les autres comptes sont décidés immédiatement.','ad.e.already_decided':'Cette vérification a déjà été décidée.' });
 Object.assign(TR.ar, { 'adm.kyc':'التحقق من الهوية','ak.docs':'عرض الوثائق','ak.hide':'إخفاء الوثائق','ak.pending':'قيد الانتظار','ak.APPROVED':'المقبولة','ak.REJECTED':'المرفوضة','ak.none':'لا توجد طلبات تحقق.','ak.sched':'سُجّل القرار — يُنشر {t}','ak.schedA':'قبول','ak.schedR':'رفض','ak.hold':'حساب جديد (مجمّد)','ak.sent':'أُرسل','ak.approve':'قبول','ak.reject':'رفض','ak.docErr':'تعذّر فتح الوثائق.','ak.rule':'القرار على حساب جُمّد سحبه يُسجَّل الآن ويُنشر (الحالة والبريد والإشعار) بعد 24 ساعة على الأقل من إرسال الوثائق. أما الحسابات الأخرى فيُحسم قرارها فوراً.','ad.e.already_decided':'سبق البتّ في هذا الطلب.' });
 /* Admin Control is bilingual like the reference: Arabic first, English under it, whatever the language of the app */
-const bi = k => '<b>' + escapeHtml(TR.ar[k] || k) + '</b><small>' + escapeHtml(TR.en[k] || k) + '</small>';
+/* 20.1.1.8 : en arabe, l'arabe seul (demande du propriétaire : « traduction totale ») */
+const bi = k => '<b>' + escapeHtml(TR.ar[k] || k) + '</b>' + (LANG === 'ar' ? '' : '<small>' + escapeHtml(TR.en[k] || k) + '</small>');
 
 const AdminDY = (() => {
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch(e){ return false; } };
@@ -271,7 +272,7 @@ const AdminDY = (() => {
   function paintSide(){
     const h = document.getElementById('adm-right'); if (!h) return;
     h.innerHTML =
-      '<section class="adm-card adm-brand">' + omLogoHtml(120) + '<div class="adm-bt">Admin Control</div></section>' +
+      '<section class="adm-card adm-brand">' + omLogoHtml(120) + '<div class="adm-bt">' + escapeHtml(t('adm.ctl')) + '</div></section>' +
       '<section class="adm-card adm-status ' + (S.statsErr ? 'bad' : 'ok') + '"><span class="adm-chk">' + icon(S.statsErr ? 'close' : 'check', 28) + '</span><div class="adm-sl">' + bi('adm.status') + '</div>' +
         '<div class="adm-pill" role="status">' + escapeHtml(TR.ar[S.statsErr ? 'adm.offline' : 'adm.online']) + '<small>' + escapeHtml(TR.en[S.statsErr ? 'adm.offline' : 'adm.online']) + '</small></div></section>';
   }
@@ -323,7 +324,7 @@ const AdminDY = (() => {
     const tabs = [['dash', 'home', 'adm.dash'], ['txs', 'check', 'adm.txs'], ['kyc', 'shield', 'adm.kyc'], ['wdBank', 'bank', 'adm.wdBank'], ['wdCrypto', 'crypto', 'adm.wdCrypto'], ['users', 'user', 'adm.users'], ['assets', 'network', 'adm.assets'], ['settings', 'settings', 'adm.settings'], ['logs', 'doc', 'adm.logs']];
     return '<div class="adm"><header class="adm-top"><button class="hub-circ" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '">' + icon('back', 22) + '</button>' +
         '<div class="adm-ttl"><h1>' + escapeHtml(TR.ar['dy.sub']) + '</h1><small>' + escapeHtml(TR.en['dy.sub']) + '</small></div>' +
-        '<div class="adm-me"><span class="px-ava" aria-hidden="true">' + escapeHtml(pxInitials(p)) + '</span><span class="adm-mt"><b>' + escapeHtml(me) + '</b><small>' + escapeHtml(TR.en['adm.role']) + '</small></span></div></header>' +
+        '<div class="adm-me"><span class="px-ava" aria-hidden="true">' + escapeHtml(pxInitials(p)) + '</span><span class="adm-mt"><b>' + escapeHtml(me) + '</b><small>' + escapeHtml(LANG === 'ar' ? t('adm.role') : TR.en['adm.role']) + '</small></span></div></header>' +
       '<nav class="adm-tabs chips" aria-label="Admin">' + tabs.map(x => '<button type="button" class="chip" data-adm="' + x[0] + '">' + escapeHtml(t(x[2])) + '</button>').join('') + '<button type="button" class="chip" data-nav="payouts">' + escapeHtml(t('adm.transfers')) + '</button></nav>' +
       '<aside class="adm-side">' + omLogoHtml(110) + tabs.map(x => nav(x[1], x[2], 'data-adm="' + x[0] + '"')).join('') + nav('history', 'adm.transfers', 'data-nav="payouts"') + nav('logout', 'adm.exit', 'data-nav="home"') + '</aside>' +
       '<main class="adm-main" id="adm-main" aria-live="polite"></main>' +

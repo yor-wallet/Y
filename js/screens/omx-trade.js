@@ -244,7 +244,7 @@ const OMXTrade = (() => {
     if (st && k) setHtml(st, stat(t('tr.h24'), fmtP(k.high)) + stat(t('tr.l24'), fmtP(k.low)) + stat(t('tr.v24'), k.qvol ? compact(k.qvol) : '—'));
   }
   const stat = (a, b) => '<div><small>' + escapeHtml(a) + '</small><b class="ltr">' + escapeHtml(b) + '</b></div>';
-  function compact(n){ n = Number(n); if (!isFinite(n)) return '—'; const u = [[1e9, LANG === 'fr' ? ' Md' : 'B'], [1e6, LANG === 'fr' ? ' M' : 'M'], [1e3, LANG === 'fr' ? ' k' : 'K']]; for (const [v, s] of u) if (n >= v) return (n / v).toFixed(2) + s; return n.toFixed(2); }
+  function compact(n){ n = Number(n); if (!isFinite(n)) return '—'; const u = [[1e9, LANG === 'fr' ? ' Md' : LANG === 'ar' ? ' مليار' : 'B'], [1e6, LANG === 'fr' ? ' M' : LANG === 'ar' ? ' مليون' : 'M'], [1e3, LANG === 'fr' ? ' k' : LANG === 'ar' ? ' ألف' : 'K']]; for (const [v, s] of u) if (n >= v) return (n / v).toFixed(2) + s; return n.toFixed(2); }
 
   /* candlestick chart (canvas), with a live last-price line; touch / pointer shows the candle under the finger */
   let hoverI = -1, cvW = 0, pal = null, palKey = '';
@@ -335,7 +335,7 @@ const OMXTrade = (() => {
   }
   function renderSpot(){
     const b = S.base, k = OMXMarket.get(b), L = spotLegs(), av = avail(L.fa, L.fn), buy = S.side === 'BUY';
-    const tfs = Object.keys(TFS).map(x => '<button class="chip" data-tr-tf="' + x + '" aria-pressed="' + (S.tf === x) + '">' + x + '</button>').join('');
+    const tfs = Object.keys(TFS).map(x => '<button class="chip" data-tr-tf="' + x + '" aria-pressed="' + (S.tf === x) + '">' + escapeHtml(periodLabel(x)) + '</button>').join('');
     return top(t('tr.spot'), false) + '<div class="screen-body omx-page tr-page" id="tr-spot">' +
       '<section class="tr-pairbar"><button class="tr-pairbtn w-press" data-tr="pair" aria-haspopup="dialog">' + omxLogo(b, 30) + '<b class="ltr">' + escapeHtml(b) + '/USDT</b>' + icon('chevron-down', 18) + '</button>' +
         '<span class="tr-status" id="tr-status" aria-live="polite">' + statusHtml() + '</span></section>' +

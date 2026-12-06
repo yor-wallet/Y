@@ -1,3 +1,17 @@
+# Amvora 20.1.1.8 — arabe total : textes et chiffres
+
+- **Demande du propriétaire (06/12)** : « adaptation totale de la langue arabe, une traduction totale, et des chiffres aussi ».
+- Chiffres arabes (٠١٢٣٤٥٦٧٨٩) en mode arabe par la police (`tools/make-ar-digits.py`, `assets/fonts/amvora-ar-{digits,num}-*.woff2`, IBM Plex Sans Arabic, OFL) : le texte réel reste en 0-9 (calculs, copier-coller, animations, serveur). Valeurs chiffrées : séparateurs ٫ ٬ et ٪ ; saisies et code inchangés.
+- Traduit : console d'administration (arabe seul, plus de ligne anglaise), badge ADMIN → مدير, Wallet ID → معرّف المحفظة, TID → رقم العملية, Routing, Mobile Money, intervalles des graphiques (1H → ١س…), « 24 h » → ٢٤ س, K / M / B → ألف / مليون / مليار.
+- Style Apple (20.1.1.7) livré dans la même version.
+
+# Amvora 20.1.1.7 — style Apple dans toute l'interface
+
+- **Demande du propriétaire (06/12)** : « applique totalement le style d'Apple dans toute l'interface : interaction, navigation, style visuel ; refais tout au style des meilleurs designers d'Apple ».
+- `css/apple.css` (chargée en dernier) : typographie système (SF Pro / SF Arabic sur appareil Apple, Inter / IBM Plex Sans Arabic ailleurs) et échelle de texte d'iOS (grand titre 34, titre 3 20, rangées 17 / 15) ; couleurs système d'iOS en nuit (#000, #1C1C1E, #2C2C2E, étiquettes et séparateurs Apple, vert #30D158 / rouge #FF453A) et en blanc (#F2F2F7, #FFF, vert #248A3D / rouge #D70015) ; l'accent reste le citron d'Amvora ; listes groupées à coins de 26 px sans bordure ; boutons en capsule ; boutons ronds en verre ; barre d'onglets flottante en verre aussi en nuit ; feuilles à coins de 34 px ; solde du portefeuille à même la page, libellé en note secondaire.
+- Les écrans « maquette » reçoivent ces couleurs et polices par leurs variables (fichier généré intact) ; le reçu garde le kit.
+- L'interaction et la navigation d'iOS étaient déjà là (`js/ui/ios-motion.js` : ressorts, retour par le bord, grands titres, feuilles) ; ajoutés en 20.1.1.5 / 6 : verre, toucher à ressort, notifications iOS, reflet qui respire.
+
 # Amvora 20.1.1.6 — le verre qui respire
 
 - **Demande du propriétaire (06/12)** : « le cœur respire iOS ». Le cœur iOS était déjà là (ressorts physiques, retour par glissement du bord, grands titres, feuilles, retours haptiques : `js/ui/ios-motion.js`) ; ajouté :

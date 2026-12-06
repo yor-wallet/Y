@@ -39,7 +39,7 @@ function renderProfile(){
           '<div style="font-size:calc(18px*var(--ui));font-weight:700">' + escapeHtml((firstName + ' ' + lastName).trim() || '—') + '</div>' +
           (phone ? '<div class="ltr" style="font-family:var(--font-mono);font-size:calc(13px*var(--ui));color:var(--text-2);margin-top:calc(4px*var(--ui))">' + escapeHtml(phone) + '</div>' : '') +
           '<div style="display:inline-flex;align-items:center;gap:calc(6px*var(--ui));margin-top:calc(8px*var(--ui));padding:calc(4px*var(--ui)) calc(10px*var(--ui));border-radius:calc(999px*var(--ui));background:var(--accent-soft);color:var(--accent);font-family:var(--font-mono);font-size:calc(12px*var(--ui));font-weight:700;cursor:pointer" data-action="copy" data-copy="' + escapeHtml(dispId(yorId)) + '">' + icon('copy', 12) + ' <span class="ltr">' + escapeHtml(dispId(yorId)) + '</span></div>' +
-          (isAdmin ? '<div class="badge badge-accent" style="margin-top:calc(8px*var(--ui));display:inline-block">ADMIN</div>' : '') +
+          (isAdmin ? '<div class="badge badge-accent" style="margin-top:calc(8px*var(--ui));display:inline-block">' + escapeHtml(t('badge.admin')) + '</div>' : '') +
         '</div></div>' +
       '<div class="glass">' +
         '<button class="item" data-nav="settings"><div class="tile">' + icon('settings', 20) + '</div><div class="item-body"><div class="item-title">' + t('profile.settings') + '</div></div><div class="item-chev">' + icon('chev', 18) + '</div></button>' +
@@ -128,7 +128,7 @@ function renderSettingsPrev(){
   /* account summary -> profile */
   html += '<button class="set-me" type="button" data-nav="profile">' + (typeof pxAvatar === 'function' ? pxAvatar(p) : '') +
     '<span class="set-me-body"><b>' + escapeHtml(((p.firstName || '') + ' ' + (p.lastName || '')).trim() || '—') + '</b><small class="ltr" dir="ltr">' + escapeHtml(yid) + '</small></span>' +
-    (isAdmin ? '<span class="badge badge-accent">ADMIN</span>' : '') + '<span class="settings-row-chev">' + icon('chev', 18) + '</span></button>';
+    (isAdmin ? '<span class="badge badge-accent">' + escapeHtml(t('badge.admin')) + '</span>' : '') + '<span class="settings-row-chev">' + icon('chev', 18) + '</span></button>';
 
   /* 5. Account + information */
   html += setCat('user', t('set.c.acc'));

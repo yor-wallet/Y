@@ -131,7 +131,7 @@ const TR = {
     'transfer.step_type':'النوع','transfer.step_benef':'المستفيد','transfer.step_amount':'المبلغ','transfer.step_review':'التأكيد',
     'transfer.beneficiary':'المستفيد','transfer.phone':'الهاتف','transfer.amount':'المبلغ','transfer.verified':'موثّق','transfer.new_recipient':'جديد','transfer.not_found':'غير مسجل',
     'transfer.recent':'الأخيرون','transfer.sending':'ترسل','transfer.receiving':'يستلم','transfer.rate':'السعر','transfer.fee':'الرسوم','transfer.vat':'ضريبة','transfer.totalDebit':'الإجمالي','transfer.swipe':'اسحب','transfer.processing_hint':'الرجاء الانتظار',
-    'transfer.yor_id':'تحويل بمعرّف المحفظة','transfer.yor_id_label':'Wallet ID','transfer.internal':'تحويل داخلي','transfer.search_yor':'بحث','transfer.not_found_yor':'لا يوجد','transfer.self':'لا يمكنك إرسال لنفسك',
+    'transfer.yor_id':'تحويل بمعرّف المحفظة','transfer.yor_id_label':'معرّف المحفظة','transfer.internal':'تحويل داخلي','transfer.search_yor':'بحث','transfer.not_found_yor':'لا يوجد','transfer.self':'لا يمكنك إرسال لنفسك',
     'receipt.pending_title':'بانتظار تأكيد البلوكتشين','receipt.pending_sub':'تم بث معاملتك وهي بانتظار تأكيدات الشبكة.','receipt.pending_status':'قيد الانتظار','success.title':'تم التحويل','success.subtitle':'بنجاح.','receipt.beneficiary':'المستفيد','receipt.service':'الخدمة','receipt.saved':'محفوظ','receipt.amountSent':'المبلغ','receipt.fees':'الرسوم','receipt.vat':'ضريبة','receipt.totalDebit':'الإجمالي','receipt.date':'التاريخ','receipt.hour':'الوقت','receipt.id':'المعرف','receipt.status':'الحالة','receipt.ok':'نجاح','receipt.reference':'المرجع',
     'action.continue':'متابعة','action.confirm':'تأكيد','action.share':'مشاركة','action.download':'تنزيل','action.done':'إنهاء','action.copy':'نسخ','action.back':'رجوع','action.save':'حفظ','action.view':'عرض',
     'filter.all':'الكل','filter.fiat':'نقدي','filter.crypto':'رقمية',
@@ -168,7 +168,7 @@ const TR = {
     'recog.searching':'جارٍ البحث…','recog.recognized':'تم التعرف','recog.notfound':'جديد','recog.linked':'رقم مرتبط','recog.new_benef':'لا اسم',
     'tx.review':'المراجعة','tx.confirm':'تأكيد','tx.network_valid':'التحقق','tx.network_valid_eta':'جارٍ التحقق…','tx.confirm_final':'التأكيد','tx.confirm_eta':'جارٍ…','tx.processing':'المعالجة',
     'contact.add':'إضافة رقم','contact.number':'الرقم','contact.name':'الاسم','contact.fullname':'الاسم الكامل','contact.preview':'معاينة','contact.empty':'لا أرقام','contact.added':'تم',
-    'identifier.phone':'الهاتف','identifier.iban':'IBAN','identifier.account':'رقم الحساب','identifier.routing':'Routing','identifier.mobile_money':'Mobile Money','identifier.email':'البريد','identifier.service_id':'معرف',
+    'identifier.phone':'الهاتف','identifier.iban':'IBAN','identifier.account':'رقم الحساب','identifier.routing':'رقم التوجيه','identifier.mobile_money':'رقم المحفظة المتنقلة','identifier.email':'البريد','identifier.service_id':'معرف',
     'service.recommended':'موصى به','service.currency_label':'العملة','identifier.routing_number':'رقم التوجيه','identifier.invalid':'غير صالح','identifier.routing_err':'9 أرقام','identifier.account_err':'6-17 رقم',
     'settings.numbers_count':'{n} أرقام','settings.numbers_count_one':'رقم واحد',
     'common.now':'الآن','common.services_count':'{n} خدمات','common.service_one':'خدمة واحدة','common.country':'الدولة','receipt.doc_title':'إيصال',
@@ -178,7 +178,7 @@ const TR = {
 
 Object.assign(TR.en, {'errors.NOT_AVAILABLE':'Not available yet — only Wallet ID transfers are enabled','errors.DUPLICATE':'Transaction already in progress','errors.RECIPIENT_ACCOUNT_MISSING':'Recipient account missing','auth.err.confirmEmail':'Check your inbox to confirm your e-mail, then sign in.','auth.err.emailNotConfirmed':'Confirm your e-mail first.','auth.err.wrongPassword':'Incorrect e-mail or password.'});
 Object.assign(TR.fr, {'errors.NOT_AVAILABLE':'Pas encore disponible — seuls les transferts par Wallet ID sont activés','errors.DUPLICATE':'Transaction déjà en cours','errors.RECIPIENT_ACCOUNT_MISSING':'Compte destinataire manquant','auth.err.confirmEmail':'Vérifiez votre boîte mail pour confirmer votre e-mail, puis connectez-vous.','auth.err.emailNotConfirmed':'Confirmez d\'abord votre e-mail.','auth.err.wrongPassword':'E-mail ou mot de passe incorrect.'});
-Object.assign(TR.ar, {'errors.NOT_AVAILABLE':'غير متاح حالياً — التحويل عبر Wallet ID فقط','errors.DUPLICATE':'العملية قيد التنفيذ','errors.RECIPIENT_ACCOUNT_MISSING':'حساب المستفيد غير موجود','auth.err.confirmEmail':'تحقق من بريدك لتأكيد حسابك ثم سجّل الدخول.','auth.err.emailNotConfirmed':'أكّد بريدك أولاً.','auth.err.wrongPassword':'البريد أو كلمة المرور غير صحيحة.'});
+Object.assign(TR.ar, {'errors.NOT_AVAILABLE':'غير متاح حالياً — التحويل عبر معرّف المحفظة فقط','errors.DUPLICATE':'العملية قيد التنفيذ','errors.RECIPIENT_ACCOUNT_MISSING':'حساب المستفيد غير موجود','auth.err.confirmEmail':'تحقق من بريدك لتأكيد حسابك ثم سجّل الدخول.','auth.err.emailNotConfirmed':'أكّد بريدك أولاً.','auth.err.wrongPassword':'البريد أو كلمة المرور غير صحيحة.'});
 /* 12.4.0 — design refresh: transaction states, operation names, status-driven receipt */
 Object.assign(TR.en, {
   'tx.st.success':'Completed','tx.st.pending':'In progress','tx.st.failed':'Failed',
@@ -206,7 +206,7 @@ Object.assign(TR.fr, {
 });
 Object.assign(TR.ar, {
   'tx.st.success':'مكتملة','tx.st.pending':'قيد المعالجة','tx.st.failed':'فشلت',
-  'op.FIAT_TRANSFER':'تحويل عبر Wallet ID','op.FIAT_EXTERNAL':'تحويل أموال','op.CRYPTO_TRANSFER':'تحويل عملات رقمية','op.CRYPTO_SEND':'إرسال عملات رقمية','op.CRYPTO_BUY':'شراء عملات رقمية','op.CRYPTO_SELL':'بيع عملات رقمية','op.CRYPTO_SWAP':'مبادلة عملات رقمية','op.CRYPTO_TO_BANK':'من العملات الرقمية إلى البنك','op.ADMIN_DEPOSIT':'إيداع','op.TRANSFER':'تحويل','op.BILL':'دفع فاتورة','op.DEPOSIT':'إيداع',
+  'op.FIAT_TRANSFER':'تحويل عبر معرّف المحفظة','op.FIAT_EXTERNAL':'تحويل أموال','op.CRYPTO_TRANSFER':'تحويل عملات رقمية','op.CRYPTO_SEND':'إرسال عملات رقمية','op.CRYPTO_BUY':'شراء عملات رقمية','op.CRYPTO_SELL':'بيع عملات رقمية','op.CRYPTO_SWAP':'مبادلة عملات رقمية','op.CRYPTO_TO_BANK':'من العملات الرقمية إلى البنك','op.ADMIN_DEPOSIT':'إيداع','op.TRANSFER':'تحويل','op.BILL':'دفع فاتورة','op.DEPOSIT':'إيداع',
   'receipt.failed_title':'فشل التحويل','receipt.failed_sub':'لم تكتمل هذه العملية. راجع رصيدك وسجلك لمعرفة النتيجة الدقيقة.',
   'receipt.pending_title2':'التحويل قيد المعالجة','receipt.pending_sub2':'ما زالت العملية قيد المعالجة. ستظهر الحالة النهائية هنا وفي سجلك.',
   'receipt.done_title':'اكتملت العملية','receipt.sender':'المرسل','receipt.operation':'العملية','receipt.paidFrom':'مدفوع من','receipt.paidFromVal':'رصيد Amvora',

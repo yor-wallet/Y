@@ -495,7 +495,7 @@ const Premium = (() => {
           '<div class="px-hero-body"><h1>' + escapeHtml(name) + '</h1>' +
             '<div class="px-hero-chips">' + (yid ? '<button class="px-chip id" data-action="copy" data-copy="' + escapeHtml(yid) + '" aria-label="' + escapeHtml(t('px.rcvCopy') + ' ' + yid) + '">' + icon('copy', 12) + '<span class="ltr">' + escapeHtml(yid) + '</span></button>' : '') +
               '<span class="px-chip ' + (kyc === 'VERIFIED' ? 'ok' : kyc === 'REJECTED' ? 'bad' : kyc === 'PENDING' ? 'warn' : 'muted') + '"><i></i>' + escapeHtml(t('px.kyc.' + kyc)) + '</span>' +
-              (ctx.role === 'admin' ? '<span class="px-chip muted">ADMIN</span>' : '') + '</div></div>' +
+              (ctx.role === 'admin' ? '<span class="px-chip muted">' + escapeHtml(t('badge.admin')) + '</span>' : '') + '</div></div>' +
           '<button class="btn btn-secondary px-hero-edit" data-nav="profile-edit">' + icon('user', 16) + '<span>' + escapeHtml(t('px.edit')) + '</span></button>' +
         '</section>' +
         settingsSection(t('px.personal')) + '<div class="settings-group">' +

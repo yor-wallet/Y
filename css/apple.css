@@ -1,0 +1,162 @@
+/* ==========================================================================================================================
+   Amvora 20.1.1.7 — STYLE APPLE (demande du propriétaire, 06/12/2026 : « applique totalement le style d'Apple dans toute
+   l'interface : interaction, navigation, style visuel ; refais tout au style des meilleurs designers d'Apple »).
+   Chargée en DERNIER. Reprend le système d'iOS 26 / 27 (Human Interface Guidelines) :
+   - typographie système : SF Pro / SF Arabic sur les appareils Apple (-apple-system), Inter et IBM Plex Sans Arabic ailleurs ;
+     échelle de texte d'iOS (grand titre 34, titre 2 22, titre 3 20, en-tête 17 semi-gras, corps 17, sous-titre 15, note 13, légende 12) ;
+   - couleurs système d'iOS (fond, fond groupé, étiquettes primaire / secondaire / tertiaire, séparateurs, vert / rouge / orange)
+     en nuit et en blanc ; la couleur d'accent de l'application reste le citron d'Amvora (comme une app garde sa « tint color ») ;
+   - listes groupées insérées (coins de 26 px, sans bordure), boutons en capsule, barre d'onglets flottante en verre (nuit et blanc),
+     boutons ronds en verre, feuilles à coins de 34 px.
+   Les écrans « maquette » (css/dyt-mq.css, GÉNÉRÉ, jamais édité) lisent leurs couleurs et polices dans des variables : on les
+   redéfinit ici avec un sélecteur plus fort. Aucune valeur d'argent, aucun bouton, aucun texte n'est ajouté ou retiré.
+   ========================================================================================================================== */
+
+/* ---------- 0. jetons Apple ---------- */
+:root{
+  --ap-sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter',system-ui,'Segoe UI',sans-serif;
+  --ap-sans-ar:-apple-system,BlinkMacSystemFont,'SF Arabic','IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,sans-serif;
+  --ap-tint:#D0F51D;--ap-on-tint:#111507;
+  --ap-r-group:26px;--ap-r-sheet:34px;--ap-r-btn:999px;
+}
+html:root:root:root:root:root:root:root:root[data-theme="dark"]{
+  --ap-page:#000000;--ap-group:#1C1C1E;--ap-group2:#2C2C2E;--ap-group3:#3A3A3C;
+  --ap-label:#FFFFFF;--ap-label2:rgba(235,235,245,.62);--ap-label3:rgba(235,235,245,.32);
+  --ap-sep:rgba(84,84,88,.62);--ap-fill:rgba(120,120,128,.36);--ap-fill2:rgba(120,120,128,.24);
+  --ap-green:#30D158;--ap-red:#FF453A;--ap-orange:#FF9F0A;--ap-tint-text:#D0F51D;
+  --ap-glass:rgba(30,30,32,.58);--ap-glass-edge:rgba(255,255,255,.16);
+  /* l'ancien jeu de jetons de l'application pointe sur les couleurs Apple */
+  --dyt-bg:#000000;--dyt-surface:#1C1C1E;--dyt-surface2:#2C2C2E;--dyt-line:rgba(84,84,88,.62);--dyt-line2:rgba(84,84,88,.9);
+  --dyt-text:#FFFFFF;--dyt-muted:rgba(235,235,245,.62);--dyt-faint:rgba(235,235,245,.32);--dyt-up:#30D158;--dyt-down:#FF453A;--dyt-warn:#FF9F0A;
+  --dyt-latin:var(--ap-sans);--dyt-arabic:var(--ap-sans-ar);
+  --lt-bg:#000000;--lt-card:#1C1C1E;--lt-card2:#2C2C2E;--lt-edge:rgba(84,84,88,.62);
+  --lt-ink:#FFFFFF;--lt-ink2:rgba(235,235,245,.62);--lt-ink3:rgba(235,235,245,.32);--lt-pos:#30D158;--lt-neg:#FF453A;
+  --lt-chip-up:rgba(48,209,88,.16);--lt-chip-dn:rgba(255,69,58,.16);--lt-nav:rgba(30,30,32,.58);
+  --ios-page:#000000;--ios-group:#1C1C1E;--ios-group2:#2C2C2E;--ios-label:#FFFFFF;--ios-label2:rgba(235,235,245,.62);--ios-label3:rgba(235,235,245,.32);
+  --ios-sep:rgba(84,84,88,.62);--ios-fill:rgba(120,120,128,.36);--ios-fill2:rgba(120,120,128,.24);--ios-press:rgba(255,255,255,.08);
+  --ios-green:#30D158;--ios-red:#FF453A;--ios-orange:#FF9F0A;
+  --ios-sans:var(--ap-sans);--ios-sans-ar:var(--ap-sans-ar);--w-font:var(--ap-sans);--w-font-ar:var(--ap-sans-ar);
+  --font:var(--ap-sans);--font-ui:var(--ap-sans);--font-num:var(--ap-sans);--font-ar:var(--ap-sans-ar);
+  --ios-r-group:26px;--st-wait:#FF9F0A;--w-warn:#FF9F0A;
+}
+html:root:root:root:root:root:root:root:root[data-theme="light"]{
+  --ap-page:#F2F2F7;--ap-group:#FFFFFF;--ap-group2:#F2F2F7;--ap-group3:#E5E5EA;
+  --ap-label:#000000;--ap-label2:rgba(60,60,67,.62);--ap-label3:rgba(60,60,67,.32);
+  --ap-sep:rgba(60,60,67,.24);--ap-fill:rgba(120,120,128,.2);--ap-fill2:rgba(120,120,128,.12);
+  --ap-green:#248A3D;--ap-red:#D70015;--ap-orange:#C93400;--ap-tint-text:#566300;
+  --ap-glass:rgba(255,255,255,.66);--ap-glass-edge:rgba(255,255,255,.9);
+  --bg:#F2F2F7!important;--canvas:#F2F2F7!important;--ios-page:#F2F2F7!important;--lt-bg:#F2F2F7!important;--om-bg:#F2F2F7!important;--w-bg:#F2F2F7!important;--w-bg2:#F2F2F7!important;
+  --lt-ink:#000000;--lt-ink2:rgba(60,60,67,.62);--lt-ink3:rgba(60,60,67,.32);--lt-pos:#248A3D;--lt-neg:#D70015;
+  --ios-label:#000000;--ios-label2:rgba(60,60,67,.62);--ios-label3:rgba(60,60,67,.32);--ios-sep:rgba(60,60,67,.24);
+  --ios-green:#248A3D;--ios-red:#D70015;--ios-orange:#C93400;
+  --ios-sans:var(--ap-sans);--ios-sans-ar:var(--ap-sans-ar);--w-font:var(--ap-sans);--w-font-ar:var(--ap-sans-ar);
+  --font:var(--ap-sans);--font-ui:var(--ap-sans);--font-num:var(--ap-sans);--font-ar:var(--ap-sans-ar);
+  --ios-r-group:26px!important;--om-r-card:26px!important;--px-r-card:26px!important;--r-xl:26px!important;--w-r-card:26px!important;
+}
+
+/* ---------- 1. page et police ---------- */
+html:root:root:root:root:root:root:root:root body{background:var(--ap-page)!important;font-family:var(--ap-sans)!important;color:var(--ap-label);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html:root:root:root:root:root:root:root:root[dir="rtl"] body{font-family:var(--ap-sans-ar)!important}
+html:root:root:root:root:root:root:root:root body :is(.num,.mono,[data-omx-total],.omx-ap,.hub-amt,.item-amount,.amount,.lt-amt,.tk-p,.proc-num,.summary-v,.mq-num){
+  font-family:var(--ap-sans)!important;font-variant-numeric:tabular-nums}
+/* valeurs vivantes : sans alternatives contextuelles (Inter relève « + » / « − » à côté d'un chiffre ; le calque des chiffres qui
+   roulent pose chaque morceau à part, son « + » ne serait pas relevé : décalage d'un demi-point au début et à la fin de l'animation) */
+html:root:root:root:root:root:root:root:root body :is(.num,[data-omx-v],[data-omx-p],[data-omx-total],.omx-ap,.mq-num,.lt-amt,.tk-p){font-variant-ligatures:no-contextual!important}
+
+/* écrans « maquette » : leurs variables deviennent celles d'Apple (le reçu garde le kit) */
+html:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup,#home,#exchange,#mq-site) .mq{
+  --bg:#000000!important;--surface:#1C1C1E!important;--surface-2:#2C2C2E!important;--line:rgba(84,84,88,.62)!important;--line-2:rgba(84,84,88,.9)!important;
+  --text:#FFFFFF!important;--muted:rgba(235,235,245,.62)!important;--faint:rgba(235,235,245,.32)!important;
+  --up:#30D158!important;--down:#FF453A!important;--warn:#FF9F0A!important;
+  --latin:var(--ap-sans)!important;--arabic:var(--ap-sans-ar)!important}
+html:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#login,#signup,#home,#exchange,#mq-site) .mq{
+  --bg:#F2F2F7!important;--surface:#FFFFFF!important;--surface-2:#F2F2F7!important;--line:rgba(60,60,67,.24)!important;--line-2:rgba(60,60,67,.32)!important;
+  --text:#000000!important;--muted:rgba(60,60,67,.62)!important;--faint:rgba(60,60,67,.32)!important;
+  --up:#248A3D!important;--down:#D70015!important;--warn:#C93400!important;
+  --latin:var(--ap-sans)!important;--arabic:var(--ap-sans-ar)!important}
+
+/* ---------- 2. échelle de texte iOS ---------- */
+/* grand titre : 34 / 41, gras, approche -0,4 (SF Display) */
+html:root:root:root:root:root:root:root:root body :is(.lt-title h1,.w-title h1,.ks-large,.mq-h1){
+  font-size:34px!important;line-height:41px!important;font-weight:700!important;letter-spacing:-.4px!important}
+/* titres de section : titre 3 (20 / 25, semi-gras) */
+html:root:root:root:root:root:root:root:root body :is(.mq-sec-h,.mq-sec-h b,.mq-sec-h h2,.omx-sh h2,.w-sec-t){
+  font-size:20px!important;line-height:25px!important;font-weight:600!important;letter-spacing:-.45px!important}
+/* rangées : étiquette 17, détail 15 */
+html:root:root:root:root:root:root:root:root body :is(.omx-rn b,.omx-row b,.mq-asset b){font-size:17px!important;font-weight:600!important;letter-spacing:-.43px!important}
+html:root:root:root:root:root:root:root:root body :is(.kr-t,.settings-row-title){font-size:17px!important;font-weight:400!important;letter-spacing:-.43px!important}
+html:root:root:root:root:root:root:root:root body :is(.omx-rn small,.kr-v,.mq-asset small){font-size:15px!important;letter-spacing:-.24px!important}
+/* sous-titre d'une ligne de réglage : style « footnote » iOS (13 px), sinon « d'authentification » se coupe à 320 px */
+html:root:root:root:root:root:root:root:root body .settings-row-sub{font-size:13px!important;letter-spacing:-.08px!important;line-height:18px!important}
+html:root:root:root:root:root:root:root:root[dir="rtl"] body *{letter-spacing:0!important}
+
+/* ---------- 3. listes groupées insérées et cartes : coins 26 px, sans bordure ---------- */
+html:root:root:root:root:root:root:root:root:root:root body :is(.omx-card,.dyt-me-card,.kg,.rv-list,.ds-list,.ds-empty,.omx-list:not(.omx-card .omx-list)),
+html:root:root:root:root:root:root:root:root:root:root body :is(#login,#signup,#home,#exchange,#mq-site) .mq .mq-card{
+  border-radius:var(--ap-r-group)!important;border-color:transparent!important}
+html:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(#home) .mq .mq-balance{
+  background:linear-gradient(160deg,rgba(208,245,29,.20),rgba(28,28,30,.72) 58%)!important;border:0!important}
+/* séparateurs : fins, décalés après l'icône comme dans Réglages */
+html:root:root:root:root:root:root:root:root body :is(.omx-row+.omx-row,.kr+.kr){border-color:var(--ap-sep)!important}
+
+/* ---------- 4. boutons : capsules (le bouton principal plein en citron, les autres en remplissage système) ---------- */
+html:root:root:root:root:root:root:root:root:root:root body :is(.btn,.btn-primary,.btn-secondary,.mq-btn,.mq-cta,.lt-two .btn){border-radius:var(--ap-r-btn)!important}
+html:root:root:root:root:root:root:root:root body :is(.btn,.mq-btn,.mq-cta){font-weight:600!important;letter-spacing:-.43px}
+
+/* boutons ronds en verre (retour, menu, cloche) */
+html:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(.topbar-back,.w-sq,.hub-circ,.topbar-action,.rv-circ,.ios-cbar-back,.mq-iconbtn){
+  border-radius:50%!important;background:rgba(120,120,128,.28)!important;border:0!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.22)!important;color:#fff!important}
+
+/* ---------- 5. barre d'onglets iOS 26 : capsule de verre flottante (nuit ; le blanc l'a déjà) ---------- */
+html:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav{
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  padding:0 14px calc(env(safe-area-inset-bottom,0px) + 10px)!important;pointer-events:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-dock{
+  pointer-events:auto!important;max-width:404px!important;margin:0 auto!important;padding:6px!important;gap:2px!important;border-radius:34px!important;
+  background:rgba(30,30,32,.62)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.9)!important;backdrop-filter:blur(30px) saturate(1.9)!important;
+  border:0!important;box-shadow:inset 0 .5px 0 rgba(255,255,255,.24),inset 0 0 0 .5px rgba(255,255,255,.08),0 16px 40px -14px rgba(0,0,0,.8)!important}
+html:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-item{
+  border-radius:28px!important;justify-content:center!important;gap:2px!important;padding:7px 0 6px!important;color:rgba(235,235,245,.62)!important;
+  transition:background-color .25s ease,color .2s ease!important}
+html:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-item[aria-current="page"]{
+  color:#D0F51D!important;background:rgba(120,120,128,.28)!important;box-shadow:inset 0 .5px 0 rgba(255,255,255,.18)!important}
+html:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-item .nav-lb{font-size:10px!important;font-weight:600!important;letter-spacing:.1px}
+/* le verre qui respire passe sur la capsule, plus sur toute la largeur */
+html:root:root body #bottom-nav::before{display:none}
+
+/* ---------- 6. feuilles et alertes : coins 34 px, poignée ---------- */
+html:root:root:root:root:root:root:root:root:root:root body .omx-sheet{border-radius:var(--ap-r-sheet) var(--ap-r-sheet) 0 0!important}
+
+/* ---------- 7. couleurs des montants (vert / rouge système) ---------- */
+html:root:root:root:root:root:root:root:root:root:root body :is(.up,.pos,.mq-up,.omx-up,.omx-chip.up){color:var(--ap-green)!important}
+html:root:root:root:root:root:root:root:root:root:root body :is(.down,.neg,.mq-down,.omx-down,.omx-chip.down){color:var(--ap-red)!important}
+
+/* ---------- 8. solde du portefeuille : à même la page, comme Cartes / Bourse (pas de carte), libellé en note secondaire ---------- */
+html:root:root:root:root:root:root:root:root:root:root body .lt-wbal{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root:root:root:root:root:root:root:root:root body .lt-lbl{text-transform:none!important;letter-spacing:-.24px!important;font-size:15px!important;font-weight:500!important;color:var(--ap-label2)!important}
+/* boutons secondaires en blanc : remplissage système gris (pas de bouton blanc sur fond blanc) */
+html:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body .lt-two .btn:not(.btn-primary){background:rgba(120,120,128,.14)!important;box-shadow:none!important;border:0!important}
+
+/* ==========================================================================================================================
+   20.1.1.8 — CHIFFRES ARABES (demande du propriétaire : « adaptation totale de la langue arabe … et des chiffres aussi »).
+   Le texte garde 0-9 (calculs, copier-coller, animations) ; en arabe, une petite police (tools/make-ar-digits.py) les dessine
+   ٠١٢٣٤٥٦٧٨٩. « Num » dessine aussi . , % en ٫ ٬ ٪ et sert aux seules valeurs chiffrées. Champs de saisie, code : inchangés.
+   ========================================================================================================================== */
+@font-face{font-family:'Amvora AR Digits';font-weight:400;font-style:normal;font-display:swap;src:url('/assets/fonts/amvora-ar-digits-400.woff2') format('woff2');unicode-range:U+0030-0039}
+@font-face{font-family:'Amvora AR Digits';font-weight:500;font-style:normal;font-display:swap;src:url('/assets/fonts/amvora-ar-digits-500.woff2') format('woff2');unicode-range:U+0030-0039}
+@font-face{font-family:'Amvora AR Digits';font-weight:600;font-style:normal;font-display:swap;src:url('/assets/fonts/amvora-ar-digits-600.woff2') format('woff2');unicode-range:U+0030-0039}
+@font-face{font-family:'Amvora AR Digits';font-weight:700;font-style:normal;font-display:swap;src:url('/assets/fonts/amvora-ar-digits-700.woff2') format('woff2');unicode-range:U+0030-0039}
+@font-face{font-family:'Amvora AR Num';font-weight:400;font-style:normal;font-display:swap;src:url('/assets/fonts/amvora-ar-num-400.woff2') format('woff2');unicode-range:U+0025,U+002C,U+002E,U+0030-0039}
+@font-face{font-family:'Amvora AR Num';font-weight:500;font-style:normal;font-display:swap;src:url('/assets/fonts/amvora-ar-num-500.woff2') format('woff2');unicode-range:U+0025,U+002C,U+002E,U+0030-0039}
+@font-face{font-family:'Amvora AR Num';font-weight:600;font-style:normal;font-display:swap;src:url('/assets/fonts/amvora-ar-num-600.woff2') format('woff2');unicode-range:U+0025,U+002C,U+002E,U+0030-0039}
+@font-face{font-family:'Amvora AR Num';font-weight:700;font-style:normal;font-display:swap;src:url('/assets/fonts/amvora-ar-num-700.woff2') format('woff2');unicode-range:U+0025,U+002C,U+002E,U+0030-0039}
+html:root:root:root:root:root:root:root:root[dir="rtl"] body{font-family:'Amvora AR Digits',var(--ap-sans-ar)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root[dir="rtl"] :is(body,#ar-id) :not(svg):not(svg *):not(input):not(textarea):not(select):not(code):not(pre):not(.mono):not([data-latin]){font-family:'Amvora AR Digits',var(--ap-sans-ar)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root[dir="rtl"] :is(body,#ar-id) :is(.num,.amount,.item-amount,.lt-amt,.tk-p,.tr-px,.proc-num,.summary-v,.mq-num,.omx-ap,.hub-amt,.ltr,[data-omx-v],[data-omx-p],[data-omx-total],[data-omx-total] *,[data-omx-v] *,[data-omx-p] *,.m-odo,.m-odo *):not(input):not(textarea):not(code):not(.mono):not([data-latin]){
+  font-family:'Amvora AR Num','Amvora AR Digits',var(--ap-sans-ar)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root[dir="rtl"] :is(body,#ar-id) :is(input,textarea,select,code,pre,.mono,[data-latin]){font-family:var(--ap-sans)!important}

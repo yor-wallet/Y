@@ -12,7 +12,7 @@
       raf = 0;
       if (document.documentElement.classList.contains('w-lite')) return;
       const x = Math.max(0, Math.min(100, 50 + gx * 1.6)), y = Math.max(-20, Math.min(40, 10 + (gy - 45) * .8));
-      document.querySelectorAll('.screen.active :is(.mq-balance,.lt-wbal),#bottom-nav').forEach(el => {
+      document.querySelectorAll('.screen.active .mq-balance').forEach(el => {
         el.style.setProperty('--ig-x', x.toFixed(1) + '%'); el.style.setProperty('--ig-y', y.toFixed(1) + '%');
       });
     };
