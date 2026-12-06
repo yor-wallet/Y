@@ -55,7 +55,7 @@ console.log('\n[fidélité au kit — pixel par pixel]');
 for (const key of Object.keys(MATRIX)) {
   const [lang, theme] = key.split('/');
   const { c: rc, p: rp } = await refPage(theme);
-  const { ctx, page, logs } = await openApp(browser, url, { lang, theme, settle: 600, width: 390, height: 1500 });
+  const { ctx, page, logs } = await openApp(browser, url, { lang, theme, settle: 600, width: 390, height: 1500, mat: 'plain' });
   for (const [type, status] of MATRIX[key]) {
     await ok(`${key} · ${type} · ${status}`, async () => {
       await rp.evaluate(([t, st, l, th]) => {

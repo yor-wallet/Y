@@ -15,9 +15,10 @@
        --rc-accent  = la marque et l'action (bouton principal, focus, sceau, étincelles) ;
        --rc-status  = l'état seul, dans des teintes qui ne sont pas le rouge de la marque ;
        --rc-halo    = la lueur derrière le médaillon ; elle seule repasse au rouge quand c'est confirmé. */
-  --rc-bg:#050506; --rc-surface:#121214; --rc-surface-2:#1A1A1E;
+  /* --rcg-* : entrées posées par la matière « Liquid Glass » de l'application (css/amv-glass.css §23) ; sans elles, valeurs du kit */
+  --rc-bg:var(--rcg-bg,#050506); --rc-surface:var(--rcg-surface,#121214); --rc-surface-2:var(--rcg-surface-2,#1A1A1E);
   --rc-text:#F4F6FB; --rc-muted:#A9B1C2; --rc-faint:#6F788B;
-  --rc-line:rgba(244,246,251,.10); --rc-line-2:rgba(244,246,251,.18);
+  --rc-line:var(--rcg-line,rgba(244,246,251,.10)); --rc-line-2:var(--rcg-line-2,rgba(244,246,251,.18));
   --rc-accent:#E5141B; --rc-accent-2:#FF3B3B; --rc-on-accent:#FFFFFF;
   --rc-up:#FF8A80; --rc-down:#F04438; --rc-warn:#F79009; --rc-info:#A9B1C2;
   --rc-status:#FFFFFF; --rc-on-status:#0B0B0D; --rc-halo:var(--rc-accent);
@@ -36,9 +37,9 @@
 }
 .dyt-rc[dir=rtl],.dyt-rc:lang(ar){--rc-font:'Readex Pro','IBM Plex Sans Arabic','Noto Sans Arabic',system-ui,sans-serif}
 .dyt-rc[data-theme=light]{
-  --rc-bg:#F3F3F5; --rc-surface:#FFFFFF; --rc-surface-2:#F7F7F9;
+  --rc-bg:var(--rcg-bg,#F3F3F5); --rc-surface:var(--rcg-surface,#FFFFFF); --rc-surface-2:var(--rcg-surface-2,#F7F7F9);
   --rc-text:#0B0B0D; --rc-muted:#55555E; --rc-faint:#86868F;
-  --rc-line:rgba(11,11,13,.09); --rc-line-2:rgba(11,11,13,.16);
+  --rc-line:var(--rcg-line,rgba(11,11,13,.09)); --rc-line-2:var(--rcg-line-2,rgba(11,11,13,.16));
   --rc-accent:#E5141B; --rc-accent-2:#A30008; --rc-on-accent:#FFFFFF;
   --rc-up:#C21017; --rc-down:#D92D20; --rc-warn:#B45309; --rc-info:#55555E;
   --rc-status:#0B0B0D; --rc-on-status:#FFFFFF;
@@ -64,7 +65,7 @@
 [dir=rtl] .rc-flip{transform:scaleX(-1)}
 
 /* ---------- Ticket ---------- */
-.rc-ticket{position:relative;background:var(--rc-surface);border-radius:var(--rc-radius);border:1px solid var(--rc-line);overflow:hidden;isolation:isolate;
+.rc-ticket{-webkit-backdrop-filter:var(--rc-blur,none);backdrop-filter:var(--rc-blur,none);position:relative;background:var(--rc-surface);border-radius:var(--rc-radius);border:1px solid var(--rc-line);overflow:hidden;isolation:isolate;
   box-shadow:0 30px 60px -30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.02)}
 .rc-ticket::before{ /* halo de statut */
   content:"";position:absolute;inset:-40% -20% auto;height:70%;z-index:-1;

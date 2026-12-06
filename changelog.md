@@ -76,6 +76,12 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.9.7 — Reçu en verre
+
+- Matière « Liquid Glass » : la page du reçu laisse voir le fond vivant ; le ticket, le bouton « Partager » et les boutons du haut deviennent des plaques de verre (blanc 9 %, filet, flou 22 px) ; en clair, ticket blanc à 84 % pour rester lisible.
+- Mécanisme : `css/dyt-receipt.css` lit des entrées `--rcg-*` (repli = valeurs exactes du kit) et `--rc-blur` ; `css/amv-glass.css` §23 les pose. Le reçu est dans un shadow root : seules les variables le traversent.
+- Matière « Amvora » : reçu du kit inchangé, toujours comparé pixel par pixel (`tests/ux/receipt-kit.test.mjs` passe `mat: 'plain'`, nouvelle option `mat` de `openApp`).
+
 ## 20.9.6 — Champ montant
 
 - Envoi / retrait : le champ montant est une seule plaque de verre (le champ transparent dedans), « Max » devient une petite pilule claire (avant : double plaque et carré rouge sombre).
