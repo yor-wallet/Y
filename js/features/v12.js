@@ -125,7 +125,20 @@ const V12 = (() => {
   function init(){
     buildNav(); watchNav();
     const nv = document.getElementById('bottom-nav'); if (nv) nv.__bound = true;
-    document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#bottom-nav [data-nav]'); if (a){ e.preventDefault(); R.go(a.getAttribute('data-nav')); } });
+    /* 20.9.13 — onglets : l'écran change au toucher (pointerdown), sans attendre le relâchement ; le clic qui suit est absorbé. Souris : clic normal. */
+    let fastAt = 0, fastKey = '';
+    document.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' || e.button > 0) return;
+      const a = e.target.closest && e.target.closest('#bottom-nav [data-nav]'); if (!a) return;
+      const k = a.getAttribute('data-nav'); fastAt = Date.now(); fastKey = k;
+      if (k !== R.current()) R.go(k);
+    }, true);
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('#bottom-nav [data-nav]'); if (!a) return;
+      e.preventDefault();
+      if (fastKey && Date.now() - fastAt < 900 && a.getAttribute('data-nav') === fastKey){ fastKey = ''; return; }
+      R.go(a.getAttribute('data-nav'));
+    });
     document.addEventListener('click', e => { const l = e.target.closest && e.target.closest('[data-v12-lang]'); if (l){ e.preventDefault(); setLang(l.getAttribute('data-v12-lang')); } });
   }
   return { vt, init, onScreen, buildNav };

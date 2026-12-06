@@ -1,3 +1,10 @@
+# Amvora 20.9.13 — navigation plus rapide
+
+- **Demande du propriétaire (06/12)** : adapter la maquette DYT à l'application (elle y est déjà : Réglages → Apparence → style DYT ; aucune donnée factice de la maquette n'est affichée, tout vient du serveur) et accélérer la navigation et les gestes.
+- Barre d'onglets : l'écran change dès le toucher (`pointerdown` tactile), sans attendre le relâchement ; le clic qui suit est absorbé ; à la souris, le clic reste normal.
+- Ressorts plus courts d'environ 27 % : écrans 414 → 302 ms, feuilles 398 → 286 ms, contrôles 301 → 230 ms (aucun rebond ajouté).
+- Test : `tests/ux/fast-tap.test.mjs` (41 suites).
+
 # Amvora 20.9.12 — bouton « Convertir le crédit OMR en USDT » (administrateur)
 
 - **Demande du propriétaire (06/12)** : un bouton qui échange le crédit du compte principal (OMR) en USDT.

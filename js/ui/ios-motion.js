@@ -36,10 +36,10 @@ const IOS = (() => {
   /* 16.0.0 — one motion system (docs/mouvement/AUDIT.md): every animation of the app takes one of these springs.
      No strong bounce anywhere: the most playful spring overshoots by less than 2 %. */
   const SPR = {
-    smooth: spring(.5, 1),          /* sheets, present / dismiss, scale-back: critically damped */
-    push: spring(.52, 1),           /* push / pop between screens: the UIKit navigation spring */
-    snappy: spring(.34, .9),        /* controls, spring-back after a touch: 0.15 % overshoot */
-    bouncy: spring(.42, .8),        /* « gentle »: switches, confirmations, badges — 1.5 % overshoot (was 8 % before 16.0.0) */
+    smooth: spring(.36, 1),          /* sheets, present / dismiss, scale-back: critically damped */
+    push: spring(.38, 1),           /* push / pop between screens: the UIKit navigation spring */
+    snappy: spring(.26, .9),        /* controls, spring-back after a touch: 0.15 % overshoot */
+    bouncy: spring(.34, .8),        /* « gentle »: switches, confirmations, badges — 1.5 % overshoot (was 8 % before 16.0.0) */
     press: spring(.16, 1)           /* the touch going down: immediate, no overshoot */
   };
   SPR.gentle = SPR.bouncy;
