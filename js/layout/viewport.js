@@ -45,14 +45,33 @@ const ViewportEngine = (() => {
   function onFocusIn(e){
     const el = e.target;
     if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+    /* clavier : « Suivant » tant qu'il reste un champ, « OK » au dernier (le champ qui n'a pas d'avis explicite) */
+    try {
+      if (el.tagName === 'INPUT' && !el.hasAttribute('enterkeyhint') && !/^(checkbox|radio|button|submit|hidden|file|range)$/.test(el.type)){
+        const f = el.form || el.closest('.screen') || document;
+        const all = [...f.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled])')].filter(i => i.offsetParent);
+        el.setAttribute('enterkeyhint', all.indexOf(el) < all.length - 1 ? 'next' : 'done');
+      }
+    } catch(err){}
     setTimeout(() => { try { el.scrollIntoView({ block:'center', behavior:'smooth' }); } catch(err){} }, 120);
   }
+  /* iOS laisse parfois la fenêtre visuelle décalée (gauche / droite / haut) après le clavier : on la ramène à zéro */
+  function recenter(){
+    try {
+      const dx = (vv && vv.offsetLeft) || window.scrollX, dy = (vv && vv.offsetTop) || 0;
+      if (Math.abs(dx) > 0.5 || (dy > 0.5 && !kbOpen)) window.scrollTo(0, window.scrollY && !kbOpen ? 0 : window.scrollY);
+      const se = document.scrollingElement; if (se && se.scrollLeft) se.scrollLeft = 0;
+    } catch(err){}
+  }
+  function onFocusOut(){ setTimeout(recenter, 160); setTimeout(recenter, 450); }
   function init(){
     setVH();
     window.addEventListener('resize', onViewportChange, { passive:true });
     window.addEventListener('orientationchange', onViewportChange);
     if (vv){ vv.addEventListener('resize', onViewportChange); vv.addEventListener('scroll', onViewportChange); }
     document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    window.addEventListener('scroll', () => { const se = document.scrollingElement; if (se && se.scrollLeft) se.scrollLeft = 0; }, { passive:true });
   }
   return { init };
 })();

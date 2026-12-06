@@ -76,6 +76,13 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.9.5 — Clavier et décalage
+
+- Touche du clavier « Suivant » / « OK » posée toute seule sur les champs qui n'en avaient pas.
+- Après la fermeture du clavier, la fenêtre visuelle est ramenée à zéro (plus de décalage à gauche / droite / en haut sur iPhone) ; tout défilement horizontal de la page est annulé.
+- Mesure : 33 écrans à 390 et 320 px, aucun débordement, aucun champ sous 16 px.
+- Reçu : reste fidèle au kit (test pixel par pixel), le passage en verre a été essayé puis retiré.
+
 ## 20.9.4 — Verre : boutons pilules, tuiles Télécom, plaques oubliées
 
 - Boutons (`.btn`, `.mq-btn`, `.act`, `.chip`…) : pilule de la maquette partout (50 px, rayon 99, dégradé de marque) ; ils restaient à 12/18 px car §6 n'avait pas `!important`.
