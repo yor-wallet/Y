@@ -13,7 +13,7 @@ Lire d'abord `.claude/skills/om-wallet/SKILL.md` (règles non négociables du pr
 ```bash
 node tools/build.mjs                    # index.src.html -> index.html + js/app.js + css/app.css (minifiés). À relancer après toute modif JS/CSS/HTML
 node tests/ux/<nom>.test.mjs            # une suite (Chromium + Playwright, serveur statique local, faux Supabase) ; à lancer depuis la racine du dépôt
-ls tests/ux/*.test.mjs | xargs -P 4 -I{} node {}   # toutes les suites (43), 4 en parallèle
+ls tests/ux/*.test.mjs | xargs -P 4 -I{} node {}   # toutes les suites (44), 4 en parallèle
 node brand/amvora-kit/render.mjs        # maîtres de l'icône : SVG -> PNG 1024 (Chromium)
 python3 -I brand/make_amvora_icon.py    # les 42 fichiers d'icône servis (PWA, favicons, Android, démarrage iPhone) ; Pillow + numpy
 ```

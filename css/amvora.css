@@ -23,11 +23,11 @@ html:root:root:root:root:root:root[data-skin="amvora"][data-theme="light"]{--amv
   --text:#0B0B0D!important;--text-2:#55555E!important;--text-3:#6E6E78!important;--ink:#0B0B0D!important;--lt-ink:#0B0B0D!important;--lt-ink2:#55555E!important;--lt-ink3:#6E6E78!important;--ios-label:#0B0B0D!important;--ios-label2:#55555E!important;--w-ink:#0B0B0D!important;--w-ink2:#55555E!important;--om-text:#0B0B0D!important;--om-text-2:#55555E!important;
   --line:rgba(10,13,20,.08)!important;--sep:rgba(10,13,20,.08)!important;--border:rgba(10,13,20,.08)!important;--lt-edge:rgba(10,13,20,.1)!important;--w-line:rgba(10,13,20,.1)!important;--w-stroke:rgba(10,13,20,.1)!important;--om-border-glass:rgba(10,13,20,.1)!important;
   --glass:rgba(255,255,255,.34);--glass-2:rgba(255,255,255,.52);--glass-3:rgba(255,255,255,.72);--rim:rgba(255,255,255,.95);--rim-b:rgba(255,255,255,.35);--gshadow:0 10px 30px -14px rgba(60,10,12,.35);--line-2:rgba(10,13,20,.14);
-  --up:#FF8A80;--down:#F04438;--warn:#F79009;--i26-glass:rgba(255,255,255,.72);--i26-glass-hi:rgba(255,255,255,.62)}
+  --up:#C2362D;--down:#A8160F;--warn:#F79009;--i26-glass:rgba(255,255,255,.72);--i26-glass-hi:rgba(255,255,255,.62)}
 html:root:root:root:root:root:root[data-skin="amvora"][data-theme="dark"]{--amv-acc:#FF3B3B;--page:#050506;--bg:#060607!important;--canvas:#060607!important;--bg-2:#0E0E10!important;--grouped:#0E0E10!important;
   --text:#F4F6FB!important;--text-2:#A9B1C2!important;--text-3:#8B94A6!important;--line:rgba(255,255,255,.08)!important;--sep:rgba(255,255,255,.08)!important;--border:rgba(255,255,255,.08)!important;
   --glass:rgba(255,255,255,.06);--glass-2:rgba(255,255,255,.1);--glass-3:rgba(255,255,255,.16);--rim:rgba(255,255,255,.32);--rim-b:rgba(255,255,255,.06);--gshadow:0 18px 40px -18px rgba(0,0,0,.9);--line-2:rgba(255,255,255,.15);
-  --up:#FF8A80;--down:#F04438;--warn:#F79009}
+  --up:#FF8A80;--down:#FF6B63;--warn:#F79009}
 
 /* ==========================================================================================================================
    20.9.0 — DERNIERS JETONS DE L'ANCIENNE CHARTE. Les blocs ci-dessus repeignent les fonds, les textes et les traits, mais une
@@ -37,8 +37,8 @@ html:root:root:root:root:root:root[data-skin="amvora"][data-theme="dark"]{--amv-
    Le signe d'un montant est déjà dit par « + » ou « − » et par sa place : la teinte n'a pas à redire ce que le signe dit.
    ========================================================================================================================== */
 html:root:root:root:root:root:root:root[data-skin="amvora"][data-theme="dark"]{
-  --lt-pos:#FF8A80!important;--lt-neg:#F04438!important;--lt-chip-up:#2A0E10!important;--lt-chip-dn:#3A1416!important;
-  --ios-green:#FF8A80!important;--ios-red:#F04438!important;--ios-orange:#F79009!important;
+  --lt-pos:#FF8A80!important;--lt-neg:#FF6B63!important;--lt-chip-up:#2A0E10!important;--lt-chip-dn:#3A1416!important;
+  --ios-green:#FF8A80!important;--ios-red:#FF6B63!important;--ios-orange:#F79009!important;
   --ios-tint-text:#FF3B3B!important;--ios-tint-soft:rgba(255,59,59,.15)!important;
   --lt-active:#FF3B3B!important;--st-wait:#F79009!important;--w-warn:#F79009!important;
   --lt-hero:radial-gradient(90% 75% at 50% -10%,rgba(229,20,27,.26) 0%,rgba(229,20,27,.07) 46%,transparent 74%)!important}
@@ -86,8 +86,8 @@ html:root:root:root:root:root:root:root:root:root:root[data-skin="amvora"] body 
 html:root:root:root:root:root:root:root:root:root:root[data-skin="amvora"] body #bottom-nav .nav-item[aria-current="page"] .nav-ic svg{transform:translateY(-1px) scale(1.08)!important}
 
 /* ---------- 5. écrans « maquette » : variables Amvora, solde centré, actions ---------- */
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--bg:#F3F3F5!important;--surface:#FFFFFF!important;--surface-2:rgba(255,255,255,.62)!important;--line:rgba(10,13,20,.08)!important;--line-2:rgba(10,13,20,.14)!important;--text:#0B0B0D!important;--muted:#55555E!important;--faint:#8A8A93!important;--accent:#E5141B!important;--on-accent:#fff!important;--up:#FF8A80!important;--down:#F04438!important;--warn:#F79009!important}
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-theme="dark"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--bg:#060607!important;--surface:#121214!important;--surface-2:rgba(255,255,255,.1)!important;--line:rgba(255,255,255,.08)!important;--line-2:rgba(255,255,255,.15)!important;--text:#F4F6FB!important;--muted:#A9B1C2!important;--faint:#6F788B!important;--accent:#FF3B3B!important;--on-accent:#fff!important;--up:#FF8A80!important;--down:#F04438!important;--warn:#F79009!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-theme="light"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--bg:#F3F3F5!important;--surface:#FFFFFF!important;--surface-2:rgba(255,255,255,.62)!important;--line:rgba(10,13,20,.08)!important;--line-2:rgba(10,13,20,.14)!important;--text:#0B0B0D!important;--muted:#55555E!important;--faint:#6A6A73!important;--accent:#E5141B!important;--on-accent:#fff!important;--up:#C2362D!important;--down:#A8160F!important;--warn:#F79009!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-theme="dark"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--bg:#060607!important;--surface:#121214!important;--surface-2:rgba(255,255,255,.1)!important;--line:rgba(255,255,255,.08)!important;--line-2:rgba(255,255,255,.15)!important;--text:#F4F6FB!important;--muted:#A9B1C2!important;--faint:#98A1B4!important;--accent:#FF3B3B!important;--on-accent:#fff!important;--up:#FF8A80!important;--down:#FF6B63!important;--warn:#F79009!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq::before{background:radial-gradient(120% 60% at 50% -10%,rgba(229,20,27,.12),transparent 60%)!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq :is(.mq-link,.mq-eyebrow,.mq-h1 em,.mq-chip-acc){color:var(--accent)!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-chip-acc{background:rgba(229,20,27,.12)!important}

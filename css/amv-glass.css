@@ -587,3 +587,6 @@ html:root:root:root:root:root:root:root:root:root[data-theme="light"][data-mat="
 html:root:root:root:root:root:root:root:root:root[data-theme="light"] body .st-pending{color:#8A3F07!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body .k-id,
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body .k-id *{color:rgba(255,255,255,.76)!important}
+/* amber « En cours », liens rouges et textes des boutons en thème clair, matière « Amvora » (20.9.14 → 30.1.1.0) */
+html:root:root:root:root:root:root:root:root:root[data-theme="light"][data-mat="plain"] body :is(.mq-link,.mq-pi-link,button.mq-link){color:#B30F16!important}
+html:root:root:root:root:root:root:root:root:root[data-theme="light"][data-mat="plain"] body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-link{color:#B30F16!important}

@@ -1,3 +1,11 @@
+# Amvora 30.1.1.0 — qualité mesurée sur tous les écrans
+
+- **Demande du propriétaire (06/12)** : une mise à jour « 30.1.1.X » ; numérotation à quatre chiffres : 30.1.1.0 est la première livraison de cette série, les suivantes feront 30.1.1.1, 30.1.1.2…
+- **Aucune erreur sur aucun écran** : nouveau balayage `tests/ux/all-screens.test.mjs` — les 73 écrans enregistrés s'ouvrent sans erreur de page ni erreur console, jamais vides, en trois combinaisons (français sombre verre, arabe clair verre, anglais sombre matière « Amvora »). Il trouve seul les écrans ajoutés (`R.register`) ; vérifié en cassant volontairement un écran (le test devient rouge).
+- **Lisibilité, matière « Amvora » et style DYT** : rouge « baisse » (4,39 → plus de 7:1 en sombre), rouge et vert « baisse / hausse » plus foncés en clair, gris secondaires, liens rouges en clair : tous au-dessus de 4,5:1 (WCAG AA).
+- Rien d'autre n'a changé : même interface, mêmes données ; la numérotation est la seule rupture (`APP.version` = `30.1.1.0`, cache `fp-shell-v30.1.1.0`). Aucune autre partie du code ne lit le format du numéro.
+- 44 suites.
+
 # Amvora 20.9.14 — alertes du téléphone demandées d'office, textes plus lisibles
 
 - **Demande du propriétaire (06/12)** : corriger les erreurs, rendre tous les textes (page de présentation comprise) faciles à lire, donner accès aux notifications système du téléphone « par force », et une notification plus un e-mail.
