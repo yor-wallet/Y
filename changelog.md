@@ -1,3 +1,8 @@
+# Amvora 35.0.0.0 — saut de numérotation
+
+- **Demande du propriétaire (06/12)** : « Sauter au 35.0.0.0 ». La série 30.1.1.x s'arrête à 30.1.1.0 ; la numérotation reprend à 35.0.0.0 (les suivantes : 35.0.0.1, 35.0.0.2…).
+- Seul le numéro change (`APP.version` = `35.0.0.0`, cache `fp-shell-v35.0.0.0`) : même interface, mêmes données, même code. Les applications installées se mettent à jour d'elles-mêmes (le numéro diffère de celui annoncé par `sw.js`).
+
 # Amvora 30.1.1.0 — qualité mesurée sur tous les écrans
 
 - **Demande du propriétaire (06/12)** : une mise à jour « 30.1.1.X » ; numérotation à quatre chiffres : 30.1.1.0 est la première livraison de cette série, les suivantes feront 30.1.1.1, 30.1.1.2…
