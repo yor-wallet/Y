@@ -38,13 +38,8 @@ const KitSettings = (() => {
   glassApply(glassGet());
   const SUPPORT = 'yordigitalefinance@gmail.com';
   /* coloured icon squares (30 px, 7 px corners, white glyph) */
-  const SQ_DYT = { gray: '#8E8E93', blue: '#0088FF', green: '#34C759', red: '#FF383C', orange: '#FF8D28', purple: '#6155F5', teal: '#00C3D0', lime: '#D7E600' };   /* 18.1.0: the colours of the owner's 06_reglages-profil */
-  /* 20.9.0 — sous Amvora, les huit carrés ne sont plus ceux d'iOS (bleu, vert, violet, cyan, citron vert) : la marque n'a qu'une famille.
-     Ils gardent leur rôle — huit repères qu'on distingue d'un coup d'œil — mais sur une seule échelle, du rouge profond au gris ardoise,
-     plus l'unique orangé d'attente. Les noms des clés ne bougent pas : chaque ligne des réglages garde le sien. */
-  const SQ_AMV = { gray: '#55555E', blue: '#8B94A6', green: '#E5141B', red: '#F04438', orange: '#F79009', purple: '#A30008', teal: '#6F788B', lime: '#FF3B3B' };
-  const sq = (c, ic) => { const dyt = document.documentElement.getAttribute('data-skin') === 'dyt';
-    return '<span class="kr-i" style="background:' + (dyt ? SQ_DYT : SQ_AMV)[c] + (dyt && c === 'lime' ? ';color:#090909' : '') + '">' + icon(ic, 17) + '</span>'; };
+  const SQ = { gray: '#8E8E93', blue: '#0088FF', green: '#34C759', red: '#FF383C', orange: '#FF8D28', purple: '#6155F5', teal: '#00C3D0', lime: '#D7E600' };   /* 18.1.0: the colours of the owner's 06_reglages-profil */
+  const sq = (c, ic) => '<span class="kr-i" style="background:' + SQ[c] + (c === 'lime' ? ';color:#090909' : '') + '">' + icon(ic, 17) + '</span>';
   const row = (c, ic, title, o) => { o = o || {}; if (o.plain) return '<div class="kr kr-plain no-ic"><span class="kr-t">' + escapeHtml(title) + '</span><span class="kr-v ltr">' + escapeHtml(o.value || '') + '</span></div>';
     const attr = o.nav ? ' data-nav="' + o.nav + '"' : o.k ? ' data-k="' + o.k + '"' : o.px ? ' data-px="' + o.px + '"' : o.action ? ' data-action="' + o.action + '"' : '';
     return '<button type="button" class="kr"' + attr + (o.copy ? ' data-copy="' + escapeHtml(o.copy) + '"' : '') + '>' + (c ? sq(c, ic) : '') + '<span class="kr-t">' + escapeHtml(title) + '</span>' +
@@ -62,10 +57,7 @@ const KitSettings = (() => {
     const notifsOn = setts.notifications !== false, vibOn = setts.vibration !== false, txOn = sec.transactionConfirmationRequired !== false;
     let h = '<div class="screen-body set-body kit-set">' +
       (opts.tab ? '<h1 class="ks-large">' + escapeHtml(k('profile')) + '</h1>' : '<div class="w-title lt-title"><button class="w-sq" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 22) + '</span></button><h1>' + escapeHtml(t('settings.title')) + '</h1><span class="w-sp"></span></div>') +
-      '<section class="k-me dyt-me-card"><button type="button" class="k-me-go" data-nav="profile">' + /* 20.9.0 — sans photo, ce sont les initiales de la personne, comme partout ailleurs dans l'application (pxAvatar).
-       La mascotte DYT tenait cette place : ce n'est pas une illustration ici, c'est l'emplacement d'identité de quelqu'un,
-       et la maquette du propriétaire n'a pas de mascotte. Elle reste sur le site et l'accueil, où le propriétaire l'a voulue. */
-      (typeof pxAvatar === 'function' ? pxAvatar(p) : '<span class="px-ava">' + escapeHtml((typeof pxInitials === 'function' ? pxInitials(p) : '')) + '</span>') +
+      '<section class="k-me dyt-me-card"><button type="button" class="k-me-go" data-nav="profile">' + (p.photo && typeof pxAvatar === 'function' ? pxAvatar(p) : '<span class="px-ava k-mascot"><img src="assets/brand/dyt-mascotte-avatar.webp" alt="" width="64" height="64" decoding="async"></span>') +
         '<span class="k-me-body"><b class="k-name">' + escapeHtml(name) + (verified ? ' <span class="k-badge">' + escapeHtml(k('verified')) + '</span>' : '') + (isAdmin ? ' <span class="k-ad">ADMIN</span>' : '') + '</b>' + (p.email ? '<small class="ltr" dir="ltr">' + escapeHtml(p.email) + '</small>' : '') + '</span><span class="kr-chev dir-flip">' + icon('chev', 16) + '</span></button>' +
         '<div class="k-me-foot"><button type="button" class="k-id ltr" data-action="copy" data-copy="' + escapeHtml(yid) + '" aria-label="' + escapeHtml(k('copy') + ' ' + yid) + '"><span>Amvora ID · ' + escapeHtml(yid) + '</span>' + icon('copy', 13) + '</button></div></section>';
     /* 18.1.0 — groups, rows, colours and order of the owner's 06_reglages-profil; every row opens a real page or sheet */
@@ -97,22 +89,7 @@ const KitSettings = (() => {
   function openLook(){
     const cur = savedThemeMode();
     const cards = ['system', 'light', 'dark'].map(m => '<button type="button" class="ks-th" data-th="' + m + '" aria-pressed="' + (cur === m) + '">' + phone(m) + '<b>' + escapeHtml(modeName(m)) + '</b><span class="ks-dot">' + (cur === m ? icon('check', 14) : '') + '</span></button>').join('');
-    /* 20.3.0 — Style: Amvora (default) or the previous look.
-       20.9.0 — on lit l'attribut plutôt que AMV.on() : depuis la matière « Liquid Glass », AMV.on() dit si la GALAXIE tourne,
-       pas quelle peau est choisie (sous le verre la galaxie se tait, mais la peau reste Amvora). */
-    const skinOn = document.documentElement.getAttribute('data-skin') !== 'dyt', styleT = LANG === 'ar' ? 'النمط' : LANG === 'fr' ? 'Style' : 'Style';
-    const styleBlock = '<h3 class="ks-p" style="margin:16px 4px 8px;font-weight:600">' + styleT + '</h3><div class="ks-list">' + [['amvora', 'Amvora'], ['dyt', 'DYT']].map(([v, n]) => '<button type="button" class="ks-opt" data-skin-set="' + v + '" aria-pressed="' + ((v === 'amvora') === skinOn) + '"><span class="ks-ot"><b>' + n + '</b></span>' + tick((v === 'amvora') === skinOn) + '</button>').join('') + '</div>';
-    /* 20.9.0 — Matière : « Liquid Glass » (la maquette du propriétaire, par défaut) ou l'aspect Amvora d'avant.
-       Le bloc n'apparaît que sous la peau Amvora : la matière ne se pose pas sur le style DYT, qui reste exactement lui-même. */
-    const glassOn = document.documentElement.getAttribute('data-mat') === 'glass';
-    const matT = LANG === 'ar' ? 'المادة' : LANG === 'fr' ? 'Matière' : 'Material';
-    const matSub = LANG === 'ar' ? 'زجاج سائل فوق خلفية حيّة' : LANG === 'fr' ? 'Verre liquide sur un fond vivant' : 'Liquid glass over a living backdrop';
-    const matBlock = '<h3 class="ks-p" style="margin:16px 4px 8px;font-weight:600">' + matT + '</h3><div class="ks-list">'
-      + [['glass', 'Liquid Glass', matSub], ['plain', 'Amvora', '']].map(([v, n, sub]) => '<button type="button" class="ks-opt" data-mat-set="' + v + '" aria-pressed="' + ((v === 'glass') === glassOn) + '"><span class="ks-ot"><b>' + n + '</b>'
-        + (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</span>' + tick((v === 'glass') === glassOn) + '</button>').join('') + '</div>';
-    const close = sheet(k('look'), '<div class="ks-ths">' + cards + '</div>' + styleBlock + (skinOn ? matBlock : ''));
-    document.querySelectorAll('#ov-root [data-skin-set]').forEach(b => { b.onclick = () => { const v = b.getAttribute('data-skin-set'); if (typeof AMV !== 'undefined') AMV.set(v); close(); }; });
-    document.querySelectorAll('#ov-root [data-mat-set]').forEach(b => { b.onclick = () => { const v = b.getAttribute('data-mat-set'); if (typeof AMVGlass !== 'undefined') AMVGlass.set(v); close(); }; });
+    const close = sheet(k('look'), '<div class="ks-ths">' + cards + '</div>');
     document.querySelectorAll('#ov-root .ks-th').forEach(b => { b.onclick = async () => {
       const th = b.getAttribute('data-th'), prev = savedThemeMode(); if (th === prev) return;
       const swap = () => { applyTheme(th); };

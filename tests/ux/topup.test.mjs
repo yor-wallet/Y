@@ -14,8 +14,8 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
   console.log('\n[administrateur — français]');
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true });
   await ok('l’accueil propose « Crédit » à l’administrateur', async () => {
-    assert.deepEqual(await page.$$eval('#home .gl-acts > [data-nav]', a => a.map(b => b.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange', 'topup', 'admin-transfer']);
-    await page.click('#home .gl-acts > [data-nav="topup"]'); await wait(800); assert.equal(await cur(page), 'topup');
+    assert.deepEqual(await page.$$eval('#home .mq-actions > [data-nav]', a => a.map(b => b.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange', 'topup', 'admin-transfer']);
+    await page.click('#home .mq-actions > [data-nav="topup"]'); await wait(800); assert.equal(await cur(page), 'topup');
     assert.deepEqual(await page.$$eval('#topup [data-tp-op]', a => a.map(b => b.textContent.trim())), ['Ooredoo', 'Omantel', 'Vodafone']);
   });
   await ok('champs faux : messages clairs, rien n’est envoyé', async () => {
@@ -106,7 +106,7 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
   console.log('\n[utilisateur ordinaire · TID déjà utilisé]');
   let a = await openApp(browser, url, { lang: 'fr', settle: 900 });
   await ok('un utilisateur ordinaire ne voit pas « Crédit » et ne peut pas ouvrir l’écran', async () => {
-    assert.deepEqual(await a.page.$$eval('#home .gl-acts > [data-nav]', x => x.map(b => b.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange']);
+    assert.deepEqual(await a.page.$$eval('#home .mq-actions > [data-nav]', x => x.map(b => b.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange']);
     await a.page.evaluate(() => R.go('topup', { force: true })); await wait(900); assert.equal(await cur(a.page), 'home');
   });
   await a.ctx.close();

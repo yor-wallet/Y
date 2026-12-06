@@ -70,7 +70,7 @@ const R = (() => {
     const hideNav = /^settings|^banks-add|^contact-add|^cards-add|^login|^signup|^reset|^devices|^sessions|^processing|^exchange$|^receipt$/.test(id);   /* 12.12.0 + 19.1.0 (board 05/06 without tab bar): the send animation is full-screen, nothing else to tap */
     if (nav) nav.hidden = hideNav;
     const m = document.getElementById('main'); if (m) m.classList.toggle('no-nav', hideNav);
-    const key = typeof AmvUI !== 'undefined' ? AmvUI.navKey(id, NAV_KEYS[id]) : NAV_KEYS[id];   /* 20.4.0: Amvora tab bar */
+    const key = NAV_KEYS[id];
     document.querySelectorAll('.nav-item,.side-item').forEach(a => {
       const on = !!key && a.getAttribute('data-nav') === key;
       if (a.classList.contains('side-item')) a.classList.toggle('active', on);

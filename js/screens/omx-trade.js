@@ -334,10 +334,6 @@ const OMXTrade = (() => {
     el.textContent = a > 0 && p ? tf('tr.est', { v: S.side === 'BUY' ? omxQty(a / p, S.base) : omxQty(a * p, 'USDT') }) : '';
   }
   function renderSpot(){
-    /* intention d'entrée (coque Amvora : Acheter / Vendre une pièce précise) — appliquée une fois */
-    try { const si = Runtime.spotIntent; if (si){ Runtime.spotIntent = null;
-      if (si.side === 'BUY' || si.side === 'SELL'){ if (si.side !== S.side) S.amt = ''; S.side = si.side; }
-      if (si.base && PAIRS.indexOf(si.base) !== -1 && si.base !== S.base){ S.base = si.base; S.amt = ''; } } } catch(e){}
     const b = S.base, k = OMXMarket.get(b), L = spotLegs(), av = avail(L.fa, L.fn), buy = S.side === 'BUY';
     const tfs = Object.keys(TFS).map(x => '<button class="chip" data-tr-tf="' + x + '" aria-pressed="' + (S.tf === x) + '">' + x + '</button>').join('');
     return top(t('tr.spot'), false) + '<div class="screen-body omx-page tr-page" id="tr-spot">' +
@@ -367,7 +363,7 @@ const OMXTrade = (() => {
   /* ---------- Swap ---------- */
   function swapRate(){ const a = px(S.sw.from), b = px(S.sw.to); return a && b ? a / b : null; }
   function renderSwap(){
-    /* 19.1.0 — Amvora board, screen 05, pixel for pixel (css/dyt-mq.css): « You pay » / « You receive », the flip button over the seam, the 30-second
+    /* 19.1.0 — DYT board, screen 05, pixel for pixel (css/dyt-mq.css): « You pay » / « You receive », the flip button over the seam, the 30-second
        ring, Rate · Fees · Minimum, « Review swap » at the bottom. The flow behind it is unchanged (server price for 30 s at review, PIN, « In progress »
        until the administrator confirms). Coins: official logos (owner's only exception). */
     const s = S.sw, fn = fromNet(s.from), av = avail(s.from, fn), r = swapRate(), a = num(s.amt), I = '!important';
@@ -385,7 +381,7 @@ const OMXTrade = (() => {
         '<div class="mq-top"><span>' + escapeHtml(mqT('receive')) + '</span></div>' +
         '<div class="mq-mid"><span class="mq-big mq-num" id="sw-out" style="color:var(--accent)' + I + '">' + (out != null ? escapeHtml(fmtQ(out)) : '0.00') + '</span>' + tok('to', s.to) + '</div></div>' +
       '<div class="mq-timer"><span class="mq-ring" id="sw-ring"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(245,247,241,.15)" stroke-width="3"/>' +
-        '<circle cx="18" cy="18" r="15" fill="none" stroke="#E5141B" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><b>30</b></span>' +
+        '<circle cx="18" cy="18" r="15" fill="none" stroke="#D0F51D" stroke-width="3" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><b>30</b></span>' +
         '<span>' + escapeHtml(mqT('fixed')) + '</span></div>' +
       '<div class="mq-card mq-quote"><div><span>' + escapeHtml(mqT('rate')) + '</span><span class="mq-num" id="sw-rate-q">' + (r ? escapeHtml(rateTxt(s.from, s.to, r, false)) : '—') + '</span></div>' +
         '<div><span>' + escapeHtml(mqT('fees')) + '</span><span class="mq-num up">0.00 ' + escapeHtml(s.from) + '</span></div>' +

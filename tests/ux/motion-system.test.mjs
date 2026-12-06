@@ -31,7 +31,7 @@ const entrances = (page, id) => page.evaluate(id => {
 const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? +m[1] : 1; };
 
 {
-  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', touch: true, settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { touch: true, settle: 900 });
   console.log('\n[touch, motion on]');
 
   await ok('after start-up the current tab is highlighted at once (the bar used to be rebuilt after the router marked it: no pill until the first navigation)', async () => {
@@ -76,7 +76,7 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
     const r = await page.evaluate(() => { const i = document.querySelector('#bottom-nav .nav-ind'), w = document.querySelector('#bottom-nav [data-nav="wallet"]');
       return { pill: i ? getComputedStyle(i).display : 'none', cur: w.getAttribute('aria-current'), color: getComputedStyle(w).color, theme: document.documentElement.getAttribute('data-theme') }; });
     /* 20.1.0: white theme = olive-dark label on the lime lens of the floating capsule ; dark theme = chartreuse label, as the board */
-    assert.equal(r.pill, 'none'); assert.equal(r.cur, 'page'); assert.equal(r.color, r.theme === 'light' ? 'rgb(11, 58, 92)' : 'rgb(143, 203, 245)');
+    assert.equal(r.pill, 'none'); assert.equal(r.cur, 'page'); assert.equal(r.color, r.theme === 'light' ? 'rgb(47, 54, 0)' : 'rgb(208, 245, 29)');
   });
 
   await ok('Swap is a tab: no sideways slide when they open', async () => {
@@ -151,7 +151,7 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
 }
 
 {
-  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', touch: true, reduced: true, settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { touch: true, reduced: true, settle: 900 });
   console.log('\n[reduce motion]');
   await ok('tabs and sheets only fade: nothing moves', async () => {
     const t = await frames(page, () => { document.querySelector('#bottom-nav [data-nav="markets"]').click(); },

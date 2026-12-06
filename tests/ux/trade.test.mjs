@@ -16,7 +16,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 
 {
   console.log('\n[menu principal, Spot en direct, ordre au marché]');
-  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', lang: 'fr', settle: 900, ws: 'live' });
+  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, ws: 'live' });
   await ok('menu principal (14.7.0, image du propriétaire) : barre flottante : Accueil · Marchés · Swap · Portefeuille · Profil', async () => {
     assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.getAttribute('data-nav'))), ['home', 'markets', 'exchange', 'wallet', 'account']);
     assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.textContent.trim())), ['Accueil', 'Marchés', 'Échanger', 'Actifs', 'Compte']);
@@ -86,7 +86,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 }
 {
   console.log('\n[Swap]');
-  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', lang: 'fr', settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900 });
   await page.click('#home .mq-actions > [data-nav="exchange"]'); await wait(900);
   await ok('Swap : De USDT, Vers BTC, Max = solde disponible, estimation en direct', async () => {
     assert.match(await page.locator('#exchange [data-tr="pick-from"]').innerText(), /USDT/);
@@ -118,7 +118,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 }
 {
   console.log('\n[serveur pas encore activé · prix expiré]');
-  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', lang: 'fr', settle: 900, swapOff: true });
+  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, swapOff: true });
   await ok('échange non activé côté serveur : message clair, aucun faux succès', async () => {
     await page.evaluate(() => R.go('exchange', { force: true })); await wait(800);
     await page.fill('#sw-amt', '20'); await page.click('#sw-go'); await wait(800);
@@ -127,7 +127,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(await page.evaluate(() => (window.__rpcLog || []).filter(x => x.name === 'swap_execute').length), 0);
   });
   await ctx.close();
-  const b = await openApp(browser, url, { skin: 'dyt', lang: 'fr', settle: 900, quoteTtl: 2 });
+  const b = await openApp(browser, url, { lang: 'fr', settle: 900, quoteTtl: 2 });
   await ok('prix expiré : plus de bouton Confirmer, un bouton « nouveau prix » qui en redemande un', async () => {
     await b.page.evaluate(() => R.go('exchange', { force: true })); await wait(800);
     await b.page.fill('#sw-amt', '20'); await b.page.click('#sw-go'); await wait(3200);
@@ -143,7 +143,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 }
 {
   console.log('\n[verre, réduction des animations, arabe]');
-  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', lang: 'ar', settle: 900, ws: 'live', reduced: true, theme: 'dark' });
+  const { ctx, page, logs } = await openApp(browser, url, { lang: 'ar', settle: 900, ws: 'live', reduced: true, theme: 'dark' });
   await ok('apparence Noir & Jaune (14.8.0) : fond noir, texte clair, jaune pour l’action principale (texte foncé dessus), onglet courant de la barre en chartreuse (maquette 04, sans pastille)', async () => {
     await page.evaluate(() => R.go('home', { force: true })); await wait(700);
     const r = await page.evaluate(() => {
@@ -155,7 +155,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(r.theme, 'dark');
     assert.equal(r.bg, 'rgb(9, 11, 9)');          /* 17.7.0 maquette DYT */
     assert.equal(r.col, 'rgb(245, 247, 241)');
-    assert.equal(r.tileInk, 'rgb(143, 203, 245)');          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
+    assert.equal(r.tileInk, 'rgb(208, 245, 29)');          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
     assert.equal(r.actBg, 'rgb(28, 33, 29)');                                    /* dark rounded action tiles */
     assert.equal(r.meta, '#000000');
   });
@@ -164,11 +164,11 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
       tile: getComputedStyle(document.querySelector('#bottom-nav .nav-ind')).backgroundImage }));
     assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(247, 248, 251)');   /* 20.1.0: « iOS 26 blanc » light background (css/dyt-light.css) — was ivory in 19.4.0 */ assert.equal(r.col, 'rgb(0, 0, 0)');
-    assert.match(r.tile, /linear-gradient/);   /* hidden indicator: colour no longer asserted (sky blue from 20.2.0) */
+    assert.match(r.tile, /rgba\(215, 230, 0/);
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });
   await ok('sans réglage enregistré, l’application s’ouvre en noir et jaune (sombre par défaut)', async () => {
-    const o = await openApp(browser, url, { skin: 'dyt', lang: 'fr', settle: 700, theme: 'none' });
+    const o = await openApp(browser, url, { lang: 'fr', settle: 700, theme: 'none' });
     const th = await o.page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor }));
     assert.equal(th.t, 'dark'); assert.equal(th.bg, 'rgb(9, 11, 9)');
     await o.ctx.close();

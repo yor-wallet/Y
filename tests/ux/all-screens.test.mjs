@@ -1,5 +1,5 @@
 /* 30.1.1.0 — balayage : chacun des écrans enregistrés s'ouvre sans erreur de page, sans erreur console et jamais vide,
-   dans trois combinaisons (langue, thème, matière) dont l'arabe (RTL). Un nouvel écran est trouvé tout seul (R.register). */
+   dans trois combinaisons (langue, thème) dont l'arabe (RTL). Base 20.1.1 : plus de « matière », seul le style DYT de la maquette. Un nouvel écran est trouvé tout seul (R.register). */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { serve, launch, openApp } from './harness.mjs';
@@ -10,7 +10,7 @@ const skip = new Set(['login','signup','reset','processing']);
 const list = [...ids].filter(i => !skip.has(i));
 assert.ok(list.length > 60, 'les écrans sont bien trouvés');
 const { srv, url } = await serve(); const b = await launch();
-const combos = [['fr','dark','glass'],['ar','light','glass'],['en','dark','plain']];
+const combos = [['fr','dark',''],['ar','light',''],['en','light','']];
 const seen = new Map();
 for (const [lang, theme, mat] of combos){
   const { ctx, page, logs } = await openApp(b, url, { lang, settle: 800, admin: true, theme, mat });

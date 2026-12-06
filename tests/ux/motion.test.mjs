@@ -61,17 +61,19 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       own: [...el.childNodes].filter(n => !(n.classList && n.classList.contains('m-odo'))).map(n => n.textContent).join(''), color: getComputedStyle(el).color }; });
   await ok('solde : il change chiffre par chiffre (les chiffres modifiés glissent), le texte est juste tout de suite, puis tout se pose', async () => {
     await page.evaluate(() => { Runtime.hideBalance = false; R.go('home', { force: true }); }); await wait(1300);
-    assert.match(await page.evaluate(() => document.querySelector('#home [data-omx-total]').textContent), /^[\d,]+\.\d{2}$/, 'the total is the plain number of the mockup (20.9.11), « USD » is its own label');
-    await page.evaluate(() => { const el = document.querySelector('#home [data-omx-total]'); el.textContent = '3,000.50'; });
+    const html0 = await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML);
+    assert.match(html0, /<small>/, 'decimals are in their own element (board: « .68 » in <small>)');
+    await page.evaluate(() => { const el = document.querySelector('#home [data-omx-total]'); el.innerHTML = '$3,000<small>.50</small>'; });
     await wait(80);
     const mid = await odo();
     assert.ok(mid.cells >= 3, 'digits moving: ' + mid.cells); assert.ok(mid.olds >= 1, 'old digits leaving: ' + mid.olds);
-    assert.equal(mid.own, '3,000.50', 'the value under the motion is already the new one'); assert.equal(mid.aria, 'true');
+    assert.equal(mid.own, '$3,000.50', 'the value under the motion is already the new one'); assert.equal(mid.aria, 'true');
     assert.equal(mid.color, 'rgba(0, 0, 0, 0)', 'the text of the app is drawn by the overlay during the motion');
     await wait(900);
     const end = await odo();
     assert.equal(end.cells, 0, 'the overlay is gone'); assert.notEqual(end.color, 'rgba(0, 0, 0, 0)');
-    assert.equal(await page.evaluate(() => document.querySelector('#home [data-omx-total]').textContent), '3,000.50');
+    assert.equal(await page.evaluate(() => document.querySelector('#home [data-omx-total]').textContent), '$3,000.50');
+    assert.match(await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML), /<small>\.50<\/small>/, 'the light decimals are back');
   });
   await ok('liste de marché : une nouvelle série de prix est appliquée sur place (mêmes éléments, pas de réaffichage)', async () => {
     await page.evaluate(() => R.go('markets', { force: true })); await wait(1000);
@@ -96,9 +98,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   await ok('cloche : une notification de plus fait sonner la cloche et sauter la pastille', async () => {
     await page.evaluate(() => R.go('home', { force: true })); await wait(1200);
-    assert.ok(await page.locator('#home .gl-dot').count(), 'there is an unread dot (board 04)');
-    await page.evaluate(() => { const b = document.querySelector('#home .gl-dot'); b.setAttribute('data-n', String((parseInt(b.getAttribute('data-n'), 10) || 0) + 1)); }); await wait(200);
-    assert.equal(await page.locator('#home .gl-dot.lv-pop').count(), 1, 'the dot pops');
+    assert.ok(await page.locator('#home .mq-bell-dot').count(), 'there is an unread dot (board 04)');
+    await page.evaluate(() => { const b = document.querySelector('#home .mq-bell-dot'); b.setAttribute('data-n', String((parseInt(b.getAttribute('data-n'), 10) || 0) + 1)); }); await wait(200);
+    assert.equal(await page.locator('#home .mq-bell-dot.lv-pop').count(), 1, 'the dot pops');
     assert.equal(await page.locator('#home [data-action="notifications"].lv-ring').count(), 1, 'the bell rings');
   });
   await ok('copier : le bouton « copier l’identifiant » confirme par un petit rebond', async () => {
@@ -112,10 +114,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await page.click('#home [data-action="toggle-balance"]');
     await wait(80);
     const mid = await odo();
-    assert.ok(mid.cells >= 4, 'every digit rises: ' + mid.cells); assert.match(mid.own, /^[\d,]+\.\d{2}$/);
+    assert.ok(mid.cells >= 4, 'every digit rises: ' + mid.cells); assert.match(mid.own, /^\$[\d,]+\.\d{2}$/);
     await wait(900);
     assert.equal((await odo()).cells, 0);
-    assert.match(await page.locator('#home [data-omx-total]').textContent(), /^[\d,]+\.\d{2}$/);
+    assert.match(await page.locator('#home [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
   });
   /* 16.5.1 (owner, 27/11): no animation on the keypad — the digit is typed on contact (pointerdown), once, and nothing pulses */
   await ok('montant de l’échange (19.1.0, maquette 05 : clavier du téléphone) : « Vous recevez » suit la saisie tout de suite, sans pulsation', async () => {

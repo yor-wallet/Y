@@ -11,9 +11,7 @@ function accountRow(a, hide){
     '<div class="item-body"><div class="item-title">' + escapeHtml(name) + '</div><div class="item-sub">' + a.currency + '</div></div>' +
     '<div class="item-right"><div class="item-amount">' + escapeHtml(bal) + '</div></div></div>';
 }
-/* 20.9.11 — what ONE operation says about itself (name, direction, amount, real status), shared by the list row (txRow) and the row of the
-   glass home (omx.js glTxRow): the status rules live here once — a completed operation is the normal case, everything else keeps its visible state. */
-function txParts(tx){
+function txRow(tx, mask){
   const credit = tx.direction === 'IN';
   const iconName = tx.type === 'CRYPTO_BUY' ? 'arrowDownRight' : tx.type === 'CRYPTO_SELL' ? 'arrowUpRight' : tx.type === 'CRYPTO_SWAP' ? 'swap' : tx.type === 'CRYPTO_SEND' ? 'send' : tx.type === 'DEPOSIT' ? 'receive' : (credit ? 'receive' : 'send');
   const op = opLabel(tx);
@@ -22,10 +20,8 @@ function txParts(tx){
   const name = party || (op ? op + (tx.asset ? ' · ' + tx.asset : '') : (tx.asset || tx.type));
   const sign = credit ? '+' : '−';
   const amt = tx.asset ? CurrencyEngine.formatCrypto(tx.amount, tx.asset) : CurrencyEngine.format(tx.amount, tx.currency || 'OMR');
-  return { credit, iconName, op, party, name, sign, amt, state: txState(tx.status) };
-}
-function txRow(tx, mask){
-  const { credit, iconName, op, party, name, sign, amt, state } = txParts(tx);
+  /* the REAL status: a completed operation shows no badge (normal case); in progress / failed are always visible and translated */
+  const state = txState(tx.status);
   const sub = '<span class="tx-when">' + escapeHtml(timeAgo(tx.createdAt)) + '</span>' + (party && op ? ' · ' + escapeHtml(op) : '');
   /* 15.2.0: the status has its OWN line in every state. « In progress » / « failed » used to be appended to the one-line sub text (nowrap, ellipsis) and were cut off
      on a 360 px phone — the one thing that must always be visible. */

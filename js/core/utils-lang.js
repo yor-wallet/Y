@@ -69,7 +69,7 @@ function applyTheme(mode){
   document.documentElement.setAttribute('data-theme', eff);
   document.documentElement.setAttribute('data-tone', eff === 'dark' ? 'night' : 'day');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', document.documentElement.getAttribute('data-skin') === 'amvora' ? (eff === 'dark' ? '#050506' : '#F4F4F6') : (eff === 'dark' ? '#000000' : '#FFFFFF'));   /* 20.1.0: the white theme */
+  if (meta) meta.setAttribute('content', eff === 'dark' ? '#000000' : '#FFFFFF');   /* 20.1.0: the white theme */
   /* « Système » suit le téléphone en direct (nuit / jour), sans recharger */
   if (!_themeMq && window.matchMedia){
     try {

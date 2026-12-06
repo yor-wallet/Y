@@ -16,7 +16,7 @@
 /* ---------- tokens ---------- */
 html:root:root{
   --w-bg:#F3F8FE; --w-bg2:#E3F0FD; --w-ink:#0E1B3D; --w-ink2:#5E6E87; --w-ink3:#8B98AD;
-  --w-blue:#1A84F5; --w-blue2:#0D66E8; --w-sky:#55B9FF; --w-sky2:#BFE3FF; --w-pos:#FF8A80; --w-neg:#E5484D; --w-warn:#E59A1A; --w-violet:#7C5CFF;
+  --w-blue:#1A84F5; --w-blue2:#0D66E8; --w-sky:#55B9FF; --w-sky2:#BFE3FF; --w-pos:#16A34A; --w-neg:#E5484D; --w-warn:#E59A1A; --w-violet:#7C5CFF;
   --w-glass:rgba(255,255,255,.58); --w-glass2:rgba(255,255,255,.78); --w-glass3:rgba(255,255,255,.9); --w-stroke:rgba(255,255,255,.95); --w-line:rgba(14,40,90,.08);
   --w-shadow:0 14px 34px -18px rgba(20,80,160,.38),0 2px 6px -2px rgba(20,80,160,.10);
   --w-shadow-lg:0 26px 60px -26px rgba(20,90,180,.45),0 4px 12px -4px rgba(20,80,160,.12);
@@ -71,7 +71,7 @@ html:root:root body :is(.hub-i,.hub-wi,.wd-mi,.tile,.w-tile) svg{color:var(--w-b
 /* solid colour tiles (profile reference) */
 html:root:root body .hub-i.c-blue,html:root:root body .hub-i.c-navy{background:linear-gradient(160deg,#4DB4FF,#1677F2)!important;color:#fff!important}
 html:root:root body .hub-i.c-violet{background:linear-gradient(160deg,#A18BFF,#6B4DFF)!important;color:#fff!important}
-html:root:root body .hub-i.c-green{background:linear-gradient(160deg,#FF6B6B,#A30008)!important;color:#fff!important}
+html:root:root body .hub-i.c-green{background:linear-gradient(160deg,#4FE08A,#16A34A)!important;color:#fff!important}
 html:root:root body .hub-i:is(.c-blue,.c-navy,.c-violet,.c-green) svg{color:#fff!important}
 
 /* ---------- buttons ---------- */
@@ -306,7 +306,7 @@ html:root:root body .toast.w-toast{display:grid;grid-template-columns:38px 1fr;a
   -webkit-backdrop-filter:var(--w-blur)!important;backdrop-filter:var(--w-blur)!important;font-weight:700!important;font-size:15px!important;position:relative;overflow:hidden;animation:wToastIn .6s var(--w-spring) both!important}
 html:root:root[data-theme="dark"] body .toast.w-toast{background:linear-gradient(160deg,rgba(22,46,92,.97),rgba(12,30,64,.94))!important;border-color:rgba(140,190,255,.25)!important}
 .w-toast .w-ti{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--w-grad)}
-.w-toast.success .w-ti,.w-toast.ok .w-ti{background:linear-gradient(160deg,#FF6B6B,#A30008)}
+.w-toast.success .w-ti,.w-toast.ok .w-ti{background:linear-gradient(160deg,#4FE08A,#16A34A)}
 .w-toast.error .w-ti{background:linear-gradient(160deg,#FF8A8E,#E5484D);animation:wShake .5s .25s both}
 .w-toast .w-ti path{stroke-dasharray:30;stroke-dashoffset:30;animation:wDraw .5s .2s ease forwards}
 .w-toast .w-tb{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--w-blue);transform-origin:left;animation:wBar 2.8s linear forwards;opacity:.5}

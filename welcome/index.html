@@ -25,10 +25,9 @@
 <link rel="alternate" hreflang="fr" href="https://y.dy-toure.workers.dev/welcome?lang=fr">
 <link rel="alternate" hreflang="en" href="https://y.dy-toure.workers.dev/welcome?lang=en">
 <link rel="alternate" hreflang="ar" href="https://y.dy-toure.workers.dev/welcome?lang=ar">
-<link rel="preload" href="/assets/fonts/readex/readex-pro-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin media="(min-width:641px)">
 <link rel="preload" href="/assets/fonts/satoshi-900.woff2" as="font" type="font/woff2" crossorigin media="(max-width:640px)">
 <script>(function(){var d=document.documentElement,l=(new URLSearchParams(location.search).get("lang")||"").slice(0,2);if(!/^(en|fr|ar)$/.test(l)){try{l=localStorage.getItem("omw.site.lang")||""}catch(e){l=""}}if(l==="ar"){d.lang="ar";d.dir="rtl"}else if(l==="fr"){d.lang="fr"}})()</script>
-<link rel="stylesheet" href="/css/amvora-fonts.css">
 <link rel="stylesheet" href="/css/dyt-fonts.css">
 <link rel="stylesheet" href="/css/dyt-mq.css">
 <link rel="stylesheet" href="/welcome/site.css">
@@ -37,14 +36,14 @@
 <body>
 <a class="skip" href="#main" data-i="skip">Skip to content</a>
 
-<!-- 19.1.0 — phones (≤ 640 px): the Amvora board, screen 01, pixel for pixel (/css/dyt-mq.css, measured against the board).
+<!-- 19.1.0 — phones (≤ 640 px): the DYT board, screen 01, pixel for pixel (/css/dyt-mq.css, measured against the board).
      The two buttons stay at the top while scrolling (board: « collants au défilement »). Wider screens keep the header and the hero below. -->
 <div id="mq-site">
   <div class="mq mq-nobar mq-site">
-    <img class="mq-waves" src="/assets/brand/amvora-vagues.svg" alt="" aria-hidden="true">
+    <img class="mq-waves" src="/assets/brand/dyt-vagues.svg" alt="" aria-hidden="true">
     <div class="mq-body">
       <div class="mq-row mq-between">
-        <a class="lockup" href="/welcome" aria-label="Amvora"><img class="mq-logo" src="/assets/brand/amvora-mark.svg" alt="" width="32" height="27"><span class="wm">AMVORA</span></a>
+        <a href="/welcome" aria-label="Amvora"><img class="mq-logo" src="/assets/brand/om-logo-horizontal-white.webp" alt="Amvora" width="111" height="26"></a>
         <div class="mq-mini-lang" role="group" aria-label="Langue"><button type="button" lang="ar" data-lang="ar" aria-pressed="false" aria-label="العربية">ع</button><button type="button" data-lang="fr" aria-pressed="false" aria-label="Français">FR</button><button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button></div>
       </div>
       <div class="mq-cta2" id="mq-cta"><a class="mq-btn mq-btn-primary" href="/#/signup"><svg class="mq-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span data-i="cta.signup">Create account</span></a><a class="mq-btn mq-btn-ghost" href="/#/login"><svg class="mq-i flip" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span data-i="cta.login">Sign in</span></a></div>
@@ -52,7 +51,7 @@
       <h1 class="mq-h1" style="margin-top:8px!important" data-i="hero.title" data-html>Your crypto wallet, <em>simple and safe.</em></h1>
       <p class="mq-lead" style="margin-top:8px!important" data-i="hero.lead">Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.</p>
       <div class="mq-mascot" aria-hidden="true">
-        <div class="mq-art"><img src="/welcome/img/amvora-mascotte-portrait.webp" alt="" width="625" height="795" fetchpriority="high" decoding="async"></div>
+        <div class="mq-art"><img src="/welcome/img/dyt-mascotte-portrait.webp" alt="" width="625" height="795" fetchpriority="high" decoding="async"></div>
         <div class="mq-float mq-f1"><span class="mq-dot"></span><span data-i="fl.live">Live prices</span></div>
         <div class="mq-float mq-f2"><span class="mq-ok"><svg class="mq-i" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5 10 17l9-10"/></svg></span><span data-i="fl.ok">Swap confirmed</span></div>
         <div class="mq-float mq-f3"><span data-i="fl.fee">Swap fees</span> <b class="mq-num" style="color:var(--accent)!important">0%</b></div>
@@ -66,7 +65,7 @@
 
 <header class="top" id="top">
   <div class="wrap top-in">
-    <a class="brand lockup" href="/welcome" aria-label="Amvora"><img src="/assets/brand/amvora-mark.svg" alt="" width="40" height="33"><span class="wm">AMVORA</span></a>
+    <a class="brand" href="/welcome" aria-label="Amvora"><img src="/assets/brand/om-logo-horizontal-white.webp" alt="Amvora" width="150" height="43"></a>
     <nav class="nav" aria-label="Menu">
       <a href="#services" data-i="nav.services">Services</a>
       <a href="#markets" data-i="nav.markets">Markets</a>
@@ -92,7 +91,7 @@
 <main id="main">
   <!-- HERO (cahier des charges Amvora : deux actions, mascotte en premier plan, un seul aperçu du wallet, vagues décoratives) -->
   <section class="hero" id="hero">
-    <svg class="hx-waves" aria-hidden="true" focusable="false" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="hxw" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#E5141B" stop-opacity="0"/><stop offset=".18" stop-color="#E5141B" stop-opacity=".11"/><stop offset=".6" stop-color="#FF3B3B" stop-opacity=".33"/><stop offset=".83" stop-color="#FF6B6B" stop-opacity=".69"/><stop offset="1" stop-color="#CF1620" stop-opacity=".08"/></linearGradient></defs><g fill="none" stroke="url(#hxw)" vector-effect="non-scaling-stroke"><path d="M-20 337C166 279 251 286 407 329s219 67 361 3c136-62 221-157 389-103 106 35 194 88 303 44" stroke-width="2"/><path d="M-20 390c166-75 310-58 454-20s249 58 386-9c152-74 221-126 361-75 103 36 191 65 279 30" stroke-width="1.2" opacity=".72"/><path d="M-20 304c130-56 275-51 440-14 163 37 215 57 350-4 144-65 218-146 360-106 100 29 217 95 330 47" opacity=".5"/></g></svg>
+    <svg class="hx-waves" aria-hidden="true" focusable="false" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="hxw" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#c4ef1c" stop-opacity="0"/><stop offset=".18" stop-color="#c4ef1c" stop-opacity=".11"/><stop offset=".6" stop-color="#d0f51d" stop-opacity=".33"/><stop offset=".83" stop-color="#d5fa31" stop-opacity=".69"/><stop offset="1" stop-color="#bddf27" stop-opacity=".08"/></linearGradient></defs><g fill="none" stroke="url(#hxw)" vector-effect="non-scaling-stroke"><path d="M-20 337C166 279 251 286 407 329s219 67 361 3c136-62 221-157 389-103 106 35 194 88 303 44" stroke-width="2"/><path d="M-20 390c166-75 310-58 454-20s249 58 386-9c152-74 221-126 361-75 103 36 191 65 279 30" stroke-width="1.2" opacity=".72"/><path d="M-20 304c130-56 275-51 440-14 163 37 215 57 350-4 144-65 218-146 360-106 100 29 217 95 330 47" opacity=".5"/></g></svg>
     <div class="wrap hx-in">
       <div class="hx-copy">
         <p class="eyebrow"><span class="hx-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Your account in minutes</span></p>
@@ -107,9 +106,9 @@
       </div>
       <div class="hx-art">
         <div class="hx-halo" aria-hidden="true"></div>
-        <svg class="hx-orbit" aria-hidden="true" focusable="false" viewBox="0 0 400 300"><path d="M36 214C-6 170 70 96 190 54s214-34 200 14" fill="none" stroke="#E5141B" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><path d="M382 64c2 10 8 15 18 16-10 2-16 7-18 18-2-11-8-16-18-18 10-1 16-6 18-16z" fill="#FF8A80" transform="translate(-8 -4)"/></svg>
+        <svg class="hx-orbit" aria-hidden="true" focusable="false" viewBox="0 0 400 300"><path d="M36 214C-6 170 70 96 190 54s214-34 200 14" fill="none" stroke="#D0F51D" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/><path d="M382 64c2 10 8 15 18 16-10 2-16 7-18 18-2-11-8-16-18-18 10-1 16-6 18-16z" fill="#E7FF76" transform="translate(-8 -4)"/></svg>
         <figure class="hx-wallet"><img data-shot="home" src="/welcome/img/home-fr.webp" alt="" width="300" height="650" loading="lazy" decoding="async"><figcaption data-i="hero.sample">Preview · Sample data</figcaption></figure>
-        <figure class="hx-mascot"><picture><source media="(max-width:640px)" srcset="/welcome/img/amvora-mascotte-portrait.webp" width="625" height="795"><img src="/welcome/img/amvora-mascotte-crop.webp" alt="" width="750" height="1386" fetchpriority="high" decoding="async"></picture></figure>
+        <figure class="hx-mascot"><picture><source media="(max-width:640px)" srcset="/welcome/img/dyt-mascotte-portrait.webp" width="625" height="795"><img src="/welcome/img/dyt-mascotte-crop.webp" alt="" width="750" height="1386" fetchpriority="high" decoding="async"></picture></figure>
         <div class="hx-float f1"><span class="hx-dot" aria-hidden="true"></span><span data-i="fl.live">Live prices</span></div><div class="hx-float f2"><span class="hx-ok" aria-hidden="true">✓</span><span data-i="fl.ok">Swap confirmed</span></div><div class="hx-float f3"><span data-i="fl.fee">Swap fees</span> <b class="num">0%</b></div>
         <button type="button" class="hx-skip" hidden data-i="hero.skip">Skip intro</button>
       </div>
@@ -259,7 +258,7 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div><span class="lockup"><img src="/assets/brand/amvora-mark.svg" alt="" width="34" height="28" loading="lazy"><span class="wm">AMVORA</span></span>
+    <div><img src="/assets/brand/om-logo-horizontal-white.webp" alt="Amvora" width="130" height="37" loading="lazy">
       <p data-i="ftr.p">Crypto wallet in Arabic, English and French.</p></div>
     <div class="foot-links">
       <a href="/#/login" data-i="cta.login">Sign in</a>

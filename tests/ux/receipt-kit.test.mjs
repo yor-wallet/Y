@@ -1,7 +1,4 @@
-/* Amvora 20.9.0 — le reçu du kit, branché sur les vraies données.
-   RÉFÉRENCE : depuis 20.9.0 le kit du reçu est `brand/amvora-kit/receipt/` (charte Amvora : rouge de marque, fond #050506 / #F3F3F5, Readex Pro).
-   C'est une reprise de `brand/dyt-kit/receipt/` — conservé intact, rien n'est supprimé — avec les seules couleurs, la police et le nom de la marque changés ;
-   le dessin, les mesures et les animations sont ceux du kit d'origine. Le propriétaire a demandé cette nouvelle version du reçu le 05/12/2026.
+/* DYT 19.3.0 — le reçu du kit du propriétaire (brand/dyt-kit), branché sur les vraies données.
    1. FIDÉLITÉ : le composant de l'application (shadow root + css/dyt-receipt.css + js/screens/dyt-receipt.js) est comparé PIXEL PAR PIXEL à la démo ORIGINALE du kit
       (brand/dyt-kit/receipt/*, page propre de même largeur) : 5 types, 4 statuts, FR / EN / AR, sombre et clair — même taille, presque aucun pixel différent.
       Écarts voulus (demande du propriétaire) : 19.3.1 le bloc « Suivi » (frise Soumis / En cours / Confirmé) n'existe plus ; 19.3.2 la pastille d'état, la note sous le ticket et la ligne « Référence » non plus
@@ -16,8 +13,8 @@ const { srv, url } = await serve(); const browser = await launch();
 let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 5).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const KIT = 'brand/amvora-kit/receipt/';
-const BG = { dark: '#050506', light: '#F3F3F5' };
+const KIT = 'brand/dyt-kit/receipt/';
+const BG = { dark: '#090B09', light: '#EEF1E8' };
 /* the text of the receipt (it lives in a shadow root) */
 const txt = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerText : ''; });
 const html = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerHTML : ''; });
@@ -37,11 +34,13 @@ async function diffPng(page, a, b){
 /* the ORIGINAL kit files in a clean page (served by the same server so the very same fonts load) */
 async function refPage(theme){
   const c = await browser.newContext({ viewport: { width: 390, height: 1500 }, deviceScaleFactor: 1 }), p = await c.newPage();
-  const body = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/css/amvora-fonts.css"><style>' + fs.readFileSync(KIT + 'dyt-receipt.css', 'utf8').replace(/@font-face\{[^}]*\}/g, '') +
+  const body = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/css/dyt-fonts.css"><style>' + fs.readFileSync(KIT + 'dyt-receipt.css', 'utf8').replace(/@font-face\{[^}]*\}/g, '') +
     '</style></head><body style="margin:0;background:' + BG[theme] + '"><div style="padding:16px"><div id="rc"></div></div></body></html>';
   await p.route(url + '__ref.html', r => r.fulfill({ contentType: 'text/html', body })); await p.goto(url + '__ref.html');
-  await p.addScriptTag({ content: fs.readFileSync(KIT + 'vendor/qrcode.js', 'utf8') }); await p.addScriptTag({ content: fs.readFileSync(KIT + 'dyt-receipt.js', 'utf8') });
-  await p.evaluate(t => document.documentElement.style.setProperty('--rc-page', t === 'light' ? '#F3F3F5' : '#050506'), theme);
+  await p.addScriptTag({ content: fs.readFileSync(KIT + 'vendor/qrcode.js', 'utf8') }); /* 20.1.1.1 — le nom devient AMVORA (propriétaire, 06/12/2026) : le fichier du kit reste intact ; la référence est renommée EN MÉMOIRE,
+     comme l'application (les références de démonstration « DYT-XX-… » ne changent pas). */
+  await p.addScriptTag({ content: fs.readFileSync(KIT + 'dyt-receipt.js', 'utf8').replace(/\bDYT\b(?!-[A-Z0-9]{2})/g, 'Amvora') });
+  await p.evaluate(t => document.documentElement.style.setProperty('--rc-page', t === 'light' ? '#EEF1E8' : '#090B09'), theme);
   return { c, p };
 }
 const MATRIX = {
@@ -55,7 +54,7 @@ console.log('\n[fidélité au kit — pixel par pixel]');
 for (const key of Object.keys(MATRIX)) {
   const [lang, theme] = key.split('/');
   const { c: rc, p: rp } = await refPage(theme);
-  const { ctx, page, logs } = await openApp(browser, url, { lang, theme, settle: 600, width: 390, height: 1500, mat: 'plain' });
+  const { ctx, page, logs } = await openApp(browser, url, { lang, theme, settle: 600, width: 390, height: 1500 });
   for (const [type, status] of MATRIX[key]) {
     await ok(`${key} · ${type} · ${status}`, async () => {
       await rp.evaluate(([t, st, l, th]) => {
@@ -138,7 +137,7 @@ console.log('\n[données réelles — français]');
     assert.match(t, /−10,000\s*OMR/); assert.match(t, /≈\s*26,01\s*\$/);
     assert.equal(await page.evaluate(() => { const r = document.querySelector('#rcx').shadowRoot.getElementById('rc-root'); return [...r.querySelectorAll('.rc-row')].every(d => d.scrollWidth <= d.clientWidth + 1); }), true, 'no row overflows');
   });
-  await ok('fonds reçus (crédit de l’administrateur) : montant signé « + », source, aucune valeur inventée', async () => {
+  await ok('fonds reçus (crédit de l’administrateur) : montant vert signé « + », source, aucune valeur inventée', async () => {
     await open({ id: 'tx-cr1', reference: 'OMA-3001', kind: 'ADMIN_DEPOSIT', type: 'ADMIN_DEPOSIT', direction: 'IN', status: 'SUCCESS', currency: 'OMR', amount: 300, fee: 0, vat: 0, total: 300, asset: undefined, createdAt: NOW - 900e3, beneficiary: { name: 'Live X Digitale' } });
     const t = await txt(page);
     assert.match(t, /Fonds reçus/); assert.match(t, /\+300,000\s*OMR/); assert.match(t, /Source\s+Live X Digitale/); assert.doesNotMatch(t, /Réseau|Hash|Adresse/);
@@ -222,7 +221,7 @@ console.log('\n[retraits — le reçu s’ouvre depuis le suivi]');
     await page.click('#withdraw-track [data-wd="receipt"]'); await page.waitForSelector('#rcx .rc-ticket', { timeout: 8000 }); await wait(2300);
     const t = await txt(page);
     assert.match(t, /Withdrawal sent/); assert.match(t, /−40\.00\s*USDT/); assert.match(t, /Network\s+TRON/); assert.match(t, /To address\s+TR7NHq…jLj6t|TR7NHq…Lj6t/); assert.match(t, /Total debited\s+41\.00 USDT/); assert.match(t, /Transaction hash\s+0?x?aaaaaa…aaaa/);
-    assert.doesNotMatch(t, /Verified by the DYT server|Reference|Security|6-digit code/);
+    assert.doesNotMatch(t, /Verified by the DYT server|Verified by the Amvora server|Reference|Security|6-digit code/);
     await page.locator('#rcx .rc-top .rc-icon-btn').first().click(); await wait(700);
     assert.equal(await page.evaluate(() => R.current()), 'withdraw-track');
   });

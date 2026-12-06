@@ -14,7 +14,7 @@ for (const [lang, w] of [['fr', 360], ['ar', 360], ['fr', 320]]) {
   const { ctx, page, logs } = await openApp(browser, url, { lang, theme: 'dark', scheme: 'dark', width: w, height: 700, touch: true, admin: true });
   await ok('Accueil : les actions (dont Crédit et Transfert, pour l’administrateur) tiennent entre les bords', async () => {
     await go(page, 'home');
-    const r = await page.evaluate(() => [...document.querySelectorAll('#home .gl-acts > [role="button"]')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));
+    const r = await page.evaluate(() => [...document.querySelectorAll('#home .mq-actions > [role="button"]')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));
     assert.ok(r.length === 5 || r.length === 6, 'cinq actions (six pour l’administrateur, avec « Transfert » depuis 19.3.4) : ' + r.length);
     assert.ok(r.every(([a, b]) => a >= 0 && b <= w), 'actions hors écran : ' + JSON.stringify(r));
   });
@@ -39,7 +39,7 @@ for (const [lang, w] of [['fr', 360], ['ar', 360], ['fr', 320]]) {
     await go(page, 'account');
     const r = await page.evaluate(() => {
       const q = s => document.querySelector(s), b = s => q(s).getBoundingClientRect();
-      return { name: Math.round(b('#account .k-name').width), phone: /\+?\d[\d\s]{7,}/.test(q('#account .k-me').innerText.replace(/DYT ID[^\n]*/, '')),
+      return { name: Math.round(b('#account .k-name').width), phone: /\+?\d[\d\s]{7,}/.test(q('#account .k-me').innerText.replace(/(DYT|Amvora) ID[^\n]*/, '')),
         groups: [...document.querySelectorAll('#account .kg')].map(c => { const x = c.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }),
         over: document.querySelector('#account').scrollWidth - document.querySelector('#account').clientWidth };
     });

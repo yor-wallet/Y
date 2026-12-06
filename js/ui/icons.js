@@ -35,7 +35,6 @@ const IC = {
   copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
-  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
   doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
   percent:'<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M19 5L5 19"/>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
@@ -94,7 +93,7 @@ const isArabicUi = () => typeof LANG === 'string' && LANG === 'ar';
 function logoMark(size){
   size = size || 48;
   /* « Arche » mark: a themed background (css/noirjaune.css), not an <img>, so it follows the dark / light page */
-  return '<span class="logo-mark" role="img" aria-label="Amvora" style="width:calc(' + (size * 2.5) + 'px*var(--ui));height:calc(' + size + 'px*var(--ui))"></span>';   /* Amvora logo: 5:2 */
+  return '<span class="logo-mark" role="img" aria-label="Amvora" style="width:calc(' + (size * 2.5) + 'px*var(--ui));height:calc(' + size + 'px*var(--ui))"></span>';   /* DYT logo: 5:2 */
 }
 function logoLockup(size){
   size = size || 48;

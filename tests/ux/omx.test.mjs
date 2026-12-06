@@ -25,7 +25,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     const expect = 0.01 * 97000 + 250 * (1 / 1.0002) + 1284.5 * 2.6008;
     const shown = Number((await page.locator('#home [data-omx-total]').innerText()).replace(/[$,]/g, ''));
     assert.ok(Math.abs(shown - expect) < 0.02, shown + ' vs ' + expect);
-    assert.deepEqual(await page.$$eval('#home .gl-acts > [role="button"]', b => b.map(x => x.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange']);   /* 17.7.0 maquette : Déposer, Retirer, Envoyer, Échanger ; 14.7.0: three round actions (reference image) */
+    assert.deepEqual(await page.$$eval('#home .mq-actions > [role="button"]', b => b.map(x => x.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange']);   /* 17.7.0 maquette : Déposer, Retirer, Envoyer, Échanger ; 14.7.0: three round actions (reference image) */
     /* 14.7.0: the holdings are on the Wallet tab (reference image « My Assets »), with the same real quantities */
     await page.evaluate(() => R.go('wallet', { force: true })); await wait(800);
     assert.match(await page.locator('#wallet').innerText(), /Bitcoin[\s\S]*0\.01 BTC/);
@@ -180,7 +180,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     await page.evaluate(() => R.go('wallet')); await wait(700);
     await page.click('#wallet [data-nav="send-internal"]'); await page.waitForSelector('#send-internal.active #si-to');
     await page.fill('#si-to', 'FRD-NOBODY'); await page.dispatchEvent('#si-to', 'blur'); await wait(700);
-    assert.match(await page.locator('#si-e-to').innerText(), /Aucun compte (DYT|Amvora)/);
+    assert.match(await page.locator('#si-e-to').innerText(), /Aucun compte Amvora/);
     await page.fill('#si-to', 'FRD-ZZ1122'); await page.dispatchEvent('#si-to', 'blur'); await wait(700);
     assert.match(await page.locator('#si-who').innerText(), /Salim Al Harthy/);
     await page.click('[data-si-src="USDT/tron"]'); await wait(500);
@@ -195,7 +195,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     const c = (await calls(page, 'transfer_crypto'))[0].args;
     assert.equal(c.p_to_yor_id, 'YOR-ZZ1122'); assert.equal(c.p_asset, 'USDT'); assert.equal(c.p_network, 'tron'); assert.equal(c.p_amount, 10); assert.equal(c.p_pin_grant, 'grant-1'); assert.ok(c.p_idempotency_key.length >= 16);
     const txt = await page.locator('#send-internal-done').innerText();
-    assert.match(txt, /En cours/); assert.match(txt, /OMT48215555/); assert.doesNotMatch(txt, /Transfert confirmé|Crédité|confirmation|administrateur|DYT confirme/i); assert.equal(await page.locator('#send-internal-done .omx-prog i').count(), 3);
+    assert.match(txt, /En cours/); assert.match(txt, /OMT48215555/); assert.doesNotMatch(txt, /Transfert confirmé|Crédité|confirmation|administrateur|DYT confirme|Amvora confirme/i); assert.equal(await page.locator('#send-internal-done .omx-prog i').count(), 3);
   });
   await ok('quand l’administrateur confirme : l’écran et l’historique passent à « Transfert confirmé »', async () => {
     await page.evaluate(async () => { window.__txs()[0].status = 'CONFIRMED'; await AuthEngine.hydrateRuntime(); R.go('send-internal-done', { force: true }); }); await wait(600);

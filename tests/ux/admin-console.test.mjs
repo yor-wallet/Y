@@ -19,7 +19,7 @@ async function confirmSheet(page, value){
 const tab = (page, k) => page.click('#dy-control .adm-tabs [data-adm="' + k + '"]');
 
 {
-  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', settle: 400 });
+  const { ctx, page, logs } = await openApp(browser, url, { settle: 400 });
   console.log('\n[utilisateur normal]');
   await ok('pas d’entrée administrateur ; l’écran renvoie à l’accueil sans appeler le serveur', async () => {
     await page.evaluate(() => R.go('account', { force: true })); await wait(400);
@@ -33,7 +33,7 @@ const tab = (page, k) => page.click('#dy-control .adm-tabs [data-adm="' + k + '"
   await ctx.close();
 }
 {
-  const { ctx, page, logs } = await openApp(browser, url, { skin: 'dyt', settle: 400, admin: true, dy: true });
+  const { ctx, page, logs } = await openApp(browser, url, { settle: 400, admin: true, dy: true });
   console.log('\n[administrateur]');
   /* two requests exist (made through the user functions of the fake server) */
   await page.evaluate(async () => {

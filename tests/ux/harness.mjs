@@ -103,11 +103,9 @@ export async function openApp(browser, base, opts = {}){
     if (tick.unref) tick.unref();          /* never keeps the test process alive */
     ws.onClose(() => clearInterval(tick)); page.once('close', () => clearInterval(tick));
   }); } catch (e) {}
-  await page.addInitScript((o) => { window.__FP_SPLASH_MIN = 50; try { if (o.lang) { localStorage.setItem('fp_lang_test', o.lang); if (!localStorage.getItem('yor_device_lang')) localStorage.setItem('yor_device_lang', o.lang); } if (o.skin) localStorage.setItem('fp_skin', o.skin); if (o.mat) localStorage.setItem('fp_mat', o.mat); if (!o.amvOnb) localStorage.setItem('amv_onb_done', '1'); if (o.theme) localStorage.setItem('fp_theme', o.theme);
+  await page.addInitScript((o) => { window.__FP_SPLASH_MIN = 50; try { if (o.lang) { localStorage.setItem('fp_lang_test', o.lang); if (!localStorage.getItem('yor_device_lang')) localStorage.setItem('yor_device_lang', o.lang); } if (o.theme) localStorage.setItem('fp_theme', o.theme);
     /* 17.4.0: a first visit is sent to the showcase site; tests start as a returning visitor unless opts.firstRun */
     if (!o.firstRun) localStorage.setItem('yor_onboarded', '1'); } catch (e) {} }, opts);
-  /* 20.4.0: the Amvora screens (/amv/) cover Home when signed in; tests of the classic screens underneath turn them off, tests/ux/amv.test.mjs keeps them (opts.amv) */
-  if (!opts.amv) await page.addInitScript(() => { window.__noAmvShell = 1; });
   if (opts.net){ const c = await ctx.newCDPSession(page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', opts.net); }
   await page.goto(base + (opts.hash || ''), { waitUntil: 'load' });      /* opts.hash: open the app on an address such as #/receipt/<ref> (a QR, an e-mail button) */
   /* 17.4.0: signed out, the app now goes straight to sign-in (no presentation waiting for a tap): wait for it, so a test's own R.go() is not overridden */

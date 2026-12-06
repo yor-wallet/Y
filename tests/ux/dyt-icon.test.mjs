@@ -1,16 +1,10 @@
-/* Icône d'application = la marque Amvora (05/12/2026, à la demande du propriétaire : le A creux, l'orbite rouge, son point) :
-   manifeste (192 et 512 « any », 512 maskable, start_url / scope / id inchangés), vrais fichiers PNG aux bonnes tailles, balises des pages,
-   précache du service worker, Android, écrans de démarrage iPhone.
-   Règle de fond : aucun fichier n'est retouché à la main. La source de vérité est brand/amvora-kit/*.svg → png/*-1024.png (Chromium),
-   puis brand/make_amvora_icon.py. Le test relance le générateur dans un dossier à part et compare octet pour octet.
-   L'ancienne icône DYT n'est pas supprimée : brand/dyt-kit/ et brand/make_app_icon.py sont intacts. */
+/* Icône d'application = l'icône DYT du kit (30/11/2026 : couronne, DYT, orbite) : manifeste (192 et 512 « any », 512 maskable, start_url / scope / id inchangés), vrais fichiers PNG aux bonnes tailles,
+   octet pour octet ceux du kit (brand/dyt-kit), balises des pages, précache du service worker, Android. L'ancienne icône « Orbite Y » reste dans les e-mails. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const sharp = (() => { try { return require('sharp'); } catch (e) { return null; } })();
 let failed = 0; const ok = (n, f) => { try { f(); console.log('  ok  ', n); } catch (e) { failed++; console.log('  FAIL', n, '\n      ', String(e.message).split('\n').slice(0, 3).join(' | ')); } };
 const m = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 ok('identifiants PWA conservés (id, start_url, scope)', () => { assert.equal(m.id, './'); assert.equal(m.start_url, './'); assert.equal(m.scope, './'); });
@@ -20,42 +14,28 @@ ok('« any » et « maskable » déclarés séparément, jamais « any maskable 
   for (const s of ['192x192', '512x512']) assert.ok(m.icons.find(i => i.sizes === s && i.purpose === 'any'), 'any ' + s);
   assert.ok(m.icons.find(i => i.sizes === '512x512' && i.purpose === 'maskable'), 'maskable 512');
   assert.ok(!m.icons.some(i => i.type === 'image/svg+xml'), 'plus d’icône SVG dans le manifeste');
-  /* 20.8.0 : « maskable » pointe sur le maître pleine page, pas sur la tuile arrondie — sinon Android recoupe des coins déjà arrondis. */
-  assert.deepEqual(m.icons.map(i => i.src), ['assets/amvora/icons/icon-192.png', 'assets/amvora/icons/icon-512.png', 'assets/amvora/icons/maskable-512.png']);
-  assert.equal(m.background_color, '#050506'); assert.equal(m.theme_color, '#050506');
+  assert.deepEqual(m.icons.map(i => i.src), ['assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png']);
+  assert.equal(m.background_color, '#090B09'); assert.equal(m.theme_color, '#090B09');
 });
 ok('tous les fichiers du manifeste existent et les PNG ont la taille annoncée', () => {
   for (const i of m.icons) { assert.ok(fs.existsSync(i.src), i.src); if (i.type === 'image/png') { const b = fs.readFileSync(i.src); assert.equal(b.readUInt32BE(16) + 'x' + b.readUInt32BE(20), i.sizes, i.src); } }
   for (const [f, s] of [['favicon-16.png', 16], ['favicon-32.png', 32], ['favicon-48.png', 48], ['apple-touch-icon-180.png', 180]]) { const b = fs.readFileSync('assets/icons/' + f); assert.equal(b.readUInt32BE(16), s, f); assert.equal(b.readUInt32BE(20), s, f); }
   const b = fs.readFileSync('apple-touch-icon.png'); assert.equal(b.readUInt32BE(16), 180); assert.equal(b.readUInt32BE(20), 180);
 });
-ok('les maîtres du kit Amvora sont là (les SVG et leurs rendus 1024)', () => {
-  for (const n of ['icon-dark', 'icon-maskable', 'icon-fg', 'icon-bg', 'favicon', 'favicon-16']) {
-    assert.ok(fs.existsSync('brand/amvora-kit/' + n + '.svg'), n + '.svg');
-    const p = 'brand/amvora-kit/png/' + n + '-1024.png';
-    assert.ok(fs.existsSync(p), p);
-    const b = fs.readFileSync(p); assert.equal(b.readUInt32BE(16) + 'x' + b.readUInt32BE(20), '1024x1024', p);
-  }
-});
-ok('aucune retouche à la main : le générateur relancé rend exactement les fichiers du dépôt', () => {
-  let tmp = null;
-  try {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'amv-icon-'));
-    try { execFileSync('python3', ['-I', 'brand/make_amvora_icon.py', '--out', tmp], { stdio: 'pipe' }); }
-    catch (e) { console.log('       (non vérifié : python3 + Pillow + numpy absents)'); return; }
-    const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-    const made = walk(tmp).map(f => path.relative(tmp, f));
-    assert.ok(made.length >= 40, made.length + ' fichiers générés (42 attendus)');
-    for (const f of made) { assert.ok(fs.existsSync(f), f + ' généré mais absent du dépôt'); assert.equal(sha(path.join(tmp, f)), sha(f), f); }
-  } finally { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); }
+ok('les fichiers sont ceux du kit, octet pour octet (rien n’est redessiné)', () => {
+  const K = 'brand/dyt-kit/logo/png/';
+  for (const [a, b] of [['assets/icons/icon-192.png', 'web/icon-192.png'], ['assets/icons/icon-512.png', 'web/icon-512.png'], ['assets/icons/maskable-512.png', 'web/maskable-512.png'], ['assets/icons/apple-touch-icon-180.png', 'web/apple-touch-icon-180.png'],
+    ['apple-touch-icon.png', 'web/apple-touch-icon-180.png'], ['favicon.ico', 'web/favicon.ico'], ['assets/icons/favicon-16.png', 'web/favicon-16.png'], ['assets/icons/favicon-32.png', 'web/favicon-32.png'], ['assets/icons/favicon-48.png', 'web/favicon-48.png'],
+    ['brand/play-store-icon-512.png', 'android/playstore-512.png'], ['android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png', 'android/ic_launcher_foreground-432.png'], ['android/app/src/main/res/drawable-nodpi/ic_launcher_background.png', 'android/ic_launcher_background-432.png']])
+    assert.equal(sha(a), sha(K + b), a);
 });
 ok('raccourcis du manifeste : icône de l’application', () => { for (const s of m.shortcuts) assert.match(s.icons[0].src, /assets\/icons\/icon-192\.png/); });
 ok('pages : favicon (ico, 32, 16) et apple-touch 180 px sur l’accueil, la vitrine, 404, hors-ligne et l’action administrateur', () => {
   for (const f of ['index.src.html', 'welcome/index.html', '404.html', 'offline.html', 'admin-action.html']) {
-    const h = fs.readFileSync(f, 'utf8'); if (f === 'index.src.html') { assert.match(h, /apple-touch-icon" sizes="180x180"[^>]*amvora\/icons\/icon-180\.png/, f); continue; } assert.match(h, /apple-touch-icon" sizes="180x180"[^>]*apple-touch-icon-180\.png/, f); assert.match(h, /favicon\.ico" sizes="any"/, f); assert.doesNotMatch(h, /dyt-app-|rel="icon" type="image\/svg\+xml"/, f);
+    const h = fs.readFileSync(f, 'utf8'); assert.match(h, /apple-touch-icon" sizes="180x180"[^>]*apple-touch-icon-180\.png/, f); assert.match(h, /favicon\.ico" sizes="any"/, f); assert.doesNotMatch(h, /dyt-app-|rel="icon" type="image\/svg\+xml"/, f);
   }
-  for (const f of ['index.src.html', 'welcome/index.html', 'admin-action.html']) { if (f === 'index.src.html') continue; assert.match(fs.readFileSync(f, 'utf8'), /sizes="32x32"[^>]*favicon-32\.png/, f); }
-  assert.match(fs.readFileSync('index.src.html', 'utf8'), /name="theme-color" content="#090B09"/);   /* first paint ; applyTheme then sets the Amvora colours */
+  for (const f of ['index.src.html', 'welcome/index.html', 'admin-action.html']) assert.match(fs.readFileSync(f, 'utf8'), /sizes="32x32"[^>]*favicon-32\.png/, f);
+  assert.match(fs.readFileSync('index.src.html', 'utf8'), /name="theme-color" content="#090B09"/);
 });
 ok('service worker : fichiers de l’icône précachés, version de cache changée', () => { const s = fs.readFileSync('sw.js', 'utf8'); for (const f of ['icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon-180.png', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png']) assert.ok(s.includes('assets/icons/' + f), f); assert.doesNotMatch(s, /dyt-app-/); });
 ok('Android : couches adaptatives du kit, icône thématique = premier plan, écran de démarrage = premier plan', () => {

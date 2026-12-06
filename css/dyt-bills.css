@@ -12,14 +12,9 @@
 /* 20.0.0 — logos officiels des opérateurs */
 .bl-ops .xp-tile.omx-pick { min-height: 104px; }
 .bl-who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
-.bl-logo { width: 64px; height: 34px; }
+.bl-logo { width: 40px; height: 40px; }
 .bl-delay { margin: 4px 4px 0; font-size: 13px; line-height: 19px; opacity: .8; text-align: center; }
-/* 20.9.0 — les plaques sont LARGES, comme sur l'écran Télécom (la maquette). Une plaque carrée oblige un
-   logotype en 5:1 comme Ooredoo à n'occuper qu'un cinquième de sa hauteur : à côté d'Awasr, qui est carré et
-   remplit tout, le poids visuel n'a plus rien de commun. En calant tous les logos sur la même LARGEUR, ils
-   pèsent pareil à l'œil, et Awasr se borne tout seul à la hauteur de la plaque. */
-.bl-ops .xp-logo { width: 100%; height: 46px; border-radius: 12px; }
-.bl-ops .xp-logo img { padding: 7px 10px; }
+.bl-ops .xp-logo { width: 56px; height: 56px; border-radius: 16px; }
 .bl-ops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* 20.1.0 — la note du propriétaire sur les délais de livraison */

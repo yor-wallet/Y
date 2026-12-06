@@ -340,46 +340,21 @@ const PxInstall = (() => {
   function snoozed(){ try { return Number(localStorage.getItem(KEY) || 0) > Date.now(); } catch(e){ return false; } }
   const shareIc = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
   const addIc = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-  /* 20.9.2 — la carte montre l'icône RÉELLE qui va se poser sur l'écran d'accueil (le même fichier que
-     `apple-touch-icon` et le manifeste), pas la marque à plat : le propriétaire voit exactement ce qu'il
-     obtiendra. Chaîne de l'icône : brand/amvora-kit/*.svg → render.mjs → brand/make_amvora_icon.py. */
-  const appIcon = (px) => '<img class="pi-appicon" src="assets/amvora/icons/icon-180.png" alt="" width="' + px + '" height="' + px + '" decoding="async" style="width:calc(' + px + 'px*var(--ui));height:calc(' + px + 'px*var(--ui))">';
   function steps(m){
     if (m === 'ios-other') return '<p class="pi-sub">' + escapeHtml(t('pi.iosOther')) + '</p>';
     if (m !== 'ios') return '';
     return '<ol class="pi-steps"><li><span class="pi-n">1</span><span>' + escapeHtml(t('pi.ios1')) + '</span><span class="pi-ic">' + shareIc + '</span></li>' +
       '<li><span class="pi-n">2</span><span>' + escapeHtml(t('pi.ios2')) + '</span><span class="pi-ic">' + addIc + '</span></li>' +
-      '<li><span class="pi-n">3</span><span>' + escapeHtml(t('pi.ios3')) + '</span><span class="pi-ic pi-logo">' + appIcon(32) + '</span></li></ol>';
+      '<li><span class="pi-n">3</span><span>' + escapeHtml(t('pi.ios3')) + '</span><span class="pi-ic pi-logo">' + logoMark(18) + '</span></li></ol>';
   }
   function card(force){
     const m = mode();
     if (m === 'installed' || m === 'none' || (!force && snoozed())) return '';
-    return '<section class="pi-card" data-pi-card>' + '<div class="pi-head">' + appIcon(56) + '<div><b>' + escapeHtml(t('pi.title')) + '</b><p class="pi-sub">' + escapeHtml(t('pi.sub')) + '</p></div></div>' +
+    return '<section class="pi-card" data-pi-card>' + '<div class="pi-head">' + logoMark(40) + '<div><b>' + escapeHtml(t('pi.title')) + '</b><p class="pi-sub">' + escapeHtml(t('pi.sub')) + '</p></div></div>' +
       steps(m) +
       '<div class="pi-acts">' + (m === 'prompt' ? '<button class="btn btn-primary" data-pi="go">' + addIc + '<span>' + escapeHtml(t('pi.go')) + '</span></button>' : '') +
         (force ? '' : '<button class="btn btn-ghost" data-pi="later">' + escapeHtml(t('pi.later')) + '</button>') + '</div>' +
       '<p class="pi-note">' + escapeHtml(t('pi.note')) + '</p></section>';
-  }
-  /* 20.9.2 — la même carte dans le vocabulaire de la maquette, pour l'accueil `.mq` (js/screens/omx.js).
-     Pourquoi une deuxième écriture et pas la première : `css/dyt-mq.css` (généré) remet à zéro les marges et
-     les marges intérieures de TOUS les descendants d'un écran « maquette » (`.mq *{margin:0;padding:0}`, en
-     `!important` derrière un identifiant) ; la carte « premium » y arrivait écrasée. La coquille est une
-     `.mq-card` et les boutons des `.mq-btn` : ils prennent la peau et la matière en cours tout seuls.
-     La décision, la mise en veille et l'invite du navigateur restent celles d'au-dessus — seul l'habillage change. */
-  function cardMq(){
-    const m = mode();
-    if (m === 'installed' || m === 'none' || snoozed()) return '';
-    const step = (n, key, ic, logo) => '<li><span class="mq-pi-n">' + n + '</span><span>' + escapeHtml(t(key)) + '</span>' +
-      '<span class="mq-pi-ic' + (logo ? ' is-logo' : '') + '">' + ic + '</span></li>';
-    const steps2 = m === 'ios'
-      ? '<ol class="mq-pi-steps">' + step(1, 'pi.ios1', shareIc) + step(2, 'pi.ios2', addIc) + step(3, 'pi.ios3', appIcon(30), true) + '</ol>'
-      : (m === 'ios-other' ? '<p class="mq-pi-note" style="margin-top:12px!important">' + escapeHtml(t('pi.iosOther')) + '</p>' : '');
-    return '<section class="mq-card mq-pi" data-pi-card>' +
-      '<div class="mq-pi-h">' + appIcon(52) + '<div><b>' + escapeHtml(t('pi.title')) + '</b>' +
-        '<span class="mq-small">' + escapeHtml(t('pi.sub')) + '</span></div></div>' + steps2 +
-      '<div class="mq-pi-acts">' + (m === 'prompt' ? '<button type="button" class="mq-btn mq-btn-primary" data-pi="go">' + addIc + '<span>' + escapeHtml(t('pi.go')) + '</span></button>' : '') +
-        '<button type="button" class="mq-btn" data-pi="later">' + escapeHtml(t('pi.later')) + '</button></div>' +
-      '<p class="mq-pi-note">' + escapeHtml(t('pi.note')) + '</p></section>';
   }
   function settingsRow(){
     const m = mode();
@@ -402,7 +377,7 @@ const PxInstall = (() => {
       };
     });
   }
-  return { mode, card, cardMq, settingsRow, wire, standalone };
+  return { mode, card, settingsRow, wire, standalone };
 })();
 
 /* ============================================================

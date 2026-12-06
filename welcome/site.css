@@ -1,4 +1,4 @@
-/* Amvora — site vitrine (/welcome). Même identité que l'application : palette Amvora (rouge #E5141B, noir, corail #FF8A80) depuis 20.7.0 ; police Readex Pro. Avant : « Next Level » lime #D7E600 (16.6.0), Noir & Jaune, marque « Arche ».
+/* OM Wallet — site vitrine (/welcome). Même identité que l'application : palette « Next Level » (lime #D7E600, noir #090909, ivoire) depuis 16.6.0 ; avant : Noir & Jaune (Liv X, Binance), marque « Arche », Sora (latin) + Tajawal (arabe).
    15.2.0 : refonte — l'ancienne vitrine était en verre bleu, avec l'ancien logo. Les noms de classes sont ceux de l'ancienne page (index.html, site.js, tests/ux/site.test.mjs). */
 @font-face{font-family:Sora;src:url(/assets/fonts/sora-latin-var.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Sora;src:url(/assets/fonts/sora-latin-ext-var.woff2) format("woff2");font-weight:100 800;font-display:swap;unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -8,22 +8,22 @@
 @font-face{font-family:Tajawal;src:url(/assets/fonts/tajawal-arabic-800.woff2) format("woff2");font-weight:800;font-display:swap}
 
 :root{
-  --bg:#050506;--card:#121214;--card2:#1A1A1E;--edge:#2A2A30;--edge2:#222228;
-  --ink:#F4F6FB;--ink2:#A9B1C2;--ink3:#98A1B4;
-  --y:#E5141B;--y-hi:#FF3B3B;--y-lo:#A30008;--on-y:#FFFFFF;--y-soft:#3A0508;--y-line:rgba(229,20,27,.42);
-  --pos:#FF8A80;--neg:#F04438;--warn:#F79009;--chip-up:#3A1A18;--chip-dn:#35151B;
+  --bg:#090909;--card:#141414;--card2:#1C1C1C;--edge:#333333;--edge2:#292929;
+  --ink:#F5F5F0;--ink2:#BBBBB3;--ink3:#97978F;
+  --y:#D7E600;--y-hi:#E3EF3C;--y-lo:#C4D300;--on-y:#090909;--y-soft:#1E2208;--y-line:rgba(215,230,0,.30);
+  --pos:#8BC900;--neg:#FF5A6E;--warn:#FFB020;--chip-up:#1A2A08;--chip-dn:#35151B;
   --btn:linear-gradient(180deg,var(--y-hi) 0%,var(--y) 55%,var(--y-lo) 100%);
   --r-l:28px;--r-m:20px;--r-s:14px;
-  --font:'Readex Pro',system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --font:Sora,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --shadow:0 36px 70px -34px rgba(0,0,0,.95);
   color-scheme:dark;
 }
-html[lang="ar"]{--font:'Readex Pro',Tajawal,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+html[lang="ar"]{--font:Tajawal,Sora,system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:84px}
 body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.55;background:var(--bg);min-height:100vh;overflow-x:hidden;position:relative}
 body::before{content:"";position:absolute;inset:0 0 auto 0;height:920px;pointer-events:none;z-index:0;
-  background:radial-gradient(70% 62% at 50% -6%,rgba(229,20,27,.24),rgba(229,20,27,.07) 48%,transparent 74%)}
+  background:radial-gradient(70% 62% at 50% -6%,rgba(215,230,0,.24),rgba(215,230,0,.07) 48%,transparent 74%)}
 body>*{position:relative;z-index:1}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit}
@@ -47,10 +47,10 @@ section{padding:clamp(48px,7vw,88px) 0}
 
 /* buttons: a yellow pill with dark text (the app's primary button), a quiet outlined one */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 28px;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none;white-space:nowrap;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s,background .2s,border-color .2s}
-.btn-primary{background:var(--btn);color:var(--on-y);box-shadow:0 14px 34px -14px rgba(229,20,27,.75),inset 0 1px 0 rgba(255,255,255,.45)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 40px -14px rgba(229,20,27,.9),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn-primary{background:var(--btn);color:var(--on-y);box-shadow:0 14px 34px -14px rgba(215,230,0,.75),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 40px -14px rgba(215,230,0,.9),inset 0 1px 0 rgba(255,255,255,.55)}
 .btn-ghost{background:transparent;border:1px solid var(--edge);color:var(--ink)}
-.btn-ghost:hover{border-color:var(--y-line);background:rgba(229,20,27,.07);color:var(--y-hi)}
+.btn-ghost:hover{border-color:var(--y-line);background:rgba(215,230,0,.07);color:var(--y-hi)}
 .btn-sm{min-height:44px;padding:0 18px;font-size:14px}
 .btn:active{transform:scale(.97)}
 
@@ -72,7 +72,7 @@ section{padding:clamp(48px,7vw,88px) 0}
 @supports not (overflow:clip){.hero{overflow-x:hidden}}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .ctas.center{justify-content:center}
-.phone{margin:0;position:absolute;width:min(290px,62%);border-radius:42px;padding:8px;background:linear-gradient(160deg,#35322A,#0F0E0B 55%);box-shadow:var(--shadow),0 0 0 1px #2A2A30,inset 0 1px 0 rgba(255,255,255,.12),0 -1px 0 rgba(229,20,27,.28)}
+.phone{margin:0;position:absolute;width:min(290px,62%);border-radius:42px;padding:8px;background:linear-gradient(160deg,#35322A,#0F0E0B 55%);box-shadow:var(--shadow),0 0 0 1px #333333,inset 0 1px 0 rgba(255,255,255,.12),0 -1px 0 rgba(215,230,0,.28)}
 .phone img{border-radius:34px;width:100%;background:var(--bg)}
 .p-front{inset-inline-start:6%;top:6%;z-index:2;animation:float 7s ease-in-out infinite}
 .p-back{inset-inline-end:0;top:14%;transform:rotate(4deg) scale(.92);opacity:.96;animation:float2 8s ease-in-out infinite}
@@ -83,7 +83,7 @@ html[dir="rtl"] .p-back{transform:rotate(-4deg) scale(.92)}
 .chip-live{inset-inline-end:2%;top:4%}
 .chip-ok{inset-inline-start:0;bottom:8%}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--pos);position:relative;flex:none}
-.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(255,138,128,.55);animation:pulse 1.8s ease-out infinite}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(139,201,0,.55);animation:pulse 1.8s ease-out infinite}
 .dot.wait{background:var(--ink3)}.dot.wait::after{display:none}
 .dot.off{background:var(--neg)}.dot.off::after{display:none}
 @keyframes pulse{70%,100%{transform:scale(3);opacity:0}}
@@ -113,7 +113,7 @@ html[dir="rtl"] .tk-c{align-self:flex-end}
 /* features */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .card{padding:26px;border-radius:var(--r-l);background:var(--card);border:1px solid var(--edge2);transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .3s}
-.card:hover{transform:translateY(-4px);border-color:var(--y-line);box-shadow:0 22px 44px -26px rgba(229,20,27,.28)}
+.card:hover{transform:translateY(-4px);border-color:var(--y-line);box-shadow:0 22px 44px -26px rgba(215,230,0,.28)}
 .card h3{font-size:20px;margin:16px 0 8px}
 .card p{color:var(--ink2);font-size:15px}
 .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--y-soft);border:1px solid var(--y-line)}
@@ -155,8 +155,8 @@ details p{padding:0 20px 20px;color:var(--ink2)}
 
 /* final */
 .final-in{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:52px 20px;border-radius:36px;border:1px solid var(--y-line);
-  background:radial-gradient(90% 120% at 50% -10%,rgba(229,20,27,.20),transparent 64%),var(--card)}
-.final-in img{width:96px;height:96px;border-radius:26px;box-shadow:0 22px 40px -18px rgba(229,20,27,.5)}
+  background:radial-gradient(90% 120% at 50% -10%,rgba(215,230,0,.20),transparent 64%),var(--card)}
+.final-in img{width:96px;height:96px;border-radius:26px;box-shadow:0 22px 40px -18px rgba(215,230,0,.5)}
 .final h2{font-size:clamp(28px,4vw,42px);font-weight:800}
 .final p{color:var(--ink2)}
 
@@ -209,7 +209,7 @@ details p{padding:0 20px 20px;color:var(--ink2)}
 .svc-index a:hover{color:var(--y-hi);border-color:var(--y-line);background:var(--y-soft)}
 .svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:32px}
 .svc{padding:28px;border-radius:var(--r-l);background:var(--card);border:1px solid var(--edge2);scroll-margin-top:96px;transition:border-color .3s,box-shadow .3s}
-.svc:hover,.svc:target{border-color:var(--y-line);box-shadow:0 22px 44px -26px rgba(229,20,27,.28)}
+.svc:hover,.svc:target{border-color:var(--y-line);box-shadow:0 22px 44px -26px rgba(215,230,0,.28)}
 .svc h3{font-size:22px;margin:16px 0 8px}
 .svc-p{color:var(--ink2);font-size:15px}
 .svc-h{margin:20px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--y);font-weight:700}
@@ -234,20 +234,20 @@ html[lang="ar"] .svc-h{letter-spacing:0}
 @media (max-width:640px){
   .m-cta{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;transform:translate3d(0,140%,0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
   .m-cta.on{transform:none}
-  .m-cta .btn{width:100%;justify-content:center;box-shadow:0 18px 36px -14px rgba(0,0,0,.8),0 10px 26px -12px rgba(229,20,27,.6)}
+  .m-cta .btn{width:100%;justify-content:center;box-shadow:0 18px 36px -14px rgba(0,0,0,.8),0 10px 26px -12px rgba(215,230,0,.6)}
 }
 @media (prefers-reduced-motion:reduce){
   .ctas .btn-primary::after{animation:none!important}
   .m-cta{transition:none}
 }
 
-/* ================= Amvora hero (cahier des charges) =================
-   palette Amvora : fond #050506, surface #121214, texte #F4F6FB, secondaire #A9B1C2, rouge #E5141B / #FF3B3B, texte du bouton #FFFFFF.
+/* ================= DYT hero (cahier des charges) =================
+   palette : fond #090B09, surface #151916, texte #F5F7F1, secondaire #B7BEB1, chartreuse #D0F51D, texte du bouton #111507.
    One filled chartreuse button per group; the waves and the halo are decorative (aria-hidden) and visible even with motion off. */
-.hero{--hx-bg:#050506;--hx-ink:#F4F6FB;--hx-ink2:#A9B1C2;--hx-lime:#FF3B3B;--hx-on:#FFFFFF;position:relative;isolation:isolate;overflow-x:clip;
+.hero{--hx-bg:#090B09;--hx-ink:#F5F7F1;--hx-ink2:#B7BEB1;--hx-lime:#D0F51D;--hx-on:#111507;position:relative;isolation:isolate;overflow-x:clip;
   padding:clamp(24px,5vw,64px) 0 clamp(64px,9vw,112px);background:var(--hx-bg)}
-.hero::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(52% 62% at 72% 42%,rgba(229,20,27,.26),rgba(229,20,27,0) 70%),var(--hx-bg)}
-[dir="rtl"] .hero::before{background:radial-gradient(52% 62% at 28% 42%,rgba(229,20,27,.26),rgba(229,20,27,0) 70%),var(--hx-bg)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(52% 62% at 72% 42%,rgba(104,120,22,.34),rgba(104,120,22,0) 70%),var(--hx-bg)}
+[dir="rtl"] .hero::before{background:radial-gradient(52% 62% at 28% 42%,rgba(104,120,22,.34),rgba(104,120,22,0) 70%),var(--hx-bg)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(9,11,9,.94) 0,rgba(9,11,9,.62) 42%,rgba(9,11,9,0) 68%),linear-gradient(0deg,#090B09 0,rgba(9,11,9,0) 22%)}
 [dir="rtl"] .hero::after{background:linear-gradient(270deg,rgba(9,11,9,.94) 0,rgba(9,11,9,.62) 42%,rgba(9,11,9,0) 68%),linear-gradient(0deg,#090B09 0,rgba(9,11,9,0) 22%)}
 .hx-waves{position:absolute;inset:auto 0 0 0;width:100%;height:min(52%,440px);z-index:-2;pointer-events:none}
@@ -260,25 +260,25 @@ html[lang="ar"] .svc-h{letter-spacing:0}
 .hx-copy .lead{font-size:clamp(1rem,1.6vw,1.2rem);color:var(--hx-ink2);max-width:34em;margin:0}
 .hx-copy .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .hx-copy .btn{min-height:52px}
-.hx-copy .btn-primary{background:linear-gradient(160deg,#FF3B3B,#E5141B 55%,#A30008);color:var(--hx-on);box-shadow:0 14px 34px -16px rgba(229,20,27,.7)}
-.hx-copy .btn-ghost{background:#121214;border:1px solid #2A2A30;color:var(--hx-ink)}
+.hx-copy .btn-primary{background:var(--hx-lime);color:var(--hx-on);box-shadow:0 14px 34px -16px rgba(208,245,29,.7)}
+.hx-copy .btn-ghost{background:#151916;border:1px solid #3A4036;color:var(--hx-ink)}
 .hx-more{margin-top:14px;padding-inline:0;min-height:44px}
-.btn-quiet{background:transparent;border:0;color:var(--hx-ink,#F4F6FB)}
-.btn-quiet:hover{color:#FF3B3B;background:rgba(229,20,27,.09)}
-.top .btn-primary.btn-sm{background:linear-gradient(160deg,#FF3B3B,#E5141B 55%,#A30008);color:#fff}
+.btn-quiet{background:transparent;border:0;color:var(--hx-ink,#F5F7F1)}
+.btn-quiet:hover{color:#D0F51D;background:rgba(208,245,29,.07)}
+.top .btn-primary.btn-sm{background:#D0F51D;color:#111507}
 /* visual : mascot in the foreground, ONE wallet preview behind it */
 .hx-art{position:relative;width:100%;max-width:640px;aspect-ratio:1/1.06;justify-self:end}
 [dir="rtl"] .hx-art{justify-self:start}
-.hx-halo{position:absolute;inset:6% 2% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(229,20,27,.5),rgba(229,20,27,0) 72%);pointer-events:none}
+.hx-halo{position:absolute;inset:6% 2% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(134,152,28,.5),rgba(134,152,28,0) 72%);pointer-events:none}
 .hx-orbit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.hx-mascot{position:absolute;margin:0;inset-inline-end:0;bottom:0;width:56%;aspect-ratio:750/1386;border-radius:30px;overflow:hidden;background:#E5141B;
-  box-shadow:0 0 0 1px rgba(255,59,59,.35),0 30px 70px -20px rgba(0,0,0,.8),0 0 90px -20px rgba(229,20,27,.5)}
+.hx-mascot{position:absolute;margin:0;inset-inline-end:0;bottom:0;width:56%;aspect-ratio:750/1386;border-radius:30px;overflow:hidden;background:#E4E600;
+  box-shadow:0 0 0 1px rgba(208,245,29,.35),0 30px 70px -20px rgba(0,0,0,.8),0 0 90px -20px rgba(160,180,30,.5)}
 .hx-mascot img{display:block;width:100%;height:100%;object-fit:cover}   /* never mirrored, also in Arabic */
 .hx-wallet{position:absolute;margin:0;inset-inline-start:0;top:2%;width:46%;padding:7px;border-radius:38px;background:linear-gradient(160deg,#2a2e26,#0d0f0c 60%);box-shadow:0 0 0 1px #343a2e,0 24px 56px -22px rgba(0,0,0,.85)}
 .hx-wallet img{display:block;width:100%;height:auto;border-radius:31px}
-.hx-wallet figcaption{position:absolute;inset-inline:10px;bottom:12px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.02em;padding:6px 8px;border-radius:999px;background:rgba(5,5,6,.82);color:var(--hx-lime);border:1px solid rgba(255,59,59,.35)}
+.hx-wallet figcaption{position:absolute;inset-inline:10px;bottom:12px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.02em;padding:6px 8px;border-radius:999px;background:rgba(9,11,9,.82);color:var(--hx-lime);border:1px solid rgba(208,245,29,.35)}
 .hx-skip{position:absolute;inset-block-start:0;inset-inline-end:0;z-index:3;min-height:44px;padding:0 16px;border:1px solid #3A4036;border-radius:999px;background:#151916;color:#F5F7F1;font:600 14px/1 inherit;cursor:pointer}
-.hx-skip:focus-visible,.hero .btn:focus-visible,.menu summary:focus-visible{outline:3px solid #FF3B3B;outline-offset:3px}
+.hx-skip:focus-visible,.hero .btn:focus-visible,.menu summary:focus-visible{outline:3px solid #D0F51D;outline-offset:3px}
 .hx-skip[hidden]{display:none}
 /* mobile menu (secondary navigation) */
 .menu{display:none;position:relative}
@@ -288,7 +288,7 @@ html[lang="ar"] .svc-h{letter-spacing:0}
 .menu summary span::before{position:absolute;top:-6px}.menu summary span::after{position:absolute;top:6px}
 .menu-p{position:absolute;inset-inline-end:0;top:52px;min-width:200px;padding:8px;border-radius:18px;background:#151916;border:1px solid #2A3025;box-shadow:0 24px 50px -20px #000;display:grid}
 .menu-p a{padding:14px;color:#F5F7F1;text-decoration:none;font-weight:600;border-radius:12px;min-height:44px}
-.menu-p a:hover{background:rgba(229,20,27,.09);color:#FF3B3B}
+.menu-p a:hover{background:rgba(208,245,29,.08);color:#D0F51D}
 @media (max-width:1020px){.menu{display:block}}
 @media (min-width:641px) and (max-width:860px){.top-end .btn-quiet{display:none}}
 /* the short opening (<= 1.2 s, opacity / transform only; the page works the same without it) */
@@ -325,17 +325,17 @@ html[lang="ar"] .svc-h{letter-spacing:0}
 
 @media (max-width:560px){.ctas .btn{white-space:normal;text-align:center;padding-block:12px}}
 
-/* ===== maquette Amvora (écran 01 Accueil) : point « en direct » corail, titre en deux couleurs, badges flottants, trois chiffres, boutons collants sur téléphone ===== */
-.hero h1 em{font-style:normal;color:#FF3B3B}
-.hx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#FF8A80;box-shadow:0 0 0 4px rgba(255,138,128,.18)}
+/* ===== maquette DYT (écran 01 Accueil) : point vert, titre en deux couleurs, badges flottants, trois chiffres, boutons collants sur téléphone ===== */
+.hero h1 em{font-style:normal;color:#D0F51D}
+.hx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5BE38A;box-shadow:0 0 0 4px rgba(91,227,138,.18)}
 .hx-copy .eyebrow{display:flex;align-items:center;gap:8px;text-transform:none}
 .hx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px;max-width:420px}
-.hx-stats div{padding:10px 6px;border-radius:14px;background:#121214;border:1px solid rgba(244,246,251,.10);text-align:center}
+.hx-stats div{padding:10px 6px;border-radius:14px;background:#151916;border:1px solid rgba(245,247,241,.10);text-align:center}
 .hx-stats strong{display:block;font-size:16px;font-weight:900}
-.hx-stats span{font-size:11.5px;color:#A9B1C2}
-.hx-float{position:absolute;z-index:2;display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:13px;font-size:12px;font-weight:700;background:rgba(18,18,20,.9);border:1px solid rgba(244,246,251,.10);box-shadow:0 10px 24px -10px #000;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#F4F6FB}
-.hx-float b{color:#FF3B3B}
-.hx-ok{width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#FF6B6B,#E5141B);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:900}
+.hx-stats span{font-size:11.5px;color:#B7BEB1}
+.hx-float{position:absolute;z-index:2;display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:13px;font-size:12px;font-weight:700;background:rgba(21,25,22,.9);border:1px solid rgba(245,247,241,.10);box-shadow:0 10px 24px -10px #000;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#F5F7F1}
+.hx-float b{color:#D0F51D}
+.hx-ok{width:18px;height:18px;border-radius:50%;background:#5BE38A;color:#06210F;display:grid;place-items:center;font-size:11px;font-weight:900}
 .hx-float.f1{top:6%;inset-inline-start:0}.hx-float.f2{bottom:22%;inset-inline-end:0}.hx-float.f3{bottom:4%;inset-inline-start:8%}
 .top-cta{display:none}
 @media (max-width:640px){
@@ -343,8 +343,8 @@ html[lang="ar"] .svc-h{letter-spacing:0}
   .top-cta .btn{min-height:48px;border-radius:14px;padding:0 10px;font-size:14px;gap:6px}
   .top-cta .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
   [dir="rtl"] .top-cta .flip{transform:scaleX(-1)}
-  .top-cta .btn-primary{background:linear-gradient(160deg,#FF3B3B,#E5141B 55%,#A30008);color:#fff}
-  .top-cta .btn-ghost{background:rgba(18,18,20,.75);border:1.5px solid rgba(244,246,251,.18);color:#F4F6FB}
+  .top-cta .btn-primary{background:#D0F51D;color:#111507}
+  .top-cta .btn-ghost{background:rgba(21,25,22,.75);border:1.5px solid rgba(245,247,241,.18);color:#F5F7F1}
   .hx-copy .ctas,.hx-more,.m-cta{display:none!important}
   .hx-wallet{display:none}
   .hx-copy .eyebrow{margin-top:6px}
@@ -399,7 +399,7 @@ html[lang="ar"] .svc-h{letter-spacing:0}
   .hero h1{margin:0 0 8px!important}
   .hx-in{gap:14px!important}
 }
-/* 19.0.2 (owner) — fond noir uni sur tout le site : plus de halos ni de dégradés en arrière-plan */
+/* 19.0.2 (owner) — fond noir uni sur tout le site : plus de halos ni de dégradés verts en arrière-plan */
 :root{--bg:#000;--hx-bg:#000}
 html,body{background:#000}
 body::before{display:none}
@@ -418,36 +418,3 @@ body::before{display:none}
   #mq-site{display:block}
   body > .top, #main > .hero{display:none!important}
 }
-
-/* ===== 20.7.0 — maquette téléphone (#mq-site) en couleurs Amvora =====
-   /css/dyt-mq.css est GÉNÉRÉ (tools/maquette/) et garde l'identité lime d'origine : on ne l'édite jamais.
-   Il pose ses variables avec « html:root × 8 body :is(…#mq-site) .mq » ; on repasse au-dessus avec × 9. */
-html:root:root:root:root:root:root:root:root:root body #mq-site .mq{
-  --bg:#060607!important;--surface:#121214!important;--surface-2:rgba(255,255,255,.10)!important;
-  --line:rgba(255,255,255,.08)!important;--line-2:rgba(255,255,255,.15)!important;
-  --text:#F4F6FB!important;--muted:#A9B1C2!important;--faint:#98A1B4!important;
-  --accent:#FF3B3B!important;--on-accent:#fff!important;
-  --up:#FF8A80!important;--down:#F04438!important;--warn:#F79009!important;
-  --latin:'Readex Pro',system-ui,-apple-system,'Segoe UI',sans-serif!important;
-  --arabic:'Readex Pro','Noto Sans Arabic',Tahoma,sans-serif!important}
-html:root:root:root:root:root:root:root:root:root body #mq-site .mq::before{
-  background:radial-gradient(120% 60% at 50% -10%,rgba(229,20,27,.12),transparent 60%)!important}
-html:root:root:root:root:root:root:root:root:root body #mq-site .mq .mq-btn-primary{
-  background:linear-gradient(160deg,#FF3B3B,#E5141B 55%,#A30008)!important;color:#fff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 24px -10px #E5141B!important}
-html:root:root:root:root:root:root:root:root:root body #mq-site .mq :is(.mq-link,.mq-eyebrow,.mq-h1 em,.mq-chip-acc){color:var(--accent)!important}
-
-/* ===== 20.7.0 — logotype Amvora (marque + mot, comme la maquette : .lockup) ===== */
-.lockup{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
-.lockup img{height:34px;width:auto;flex:none}
-.lockup .wm{font-weight:700;letter-spacing:.2em;font-size:15px;line-height:1;direction:ltr;white-space:nowrap}
-.foot .lockup img{height:28px}
-#mq-site .lockup img{height:27px}
-#mq-site .lockup .wm{font-size:13px;letter-spacing:.18em}
-@media (max-width:640px){.lockup img{height:28px}.lockup .wm{font-size:13px}}
-@media (max-width:380px){.lockup .wm{letter-spacing:.14em}}
-
-/* 20.9.14 — lisibilité : les petits titres rouges passent à un rouge clair (7:1 sur le fond sombre, 4,4:1 avant) */
-.eyebrow,.svc-h,.hx-copy .eyebrow{color:#FF7A7A}
-.langs button[aria-pressed="true"]{background:#C20F18;color:#fff;font-weight:700}
-html:root:root:root:root:root:root:root:root:root body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq .mq-mini-lang button[aria-pressed="true"]{background:#C20F18!important;color:#fff!important}
