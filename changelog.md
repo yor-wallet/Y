@@ -1,3 +1,10 @@
+# Amvora 20.1.1.4 — logo Amvora (option 3), fonds vivants
+
+- **Demande du propriétaire (06/12, en arabe)** : option 3 de la planche (le A et l'orbite d'Amvora, en vert citron comme la maquette), « sans rien qui rappelle l'ancien » ; et des fonds / mouvements de couleurs pris de ses quatre images, pour plus d'élégance.
+- **Logo** : maîtres `brand/amvora-kit/lime/*.svg` (rendus par `node brand/amvora-kit/render.mjs lime`), puis `python3 -I brand/make_amvora_icon.py` écrit : icône de l'application (PWA, favicon, apple-touch, Android, Play, écrans de démarrage iPhone avec halo vert, vitrine), logotype horizontal (`om-logo-horizontal*`, `dyt-logo-full`) et marque des en-têtes (`logo-mark*.svg`). Plus aucune couronne ni « DYT » dans l'icône ni dans les logos. Le mascotte (portrait) reste.
+- **Fonds** (`css/aurora.css`, calque `#aurora`) : sombre = halos néon rouge, violet et bleu qui dérivent lentement + liseré néon qui tourne sur le bord de l'écran (images 1 et 4) ; clair = vagues bleu nuit / ivoire (image 3). Seulement transform / opacity / rotation de dégradé ; mouvement réduit et téléphones modestes (`w-lite`) : image fixe. Les écrans « maquette » (connexion, inscription, accueil, échange) laissent voir le calque ; le reçu garde son fond.
+- Test : `dyt-icon.test.mjs` adapté (l'icône n'est plus celle du kit DYT, vert présent, pas de rouge).
+
 # Amvora 20.1.1.3 — devise de base des soldes : USDT
 
 - **Demande du propriétaire (06/12, en arabe)** : les montants des comptes s'affichent en USDT par défaut (« De base »).

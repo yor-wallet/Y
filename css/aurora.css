@@ -1,0 +1,37 @@
+/* 20.1.1.4 — fonds vivants inspirés des quatre images du propriétaire (06/12/2026) :
+   sombre = halos néon rouge -> violet -> bleu qui dérivent + liseré néon qui tourne sur le bord de l'écran (images 1 et 4) ;
+   clair = vagues bleu nuit / ivoire qui glissent (image 3). Calque fixe derrière l’application (z-index 0 sous #app, qui est à 1 ; le fond du body est peint avant), jamais d'effet sur les textes.
+   Uniquement transform / opacity / une rotation de dégradé : léger pour le GPU. Mouvement réduit et téléphones modestes : image fixe. */
+@property --aur-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+#aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+#aurora i{position:absolute;border-radius:50%;will-change:transform;opacity:0}
+#aurora::after{content:"";position:absolute;inset:0;opacity:0;pointer-events:none}
+
+/* ---- sombre ---- */
+html[data-theme="dark"] #aurora i:nth-child(1){width:92vmax;height:92vmax;right:-46vmax;top:-52vmax;background:radial-gradient(closest-side,rgba(255,45,70,.34),rgba(255,45,70,.10) 55%,transparent 72%);opacity:1;animation:aurDriftA 26s ease-in-out infinite alternate}
+html[data-theme="dark"] #aurora i:nth-child(2){width:88vmax;height:88vmax;left:-48vmax;bottom:-50vmax;background:radial-gradient(closest-side,rgba(40,110,255,.36),rgba(40,110,255,.10) 55%,transparent 72%);opacity:1;animation:aurDriftB 31s ease-in-out infinite alternate}
+html[data-theme="dark"] #aurora i:nth-child(3){width:70vmax;height:70vmax;left:10vmax;top:34vh;background:radial-gradient(closest-side,rgba(150,70,255,.20),rgba(150,70,255,.06) 55%,transparent 72%);opacity:1;animation:aurDriftC 37s ease-in-out infinite alternate}
+html[data-theme="dark"] #aurora::after{
+  opacity:.62;padding:1.5px;
+  background:conic-gradient(from var(--aur-a),#ff2d46,#ff4fa3 18%,#8a4dff 36%,#2f7bff 52%,#33d6ff 66%,#2f7bff 80%,#ff2d46);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:blur(1.2px) drop-shadow(0 0 7px rgba(80,140,255,.55));animation:aurSpin 14s linear infinite}
+
+/* ---- clair : vagues bleu nuit / ivoire ---- */
+html[data-theme="light"] #aurora i:nth-child(1){width:120vmax;height:70vmax;left:-30vmax;top:-34vmax;border-radius:46% 54% 60% 40% / 52% 40% 60% 48%;background:radial-gradient(closest-side,rgba(10,50,78,.17),rgba(34,92,120,.07) 62%,transparent 80%);opacity:1;animation:aurWave 34s ease-in-out infinite alternate}
+html[data-theme="light"] #aurora i:nth-child(2){width:110vmax;height:64vmax;right:-34vmax;bottom:-30vmax;border-radius:58% 42% 40% 60% / 46% 58% 42% 54%;background:radial-gradient(closest-side,rgba(18,66,96,.16),rgba(88,132,156,.07) 62%,transparent 80%);opacity:1;animation:aurWave 41s ease-in-out -9s infinite alternate-reverse}
+html[data-theme="light"] #aurora i:nth-child(3){width:80vmax;height:50vmax;left:-10vmax;top:42vh;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),transparent 75%);opacity:1;animation:aurDriftC 29s ease-in-out infinite alternate}
+
+@keyframes aurSpin{to{--aur-a:360deg}}
+@keyframes aurDriftA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-12vmax,10vmax,0) scale(1.14)}}
+@keyframes aurDriftB{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(14vmax,-9vmax,0) scale(.94)}}
+@keyframes aurDriftC{from{transform:translate3d(-8vmax,3vmax,0) scale(.92)}to{transform:translate3d(9vmax,-6vmax,0) scale(1.12)}}
+@keyframes aurWave{from{transform:translate3d(-5vmax,0,0) rotate(-6deg) scale(1)}to{transform:translate3d(7vmax,4vmax,0) rotate(7deg) scale(1.12)}}
+
+@media (prefers-reduced-motion:reduce){#aurora i,#aurora::after{animation:none!important}}
+html.w-lite #aurora i,html.w-lite #aurora::after{animation:none!important}
+html.w-lite #aurora::after{filter:none}
+@media print{#aurora{display:none}}
+
+/* les écrans « maquette » (généré, jamais édité) peignent leur propre fond : on le laisse voir le calque. Le reçu garde son fond (kit). */
+html:root:root:root:root:root:root:root[data-theme] body :is(#login,#signup,#home,#exchange) .mq{background:transparent!important}

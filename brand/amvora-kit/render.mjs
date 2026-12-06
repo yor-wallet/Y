@@ -12,8 +12,10 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const KIT = dirname(fileURLToPath(import.meta.url));
-const OUT = join(KIT, 'png');
-const MASTERS = ['icon-dark', 'icon-maskable', 'icon-fg', 'icon-bg', 'favicon', 'favicon-16'];
+const SUB = process.argv[2] || '';
+const KITD = join(KIT, SUB);
+const OUT = join(KITD, 'png');
+const MASTERS = SUB ? ['icon-dark','icon-maskable','icon-fg','icon-bg','favicon','favicon-16','logo-horizontal-white','logo-horizontal'] : ['icon-dark', 'icon-maskable', 'icon-fg', 'icon-bg', 'favicon', 'favicon-16'];
 const SIZE = 1024;
 
 mkdirSync(OUT, { recursive: true });
@@ -21,7 +23,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: SIZE, height: SIZE }, deviceScaleFactor: 1 });
 
 for (const name of MASTERS) {
-  const svg = readFileSync(join(KIT, `${name}.svg`), 'utf8');
+  const svg = readFileSync(join(KITD, `${name}.svg`), 'utf8');
   // fond transparent : le PNG garde l'alpha (indispensable pour icon-fg)
   await page.setContent(
     `<!doctype html><meta charset="utf-8">` +
