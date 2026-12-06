@@ -14,7 +14,7 @@ for (const [lang, w] of [['fr', 360], ['ar', 360], ['fr', 320]]) {
   const { ctx, page, logs } = await openApp(browser, url, { lang, theme: 'dark', scheme: 'dark', width: w, height: 700, touch: true, admin: true });
   await ok('Accueil : les actions (dont Crédit et Transfert, pour l’administrateur) tiennent entre les bords', async () => {
     await go(page, 'home');
-    const r = await page.evaluate(() => [...document.querySelectorAll('#home .mq-actions > [role="button"]')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));
+    const r = await page.evaluate(() => [...document.querySelectorAll('#home .gl-acts > [role="button"]')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));
     assert.ok(r.length === 5 || r.length === 6, 'cinq actions (six pour l’administrateur, avec « Transfert » depuis 19.3.4) : ' + r.length);
     assert.ok(r.every(([a, b]) => a >= 0 && b <= w), 'actions hors écran : ' + JSON.stringify(r));
   });

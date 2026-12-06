@@ -103,7 +103,7 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(
   .mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,
   .omx-sheet,.ios-sheet,.sheet,.dyt-card,.k-me,.w-assets,.hx-tabs,.field-box,.mq-swapbox,
-  .nav-dock,.bottom-nav,.topbar,.ios-cbar,.px-prof,.opt,.yb-grid,.po-card,.amv-glass
+  .bottom-nav,.topbar,.ios-cbar,.px-prof,.opt,.yb-grid,.po-card,.amv-glass,.gl-orb,.gl-hero,.gl-seg,.gl-op,.gl-list
   /* ATTENTION — chaque élément de cette liste doit rester UNE seule classe. Un `:is()` prend le poids de son
      argument le plus lourd : `.kit-set .kg` et `.set-body>.kg` (deux classes, et de toute façon déjà couverts
      par `.kg`) donnaient à toute la règle une classe de plus que §9 et §10, qui ne gagnaient donc jamais —
@@ -119,18 +119,18 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
   --lx:30%;--ly:0%;
 }
 /* Chromium sait mettre un filtre SVG dans backdrop-filter : la vraie réfraction de la maquette */
-html:root:root:root:root:root:root:root:root:root.refract[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.nav-dock,.omx-sheet,.amv-glass){
+html:root:root:root:root:root:root:root:root:root.refract[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.bottom-nav,.omx-sheet,.amv-glass,.gl-orb,.gl-hero,.gl-seg,.gl-op,.gl-list){
   -webkit-backdrop-filter:url(#amv-refract) blur(4px) saturate(170%) brightness(1.05)!important;
   backdrop-filter:url(#amv-refract) blur(4px) saturate(170%) brightness(1.05)!important}
 /* la lueur spéculaire qui suit la lumière */
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.nav-dock,.omx-sheet,.amv-glass)::before{
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.bottom-nav,.omx-sheet,.amv-glass,.gl-orb,.gl-hero,.gl-seg,.gl-op,.gl-list)::before{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
   background:
     radial-gradient(140px 140px at var(--lx) var(--ly),rgba(255,255,255,.32),transparent 70%),
     linear-gradient(180deg,rgba(255,255,255,.14),transparent 38%);
   mix-blend-mode:overlay;transition:background .2s}
 /* le liseré réfractif : un dégradé conique qui tourne avec la lumière */
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.nav-dock,.omx-sheet,.amv-glass)::after{
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.bottom-nav,.omx-sheet,.amv-glass,.gl-orb,.gl-hero,.gl-seg,.gl-op,.gl-list)::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.2px;
   background:conic-gradient(from calc(var(--ang,200) * 1deg) at 50% 50%,
     rgba(255,255,255,.85),rgba(255,255,255,.08) 22%,rgba(255,255,255,.05) 45%,
@@ -199,23 +199,38 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-asset{background:transparent!important;box-shadow:none!important;border:0!important;border-top:1px solid rgba(255,255,255,.12)!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .mq-asset:first-child{border-top:0!important}
 
-/* ---------- 9. barre d'onglets flottante (maquette : .tabbar + .tab-lens) ------------------------------------------------ */
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-dock,#bottom-nav,.bottom-nav){
-  border-radius:99px!important;padding:6px!important;border:0!important;
+/* ---------- 9. barre d'onglets flottante (maquette : .tabbar + .tab-lens) ------------------------------------------------
+   Maquette : UNE pastille de verre à 16 px des bords et du bas, 68 px de haut, 6 px de marge intérieure, rayon 99, ses onglets en grille,
+   la lentille (.tab-lens) posée dedans à 6 px du haut et du bas. Ici la pastille est `#bottom-nav` (c'est son parent que la lentille
+   prend pour repère) ; `.nav-dock`, le conteneur interne de l'application, n'est plus qu'une grille sans verre : avant 20.9.11 les deux
+   avaient leur verre (une capsule pleine largeur autour d'une capsule) et la lentille faisait toute la hauteur de la barre. */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav{
+  left:max(16px,calc(50% - 202px))!important;right:max(16px,calc(50% - 202px))!important;top:auto!important;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:none!important;height:68px!important;
+  margin:0!important;padding:6px!important;box-sizing:border-box!important;border-radius:99px!important;border:0!important;
   background:linear-gradient(135deg,var(--g-tint-2),var(--g-tint) 45%,rgba(255,255,255,.06))!important;
   -webkit-backdrop-filter:blur(var(--g-blur)) saturate(180%) brightness(1.06)!important;
   backdrop-filter:blur(var(--g-blur)) saturate(180%) brightness(1.06)!important;
-  box-shadow:var(--g-shadow),inset 0 1px 0 0 rgba(255,255,255,.55),inset 0 0 0 1px var(--g-rim-soft)!important}
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-item,#bottom-nav .nav-item){position:relative;z-index:1;border-radius:99px!important;
-  color:var(--g-ink-2)!important;font-weight:600;background:transparent!important;transition:color .3s,transform .3s var(--g-ease)}
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.nav-item[aria-current="page"],.nav-item.active,#bottom-nav .nav-item[aria-current="page"]){color:#fff!important}
+  box-shadow:var(--g-shadow),inset 0 1px 0 0 rgba(255,255,255,.55),inset 0 -1px 0 0 rgba(255,255,255,.12),
+    inset 0 0 0 1px var(--g-rim-soft),inset 0 0 22px rgba(255,255,255,.06)!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav .nav-dock{
+  display:grid!important;grid-auto-flow:column!important;grid-auto-columns:1fr!important;grid-template-columns:none!important;width:100%!important;max-width:none!important;height:100%!important;
+  margin:0!important;padding:0!important;gap:0!important;border:0!important;border-radius:0!important;overflow:visible!important;
+  background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav .nav-dock::before,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav .nav-dock::after{display:none!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav .nav-item{position:relative;z-index:1;display:grid!important;place-items:center;align-content:center;gap:2px!important;
+  height:auto!important;padding:0!important;border-radius:99px!important;color:var(--g-ink-2)!important;font-size:11px!important;font-weight:600!important;
+  background:transparent!important;transition:color .3s,transform .3s var(--g-ease)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav .nav-lb{font-size:11px!important;font-weight:600!important;line-height:normal!important;letter-spacing:normal!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav .nav-item svg{stroke-width:1.9!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav .nav-item[aria-current="page"],html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #bottom-nav .nav-item.active{color:#fff!important}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .nav-item:active{transform:scale(.88)}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .nav-item::before,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .nav-item::after{display:none!important}
-/* la lentille qui glisse sous l'onglet actif */
+/* la lentille qui glisse sous l'onglet actif : 6 px du haut et du bas de la pastille, la largeur d'un onglet (posée par js/features/amv-glass.js) */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) #amv-lens{position:absolute;top:6px;bottom:6px;left:6px;border-radius:99px;z-index:0;pointer-events:none;
   background:rgba(255,255,255,.18);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -6px 12px rgba(255,255,255,.06);
-  transition:transform .55s var(--g-ease),width .55s var(--g-ease)}
+  transition:transform .55s var(--g-ease)}
 
 /* ---------- 10. barres du haut : translucides, dégradées, comme la barre d'état de la maquette --------------------------- */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.topbar,.ios-cbar,.px-topbar){
@@ -277,7 +292,7 @@ html:root:root:root:root:root:root:root:root:root.amv-enter[data-skin="amvora"][
   html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] #amv-bg .blob{animation:none}
   html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) *,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) *::before,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media (prefers-reduced-transparency:reduce){
-  html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.nav-dock,.omx-sheet){
+  html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.bottom-nav,.omx-sheet,.gl-orb,.gl-hero,.gl-seg,.gl-op,.gl-list){
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(28,30,44,.94)!important}}
 
 
@@ -455,3 +470,110 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
    motion-system.css). */
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .hx .hx-period:not(.on){
   background:var(--g-tint)!important;color:var(--g-ink)!important;box-shadow:inset 0 1px 0 var(--g-rim-soft),inset 0 0 0 1px var(--g-rim-soft)!important}
+
+/* ---------- 25. l'accueil de la maquette (20.9.11) --------------------------------------------------------------------------------
+   Copie des règles de brand/liquid-glass-kit/style.css (.top, .eyebrow, h1, .orb, .dot, .hero, .label, .chip-sm, .big, .bars, .seg, .sec, .op,
+   .logo, .stat, .act, .list, .row…), sous des noms `gl-*` : le DOM de l'application n'est pas celui de la maquette. Les valeurs ne bougent pas ;
+   tests/ux/glass-parity.test.mjs compare chaque rôle, style calculé contre style calculé. Le verre lui-même (fond, flou, ombres, liseré, lueur) vient
+   des listes de la §3 : `.gl-orb`, `.gl-hero`, `.gl-seg`, `.gl-op`, `.gl-list` y figurent (une seule classe chacun, voir l'avertissement). */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-home{display:block;gap:0;box-sizing:border-box;width:100%;max-width:402px;padding:env(safe-area-inset-top,0px) 18px 0;margin:0 auto;font-family:var(--font);color:var(--g-ink);text-align:start;font-size:16px;line-height:normal;letter-spacing:normal;font-weight:400;font-variant-numeric:normal}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-home *,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-home *::before,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-home *::after{box-sizing:border-box}
+/* :where() : la remise à zéro ne pèse rien, les règles des composants (une classe) gagnent toujours */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :where(.gl-home) :where(p,h1,h2,button,section,header,article,div,span,i,b,small){margin:0;padding:0}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) :where(.gl-home) :where(button){font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-appearance:none;appearance:none;min-height:0;min-width:0;text-align:inherit}
+/* en-tête */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-top{display:flex;align-items:flex-end;justify-content:space-between;padding:10px 4px 18px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-eyebrow{font-size:14px;color:var(--g-ink-2);font-weight:500}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-title{font-size:32px;font-weight:700;letter-spacing:-.03em;line-height:1.1;color:var(--g-ink)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-orb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--g-ease)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-orb:active{transform:scale(.9)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-dot{position:absolute;top:11px;inset-inline-end:12px;width:8px;height:8px;border-radius:50%;background:#ff453a;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+/* carte du total */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-hero{border-radius:var(--g-xl);padding:20px 22px 18px;display:block}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-hero-row{display:flex;justify-content:space-between;align-items:center}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-lead{display:flex;align-items:center;gap:6px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-label{font-size:13px;color:var(--g-ink-2);font-weight:500}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-eye{width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:var(--g-ink-2)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-eye svg,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-abi svg,html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-act svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-eye svg{width:18px;height:18px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-big{font-size:44px;font-weight:600;letter-spacing:-.04em;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-cur{font-size:18px;font-weight:500;color:var(--g-ink-2);letter-spacing:0}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-bars{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:3px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-bars i{display:block;height:100%;border-radius:99px;transition:flex-grow .8s var(--g-ease-out)}
+/* ce que la maquette n'a pas et que l'application a : la variation du jour, les actions rapides (dans la carte : les intervalles de la maquette restent) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-chg{margin-top:12px;font-size:13px;font-weight:500;color:var(--g-ink-2)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-chg.down .ltr{color:#ff6961}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-chg .ltr{font-weight:600;color:#fff}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px;margin-top:16px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-ab{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--g-ink-2);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-abi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18);transition:transform .35s var(--g-ease)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-abi svg{width:20px;height:20px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-ab:first-child .gl-abi{background:linear-gradient(180deg,color-mix(in srgb,var(--g-brand) 92%,#fff 8%),color-mix(in srgb,var(--g-brand) 85%,#000 15%));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px -6px color-mix(in srgb,var(--g-brand) 70%,transparent)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-ab:active .gl-abi{transform:scale(.9)}
+html[dir="rtl"]:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-abi .flip{transform:scaleX(-1)}
+/* contrôle segmenté */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-seg{display:grid;grid-template-columns:repeat(3,1fr);border-radius:99px;padding:4px;margin:16px 0 4px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-seg button{position:relative;z-index:1;height:36px;border-radius:99px;font-size:14px;font-weight:600;text-align:center;color:var(--g-ink-2);transition:color .3s}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-seg button.on{color:#fff}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-seg-pill{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px)/3);border-radius:99px;
+  background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.2);
+  transition:transform .5s var(--g-ease);transform:translateX(calc(var(--i,0) * 100%))}
+html[dir="rtl"]:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-seg-pill{transform:translateX(calc(var(--i,0) * -100%))}
+/* titres de section (+ « Tout voir », que l'application a et pas la maquette) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-sec-row{display:block}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-sec{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:22px 4px 12px;color:var(--g-ink)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-link{float:right;margin:0 4px;padding-top:5px;font-size:13px;font-weight:600;line-height:normal;color:var(--g-ink-2)}
+html[dir="rtl"]:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-link{float:left}
+/* cartes (maquette : .op) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-ops{display:grid;gap:14px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op{border-radius:var(--g-lg);padding:16px;display:grid;gap:14px;transition:transform .45s var(--g-ease),opacity .35s}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op.hide{display:none}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op:active{transform:scale(.96)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op:has(.gl-act:active){transform:scale(.99)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-head{display:flex;align-items:center;gap:12px;cursor:pointer}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;padding:7px;flex-shrink:0;background:rgba(255,255,255,.92);box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(0,0,0,.2)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-logo img{max-width:100%;max-height:100%;display:block}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-meta{flex:1;min-width:0}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-name{font-weight:600;font-size:16px;letter-spacing:-.01em}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-num{font-size:13px;color:var(--g-ink-2);font-variant-numeric:tabular-nums}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-plan{font-variant-numeric:normal;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:99px;color:#fff;
+  background:color-mix(in srgb,var(--brand) 35%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 70%,#fff 10%)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-plan.up{--brand:#ffffff}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-plan.down{--brand:#ff453a}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-stat{border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-stat b{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-stat small{font-size:12px;color:var(--g-ink-3);font-weight:500}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-op-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-act{height:50px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14.5px;text-align:center;color:#fff;
+  transition:transform .35s var(--g-ease),background .3s}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-act svg{width:18px;height:18px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-act.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 92%,#fff 8%),color-mix(in srgb,var(--brand) 85%,#000 15%));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 6px rgba(0,0,0,.2),0 8px 22px -6px color-mix(in srgb,var(--brand) 70%,transparent)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-act.ghost{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.18)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-act:active{transform:scale(.96)}
+/* liste d'activité (maquette : .list / .row) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-list{border-radius:var(--g-lg);padding:6px 0}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-row{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-row + .gl-row{border-top:1px solid rgba(255,255,255,.09)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-ri{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--brand) 40%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-ri svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-rt{flex:1;min-width:0}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-rt b{display:block;font-size:14.5px;font-weight:600}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-rt small{font-size:12.5px;color:var(--g-ink-3)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-st{display:block;margin-top:4px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-ra{font-weight:600;font-variant-numeric:tabular-nums;font-size:14.5px}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-ra.failed{color:#ff6961}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-none{padding:18px 16px;text-align:center;font-size:13.5px;color:var(--g-ink-2)}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-none b{display:block;margin-bottom:4px;font-size:15px;font-weight:600;color:#fff}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-none[hidden]{display:none}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-spacer{height:calc(130px + env(safe-area-inset-bottom,0px))}
+/* « Installer Amvora » : la carte garde son habillage `.mq` (css/amvora.css) ; on la défait de ce qui n'est pas à elle (hauteur, découpe, voile) */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-pi{display:block!important;flex:none!important;min-height:0!important;overflow:visible!important;background:none!important;margin-top:22px!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-pi::before{display:none!important}
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .gl-pi .mq-pi{margin-top:0!important}
+/* l'apparition de la maquette : seulement à l'ouverture de l'écran (§14) */
+html.amv-enter:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .screen.active .gl-op{animation:amvRise .7s var(--g-ease-out) both}

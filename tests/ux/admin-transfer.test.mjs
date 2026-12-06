@@ -17,7 +17,7 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true });
   console.log('\n[administrateur — français]');
   await ok('l’accueil propose « Transfert » ; l’écran montre les pays, puis les services d’Oman (numéro de mobile d’abord, puis les banques)', async () => {
-    await page.click('#home .mq-actions > [data-nav="admin-transfer"]'); await form(page);
+    await page.click('#home .gl-acts > [data-nav="admin-transfer"]'); await form(page);
     assert.equal(await cur(page), 'admin-transfer');
     assert.ok(await page.locator('#admin-transfer .xp-chip').count() >= 9, 'au moins neuf pays');
     assert.equal(await page.locator('#admin-transfer .xp-chip[data-xp-c="OM"]').getAttribute('aria-pressed'), 'true');

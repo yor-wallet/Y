@@ -1,3 +1,35 @@
+# Amvora 20.9.11 — l'accueil est celui de la maquette « Liquid Glass »
+
+- **Demande du propriétaire (06/12)** : « Il ne ressemble pas à la maquette, il y a une grande différence. »
+- **Cause** : jusqu'ici, seule la MATIÈRE de la maquette (verre, flou, lumière, fond vivant) était posée sur l'ancien accueil.
+  La composition restait celle d'avant (avatar, grand solde, rangée d'actions, liste d'actifs) ; la maquette en a une autre.
+- **Correctif** : sous la matière « Liquid Glass » (par défaut), l'accueil reprend la composition de la maquette, avec les
+  vraies données : en-tête (salutation, nom, cloche à pastille), carte du total (USD, nombre d'actifs, barres de répartition
+  à la couleur de chaque actif, variation du jour, quatre actions rondes), contrôle « Tout / Possédés / Favoris » à pastille
+  glissante, « Mes actifs » avec une carte de verre par actif (logo, cours, variation, solde, valeur, Retrait / Dépôt à la
+  couleur de l'actif), « Activité récente » (quatre lignes), barre d'onglets en une seule pastille de verre avec sa lentille.
+  Code : `renderHomeGlass()` (`js/screens/omx.js`, classes `gl-*`), feuille §25 de `css/amv-glass.css`, `txParts()` extrait de
+  `txRow()` (`js/screens/transfer-flow.js`) pour que la liste de l'accueil et celle de l'historique disent la même chose.
+- **Fonctions gardées** : masquage du solde (aucun montant réel quand il est masqué), favoris, filtre qui survit à un nouveau
+  rendu, Dépôt et Retrait de CHAQUE carte (ouvrent le dépôt / le retrait crypto de cet actif), actions de l'administrateur
+  (Crédit, Transfert), cloche avec son compte, pastille « En cours » des opérations, carte d'installation, arabe de droite à
+  gauche, clavier (Entrée, Espace). Le compte reste à un toucher par l'onglet Profil (l'avatar du coin n'existe pas dans la
+  maquette). Rien n'est supprimé : la matière « Amvora » et le style DYT gardent l'ancien accueil ; aucun solde par opérateur,
+  aucune invitation ni facture à venir n'est inventé.
+- **Mesuré, pas jugé à l'œil** : `tests/ux/glass-parity.test.mjs` (nouveau) ouvre la maquette du propriétaire
+  (`brand/liquid-glass-kit/`, copie intacte) et l'application côte à côte, avec la même police, et compare rôle par rôle les
+  styles calculés (taille, graisse, interlettrage, couleurs, arrondis, marges, ombres, verre, alignement et mise en page) et les
+  intervalles verticaux : 43 contrôles. Il a montré, entre autres, des libellés de filtre calés à gauche là où la maquette les
+  centre, 18 px de marge en trop entre les blocs, un `font-variant-numeric` hérité de la page.
+- **Tests de comportement** : `tests/ux/glass-home.test.mjs` (nouveau, 28 contrôles) — composition et ordre des cartes, masquage,
+  œil, filtre (état vide, persistance), boutons des cartes, clavier, cloche, liste, carte d'installation, barres qui suivent
+  les cours, arabe (sens de lecture, pastille, débordement), aucun emoji. Contrôle par mutation : 17 pannes introduites une à
+  une dans le code (filtre, mauvais actif, solde non masqué, touche Espace, compte de la cloche, barres figées…), 17 détectées ;
+  3 valeurs de CSS changées, 3 détectées par la parité. Suites existantes mises sur les nouveaux sélecteurs (`.gl-acts`,
+  `.gl-op-head`, `.gl-dot`, total sans décimales en petit) : la cloche garde son anneau et sa pastille qui saute.
+- **Pas encore alignés sur la maquette** : Portefeuille, Historique, Profil, dépôt, retrait… prennent la matière de verre mais
+  gardent leur composition ; l'accueil était l'écart le plus visible.
+
 # Amvora 20.9.10 — l'application ne se recharge plus toute seule
 
 - **Demande du propriétaire (06/12)** : « Il y a un bug de chargement, il se recharge à chaque fois. »

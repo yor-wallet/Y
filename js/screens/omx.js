@@ -84,6 +84,21 @@ Object.assign(TR.ar, {
   'omx.pr1':'أودع عملاتك الرقمية بأمان','omx.pr1d':'عنوانك ورمز QR الخاص بك','omx.pr2':'أرسل إلى مستخدم Amvora','omx.pr2d':'عبر البريد الإلكتروني بخطوات قليلة','omx.pr3':'تابع الأسواق مباشرة','omx.pr3d':'أسعار حقيقية من Binance'
 });
 
+/* 20.9.11 — l'accueil de la maquette « Liquid Glass » : les mots de la maquette (salutation, filtre, tuiles, boutons de la carte) */
+Object.assign(TR.en, {
+  'gl.hi.m':'Good morning','gl.hi.a':'Good afternoon','gl.hi.e':'Good evening','gl.filter':'Filter','gl.fAll':'All','gl.fHeld':'Owned','gl.fFav':'Favorites',
+  'gl.bal':'Balance','gl.val':'Value','gl.dep':'Deposit','gl.wd':'Withdraw','gl.noAssets':'No assets','gl.assets.one':'{n} asset','gl.assets.other':'{n} assets'
+});
+Object.assign(TR.fr, {
+  'gl.hi.m':'Bonjour','gl.hi.a':'Bon après-midi','gl.hi.e':'Bonsoir','gl.filter':'Filtre','gl.fAll':'Tout','gl.fHeld':'Possédés','gl.fFav':'Favoris',
+  'gl.bal':'Solde','gl.val':'Valeur','gl.dep':'Dépôt','gl.wd':'Retrait','gl.noAssets':'Aucun actif','gl.assets.one':'{n} actif','gl.assets.other':'{n} actifs'
+});
+Object.assign(TR.ar, {
+  'gl.hi.m':'صباح الخير','gl.hi.a':'طاب يومك','gl.hi.e':'مساء الخير','gl.filter':'تصفية','gl.fAll':'الكل','gl.fHeld':'المملوكة','gl.fFav':'المفضلة',
+  'gl.bal':'الرصيد','gl.val':'القيمة','gl.dep':'إيداع','gl.wd':'سحب','gl.noAssets':'لا أصول',
+  'gl.assets.zero':'لا أصول','gl.assets.one':'أصل واحد','gl.assets.two':'أصلان','gl.assets.few':'{n} أصول','gl.assets.many':'{n} أصلًا','gl.assets.other':'{n} أصل'
+});
+
 const OMX = (() => {
   const S = { cur: 'BTC', tab: 'all', q: '', period: '1D', dep: { asset: null, net: null }, wdNets: null };
   const top = (title, back) => refTop(title, back);
@@ -154,7 +169,107 @@ const OMX = (() => {
         '<span class="omx-rn"><b>' + escapeHtml(n.name) + '</b><small class="ltr">' + escapeHtml([n.std].concat(on).join(' · ')) + '</small></span></button>'; }).join('');
     return top(t('nav.networks'), false) + '<div class="screen-body omx-page"><p class="omx-src nw-sub">' + escapeHtml(t('nw.sub')) + '</p><section class="omx-card omx-sec"><div class="omx-list">' + rows + '</div></section></div>';
   }
+  /* ---------- 20.9.11 — L'ACCUEIL DE LA MAQUETTE « LIQUID GLASS » (brand/liquid-glass-kit/, copie intacte du zip du propriétaire) ----------
+     Demande du propriétaire (06/12) : « il ne ressemble pas à la maquette, il y a une grande différence — pas une miette de différence ».
+     La maquette empile : titre + cloche, carte du total avec ses barres de répartition, contrôle segmenté, titre de section, une carte par
+     « opérateur », titre de section, liste d'activité. Ici, avec les vraies données du compte : le prénom et la cloche ; le total et la répartition
+     de ses vrais actifs ; le filtre Tout / Possédés / Favoris ; une carte par actif (solde, valeur au cours du marché, Retrait, Dépôt) ; les
+     vraies dernières opérations (txParts : les mêmes règles d'état que les listes). Les fonctions de l'ancien accueil restent : les actions
+     (Dépôt, Retrait, Envoi, Échange + Recharge et Transfert pour l'administrateur) et « masquer le solde » sont DANS la carte du total — ainsi les
+     intervalles entre les blocs de la maquette ne changent pas (tests/ux/glass-parity.test.mjs les mesure). Rien n'est inventé : pas de valeur
+     ni de bouton de la maquette qui n'existe pas côté serveur. L'ancien accueil (matière « Amvora » et style DYT) reste ci-dessous, intact. */
+  const GL_BRAND = { BTC: '#f7931a', ETH: '#627eea', USDT: '#26a17b', USDC: '#2775ca', BNB: '#f3ba2f', SOL: '#9945ff', TRX: '#ef0027', XRP: '#346aa9', LTC: '#345d9d', DOGE: '#c2a633', ADA: '#2a71d0', AVAX: '#e84142', POL: '#8247e5' };
+  const glBrand = s => GL_BRAND[String(s || '').toUpperCase()] || '#8e8e93';
+  const GL_FILTERS = ['all', 'held', 'fav'], GL_FKEY = { all: 'gl.fAll', held: 'gl.fHeld', fav: 'gl.fFav' };
+  const glNum = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  /* le logo officiel sur la plaque blanche de la maquette : toujours le fichier « clair » (fait pour un fond clair) */
+  const glCoin = sym => { const k = escapeHtml(String(sym).toUpperCase()); return '<img src="assets/crypto/' + (OMX_KIT_LOGOS.indexOf(k) !== -1 ? 'kit/light/' : 'tokens/') + k + '.svg" alt="" width="30" height="30" decoding="async">'; };
+  const glHi = () => { const h = new Date().getHours(); return t(h >= 5 && h < 12 ? 'gl.hi.m' : h >= 12 && h < 18 ? 'gl.hi.a' : 'gl.hi.e'); };
+  const GL_BELL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  /* la part de chaque actif dans le total (cours du marché) ; le reste du total (comptes en rial / dirham) est une part neutre */
+  function glParts(tt){
+    const parts = [];
+    holdings().forEach(h => { const k = OMXMarket.get(h.sym), v = k ? h.qty * k.price : 0; if (v > 0) parts.push({ key: h.sym, c: glBrand(h.sym), v }); });
+    parts.sort((a, b) => b.v - a.v);
+    const fiat = tt.usd - parts.reduce((n, x) => n + x.v, 0);
+    if (fiat > 0.005) parts.push({ key: 'fiat', c: 'rgba(255,255,255,.55)', v: fiat });
+    return parts;
+  }
+  function glTxRow(tx, mask){
+    const x = txParts(tx);
+    const when = escapeHtml(timeAgo(tx.createdAt)) + (x.party && x.op ? ' · ' + escapeHtml(x.op) : '');
+    return '<div class="gl-row st-' + x.state + '" role="button" tabindex="0" data-action="view-tx" data-tx="' + tx.id + '" style="--brand:' + (tx.asset ? glBrand(tx.asset) : 'var(--g-brand)') + '">' +
+      '<span class="gl-ri">' + icon(x.state === 'failed' ? 'close' : x.iconName, 17) + '</span>' +
+      '<span class="gl-rt"><b>' + escapeHtml(x.name) + '</b><small>' + when + '</small>' + (x.state === 'success' ? '' : '<span class="gl-st">' + statusPill(x.state, true) + '</span>') + '</span>' +
+      '<span class="gl-ra' + (x.credit && x.state === 'success' ? ' credit' : '') + (x.state === 'failed' ? ' failed' : '') + '" dir="ltr"' + (mask ? ' aria-label="' + escapeHtml(t('ds.hidden_amt')) + '"' : '') + '>' + (mask ? '••••' : x.sign + moneyHtml(x.amt)) + '</span></div>';
+  }
+  function renderHomeGlass(){
+    const p = Runtime.profile || {}, hide = !!Runtime.hideBalance, tt = totals();
+    const unread = (Runtime.notifications || []).filter(n => !n.read).length;
+    const name = p.firstName || p.displayName || t('hm.dear');
+    const held = holdings(), qty = {}; held.forEach(h => { qty[h.sym] = h.qty; });
+    const worth = s => { const k = OMXMarket.get(s); return k && qty[s] ? qty[s] * k.price : 0; };
+    const fav = favs();
+    const day = hide ? null : (tt.pct != null && tt.hasCrypto ? tt.pct : 0);         /* comme l'ancien accueil : 0,00 % tant qu'il n'y a pas de crypto */
+    const f = GL_FILTERS.indexOf(S.glf) !== -1 ? S.glf : 'all';
+    /* les cartes : les quatre actifs de l'accueil, plus tout ce que la personne possède ou suit — rien de ce qu'elle possède n'est caché */
+    const syms = DYT_HOME_ASSETS.concat(held.map(h => h.sym).sort((a, b) => worth(b) - worth(a)), fav).filter((s, i, a) => omxAsset(s) && a.indexOf(s) === i);
+    const tokens = s => (qty[s] > 0 || DYT_HOME_ASSETS.indexOf(s) !== -1 ? ['all'] : []).concat(qty[s] > 0 ? ['held'] : [], fav.indexOf(s) !== -1 ? ['fav'] : []);
+    const shown = syms.filter(s => tokens(s).indexOf(f) !== -1).length;
+    const totalTxt = hide ? '••••••' : (tt.missing && !OMXMarket.status().lastSync ? '—' : glNum(tt.usd));
+    const parts = glParts(tt), sum = parts.reduce((n, x) => n + x.v, 0) || 1;
+    const bars = parts.map(x => '<i data-gl-bar="' + x.key + '" style="flex-grow:' + (hide ? 100 / parts.length : x.v / sum * 100) + ';background:' + x.c + '"></i>').join('');
+    const act = (nav, ic, lbl, flip) => '<div class="gl-ab" role="button" tabindex="0" data-nav="' + nav + '"><span class="gl-abi">' + mqI(ic, flip ? 'flip' : '') + '</span><span>' + escapeHtml(lbl) + '</span></div>';
+    const acts = '<div class="gl-acts">' + act('deposit', 'down', mqT('deposit')) + act('withdraw', 'up', mqT('withdraw')) + act('send-internal', 'send', mqT('send'), true) + act('exchange', 'swap', mqT('swap')) +
+      (Runtime.ctx && Runtime.ctx.role === 'admin' ? act('topup', 'plus', t('tp.short')) + act('admin-transfer', 'send', t('at.short')) : '') + '</div>';
+    const card = (s, i) => {
+      const a = omxAsset(s), k = OMXMarket.get(s), q = qty[s] || 0, pct = k ? k.pct : null, qt = omxQty(q, s), sp = qt.lastIndexOf(' ');
+      return '<article class="gl-op' + (tokens(s).indexOf(f) === -1 ? ' hide' : '') + '" data-in="' + tokens(s).join(' ') + '" style="--brand:' + glBrand(s) + ';animation-delay:' + (i * 70) + 'ms" aria-label="' + escapeHtml(a.name) + '">' +
+        '<div class="gl-op-head" role="button" tabindex="0" data-omx-asset="' + s + '"><div class="gl-logo">' + glCoin(s) + '</div>' +
+          '<div class="gl-op-meta"><div class="gl-op-name">' + escapeHtml(a.name) + '</div><div class="gl-op-num" dir="ltr">' + escapeHtml(s) + ' · <span data-omx-v="' + s + '">' + escapeHtml(k ? omxUsd(k.price) : '—') + '</span></div></div>' +
+          '<span class="gl-op-plan ' + (pct == null ? '' : pct >= 0 ? 'up' : 'down') + '" dir="ltr" data-omx-p="' + s + '">' + escapeHtml(omxPct(pct)) + '</span></div>' +
+        '<div class="gl-op-stats">' +
+          '<div class="gl-stat"><small>' + escapeHtml(t('gl.bal')) + '</small><b dir="ltr">' + escapeHtml(hide ? '••••' : qt.slice(0, sp)) + ' <small>' + escapeHtml(s) + '</small></b></div>' +
+          '<div class="gl-stat"><small>' + escapeHtml(t('gl.val')) + '</small><b dir="ltr" data-omx-v="' + s + '"' + (hide ? ' data-omx-mask="1"' : ' data-omx-q="' + q + '"') + '>' + escapeHtml(hide ? '••••' : k ? omxUsd(q * k.price) : '—') + '</b></div></div>' +
+        '<div class="gl-op-actions"><button type="button" class="gl-act ghost" data-gl-go="wd" data-sym="' + s + '">' + mqI('up') + escapeHtml(t('gl.wd')) + '</button>' +
+          '<button type="button" class="gl-act primary" data-gl-go="dep" data-sym="' + s + '">' + mqI('down') + escapeHtml(t('gl.dep')) + '</button></div></article>';
+    };
+    const none = (k, tk) => '<div class="gl-none" data-gl-none="' + k + '"' + (shown === 0 && f === k ? '' : ' hidden') + '><b>' + escapeHtml(t(tk)) + '</b><p>' + escapeHtml(t(tk + 'D')) + '</p></div>';
+    const recent = visibleTransactions(Runtime.transactions || []).slice(0, 4);
+    const seeAll = nav => '<button type="button" class="gl-link" data-nav="' + nav + '">' + escapeHtml(mqT('seeAll')) + '</button>';
+    const pi = typeof PxInstall !== 'undefined' ? PxInstall.cardMq() : '';
+    return '<div class="gl-home screen-body">' +
+      '<header class="gl-top"><div><p class="gl-eyebrow">' + escapeHtml(glHi()) + '</p><h1 class="gl-title">' + escapeHtml(name) + '</h1></div>' +
+        '<button type="button" class="gl-orb" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + GL_BELL + (unread ? '<i class="gl-dot" data-n="' + unread + '" aria-hidden="true"></i>' : '') + '</button></header>' +
+      '<section class="gl-hero" aria-label="' + escapeHtml(mqT('total')) + '">' +
+        '<div class="gl-hero-row"><span class="gl-lead"><span class="gl-label">' + escapeHtml(mqT('total')) + '</span>' +
+          '<button type="button" class="gl-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + mqI(hide ? 'eyeOff' : 'eye') + '</button></span>' +
+          '<span class="gl-chip">' + escapeHtml(held.length ? tp('gl.assets', held.length) : t('gl.noAssets')) + '</span></div>' +
+        '<p class="gl-big"><span class="gl-cur">USD</span> <span dir="ltr" id="omx-total-v" data-omx-total>' + escapeHtml(totalTxt) + '</span></p>' +
+        '<div class="gl-bars" id="omx-home-bars" aria-hidden="true">' + bars + '</div>' +
+        (day != null ? '<p class="gl-chg ' + (day >= 0 ? 'up' : 'down') + '"><span dir="ltr">' + escapeHtml(omxPct(day)) + '</span> <span>' + escapeHtml(mqT('today')) + '</span></p>' : '') +
+        acts + '</section>' +
+      '<div class="gl-seg" role="tablist" aria-label="' + escapeHtml(t('gl.filter')) + '" style="--i:' + GL_FILTERS.indexOf(f) + '"><span class="gl-seg-pill"></span>' +
+        GL_FILTERS.map(k => '<button type="button" role="tab" aria-selected="' + (k === f ? 'true' : 'false') + '"' + (k === f ? ' class="on"' : '') + ' data-gl-f="' + k + '">' + escapeHtml(t(GL_FKEY[k])) + '</button>').join('') + '</div>' +
+      '<div class="gl-sec-row">' + seeAll('wallet') + '<h2 class="gl-sec">' + escapeHtml(mqT('myAssets')) + '</h2></div>' +
+      '<section class="gl-ops" id="omx-home-cr">' + syms.map(card).join('') + none('held', 'omx.noAssets') + none('fav', 'omx.noFav') + '</section>' +
+      '<div class="gl-sec-row">' + seeAll('history') + '<h2 class="gl-sec">' + escapeHtml(t('px.recent')) + '</h2></div>' +
+      '<section class="gl-list" id="omx-home-tx">' + (recent.length ? recent.map(tx => glTxRow(tx, hide)).join('') : '<div class="gl-none"><b>' + escapeHtml(V12.vt('noTx')) + '</b><p>' + escapeHtml(t('ds.nohist_body')) + '</p></div>') + '</section>' +
+      (pi ? '<div class="mq gl-pi">' + pi + '</div>' : '') +
+      '<div class="gl-spacer"></div></div>';
+  }
+  /* le filtre : on masque les cartes qui n'en sont pas (maquette : applyFilter), la pastille glisse sur son ressort */
+  function glFilter(root, k){
+    if (GL_FILTERS.indexOf(k) === -1) return;
+    S.glf = k;
+    const seg = root.querySelector('.gl-seg');
+    if (seg){ seg.style.setProperty('--i', String(GL_FILTERS.indexOf(k))); seg.querySelectorAll('[data-gl-f]').forEach(b => { const on = b.getAttribute('data-gl-f') === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }); }
+    let n = 0;
+    root.querySelectorAll('.gl-op').forEach(c => { const show = (c.getAttribute('data-in') || '').split(' ').indexOf(k) !== -1; c.classList.toggle('hide', !show); if (show) n++; });
+    root.querySelectorAll('[data-gl-none]').forEach(m => { m.hidden = !(n === 0 && m.getAttribute('data-gl-none') === k); });
+  }
   function renderHome(){
+    if (typeof AMVGlass !== 'undefined' && AMVGlass.on()) return renderHomeGlass();          /* 20.9.11 : matière « Liquid Glass » = l'accueil de la maquette */
     const p = Runtime.profile || {}, hide = !!Runtime.hideBalance, tt = totals();
     const unread = (Runtime.notifications || []).filter(n => !n.read).length;
     const name = p.firstName || p.displayName || t('hm.dear');
@@ -371,6 +486,13 @@ const OMX = (() => {
     return top(t('omx.exT')) + '<div class="screen-body omx-page"><section class="omx-card omx-block big">' + icon('swap', 40) + '<b>' + escapeHtml(t('omx.exNoT')) + '</b><p>' + escapeHtml(t('omx.exNoD')) + '</p>' +
       '<button class="btn btn-primary" data-nav="markets">' + escapeHtml(t('omx.seeMarkets')) + '</button></section></div>';
   }
+  /* 20.9.11 — les barres de répartition de l'accueil en verre suivent les cours (la maquette anime flex-grow : transition .8 s) */
+  function glLiveBars(tt){
+    const box = document.getElementById('omx-home-bars'); if (!box || Runtime.hideBalance) return;
+    const parts = glParts(tt || totals()), sum = parts.reduce((n, x) => n + x.v, 0) || 1, by = {};
+    parts.forEach(x => { by[x.key] = x.v; });
+    box.querySelectorAll('[data-gl-bar]').forEach(i => { const v = by[i.getAttribute('data-gl-bar')]; if (v != null) i.style.flexGrow = String(v / sum * 100); });
+  }
   /* ---------- live refresh of what is on screen ---------- */
   function live(){
     const id = R.current();
@@ -384,7 +506,8 @@ const OMX = (() => {
         const q = el.getAttribute('data-omx-q');
         el.textContent = q != null ? omxUsd(Number(q) * k.price) : omxUsd(k.price);
       });
-      const tv = document.querySelector('[data-omx-total]'); if (tv && !Runtime.hideBalance){ const tt = totals(); document.querySelectorAll('[data-omx-total]').forEach(x => { x.innerHTML = x.closest('.mq') ? mqBal(omxUsd(tt.usd, { dp: 2 })) : balHtml(omxUsd(tt.usd, { dp: 2 })); }); const o = document.querySelector('[data-omx-omr]'); if (o) o.innerHTML = '≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')); }
+      const tv = document.querySelector('[data-omx-total]'); if (tv && !Runtime.hideBalance){ const tt = totals(); document.querySelectorAll('[data-omx-total]').forEach(x => { x.innerHTML = x.closest('.gl-hero') ? escapeHtml(glNum(tt.usd)) : x.closest('.mq') ? mqBal(omxUsd(tt.usd, { dp: 2 })) : balHtml(omxUsd(tt.usd, { dp: 2 })); });
+        glLiveBars(tt); const o = document.querySelector('[data-omx-omr]'); if (o) o.innerHTML = '≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')); }
       const mk = document.getElementById('omx-home-mk');
       if (mk && mk.querySelector('.sk-row')){ const movers = OMX_ASSETS.filter(a => OMXMarket.get(a.sym)).sort((x, y) => Math.abs(OMXMarket.get(y.sym).pct || 0) - Math.abs(OMXMarket.get(x.sym).pct || 0)).slice(0, 6); mk.innerHTML = movers.map(a => (S.moverCard ? S.moverCard(a) : assetRow(a))).join(''); fillSparks(mk); }
     }
@@ -396,12 +519,19 @@ const OMX = (() => {
     OMXMarket.start();
     fillSparks(el);
     if (id === 'home') paintPortfolio();
-    if (id === 'home'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv.closest('.mq-amt') || tv); } catch(e){} }   /* 19.1.0: measure the board's full-width line, not the shrink-to-fit number */
+    if (id === 'home'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv.closest('.gl-big') || tv.closest('.mq-amt') || tv); } catch(e){} }   /* 19.1.0: measure the board's full-width line, not the shrink-to-fit number */
     if (id === 'asset'){ paintChart(); if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'asset') R.go('asset', { force: true }); }); }
     if (id === 'deposit'){ if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'deposit') R.go('deposit', { force: true }); }); depAddress(); }
     if (id === 'markets'){ const q = el.querySelector('#omx-q'); if (q) q.oninput = () => { S.q = q.value; const h = document.getElementById('omx-mk'); if (h){ h.innerHTML = marketRows(); fillSparks(h); } }; }
     if (el.__omx) return; el.__omx = true;
     el.addEventListener('click', async e => {
+      const gf = e.target.closest && e.target.closest('[data-gl-f]');
+      if (gf){ glFilter(el, gf.getAttribute('data-gl-f')); return; }
+      const ga = e.target.closest && e.target.closest('[data-gl-go]');
+      if (ga){ const sym = ga.getAttribute('data-sym'); S.cur = sym;                                                        /* mêmes appels que les boutons de la fiche d'un actif */
+        if (ga.getAttribute('data-gl-go') === 'dep'){ S.dep = { asset: sym, net: null }; R.go('deposit'); }
+        else if (typeof OMXWithdraw !== 'undefined') OMXWithdraw.startCrypto(sym); else R.go('withdraw');
+        return; }
       const row = e.target.closest && e.target.closest('[data-omx-asset]');
       if (row){ S.cur = row.getAttribute('data-omx-asset'); S.period = '1D';
         R.go('asset'); return; }
@@ -428,6 +558,10 @@ const OMX = (() => {
     });
   }
   function init(){
+    document.addEventListener('keydown', e => {
+      const el = e.target; if (!el || !el.matches || !el.matches('.gl-home [role="button"]')) return;
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); }
+    });
     R.register({ home: renderHome, networks: renderNetworks, wallet: renderWallet, markets: renderMarkets, asset: renderAsset, deposit: renderDeposit, exchange: renderExchange });
     R.on(info => { try { bind(info); } catch(e){ console.error('[omx]', e); } });
     OMXMarket.on(() => { try { live(); } catch(e){ console.error('[omx] live', e); } });

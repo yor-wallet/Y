@@ -59,7 +59,7 @@ const AMVGlass = (() => {
 
   /* ---------- 2. la lumière (maquette : paintLight + drift) ---------- */
   let lightX = .3, lightY = -.1, raf = 0;
-  const SURFACES = '.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.nav-dock,.omx-sheet,.amv-glass';
+  const SURFACES = '.mq-card,.tile,.omx-card,.kg,.rv-list,.ds-list,.settings-group,.px-hero,.omx-list,.lt-wallet,.bottom-nav,.omx-sheet,.amv-glass,.gl-orb,.gl-hero,.gl-seg,.gl-op,.gl-list';
 
   function paintLight() {
     if (!on()) return;
@@ -78,7 +78,7 @@ const AMVGlass = (() => {
   /* ---------- 3. la lentille de la barre d'onglets (maquette : .tab-lens) ---------- */
   function lens() {
     if (!on()) return;
-    const bar = document.querySelector('.nav-dock, #bottom-nav');
+    const bar = document.getElementById('bottom-nav');
     if (!bar) return;
     const items = [...bar.querySelectorAll('.nav-item')];
     if (!items.length) { const old = document.getElementById('amv-lens'); if (old) old.remove(); return; }

@@ -96,7 +96,7 @@ console.log('\n[matière « Liquid Glass » : l’accueil de l’application, ja
   const g = await openApp(browser, url, { lang: 'fr', amv: true });
   await g.page.waitForTimeout(1500);
   await ok('sous le verre, la coque /amv/ ne couvre pas l’accueil', async () => {
-    const st = await g.page.evaluate(() => ({ mat: document.documentElement.dataset.mat, cur: R.current(), frame: !!document.querySelector('#amv-frame.on'), amvOn: document.documentElement.classList.contains('amv-on'), home: !!document.querySelector('#home.active .mq-card, #home.active .omx-card, #home.active .omx-list') }));
+    const st = await g.page.evaluate(() => ({ mat: document.documentElement.dataset.mat, cur: R.current(), frame: !!document.querySelector('#amv-frame.on'), amvOn: document.documentElement.classList.contains('amv-on'), home: !!document.querySelector('#home.active .gl-hero, #home.active .gl-op, #home.active .gl-list') }));
     assert.equal(st.mat, 'glass'); assert.equal(st.cur, 'home');
     assert.equal(st.frame, false, 'coque affichée'); assert.equal(st.amvOn, false);
     assert.ok(st.home, 'accueil de l’application (cartes de verre)');
@@ -108,7 +108,7 @@ console.log('\n[matière « Liquid Glass » : l’accueil de l’application, ja
     assert.equal(await g.page.evaluate(() => !!document.querySelector('#amv-frame.on')), false);
   });
   await ok('verre : les cartes montent à l’ouverture d’un écran, jamais quand le même écran se redessine', async () => {
-    const anim = () => g.page.evaluate(() => { const c = document.querySelector('#home.active :is(.mq-card,.omx-card,.omx-list,.tile,.kg)'); return c ? getComputedStyle(c).animationName : 'absent'; });
+    const anim = () => g.page.evaluate(() => { const c = document.querySelector('#home.active :is(.gl-op,.mq-card,.omx-card,.omx-list,.tile,.kg)'); return c ? getComputedStyle(c).animationName : 'absent'; });
     await g.page.evaluate(() => R.go('wallet')); await g.page.waitForTimeout(1200);
     await g.page.evaluate(() => R.go('home'));
     assert.equal(await anim(), 'amvRise', 'ouverture de l’accueil');

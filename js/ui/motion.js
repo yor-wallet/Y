@@ -189,7 +189,7 @@ const MOTION = (() => {
   /* ---------------------------------------------------------- 4. alerts: bell + badge, copy ---------------------------------------------------------- */
   let badgeN = null;
   function badgeCheck(){
-    const b = D.querySelector('.lt-badge, .mq-bell-dot'), n = b ? parseInt(b.getAttribute('data-n') || b.textContent, 10) || 0 : 0;   /* 19.1.0: board 04 bell = a dot carrying the count */
+    const b = D.querySelector('.lt-badge, .mq-bell-dot, .gl-dot'), n = b ? parseInt(b.getAttribute('data-n') || b.textContent, 10) || 0 : 0;   /* 19.1.0: board 04 bell = a dot carrying the count */
     if (badgeN != null && n > badgeN){
       if (b && !reduced()){ b.classList.remove('lv-pop'); void b.offsetWidth; b.classList.add('lv-pop'); }
       const bell = D.querySelector('[data-action="notifications"]');
@@ -276,12 +276,12 @@ const MOTION = (() => {
         if (n.classList && n.classList.contains('chip-pill')) continue;
         const live = n.closest(LIVE_SEL); if (live) els.add(live);
         const g = n.closest('.chips'); if (g) groups.add(g);
-        if (n.closest('.lt-badge, .mq-bell-dot') || n.querySelector && n.querySelector('.lt-badge, .mq-bell-dot')) badge = true;
+        if (n.closest('.lt-badge, .mq-bell-dot, .gl-dot') || n.querySelector && n.querySelector('.lt-badge, .mq-bell-dot, .gl-dot')) badge = true;
         m.addedNodes && m.addedNodes.forEach(a => {
           if (a.nodeType !== 1 || (a.classList && a.classList.contains('chip-pill'))) return;
           if (a.matches(LIVE_SEL)) els.add(a); a.querySelectorAll(LIVE_SEL).forEach(x => els.add(x));
           if (a.matches('.chips')) groups.add(a); a.querySelectorAll('.chips').forEach(x => groups.add(x));
-          if (a.matches('.lt-badge, .mq-bell-dot') || a.querySelector('.lt-badge, .mq-bell-dot')) badge = true;
+          if (a.matches('.lt-badge, .mq-bell-dot, .gl-dot') || a.querySelector('.lt-badge, .mq-bell-dot, .gl-dot')) badge = true;
         });
       }
       if (els.size || groups.size || badge) raf(() => { els.forEach(el => { try { check(el); } catch(e){ fail(e); } }); groups.forEach(g => { try { place(g); } catch(e){ fail(e); } }); if (badge) try { badgeCheck(); } catch(e){ fail(e); } });
