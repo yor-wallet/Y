@@ -183,6 +183,17 @@
         meta: { confirm: 'DIRECT', flow: 'ADMIN_DIRECT', channel: a.p_channel, recipientName: a.p_recipient, phone: a.p_phone || null, bankName: a.p_bank || null, accountMask: a.p_account ? '••••' + String(a.p_account).slice(-4) : null, tid: a.p_tid || null } }));
       return { ok: true, transaction_id: 'tx-at' + n, reference: ref, status: 'CONFIRMED', channel: a.p_channel, amount: amt, recipient: a.p_recipient, confirmed_at: new Date().toISOString() };
     },
+    /* 20.9.12 — l'administrateur convertit son crédit OMR en USDT (parité 1 OMR = 2,6008 USD), confirmé tout de suite */
+    admin_omr_to_usdt: function(a){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      (window.__omrUsdtCalls = window.__omrUsdtCalls || []).push(a);
+      var av = Number(acc().available_balance), omr = a.p_amount == null ? Math.floor(av * 1000) / 1000 : Number(a.p_amount);
+      if (!(omr > 0)) throw { message: 'invalid_amount', code: '22023' };
+      if (omr > av) throw { message: 'insufficient_balance', code: '23514' };
+      var u = Math.round(omr * 2.6008 * 1e8) / 1e8, w = tables.crypto_wallets.filter(function(x){ return x.asset === 'USDT'; })[0];
+      acc().balance -= omr; acc().available_balance -= omr; if (w){ w.balance += u; w.available_balance += u; }
+      return { ok: true, transaction_id: 'tx-ou1', reference: 'OMT0377001', status: 'CONFIRMED', omr: omr, usdt: u, rate: 2.6008, network: 'tron' };
+    },
     /* 14.2 — internal crypto send: recorded PENDING (amount reserved), credited only when the administrator confirms */
     transfer_crypto: function(a){
       if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };

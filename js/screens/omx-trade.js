@@ -12,6 +12,7 @@
    - Spot = market order (buy / sell against USDT). Limit orders are not offered (no button that would not really execute).
    ============================================================ */
 Object.assign(TR.en, {
+  'tr.omr':'Convert {o} OMR to USDT','tr.omrC':'Confirm: {o} OMR → {u} USDT','tr.omrOk':'Credit converted: {u} USDT.','tr.omrKo':'Not converted.',
   'tr.spot':'Spot','tr.swap':'Swap','tr.navAssets':'Assets','tr.activity':'Activity',
   'tr.live':'Live','tr.delayed':'Updated at {t}','tr.offline':'Offline — last price at {t}','tr.connecting':'Connecting to the market…',
   'tr.h24':'24h high','tr.l24':'24h low','tr.v24':'24h vol (USDT)','tr.book':'Order book','tr.trades':'Market trades','tr.price':'Price','tr.qty':'Amount','tr.time':'Time',
@@ -33,6 +34,7 @@ Object.assign(TR.en, {
   'tr.e.uncertain':'No answer from the server. Check Activity before trying again: the same swap is never counted twice.'
 });
 Object.assign(TR.fr, {
+  'tr.omr':'Convertir {o} OMR en USDT','tr.omrC':'Confirmer : {o} OMR → {u} USDT','tr.omrOk':'Crédit converti : {u} USDT.','tr.omrKo':'Conversion non faite.',
   'tr.spot':'Spot','tr.swap':'Swap','tr.navAssets':'Actifs','tr.activity':'Activité',
   'tr.live':'En direct','tr.delayed':'Actualisé à {t}','tr.offline':'Hors ligne — dernier cours à {t}','tr.connecting':'Connexion au marché…',
   'tr.h24':'Haut 24 h','tr.l24':'Bas 24 h','tr.v24':'Vol. 24 h (USDT)','tr.book':'Carnet d’ordres','tr.trades':'Transactions du marché','tr.price':'Prix','tr.qty':'Quantité','tr.time':'Heure',
@@ -54,6 +56,7 @@ Object.assign(TR.fr, {
   'tr.e.uncertain':'Aucune réponse du serveur. Vérifiez l’Activité avant de réessayer : le même échange n’est jamais compté deux fois.'
 });
 Object.assign(TR.ar, {
+  'tr.omr':'تحويل {o} ريال عُماني إلى USDT','tr.omrC':'تأكيد: {o} ريال ← {u} USDT','tr.omrOk':'تم تحويل الرصيد: {u} USDT.','tr.omrKo':'لم يتم التحويل.',
   'tr.spot':'سبوت','tr.swap':'تبديل','tr.navAssets':'الأصول','tr.activity':'النشاط',
   'tr.live':'مباشر','tr.delayed':'حُدّث في {t}','tr.offline':'غير متصل — آخر سعر في {t}','tr.connecting':'جارٍ الاتصال بالسوق…',
   'tr.h24':'أعلى 24 س','tr.l24':'أدنى 24 س','tr.v24':'حجم 24 س (USDT)','tr.book':'دفتر الأوامر','tr.trades':'صفقات السوق','tr.price':'السعر','tr.qty':'الكمية','tr.time':'الوقت',
@@ -388,9 +391,12 @@ const OMXTrade = (() => {
         '<div><span>' + escapeHtml(mqT('fees')) + '</span><span class="mq-num up">0.00 ' + escapeHtml(s.from) + '</span></div>' +
         '<div><span>' + escapeHtml(mqT('min')) + '</span><span class="mq-num">1 USD</span></div></div>' +
       '<span class="mq-sp"></span>' +
-      '<button type="button" class="mq-btn mq-btn-primary mq-btn-block" id="sw-go" style="margin-bottom:12px' + I + '">' + escapeHtml(mqT('review')) + '</button>' +
+      '<button type="button" class="mq-btn mq-btn-primary mq-btn-block" id="sw-go" style="margin-bottom:12px' + I + '">' + escapeHtml(mqT('review')) + '</button>' + omrBtn() +
     '</div></div>';
   }
+  /* 20.9.12 — administrateur : le crédit OMR du compte principal en USDT (admin_omr_to_usdt, parité 1 OMR = 2,6008 USD, confirmé tout de suite) */
+  const omrAvail = () => { const a = (Runtime.accounts || []).find(x => String(x.currency).toUpperCase() === 'OMR'); return a ? Math.floor((Number(a.availableBalance != null ? a.availableBalance : a.available_balance) || 0) * 1000) / 1000 : 0; };
+  const omrBtn = () => { const o = omrAvail(); return Runtime.ctx && Runtime.ctx.role === 'admin' && o > 0 ? '<button type="button" class="mq-btn mq-btn-block" id="sw-omr" data-o="' + o + '" style="margin-bottom:12px !important">' + escapeHtml(tf('tr.omr', { o: nf(3, 3).format(o) })) + '</button>' : ''; };
   /* 18.1.0 maquette : « ≈ $250.00 » sous le montant payé (valeur en dollars au prix du marché) */
   function swUsd(){ const a = num(S.sw.amt), k = OMXMarket.get(S.sw.from); return a > 0 && k && k.price > 0 ? '≈ ' + omxUsd(a * k.price, { dp: 2 }) : ''; }
   function liveDot(){ const st = OMXMarket.status(); return st.state === 'live' ? '<span class="tr-dot live"></span>' + escapeHtml(t('tr.live')) : st.lastSync ? '<span class="tr-dot"></span>' + escapeHtml(tf('tr.delayed', { t: hhmm(st.lastSync) })) : '<span class="tr-dot wait"></span>' + escapeHtml(t('tr.connecting')); }
@@ -598,6 +604,21 @@ const OMXTrade = (() => {
       const tfb = q('[data-tr-tf]'); if (tfb){ S.tf = tfb.getAttribute('data-tr-tf'); el.querySelectorAll('[data-tr-tf]').forEach(c => c.setAttribute('aria-pressed', c === tfb ? 'true' : 'false')); open(); return; }
       const sd = q('[data-tr-side]'); if (sd){ const v = sd.getAttribute('data-tr-side'); if (v !== S.side){ S.side = v; S.amt = ''; R.go('spot', { force: true }); } return; }
       const pc = q('[data-tr-pct]'); if (pc){ const L = spotLegs(), av = avail(L.fa, L.fn), p = Number(pc.getAttribute('data-tr-pct')); S.amt = av > 0 ? String(cut8(av * p / 100)) : ''; const a = el.querySelector('#tr-amt'); if (a) a.value = S.amt; paintOrderEst(); return; }
+      const om = q('#sw-omr');
+      if (om){
+        const o = Number(om.getAttribute('data-o'));
+        if (!om.__ask || Date.now() > om.__ask){ om.__ask = Date.now() + 8000; om.textContent = tf('tr.omrC', { o: nf(3, 3).format(o), u: nf(2, 2).format(o * 2.6008) }); return; }
+        if (S.omrBusy) return; S.omrBusy = true; if (!S.omrIdem) S.omrIdem = uuid();
+        UIKit.loading(om, true);
+        (async () => {
+          let res; try { res = await sb.rpc('admin_omr_to_usdt', { p_amount: null, p_idempotency_key: S.omrIdem }); } catch (x) { res = { error: x }; }
+          S.omrBusy = false; UIKit.loading(om, false);
+          if (res.error || !res.data || res.data.ok === false){ if (!(res.error && isNetErr(res.error))) S.omrIdem = ''; om.__ask = 0; toast(t('tr.omrKo'), 'error'); return; }
+          S.omrIdem = ''; try { await AuthEngine.hydrateRuntime(); } catch (x) {}
+          toast(tf('tr.omrOk', { u: nf(2, 2).format(Number(res.data.usdt)) }), 'success'); R.go('exchange', { force: true });
+        })();
+        return;
+      }
       const b = q('[data-tr]'), go = q('#tr-go,#sw-go');
       if (go && go.id === 'tr-go'){
         const L = spotLegs(), a = num(S.amt), bad = validAmount(a, L.fa, L.fn);

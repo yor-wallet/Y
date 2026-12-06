@@ -1,3 +1,10 @@
+# Amvora 20.9.12 — bouton « Convertir le crédit OMR en USDT » (administrateur)
+
+- **Demande du propriétaire (06/12)** : un bouton qui échange le crédit du compte principal (OMR) en USDT.
+- Écran Échanger : pour l'administrateur seulement, tant que le solde OMR disponible est positif, un bouton « Convertir X OMR en USDT ». Premier toucher = confirmation (montant OMR et USDT), second toucher = conversion de tout le crédit disponible.
+- Serveur : RPC `admin_omr_to_usdt` (migration `20261211_admin_omr_to_usdt.sql`, déjà appliquée sur Supabase, retour arrière `_rollback.sql`) : garde `is_admin()`, clé d'idempotence, parité officielle 1 OMR = 2,6008 USD (USDT compté 1 USD), débit du compte OMR + écriture au grand livre, crédit du portefeuille USDT, opération CRYPTO_SWAP confirmée, journal d'audit. Rien n'est converti tant que le propriétaire n'a pas appuyé et confirmé.
+- Test : `tests/ux/omr-usdt.test.mjs` (40 suites).
+
 # Amvora 20.9.11 — l'accueil est celui de la maquette « Liquid Glass »
 
 - **Demande du propriétaire (06/12)** : « Il ne ressemble pas à la maquette, il y a une grande différence. »
