@@ -1,3 +1,31 @@
+# Amvora 20.9.9 — l'accueil en verre (plus d'ancienne coque), un écran qui ne bouge plus tout seul
+
+- **Demande du propriétaire (06/12)** : « Pourquoi c'est encore l'ancien thème qui s'affiche ? Et puis l'écran bouge
+  bizarrement. »
+- **Cause de l'ancien thème** : une fois connecté, l'accueil était recouvert par la coque `/amv/` (les écrans de la
+  maquette « Amvora Pay » de la 20.4.0, avec leur propre feuille de style). Sous la matière « Liquid Glass » (par défaut
+  depuis 20.9.0) seuls les écrans ouverts par ses boutons étaient en verre : l'application s'ouvrait donc sur l'ancien
+  look. Désormais la coque appartient à la matière « Amvora » seulement (`amvStyle()` dans `js/features/amv-bridge.js`) ;
+  sous le verre, l'accueil est celui de l'application, en verre. Rien n'est supprimé : Réglages → Apparence → Matière
+  « Amvora » ramène la coque.
+- **Cause de l'écran qui bouge** : la coque se redessinait entièrement toutes les 4 s avec les prix en direct (et une
+  seconde fois 1,5 s après l'ouverture) : chaque élément recréé rejouait ses animations — la mascotte sautait, les reflets
+  et les dégradés repartaient. Maintenant elle est mise à jour EN PLACE (`morphKids` / `patchPages` dans
+  `amv/amv-app.js`, lignes suivies par leur identifiant `data-id` / `data-c`), ne se redessine plus du tout quand elle est
+  cachée, et n'est plus réécrite au démarrage. Seul le solde « respire » encore quand il change (effet de la maquette).
+- **Verre** : les cartes montent à l'ouverture d'un écran seulement (`html.amv-enter`, posé par `js/features/amv-glass.js`),
+  plus quand le même écran se redessine (données reçues, statut qui change).
+- **Saisie** : toucher un champ ne recentre plus l'écran si le champ est déjà visible (`js/layout/viewport.js`) ; avant,
+  deux défilements se suivaient à chaque toucher (celui du téléphone, puis le nôtre).
+- **Mise à jour sans fermer l'application** (`AppUpdate`, `js/boot.js`) : une application installée reste en mémoire et
+  gardait l'ancienne version. Elle vérifie maintenant s'il y a une nouvelle version à chaque retour, et se recharge à un
+  moment sûr (en arrière-plan, au retour, ou sur un écran d'onglet sans saisie ni feuille ouverte), jamais au milieu
+  d'un envoi.
+- **Historique en thème clair sous le verre** : le filtre « Toutes les dates » était blanc sur blanc ; il garde la
+  pastille de verre (`css/amv-glass.css` §24).
+- Tests : `tests/ux/amv.test.mjs` (la coque passe en `mat: 'plain'` ; nouveau : mise à jour en place sans animation
+  rejouée, coque cachée qui ne se redessine pas, aucune coque sous le verre, cartes qui ne remontent pas au nouveau rendu).
+
 # Amvora 20.9.8 — logos officiels des banques, drapeaux en images, aucun emoji
 
 - **Demande du propriétaire (06/12)** : « transfert et retrait avec le logo / l'icône officiel de chaque banque bien

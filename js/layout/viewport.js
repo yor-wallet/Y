@@ -53,7 +53,14 @@ const ViewportEngine = (() => {
         el.setAttribute('enterkeyhint', all.indexOf(el) < all.length - 1 ? 'next' : 'done');
       }
     } catch(err){}
-    setTimeout(() => { try { el.scrollIntoView({ block:'center', behavior:'smooth' }); } catch(err){} }, 120);
+    /* 20.9.9 — on ne fait défiler QUE si le champ est caché (sous le clavier ou hors de l'écran). Avant, chaque toucher d'un champ
+       recentrait l'écran, même quand le champ était déjà bien visible, par-dessus le défilement que fait déjà le téléphone :
+       deux mouvements à la suite, l'écran « bougeait » à chaque saisie. On mesure après l'ouverture du clavier (~300 ms). */
+    setTimeout(() => { try {
+      if (document.activeElement !== el) return;
+      const r = el.getBoundingClientRect(), top = vv ? vv.offsetTop : 0, h = vv ? vv.height : window.innerHeight;
+      if (r.top < top + 8 || r.bottom > top + h - 8) el.scrollIntoView({ block:'center', behavior:'smooth' });
+    } catch(err){} }, 320);
   }
   /* iOS laisse parfois la fenêtre visuelle décalée (gauche / droite / haut) après le clavier : on la ramène à zéro */
   function recenter(){

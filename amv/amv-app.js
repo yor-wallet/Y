@@ -499,6 +499,39 @@ function renderPages(){
   placeInd();
 }
 function renderHistOnly(){const el=$('#hl');if(el)el.innerHTML=histList()}
+/* 20.9.9 — mise à jour EN PLACE (prix en direct, retour dans l'application) : avant, chaque rafraîchissement réécrivait les cinq
+   pages (innerHTML) toutes les 4 s ; chaque élément était recréé et ses animations repartaient de zéro (la mascotte sautait,
+   les reflets et les dégradés recommençaient) — « l'écran bouge bizarrement ». Ici le nouveau rendu est comparé à l'ancien :
+   seuls les textes et attributs qui ont changé sont écrits, les éléments restent, leurs animations aussi. Les écouteurs des pages
+   sont délégués (document), rien n'est perdu. Le changement de langue ou de thème garde le rendu complet (renderPages).
+   Les lignes portent leur identité (data-id = opération, data-c = actif) : quand les prix changent l'ordre des actifs, chaque
+   ligne est DÉPLACÉE avec son contenu, au lieu d'être réécrite dans la ligne voisine (sa courbe se redessinait). */
+function morphKids(a,b){
+  const K=n=>n.nodeType===1?(n.getAttribute('data-id')||n.getAttribute('data-c')||''):'';
+  const pool=new Map();
+  for(const c of a.childNodes){const k=K(c);if(k&&!pool.has(c.nodeName+'|'+k))pool.set(c.nodeName+'|'+k,c)}
+  let cur=a.firstChild;
+  for(const y of [...b.childNodes]){
+    const k=K(y);let x=null;
+    if(k){x=pool.get(y.nodeName+'|'+k)||null;if(x)pool.delete(y.nodeName+'|'+k)}
+    else if(cur&&!K(cur))x=cur;
+    if(!x){a.insertBefore(y,cur);continue}
+    if(x===cur)cur=cur.nextSibling;else a.insertBefore(x,cur);
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||x.namespaceURI!==y.namespaceURI){a.replaceChild(y,x);continue}
+    if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;continue}
+    if(x.isEqualNode(y))continue;
+    const ya=[...y.attributes];
+    if(ya.some(at=>at.namespaceURI&&x.getAttributeNS(at.namespaceURI,at.localName)!==at.value)){a.replaceChild(y,x);continue}
+    [...x.attributes].forEach(at=>{if(!at.namespaceURI&&!y.hasAttribute(at.name))x.removeAttribute(at.name)});
+    ya.forEach(at=>{if(!at.namespaceURI&&x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value)});
+    morphKids(x,y);
+  }
+  while(cur){const n=cur.nextSibling;a.removeChild(cur);cur=n}
+}
+function patchPages(){
+  pages.forEach((p,i)=>{const s=p.scrollTop,tmp=document.createElement('div');tmp.innerHTML=PG[i]();morphKids(p,tmp);if(p.scrollTop!==s)p.scrollTop=s});
+  TX.forEach(x=>x.fresh=false);
+}
 
 /* ---------- pager + indicateur liquide ---------- */
 const isRTL=()=>document.documentElement.dir==='rtl';
@@ -1060,7 +1093,7 @@ addEventListener('resize',()=>GXT.forEach(c=>gxDraw(c,performance.now())));
 /* prix en direct : le solde respire */
 setInterval(()=>{if(document.hidden||STACK.length)return;loadReal();
   const a=$('#balamt'),c2=$('#balchg');if(a){const before=a.textContent;a.innerHTML=balHTML();if(a.textContent!==before){const up=a.textContent>before;a.classList.remove('tk-up','tk-dn');void a.offsetWidth;a.classList.add(a.textContent.replace(/[^\d]/g,'')*1>=before.replace(/[^\d]/g,'')*1?'tk-up':'tk-dn')}}
-  if(c2){const p=pctTxt();c2.textContent=(p[0]==='+'?'▲ ':'▼ ')+p}if(ST.tab!==1){const s=pages[1].scrollTop;pages[1].innerHTML=pgWallet();pages[1].scrollTop=s}},4000);
+  if(c2){const p=pctTxt();c2.textContent=(p[0]==='+'?'▲ ':'▼ ')+p}if(ST.tab!==1){const s=pages[1].scrollTop,tmp=document.createElement('div');tmp.innerHTML=pgWallet();morphKids(pages[1],tmp);if(pages[1].scrollTop!==s)pages[1].scrollTop=s}},4000);   /* 20.9.9 : en place (morphKids), plus de page recréée toutes les 4 s */
 /* accès test */
 /* ---------- mode application native (plein écran + verrouillage Face ID) ---------- */
 const NATIVE=true;
@@ -1077,6 +1110,6 @@ function lkKey(k){const el=$('#lock');if(!el)return;if(k==='⌫')el._pin=el._pin
   [...document.querySelectorAll('#lkpin .dots i')].forEach((d,i)=>d.classList.toggle('on',i<el._pin.length));
   if(el._pin.length===6){if(el._pin==='650650'){el.classList.add('out');setTimeout(()=>el.remove(),700)}else{const p=$('#lkpin');p.classList.remove('bad');void p.offsetWidth;p.classList.add('bad');vib([30,40,30]);toast(t('lk_bad'),'warn');setTimeout(()=>{el._pin='';[...document.querySelectorAll('#lkpin .dots i')].forEach(d=>d.classList.remove('on'))},450)}}}
 document.documentElement.classList.add('native');
-window.AMV={refresh(){loadReal();renderPages();STACK.forEach(s=>s.kind==='rcpt'||s.draw())},setTheme(v){setTheme.q=1;setTheme(v);setTheme.q=0},setLang(l){setLang.q=1;setLang(l);setLang.q=0},goTab,popAll};
+window.AMV={refresh(){loadReal();patchPages();STACK.forEach(s=>s.kind==='rcpt'||s.draw())},tick(){loadReal();patchPages()},setTheme(v){setTheme.q=1;setTheme(v);setTheme.q=0},setLang(l){setLang.q=1;setLang(l);setLang.q=0},goTab,popAll};
 window.__amv={sheetCur,showOnb,push,sheetWd,sheetMail,BILLS,sheetTo,sheetAmt,sheetBill,sheetMethod,sheetSwap,sheetRcpt,TX,H,goTab,complete,popAll,top};
 })();

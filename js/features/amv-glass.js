@@ -93,6 +93,18 @@ const AMVGlass = (() => {
     el.style.transform = 'translateX(' + (ir.left - br.left - 6) + 'px)';
   }
 
+  /* ---------- 3b. l'apparition des cartes (css/amv-glass.css §14) : à l'ouverture d'un écran, jamais quand il se redessine ----------
+     Les écouteurs du routeur passent avant le premier rendu du nouvel écran : la classe posée ici est déjà là quand le navigateur
+     peint les cartes, l'animation part donc de son début. Un nouveau rendu du même écran (info.from === info.id) retire la classe :
+     les cartes recréées s'affichent à leur place, sans remonter. */
+  let enterT = 0;
+  function enter(info) {
+    clearTimeout(enterT);
+    if (!info || info.from === info.id) { root.classList.remove('amv-enter'); return; }
+    root.classList.add('amv-enter');
+    enterT = setTimeout(() => root.classList.remove('amv-enter'), 900);
+  }
+
   /* ---------- 4. mise en route ---------- */
   let started = false;
   function start() {
@@ -111,7 +123,7 @@ const AMVGlass = (() => {
     addEventListener('deviceorientation', e => { if (e.gamma == null) return; lightX = .5 + e.gamma / 60; lightY = .1 + (e.beta - 45) / 90; queue(); }, { passive: true });
     addEventListener('scroll', queue, { passive: true, capture: true });
     addEventListener('resize', () => { queue(); lens(); }, { passive: true });
-    if (typeof R !== 'undefined' && R.on) R.on(() => { lens(); queue(); });
+    if (typeof R !== 'undefined' && R.on) R.on(info => { enter(info); lens(); queue(); });
     /* la lumière dérive toute seule quand personne ne touche : les reflets restent vivants (maquette) */
     if (!RM) { const t0 = performance.now(); (function drift(t) { if (on() && idle) { const k = (t - t0) / 4000; lightX = .5 + Math.cos(k) * .45; lightY = .15 + Math.sin(k * 1.3) * .25; paintLight(); } requestAnimationFrame(drift); })(t0); }
   }

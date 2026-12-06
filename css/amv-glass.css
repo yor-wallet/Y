@@ -264,9 +264,12 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
   --g-tint:rgba(30,34,52,.38);--g-tint-2:rgba(255,255,255,.16);--g-blur:30px;
   transition:transform .6s var(--g-ease-out)!important}
 
-/* ---------- 14. apparition des cartes (maquette : @keyframes rise) ------------------------------------------------------- */
+/* ---------- 14. apparition des cartes (maquette : @keyframes rise) -------------------------------------------------------
+   20.9.9 — seulement quand un écran S'OUVRE : js/features/amv-glass.js pose `amv-enter` sur <html> pendant l'apparition.
+   Avant, chaque nouveau rendu du même écran (données reçues, statut qui change, langue…) recréait les cartes et les refaisait
+   monter de 18 px depuis l'invisible : l'écran « bougeait » sans que la personne ait rien touché. */
 @keyframes amvRise{from{opacity:0;transform:translateY(18px) scale(.98)}}
-html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .screen.active :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.settings-group,.px-hero,.omx-list){
+html:root:root:root:root:root:root:root:root:root.amv-enter[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .screen.active :is(.mq-card,.tile,.omx-card,.kg,.rv-list,.settings-group,.px-hero,.omx-list){
   animation:amvRise .7s var(--g-ease-out) both}
 
 /* ---------- 15. respect des préférences système -------------------------------------------------------------------------- */
@@ -445,3 +448,10 @@ html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="
   --rcg-line:rgba(255,255,255,.16);--rcg-line-2:rgba(255,255,255,.30);--rc-blur:blur(22px) saturate(1.6)}
 html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"][data-theme="light"] body:not(#amv-never):not(#amv-never-2) #receipt{--rcg-surface:rgba(255,255,255,.84);--rcg-surface-2:rgba(255,255,255,.78);--rcg-bg:transparent;--rc-page:rgba(255,255,255,.30);
   --rcg-line:rgba(11,11,13,.10);--rcg-line-2:rgba(11,11,13,.18);--rc-blur:blur(22px) saturate(1.6)}
+
+/* ---------- 24. le filtre de dates de l'historique (20.9.9) ------------------------------------------------------------------
+   En thème clair, la règle claire de css/motion-system.css le peignait en blanc plein, sous l'encre blanche du verre : un bouton
+   vide, sans « Toutes les dates ». Sous le verre il garde la pastille de verre, dans les deux thèmes (l'état choisi `.on` reste à
+   motion-system.css). */
+html:root:root:root:root:root:root:root:root:root[data-skin="amvora"][data-mat="glass"] body:not(#amv-never):not(#amv-never-2) .hx .hx-period:not(.on){
+  background:var(--g-tint)!important;color:var(--g-ink)!important;box-shadow:inset 0 1px 0 var(--g-rim-soft),inset 0 0 0 1px var(--g-rim-soft)!important}

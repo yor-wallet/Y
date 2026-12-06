@@ -45,6 +45,43 @@ function healServiceWorker(){
   } catch(e){ return false; }
 }
 
+/* 20.9.9 — LA NOUVELLE VERSION ARRIVE SANS FERMER L'APPLICATION.
+   Une application installée (iPhone, Android) reste en mémoire : rouverte depuis l'écran d'accueil, elle reprend la page déjà
+   chargée, donc l'ANCIENNE version, tant que le téléphone ne la ferme pas — le propriétaire voyait encore l'ancien thème après
+   une mise en ligne. Ici : à chaque retour dans l'application on demande au navigateur s'il existe un nouveau service worker ;
+   quand la nouvelle version prend la main, la page se recharge à un moment SÛR uniquement : application en arrière-plan ou au
+   retour, ou sur un écran d'onglet (accueil, portefeuille, historique…) sans champ en cours de saisie ni feuille ouverte.
+   Jamais au milieu d'un envoi ou d'un formulaire : on attend le prochain écran sûr. Le premier service worker d'une première
+   visite (« claim ») n'est pas une mise à jour : aucun rechargement. */
+const AppUpdate = (() => {
+  const SAFE = ['home', 'wallet', 'history', 'telecom', 'markets', 'notifications', 'profile', 'settings', 'account', 'services', 'crypto', 'login'];
+  let pending = false, reloading = false, armed = false;
+  function safe(){
+    try {
+      if (document.hidden) return true;
+      const a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+      if (R.overlay && R.overlay.isOpen()) return false;
+      return SAFE.indexOf(R.current()) !== -1;
+    } catch(e){ return false; }
+  }
+  function maybe(){
+    if (!pending || reloading || !safe()) return;
+    reloading = true;
+    try { location.reload(); } catch(e){ reloading = false; }
+  }
+  function check(){ try { navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); } catch(e){ /* rien */ } }
+  function arm(){
+    if (armed) return; armed = true;
+    const swc = navigator.serviceWorker, hadController = !!swc.controller;
+    swc.addEventListener('controllerchange', () => { if (!hadController) return; pending = true; maybe(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) maybe(); else { check(); maybe(); } });
+    window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+    try { R.on(() => setTimeout(maybe, 400)); } catch(e){ /* rien */ }
+  }
+  return { arm, check, get pending(){ return pending; } };
+})();
+
 function boot(){
   if (boot._done) return; boot._done = true;
   try { Resilience.init(); } catch(e){ console.error(e); }
@@ -173,7 +210,7 @@ function boot(){
 
   document.addEventListener('click', function once(){ requestFullscreen(); document.removeEventListener('click', once); }, { once: true });
 
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){ window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); AppUpdate.arm(); }
 
   window.YOR = {
     get context(){ return UserContext.get(); },

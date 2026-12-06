@@ -90,20 +90,31 @@ const AMVShell = (() => {
     };
   }
   function hide(){ if (frame) frame.classList.remove('on'); document.documentElement.classList.remove('amv-on'); }
+  const shown = () => !!(frame && ready && frame.classList.contains('on'));
   function show(){
     if (!signedIn()) return hide();
+    let made = false;
     if (!frame){
+      made = true;
       frame = document.createElement('iframe');
       frame.id = 'amv-frame'; frame.title = 'Amvora'; frame.setAttribute('allow', 'clipboard-write; publickey-credentials-get *');
       frame.src = new URL('amv/', document.baseURI).href + '?lang=' + lang() + '&theme=' + theme();
+      lastSig = lang() + '|' + theme();   /* 20.9.9 : the frame opens with this language and theme (URL) — no second full render 1.5 s later */
       frame.addEventListener('load', () => { ready = true; });
       document.body.appendChild(frame);
-    } else refresh();
+    }
     frame.classList.add('on'); document.documentElement.classList.add('amv-on');
+    if (!made) refresh();
   }
+  /* 20.9.9 — une coque cachée ne se redessine plus (avant : toutes les 4 s, cachée ou non) ; `tick` = les prix seulement :
+     les pages sont mises à jour en place (amv-app.js, patchPages), rien n'est recréé, aucune animation ne se rejoue. */
   function refresh(){
-    if (!frame || !ready) return;
+    if (!shown()) return;
     try { const w = frame.contentWindow; if (w && w.AMV) w.AMV.refresh(); } catch(e){}
+  }
+  function tick(){
+    if (!shown()) return;
+    try { const w = frame.contentWindow; if (w && w.AMV) (w.AMV.tick || w.AMV.refresh)(); } catch(e){}
   }
   function syncLook(){
     if (!frame || !ready) return;
@@ -135,8 +146,11 @@ const AMVShell = (() => {
     setLang(l){ if (!['ar', 'fr', 'en'].includes(l) || l === LANG) return; LANG = l; try { DeviceLang.set(l); } catch(e){} lastSig = l + '|' + theme(); savePref({ language: l }); try { applyI18n(); } catch(e){} },
     setTheme(v){ const m = v === 'auto' ? 'system' : v; try { applyTheme(m); } catch(e){} lastSig = lang() + '|' + theme(); savePref({ theme: m }); }
   };
-  /* the owner's « Style » choice (Réglages → Apparence) : the mockup screens belong to the Amvora style only */
-  const amvStyle = () => document.documentElement.getAttribute('data-skin') !== 'dyt';
+  /* the owner's « Style » choice (Réglages → Apparence) : the mockup screens belong to the Amvora style only.
+     20.9.9 — and to the « Amvora » MATERIAL only. Under « Liquid Glass » (the default since 20.9.0) this frame, which is the
+     20.4.0 mockup with its own stylesheet, covered the home screen: the owner opened the app on the old look (« l'ancien thème
+     s'affiche encore ») and only the screens behind its buttons were in glass. Under glass, home is the app's own glass home. */
+  const amvStyle = () => document.documentElement.getAttribute('data-skin') !== 'dyt' && document.documentElement.getAttribute('data-mat') !== 'glass';
   function onRoute(id){ if (id === 'home' && signedIn() && amvStyle()) show(); else hide(); }
   function init(){
     if (typeof FEATURES !== 'undefined' && FEATURES.amvShell === false) return;
@@ -147,7 +161,7 @@ const AMVShell = (() => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     try { if (R.current() === 'home') onRoute('home'); } catch(e){}
   }
-  return { init, show, hide, refresh, snapshot };
+  return { init, show, hide, refresh, tick, snapshot };
 })();
 AMVShell.init();
-try { let tq = 0; OMXMarket.on(() => { const n = Date.now(); if (n - tq > 4000){ tq = n; AMVShell.refresh(); } }); } catch(e){}
+try { let tq = 0; OMXMarket.on(() => { const n = Date.now(); if (n - tq > 4000){ tq = n; AMVShell.tick(); } }); } catch(e){}
