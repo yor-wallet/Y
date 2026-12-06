@@ -1,0 +1,64 @@
+/* 20.1.1.2 — netteté « 4K » (demande du propriétaire, 06/12/2026) : sur un téléphone à 3 pixels par point (iPhone Pro, Android haut de gamme),
+   - le graphique du Spot est dessiné à la densité de l'écran (3x), pas agrandi depuis 2x ;
+   - chaque image matricielle des écrans principaux a au moins 3 pixels par point affiché (les SVG sont nets par nature) ;
+   - l'icône de l'application montrée par la vitrine (96 points) a au moins 288 pixels.
+   Seule exception mesurée : le portrait de la mascotte de la vitrine, dont l'original du propriétaire ne fait que 750 pixels de large. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { serve, launch, openApp } from './harness.mjs';
+const { srv, url } = await serve(); const browser = await launch();
+let failed = 0;
+const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 6).join(' | ')); });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const DPR = 3;
+
+/* every raster image drawn in the active screen (img and CSS backgrounds), with the pixels it has and the points it covers */
+const rasters = page => page.evaluate(async () => {
+  const out = [], scr = document.querySelector('.screen.active'); if (!scr) return out;
+  for (const el of [scr, ...scr.querySelectorAll('*')]){
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (r.width < 3 || r.height < 3 || cs.visibility === 'hidden' || cs.display === 'none') continue;
+    if (el.tagName === 'IMG'){
+      const src = el.currentSrc || el.src; if (!src || /\.svg(\?|$)|^data:image\/svg/.test(src)) continue;
+      if (!el.complete) await new Promise(res => { el.onload = el.onerror = res; setTimeout(res, 2000); });
+      let w = r.width;
+      if (el.naturalWidth && el.naturalHeight && /contain|cover/.test(cs.objectFit)){ const s = (cs.objectFit === 'contain' ? Math.min : Math.max)(r.width / el.naturalWidth, r.height / el.naturalHeight); w = el.naturalWidth * s; }
+      out.push({ src: src.replace(location.origin, ''), nw: el.naturalWidth, w: +w.toFixed(1) });
+    }
+  }
+  return out;
+});
+
+{
+  console.log('\n[écrans principaux à 3 pixels par point]');
+  const { ctx, page, logs } = await openApp(browser, url, { lang: 'ar', theme: 'dark', settle: 900, admin: true, scale: DPR, ws: 'live' });
+  await ok('Spot : le graphique est dessiné à la densité de l’écran (3x), pas agrandi', async () => {
+    await page.evaluate(() => R.go('spot')); await wait(2200);
+    const c = await page.evaluate(() => { const cv = document.getElementById('tr-cv'); const r = cv.getBoundingClientRect(); return { bw: cv.width, bh: cv.height, w: r.width, h: r.height }; });
+    assert.equal(c.bw, Math.round(c.w * 3), 'largeur du tampon ' + c.bw + ' pour ' + c.w + ' points');
+    assert.equal(c.bh, Math.round(c.h * 3), 'hauteur du tampon ' + c.bh + ' pour ' + c.h + ' points');
+  });
+  await ok('chaque image matricielle a au moins 3 pixels par point (accueil, actifs, échange, compte, transfert, factures, recharge, marchés)', async () => {
+    const low = [];
+    for (const id of ['home', 'wallet', 'exchange', 'account', 'admin-transfer', 'admin-bills', 'topup', 'markets', 'spot']){
+      await page.evaluate(i => R.go(i, { force: true }), id); await wait(700);
+      for (const im of await rasters(page)) if (!im.nw || im.nw < im.w * DPR - 0.5) low.push(id + ': ' + im.src + ' ' + im.nw + ' px pour ' + im.w + ' points');
+    }
+    assert.deepEqual([...new Set(low)], []);
+  });
+  assert.deepEqual(logs.filter(l => /PAGEERROR/.test(l)), []);
+  await ctx.close();
+}
+await ok('vitrine : l’icône de l’application (96 points) a au moins 288 pixels', async () => {
+  const b = fs.readFileSync('welcome/img/app-icon.webp');
+  assert.equal(b.toString('ascii', 0, 4) + b.toString('ascii', 8, 12), 'RIFFWEBP');
+  const html = fs.readFileSync('welcome/index.html', 'utf8'); assert.match(html, /app-icon\.webp" alt="" width="96" height="96"/);
+  /* VP8X (extended) or VP8L (lossless) or VP8 (lossy) header: read the canvas width */
+  const kind = b.toString('ascii', 12, 16); let w;
+  if (kind === 'VP8X') w = 1 + b.readUIntLE(24, 3);
+  else if (kind === 'VP8L') w = 1 + (b.readUInt32LE(21) & 0x3FFF);
+  else w = b.readUInt16LE(26) & 0x3FFF;
+  assert.ok(w >= 288, 'largeur ' + w);
+});
+await browser.close(); srv.close();
+console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);

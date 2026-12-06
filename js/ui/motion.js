@@ -47,8 +47,15 @@ const MOTION = (() => {
 
   /* ---------------------------------------------------------- 2. live numbers ---------------------------------------------------------- */
   const LIVE_SEL = '[data-omx-v],[data-omx-p],[data-omx-total],.omx-ap';
-  const prev = new Map(), busy = new Set(), quiet = {}, masked = new Set();
+  const prev = new Map(), prevTxt = new Map(), busy = new Set(), quiet = {}, masked = new Set();
   let lastScreen = '';
+  /* 20.1.1.2 — the text the app wrote, without the digit overlay drawn above it */
+  const isOdo = x => x.nodeType === 1 && x.classList.contains('m-odo');
+  const own = el => { let s = ''; for (const x of el.childNodes) if (!isOdo(x)) s += x.textContent; return s; };
+  /* the app writes a live figure through these: nothing is written when the figure did not change (a running roll is not cut),
+     and a roll still on screen is stopped before new text replaces it (no frame with an invisible figure) */
+  function setText(el, txt){ if (!el || own(el) === txt) return false; stopOdo(el); el.textContent = txt; return true; }
+  function setHTML(el, html){ if (!el || el.__html === html) return false; stopOdo(el); el.innerHTML = html; el.__html = html; return true; }
   const num = s => { const m = String(s).replace(/[  \s,]/g, '').match(/[-+−]?\d+(?:\.\d+)?/); return m ? parseFloat(m[0].replace('−', '-')) : NaN; };
   function keyOf(el){
     const scr = el.closest('.screen'), id = scr ? scr.id : '';
@@ -57,9 +64,13 @@ const MOTION = (() => {
     const p = el.getAttribute('data-omx-p'); if (p) return id + ':p:' + p;
     return id + ':' + el.className;
   }
+  /* 20.1.1.2: the cue restarts through the animation itself (no forced layout per figure: a batch of ticks reads the layout once) */
   function flash(el, dir){
-    el.classList.remove('lv-up', 'lv-dn'); void el.offsetWidth;
-    el.classList.add(dir > 0 ? 'lv-up' : 'lv-dn');
+    const on = dir > 0 ? 'lv-up' : 'lv-dn', name = dir > 0 ? 'lvUp' : 'lvDn';
+    el.classList.remove(dir > 0 ? 'lv-dn' : 'lv-up');
+    let again = false;
+    if (el.classList.contains(on)){ try { el.getAnimations().forEach(a => { if (a.animationName === name){ a.currentTime = 0; a.play(); again = true; } }); } catch(e){ /* rien */ } }
+    if (!again){ if (el.classList.contains(on)){ el.classList.remove(on); void el.offsetWidth; } el.classList.add(on); }
     clearTimeout(el.__lvT); el.__lvT = setTimeout(() => el.classList.remove('lv-up', 'lv-dn'), 1000);
   }
   /* the figure rolls to its new value: « $2,850.83 » (decimals in a lighter span) or any text with one number in it.
@@ -96,27 +107,48 @@ const MOTION = (() => {
     const s = el.__odo; if (!s) return;
     el.__odo = null; clearTimeout(s.t); s.anims.forEach(a => { try { a.cancel(); } catch(e){ /* rien */ } });
     if (s.ov.isConnected) s.ov.remove();
-    el.classList.remove('m-odo-on'); el.style.removeProperty('--m-odo-c');
+    el.classList.remove('m-odo-on');
   }
-  function odometer(el, fromStr, toStr, dir){
+  /* 20.1.1.2 — physical alignment of a figure (the overlay is always laid out left to right, like the figure itself) */
+  function alignOf(cs){
+    const a = cs.textAlign, rtl = cs.direction === 'rtl';
+    if (a === 'left' || a === 'right' || a === 'center') return a;
+    if (/right/.test(a)) return 'right'; if (/left/.test(a)) return 'left'; if (/center/.test(a)) return 'center';
+    if (a === 'end') return rtl ? 'left' : 'right';
+    return rtl ? 'right' : 'left';                                   /* start, justify */
+  }
+  /* pre (20.1.1.2): { skip, align } read before any write of the batch (no style recalculation between two overlays).
+     The overlay and its cells are custom tags (m-odo, m-od…): the rules of the screens that style every <span> of a row (display:block,
+     a smaller size) do not reach them, so the digits stay on one line at the size of the figure. The figure keeps its colour (its own text
+     is hidden with text-fill, which no screen sets): the overlay inherits it, the green / red cue of a tick included. */
+  function odometer(el, fromStr, toStr, dir, pre){
     if (reduced() || !el.animate || !toStr || fromStr === toStr) return false;
     stopOdo(el);
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || /text/.test(cs.backgroundClip || cs.webkitBackgroundClip || '')) return false;
+    let p = pre;
+    if (!p){ const cs = getComputedStyle(el); p = { skip: cs.display === 'none' || /text/.test(cs.backgroundClip || cs.webkitBackgroundClip || ''), align: alignOf(cs) }; }
+    if (p.skip) return false;
     const dec = el.querySelector(':scope > .lt-dec, :scope > small'), decLen = dec ? dec.textContent.length : 0, dTag = dec && dec.tagName === 'SMALL' ? ['<small>', '</small>'] : ['<span class="lt-dec">', '</span>'];
     const n = toStr.length, m = fromStr ? fromStr.length : 0, cells = [];
     const esc = c => c === '<' ? '&lt;' : c === '&' ? '&amp;' : c === '>' ? '&gt;' : c;
-    let html = '';
+    /* pieces: a run of fixed characters (m-ot) or one rolling digit (m-od), each marked with the place of its first character (data-i) */
+    let html = '', run = '', runAt = 0, runDec = false;
+    const put = (s, inDec) => { html += inDec ? dTag[0] + s + dTag[1] : s; };
+    const flush = () => { if (run){ put('<m-ot class="m-ot" data-i="' + runAt + '">' + run + '</m-ot>', runDec); run = ''; } };
     for (let i = 0; i < n; i++){
-      const ch = toStr[i], j = m - (n - i), old = fromStr && j >= 0 ? fromStr[j] : null;
+      const ch = toStr[i], j = m - (n - i), old = fromStr && j >= 0 ? fromStr[j] : null, inDec = i >= n - decLen;
       const moves = /\d/.test(ch) && (fromStr == null || old !== ch);
-      const cell = moves ? '<span class="m-od" data-i="' + i + '"><span class="m-od-n">' + ch + '</span>' + (old && /\d/.test(old) ? '<span class="m-od-o">' + old + '</span>' : '') + '</span>' : esc(ch);
-      if (moves) cells.push(i);
-      html += i >= n - decLen ? dTag[0] + cell + dTag[1] : cell;
+      if (moves){
+        flush(); cells.push(i);
+        put('<m-od class="m-od" data-i="' + i + '"><m-on class="m-od-n">' + ch + '</m-on>' + (old && /\d/.test(old) ? '<m-oo class="m-od-o">' + old + '</m-oo>' : '') + '</m-od>', inDec);
+      } else {
+        if (run && runDec !== inDec) flush();
+        if (!run){ runAt = i; runDec = inDec; }
+        run += esc(ch);
+      }
     }
+    flush();
     if (!cells.length) return false;
-    const ov = D.createElement('span'); ov.className = 'm-odo'; ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = html;
-    el.style.setProperty('--m-odo-c', cs.color);
+    const ov = D.createElement('m-odo'); ov.className = 'm-odo'; ov.setAttribute('aria-hidden', 'true'); ov.style.setProperty('text-align', 'left', 'important'); ov.innerHTML = html;   /* placed by fit() */
     el.classList.add('m-odo-on'); el.appendChild(ov);
     const S = (typeof IOS !== 'undefined' && IOS.SPR) ? IOS.SPR.snappy : { css: 'cubic-bezier(.2,.8,.2,1)', ms: 360 };
     const up = dir >= 0 ? 1 : -1, anims = [];
@@ -127,33 +159,78 @@ const MOTION = (() => {
       if (od) anims.push(od.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate3d(0,' + (-up * 62) + '%,0)', opacity: 0 }], { duration: Math.round(S.ms * .8), delay, easing: S.css, fill: 'forwards' }));
     });
     const total = S.ms + (cells.length - 1) * 22 + 40;
-    el.__odo = { ov, anims, t: setTimeout(() => { if (el.__odo && el.__odo.ov === ov) stopOdo(el); }, total) };
+    el.__odo = { el, ov, anims, n, align: p.align || 'left', t: setTimeout(() => { if (el.__odo && el.__odo.ov === ov) stopOdo(el); }, total) };
+    toFit.push(el.__odo);
     return true;
   }
-  function check(el){
-    if (!el.isConnected) return;
-    if (el.hasAttribute('data-omx-mask') || /\u2022/.test(el.textContent)){ if (el.hasAttribute('data-omx-total')){ masked.add(keyOf(el)); stopOdo(el); } return; }
-    if (el.hasAttribute('data-omx-total')){                  /* the balance: digit by digit (the overlay is ours: never read it as a value) */
-      const txt = [...el.childNodes].filter(x => !(x.classList && x.classList.contains('m-odo'))).map(x => x.textContent).join('');
-      const v = num(txt); if (!isFinite(v)) return;
-      const k = keyOf(el), old = prev.get(k), was = el.__txt; prev.set(k, v);
-      if (masked.has(k)){ masked.delete(k); el.__txt = txt; odometer(el, null, txt, 1); return; }       /* the eye: the digits rise into view */
-      if (old == null || old === v || was === txt){ el.__txt = txt; return; }
-      el.__txt = txt;
-      const scr = el.closest('.screen'); if (scr && quiet[scr.id] && Date.now() < quiet[scr.id]) return;
-      flash(el, v > old ? 1 : -1);
-      if (!odometer(el, was || null, txt, v - old)) roll(el, old, v);
-      return;
+  /* 20.1.1.2 — each piece of the overlay is put on the same character of the figure, measured. A run of text ends on a layout unit
+     (1/64 px) before the next box, while the figure's own run does not: unplaced, the pieces drifted by 1/64 px per piece (up to
+     0.09 px on a price), and the glyphs changed when the overlay went. One read of the layout for all the overlays of a batch, then
+     the margins. A figure on two lines, or drawn out of order, rolls no digits (it just takes its value). */
+  const toFit = [];
+  function fitRead(s){
+    const { el, ov } = s;
+    if (el.__odo !== s || !ov.isConnected) return null;
+    const xs = [], rg = D.createRange(), tw = D.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let top = null, bot = null, oneLine = true;
+    for (let t = tw.nextNode(); t; t = tw.nextNode()){
+      if (ov.contains(t)) continue;
+      for (let k = 0; k < t.length; k++){
+        rg.setStart(t, k); rg.setEnd(t, k + 1); const q = rg.getBoundingClientRect(); xs.push(q.left);
+        if (top == null){ top = q.top; bot = q.bottom; } else if (q.top >= bot || q.bottom <= top) oneLine = false;   /* smaller decimals overlap the line, a second line does not */
+      }
     }
-    let shown = null;
-    if (busy.has(el)){ if (el.textContent === el.__w) return; shown = el.__cur; el.__rt = (el.__rt || 0) + 1; el.__w = null; busy.delete(el); }       /* newer value mid-roll: chain from what is shown */
-    const v = num(el.textContent); if (!isFinite(v)) return;
-    const k = keyOf(el), old = prev.get(k); prev.set(k, v);
-    if (masked.has(k)){ masked.delete(k); if (!reduced() && el.hasAttribute('data-omx-total')) roll(el, v * 0.9, v); return; }       /* the eye: the balance counts up into view */
-    if (old == null || old === v) return;
-    const scr = el.closest('.screen'); if (scr && quiet[scr.id] && Date.now() < quiet[scr.id]) return;       /* just arrived on this screen: show the values, do not flash them all */
-    flash(el, v > old ? 1 : -1);
-    if (el.hasAttribute('data-omx-total') || el.classList.contains('omx-ap')) roll(el, shown != null ? shown : old, v);
+    const pieces = [...ov.querySelectorAll('.m-ot, .m-od')];
+    if (xs.length !== s.n || !pieces.length) return () => { ov.style.setProperty('text-align', s.align, 'important'); };      /* not the expected text: aligned as before */
+    if (!oneLine) return () => stopOdo(el);
+    for (let i = 1; i < xs.length; i++) if (xs[i] < xs[i - 1] - 0.5) return () => stopOdo(el);
+    const at = pieces.map(x => x.getBoundingClientRect().left);
+    return () => {
+      let moved = 0;
+      pieces.forEach((x, k) => {
+        const d = Math.round((xs[+x.getAttribute('data-i')] - at[k] - moved) * 64) / 64;            /* layout units: exact */
+        if (d){ x.style.setProperty('margin-left', d + 'px', 'important'); moved += d; }      /* important: the screens zero every margin with !important */
+      });
+    };
+  }
+  function fitAll(){
+    if (!toFit.length) return;
+    const writes = toFit.splice(0).map(s => { try { return fitRead(s); } catch(e){ fail(e); return null; } });   /* all the reads… */
+    writes.forEach(w => { if (w) try { w(); } catch(e){ fail(e); } });                                             /* …then the margins */
+  }
+  /* 20.1.1.2 \u2014 every live figure (balance, values and prices of the lists, percentages, price of an asset) changes digit by digit, in real time.
+     plan() only READS (text, screen, place, colour) and returns the writes to make: a batch of figures costs one style and layout pass.
+     Only what can be seen moves: a figure of a hidden screen, under the bottom of the screen or above its top just takes its new value. */
+  function plan(el, vh){
+    if (!el.isConnected) return null;
+    const orphan = el.classList.contains('m-odo-on') && !el.querySelector(':scope > .m-odo');       /* the app replaced the text under a running roll */
+    const done = orphan ? () => stopOdo(el) : null;
+    const txt = own(el), k = keyOf(el), isTotal = el.hasAttribute('data-omx-total');
+    if (el.hasAttribute('data-omx-mask') || /\u2022/.test(txt)){ if (isTotal){ masked.add(k); return () => stopOdo(el); } return done; }
+    if (busy.has(el) && txt === el.__w) return null;                                            /* our own counting roll writing its in-between figures */
+    const v = num(txt); if (!isFinite(v)) return done;
+    const old = prev.get(k), was = el.__txt != null ? el.__txt : prevTxt.get(k);
+    prev.set(k, v); prevTxt.set(k, txt); el.__txt = txt;
+    const scr = el.closest('.screen'), shown = !scr || scr.classList.contains('active');
+    if (masked.has(k)){ masked.delete(k); return isTotal && shown ? () => { stopOdo(el); odometer(el, null, txt, 1); } : done; }   /* the eye: the digits rise into view */
+    if (old == null || old === v || was === txt) return done;
+    if (!shown || (scr && quiet[scr.id] && Date.now() < quiet[scr.id])) return () => stopOdo(el);   /* hidden, or just arrived on this screen: no flash of every value */
+    const r = el.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= vh || !r.width) return () => stopOdo(el);
+    const cs = getComputedStyle(el), pre = { skip: cs.display === 'none' || /text/.test(cs.backgroundClip || cs.webkitBackgroundClip || ''), align: alignOf(cs) };
+    let mid = null;
+    if (busy.has(el)){ mid = el.__cur; el.__rt = (el.__rt || 0) + 1; el.__w = null; busy.delete(el); }   /* a counting roll was running: chain from the figure shown */
+    const dir = v > old ? 1 : -1;
+    return () => {
+      flash(el, dir);
+      if (!odometer(el, was || null, txt, dir, pre) && (isTotal || el.classList.contains('omx-ap'))) roll(el, mid != null ? mid : old, v);
+    };
+  }
+  function check(el){ const j = plan(el, window.innerHeight || 800); if (j) j(); fitAll(); }
+  function checkAll(els){
+    const vh = window.innerHeight || 800, jobs = [];
+    els.forEach(el => { try { const j = plan(el, vh); if (j) jobs.push(j); } catch(e){ fail(e); } });     /* all the reads first\u2026 */
+    jobs.forEach(j => { try { j(); } catch(e){ fail(e); } });                                              /* \u2026then all the writes */
+    fitAll();                                                                                              /* the new overlays: one read, then their margins */
   }
 
   /* ---------------------------------------------------------- 3. live lists and status, patched in place ---------------------------------------------------------- */
@@ -168,7 +245,11 @@ const MOTION = (() => {
       const o = old[i];
       for (const sel of ['[data-omx-v]', '[data-omx-p]']){
         const a = n.querySelector(sel), b = o.querySelector(sel);
-        if (a && b){ if (b.textContent !== a.textContent) b.textContent = a.textContent; if (b.className.replace(/\blv-(up|dn)\b/g, '').trim() !== a.className.trim()) b.className = a.className + (b.classList.contains('lv-up') ? ' lv-up' : b.classList.contains('lv-dn') ? ' lv-dn' : ''); }
+        if (a && b){
+          setText(b, a.textContent);                                                     /* 20.1.1.2: only a changed figure is written (a running roll is not cut) */
+          const keep = ['lv-up', 'lv-dn', 'm-odo-on'].filter(c => b.classList.contains(c));
+          if (b.className.replace(/\b(lv-up|lv-dn|m-odo-on)\b/g, '').replace(/\s+/g, ' ').trim() !== a.className.trim()) b.className = [a.className].concat(keep).join(' ');
+        }
       }
       const p = n.querySelector('[data-omx-p]'), sp = o.querySelector('svg.omx-spark');
       if (p && sp){ const up = p.classList.contains('up'); sp.classList.toggle('up', up); sp.classList.toggle('down', !up && p.classList.contains('down')); }
@@ -284,7 +365,9 @@ const MOTION = (() => {
           if (a.matches('.lt-badge, .mq-bell-dot') || a.querySelector('.lt-badge, .mq-bell-dot')) badge = true;
         });
       }
-      if (els.size || groups.size || badge) raf(() => { els.forEach(el => { try { check(el); } catch(e){ fail(e); } }); groups.forEach(g => { try { place(g); } catch(e){ fail(e); } }); if (badge) try { badgeCheck(); } catch(e){ fail(e); } });
+      /* 20.1.1.2: the figures are handled right away, before the frame is painted: the new value never shows for one frame before its roll */
+      if (els.size) checkAll(els);
+      if (groups.size || badge) raf(() => { groups.forEach(g => { try { place(g); } catch(e){ fail(e); } }); if (badge) try { badgeCheck(); } catch(e){ fail(e); } });
     });
     mo.observe(D.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-pressed', 'data-n'] });
     window.addEventListener('resize', () => raf(() => placeAll()), { passive: true });
@@ -314,5 +397,5 @@ const MOTION = (() => {
     } catch(e){ fail(e); }
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
-  return { init, patchList, patchStatus, placeAll, reduced, odometer, peek: () => ({ prev: [...prev], busy: busy.size }) };       /* peek: for the tests */
+  return { init, patchList, patchStatus, placeAll, reduced, odometer: (...a) => { const r = odometer(...a); fitAll(); return r; }, setText, setHTML };
 })();

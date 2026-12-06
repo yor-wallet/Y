@@ -58,7 +58,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
      which is right at once (screen readers never hear a count) and stays underneath */
   const odo = () => page.evaluate(() => { const el = document.querySelector('#home [data-omx-total]'), ov = el.querySelector('.m-odo');
     return { cells: ov ? ov.querySelectorAll('.m-od').length : 0, olds: ov ? ov.querySelectorAll('.m-od-o').length : 0, aria: ov ? ov.getAttribute('aria-hidden') : null,
-      own: [...el.childNodes].filter(n => !(n.classList && n.classList.contains('m-odo'))).map(n => n.textContent).join(''), color: getComputedStyle(el).color }; });
+      own: [...el.childNodes].filter(n => !(n.classList && n.classList.contains('m-odo'))).map(n => n.textContent).join(''), color: getComputedStyle(el).color,
+      /* 20.1.1.2: the real glyphs are hidden by their fill (-webkit-text-fill-color), the colour alone loses to dyt-mq's !important colours */
+      fill: getComputedStyle(el).webkitTextFillColor }; });
   await ok('solde : il change chiffre par chiffre (les chiffres modifiés glissent), le texte est juste tout de suite, puis tout se pose', async () => {
     await page.evaluate(() => { Runtime.hideBalance = false; R.go('home', { force: true }); }); await wait(1300);
     const html0 = await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML);
@@ -68,10 +70,10 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const mid = await odo();
     assert.ok(mid.cells >= 3, 'digits moving: ' + mid.cells); assert.ok(mid.olds >= 1, 'old digits leaving: ' + mid.olds);
     assert.equal(mid.own, '$3,000.50', 'the value under the motion is already the new one'); assert.equal(mid.aria, 'true');
-    assert.equal(mid.color, 'rgba(0, 0, 0, 0)', 'the text of the app is drawn by the overlay during the motion');
+    assert.equal(mid.fill, 'rgba(0, 0, 0, 0)', 'the text of the app is drawn by the overlay during the motion');
     await wait(900);
     const end = await odo();
-    assert.equal(end.cells, 0, 'the overlay is gone'); assert.notEqual(end.color, 'rgba(0, 0, 0, 0)');
+    assert.equal(end.cells, 0, 'the overlay is gone'); assert.notEqual(end.color, 'rgba(0, 0, 0, 0)'); assert.equal(end.fill, end.color, 'the text of the app is visible again');
     assert.equal(await page.evaluate(() => document.querySelector('#home [data-omx-total]').textContent), '$3,000.50');
     assert.match(await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML), /<small>\.50<\/small>/, 'the light decimals are back');
   });

@@ -89,8 +89,23 @@ export async function openApp(browser, base, opts = {}){
      trades, a depth snapshot and the current candle a few times a second, so real-time painting can be checked (still no internet).
      opts.wsRate (ms between ticks, default 350): a small value imitates a very busy market (BTC can send dozens of trades a second). */
   try { await page.routeWebSocket(/binance\.vision/, ws => {
+    const u = ws.url();
+    /* 20.1.1.2 — opts.ticker: the prices of the lists (home, markets, assets) follow the live « miniTicker » stream, as in production:
+       every pair of the socket gets a new last price every opts.tickRate ms (default 700), a small sine around the test value. */
+    if (opts.ticker && /@miniTicker/.test(u)){
+      const pairs = [...u.matchAll(/([a-z0-9]+)@miniTicker/g)].map(x => x[1].toUpperCase()).filter(p => MK[p]);
+      let k = 0;
+      const tick = setInterval(() => {
+        k++;
+        for (const p of pairs){ const m = MK[p], c = m[0] * (1 + Math.sin(k / 1.7 + p.length) * 0.0012);
+          try { ws.send(JSON.stringify({ stream: p.toLowerCase() + '@miniTicker', data: { e: '24hrMiniTicker', s: p, c: String(c), o: String(m[1]), h: String(m[0] * 1.02), l: String(m[1] * 0.98), v: '1000', q: String(m[0] * 1000) } })); } catch (e) { clearInterval(tick); } }
+      }, Math.max(50, Number(opts.tickRate) || 700));
+      if (tick.unref) tick.unref();
+      ws.onClose(() => clearInterval(tick)); page.once('close', () => clearInterval(tick));
+      return;
+    }
     if (opts.ws !== 'live'){ ws.close(); return; }
-    const u = ws.url(), pair = ((u.match(/streams=([a-z]+)@/) || [])[1] || 'btcusdt').toUpperCase(), m = MK[pair] || [1, 1];
+    const pair = ((u.match(/streams=([a-z]+)@/) || [])[1] || 'btcusdt').toUpperCase(), m = MK[pair] || [1, 1];
     let i = 0;
     const tick = setInterval(() => {
       i++; const p = m[0] * (1 + Math.sin(i / 2) * 0.0008), st = m[0] * 0.0001, now = Date.now();

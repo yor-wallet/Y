@@ -50,5 +50,5 @@ for f in sorted(os.listdir('assets/splash')):
     if dark:
         wv = wave.resize((W, int(W * wave.height / wave.width)), LANCZOS); c.alpha_composite(wv, (0, H - wv.height))
     c.convert('RGB').save(dest('assets/splash/' + f), quality=88, optimize=True, progressive=True)
-rounded.resize((192, 192), LANCZOS).save(dest('welcome/img/app-icon.webp'), 'WEBP', quality=90, method=6)
+rounded.resize((288, 288), LANCZOS).save(dest('welcome/img/app-icon.webp'), 'WEBP', quality=90, method=6)   # 20.1.1.2: drawn 96 points -> 3 pixels per point
 print('app icon (DYT kit) written to', OUT)

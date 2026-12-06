@@ -116,8 +116,15 @@ html:root:root:root:root body #bottom-nav .nav-item[aria-current="page"] .nav-ic
 
 /* ---------- 6. numbers ---------- */
 /* the balance: the overlay that draws the digits (js/ui/motion.js); the text of the app stays underneath */
-html:root:root:root:root body .m-odo-on{position:relative;color:transparent!important}
-html:root:root:root:root body .m-odo{position:absolute;inset:0;display:block;color:var(--m-odo-c);text-align:inherit;white-space:pre;pointer-events:none;user-select:none;-webkit-user-select:none;font:inherit;letter-spacing:inherit}
+/* 20.1.1.2: the figure's own glyphs are hidden with text-fill (no screen sets it, so no specificity race with the screens' colours); the figure
+   keeps its colour, which the overlay inherits (the green / red cue of a tick included). The overlay is laid out left to right in its own
+   bidi island (figures are LTR, also in Arabic), aligned where the figure is drawn (text-align set by motion.js) */
+html:root:root:root:root body .m-odo-on{position:relative;-webkit-text-fill-color:transparent!important}
+html:root:root:root:root body .m-odo{position:absolute;inset:0;display:block;color:inherit;direction:ltr;unicode-bidi:isolate;white-space:pre;pointer-events:none;user-select:none;-webkit-user-select:none;font:inherit;letter-spacing:inherit}
+html:root:root:root:root body :is(.m-odo,.m-odo *){-webkit-text-fill-color:currentColor!important}
+/* in Arabic every element loses its letter spacing (html[dir=rtl] body *, important); the screens give it back to their own tags
+   (:is(span, b, small…){letter-spacing:inherit!important}): the overlay's tags get the same, or the figure's tracking (balance: -0.02em) is lost */
+html:root:root:root:root:root:root:root:root:root:root body :is(.m-odo,.m-odo *){letter-spacing:inherit!important;word-spacing:inherit!important}
 html:root:root:root:root body .m-od{position:relative;display:inline-block;clip-path:inset(0 -.06em)}
 html:root:root:root:root body .m-od-n{display:inline-block}
 html:root:root:root:root body .m-od-o{position:absolute;left:0;top:0}

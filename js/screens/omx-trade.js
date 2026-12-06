@@ -262,7 +262,7 @@ const OMXTrade = (() => {
   }
   function drawChart(){
     const cv = document.getElementById('tr-cv'); if (!cv) return;
-    const W = Math.max(220, chartWidth(cv)), H = 200, dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.max(220, chartWidth(cv)), H = 200, dpr = Math.min(3, window.devicePixelRatio || 1);   /* 20.1.1.2: 3x phones get a 3x chart (was capped at 2x, then enlarged) */
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     const g = cv.getContext('2d'); if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -549,10 +549,14 @@ const OMXTrade = (() => {
       R.onLeave(() => { window.removeEventListener('resize', onR); document.removeEventListener('visibilitychange', onVis); if (ro) ro.disconnect(); cvW = 0; close(); });
     }
     if (id === 'exchange'){ const a = el.querySelector('#sw-amt'); if (a) a.oninput = () => { S.sw.amt = a.value; paintSwapLive(); };
-      const t0 = Date.now(), ring = () => { const x = document.getElementById('sw-ring'); if (!x){ clearInterval(rT); return; }
+      /* 20.1.1.2 — the ring of the 30 seconds turns continuously (one linear sweep, in the browser's animation engine) instead of jumping
+         once a second; the figure inside still changes each second. Reduced motion: the ring steps with the figure, as before. */
+      const t0 = Date.now(), c0 = el.querySelectorAll('#sw-ring circle')[1];
+      const sweep = c0 && c0.animate && !reduced() ? c0.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 94.2 }], { duration: 30000, iterations: Infinity, easing: 'linear' }) : null;
+      const ring = () => { const x = document.getElementById('sw-ring'); if (!x){ clearInterval(rT); return; }
         const left = 30 - (Math.floor((Date.now() - t0) / 1000) % 30), c = x.querySelectorAll('circle')[1], b = x.querySelector('b');
-        if (c) c.setAttribute('stroke-dashoffset', (94.2 * (30 - left) / 30).toFixed(1)); if (b && b.textContent !== String(left)) b.textContent = String(left); };
-      const rT = setInterval(ring, 250); R.onLeave(() => clearInterval(rT)); }
+        if (c && !sweep) c.setAttribute('stroke-dashoffset', (94.2 * (30 - left) / 30).toFixed(1)); if (b && b.textContent !== String(left)) b.textContent = String(left); };
+      const rT = setInterval(ring, 250); R.onLeave(() => { clearInterval(rT); if (sweep) sweep.cancel(); }); }
     if (id === 'trade-review'){
       const q = S.quote;
       if (q && Date.now() < q.exp){
@@ -633,7 +637,20 @@ const OMXTrade = (() => {
       else if (a === 'pick-to') pickSwap('to');
       else if (a === 'key'){ if (Date.now() - (b.__downAt || 0) > 600) typeKey(b); }   /* keyboard / assistive click; a finger already typed on contact */
       else if (a === 'max'){ const s = S.sw, v = avail(s.from, fromNet(s.from)); s.amt = v > 0 ? String(cut8(v)) : ''; const i = el.querySelector('#sw-amt'); if (i) i.value = s.amt; paintSwapLive(); }
-      else if (a === 'flip'){ const s = S.sw, x = s.from; s.from = s.to; s.to = x; s.amt = ''; if (!reduced()) b.classList.add('spin'); setTimeout(() => R.go('exchange', { force: true }), reduced() ? 0 : 260); }
+      else if (a === 'flip'){
+        const s = S.sw, x = s.from; s.from = s.to; s.to = x; s.amt = '';
+        if (reduced() || !b.animate){ R.go('exchange', { force: true }); return; }
+        /* 20.1.1.2 — the two amount rows trade places (each one crosses to the other card, dimming as they pass) while the arrows turn half a turn;
+           then the screen is drawn swapped, each row exactly where the other one ended */
+        const mids = [...el.querySelectorAll('.mq-swapbox .mq-mid')], ic = b.querySelector('svg'), T = 280;
+        const sp = (typeof IOS !== 'undefined' && IOS.SPR) ? IOS.SPR.snappy.css : 'cubic-bezier(.2,.8,.2,1)';
+        if (mids.length === 2){
+          const d = mids[1].getBoundingClientRect().top - mids[0].getBoundingClientRect().top;
+          mids.forEach((m, i) => { const y = i ? -d : d; m.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate3d(0,' + (y / 2).toFixed(1) + 'px,0)', opacity: .35, offset: .5 }, { transform: 'translate3d(0,' + y.toFixed(1) + 'px,0)', opacity: 1 }], { duration: T, easing: sp, fill: 'forwards' }); });
+        }
+        if (ic) ic.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(180deg)' }], { duration: T, easing: sp, fill: 'forwards' });
+        setTimeout(() => R.go('exchange', { force: true }), T);
+      }
       else if (a === 'done'){ S.done = null; R.go(S.back === 'spot' ? 'spot' : 'exchange', { reset: true }); }
       else if (a === 'again'){ S.done = null; R.go(S.back === 'spot' ? 'spot' : 'exchange'); }
     });

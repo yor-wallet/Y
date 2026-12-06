@@ -368,15 +368,15 @@ const OMX = (() => {
     const id = R.current();
     if (id === 'markets'){ const h = document.getElementById('omx-mk'); if (h){ if (!MOTION.patchList(h, marketRows())) fillSparks(h); } }           /* 14.10.0: numbers are patched in place (flash, no flicker) */
     document.querySelectorAll('.omx-status').forEach(el => { if (!MOTION.patchStatus(el, statusLine())) el.outerHTML = statusLine(); });
-    document.querySelectorAll('[data-omx-p]').forEach(el => { const k = OMXMarket.get(el.getAttribute('data-omx-p')); if (k){ el.textContent = omxPct(k.pct) + (el.classList.contains('omx-apc') ? ' · 24 h' : ''); el.classList.toggle('up', k.pct >= 0); el.classList.toggle('down', k.pct < 0); } });
-    if (id === 'asset'){ const el = document.querySelector('.omx-ap'), k = OMXMarket.get(S.cur); if (el && k) el.textContent = omxUsd(k.price); }
+    document.querySelectorAll('[data-omx-p]').forEach(el => { const k = OMXMarket.get(el.getAttribute('data-omx-p')); if (k){ MOTION.setText(el, omxPct(k.pct) + (el.classList.contains('omx-apc') ? ' · 24 h' : '')); el.classList.toggle('up', k.pct >= 0); el.classList.toggle('down', k.pct < 0); } });   /* 20.1.1.2: written only when it changed (a running roll is not cut) */
+    if (id === 'asset'){ const el = document.querySelector('.omx-ap'), k = OMXMarket.get(S.cur); if (el && k) MOTION.setText(el, omxUsd(k.price)); }
     if (id === 'home' || id === 'wallet'){
       document.querySelectorAll('[data-omx-v]').forEach(el => {
         const s = el.getAttribute('data-omx-v'), k = OMXMarket.get(s); if (!k || el.hasAttribute('data-omx-mask')) return;
         const q = el.getAttribute('data-omx-q');
-        el.textContent = q != null ? omxUsd(Number(q) * k.price) : omxUsd(k.price);
+        MOTION.setText(el, q != null ? omxUsd(Number(q) * k.price) : omxUsd(k.price));
       });
-      const tv = document.querySelector('[data-omx-total]'); if (tv && !Runtime.hideBalance){ const tt = totals(); document.querySelectorAll('[data-omx-total]').forEach(x => { x.innerHTML = x.closest('.mq') ? mqBal(omxUsd(tt.usd, { dp: 2 })) : balHtml(omxUsd(tt.usd, { dp: 2 })); }); const o = document.querySelector('[data-omx-omr]'); if (o) o.innerHTML = '≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')); }
+      const tv = document.querySelector('[data-omx-total]'); if (tv && !Runtime.hideBalance){ const tt = totals(); document.querySelectorAll('[data-omx-total]').forEach(x => { MOTION.setHTML(x, x.closest('.mq') ? mqBal(omxUsd(tt.usd, { dp: 2 })) : balHtml(omxUsd(tt.usd, { dp: 2 }))); }); const o = document.querySelector('[data-omx-omr]'); if (o) o.innerHTML = '≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')); }
       const mk = document.getElementById('omx-home-mk');
       if (mk && mk.querySelector('.sk-row')){ const movers = OMX_ASSETS.filter(a => OMXMarket.get(a.sym)).sort((x, y) => Math.abs(OMXMarket.get(y.sym).pct || 0) - Math.abs(OMXMarket.get(x.sym).pct || 0)).slice(0, 6); mk.innerHTML = movers.map(a => (S.moverCard ? S.moverCard(a) : assetRow(a))).join(''); fillSparks(mk); }
     }

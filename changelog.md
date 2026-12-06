@@ -1,3 +1,12 @@
+# Amvora 20.1.1.2 — chiffres en temps réel, netteté 3x
+
+- **Demande du propriétaire (06/12, en arabe)** : une animation « réelle, en temps réel », une qualité « Full HD 4K » jusque dans les détails, un mouvement plus professionnel, plus pratique et plus beau.
+- **Chiffres en temps réel** : à chaque mise à jour du flux du marché, les prix, valeurs et pourcentages des listes (accueil, portefeuille, marchés) et le solde total roulent chiffre par chiffre, avec l'éclair vert / rouge ; seuls les chiffres qui changent bougent. Le texte réel reste dans l'élément (lecteurs d'écran) ; le calque animé leur est caché. Chaque morceau du calque est posé sur le même caractère du texte réel, mesuré, au 1/64 de pixel près (sans cela, les morceaux dérivaient jusqu'à 0,09 px sur un prix). Contrôlé caractère par caractère, puis pixel par pixel, en arabe, en français et en anglais. Un écran caché ou une ligne hors de l'écran change sans animation ; rien n'est réécrit quand la valeur ne change pas.
+- **Échange** : l'anneau des 30 secondes tourne en continu (avant : un saut par seconde) ; « inverser » : les deux lignes de montant se croisent et l'icône fait un demi-tour (280 ms), puis les monnaies sont échangées (avant : rien pendant 260 ms).
+- **Mouvement réduit** (réglage du téléphone) : aucun chiffre qui roule, anneau immobile (le nombre change chaque seconde), inversion immédiate.
+- **Netteté** : graphique du marché dessiné à 3x sur les téléphones 3x (avant : plafonné à 2x puis agrandi) ; avatar de la mascotte 192 px (avant : 96 px) par `brand/make_mascot_avatar.py` ; icône de la vitrine 288 px (avant : 192 px, affichée à 96 points). Limite : le portrait de la mascotte vient d'un original de 750 px (2,1x au mieux) ; il faut un original plus grand pour le 3x.
+- **Tests** : `crisp.test.mjs` (toutes les images de 9 écrans ≥ 3 pixels par point, graphique à 3x), `live-motion.test.mjs` (flux du marché simulé : option `ticker` de `harness.mjs`). 42 suites.
+
 # Amvora 20.1.1.1 — retour à 20.1.1 (maquette DYT), fonctions récentes reportées, nom Amvora
 
 - **Demande du propriétaire (06/12, en arabe, avec la planche « Maquette-DYT-arabe.png »)** : revenir à la version 20.1.1, y ajouter les dernières fonctions (transfert, crédit Omantel / Ooredoo / Vodafone, factures), considérer tout le travail de thèmes et de couleurs fait depuis comme « jamais arrivé », copier la maquette à l'identique (sauf les logos officiels des cryptos), changer le nom en AMVORA ; ce qui ne peut pas être copié à l'identique : s'arrêter, demander, proposer la solution.
