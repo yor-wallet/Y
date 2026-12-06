@@ -1,3 +1,9 @@
+# Amvora 20.1.1.9 — tous les noms suivent AMVORA
+
+- **Demande du propriétaire (06/12)** : « tous les noms doivent suivre AMVORA, tout ».
+- Pages hors application : « DYT » → « Amvora » dans hors ligne, 404, confidentialité, conditions, titre des notifications push ; « OM Wallet » → « Amvora » dans la page d'action administrateur. Le manifeste, la vitrine, les écrans et les e-mails le disaient déjà.
+- Gardés tels quels (identifiants techniques, jamais affichés sous forme de marque) : noms de fichiers et de classes en `dyt-`, `DYTReceipt`, références d'exemple du kit, le jeton de test sur chaîne « YOR Experimental USDT » (nom écrit dans le contrat, non modifiable).
+
 # Amvora 20.1.1.8 — arabe total : textes et chiffres
 
 - **Demande du propriétaire (06/12)** : « adaptation totale de la langue arabe, une traduction totale, et des chiffres aussi ».
