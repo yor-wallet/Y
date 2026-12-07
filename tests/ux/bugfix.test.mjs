@@ -26,7 +26,7 @@ for (const lang of ['en', 'ar']){
     assert.match(await page.locator('#home [data-omx-total]').textContent(), /^[•\s]+$/);
     await page.click('#home [data-action="toggle-balance"]'); await wait(900);                 /* the eye shows it */
     assert.match(await page.locator('#home [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
-    assert.equal(await page.locator('#home .mq-balance .mq-chip').count(), 1, '19.1.0 board 04: the change chip under the total');
+    assert.equal(await page.locator('#home .mq-balance .am-chip').count(), 1, '19.1.0 board 04: the change chip under the total');
     /* 18.1.0: the Account tab is the 06_reglages-profil board (no wallet card any more) */
     await page.evaluate(() => R.go('history', { force: true })); await wait(800);
     assert.ok(await page.locator('#history .item-amount .rv-cur[data-cur="OMR"]').count() >= 3, 'history rows');

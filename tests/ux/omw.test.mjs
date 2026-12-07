@@ -47,8 +47,8 @@ const cur = page => page.evaluate(() => R.current());
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900 });
   const back = async () => { await page.evaluate(() => R.go('home', { force: true })); await wait(500); };
   await ok('accueil : avatar → compte, cloche → notifications', async () => {
-    await page.click('#home .mq-body > .mq-row [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
-    await back(); await page.click('#home .mq-body > .mq-row [data-action="notifications"]'); await wait(700); assert.equal(await cur(page), 'notifications');
+    await page.click('#home .am-top [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
+    await back(); await page.click('#home .am-top [data-action="notifications"]'); await wait(700); assert.equal(await cur(page), 'notifications');
   });
   await ok('accueil (14.7.0, image du propriétaire) : les quatre actions ouvrent dépôt, échange, retrait, envoi ; une ligne de la liste des cryptos ouvre l’actif', async () => {
     for (const [i, to] of [[0, 'deposit'], [1, 'withdraw'], [2, 'send-internal'], [3, 'exchange']]){

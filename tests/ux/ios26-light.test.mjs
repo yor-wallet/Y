@@ -33,7 +33,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
       sw: document.documentElement.scrollWidth, iw: innerWidth }; });
     const hex = x => String(x).toLowerCase().replace(/^#fff$/, '#ffffff');   /* the bundle is minified: #FFFFFF is written #fff */
     assert.equal(hex(v.bg), '#f2f2f7'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text).replace(/^#000$/, '#000000'), '#000000');   /* 20.1.1.7 : couleurs système Apple */ assert.equal(hex(v.accent), '#1f6f78');
-    assert.equal(v.link, 'rgb(31, 111, 120)', 'lien d\'accent lisible sur blanc'); assert.match(v.bal, /rgba\(31, 111, 120/); assert.match(v.card, /^rgba\(255, 255, 255/);
+    assert.equal(v.link, 'rgb(95, 117, 128)', 'lien « Tout voir » de la maquette (gris-teal)'); assert.equal(v.card, 'rgba(0, 0, 0, 0)');   /* 20.1.1.12 : la liste de l'accueil est transparente, chaque ligne est une carte en verre */
     assert.ok(v.sw <= v.iw, 'défilement horizontal');
   });
   await ok('logos des cryptos de l\'accueil : fichier clair montré, fichier sombre caché (le XRP blanc était invisible sur blanc)', async () => {

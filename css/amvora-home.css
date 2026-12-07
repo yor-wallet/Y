@@ -1,0 +1,61 @@
+/* 20.1.1.12 — accueil exactement comme la maquette « verre Amvora » (07/12/2026) + fond de vagues. Clair. */
+html[data-theme="light"] #aurora{background:url(../assets/brand/amvora-waves.svg) center/cover no-repeat}
+html[data-theme="light"] #aurora i,html[data-theme="light"] #aurora::after{display:none!important}
+@media (prefers-reduced-motion:no-preference){html[data-theme="light"] #aurora{animation:amSway 40s ease-in-out infinite alternate}}
+@keyframes amSway{from{background-position:48% 50%}to{background-position:52% 50%}}
+
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home{
+  --am-raise:6px 6px 14px rgba(150,165,175,.35),-6px -6px 14px #fff;--am-press:inset 4px 4px 10px rgba(150,165,175,.35),inset -4px -4px 10px #fff;--am-sh:0 12px 32px rgba(30,50,60,.10),0 2px 6px rgba(30,50,60,.06);
+  --am-ink:#0F1A1F;--am-mute:#5F7580;--am-card:rgba(255,255,255,.78);--am-circ:linear-gradient(145deg,#fff,#eef1f4);--am-circ-c:#fff;--am-balbg:rgba(255,255,255,.55);
+  color:var(--am-ink);font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #home .am-home{--am-raise:5px 5px 12px rgba(0,0,0,.55),-4px -4px 10px rgba(255,255,255,.05);--am-press:inset 4px 4px 10px rgba(0,0,0,.6),inset -3px -3px 8px rgba(255,255,255,.05);--am-sh:0 12px 30px rgba(0,0,0,.45);
+  --am-ink:#F2F5F6;--am-mute:#9AA9B0;--am-card:rgba(255,255,255,.07);--am-circ:linear-gradient(145deg,#2f3538,#232729);--am-circ-c:#2C2C2E;--am-balbg:rgba(255,255,255,.07)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .mq-body{padding:14px 18px 130px!important;gap:0!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-top{display:flex!important;align-items:center;justify-content:space-between;height:56px;margin:0 0 12px}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home :is(.am-orb,.am-bell,.am-eye){display:grid!important;place-items:center;width:44px!important;height:44px!important;min-width:44px!important;border-radius:50%!important;border:0!important;padding:0!important;cursor:pointer;
+  background:var(--am-circ)!important;background-color:var(--am-circ-c)!important;box-shadow:var(--am-raise)!important;color:var(--am-ink)!important;position:relative;transition:box-shadow .18s,transform .18s}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home :is(.am-orb,.am-bell,.am-eye):active{box-shadow:var(--am-press)!important;transform:scale(.96)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-orb img{width:28px;height:28px;display:block}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-bell .mq-i,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-eye .mq-i{width:22px;height:22px}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-bell .mq-bell-dot{position:absolute;top:9px;inset-inline-end:11px;width:9px;height:9px;border-radius:50%;background:#1F6F78;box-shadow:0 0 0 2px #fff}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-brand{font-size:20px;font-weight:300;letter-spacing:.42em;padding-inline-start:.42em;color:var(--am-ink);text-transform:uppercase}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-bal{padding:18px 20px 16px!important;border-radius:26px!important;margin:0 0 18px!important;background:var(--am-balbg)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(255,255,255,.85)!important;box-shadow:var(--am-sh),inset 0 1px 0 #fff!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-lbl{display:block;font-size:16px;color:var(--am-mute)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-amt{display:flex!important;align-items:center;gap:14px;margin:6px 0 10px!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-amt .am-amtn{font-size:34px!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-amtn .mq-num{font-size:inherit!important;font-weight:600!important;color:var(--am-ink)!important;line-height:1.1!important;letter-spacing:-.01em}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-eye{width:40px!important;height:40px!important;min-width:40px!important;margin-inline-start:auto}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-row{display:flex;align-items:center;gap:14px}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-chip{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:500;color:#1FA971;background:none!important;padding:0!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-chip.down{color:#E5484D}.am-home .am-chip .mq-i{width:20px;height:20px}.am-home .am-chip .am-flipy{transform:scaleY(-1)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-chip .mq-num{color:inherit!important;font-size:16px!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-sep{width:1px;height:30px;background:rgba(15,26,31,.12)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-hspark{flex:1;min-width:0;height:44px;display:block}.am-home .am-hspark svg{width:100%;height:44px;display:block;overflow:visible}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-actions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important;gap:8px!important;margin:6px 0 22px!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-actions>div{display:flex!important;flex-direction:column;align-items:center;gap:10px!important;font-size:14px!important;color:var(--am-ink)!important;cursor:pointer;text-align:center;background:none!important;border:0!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-circ{display:grid!important;place-items:center;width:68px!important;height:68px!important;border-radius:50%!important;
+  background:var(--am-circ)!important;background-color:var(--am-circ-c)!important;color:var(--am-ink)!important;box-shadow:var(--am-raise)!important;border:0!important;transition:box-shadow .18s,transform .18s}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-actions>div:active .am-circ{box-shadow:var(--am-press)!important;transform:scale(.96)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-circ .mq-i{width:28px!important;height:28px!important;stroke-width:1.6}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-sh{display:flex!important;align-items:center;justify-content:space-between;margin:6px 4px 12px!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-sh h3{font-size:21px!important;font-weight:500!important;color:var(--am-ink)!important;margin:0!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-link{display:inline-flex!important;align-items:center;gap:4px;font-size:15px!important;color:var(--am-mute)!important;cursor:pointer;background:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-chev{width:16px;height:16px;transform:rotate(-90deg)}[dir="rtl"] .am-home .am-chev{transform:scaleX(-1)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-list{display:block!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 18px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-list .mq-asset{display:grid!important;grid-template-columns:48px 1fr auto!important;gap:14px!important;align-items:center!important;padding:12px 16px!important;margin:0 0 10px!important;border:0!important;border-radius:22px!important;
+  background:var(--am-card)!important;box-shadow:var(--am-sh)!important;cursor:pointer}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-list .mq-asset:active{transform:scale(.985)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-list .mq-asset .mq-n b{font-size:17px!important;font-weight:500!important;color:var(--am-ink)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-list .mq-asset .mq-n span{font-size:14px!important;color:var(--am-mute)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-list .mq-asset .mq-v{text-align:end}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-list .mq-asset .mq-v>b{font-size:17px!important;font-weight:500!important;color:var(--am-ink)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-vs{display:flex!important;align-items:center;justify-content:flex-end;gap:8px;margin-top:2px}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-vs .am-rs{display:inline-block;width:56px;height:18px}.am-home .am-vs .am-rs svg{width:56px;height:18px;display:block}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-vs .mq-num{font-size:15px!important;font-weight:500}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-vs .mq-num.up{color:#1FA971!important}.am-home .am-vs .mq-num.down{color:#E5484D!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-recent .rv-day{display:none}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-recent .rv-list{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-recent .rv-list>*{background:var(--am-card)!important;border-radius:20px!important;box-shadow:var(--am-sh)!important;margin-bottom:10px!important;border:0!important}
+
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-amtn{flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;display:block!important}

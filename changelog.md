@@ -1,3 +1,9 @@
+# Amvora 20.1.1.12 — l'accueil exactement comme la maquette
+
+- **Demande du propriétaire (07/12)** : l'accueil abandonne son ancien style et suit la maquette (orbe, AMVORA, cloche ; carte « Solde total » avec l'œil, la tendance et la courbe ; quatre boutons ronds en relief ; « Mes actifs » avec courbes ; activité récente), adaptée aux vrais boutons (Dépôt, Retrait, Envoi, Échange, et Recharge / Transfert pour l'administrateur).
+- Fond de vagues teal (`assets/brand/amvora-waves.svg`) sur tout le thème clair ; `css/amvora-home.css` ; variantes sombre et arabe (RTL).
+- Données réelles uniquement : la courbe du solde = la valeur des actifs détenus sur 7 jours, absente s'il n'y en a pas ; l'activité récente n'apparaît que s'il y a des opérations.
+
 # Amvora 20.1.1.11 — thème « verre Amvora » (clair, teal)
 
 - **Demande du propriétaire (07/12)** : appliquer la maquette AMVORA (image + prototype HTML) à toute l'application et au site.

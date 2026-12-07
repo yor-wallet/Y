@@ -124,7 +124,7 @@ const OMX = (() => {
       return '<div class="mq-asset" role="button" tabindex="0" data-omx-asset="' + a.sym + '">' + mqCoin(a.sym) +
         '<div class="mq-n"><b>' + escapeHtml(a.sym) + '</b><span>' + escapeHtml(TR[LANG] && TR[LANG]['dyt.coin.' + a.sym] || a.name) + '</span></div>' +
         '<div class="mq-v"><b class="mq-num" data-omx-v="' + a.sym + '"' + (held && !mask ? ' data-omx-q="' + opts.qty + '"' : mask ? ' data-omx-mask="1"' : '') + '>' + escapeHtml(v) + '</b>' +
-        '<span class="mq-num ' + (pct == null ? '' : pct > 0 ? 'up' : pct < 0 ? 'down' : '') + '" data-omx-p="' + a.sym + '"' + (pct === 0 ? ' style="color:var(--muted)!important"' : '') + '>' + escapeHtml(omxPct(pct)) + '</span></div></div>';
+        '<span class="am-vs"><span class="omx-rs am-rs" data-omx-spark="' + a.sym + '"></span><span class="mq-num ' + (pct == null ? '' : pct > 0 ? 'up' : pct < 0 ? 'down' : '') + '" data-omx-p="' + a.sym + '"' + (pct === 0 ? ' style="color:var(--muted)!important"' : '') + '>' + escapeHtml(omxPct(pct)) + '</span></span></div></div>';
     }
     return '<button type="button" class="omx-row" data-omx-asset="' + a.sym + '">' + (opts && opts.dyt ? dytCoin(a.sym, 36) : omxLogo(a.sym, 40)) +
       (opts && opts.dyt ? '<span class="omx-rn"><b>' + escapeHtml(a.sym) + '</b><small>' + escapeHtml(TR[LANG] && TR[LANG]['dyt.coin.' + a.sym] || a.name) + '</small></span>'      /* 17.7.0 maquette : symbole en gras, nom dessous */
@@ -176,27 +176,42 @@ const OMX = (() => {
     /* 19.1.0 — DYT board, screen 04, pixel for pixel (css/dyt-mq.css): avatar + « Hello, name » + bell, balance card, four actions, « My assets ». */
     const I = '!important', pct = hide ? null : (tt.pct != null && tt.hasCrypto ? tt.pct : 0);      /* the board always shows the day's change: 0.00 % while there is no crypto yet */
     const act2 = (nav, ic, lbl, flip) => '<div role="button" tabindex="0" data-nav="' + nav + '"><span class="mq-ic">' + mqI(ic, flip ? 'flip' : '') + '</span><span>' + escapeHtml(lbl) + '</span></div>';
-    return '<div class="mq"><div class="mq-body screen-body">' +
-      '<div class="mq-row mq-between" style="height:44px' + I + '">' +
-        '<div class="mq-row"><span class="mq-iconbtn" role="button" tabindex="0" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '" style="border-radius:50%' + I + ';background:#E3EE00' + I + ';overflow:hidden' + I + ';padding:0' + I + '">' +
-          '<img src="welcome/img/dyt-mascotte-portrait.webp" alt="" style="width:100%' + I + ';height:100%' + I + ';object-fit:cover' + I + ';object-position:50% 20%' + I + '"></span>' +
-          '<div><span class="mq-small">' + escapeHtml(mqT('hello')) + '</span><b style="display:block' + I + ';font-size:15px' + I + ';line-height:1.2' + I + '">' + escapeHtml(name) + '</b></div></div>' +
-        '<button type="button" class="mq-iconbtn" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '" style="position:relative' + I + '">' + mqI('bell') +
-          (unread ? '<i class="mq-bell-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true" style="position:absolute' + I + ';top:8px' + I + ';inset-inline-end:9px' + I + ';width:8px' + I + ';height:8px' + I + ';border-radius:50%' + I + ';background:var(--accent)' + I + '"></i>' : '') + '</button></div>' +
-      '<div class="mq-card mq-balance">' +
-        '<div class="mq-row mq-between"><span class="mq-small" style="color:var(--muted)' + I + '">' + escapeHtml(mqT('total')) + '</span>' +
-          '<button type="button" class="mq-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + mqI(hide ? 'eyeOff' : 'eye', '', 'color:var(--muted)' + I + ';width:18px' + I + ';height:18px' + I) + '</button></div>' +
-        '<div class="mq-amt"><span class="mq-num" id="omx-total-v" data-omx-total>' + mqBal(totalTxt) + '</span></div>' +
-        '<div class="mq-row" style="margin-top:6px' + I + '">' + (pct != null ? '<span class="mq-chip ' + (pct >= 0 ? 'mq-chip-up' : 'mq-chip-down') + '"><span class="mq-num">' + escapeHtml(omxPct(pct)) + '</span></span>' : '') +
-          '<span class="mq-small">' + escapeHtml(mqT('today')) + '</span></div></div>' +
-      '<div class="mq-actions">' + act2('deposit', 'down', mqT('deposit')) + act2('withdraw', 'up', mqT('withdraw')) + act2('send-internal', 'send', mqT('send'), true) + act2('exchange', 'swap', mqT('swap')) +
-        (Runtime.ctx && Runtime.ctx.role === 'admin' ? act2('topup', 'plus', t('tp.short')) + act2('admin-transfer', 'send', t('at.short')) : '') + '</div>' +
-      '<div class="mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + '</span></div>' +
-      '<div class="mq-card" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
+    /* 20.1.1.12 — accueil « verre Amvora » (maquette du propriétaire, 07/12/2026) : orbe + AMVORA + cloche, carte du solde avec l'œil, tendance et courbe,
+       quatre boutons ronds en relief, « Mes actifs » avec courbes, activité récente. Mêmes données, mêmes attributs (data-omx-*, data-nav, data-action). */
+    const recentTx = visibleTransactions(Runtime.transactions || []).filter(isCryptoTx).slice(0, 3);
+    const act3 = (nav, ic, lbl, flip) => '<div role="button" tabindex="0" data-nav="' + nav + '"><span class="am-circ mq-ic">' + mqI(ic, flip ? 'flip' : '') + '</span><span>' + escapeHtml(lbl) + '</span></div>';
+    return '<div class="mq am-home"><div class="mq-body screen-body">' +
+      '<header class="am-top">' +
+        '<span class="am-orb" role="button" tabindex="0" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '"><img src="assets/brand/logo-mark.svg" alt="" width="22" height="22"></span>' +
+        '<b class="am-brand" dir="ltr">AMVORA</b>' +
+        '<button type="button" class="am-bell" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + mqI('bell') + (unread ? '<i class="mq-bell-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true"></i>' : '') + '</button>' +
+      '</header>' +
+      '<section class="am-bal mq-card mq-balance"><span class="am-lbl">' + escapeHtml(mqT('total')) + '</span>' +
+        '<div class="am-amt"><div class="mq-amt am-amtn"><span class="mq-num" id="omx-total-v" data-omx-total>' + mqBal(totalTxt) + '</span></div>' +
+          '<button type="button" class="am-eye mq-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + mqI(hide ? 'eyeOff' : 'eye') + '</button></div>' +
+        (pct != null ? '<div class="am-row">' + ( '<span class="am-chip ' + (pct >= 0 ? 'up' : 'down') + '">' + mqI('trend', pct >= 0 ? '' : 'am-flipy') + '<span class="mq-num">' + escapeHtml(omxPct(pct)) + '</span></span>') +
+          '<i class="am-sep" aria-hidden="true"></i><span class="am-hspark" id="am-home-spark" aria-hidden="true"></span></div>' : '') + '</section>' +
+      '<div class="am-actions mq-actions">' + act3('deposit', 'plus', mqT('deposit')) + act3('withdraw', 'up', mqT('withdraw')) + act3('send-internal', 'send', mqT('send'), true) + act3('exchange', 'swap', mqT('swap')) +
+        (Runtime.ctx && Runtime.ctx.role === 'admin' ? act3('topup', 'plus', t('tp.short')) + act3('admin-transfer', 'send', t('at.short')) : '') + '</div>' +
+      '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
+      '<div class="am-list" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
+      (recentTx.length ? '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(t('px.recent')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="history">' + escapeHtml(t('px.seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
+        '<div class="am-list am-recent">' + txGroupedHtml(recentTx, hide) + '</div>' : '') +
     '</div></div>';
   }
   /* the logo lockup heads the page, as in the owner's references (light and dark files) */
   function omxLogoLine(){ return '<span class="omx-brand w-brand" role="img" aria-label="Amvora"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="" width="150" height="54" decoding="async"><img class="w-d" src="assets/brand/om-logo-horizontal-white.webp" alt="" width="150" height="54" decoding="async"></span>'; }
+  /* 20.1.1.12 — la courbe de la carte du solde : la valeur des actifs détenus sur 7 jours (données réelles ; rien si aucun actif) */
+  async function paintHomeSpark(){
+    const host = document.getElementById('am-home-spark'); if (!host || Runtime.hideBalance) return;
+    const hs = holdings(); if (!hs.length){ host.innerHTML = ''; return; }
+    try {
+      const series = await Promise.all(hs.map(h => omxAsset(h.sym) ? OMXMarket.candles(h.sym, '1W') : Promise.resolve(null)));
+      const base = series.find(x => x && x.length); if (!base) return;
+      const v = base.map((pt, i) => hs.reduce((n, h, j) => n + (series[j] && series[j][i] ? h.qty * series[j][i].c : 0), 0)).slice(-24);
+      if (host.isConnected && v.length > 1) host.innerHTML = OMXChart.spark(v, v[v.length - 1] >= v[0]);
+    } catch(e){ host.innerHTML = ''; }
+  }
   async function paintPortfolio(){
     const host = document.getElementById('omx-pf'); if (!host || Runtime.hideBalance) return;
     const hs = holdings(); if (!hs.length){ host.innerHTML = ''; return; }
@@ -387,7 +402,7 @@ const OMX = (() => {
     if (['home', 'wallet', 'markets', 'asset', 'deposit'].indexOf(id) === -1) return;
     OMXMarket.start();
     fillSparks(el);
-    if (id === 'home') paintPortfolio();
+    if (id === 'home'){ paintPortfolio(); paintHomeSpark(); }
     if (id === 'home'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv.closest('.mq-amt') || tv); } catch(e){} }   /* 19.1.0: measure the board's full-width line, not the shrink-to-fit number */
     if (id === 'asset'){ paintChart(); if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'asset') R.go('asset', { force: true }); }); }
     if (id === 'deposit'){ if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'deposit') R.go('deposit', { force: true }); }); depAddress(); }

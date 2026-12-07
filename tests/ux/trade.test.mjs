@@ -23,7 +23,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(await page.locator('#bottom-nav .nav-cta').count(), 0);   /* 17.1.0: five equal entries in a floating bar */
   });
   await ok('Compte à un geste depuis l’accueil (avatar, maquette 04) ; Activité depuis « Actifs » (« Voir tout »), qui ouvre aussi les reçus', async () => {
-    await page.click('#home .mq-body > .mq-row [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
+    await page.click('#home .am-top [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
     await page.evaluate(() => R.go('home', { force: true })); await wait(500);
     await page.click('#bottom-nav [data-nav="wallet"]'); await wait(700); assert.equal(await cur(page), 'wallet');
     /* 19.3.7: « Actifs » lists the CRYPTO operations only (transfers have their own page): one is put in, a transfer must not show */
