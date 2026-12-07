@@ -1,0 +1,30 @@
+/* 20.1.1.13 — qualité maximale (demande du propriétaire, 07/12/2026) : textes lisibles partout (contraste WCAG AA mesuré par tests/ux/audit.mjs),
+   rendu des polices net, chiffres alignés, zones tactiles d'au moins 44 points. Chargée en dernier. */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* barre d'onglets : étiquettes 11 pt (10 était trop petit) et assez foncées */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-item .nav-lb{font-size:11px!important;font-weight:600!important;letter-spacing:.05px!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-item{color:#56656E!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-item[aria-current="page"]{color:#0F1A1F!important}
+/* puces de filtre (Favoris, Reçus…) : le texte non choisi était à 32 % */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body button.chip:not([aria-pressed="true"]){color:#4E5C65!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body button.chip:not([aria-pressed="true"]){color:rgba(235,235,245,.78)!important}
+/* titres de section (Services : « Argent »…) et numéro de version */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#services h2,.px-ver){color:#5E6C75!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(#services h2,.px-ver){color:rgba(235,235,245,.6)!important}
+/* « Vérifié » en vert : un vert plus profond sur fond clair */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body :is(.px-chip.ok,.omx-tag.ok,.item-amount.credit,.omx-apc.up,small.up){color:#1B7A35!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body .px-chip.ok{color:#14662B!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body .k-badge{color:#0F1A1F!important}
+/* accueil : hausse / baisse lisibles (les couleurs vives restent sur les courbes) */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #home .am-home :is(.am-chip.up,.am-vs .mq-num.up){color:#13804A!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #home .am-home :is(.am-chip.down,.am-vs .mq-num.down){color:#C42B31!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #home .am-home :is(.am-lbl,.am-link,.mq-n span){color:#4E5C65!important}
+/* chiffres : largeur fixe (les montants ne « dansent » plus quand ils changent) */
+:is([data-omx-total],[data-omx-v],[data-omx-p],.mq-num,.item-amount,.omx-ap,.kr-v.ltr,.tx-when){font-variant-numeric:tabular-nums}
+/* zones tactiles d'au moins 44 points (Apple HIG) */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(body,#am-q) :is(.am-link,.mq-link,.k-id,.px-chip.id){min-height:44px!important;display:inline-flex!important;align-items:center!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(body,#am-q) .mq-link{min-width:44px!important;justify-content:center}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(#si-amt,#wb-amt,#wc-amt,#pe-first,#pe-last){min-height:44px!important}
+/* images : rendu de qualité quand elles sont réduites */
+img{image-rendering:auto}
+svg{shape-rendering:geometricPrecision}

@@ -10,7 +10,7 @@ const { srv, url } = await serve(); const browser = await launch();
 let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 6).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const DPR = 3;
+const DPR = 4;   /* 20.1.1.13 : « 8K », 4 pixels par point (était 3) */
 
 /* every raster image drawn in the active screen (img and CSS backgrounds), with the pixels it has and the points it covers */
 const rasters = page => page.evaluate(async () => {

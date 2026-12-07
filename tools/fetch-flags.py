@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Drapeaux des pays du catalogue des transferts (20.9.8) : les fichiers « Flag of … .svg » de Wikimedia Commons (domaine public),
-   rendus en PNG par Wikimedia (120 px de large, proportions officielles de chaque drapeau). Remplacent les emojis 🇴🇲… :
+   rendus en PNG par Wikimedia (250 px de large depuis 20.1.1.13, 4 pixels par point, proportions officielles de chaque drapeau). Remplacent les emojis 🇴🇲… :
    le propriétaire ne veut AUCUN emoji dans l'application.
    Sorties : assets/flags/<iso>.png, assets/flags/SOURCES.md.   Usage (racine) : python3 -I tools/fetch-flags.py
    Besoin : réseau (commons.wikimedia.org, upload.wikimedia.org)."""
@@ -35,16 +35,17 @@ def thumb(fn, width):
     """Adresse de la miniature PNG d'un fichier de Commons, calculée comme MediaWiki (md5 du nom) : aucun appel à l'API."""
     name = fn.replace(' ', '_'); h = hashlib.md5(name.encode('utf-8')).hexdigest()
     q = urllib.parse.quote(name)
-    return f'https://upload.wikimedia.org/wikipedia/commons/thumb/{h[0]}/{h[:2]}/{q}/{width}px-{q}.png'
+    # 20.1.1.13 : upload.wikimedia.org répond 429 au proxy partagé ; thumb.php de commons rend le même PNG
+    return f'https://commons.wikimedia.org/w/thumb.php?f={q}&w={width}'
 
 rows = []
 for iso, fn in FILES.items():
     out = f'{OUT}/{iso.lower()}.png'
-    if not os.path.exists(out) or os.path.getsize(out) == 0:
-        data = fetch(thumb(fn, 120)); open(out, 'wb').write(data); time.sleep(1.5)
+    if os.environ.get('REFRESH') or not os.path.exists(out) or os.path.getsize(out) == 0:
+        data = fetch(thumb(fn, 250)); open(out, 'wb').write(data); time.sleep(1.5)
     rows.append(f"| {iso} | {fn} | https://commons.wikimedia.org/wiki/File:{urllib.parse.quote(fn.replace(' ', '_'))} |")
     print(iso, fn, os.path.getsize(out), 'octets', flush=True)
 open(f'{OUT}/SOURCES.md', 'w', encoding='utf-8').write(
-    '# Drapeaux\n\nFichiers « Flag of … » de Wikimedia Commons (domaine public), rendus en PNG 120 px par Wikimedia. '
+    '# Drapeaux\n\nFichiers « Flag of … » de Wikimedia Commons (domaine public), rendus en PNG 250 px par Wikimedia. '
     'Généré par `tools/fetch-flags.py`. Remplacent les emojis de drapeaux (aucun emoji dans l’application).\n\n'
     '| pays | fichier | page |\n|---|---|---|\n' + '\n'.join(rows) + '\n')

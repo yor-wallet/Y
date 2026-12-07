@@ -1,6 +1,6 @@
 # Drapeaux
 
-Fichiers « Flag of … » de Wikimedia Commons (domaine public), rendus en PNG 120 px par Wikimedia. Généré par `tools/fetch-flags.py`. Remplacent les emojis de drapeaux (aucun emoji dans l’application).
+Fichiers « Flag of … » de Wikimedia Commons (domaine public), rendus en PNG 250 px par Wikimedia. Généré par `tools/fetch-flags.py`. Remplacent les emojis de drapeaux (aucun emoji dans l’application).
 
 | pays | fichier | page |
 |---|---|---|

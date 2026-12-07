@@ -1,3 +1,10 @@
+# Amvora 20.1.1.13 — qualité maximale : netteté, lisibilité, détails
+
+- **Demande du propriétaire (07/12)** : pousser la qualité au maximum (netteté « 8K », textes bien visibles, chaque petit détail).
+- Netteté : contrôle des images à 4 pixels par point (`crisp.test.mjs`, au lieu de 3) ; drapeaux refaits à 250 px, avatar de la mascotte à 256 px, logo Oman Arab Bank à 251 px ; `shape-rendering: geometricPrecision` sur les icônes.
+- Lisibilité : textes secondaires assombris en clair (`#4E5C65`, `#5E6C75`) et éclaircis en sombre (72 % / 60 %), verts et rouges plus profonds ; tous les textes au contraste AA (audit `audit.mjs` : 0 écart réel) ; aucune police sous 11 px ; chiffres tabulaires (montants alignés).
+- Zones tactiles : 44 points minimum (« Tout voir », « Max », identifiants, champs) ; lissage des polices ; `css/amvora-quality.css`.
+
 # Amvora 20.1.1.12 — l'accueil exactement comme la maquette
 
 - **Demande du propriétaire (07/12)** : l'accueil abandonne son ancien style et suit la maquette (orbe, AMVORA, cloche ; carte « Solde total » avec l'œil, la tendance et la courbe ; quatre boutons ronds en relief ; « Mes actifs » avec courbes ; activité récente), adaptée aux vrais boutons (Dépôt, Retrait, Envoi, Échange, et Recharge / Transfert pour l'administrateur).
