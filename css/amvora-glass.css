@@ -1,0 +1,51 @@
+/* 20.1.1.11 — thème « verre Amvora » (maquette du propriétaire, 07/12/2026) : thème clair, encre #0F1A1F, teal #1F6F78, cartes en verre blanc,
+   boutons ronds en relief (neumorphisme doux), barre d'onglets flottante avec liseré sous l'onglet actif, bouton principal encre.
+   Chargée après apple.css : tout est sous html:root…[data-theme="light"] (le sombre ne bouge pas). Remplace la teinte lime de 20.1.0 par le teal. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"]{
+  --am-ink:#0F1A1F;--am-mute:#8A97A0;--am-teal:#1F6F78;--am-up:#1FA971;--am-down:#E5484D;
+  --am-sh:0 12px 32px rgba(30,50,60,.10),0 2px 6px rgba(30,50,60,.06);
+  --am-raise:6px 6px 14px rgba(150,165,175,.35),-6px -6px 14px #fff;
+  --am-press:inset 4px 4px 10px rgba(150,165,175,.35),inset -4px -4px 10px #fff;
+  --i26-glass:rgba(255,255,255,.62);--i26-glass-hi:rgba(255,255,255,.8);--i26-edge:rgba(255,255,255,.8);
+  --i26-shadow:var(--am-sh);--i26-blur:blur(24px) saturate(140%);
+  --bg:#EEF2F5!important;--canvas:#EEF2F5!important;--ios-page:#EEF2F5!important;--om-bg:#EEF2F5!important;--w-bg:#EEF2F5!important;--lt-bg:#EEF2F5!important;
+  --accent:#1F6F78!important;--on-accent:#fff!important;--tint:#1F6F78!important;
+  --lt-hero:linear-gradient(180deg,rgba(31,111,120,.10) 0%,rgba(255,255,255,0) 70%)!important;
+  --om-r-card:24px!important;--px-r-card:24px!important;--r-xl:24px!important;--r-cell:22px!important;--w-r-card:24px!important;
+}
+html[data-theme="light"]{background-color:#EEF2F5!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body{
+  background-color:#EEF2F5!important;
+  background-image:linear-gradient(160deg,#FFFFFF 0%,#F4F6F8 60%,#E9EDF1 100%)!important;
+  color:var(--am-ink);
+  font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+}
+/* cartes en verre */
+html:root:root:root:root:root:root:root[data-theme="light"] body :is(.omx-card,.kg,.rv-list,.ds-list,.omx-list,.mq-card,.mq-balance,.lt-wbal,.omx-hero,.lt-two,.settings-group,.card){
+  background:rgba(255,255,255,.62)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(140%)!important;backdrop-filter:blur(24px) saturate(140%)!important;
+  border:1px solid rgba(255,255,255,.8)!important;border-radius:24px!important;
+  box-shadow:var(--am-sh),inset 0 1px 0 #fff!important;
+}
+/* boutons ronds en relief */
+html:root:root:root:root:root:root:root[data-theme="light"] body :is(.topbar-back,.w-sq,.hub-circ,.topbar-action,.rv-circ,.ios-cbar-back,.mq-act-btn,.mq-q-btn){
+  background:linear-gradient(145deg,#fff,#eef1f4)!important;border:0!important;
+  box-shadow:var(--am-raise)!important;color:var(--am-ink)!important;
+  -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important;
+}
+html:root:root:root:root:root:root:root[data-theme="light"] body :is(.topbar-back,.w-sq,.hub-circ,.topbar-action,.rv-circ,.ios-cbar-back):active{box-shadow:var(--am-press)!important;transform:scale(.97)}
+/* bouton principal : encre */
+html:root:root:root:root:root:root:root[data-theme="light"] body .btn.btn-primary.btn-block{
+  background:linear-gradient(145deg,#1b2c33,#0F1A1F)!important;color:#fff!important;border:0!important;border-radius:28px!important;
+  box-shadow:0 10px 24px rgba(15,26,31,.35),inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+/* barre d'onglets : verre, liseré sous l'onglet actif */
+html:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-dock{
+  background:rgba(255,255,255,.7)!important;-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important;
+  border:1px solid #fff!important;border-radius:30px!important;box-shadow:var(--am-sh)!important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-item{color:var(--am-mute)!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;border-bottom:2px solid transparent!important}
+html:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-item[aria-current="page"]{color:var(--am-ink)!important;background:transparent!important;box-shadow:none!important;border-bottom-color:var(--am-ink)!important}
+/* hausse / baisse */
+html:root:root:root:root:root:root[data-theme="light"] body :is(.up,.pos,.omx-up){color:var(--am-up)}
+html:root:root:root:root:root:root[data-theme="light"] body :is(.down,.neg,.omx-down){color:var(--am-down)}

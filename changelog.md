@@ -1,3 +1,11 @@
+# Amvora 20.1.1.11 — thème « verre Amvora » (clair, teal)
+
+- **Demande du propriétaire (07/12)** : appliquer la maquette AMVORA (image + prototype HTML) à toute l'application et au site.
+- Clair par défaut (le choix enregistré d'une personne est respecté) ; palette teal `#1F6F78`, encre `#0F1A1F`, fond `#EEF2F5` en dégradé.
+- `css/amvora-glass.css` : cartes en verre blanc, boutons ronds en relief, bouton principal encre, barre d'onglets en verre avec liseré sous l'onglet actif, hausse / baisse `#1FA971` / `#E5484D`. Plus de lime dans le thème clair (`dyt-ios26.css`, `dyt-light.css`, `apple.css`, indicateur d'onglet).
+- Vitrine `/welcome` : même thème (`welcome/amvora-glass.css`). L'aperçu du téléphone et la mascotte gardent leurs images d'origine.
+- Le thème sombre n'a pas changé.
+
 # Amvora 20.1.1.10 — le film et la vie
 
 - **Demande du propriétaire (06/12)** : « des films en temps réel, des animations de vie au menu principal, partout ».

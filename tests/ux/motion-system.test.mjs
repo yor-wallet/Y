@@ -76,7 +76,7 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
     const r = await page.evaluate(() => { const i = document.querySelector('#bottom-nav .nav-ind'), w = document.querySelector('#bottom-nav [data-nav="wallet"]');
       return { pill: i ? getComputedStyle(i).display : 'none', cur: w.getAttribute('aria-current'), color: getComputedStyle(w).color, theme: document.documentElement.getAttribute('data-theme') }; });
     /* 20.1.0: white theme = olive-dark label on the lime lens of the floating capsule ; dark theme = chartreuse label, as the board */
-    assert.equal(r.pill, 'none'); assert.equal(r.cur, 'page'); assert.equal(r.color, r.theme === 'light' ? 'rgb(47, 54, 0)' : 'rgb(208, 245, 29)');
+    assert.equal(r.pill, 'none'); assert.equal(r.cur, 'page'); assert.equal(r.color, r.theme === 'light' ? 'rgb(15, 26, 31)' : 'rgb(208, 245, 29)');
   });
 
   await ok('Swap is a tab: no sideways slide when they open', async () => {

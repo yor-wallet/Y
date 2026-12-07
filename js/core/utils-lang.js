@@ -54,11 +54,11 @@ function savedThemeMode(){
   if (m === 'dark' || m === 'light' || m === 'system') return m;
   /* 20.1.0: signed out (sign-in, sign-up), the screens follow the last theme used on this phone ; dark for a first visit */
   try { const l = localStorage.getItem('fp_theme'); if (l === 'dark' || l === 'light' || l === 'system') return l; } catch(e){ /* rien */ }
-  return 'dark';
+  return 'light';
 }
-let _themeMode = 'dark', _themeMq = null;
+let _themeMode = 'light', _themeMq = null;
 function applyTheme(mode){
-  mode = (mode === 'dark' || mode === 'light' || mode === 'system') ? mode : 'dark';
+  mode = (mode === 'dark' || mode === 'light' || mode === 'system') ? mode : 'light';
   _themeMode = mode;
   try { localStorage.setItem('fp_theme', mode); } catch(e){ /* rien */ }
   let dark = false;
@@ -69,7 +69,7 @@ function applyTheme(mode){
   document.documentElement.setAttribute('data-theme', eff);
   document.documentElement.setAttribute('data-tone', eff === 'dark' ? 'night' : 'day');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', eff === 'dark' ? '#000000' : '#FFFFFF');   /* 20.1.0: the white theme */
+  if (meta) meta.setAttribute('content', eff === 'dark' ? '#000000' : '#EEF2F5');   /* 20.1.0: the white theme */
   /* « Système » suit le téléphone en direct (nuit / jour), sans recharger */
   if (!_themeMq && window.matchMedia){
     try {
