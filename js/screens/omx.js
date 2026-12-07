@@ -6,6 +6,7 @@
    What is not connected to a real service says so: deposit addresses (none configured), exchange (no real execution).
    ============================================================ */
 Object.assign(TR.en, {
+  'mk.spotSub':'Live trading','mk.netSub':'Deposit chains',
   'omx.welcome':'Welcome, {n}','omx.total':'Total assets','omx.omr':'≈ {v} OMR','omx.chg':'24 h','omx.pfNote':'Value of your current holdings at market prices (Binance)',
   'omx.deposit':'Deposit','omx.withdraw':'Withdraw','omx.exchange':'Exchange','omx.markets':'Markets','omx.crypto':'Crypto','omx.activity':'Activity','omx.account':'Account',
   'omx.yourAssets':'Your assets','omx.noAssets':'No crypto yet','omx.noAssetsD':'Your crypto holdings will appear here with their real value.','omx.seeMarkets':'See the markets',
@@ -32,6 +33,7 @@ Object.assign(TR.en, {
   'omx.pr1':'Deposit your crypto safely','omx.pr1d':'Your own address and QR code','omx.pr2':'Send to an Amvora user','omx.pr2d':'By e-mail, in a few steps','omx.pr3':'Follow the markets live','omx.pr3d':'Real prices from Binance'
 });
 Object.assign(TR.fr, {
+  'mk.spotSub':'Trading en direct','mk.netSub':'Chaînes de dépôt',
   'omx.welcome':'Bienvenue, {n}','omx.total':'Total des actifs','omx.omr':'≈ {v} OMR','omx.chg':'24 h','omx.pfNote':'Valeur de vos avoirs actuels aux cours du marché (Binance)',
   'omx.deposit':'Dépôt','omx.withdraw':'Retrait','omx.exchange':'Échange','omx.markets':'Marchés','omx.crypto':'Crypto','omx.activity':'Activité','omx.account':'Compte',
   'omx.yourAssets':'Vos actifs','omx.noAssets':'Pas encore de crypto','omx.noAssetsD':'Vos avoirs crypto apparaîtront ici avec leur valeur réelle.','omx.seeMarkets':'Voir les marchés',
@@ -58,6 +60,7 @@ Object.assign(TR.fr, {
   'omx.pr1':'Déposez vos cryptos en sécurité','omx.pr1d':'Votre adresse et votre QR code personnels','omx.pr2':'Envoyez à un utilisateur Amvora','omx.pr2d':'Par e-mail, en quelques étapes','omx.pr3':'Suivez les marchés en direct','omx.pr3d':'Cours réels Binance'
 });
 Object.assign(TR.ar, {
+  'mk.spotSub':'تداول مباشر','mk.netSub':'شبكات الإيداع',
   'omx.welcome':'مرحباً، {n}','omx.total':'إجمالي الأصول','omx.omr':'≈ {v} ر.ع.','omx.chg':'24 ساعة','omx.pfNote':'قيمة أصولك الحالية بأسعار السوق (Binance)',
   'omx.deposit':'إيداع','omx.withdraw':'سحب','omx.exchange':'تبادل','omx.markets':'الأسواق','omx.crypto':'العملات الرقمية','omx.activity':'النشاط','omx.account':'الحساب',
   'omx.yourAssets':'أصولك','omx.noAssets':'لا توجد عملات رقمية بعد','omx.noAssetsD':'ستظهر أصولك الرقمية هنا بقيمتها الحقيقية.','omx.seeMarkets':'عرض الأسواق',
@@ -264,9 +267,15 @@ const OMX = (() => {
     if (!list.length) return S.tab === 'fav' && !q ? '<div class="omx-empty">' + icon('sparkle', 28) + '<b>' + escapeHtml(t('omx.noFav')) + '</b><p>' + escapeHtml(t('omx.noFavD')) + '</p></div>' : '<div class="omx-empty"><p>' + escapeHtml(t('omx.noResult')) + '</p></div>';
     return list.map(a => assetRow(a)).join('');
   }
+  /* 20.1.1.16 : tuiles Spot / Réseaux avec pastille, explication et flèche (demande du propriétaire : « plus de style et de vie »). */
+  function mkLinks(){
+    const tile = (nav, k, ic, title, sub) => '<button type="button" class="mk-tile mk-' + k + '" data-nav="' + nav + '"><span class="mk-ico" aria-hidden="true">' + icon(ic, 22) + '</span>' +
+      '<span class="mk-txt"><b class="mk-t">' + escapeHtml(title) + '</b><small class="mk-sub">' + escapeHtml(sub) + '</small></span><span class="mk-go" aria-hidden="true">' + icon('chev', 16) + '</span></button>';
+    return '<div class="mk-links">' + tile('spot', 'spot', 'chart', t('tr.spot'), t('mk.spotSub')) + tile('networks', 'net', 'network', t('nav.networks'), t('mk.netSub')) + '</div>';
+  }
   function renderMarkets(){
     return top(t('omx.markets'), false) + '<div class="screen-body omx-page">' +
-      '<div class="mk-links"><button type="button" class="btn btn-tinted" data-nav="spot">' + escapeHtml(t('tr.spot')) + '</button><button type="button" class="btn btn-tinted" data-nav="networks">' + escapeHtml(t('nav.networks')) + '</button></div>' +
+      mkLinks() +
       '<div class="field-box omx-search">' + icon('search', 18) + '<input type="search" id="omx-q" placeholder="' + escapeHtml(t('omx.search')) + '" value="' + escapeHtml(S.q) + '" autocomplete="off" aria-label="' + escapeHtml(t('omx.search')) + '"></div>' +
       '<div class="chips" role="group"><button class="chip" data-omx-tab="all" aria-pressed="' + (S.tab === 'all') + '">' + escapeHtml(t('omx.all')) + '</button><button class="chip" data-omx-tab="fav" aria-pressed="' + (S.tab === 'fav') + '">' + icon('star', 15) + ' ' + escapeHtml(t('omx.fav')) + '</button></div>' +
       statusLine() + '<section class="omx-card omx-sec"><div class="omx-list" id="omx-mk">' + marketRows() + '</div></section><p class="omx-src">' + escapeHtml(t('omx.source')) + '</p></div>';

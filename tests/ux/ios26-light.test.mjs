@@ -23,7 +23,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const dock = await css(page, '#bottom-nav .nav-dock', ['border-radius', 'backdrop-filter', 'background-color']);
     assert.ok(parseFloat(dock['border-radius']) >= 30, 'arrondi ' + dock['border-radius']); assert.match(dock['backdrop-filter'], /blur\(/); assert.match(dock['background-color'], /^rgba\(255, 255, 255, 0\.[67]/);
     const act = await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['background-color', 'color']);
-    assert.equal(act.color, 'rgb(15, 26, 31)');   /* 20.1.1.11 : onglet actif = encre + liseré dessous, plus de pastille */ assert.equal((await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['border-bottom-color']))['border-bottom-color'], 'rgb(15, 26, 31)');
+    assert.equal(act.color, 'rgb(255, 255, 255)');   /* 20.1.1.16 : onglet actif blanc sur pastille dégradée teal → lime (demande du propriétaire) */ assert.match((await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['background-image']))['background-image'], /gradient/); if (0)   /* 20.1.1.11 : onglet actif = encre + liseré dessous, plus de pastille */ assert.equal((await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['border-bottom-color']))['border-bottom-color'], 'rgb(15, 26, 31)');
     const box = await page.evaluate(() => { const r = document.querySelector('#bottom-nav .nav-dock').getBoundingClientRect(); return { l: r.left, r: innerWidth - r.right, b: innerHeight - r.bottom }; });
     assert.ok(box.l >= 12 && box.r >= 12 && box.b >= 8, 'flottante : marges ' + JSON.stringify(box));
   });
@@ -80,7 +80,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, nav: getComputedStyle(document.querySelector('#bottom-nav')).backgroundColor,
       dock: getComputedStyle(document.querySelector('#bottom-nav .nav-dock')).borderRadius, act: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).color,
       d: [...document.querySelectorAll('#home .mq-coin-logo img.mq-kl-d')].map(i => getComputedStyle(i).display), l: [...document.querySelectorAll('#home .mq-coin-logo img.mq-kl-l')].map(i => getComputedStyle(i).display) }));
-    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(0, 0, 0)'); assert.equal(r.nav, 'rgba(0, 0, 0, 0)');   /* 20.1.1.7 : noir Apple, barre d'onglets = capsule de verre sombre flottante */ assert.ok(parseFloat(r.dock) >= 30, 'capsule ' + r.dock); assert.equal(r.act, 'rgb(208, 245, 29)');
+    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(0, 0, 0)'); assert.equal(r.nav, 'rgba(0, 0, 0, 0)');   /* 20.1.1.7 : noir Apple, barre d'onglets = capsule de verre sombre flottante */ assert.ok(parseFloat(r.dock) >= 30, 'capsule ' + r.dock); assert.equal(r.act, 'rgb(255, 255, 255)');   /* 20.1.1.16 : blanc sur pastille rouge */
     assert.ok(r.d.length >= 3 && r.d.every(x => x === 'block') && r.l.every(x => x === 'none'));
   });
   await ctx.close();

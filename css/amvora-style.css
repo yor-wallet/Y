@@ -1,0 +1,47 @@
+/* 20.1.1.16 — demande du propriétaire (07/12/2026) : fond du mode sombre = son image (vagues rouge / blanc / bleu nuit),
+   barre d'onglets avec du style et de la vie. 2D : aucune ombre portée. */
+html[data-theme="dark"] body #aurora{background:linear-gradient(180deg,rgba(6,9,16,.62),rgba(6,9,16,.48) 40%,rgba(6,9,16,.70)),url(../assets/brand/amvora-dark-bg.webp) center/cover no-repeat!important}
+html[data-theme="dark"] body #aurora i,html[data-theme="dark"] body #aurora::after{display:none!important}
+@media (prefers-reduced-motion:no-preference){html[data-theme="dark"] body #aurora{animation:amDarkSway 46s ease-in-out infinite alternate}}
+@keyframes amDarkSway{from{background-position:center,50% 40%}to{background-position:center,50% 60%}}
+
+/* barre d'onglets */
+html:root:root:root:root:root body #bottom-nav .nav-dock{border-radius:30px!important;box-shadow:none!important;outline:1px solid rgba(15,26,31,.08)!important;outline-offset:-1px;
+  background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8)!important;backdrop-filter:blur(22px) saturate(1.8)!important}
+html:root:root:root:root:root body #bottom-nav .nav-ind{border-radius:22px!important;box-shadow:none!important;border:0!important;background:linear-gradient(135deg,#0E7C86,#2FC3B4 60%,#C8F03A)!important;
+  transition:transform .42s cubic-bezier(.32,1.25,.5,1),width .42s cubic-bezier(.32,1.25,.5,1),opacity .2s!important}
+html:root:root:root:root:root body #bottom-nav .nav-item{position:relative;z-index:1;color:#4E5C65!important;transition:color .25s!important}
+html:root:root:root:root:root body #bottom-nav .nav-item[aria-current="page"]{color:#fff!important}
+html:root:root:root:root:root body #bottom-nav .nav-item[aria-current="page"] .nav-lb{color:#fff!important;font-weight:700!important}
+html:root:root:root:root:root body #bottom-nav .nav-item::after,html:root:root:root:root:root body #bottom-nav .nav-item[aria-current="page"]::after{display:none!important}
+html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-dock{background:rgba(14,18,28,.72)!important;outline-color:rgba(255,255,255,.12)!important}
+html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-ind{background:linear-gradient(135deg,#B3121F,#F2382F 55%,#FF8A7A)!important}
+html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-item{color:rgba(255,255,255,.70)!important}
+html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-item[aria-current="page"]{color:#fff!important}
+@media (prefers-reduced-motion:no-preference){
+  html:root:root:root:root:root body #bottom-nav .nav-item[aria-current="page"] .nav-ic{animation:navPop .5s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes navPop{0%{transform:scale(.7) translateY(3px)}60%{transform:scale(1.15) translateY(-2px)}100%{transform:none}}
+
+/* tuiles Spot / Réseaux en sombre : aux couleurs du fond (rouge, bleu nuit) */
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,rgba(242,56,47,.34) 0%,rgba(120,18,28,.30) 100%)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-net{background:linear-gradient(140deg,rgba(120,150,190,.32) 0%,rgba(30,44,70,.40) 100%)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-spot .mk-ico{background:linear-gradient(145deg,#FF6A5A,#C8141F)!important;color:#fff!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-net .mk-ico{background:linear-gradient(145deg,#E8EEF6,#8FA6C4)!important;color:#0B1220!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-spot .mk-ico::after{background:#3DDC84;border-color:#3A1418}
+
+/* glissement entre onglets (js/ui/tab-swipe.js) */
+.tsw-move{transition:none!important;will-change:transform}
+.tsw-back{transition:transform .38s cubic-bezier(.32,1.25,.5,1),opacity .3s!important}
+.tsw-in{transition:transform .34s cubic-bezier(.2,.9,.25,1),opacity .28s ease!important}
+
+/* onglet actif : la pastille est posée sur l'onglet lui-même (les règles de base masquent .nav-ind et colorent l'onglet) */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item[aria-current="page"]{background:linear-gradient(135deg,#0E7C86,#2FC3B4 60%,#B9E43A)!important;color:#fff!important;border-radius:22px!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item[aria-current="page"] *{color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item[aria-current="page"] .nav-lb{font-weight:700!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item::before{display:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-dock .nav-item[aria-current="page"]{background:linear-gradient(135deg,#B3121F,#F2382F 55%,#FF8A7A)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]){background:transparent!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]),html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]) *{color:rgba(255,255,255,.72)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]),html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]) *{color:#4E5C65!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item::after{display:none!important}

@@ -155,16 +155,16 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(r.theme, 'dark');
     assert.equal(r.bg, 'rgb(0, 0, 0)');          /* 20.1.1.7 : noir Apple (17.7.0 : maquette DYT 9,11,9) */
     assert.equal(r.col, 'rgb(255, 255, 255)');   /* 20.1.1.7 : texte blanc du système Apple */
-    assert.equal(r.tileInk, 'rgb(208, 245, 29)');          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
+    assert.equal(r.tileInk, 'rgb(255, 255, 255)');   /* 20.1.1.16 : onglet actif blanc sur pastille rouge (demande du propriétaire) */          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
     assert.equal(r.actBg, 'rgb(44, 44, 46)');                                    /* dark rounded action tiles — 20.1.1.7 : gris système Apple (tertiaire) */
     assert.equal(r.meta, '#000000');
   });
   await ok('mode clair (réglage de la personne) : page blanche iOS 26, texte noir, même jaune', async () => {
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'light' }); applyTheme('light'); }); await wait(400);
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
-      tile: getComputedStyle(document.querySelector('#bottom-nav .nav-ind')).backgroundImage }));
+      tile: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
     assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(238, 242, 245)');   /* 20.1.1.11 : #EEF2F5 ; 20.1.1.7 : fond groupé Apple ; 20.1.0: « iOS 26 blanc » light background (css/dyt-light.css) — was ivory in 19.4.0 */ assert.equal(r.col, 'rgb(15, 26, 31)');
-    assert.match(r.tile, /rgba\(31, 111, 120/);
+    assert.match(r.tile, /gradient/);   /* 20.1.1.16 : pastille dégradée teal → lime */
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });
   await ok('sans réglage enregistré, l’application s’ouvre en clair « verre Amvora » (clair par défaut, 20.1.1.11)', async () => {

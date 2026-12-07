@@ -1,3 +1,15 @@
+# Amvora 20.1.1.16 — fond sombre du propriétaire, barre d'onglets stylée, glissement entre onglets, tuiles Spot / Réseaux
+
+- **Demandes du propriétaire (07/12)** : son image (vagues rouge / blanc / bleu nuit) en fond du mode sombre ; des boutons avec du style ; changer d'onglet en glissant à gauche / à droite, très fluide.
+- Fond sombre : l'image, voilée pour la lisibilité, qui ondule lentement (`assets/brand/amvora-dark-bg.webp`, `css/amvora-style.css`).
+- Barre d'onglets : onglet actif en pastille dégradée (rouge en sombre, teal → lime en clair), icône qui rebondit ; tuiles Spot / Réseaux aux couleurs du fond en sombre.
+- Glissement : Accueil · Marchés · Échanger · Actifs · Compte ; l'écran suit le doigt puis le suivant entre en glissant ; arabe en sens inverse ; champs, graphiques et bords de l'écran ignorés (`js/ui/tab-swipe.js`, `tab-swipe.test.mjs`).
+
+- **Demande du propriétaire (07/12)** : les boutons Spot et Réseaux étaient trop vides ; leur donner du style et de la vie.
+- Chaque bouton devient une tuile : pastille colorée avec icône (graphique lime + point « en direct » pour Spot, réseau teal pour Réseaux), titre, ligne d'explication (« Trading en direct », « Chaînes de dépôt », ar/fr/en), flèche ; fond en dégradé, 2D sans ombre, clair et sombre, arabe en miroir (`css/amvora-mk.css`).
+- Vie : la pastille flotte doucement, le point « en direct » clignote, un reflet traverse la tuile ; rien en mouvement réduit ; la tuile s'enfonce au toucher.
+- Tests : `mk-links.test.mjs`, `tab-swipe.test.mjs` (47 suites).
+
 # Amvora 20.1.1.15 — logo AMVORA TECHNOLOGIES animé, rendu 2D, logos crypto web3icons
 
 - **Demandes du propriétaire (07/12)** : remplacer l'ancien logo par le logo AMVORA TECHNOLOGIES fourni, sans rien y changer, seulement sans le fond blanc, et l'animer ; enlever le rendu 3D de 20.1.1.14 pour un rendu 2D ; appliquer le pack web3icons.

@@ -1,0 +1,41 @@
+/* 20.1.1.16 — tuiles Spot / Réseaux de l'écran Marchés (« plus de style et de vie », propriétaire, 07/12/2026).
+   2D (aucune ombre) : fond en dégradé, pastille colorée animée, titre, explication, flèche. */
+html:root:root:root:root:root body #markets .mk-links{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin:2px 0 14px!important}
+html:root:root:root:root:root body #markets .mk-tile{position:relative!important;overflow:hidden!important;display:grid!important;grid-template-columns:auto 1fr!important;grid-template-rows:auto auto auto!important;align-items:center!important;
+  text-align:start!important;min-height:96px!important;height:auto!important;padding:12px 12px 12px 14px!important;border:0!important;border-radius:22px!important;box-shadow:none!important;
+  outline:1px solid rgba(15,26,31,.08)!important;outline-offset:-1px!important;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:#0F1A1F!important;
+  transition:transform .18s cubic-bezier(.3,.7,.4,1.4),filter .18s!important;width:auto!important;margin:0!important}
+html:root:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,#F7FCDD 0%,#E8F7A8 100%)!important}
+html:root:root:root:root:root body #markets .mk-tile.mk-net{background:linear-gradient(140deg,#E6F7F5 0%,#C4ECE8 100%)!important}
+html:root:root:root:root:root body #markets .mk-tile:active{transform:scale(.965)!important;filter:brightness(.97)}
+html:root:root:root:root:root body #markets .mk-ico{grid-column:1!important;grid-row:1!important;position:relative!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;border-radius:13px!important;margin:0!important}
+html:root:root:root:root:root body #markets .mk-spot .mk-ico{background:linear-gradient(145deg,#E4FF3A,#9CCB16)!important;color:#0F1A1F!important}
+html:root:root:root:root:root body #markets .mk-net .mk-ico{background:linear-gradient(145deg,#3FD4C4,#0E7C86)!important;color:#fff!important}
+html:root:root:root:root:root body #markets .mk-ico svg{width:22px!important;height:22px!important;stroke:currentColor!important}
+html:root:root:root:root:root body #markets .mk-spot .mk-ico::after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:10px;height:10px;border-radius:50%;background:#16A34A;border:2px solid #F3FBCF}
+html:root:root:root:root:root body #markets .mk-go{grid-column:2!important;grid-row:1!important;justify-self:end!important;display:grid!important;place-items:center!important;width:26px!important;height:26px!important;border-radius:50%!important;background:rgba(255,255,255,.75)!important;color:#0F1A1F!important;margin:0!important}
+html:root:root:root:root:root body #markets .mk-go svg{width:14px!important;height:14px!important}
+html:root[dir="rtl"]:root:root:root:root body #markets .mk-go svg{transform:scaleX(-1)}
+html:root:root:root:root:root body #markets .mk-txt{grid-column:1 / -1!important;grid-row:2 / 4!important;display:flex!important;flex-direction:column!important;gap:2px!important;margin-top:10px!important;min-width:0!important}
+html:root:root:root:root:root body #markets .mk-t{font-size:16px!important;font-weight:700!important;line-height:1.2!important;letter-spacing:-.01em;color:inherit!important}
+html:root:root:root:root:root body #markets .mk-sub{font-size:12px!important;font-weight:500!important;line-height:1.25!important;color:#4E5C65!important;white-space:normal!important}
+/* reflet qui traverse la tuile */
+html:root:root:root:root:root body #markets .mk-tile::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:180% 0}
+/* sombre */
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile{color:#fff!important;outline-color:rgba(255,255,255,.10)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,rgba(212,255,0,.20) 0%,rgba(212,255,0,.05) 100%)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-net{background:linear-gradient(140deg,rgba(63,212,196,.22) 0%,rgba(63,212,196,.05) 100%)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-sub{color:rgba(255,255,255,.66)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-go{background:rgba(255,255,255,.12)!important;color:#fff!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-spot .mk-ico::after{border-color:#1A1F0E;background:#22C55E}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile::after{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:180% 0}
+@media (prefers-reduced-motion:no-preference){
+  html:root:root:root:root:root body #markets.active .mk-ico{animation:mkFloat 3.2s ease-in-out infinite}
+  html:root:root:root:root:root body #markets.active .mk-net .mk-ico{animation-delay:-1.6s}
+  html:root:root:root:root:root body #markets.active .mk-spot .mk-ico::after{animation:mkLive 1.6s ease-in-out infinite}
+  html:root:root:root:root:root body #markets.active .mk-tile::after{animation:mkSheen 5s ease-in-out 1s infinite}
+  html:root:root:root:root:root body #markets.active .mk-net::after{animation-delay:3.5s}
+}
+@keyframes mkFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes mkLive{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+@keyframes mkSheen{0%{background-position:180% 0}22%,100%{background-position:-80% 0}}
