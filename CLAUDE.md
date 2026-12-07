@@ -13,7 +13,7 @@ Lire d'abord `.claude/skills/om-wallet/SKILL.md` (règles non négociables du pr
 ```bash
 node tools/build.mjs                    # index.src.html -> index.html + js/app.js + css/app.css (minifiés). À relancer après toute modif JS/CSS/HTML
 node tests/ux/<nom>.test.mjs            # une suite (Chromium + Playwright, serveur statique local, faux Supabase) ; à lancer depuis la racine du dépôt
-ls tests/ux/*.test.mjs | xargs -P 3 -I{} node {}   # toutes les suites (43), 3 en parallèle (4 : les suites de mouvement mesurent des durées)
+ls tests/ux/*.test.mjs | xargs -P 3 -I{} node {}   # toutes les suites (44), 3 en parallèle (4 : les suites de mouvement mesurent des durées)
 python3 -I brand/make_app_icon.py       # icônes de l'application (kit DYT du propriétaire, copiées octet pour octet) ; Pillow + numpy
 ```
 

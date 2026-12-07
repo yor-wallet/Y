@@ -1,3 +1,10 @@
+# Amvora 20.1.1.14 — relief 3D partout, intensité 5 %
+
+- **Demande du propriétaire (07/12)** : « qualité 3D sur tout, mais 5 % ».
+- Relief commun à toutes les surfaces (carte du solde, lignes d'actifs, cartes des écrans, groupes du compte) : biseau (liseré de lumière en haut, ombre fine en bas) + ombres portées en trois couches, en clair et en sombre (`css/amvora-depth.css`).
+- Une surface pressée s'incline vers le doigt en 3D, au plus 5 % d'un quart de tour (4,5°), puis revient à plat ; rien en mouvement réduit ; un défilement annule le geste (`js/ui/depth.js`).
+- Test : `depth.test.mjs` (44 suites vertes).
+
 # Amvora 20.1.1.13 — qualité maximale : netteté, lisibilité, détails
 
 - **Demande du propriétaire (07/12)** : pousser la qualité au maximum (netteté « 8K », textes bien visibles, chaque petit détail).
