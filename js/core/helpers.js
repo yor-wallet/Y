@@ -170,7 +170,7 @@ function signupPhone(dial, raw){
    square and an equal empty side. It keeps the .topbar class and the back button's data-action, so navigation and the motion layer
    work unchanged; while the page scrolls the title shrinks into a compact bar (css/omw.css). */
 function refTop(title, back, endHtml){
-  return '<div class="w-head w-reftop-logo"><span class="w-brand"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="Amvora" width="150" height="54"><img class="w-d" src="assets/brand/om-logo-horizontal-white.png" alt="" width="150" height="54"></span><span></span></div>' +
+  return '<div class="w-head w-reftop-logo">' + amvLogo(44) + '<span></span></div>' +
     '<div class="topbar w-reftop">' +
       (back !== false ? '<button class="topbar-back w-sq" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 22) + '</span></button>' : '<span class="w-sp"></span>') +
       '<span class="topbar-title">' + escapeHtml(title) + '</span>' + (endHtml || '<span class="w-sp"></span>') +

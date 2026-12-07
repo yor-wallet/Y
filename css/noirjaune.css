@@ -122,8 +122,8 @@ html:root:root:root body .lt-home .lt-top{display:flex!important;align-items:cen
 html:root:root:root body .lt-home .lt-hb{width:44px!important;height:44px!important;position:relative}
 html:root:root:root body .lt-home .w-hdr-end{display:flex;gap:8px}
 html:root:root:root body .lt-badge{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--lt-yellow);color:var(--lt-on-yellow);font-size:11px;font-weight:800;line-height:20px;text-align:center}
-html:root:root:root body .lt-mark{display:inline-block;width:38px;height:38px;background:url(../assets/brand/logo-mark-light.svg) center/contain no-repeat}
-html:root:root:root[data-theme="dark"] body .lt-mark{background-image:url(../assets/brand/logo-mark.svg)}
+html:root:root:root body .lt-mark{display:inline-block;width:38px;height:38px;background:url(../assets/brand/amvora-logo-768.webp) center/contain no-repeat}
+html:root:root:root[data-theme="dark"] body .lt-mark{background-image:url(../assets/brand/amvora-logo-768.webp)}
 html:root:root:root body .lt-mark.sm{width:34px;height:34px}
 html:root:root:root body .lt-home .lt-bal{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:20px;color:var(--lt-ink2);font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
 html:root:root:root body .lt-home .lt-bal .ds-eye{width:30px;height:30px;color:var(--lt-ink2)!important}
@@ -233,8 +233,8 @@ html:root:root:root body .wp-dots button[aria-current="true"]{background:var(--l
 html:root:root:root body .w-auth-icon{filter:none!important;background-image:url(../assets/brand/om-hero-light.webp)}
 html:root:root:root[data-theme="dark"] body .w-auth-icon{background-image:url(../assets/brand/om-hero.webp)}
 /* in-app mark (logoMark() in js/ui/icons.js): original « Arche » mark, no tile, black arch on cream / yellow arch on black */
-html:root:root:root body .logo-mark{display:inline-block;flex:none;border-radius:0!important;box-shadow:none!important;filter:none!important;background:url(../assets/brand/logo-mark-light.svg) center/contain no-repeat}
-html:root:root:root[data-theme="dark"] body .logo-mark{background-image:url(../assets/brand/logo-mark.svg)}
+html:root:root:root body .logo-mark{display:inline-block;flex:none;border-radius:0!important;box-shadow:none!important;filter:none!important;background:url(../assets/brand/amvora-logo-768.webp) center/contain no-repeat}
+html:root:root:root[data-theme="dark"] body .logo-mark{background-image:url(../assets/brand/amvora-logo-768.webp)}
 html:root:root:root body .w-auth-word,html:root:root:root[data-theme="dark"] body .w-auth-word{background:linear-gradient(180deg,#FFFFFF 10%,#D7E600 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 html:root:root:root[data-theme="light"] body .w-auth-word,html:root:root:root:not([data-theme="dark"]) body .w-auth-word{background:linear-gradient(180deg,#090909 20%,#4F5A00 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
 
@@ -250,8 +250,8 @@ html:root:root:root[data-theme="light"] body .w-auth-word,html:root:root:root:no
 
 /* 1. inner pages: ONE compact header — [back] Title [mark]; the big lockup row above it is gone (the logo stays on every screen, small, on the trailing side) */
 html:root:root:root body .w-head.w-reftop-logo,html:root:root:root body .w-head:has(+ .w-title){display:none}
-html:root:root:root body .topbar.w-reftop .w-sp:last-child,html:root:root:root body .w-title .w-sp:last-child{height:44px;background:url(../assets/brand/logo-mark-light.svg) center/30px no-repeat}
-html:root:root:root[data-theme="dark"] body .topbar.w-reftop .w-sp:last-child,html:root:root:root[data-theme="dark"] body .w-title .w-sp:last-child{background-image:url(../assets/brand/logo-mark.svg)}
+html:root:root:root body .topbar.w-reftop .w-sp:last-child,html:root:root:root body .w-title .w-sp:last-child{height:44px;background:url(../assets/brand/amvora-logo-768.webp) center/30px no-repeat}
+html:root:root:root[data-theme="dark"] body .topbar.w-reftop .w-sp:last-child,html:root:root:root[data-theme="dark"] body .w-title .w-sp:last-child{background-image:url(../assets/brand/amvora-logo-768.webp)}
 
 /* 2. the main action of the asset page: yellow with DARK text (it was white on yellow, 1.4:1) and a yellow glow */
 html:root:root:root body .omx-act.p{color:var(--lt-on-yellow)!important;box-shadow:var(--lt-glow)!important}

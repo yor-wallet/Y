@@ -23,12 +23,12 @@ ok('tous les fichiers du manifeste existent et les PNG ont la taille annoncée',
   for (const [f, s] of [['favicon-16.png', 16], ['favicon-32.png', 32], ['favicon-48.png', 48], ['apple-touch-icon-180.png', 180]]) { const b = fs.readFileSync('assets/icons/' + f); assert.equal(b.readUInt32BE(16), s, f); assert.equal(b.readUInt32BE(20), s, f); }
   const b = fs.readFileSync('apple-touch-icon.png'); assert.equal(b.readUInt32BE(16), 180); assert.equal(b.readUInt32BE(20), 180);
 });
-ok('icône Amvora (option 3, 06/12/2026) : les fichiers viennent des maîtres de brand/amvora-kit/lime, plus rien de l’ancien kit DYT', () => {
+ok('icône Amvora (07/12/2026 : le logo du propriétaire, brand/make_amvora_logo.py) : plus rien de l’ancien kit DYT ni de l’orbite verte', () => {
   const K = 'brand/dyt-kit/logo/png/';
   for (const [a, b] of [['assets/icons/icon-192.png', 'web/icon-192.png'], ['assets/icons/icon-512.png', 'web/icon-512.png'], ['assets/icons/maskable-512.png', 'web/maskable-512.png'], ['apple-touch-icon.png', 'web/apple-touch-icon-180.png'], ['favicon.ico', 'web/favicon.ico'], ['brand/play-store-icon-512.png', 'android/playstore-512.png']]) assert.notEqual(sha(a), sha(K + b), a + ' est encore celle de DYT');
-  const py = "from PIL import Image\nimport sys\nfor f in sys.argv[1:]:\n  im=Image.open(f).convert('RGB'); px=list(im.getdata()); n=len(px)\n  lime=sum(1 for r,g,b in px if g>190 and r>110 and b<90 and g>r); red=sum(1 for r,g,b in px if r>170 and g<90 and b<90)\n  print(f, lime*1000//n, red)";
+  const py = "from PIL import Image\nimport sys\nfor f in sys.argv[1:]:\n  im=Image.open(f).convert('RGB'); px=list(im.getdata()); n=len(px)\n  lime=sum(1 for r,g,b in px if g>190 and r>110 and b<90 and g>r); red=sum(1 for r,g,b in px if r>170 and g<90 and b<90); blue=sum(1 for r,g,b in px if b>180 and r<90 and b-r>110)\n  print(f, lime, red, blue*1000//n)";
   const out = child_process.execFileSync('python3', ['-I', '-c', py, 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'apple-touch-icon.png', 'assets/brand/om-logo-horizontal-white.png'].filter(f => !f.endsWith('white.png')), { encoding: 'utf8' }).trim().split('\n');
-  for (const l of out) { const [f, lime, red] = l.split(' '); assert.ok(Number(lime) >= 3, f + ' : pas de vert d’orbite (' + lime + ' pour mille)'); assert.ok(Number(red) < 40, f + ' : du rouge (' + red + ' pixels)'); }
+  for (const l of out) { const [f, lime, red, blue] = l.split(' '); assert.equal(Number(lime), 0, f + ' : encore le vert de l’ancienne orbite'); assert.ok(Number(blue) >= 5, f + ' : pas l’orbite bleue du logo'); assert.ok(Number(red) < 40, f + ' : du rouge (' + red + ' pixels)'); }
 });
 ok('raccourcis du manifeste : icône de l’application', () => { for (const s of m.shortcuts) assert.match(s.icons[0].src, /assets\/icons\/icon-192\.png/); });
 ok('pages : favicon (ico, 32, 16) et apple-touch 180 px sur l’accueil, la vitrine, 404, hors-ligne et l’action administrateur', () => {

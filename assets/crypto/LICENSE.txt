@@ -1,4 +1,4 @@
-Logos des cryptomonnaies et des réseaux (assets/crypto/tokens, assets/crypto/networks)
+Logos des cryptomonnaies et des réseaux (assets/crypto/tokens, assets/crypto/networks, et depuis 20.1.1.15 assets/crypto/kit/{light,dark} : version « branded » du pack, tools/apply-web3icons.py)
 Source : @web3icons/core 4.0.61 (https://github.com/0xa3k5/web3icons), licence MIT — variante « background » (pastille ronde) depuis 14.5.0 : le fond carré est remplacé par un disque.
 Copyright (c) 2024 0xa3k5 et contributeurs du projet web3icons.
 

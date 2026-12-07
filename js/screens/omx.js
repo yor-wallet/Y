@@ -182,8 +182,7 @@ const OMX = (() => {
     const act3 = (nav, ic, lbl, flip) => '<div role="button" tabindex="0" data-nav="' + nav + '"><span class="am-circ mq-ic">' + mqI(ic, flip ? 'flip' : '') + '</span><span>' + escapeHtml(lbl) + '</span></div>';
     return '<div class="mq am-home"><div class="mq-body screen-body">' +
       '<header class="am-top">' +
-        '<span class="am-orb" role="button" tabindex="0" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '"><img src="assets/brand/logo-mark.svg" alt="" width="22" height="22"></span>' +
-        '<b class="am-brand" dir="ltr">AMVORA</b>' +
+        '<span class="am-sp" aria-hidden="true"></span>' + amvLogo(56, 'am-logo', 'tabindex="0" data-nav="account" title="' + escapeHtml(t('px.openProfile')) + '"') +
         '<button type="button" class="am-bell" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + mqI('bell') + (unread ? '<i class="mq-bell-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true"></i>' : '') + '</button>' +
       '</header>' +
       '<section class="am-bal mq-card mq-balance"><span class="am-lbl">' + escapeHtml(mqT('total')) + '</span>' +
@@ -200,7 +199,7 @@ const OMX = (() => {
     '</div></div>';
   }
   /* the logo lockup heads the page, as in the owner's references (light and dark files) */
-  function omxLogoLine(){ return '<span class="omx-brand w-brand" role="img" aria-label="Amvora"><img class="w-l" src="assets/brand/om-logo-horizontal.png" alt="" width="150" height="54" decoding="async"><img class="w-d" src="assets/brand/om-logo-horizontal-white.webp" alt="" width="150" height="54" decoding="async"></span>'; }
+  function omxLogoLine(){ return amvLogo(44, 'omx-brand'); }
   /* 20.1.1.12 — la courbe de la carte du solde : la valeur des actifs détenus sur 7 jours (données réelles ; rien si aucun actif) */
   async function paintHomeSpark(){
     const host = document.getElementById('am-home-spark'); if (!host || Runtime.hideBalance) return;

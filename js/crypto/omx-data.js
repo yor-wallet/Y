@@ -51,7 +51,7 @@ const OMX_FIAT_USD = { OMR: 2.6008, AED: 1 / 3.6725 };        /* official pegs: 
 const omxAsset = s => OMX_ASSETS.find(a => a.sym === String(s || '').toUpperCase()) || null;
 /* 17.5.0 (owner's kit, 04_iOS27_UI_KIT §6): the official marks, vector, served from our own server, one file per theme; the four assets the kit does not cover keep the
    previous icon. No recolouring, no shadow. The theme picks the file in CSS (both <img> are in the page, one is hidden), so a theme change needs no redraw. */
-const OMX_KIT_LOGOS = ['BTC', 'ETH', 'USDT', 'USDC', 'BNB', 'SOL', 'XRP', 'LTC', 'TRX'];
+const OMX_KIT_LOGOS = ['BTC', 'ETH', 'USDT', 'USDC', 'BNB', 'SOL', 'XRP', 'LTC', 'TRX', 'DOGE', 'ADA', 'AVAX', 'POL'];   /* 20.1.1.15 : toutes du pack web3icons (tools/apply-web3icons.py) */
 const omxLogo = (sym, size) => {
   const S = escapeHtml(String(sym).toUpperCase()), z = size || 36, dim = ' width="' + z + '" height="' + z + '" alt="" decoding="async"';
   if (OMX_KIT_LOGOS.indexOf(S) === -1) return '<img class="omx-logo" src="assets/crypto/tokens/' + S + '.svg"' + dim + ' loading="lazy">';

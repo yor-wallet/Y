@@ -48,7 +48,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   await ok('cartes blanches arrondies (Paramètres, Historique) et bouton rond de retour en verre', async () => {
     await page.evaluate(() => { R.go('settings', { force: true }); }); await wait(1300);
     const k = await css(page, '#settings .kg', ['border-radius', 'background-color', 'box-shadow']);
-    assert.ok(parseFloat(k['border-radius']) >= 24, 'arrondi ' + k['border-radius']); assert.match(k['background-color'], /^rgba\(255, 255, 255/); assert.notEqual(k['box-shadow'], 'none');
+    assert.ok(parseFloat(k['border-radius']) >= 24, 'arrondi ' + k['border-radius']); assert.match(k['background-color'], /^rgba\(255, 255, 255/); assert.equal(k['box-shadow'], 'none');   /* 20.1.1.15 : 2D, à plat (demande du propriétaire) */
     const b = await css(page, '#settings .ios-cbar-back, #settings .topbar-back, #settings .w-sq', ['backdrop-filter', 'border-radius']);
     assert.ok(b && /blur\(/.test(b['backdrop-filter']), 'bouton rond en verre');
   });
@@ -96,8 +96,8 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   await ok('dernier thème = clair, personne de connecté : la connexion est blanche (variables claires)', async () => {
     const r = await light.page.evaluate(() => { const m = document.querySelector('#login .mq'); return { th: document.documentElement.getAttribute('data-theme'), surface: m && getComputedStyle(m).getPropertyValue('--surface').trim(), btn: m && getComputedStyle(m.querySelector('.mq-btn-primary')).backgroundColor }; });
     assert.equal(r.th, 'light'); assert.match(r.surface, /^#(fff|ffffff)$/i); assert.equal(r.btn, 'rgb(31, 111, 120)');
-    const lg = await light.page.evaluate(() => ({ d: getComputedStyle(document.querySelector('#login .mq-logo.mq-lg-d')).display, l: getComputedStyle(document.querySelector('#login .mq-logo.mq-lg-l')).display }));
-    assert.deepEqual(lg, { d: 'none', l: 'block' });   /* black letters on white: the white-letter logo vanished on a white page */
+    /* 20.1.1.15 : un seul logo, celui du propriétaire (fond retiré), le même dans les deux thèmes */
+    assert.equal(await light.page.locator('#login .mq-topnav .amv-logo:visible').count(), 1);
     await light.ctx.close();
   });
 }

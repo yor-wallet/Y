@@ -90,19 +90,14 @@ const FLAGS = {
 function flag(iso){ return FLAGS[iso] || FLAGS.US; }
 
 const isArabicUi = () => typeof LANG === 'string' && LANG === 'ar';
-function logoMark(size){
-  size = size || 48;
-  /* « Arche » mark: a themed background (css/noirjaune.css), not an <img>, so it follows the dark / light page */
-  return '<span class="logo-mark" role="img" aria-label="Amvora" style="width:calc(' + (size * 2.5) + 'px*var(--ui));height:calc(' + size + 'px*var(--ui))"></span>';   /* DYT logo: 5:2 */
+/* 20.1.1.15 — le logo du propriétaire, ENTIER et inchangé (image 3:2 sur son fond blanc) ; animé par css/amvora-logo.css.
+   h = hauteur en points ; la largeur suit les proportions de l'image (×1,5). */
+function amvLogo(h, cls, attrs){
+  h = h || 48; const w = Math.round(h * 1.5);
+  return '<span class="amv-logo' + (cls ? ' ' + cls : '') + '" role="img" aria-label="Amvora"' + (attrs ? ' ' + attrs : '') + ' style="width:' + w + 'px!important;height:' + h + 'px!important"><img src="assets/brand/amvora-logo-768.webp" alt="" width="' + w + '" height="' + h + '" decoding="async" draggable="false"></span>';
 }
-function logoLockup(size){
-  size = size || 48;
-  /* arabe : mot-symbole « Amvora » (jamais de lettres espacées : elles casseraient les liaisons de l'écriture arabe) */
-  const word = isArabicUi()
-    ? '<span class="logo-name logo-name-ar">Amvora</span>'
-    : '<span class="logo-name">Amvora</span><span class="logo-sub">DREAM YOU TRADE</span>';
-  return '<div class="logo-lockup">' + logoMark(size) + '<div class="logo-word">' + word + '</div></div>';
-}
+function logoMark(size){ return amvLogo(Math.round((size || 48) * 1.2)); }
+function logoLockup(size){ return amvLogo(Math.round((size || 48) * 1.8), 'amv-lockup'); }
 const ASSET_INITIALS = { BTC:'₿', ETH:'Ξ', USDT:'₮', USDC:'$', BNB:'BNB', SOL:'SOL', XRP:'XRP', LTC:'Ł' };
 function assetLogo(symbol, size, tint){
   size = size || 40;

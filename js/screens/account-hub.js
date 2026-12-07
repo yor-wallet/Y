@@ -30,7 +30,7 @@ Object.assign(TR.ar, {
 
 /* 14.5.3 — the app's own logo (Amvora, horizontal lock-up), never the old « OM PAY » mark: light and dark variants
    (the stylesheet shows the one that matches the theme; the glass look always uses the white one) */
-function omLogoHtml(w){ const W = Math.round(w * 1.7), h = Math.round(W * 136 / 480); return '<span class="px-logo om-h" role="img" aria-label="Amvora" style="width:' + W + 'px"><img class="lg-l" src="assets/brand/om-logo-horizontal.png" alt="" width="' + W + '" height="' + h + '" decoding="async"><img class="lg-d" src="assets/brand/om-logo-horizontal-white.webp" alt="" width="' + W + '" height="' + h + '" decoding="async"></span>'; }
+function omLogoHtml(w){ return amvLogo(Math.round(w * .62)); }   /* 20.1.1.15 : le logo du propriétaire, entier */
 function renderAccount(){
   const p = Runtime.profile || {}, main = (typeof mainAccount === 'function') ? mainAccount() : {};
   const hide = !!Runtime.hideBalance;

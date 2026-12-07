@@ -1,0 +1,16 @@
+/* 20.1.1.15 — « enlève le rendu 3D pour du 2D, c'est mieux » (propriétaire, 07/12/2026). Remplace le relief de 20.1.1.14 :
+   surfaces et boutons ronds à PLAT — aucune ombre, aucun biseau, aucune inclinaison — séparés par un filet fin.
+   :is(.screen,#am-d) donne le poids d'un identifiant (sinon les règles des écrans « maquette » gagnent) tout en visant tous les écrans. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.screen,#am-d) :is(.mq-card,.mq-asset,.omx-card,.kg,.k-me,.am-circ,.am-bell,.am-eye,.am-orb){
+  box-shadow:none!important;border-color:transparent!important;outline:1px solid rgba(15,26,31,.10)!important;outline-offset:-1px}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.screen,#am-d) :is(.am-circ,.am-bell,.am-eye,.am-orb){background:#fff!important;background-image:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.screen,#am-d) :is(.am-circ,.am-bell,.am-eye,.am-orb):active,
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.screen,#am-d) .am-actions>div:active .am-circ{box-shadow:none!important;background:#E6EDF0!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.screen,#am-d) .am-recent .rv-list>*{box-shadow:none!important;border-color:transparent!important;outline:1px solid rgba(15,26,31,.10)!important;outline-offset:-1px}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(.screen,#am-d) :is(.mq-card,.mq-asset,.omx-card,.kg,.k-me,.am-circ,.am-bell,.am-eye,.am-orb),
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(.screen,#am-d) .am-recent .rv-list>*{outline-color:rgba(255,255,255,.10)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(.screen,#am-d) :is(.am-circ,.am-bell,.am-eye,.am-orb){background:#2C2C2E!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(.screen,#am-d) :is(.am-circ,.am-bell,.am-eye,.am-orb):active,
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(.screen,#am-d) .am-actions>div:active .am-circ{background:#3A3A3C!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.bottom-nav,#am-d) :is(nav,div,a,button,span){box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body .bottom-nav,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body .bottom-nav>*{box-shadow:none!important}

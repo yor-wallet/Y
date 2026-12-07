@@ -1,3 +1,11 @@
+# Amvora 20.1.1.15 — logo AMVORA TECHNOLOGIES animé, rendu 2D, logos crypto web3icons
+
+- **Demandes du propriétaire (07/12)** : remplacer l'ancien logo par le logo AMVORA TECHNOLOGIES fourni, sans rien y changer, seulement sans le fond blanc, et l'animer ; enlever le rendu 3D de 20.1.1.14 pour un rendu 2D ; appliquer le pack web3icons.
+- Logo : fichier du propriétaire (`brand/originals/amvora-logo-owner-20261207.png`) détouré proprement (fond blanc retiré, bord adouci, texte blanc de la pastille conservé), mêmes pixels sinon ; `brand/make_amvora_logo.py` produit le logo, les icônes, le favicon, les écrans de démarrage et l'icône Android. Apparition, reflet et halo doux (`css/amvora-logo.css`), rien en mouvement réduit. En-tête de l'accueil, connexion, compte, réglages, présentation, vitrine.
+- 2D : plus d'ombres ni d'inclinaison 3D ; surfaces à plat avec un liseré fin (`css/amvora-flat.css`) ; `amvora-depth.css` et `depth.js` retirés.
+- Logos crypto : pack web3icons (versions « branded », variante monochrome quand le logo disparaîtrait sur le fond) pour BTC ETH USDT USDC BNB SOL TRX XRP LTC DOGE ADA AVAX POL (`tools/apply-web3icons.py`).
+- Tests : `amvora-logo.test.mjs`, `flat.test.mjs` (45 suites).
+
 # Amvora 20.1.1.14 — relief 3D partout, intensité 5 %
 
 - **Demande du propriétaire (07/12)** : « qualité 3D sur tout, mais 5 % ».
