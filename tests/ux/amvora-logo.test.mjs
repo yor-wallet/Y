@@ -83,12 +83,12 @@ for (const theme of ['light', 'dark']){
 /* 20.1.1.19 — l'icône n'est plus le logo large sur blanc : c'est l'emblème sur le bleu nuit de l'application (#070A13), refait à la demande du propriétaire
    (« rien de l'ancien »). Le détail (zone de sécurité, tailles, favicon, Android, démarrage iPhone) est dans app-icon.test.mjs ; ici : fond nuit,
    cobalt présent, ni vert de l'ancienne orbite ni fond blanc. */
-await ok('icônes de l’application : l’emblème sur le bleu nuit, plus de vert de l’ancienne orbite ni de fond blanc', () => {
+await ok('icônes de l’application : logo officiel du propriétaire (dégradé violet → turquoise), plus de vert de l’ancienne orbite ni de fond blanc', () => {
   const py = "from PIL import Image\nimport sys\nfor f in sys.argv[1:]:\n  im=Image.open(f).convert('RGB'); px=list(im.getdata()); n=len(px)\n  lime=sum(1 for r,g,b in px if g>190 and r>110 and b<90 and g>r)\n  blue=sum(1 for r,g,b in px if b>180 and r<90 and b-r>110)\n  c=im.getpixel((2,2))\n  print(f, lime, blue*1000//n, c[0], c[1], c[2])";
   for (const l of child_process.execFileSync('python3', ['-I', '-c', py, 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'apple-touch-icon.png', 'assets/icons/icon-192.png'], { encoding: 'utf8' }).trim().split('\n')){
     const [f, lime, blue, r, g, b] = l.split(' ');
     assert.equal(Number(lime), 0, f + ' still has the green orbit'); assert.ok(Number(blue) >= 5, f + ' has no cobalt emblem');
-    assert.ok(Math.abs(Number(r) - 7) <= 3 && Math.abs(Number(g) - 10) <= 3 && Math.abs(Number(b) - 19) <= 3, f + ' : le fond n’est pas le bleu nuit #070A13 (' + r + ',' + g + ',' + b + ')');
+    assert.ok(Number(b) > 180 && Number(r) < 110 && Number(g) < 150, f + ' : le fond n’est pas le dégradé du logo officiel (' + r + ',' + g + ',' + b + ')');
   }
 });
 await browser.close(); srv.close();

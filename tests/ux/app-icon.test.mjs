@@ -31,25 +31,27 @@ ok('favicon.ico : trois images PNG (16, 32, 48)', () => {
   const b = fs.readFileSync('favicon.ico'); assert.equal(b.readUInt16LE(0), 0); assert.equal(b.readUInt16LE(2), 1); const n = b.readUInt16LE(4); assert.equal(n, 3);
   const sizes = []; for (let k = 0; k < n; k++) sizes.push(b[6 + k * 16] || 256); assert.deepEqual(sizes.sort((a, c) => a - c), [16, 32, 48]);
 });
-ok('pixels : le A blanc et le cobalt sur fond nuit — plus de lime, de rouge, de fond blanc ni de logo large', () => {
+ok('pixels (20.1.1.25, logo officiel du propriétaire) : dégradé violet → turquoise, symbole blanc ; ni lime, ni rouge, ni fond blanc', () => {
   const code = [
     'from PIL import Image', 'import sys',
     'for f in sys.argv[1:]:',
     '  im=Image.open(f).convert("RGBA"); w,h=im.size; px=list(im.getdata()); op=[p for p in px if p[3]>200]; n=len(op) or 1',
     '  lime=sum(1 for r,g,b,a in op if g>190 and r>110 and b<90 and g>r)',
     '  red=sum(1 for r,g,b,a in op if r>170 and g<90 and b<90)',
-    '  blue=sum(1 for r,g,b,a in op if b>200 and r<150 and b>g+40)',
+    '  blue=sum(1 for r,g,b,a in op if b>150 and r>60 and g<130 and b>r+40)',
+    '  teal=sum(1 for r,g,b,a in op if g>150 and b>120 and r<100)',
     '  white=sum(1 for r,g,b,a in op if r>225 and g>225 and b>225)',
     '  lum=sum((r+g+b)/3 for r,g,b,a in op)/n',
-    '  c=im.getpixel((w//2,6)); k=im.getpixel((w//2, h//2))',
-    '  print(f, lime, red, blue, white, round(lum), c[0], c[1], c[2], n*100//len(px))']
+    '  c=im.getpixel((4,4))',
+    '  print(f, lime, red, blue, teal, white, round(lum), c[0], c[1], c[2], c[3])']
   const files = ['assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'apple-touch-icon.png', 'assets/icons/icon-192.png'];
   for (const l of py(code.join('\n'), ...files)) {
-    const [f, lime, red, blue, white, lum, r, g, b] = l.split(' ');
+    const [f, lime, red, blue, teal, white, lum, r, g, b, a] = l.split(' ');
     assert.equal(Number(lime), 0, f + ' : du lime (ancienne identité)'); assert.ok(Number(red) < 60, f + ' : du rouge (' + red + ' pixels)');
-    assert.ok(Number(blue) >= 400, f + ' : pas de cobalt (' + blue + ')'); assert.ok(Number(white) >= 150, f + ' : pas de A blanc (' + white + ')');
-    assert.ok(Number(lum) < 90, f + ' : trop clair (luminance ' + lum + ') — fond blanc de l’ancien logo ?');
-    if (!/icon-(192|512)\.png/.test(f)) assert.ok(Number(r) < 30 && Number(g) < 30 && Number(b) < 70, f + ' : le haut du fond n’est pas le bleu nuit (' + r + ',' + g + ',' + b + ')');
+    assert.ok(Number(blue) >= 2000, f + ' : pas de violet (' + blue + ')'); assert.ok(Number(teal) >= 1500, f + ' : pas de turquoise (' + teal + ')'); assert.ok(Number(white) >= 1000, f + ' : pas de symbole blanc (' + white + ')');
+    assert.ok(Number(lum) < 170, f + ' : trop clair (luminance ' + lum + ') — fond blanc de la photo ?');
+    if (/icon-(192|512)\.png/.test(f)) assert.equal(a, '0', f + ' : coin arrondi transparent');
+    else assert.ok(Number(b) > 180 && Number(r) < 110 && Number(a) === 255, f + ' : le coin doit être le violet du dégradé, plein (' + [r, g, b, a] + ')');
   }
 });
 ok('plus un seul octet de l’ancien kit DYT, ni dans les icônes ni sous les anciens noms', () => {
@@ -80,7 +82,7 @@ ok('Android : couches adaptatives (premier plan transparent, fond nuit opaque), 
   assert.equal(sha(R + 'drawable-nodpi/ic_splash.png'), sha(R + 'drawable-nodpi/ic_launcher_foreground.png'));
   assert.equal(pngSize(R + 'drawable-nodpi/ic_launcher_foreground.png'), '432x432'); assert.equal(pngSize(R + 'drawable-nodpi/ic_launcher_background.png'), '432x432'); assert.equal(pngSize('brand/play-store-icon-512.png'), '512x512');
   const [fg, bg] = py('from PIL import Image\nR="' + R + 'drawable-nodpi/"\nf=Image.open(R+"ic_launcher_foreground.png").convert("RGBA"); b=Image.open(R+"ic_launcher_background.png").convert("RGB")\nprint(f.getpixel((4,4))[3]); print(b.getpixel((4,4)))');
-  assert.equal(fg, '0', 'le coin du premier plan doit être transparent'); const c = bg.match(/\d+/g).map(Number); assert.ok(c[0] < 30 && c[1] < 30 && c[2] < 60, 'fond nuit : ' + bg);
+  assert.equal(fg, '0', 'le coin du premier plan doit être transparent'); const c = bg.match(/\d+/g).map(Number); assert.ok(c[2] > 180 && c[0] < 110, 'fond = dégradé du logo : ' + bg);
 });
 ok('écrans de démarrage iPhone : 24 images aux bonnes tailles, fond nuit, logo blanc au centre (identique en « light » et « dark »)', () => {
   const l = fs.readdirSync('assets/splash').filter(f => /^ios-\d+x\d+-(dark|light)\.jpg$/.test(f)); assert.equal(l.length, 24);

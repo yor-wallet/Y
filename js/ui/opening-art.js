@@ -20,13 +20,20 @@ const OpeningArt = (() => {
     '<path class="oa-m" pathLength="1" d="M292 332V198l66 82 66-82v134" fill="none" stroke="url(#' + p + '-ink)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<rect x="3" y="3" width="506" height="506" rx="111" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="6"/></g>';
 
-  /* 20.1.1.17 — maquette « Amvora » du propriétaire (09/12/2026) : son logo (sans fond, inchangé), le proverbe « خيرُ البِرِّ عاجِلُه »,
-     et quatre chiffres qui roulent (affichage seulement : aucune donnée, ils reviennent à 0 comme sur la maquette). */
+  /* 20.1.1.17 — maquette « Amvora » du propriétaire (09/12/2026) : le proverbe « خيرُ البِرِّ عاجِلُه » et quatre chiffres qui roulent
+     (affichage seulement : aucune donnée, ils reviennent à 0 comme sur la maquette).
+     20.1.1.25 — le logo OFFICIEL de l'icône (fourni par le propriétaire) ouvre l'application : la tuile au dégradé violet → turquoise arrive sur un ressort,
+     le symbole blanc s'y pose, un reflet la traverse, une onde s'en échappe, puis le nom AMVORA. Tuile et symbole sont deux images
+     (assets/brand/amvora-app-tile.webp, amvora-glyph.webp, générées par brand/make_app_icon.py depuis le logo du propriétaire). */
   function splash(){
     const reel = i => '<span class="amsp-reel" style="--i:' + i + '"><span class="amsp-strip">' + '0123456789'.split('').concat(['0']).map(d => '<b>' + d + '</b>').join('') + '</span></span>';
     return '<div class="amsp" role="img" aria-label="Amvora">' +
       '<div class="amsp-halo" aria-hidden="true"></div>' +
-      '<div class="amsp-logo" aria-hidden="true"><img src="assets/brand/amvora-logo-dark-768.webp" alt="" width="300" height="200" decoding="async" draggable="false"></div>' +
+      '<div class="amsp-icon" aria-hidden="true"><i class="amsp-wave"></i><i class="amsp-wave amsp-wave2"></i>' +
+        '<img class="amsp-tile" src="assets/brand/amvora-app-tile.webp" alt="" width="128" height="128" decoding="async" draggable="false">' +
+        '<img class="amsp-glyph" src="assets/brand/amvora-glyph.webp" alt="" width="58" height="75" decoding="async" draggable="false">' +
+        '<i class="amsp-shine"></i></div>' +
+      '<div class="amsp-name" dir="ltr" aria-hidden="true">AMVORA</div>' +
       '<p class="amsp-quote" lang="ar" dir="rtl" aria-hidden="true"><span class="amsp-q">“</span>خيرُ البِرِّ عاجِلُه</p>' +
       '<div class="amsp-odo" dir="ltr" aria-hidden="true">' + reel(0) + reel(1) + reel(2) + reel(3) + '</div>' +
       '<div class="amsp-bar" aria-hidden="true"><i></i></div></div>';

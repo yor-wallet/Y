@@ -1,32 +1,43 @@
-/* 20.1.1.18 — écran d'ouverture refait : fond nuit profond avec l'aura du logo (style Solo Leveling), logo sombre, proverbe de la maquette, quatre chiffres qui roulent. */
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background:radial-gradient(120% 62% at 50% 6%,rgba(63,104,245,.42),transparent 64%),radial-gradient(90% 50% at 88% 98%,rgba(122,77,255,.30),transparent 62%),#070A13!important;color:#F4F7FF!important}
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash .amsp{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:0 24px}
-#splash .amsp-halo{position:absolute;left:50%;top:78px;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(closest-side,rgba(96,136,255,.34),rgba(122,77,255,.12) 55%,rgba(122,77,255,0));pointer-events:none}
-#splash .amsp-logo{position:relative;width:300px;height:200px;-webkit-mask:url(../assets/brand/amvora-logo-dark-768.webp) center/contain no-repeat;mask:url(../assets/brand/amvora-logo-dark-768.webp) center/contain no-repeat}
-#splash .amsp-logo img{display:block;width:100%;height:100%;object-fit:contain}
-#splash .amsp-logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(190,215,255,.9) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:180% 0}
-#splash .amsp-quote{margin:0;font:600 26px/1.4 'Tajawal','Noto Naskh Arabic','Geeza Pro',serif;color:#EAF1FF;letter-spacing:0;display:flex;align-items:flex-start;gap:6px}
-#splash .amsp-q{font:700 40px/1 Georgia,serif;color:#8FAAFF;margin-top:-6px}
+/* 20.1.1.25 — écran d'ouverture autour du logo OFFICIEL de l'icône (demande du propriétaire : « rendre encore plus présentable mon app à l'ouverture »).
+   Fond nuit, halo aux deux couleurs du logo (violet #5B45D6 → turquoise #1EC6AE), la tuile arrive sur un ressort, le symbole s'y pose, un reflet la traverse,
+   deux ondes s'en échappent ; puis le nom, le proverbe de la maquette et les quatre chiffres. 2D à plat : aucune ombre portée. Mouvement réduit : tout est immobile. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background:radial-gradient(110% 60% at 50% 4%,rgba(91,69,214,.40),transparent 64%),radial-gradient(90% 50% at 88% 98%,rgba(30,198,174,.20),transparent 70%),radial-gradient(80% 46% at 6% 92%,rgba(91,69,214,.22),transparent 70%),#070A13!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash .amsp{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;padding:0 24px}
+#splash .amsp-halo{position:absolute;left:50%;top:64px;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;background:conic-gradient(from 210deg,rgba(91,69,214,.34),rgba(30,198,174,.26),rgba(91,69,214,.34));-webkit-mask:radial-gradient(closest-side,#000,rgba(0,0,0,.35) 52%,transparent);mask:radial-gradient(closest-side,#000,rgba(0,0,0,.35) 52%,transparent);pointer-events:none}
+#splash .amsp-icon{position:relative;width:128px;height:128px;margin-bottom:2px}
+#splash .amsp-tile{position:absolute;inset:0;display:block;width:128px;height:128px}
+#splash .amsp-glyph{position:absolute;left:50%;top:50%;display:block;width:58px;height:75px;margin:-37.5px 0 0 -29px}
+#splash .amsp-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,rgba(255,255,255,.0) 62%) no-repeat;background-size:260% 100%;background-position:170% 0;-webkit-mask:url(../assets/brand/amvora-app-tile.webp) center/contain no-repeat;mask:url(../assets/brand/amvora-app-tile.webp) center/contain no-repeat;pointer-events:none}
+#splash .amsp-wave{position:absolute;inset:0;border-radius:29px;border:2px solid rgba(64,190,200,.55);opacity:0;pointer-events:none}
+#splash .amsp-name{font:700 22px/1 'Sora','Inter',-apple-system,'Segoe UI',sans-serif;letter-spacing:.34em;margin-inline-end:-.34em;color:#F3F6FF;background:linear-gradient(90deg,#B9B1FF,#FFFFFF 45%,#8FF0E0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#splash .amsp-quote{margin:4px 0 0;font:600 24px/1.4 'Tajawal','Noto Naskh Arabic','Geeza Pro',serif;color:#EAF1FF;letter-spacing:0;display:flex;align-items:flex-start;gap:6px}
+#splash .amsp-q{font:700 38px/1 Georgia,serif;color:#9C90FF;margin-top:-6px}
 #splash .amsp-odo{display:flex;gap:8px}
-#splash .amsp-reel{display:block;width:44px;height:58px;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#3F68F5,#2D4FE8);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}
+#splash .amsp-reel{display:block;width:44px;height:58px;overflow:hidden;border-radius:14px;background:linear-gradient(135deg,#5B45D6,#2F8FD0 60%,#1EC6AE);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px;-webkit-mask:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
 #splash .amsp-strip{display:flex;flex-direction:column}
-#splash .amsp-reel{-webkit-mask:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
 #splash .amsp-strip b{display:grid;place-items:center;height:58px;font:800 32px/1 'Inter',-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;color:#fff}
 #splash .amsp-bar{width:140px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
-#splash .amsp-bar i{display:block;height:100%;width:100%;border-radius:2px;background:linear-gradient(90deg,#3F68F5,#8FAAFF,#A78BFA);transform-origin:0 50%;transform:scaleX(0)}
+#splash .amsp-bar i{display:block;height:100%;width:100%;border-radius:2px;background:linear-gradient(90deg,#5B45D6,#2F8FD0,#1EC6AE);transform-origin:0 50%;transform:scaleX(0)}
+[dir="rtl"] #splash .amsp-bar i{transform-origin:100% 50%}
 @media (prefers-reduced-motion:no-preference){
-  #splash .amsp-halo{animation:amspHalo 2.4s ease-in-out infinite alternate}
-  #splash .amsp-logo{opacity:0;transform:scale(.86);animation:amspIn .7s cubic-bezier(.2,.9,.25,1.15) .05s forwards}
-  #splash .amsp-logo::after{animation:amspSheen 1.1s ease-in-out .7s forwards}
-  #splash .amsp-quote{opacity:0;transform:translateY(12px);animation:amspUp .6s cubic-bezier(.2,.9,.25,1) .45s forwards}
-  #splash .amsp-reel{opacity:0;transform:translateY(14px);animation:amspUp .45s cubic-bezier(.2,.9,.25,1) calc(.7s + var(--i) * .08s) forwards}
-  #splash .amsp-strip{animation:amspRoll 1.3s cubic-bezier(.45,.05,.2,1) calc(.85s + var(--i) * .12s) both}
-  #splash .amsp-bar i{animation:amspBar 1.9s cubic-bezier(.4,0,.2,1) .3s forwards}
+  #splash .amsp-halo{animation:amspHalo 9s linear infinite}
+  #splash .amsp-tile{opacity:0;transform:scale(.55) rotate(-10deg);animation:amspTile .9s cubic-bezier(.18,1.35,.35,1) .05s forwards}
+  #splash .amsp-glyph{opacity:0;transform:translateY(18px) scale(.7);animation:amspIn .6s cubic-bezier(.2,1.25,.3,1) .42s forwards}
+  #splash .amsp-shine{animation:amspSheen 1.05s ease-in-out .85s forwards}
+  #splash .amsp-wave{animation:amspWave 1.6s cubic-bezier(.2,.7,.2,1) .7s forwards}
+  #splash .amsp-wave2{animation-delay:1.05s}
+  #splash .amsp-name{opacity:0;letter-spacing:.9em;animation:amspName .9s cubic-bezier(.2,.9,.25,1) .7s forwards}
+  #splash .amsp-quote{opacity:0;transform:translateY(12px);animation:amspIn .6s cubic-bezier(.2,.9,.25,1) .95s forwards}
+  #splash .amsp-reel{opacity:0;transform:translateY(14px);animation:amspIn .45s cubic-bezier(.2,.9,.25,1) calc(1.1s + var(--i) * .08s) forwards}
+  #splash .amsp-strip{animation:amspRoll 1.3s cubic-bezier(.45,.05,.2,1) calc(1.2s + var(--i) * .12s) both}
+  #splash .amsp-bar i{animation:amspBar 2.2s cubic-bezier(.4,0,.2,1) .3s forwards}
 }
 @media (prefers-reduced-motion:reduce){#splash .amsp-bar i{transform:none}}
+@keyframes amspTile{to{opacity:1;transform:none}}
 @keyframes amspIn{to{opacity:1;transform:none}}
-@keyframes amspUp{to{opacity:1;transform:none}}
-@keyframes amspSheen{to{background-position:-80% 0}}
-@keyframes amspHalo{from{transform:scale(.92);opacity:.7}to{transform:scale(1.06);opacity:1}}
+@keyframes amspName{to{opacity:1;letter-spacing:.34em}}
+@keyframes amspSheen{to{background-position:-90% 0}}
+@keyframes amspWave{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
+@keyframes amspHalo{to{transform:rotate(1turn)}}
 @keyframes amspRoll{from{transform:translateY(0)}to{transform:translateY(-580px)}}
 @keyframes amspBar{to{transform:scaleX(1)}}

@@ -437,6 +437,11 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.25 — 09/12/2026 — Icône officielle du propriétaire + nouvelle ouverture
+
+- Icône de l'application = le logo officiel fourni par le propriétaire (tuile dégradé violet → turquoise, symbole blanc), extrait tel quel de son image (`brand/originals/amvora-app-icon-owner.jpg`), à plat (ombre et fond photo retirés) : icônes PWA, maskable, apple-touch, favicons, 24 écrans de démarrage iPhone, calques Android, icône boutique, icône de la vitrine (`brand/make_app_icon.py`).
+- Écran d'ouverture : la tuile arrive sur un ressort, le symbole s'y pose, un reflet la traverse, deux ondes s'en échappent, puis AMVORA, le proverbe et les quatre chiffres ; halo, rouleaux et barre aux deux couleurs du logo. Mouvement réduit : immobile.
+
 ## 20.9.7 — Reçu en verre
 
 - Matière « Liquid Glass » : la page du reçu laisse voir le fond vivant ; le ticket, le bouton « Partager » et les boutons du haut deviennent des plaques de verre (blanc 9 %, filet, flou 22 px) ; en clair, ticket blanc à 84 % pour rester lisible.
