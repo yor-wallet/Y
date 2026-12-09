@@ -111,6 +111,25 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     const c = (await calls(page)).slice(-1)[0];
     assert.equal(c.p_country, 'ML'); assert.equal(c.p_service, 'ml-orange'); assert.equal(c.p_phone, '22376123456'); assert.equal(c.p_channel, 'NUMBER'); assert.ok(/orange/i.test(c.p_bank)); assert.equal(c.p_recipient, 'Awa Test');
   });
+  await ok('détails 20.1.1.22 : numéro groupé à la frappe, effacer, Entrée = Suivant, montant nettoyé, montant rapide choisi, retour = étape 1', async () => {
+    await seed(page, 'CT-D1', 'DETAIL TEST', '92907955');
+    await page.evaluate(() => R.go('admin-transfer', { force: true })); await wait(400);
+    await toPick(page); await page.click('#admin-transfer-pick .xp-chip[data-xp-c="OM"]'); await wait(1000);
+    await page.click('#admin-transfer-pick .xp-tile[data-xp-s="om-number"]'); await form(page);
+    await page.fill('#at-phone', ''); await page.type('#at-phone', '92907955');
+    assert.equal(await page.inputValue('#at-phone'), '9290 7955', 'groupé 4 + 4');
+    assert.equal(await page.locator('#admin-transfer [data-at-ben="92907955"]').getAttribute('aria-pressed'), 'true', 'le rond du bénéficiaire est choisi');
+    await page.click('#admin-transfer [data-at-clr]'); assert.equal(await page.inputValue('#at-phone'), ''); assert.equal(await page.locator('#at-who > *').count(), 0);
+    await page.type('#at-phone', '92907955'); await page.press('#at-phone', 'Enter');
+    await page.waitForSelector('#admin-transfer.active .at-amtp', { state: 'attached', timeout: 4000 }); await wait(400);
+    await page.type('#at-amt', '0012,34567a');
+    assert.equal(await page.inputValue('#at-amt'), '12.345', 'virgule → point, 3 décimales, pas de lettre ni de zéro devant');
+    await page.click('#admin-transfer [data-at-amt="50"]');
+    assert.equal(await page.locator('#admin-transfer [data-at-amt="50"]').getAttribute('aria-pressed'), 'true');
+    await page.click('#admin-transfer [data-action="back"]'); await form(page);
+    assert.equal(await cur(page), 'admin-transfer'); assert.equal(await page.locator('#at-next').count(), 1, 'retour à l’étape du numéro');
+    assert.equal((await page.locator('#at-who .tp-name').innerText()).trim(), 'DETAIL TEST', 'le numéro et le nom sont gardés');
+  });
   await ok('pas d’erreur de page', async () => assert.deepEqual(logs, []));
   await ctx.close();
 }

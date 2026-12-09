@@ -49,14 +49,17 @@ Object.assign(TR.ar, {
   'at.e.forbidden':'حسابك غير مخوّل لهذه العملية.','at.e.unknown':'تعذّر تسجيل التحويل. لم يُخصم أي مبلغ.','at.e.uncertain':'لا رد من الخادم. تحقق من القائمة قبل المحاولة من جديد.'
 });
 
+Object.assign(TR.en, { 'at.clear':'Clear' });
 Object.assign(TR.en, { 'at.pickT':'Countries and banks','at.pickS':'Change' });
 Object.assign(TR.en, { 'at.next':'Next','at.change':'Change recipient','at.benef':'Beneficiaries','at.phoneH':'Enter the phone number' });
 Object.assign(TR.en, { 'at.when':'Date','at.receipt':'View receipt' });
 Object.assign(TR.en, { 'tf.title':'Transfers','tf.link':'See transfers','tf.empty':'No transfer yet','tf.emptyD':'Credit and money transfers appear here, apart from the crypto operations.' });
+Object.assign(TR.fr, { 'at.clear':'Effacer' });
 Object.assign(TR.fr, { 'at.pickT':'Pays et banques','at.pickS':'Changer' });
 Object.assign(TR.fr, { 'at.next':'Suivant','at.change':'Changer de bénéficiaire','at.benef':'Bénéficiaires','at.phoneH':'Saisissez le numéro' });
 Object.assign(TR.fr, { 'at.when':'Date','at.receipt':'Voir le reçu' });
 Object.assign(TR.fr, { 'tf.title':'Transferts','tf.link':'Voir les transferts','tf.empty':'Aucun transfert','tf.emptyD':'Les transferts de crédit et d’argent apparaissent ici, séparés des opérations crypto.' });
+Object.assign(TR.ar, { 'at.clear':'مسح' });
 Object.assign(TR.ar, { 'at.pickT':'الدول والبنوك','at.pickS':'تغيير' });
 Object.assign(TR.ar, { 'at.next':'التالي','at.change':'تغيير المستفيد','at.benef':'المستفيدون','at.phoneH':'أدخل رقم الهاتف' });
 Object.assign(TR.ar, { 'at.when':'التاريخ','at.receipt':'عرض الإيصال' });
@@ -124,6 +127,11 @@ const AdminTransfer = (() => {
       add: name => ContactsEngine.add({ number: key, name, fullName: name, country: f.country }),
       onChange: () => paintWho() });
     f.name = st === 'found' ? Recipient.nameIn(who) : '';
+    if (st === 'found' && S.last !== 'found' + key) { try { UIKit.haptic('tap'); } catch (e) {} }
+    S.last = st + key;
+    const loc = ch === 'NUMBER' && key ? (f.country === 'OM' ? key.slice(3) : key.slice(countryOf(f.country).dial.length)) : '';
+    document.querySelectorAll('#admin-transfer [data-at-ben]').forEach(b => { const on = !!loc && b.getAttribute('data-at-ben') === loc; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    const clr = document.querySelector('#admin-transfer [data-at-clr]'); if (clr) clr.hidden = !String(f.phone || '').trim();
     const e = document.getElementById(ch === 'BANK' ? 'at-e-acc' : 'at-e-phone'); if (e && st !== 'empty') e.textContent = '';
     const nx = document.getElementById('at-next'); if (nx) { nx.disabled = st !== 'found'; nx.setAttribute('aria-disabled', String(st !== 'found')); }
     return st;
@@ -167,7 +175,7 @@ const AdminTransfer = (() => {
     return top(t('at.title')) + '<div class="screen-body omx-page wd-form at-num">' + cur +
       (bank
         ? '<section class="omx-card wd-fields at-field"><label for="at-acc">' + escapeHtml(t('at.account')) + '</label><input id="at-acc" class="input ltr" dir="ltr" maxlength="40" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.account || '') + '"><div id="at-who" class="tp-who" aria-live="polite"></div><p class="wd-err" id="at-e-acc" role="alert"></p></section>'
-        : '<section class="omx-card wd-fields at-field"><label for="at-phone">' + escapeHtml(t('at.phone')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true">+' + escapeHtml(c.dial) + '</span><input id="at-phone" class="input ltr" dir="ltr" type="tel" inputmode="tel" maxlength="18" autocomplete="off" placeholder="' + escapeHtml(t('at.phoneH')) + '" value="' + escapeHtml(f.phone || '') + '"></div><div id="at-who" class="tp-who" aria-live="polite"></div><p class="wd-err" id="at-e-phone" role="alert"></p></section>') +
+        : '<section class="omx-card wd-fields at-field"><label for="at-phone">' + escapeHtml(t('at.phone')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true">+' + escapeHtml(c.dial) + '</span><input id="at-phone" class="input ltr" dir="ltr" type="tel" inputmode="tel" maxlength="18" autocomplete="off" placeholder="' + escapeHtml(t('at.phoneH')) + '" value="' + escapeHtml(f.phone || '') + '"><button type="button" class="at-clr" data-at-clr aria-label="' + escapeHtml(t('at.clear')) + '"' + (f.phone ? '' : ' hidden') + '>' + icon('close', 14) + '</button></div><div id="at-who" class="tp-who" aria-live="polite"></div><p class="wd-err" id="at-e-phone" role="alert"></p></section>') +
       '<button class="btn btn-primary btn-block" id="at-next" disabled aria-disabled="true"><span>' + escapeHtml(t('at.next')) + '</span>' + icon('arrowRight', 18) + '</button>' +
       (bank ? '' : benefHtml(c.iso)) +
       '<button type="button" class="btn btn-secondary btn-block" data-nav="transfers">' + escapeHtml(t('tf.link')) + '</button></div>';
@@ -263,17 +271,37 @@ const AdminTransfer = (() => {
     f.name = nameOf(c0); S.step = 'amt'; S.idem = '';
     R.go('admin-transfer', { force: true });
   }
+  function chipsOn() {
+    const v = Number(String(S.f.amount || '').replace(',', '.'));
+    document.querySelectorAll('#admin-transfer [data-at-amt]').forEach(b => { const on = Number(b.getAttribute('data-at-amt')) === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  }
   function bind(info) {
     if (!info || info.id !== 'admin-transfer') return;
     const ids = { 'at-acc': 'account', 'at-amt': 'amount' };
     Object.keys(ids).forEach(k => { const i = document.getElementById(k); if (i) i.oninput = () => { S.f[ids[k]] = i.value; }; });
-    const ph = document.getElementById('at-phone'); if (ph) ph.oninput = () => { S.f.phone = ph.value; paintWho(); };
+    const ph = document.getElementById('at-phone');
+    if (ph) {
+      ph.oninput = () => { if (S.f.country === 'OM') Recipient.groupInput(ph); S.f.phone = ph.value; paintWho(); };
+      ph.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); next(); } };
+    }
     const ac = document.getElementById('at-acc'); if (ac) ac.oninput = () => { S.f.account = ac.value; paintWho(); };
     if (S.step !== 'amt') paintWho();
     const go = document.getElementById('at-go'); if (go) go.onclick = () => send(go);
     const nx = document.getElementById('at-next'); if (nx) nx.onclick = () => next();
-    const am = document.getElementById('at-amt'); if (am && S.step === 'amt' && !am.value) { try { am.focus({ preventScroll: true }); } catch (e) {} }
+    const am = document.getElementById('at-amt');
+    if (am) {
+      am.oninput = () => { Recipient.amountInput(am); S.f.amount = am.value; chipsOn(); const e = document.getElementById('at-e-amt'); if (e) e.textContent = ''; };
+      am.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (go) send(go); } };
+      chipsOn();
+      if (S.step === 'amt' && !am.value) { try { am.focus({ preventScroll: true }); } catch (e) {} }
+    }
   }
+  /* the header « back » of step 2 goes back to step 1 (same page), not to the home screen */
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#admin-transfer [data-action="back"]');
+    if (!b || S.step !== 'amt') return;
+    e.preventDefault(); e.stopImmediatePropagation(); S.step = 'num'; R.go('admin-transfer', { force: true });
+  }, true);
   /* the taps of the screens go through the document: the screens are replaced on each step */
   document.addEventListener('click', e => {
     const q = sel => e.target.closest && e.target.closest(sel);
@@ -285,7 +313,9 @@ const AdminTransfer = (() => {
     if (bn) { S.f.phone = bn.getAttribute('data-at-ben'); const i = document.getElementById('at-phone'); if (i) i.value = S.f.phone; paintWho(); return; }
     if (q('#admin-transfer [data-at-back]')) { S.step = 'num'; R.go('admin-transfer', { force: true }); return; }
     const am = q('#admin-transfer [data-at-amt]');
-    if (am) { S.f.amount = am.getAttribute('data-at-amt'); const i = document.getElementById('at-amt'); if (i) i.value = S.f.amount; const e = document.getElementById('at-e-amt'); if (e) e.textContent = ''; return; }
+    if (am) { S.f.amount = am.getAttribute('data-at-amt'); const i = document.getElementById('at-amt'); if (i) i.value = S.f.amount; const e = document.getElementById('at-e-amt'); if (e) e.textContent = ''; chipsOn(); try { UIKit.haptic('tap'); } catch (x) {} return; }
+    const cl = q('#admin-transfer [data-at-clr]');
+    if (cl) { S.f.phone = ''; const i = document.getElementById('at-phone'); if (i) { i.value = ''; try { i.focus(); } catch (x) {} } paintWho(); return; }
     const b = q('#admin-transfer-done [data-at]'); if (!b) return;
     if (b.getAttribute('data-at') === 'receipt') { if (S.done && S.done.id && typeof openTxReceipt === 'function') openTxReceipt(S.done.id); return; }
     if (b.getAttribute('data-at') === 'again') { S.step = 'num'; R.go('admin-transfer', { replace: true }); }

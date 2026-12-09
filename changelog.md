@@ -1,3 +1,23 @@
+# Amvora 20.1.1.22 — les détails : saisie, actions et contrastes
+
+- **Demande du propriétaire (09/12)** : « améliore encore tous les petits détails et actions ».
+- **Transfert d'argent** :
+  - le numéro omanais se groupe à la frappe (« 9290 7955 », aussi avec +968) ;
+  - bouton « Effacer » (×) dans le champ ;
+  - la touche Entrée vaut « Suivant », puis « Transférer » ;
+  - le rond du bénéficiaire saisi s'allume et une petite vibration confirme qu'il est reconnu ;
+  - le montant est nettoyé à la frappe (virgule → point, 3 décimales, chiffres arabes acceptés, pas de lettre ni de zéro devant) ;
+  - le montant rapide choisi s'allume ;
+  - « Retour » à l'étape du montant ramène à l'étape du numéro (numéro et nom gardés) au lieu de l'accueil.
+- **Transfert de crédit** : même saisie groupée du numéro et même nettoyage du montant ; champ du montant à 44 px (taille au doigt).
+- **Audit mesuré** (contraste, cibles, texte coupé, fr / ar, clair / sombre, 27 écrans) et corrections :
+  - « Suivant » désactivé lisible en clair ;
+  - « En cours » plus foncé en clair (or #8A5E00) ;
+  - étiquette « Retraits » plus foncée en clair ;
+  - « Solde total » / « Total des actifs » en blanc plein.
+- **Fausses alertes de l'audit vérifiées en capture** et laissées telles quelles : noms sous les logos posés sur plaque blanche, symbole OMR dessiné par masque.
+- Test : `admin-transfer.test.mjs` (cas « détails 20.1.1.22 »).
+
 # Amvora 20.1.1.21 — transfert refait : le numéro, puis le nom ou « Compte introuvable », puis le montant et le reçu
 
 - **Demande du propriétaire (09/12)** : le champ sert seulement à écrire le numéro ; une fois reconnu, le nom s'affiche ; un numéro sans nom affiche « account not found » ; page, animation et reçu propres et rapides ; captures « إرسال », « تحويل محلي جديد », « التحويلات » données comme modèle ; « les pays et banques séparés du transfert numéro, chacun sa page ».

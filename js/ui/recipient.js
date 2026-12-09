@@ -68,5 +68,24 @@ const Recipient = (() => {
     return 'missing';
   }
   const nameIn = box => (box && box.__rc && box.__rc.name) || '';
-  return { paint, nameIn, initials };
+  /* Omani number typed: grouped « 9290 7955 » as it is typed (only when the caret is at the end, so editing in the middle never jumps) */
+  function groupInput(inp) {
+    const v = inp.value, end = inp.selectionStart === v.length;
+    if (!end || /[^0-9 +]/.test(v)) return;
+    let d = v.replace(/\D/g, ''), pre = '';
+    if (/^\+/.test(v.trim()) || /^00968/.test(d) || (/^968/.test(d) && d.length > 8)) { const m = d.match(/^(00968|968)/); if (m) { pre = '+968 '; d = d.slice(m[0].length); } }
+    if (d.length > 8) return;
+    const out = pre + (d.length > 4 ? d.slice(0, 4) + ' ' + d.slice(4) : d);
+    if (out !== v) inp.value = out;
+  }
+  /* amount typed: digits, one separator (comma becomes a point), 3 decimals at most */
+  function amountInput(inp) {
+    const v = inp.value;
+    let o = v.replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/,/g, '.').replace(/[^0-9.]/g, '');
+    const i = o.indexOf('.'); if (i >= 0) o = o.slice(0, i + 1) + o.slice(i + 1).replace(/\./g, '').slice(0, 3);
+    o = o.replace(/^0+(?=\d)/, '');
+    if (o.length > 10) o = o.slice(0, 10);
+    if (o !== v) inp.value = o;
+  }
+  return { paint, nameIn, initials, groupInput, amountInput };
 })();

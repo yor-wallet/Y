@@ -66,3 +66,17 @@
 @P .at-svc-tx .xp-flag{width:18px;height:12px;border-radius:2px}
 @P .at-svc-go{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--n-ink)}
 @P[dir="rtl"] .at-svc-go svg{scale:-1 1}
+/* 20.1.1.22 — détails : effacer le numéro, montant rapide choisi, bénéficiaire choisi, contrastes mesurés */
+@P .tp-ph{position:relative}
+@P .at-clr{position:absolute;inset-inline-end:8px;top:50%;translate:0 -50%;width:30px!important;height:30px!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:0!important;display:grid;place-items:center;background:var(--n-s3)!important;color:var(--n-t2)!important}
+@P .at-clr::before{content:"";position:absolute;inset:-7px}
+@P .at-clr[hidden]{display:none!important}
+@P .at-field .tp-ph input{padding-inline-end:44px!important}
+@P .at-chips .chip.on{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;border-color:transparent!important}
+@P .at-bf-it.on .rc-av{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo));color:#fff;border-color:transparent}
+@P .at-bf-it.on b{color:var(--n-ink)}
+@P #at-next:disabled *{color:inherit!important}
+@P #tp-amt{min-height:44px}
+@L .st.st-pending{color:#8A5E00!important}
+@L .omx-tag.ok{color:#03664C!important}
+@P body #home .am-home .am-lbl,@P body .lt-wbal .lt-lbl{color:#fff!important}

@@ -140,9 +140,9 @@ const OMXTopup = (() => {
     if (['topup', 'topup-done'].indexOf(id) === -1) return;
     if (id === 'topup'){
       const f = S.f, ph = el.querySelector('#tp-phone'), a = el.querySelector('#tp-amt'), ti = el.querySelector('#tp-tid'), go = el.querySelector('#tp-go');
-      if (ph) ph.oninput = () => { f.phone = ph.value; paintWho(el); };
+      if (ph) ph.oninput = () => { Recipient.groupInput(ph); f.phone = ph.value; paintWho(el); };
       paintWho(el);
-      if (a) a.oninput = () => { f.amount = a.value; };
+      if (a) a.oninput = () => { Recipient.amountInput(a); f.amount = a.value; };
       if (ti) ti.oninput = () => { f.tid = ti.value; };
       if (go) go.onclick = () => send(go);
     }
