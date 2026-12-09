@@ -10,9 +10,9 @@ for (const [screen, height] of [['signup', 700], ['signup', 568], ['signup', 844
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, width: screen === 'signup' && height === 568 ? 320 : 390, height, signedOut: true, touch: true });
   await ok(`${screen} · écran ${height} px : toucher chaque champ ne fait rien bouger`, async () => {
     await page.evaluate(s => R.go(s, { force: true }), screen); await wait(1200);
-    const snap = () => page.evaluate(s => { const m = document.querySelector('#' + s + ' .mq'); return { top: [...document.querySelectorAll('#' + s + ' input')].map(i => Math.round(i.getBoundingClientRect().top)), scroll: [m.scrollTop, document.scrollingElement.scrollTop] }; }, screen);
+    const snap = () => page.evaluate(s => { const m = document.querySelector('#' + s + ' .mq'); return { top: [...document.querySelectorAll('#' + s + ' input')].filter(i => !i.closest('[aria-hidden="true"]')).map(i => Math.round(i.getBoundingClientRect().top)), scroll: [m.scrollTop, document.scrollingElement.scrollTop] }; }, screen);
     const before = await snap(); assert.ok(before.top.length >= 2, 'champs présents');
-    const ins = await page.$$('#' + screen + ' input');
+    const ins = await page.$$('#' + screen + ' input:not(#su-hp)');
     for (let k = 0; k < ins.length; k++) {
       await ins[k].click({ force: true }).catch(() => {}); await wait(400);
       const now = await snap();

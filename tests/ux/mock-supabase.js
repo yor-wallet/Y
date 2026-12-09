@@ -376,6 +376,11 @@
     admin_recent_users: function(){ adm(); return [{ yor_id: 'YOR-A1B2C3', first_name: 'Amira', last_name: 'Al Said', email: profile.email, phone: profile.phone, country: 'OM', status: 'active', role: profile.role, created_at: profile.created_at, email_confirmed: true }]; },
     admin_search_users: function(a){ adm(); return /amira/i.test(a.p_query || '') ? rpcs.admin_recent_users() : []; },
     /* 20.1.1.23: account access (Active / Restricted / Blocked) and activity */
+    admin_security_overview: function(){ adm(); var q = window.__quar = window.__quar || [{ ip: '198.51.100.7', reason: 'domain_attempts', until: new Date(Date.now() + 864e5).toISOString(), hits: 4 }];
+      return { last24h: { SIGNUP_DOMAIN: 6, SIGNUP_QUARANTINE: 4, IP_QUARANTINED: 1, SIGNUP_OK: 2 }, total: { SIGNUP_DOMAIN: 9, SIGNUP_QUARANTINE: 4, SENTINEL_BLOCK: 4 }, blockedAccounts: 4,
+        quarantine: q.filter(function(x){ return new Date(x.until) > new Date(); }), lastSweep: new Date().toISOString(),
+        events: [{ kind: 'SENTINEL_BLOCK', email: 'bot@euploading.com', ip: null, yorId: 'YOR-A1B2C3', at: new Date().toISOString() }, { kind: 'SIGNUP_DOMAIN', email: 'x@temp.io', ip: '198.51.100.7', yorId: null, at: new Date().toISOString() }] }; },
+    admin_security_unblock_ip: function(a){ adm(); (window.__unblock = window.__unblock || []).push(a.p_ip); (window.__quar || []).forEach(function(x){ if (x.ip === a.p_ip) x.until = new Date(Date.now() - 1000).toISOString(); }); return true; },
     admin_user_activity: function(a){ adm(); var u = window.__users = window.__users || { 'YOR-A1B2C3': { status: 'ACTIVE', log: [] } }; var x = u[String(a.p_yor_id || '').toUpperCase()]; if (!x) throw { message: 'user_not_found' };
       return { profile: { yor_id: 'YOR-A1B2C3', first_name: 'Adam', last_name: 'Toure', email: 'adam@example.com', phone: '+96891234567', country: 'OM', status: x.status, role: 'user', created_at: '2026-12-08T10:00:00Z', kyc: null },
         auth: { last_sign_in_at: '2026-12-09T08:30:00Z', email_confirmed: true, banned_until: x.status === 'SUSPENDED' ? 'infinity' : null },

@@ -1160,10 +1160,12 @@ function wireSignup(){
     const email = $('su-email').value.trim();
     const pass = $('su-pass').value;
     if (!first || !last || !email || !pass){ err.textContent = t('auth.err.fill4'); return; }
+    if (!SENTINEL.allowed(email)){ err.textContent = t('auth.err.domain'); return; }   /* 20.1.1.24 — Gmail / iCloud seulement (le serveur le vérifie aussi) */
     if (pass.length < 8 || !/[0-9]/.test(pass) || !/[^A-Za-z0-9]/.test(pass)){ err.textContent = t('dyt.pwHint'); return; }      /* 17.7.0 : règle de la maquette */
     const terms = $('su-terms'); if (terms && !terms.checked){ err.textContent = t('dyt.termsErr'); return; }
     busy = true;
     const btn = $('su-submit'); UIKit.loading(btn, true);
+    if (SENTINEL.trapped()){ await SENTINEL.stall(); busy = false; UIKit.loading(btn, false); err.textContent = t('auth.err.tooMany'); return; }   /* robot : rien n'est envoyé */
     /* 16.2.0 — no phone number at sign-up (owner, 26/11); the database accepts an empty one */
     const res = await AuthEngine.signUp(email, pass, first, last, '', 'OM');
     if (!res.ok){

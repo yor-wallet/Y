@@ -92,6 +92,7 @@ const AdminDY = (() => {
       if (k === 'dash' || k === 'wdCrypto'){ if (force || !S.crypto) S.crypto = (await rpc('admin_crypto_withdrawal_list', { p_status: null, p_limit: 200 })) || []; }
       if (k === 'users'){ S.users = S.q.trim().length >= 2 ? (await rpc('admin_search_users', { p_query: S.q.trim() })) || [] : (await rpc('admin_recent_users', { p_limit: 50 })) || []; }
       if (k === 'logs' && (force || !S.dy)) S.dy = await rpc('admin_dy_overview');
+      if (k === 'sec') S.sec = await rpc('admin_security_overview');   /* 20.1.1.24 — Sentinelle */
       if (k === 'dash' || k === 'txs'){ S.txPending = (await rpc('admin_tx_list', { p_status: 'PENDING', p_limit: 200 })) || []; }
       if (k === 'txs'){ S.txs = S.filter.tx === 'PENDING' ? S.txPending : (await rpc('admin_tx_list', { p_status: S.filter.tx, p_limit: 100 })) || []; }
       if (k === 'kyc'){ S.kyc = (await rpc('admin_kyc_queue', { p_status: S.filter.kyc, p_limit: 100 })) || []; }
@@ -286,7 +287,24 @@ const AdminDY = (() => {
     if (!S.svc) return top + '<section class="adm-card">' + skeletonRows(3) + '</section>';
     return top + '<section class="adm-card">' + (S.svc.length ? S.svc.map(svcItem).join('') : '<p class="dy-desc">' + escapeHtml(t('as.none')) + '</p>') + '</section>';
   }
-  const SECTIONS = { dash: secDash, txs: secTxs, kyc: secKyc, svc: secSvc, users: secUsers, wdBank: secBank, wdCrypto: secCrypto, assets: secAssets, settings: secSettings, logs: secLogs };
+  /* 20.1.1.24 — Sentinelle : inscriptions Gmail / iCloud seulement, quarantaine des adresses (IP) qui insistent, comptes hors règle bloqués */
+  function secSec(){
+    if (S.err.sec) return head('shield', 'adm.sec') + errBox('sec');
+    if (!S.sec) return head('shield', 'adm.sec') + '<section class="adm-card">' + skeletonRows(3) + '</section>';
+    const o = S.sec, d = o.last24h || {}, tot = o.total || {}, q = Array.isArray(o.quarantine) ? o.quarantine : [], ev = Array.isArray(o.events) ? o.events : [];
+    const refused = (d.SIGNUP_DOMAIN || 0) + (d.SIGNUP_QUARANTINE || 0) + (d.IP_QUARANTINED || 0);
+    const stat = (v, k) => '<div><b class="ltr" dir="ltr">' + escapeHtml(num(v)) + '</b><small>' + escapeHtml(t(k)) + '</small></div>';
+    const kind = k => TR[LANG]['sec.k.' + k] ? t('sec.k.' + k) : k;
+    return head('shield', 'adm.sec') +
+      '<section class="dy-card"><h2 class="dy-h">' + escapeHtml(t('sec.state')) + '</h2><div class="dy-state on" role="status">' + escapeHtml(t('sec.on')) + '</div>' +
+        '<div class="dy-stats">' + stat(refused, 'sec.refused24') + stat(o.blockedAccounts, 'sec.blocked') + stat(q.length, 'sec.quar') + stat((tot.SIGNUP_DOMAIN || 0) + (tot.SIGNUP_QUARANTINE || 0), 'sec.refusedAll') + '</div>' +
+        '<div class="dy-meta"><span>' + escapeHtml(t('sec.sweep')) + '</span><b>' + (o.lastSweep ? escapeHtml(when(o.lastSweep)) : escapeHtml(t('sec.every'))) + '</b></div></section>' +
+      '<section class="dy-card"><h2 class="dy-h">' + escapeHtml(t('sec.rules')) + '</h2><ul class="sec-rules">' + ['sec.r1', 'sec.r2', 'sec.r3', 'sec.r4'].map(k => '<li>' + icon('check', 16) + '<span>' + escapeHtml(t(k)) + '</span></li>').join('') + '</ul></section>' +
+      '<section class="adm-card"><h2 class="dy-h">' + escapeHtml(t('sec.quarT')) + '</h2>' + (q.length ? q.map(x => '<article class="ad-item"><div class="ad-row"><div class="ad-who"><b class="ltr" dir="ltr">' + escapeHtml(x.ip) + '</b><small>' + escapeHtml(t('sec.why.' + x.reason) || x.reason) + ' · ' + escapeHtml(t('sec.until')) + ' ' + escapeHtml(when(x.until)) + '</small></div>' +
+          '<button type="button" class="btn btn-secondary" data-sec-ip="' + escapeHtml(x.ip) + '">' + escapeHtml(t('sec.free')) + '</button></div></article>').join('') : '<p class="dy-desc">' + escapeHtml(t('sec.noQuar')) + '</p>') + '</section>' +
+      '<section class="adm-card"><h2 class="dy-h">' + escapeHtml(t('sec.events')) + '</h2>' + (ev.length ? ev.map(x => '<article class="ad-item' + (x.yorId ? '" role="button" tabindex="0" data-au="' + escapeHtml(x.yorId) : '') + '"><div class="ad-row"><div class="ad-who"><b>' + escapeHtml(kind(x.kind)) + '</b><small class="ltr" dir="ltr">' + escapeHtml([x.email, x.ip].filter(Boolean).join(' · ')) + '</small></div><small>' + escapeHtml(when(x.at)) + '</small></div></article>').join('') : '<p class="dy-desc">' + escapeHtml(t('sec.noEvents')) + '</p>') + '</section>';
+  }
+  const SECTIONS = { sec: secSec, dash: secDash, txs: secTxs, kyc: secKyc, svc: secSvc, users: secUsers, wdBank: secBank, wdCrypto: secCrypto, assets: secAssets, settings: secSettings, logs: secLogs };
   function paint(){
     const h = main(); if (!h) return;
     h.innerHTML = SECTIONS[S.tab]();
@@ -350,7 +368,7 @@ const AdminDY = (() => {
     if (!isAdmin()){ setTimeout(() => R.go('home', { reset: true }), 0); return ''; }
     const p = Runtime.profile || {}, me = [p.firstName, p.lastName].filter(Boolean).join(' ') || t('adm.role');
     const nav = (ic, k, attrs) => '<button type="button" class="adm-nav" ' + attrs + '><span class="adm-ni">' + icon(ic, 22) + '</span><span class="adm-nl">' + bi(k) + '</span></button>';
-    const tabs = [['dash', 'home', 'adm.dash'], ['txs', 'check', 'adm.txs'], ['svc', 'mobile', 'adm.svc'], ['kyc', 'shield', 'adm.kyc'], ['wdBank', 'bank', 'adm.wdBank'], ['wdCrypto', 'crypto', 'adm.wdCrypto'], ['users', 'user', 'adm.users'], ['assets', 'network', 'adm.assets'], ['settings', 'settings', 'adm.settings'], ['logs', 'doc', 'adm.logs']];
+    const tabs = [['dash', 'home', 'adm.dash'], ['txs', 'check', 'adm.txs'], ['svc', 'mobile', 'adm.svc'], ['kyc', 'shield', 'adm.kyc'], ['wdBank', 'bank', 'adm.wdBank'], ['wdCrypto', 'crypto', 'adm.wdCrypto'], ['users', 'user', 'adm.users'], ['sec', 'shield', 'adm.sec'], ['assets', 'network', 'adm.assets'], ['settings', 'settings', 'adm.settings'], ['logs', 'doc', 'adm.logs']];
     return '<div class="adm"><header class="adm-top"><button class="hub-circ" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '">' + icon('back', 22) + '</button>' +
         '<div class="adm-ttl"><h1>' + escapeHtml(TR.ar['dy.sub']) + '</h1><small>' + escapeHtml(TR.en['dy.sub']) + '</small></div>' +
         '<div class="adm-me"><span class="px-ava" aria-hidden="true">' + escapeHtml(pxInitials(p)) + '</span><span class="adm-mt"><b>' + escapeHtml(me) + '</b><small>' + escapeHtml(LANG === 'ar' ? t('adm.role') : TR.en['adm.role']) + '</small></span></div></header>' +
@@ -384,6 +402,8 @@ const AdminDY = (() => {
       if (nv){ S.tab = nv.getAttribute('data-adm'); paint(); loadTab(S.tab, S.tab !== 'users'); const m = main(); if (m && m.scrollIntoView && window.innerWidth < 1000) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const f = e.target.closest && e.target.closest('[data-ad-f]');
       if (f){ const p = f.getAttribute('data-ad-f').split(':'); S.filter[p[0]] = p[1]; if (p[0] === 'tx'){ S.txs = null; paint(); loadTab('txs', true); return; } if (p[0] === 'kyc'){ S.kyc = null; paint(); loadTab('kyc', true); return; } if (p[0] === 'svc'){ S.svc = null; paint(); loadTab('svc', true); return; } paint(); return; }
+      const ip = e.target.closest && e.target.closest('[data-sec-ip]');
+      if (ip){ ip.disabled = true; rpc('admin_security_unblock_ip', { p_ip: ip.getAttribute('data-sec-ip') }).then(() => loadTab('sec', true)).then(() => paint()).catch(err => { ip.disabled = false; toast(errText(err)); }); return; }
       const b = e.target.closest && e.target.closest('[data-ad]'); if (!b) return;
       const a = b.getAttribute('data-ad');
       if (a === 'reload'){ loadTab(S.tab, true); paint(); }

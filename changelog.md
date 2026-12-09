@@ -1,3 +1,12 @@
+# Amvora 20.1.1.24 — Sentinelle : Gmail / iCloud seulement, quarantaine, comptes hors règle bloqués
+
+- **Demande du propriétaire (09/12)** : « tout compte qui n'est pas Gmail / iCloud … un système qui protège des faux comptes ou des hackeurs … les bloque … tu vérifies aussi ».
+- **Serveur** (migration `20261214_sentinel.sql` + `_rollback.sql`) : crochet Supabase Auth « before user created » `hook_signup_guard` (activé dans la configuration Auth) — inscription refusée hors gmail.com / googlemail.com / icloud.com / me.com / mac.com (403 `email_domain_not_allowed`, essayé en production) ; une adresse IP qui insiste (5 refus en 1 h) ou crée 3 comptes en 1 h est mise en quarantaine 24 h (`security_blocklist`) ; journal `security_events`.
+- **Sentinelle** : tâche pg_cron `sentinel-sweep` toutes les 10 min — tout compte hors règle passe `SUSPENDED` + connexion interdite (`banned_until`), ligne dans `user_status_log`, jamais supprimé. Premier passage : 4 comptes bloqués (2 Hotmail, 1 adresse jetable `euploading.com`, 1 ancien compte retiré), tous jamais connectés, sans solde ni opération.
+- **Application** : aide « Adresse Gmail ou iCloud uniquement » sous l'e-mail d'inscription, refus immédiat dans le formulaire, messages du serveur en ar/en/fr ; piège à robots (champ invisible : 15 s d'attente pour rien, aucune requête).
+- **Console** : onglet « Sentinelle » (état, refus 24 h / total, comptes bloqués, quarantaine avec « Libérer », dernières alertes → fiche du compte). `admin_security_overview`, `admin_security_unblock_ip`.
+- Test : `tests/ux/sentinel.test.mjs` ; `auth.test.mjs` inscrit désormais une adresse Gmail.
+
 # Amvora 20.1.1.23 — noms cachés, comptes (bloquer / restreindre / activité), alertes push des transferts, vibration
 
 - **Demandes du propriétaire (09/12)** : « chaque nom doit être caché, même les précédents transferts, comme ADA###OURE » ; « consulter la page des nouveaux utilisateurs, les bloquer ou restreindre l'accès à leur compte, connaître leur activité » ; « recevoir un message quand je fais un transfert » ; « vibreur + notifications push natives » ; défilement à 60 images / s.

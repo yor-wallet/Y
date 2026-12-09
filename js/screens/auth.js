@@ -56,7 +56,10 @@ function renderSignup(){
       '<div><label class="mq-label" for="su-first">' + escapeHtml(mqT('first')) + '</label><div class="mq-field"><input type="text" id="su-first" autocomplete="given-name"></div></div>' +
       '<div><label class="mq-label" for="su-last">' + escapeHtml(mqT('last')) + '</label><div class="mq-field"><input type="text" id="su-last" autocomplete="family-name"></div></div></div>' +
     '<div style="margin-top:14px' + I() + '"><label class="mq-label" for="su-email">' + escapeHtml(mqT('email')) + '</label>' +
-      '<div class="mq-field">' + mqI('mail') + '<input type="email" id="su-email" class="ltr" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nom@exemple.com"></div></div>' +
+      '<div class="mq-field">' + mqI('mail') + '<input type="email" id="su-email" class="ltr" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nom@gmail.com" aria-describedby="su-hint"></div>' +
+      '<p class="su-hint" id="su-hint">' + escapeHtml(t('su.domainHint')) + '</p></div>' +
+    /* 20.1.1.24 — piège à robots (invisible, hors tabulation, ignoré des lecteurs d'écran) : voir js/screens/sentinel.js */
+    '<div aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0"><input type="text" id="su-hp" name="hp_url" tabindex="-1" autocomplete="off"></div>' +
     '<div style="margin-top:14px' + I() + '"><label class="mq-label" for="su-pass">' + escapeHtml(mqT('password')) + '</label>' +
       '<div class="mq-field">' + mqI('lock') + '<input type="password" id="su-pass" class="ltr" autocomplete="new-password" minlength="8" placeholder="••••••••••••">' +
       '<button type="button" data-auth-toggle="su-pass" aria-label="' + escapeHtml(t('auth.show')) + '">' + mqI('eye') + '</button></div>' +
