@@ -1,3 +1,10 @@
+# Amvora 20.1.1.20 — toucher perfectionné : chaque bouton répond sous le doigt
+
+- **Demande du propriétaire (09/12)** : « améliore ce que tu peux, perfectionne encore les effets visuels et le toucher ».
+- **Mesuré avant** (vrai toucher, 8 écrans) : 47 commandes sur 66 ne bougeaient pas sous le doigt — rangée et tuiles Services, lignes du Compte, des Réseaux et des Marchés, boutons de l'Échange, cloche, œil, liens « Voir tout » (l'état CSS `:active` n'est pas fiable au toucher ; la liste de `omw.js` datait d'anciennes versions).
+- **Nouveau système unique** (`js/ui/press.js` + `css/amvora-touch.css`) : au contact, la commande s'enfonce (surfaces 95,5 % avec liseré cobalt, petits boutons-icônes 86 %, lignes pleine largeur teinte cobalt), puis revient avec un ressort élastique au relâcher ; un doigt qui glisse (défilement) annule l'appui ; bouton désactivé : rien ; léger retour haptique au bouton principal ; anneau cobalt au clavier (`:focus-visible`) ; mouvement réduit : pas d'échelle, une simple opacité. 2D à plat : aucune ombre. Après : 66 / 66 commandes répondent, en clair comme en sombre.
+- Tests : `touch.test.mjs` (nouveau, vrais événements tactiles ; vérifié en panne volontaire : 6 échecs), 51 suites.
+
 # Amvora 20.1.1.19 — icône et démarrage refaits, services avec six boutons à logos (Ooredoo, Omantel, Awasr, Orange Money, Wave, Likecard)
 
 - **Demandes du propriétaire (09/12)** : « rien de l'ancien » (icône de l'application, écrans de démarrage iPhone, couleurs du manifeste — « débrouille-toi ») ; « ajoute les boutons logos Ooredoo, Omantel, Awasr, Orange Money, Wave, Likecard (cartes cadeaux) dans le site et l'application, toute confirmation vient de l'administrateur ». Cette seconde consigne remplace la mention « non annoncés sur la vitrine » du 20.1.1.18.

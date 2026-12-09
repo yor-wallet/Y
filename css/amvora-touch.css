@@ -1,0 +1,20 @@
+/* 20.1.1.20 — retour au toucher (js/ui/press.js). Chargée après amvora-26 : spécificité de trois identifiants (@P) pour passer
+   au-dessus des remises à zéro en !important des écrans « maquette » (dyt-mq.css, généré). Propriétés individuelles (scale), que ces
+   remises à zéro ne touchent pas. 2D à plat : aucune ombre, seulement l'échelle et une teinte cobalt. */
+:root{ --n-press: rgba(63,104,245,.16); }
+html[data-theme="light"]{ --n-press: rgba(45,79,232,.10); }
+
+@P .n-down{ scale:.955 !important; transition: scale .09s cubic-bezier(.3,.7,.4,1), background-color .09s ease, border-color .09s ease, opacity .09s ease !important; }
+@P .n-up{ scale:1 !important; transition: scale .44s cubic-bezier(.34,1.56,.64,1), background-color .3s ease, border-color .3s ease, opacity .3s ease !important; }
+@P .n-down:not(.n-row):not(.n-ico){ border-color: rgba(63,104,245,.6) !important; }
+@P .n-down.n-ico{ scale:.86 !important; }
+@P .n-down.n-row{ scale:.985 !important; background-image: linear-gradient(var(--n-press), var(--n-press)) !important; }
+@P .n-down:is(.mq-link,.am-link){ opacity:.55 !important; scale:.97 !important; }
+
+/* clavier : anneau cobalt net (jamais au toucher, grâce à :focus-visible) */
+@P :is(button,a[href],[role="button"],[role="tab"]):focus-visible{ outline: 2px solid #3F68F5 !important; outline-offset: 2px !important; }
+
+@media (prefers-reduced-motion: reduce){
+  @P .n-down, @P .n-down.n-ico, @P .n-down.n-row{ scale:1 !important; transition:none !important; opacity:.72 !important; }
+  @P .n-up{ transition:none !important; }
+}
