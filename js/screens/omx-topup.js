@@ -85,7 +85,8 @@ const OMXTopup = (() => {
   async function send(btn){
     if (S.busy) return;
     const f = S.f, p = phoneOf(f.phone), raw = String(f.amount || '').trim().replace(',', '.'), amt = Number(raw), tid = String(f.tid || '').trim();
-    const eP = p ? '' : t('tp.e.invalid_phone'), eA = !(amt > 0) || !/^\d+(\.\d{0,3})?$/.test(raw) ? t('tp.e.invalid_amount') : '', eT = tid && !/^[0-9A-Za-z._-]{4,32}$/.test(tid) ? t('tp.e.invalid_tid') : '';
+    const known = p ? !!(ContactsEngine.byExactNumber(p) && String(ContactsEngine.byExactNumber(p).name || ContactsEngine.byExactNumber(p).fullName || '').trim()) : false;
+    const eP = !p ? t('tp.e.invalid_phone') : (known ? '' : t('rc.need')), eA = !(amt > 0) || !/^\d+(\.\d{0,3})?$/.test(raw) ? t('tp.e.invalid_amount') : '', eT = tid && !/^[0-9A-Za-z._-]{4,32}$/.test(tid) ? t('tp.e.invalid_tid') : '';
     [['tp-e-phone', eP], ['tp-e-amt', eA], ['tp-e-tid', eT]].forEach(([id, m]) => { const el = document.getElementById(id); if (el) el.textContent = m; });
     if (eP || eA || eT) return;
     if (navigator.onLine === false){ toast(t('px.offlineSend'), 'error'); return; }
@@ -106,7 +107,7 @@ const OMXTopup = (() => {
       const d = res.data; S.idem = '';
       S.done = { review, id: d.transaction_id, reference: d.reference, tid: d.tid };
       S.f = { op: f.op };
-      try { await AuthEngine.hydrateRuntime(); } catch(e){}
+      Promise.resolve().then(() => AuthEngine.hydrateRuntime()).catch(() => {});      /* the result shows at once; the lists refresh behind it */
     }
     R.go('topup-done', { reset: true });
   }
@@ -124,51 +125,15 @@ const OMXTopup = (() => {
         (d.tid ? '<div><dt>TID</dt><dd class="ltr">' + escapeHtml(d.tid) + '</dd></div>' : '') + (d.reference ? '<div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(d.reference) + '</dd></div>' : '') + '</dl></section>' +
       '<div class="omx-btns"><button class="btn btn-secondary" data-tp="again">' + escapeHtml(t('tp.again')) + '</button><button class="btn btn-primary" data-tp="home">' + escapeHtml(t('tp.done')) + '</button></div></div>';
   }
-  /* 19.1.1 — the administrator's address book: as soon as the number is typed, the saved name shows in full; an unknown number can be saved once */
-  /* the name settles left to right out of random symbols (about 0.7 s); nothing moves with « reduced motion » */
-  function decode(node, text){
-    node.textContent = text;
-    const reduced = (() => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){ return false; } })();
-    if (reduced || !text) return;
-    const SET = '#@%&*+=?', t0 = performance.now(), per = Math.min(28, Math.floor(650 / text.length)), id = ++S.fx;
-    const step = now => {
-      if (S.fx !== id || !node.isConnected) return;
-      let out = '', done = true;
-      for (let i = 0; i < text.length; i++){
-        if (text[i] === ' ' || now - t0 >= i * per + 190) out += text[i]; else { out += SET.charAt(Math.floor(Math.random() * SET.length)); done = false; }
-      }
-      node.textContent = done ? text : out;
-      if (!done) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
+  /* 20.1.1.21 — the field only takes the number: a saved beneficiary shows its exact name at once; a complete number without a name
+     shows « Account not found » and can be added on the spot (no saved name, no sending) */
   function paintWho(el){
-    const who = el && el.querySelector('#tp-who'); if (!who) return;
-    const f = S.f, p = phoneOf(f.phone), c = p ? ContactsEngine.byExactNumber(p) : null;
-    if (!p){ S.shown = ''; ++S.fx; who.innerHTML = ''; return; }
-    if (c){
-      const name = String(c.name || c.fullName || '').trim(), key = p + '|' + name;
-      if (S.shown === key && who.firstChild) return;                       /* same card: no new effect on every key */
-      S.shown = key;
-      who.innerHTML = '<div class="tp-card" role="group" aria-label="' + escapeHtml(t('tp.savedAs') + ' ' + name) + '"><span class="tp-lbl">' + escapeHtml(t('dyt.to')) + '</span>' +
-        '<b class="tp-name" aria-hidden="true"></b><span class="tp-num ltr" dir="ltr">' + escapeHtml(phoneShow(p)) + '</span></div>';
-      decode(who.querySelector('.tp-name'), name);
-      return;
-    }
-    if (S.shown === 'new|' + p && who.firstChild) return;
-    S.shown = 'new|' + p; ++S.fx;
-    who.innerHTML = '<label for="tp-name">' + escapeHtml(t('tp.nameL')) + '</label><div class="tp-namerow"><input id="tp-name" class="input" maxlength="80" autocomplete="off" value="' + escapeHtml(f.name || '') + '"><button type="button" class="btn btn-secondary" id="tp-save">' + escapeHtml(t('tp.save')) + '</button></div>';
-    const ni = who.querySelector('#tp-name'), sv = who.querySelector('#tp-save');
-    if (ni) ni.oninput = () => { f.name = ni.value; };
-    if (sv) sv.onclick = () => saveName(sv, el);
-  }
-  async function saveName(btn, el){
-    const f = S.f, p = phoneOf(f.phone), name = String(f.name || '').trim().replace(/\s+/g, ' ');
-    if (!p || name.length < 2){ toast(t('tp.nameShort'), 'error'); return; }
-    UIKit.loading(btn, true);
-    try { await ContactsEngine.add({ number: p, name, fullName: name, country: 'OM' }); toast(t('tp.saved'), 'success'); paintWho(el); }
-    catch(e){ toast(t('errors.UNKNOWN_ERROR'), 'error'); }
-    finally { UIKit.loading(btn, false); }
+    const who = el && el.querySelector('#tp-who'); if (!who) return 'empty';
+    const f = S.f, p = phoneOf(f.phone);
+    const st = Recipient.paint(who, { key: p, show: phoneShow(p), prefix: 'tp', find: k => ContactsEngine.byExactNumber(k),
+      add: name => ContactsEngine.add({ number: p, name, fullName: name, country: 'OM' }), onChange: () => paintWho(el) });
+    const e = el.querySelector('#tp-e-phone'); if (e && st !== 'empty') e.textContent = '';
+    return st;
   }
   function bind(info){
     const id = info.id, el = info.el;

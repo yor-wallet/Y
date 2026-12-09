@@ -9,10 +9,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const cur = page => page.evaluate(() => R.current());
 /* the receipt (kit, 19.3.0) lives in a shadow root */
 const rcTxt = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerText : ''; });
+const known = page => page.evaluate(async () => { const u = (await sb.auth.getUser()).data.user; for (const [i, n, d] of [['K1', 'OMAR TEST', '92888435'], ['K2', 'SARA TEST', '71234567']]) window.__tables.user_items.push({ user_id: u.id, collection: 'contacts', item_id: 'CT-' + i, data: { id: 'CT-' + i, name: n, fullName: n, digits: d, number: d, country: 'OM' } }); await AuthEngine.hydrateRuntime(); });
 const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح إلى الرقم 96892888435. (TID: 872499275195989578).';
 {
   console.log('\n[administrateur — français]');
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true });
+  await known(page);
   await ok('l’accueil propose « Crédit » à l’administrateur', async () => {
     assert.deepEqual(await page.$$eval('#home .mq-actions > [data-nav]', a => a.map(b => b.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange', 'topup', 'admin-transfer']);
     await page.click('#home .mq-actions > [data-nav="topup"]'); await wait(800); assert.equal(await cur(page), 'topup');
@@ -31,6 +33,10 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
     assert.match(await page.locator('#tp-who .tp-num').innerText(), /\+968 9858 1978/);
     await page.fill('#tp-phone', '7758 1978'); await wait(300);                          /* same last six digits, another number: never the same name */
     assert.equal(await page.locator('#tp-who .tp-name').count(), 0);
+    assert.match(await page.locator('#tp-who .rc-ko').innerText(), /Compte introuvable/, '20.1.1.21 : un numéro sans nom = « Compte introuvable »');
+    await page.click('[data-tp-amt="1"]'); await page.click('#tp-go'); await wait(300);
+    assert.match(await page.locator('#tp-e-phone').innerText(), /Ajoutez/); assert.equal(await page.evaluate(() => (window.__topupCalls || []).length), 0, 'rien n’est envoyé');
+    await wait(1200); await page.click('#tp-who [data-rc-add]');
     assert.equal(await page.locator('#tp-name').count(), 1); assert.equal(await page.locator('#tp-save').count(), 1);
     await page.fill('#tp-phone', '');
   });
@@ -93,6 +99,7 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
 {
   console.log('\n[arabe — le message du propriétaire, mot pour mot]');
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'ar', settle: 900, admin: true });
+  await known(page);
   await ok('message exact, de droite à gauche', async () => {
     await page.evaluate(() => R.go('topup', { force: true })); await wait(900);
     await page.fill('#tp-phone', '92888435'); await page.fill('#tp-amt', '1'); await page.fill('#tp-tid', '872499275195989578'); await page.click('#tp-go'); await wait(1500);
@@ -111,6 +118,7 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
   });
   await a.ctx.close();
   a = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true, topup: 'dup' });
+  await known(a.page);
   await ok('TID déjà utilisé : message clair, rien de confirmé', async () => {
     await a.page.evaluate(() => R.go('topup', { force: true })); await wait(900);
     await a.page.fill('#tp-phone', '92888435'); await a.page.fill('#tp-amt', '1'); await a.page.fill('#tp-tid', '872499275195989578'); await a.page.click('#tp-go'); await wait(1500);

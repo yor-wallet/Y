@@ -1,3 +1,13 @@
+# Amvora 20.1.1.21 — transfert refait : le numéro, puis le nom ou « Compte introuvable », puis le montant et le reçu
+
+- **Demande du propriétaire (09/12)** : le champ sert seulement à écrire le numéro ; une fois reconnu, le nom s'affiche ; un numéro sans nom affiche « account not found » ; page, animation et reçu propres et rapides ; captures « إرسال », « تحويل محلي جديد », « التحويلات » données comme modèle ; « les pays et banques séparés du transfert numéro, chacun sa page ».
+- **Transfert d'argent** (`omx-transfer.js`) : page du numéro (Oman par défaut) avec la barre du service choisi ; **page séparée « Pays et banques »** (`admin-transfer-pick`) ; plus de champ « nom » : le nom vient UNIQUEMENT des bénéficiaires enregistrés ; reconnu → carte (initiales, nom exact, numéro) tout de suite ; numéro complet inconnu → « Compte introuvable » + « Ajouter ce bénéficiaire » sur place ; « Suivant » désactivé tant que le bénéficiaire n'est pas reconnu ; rangée « Bénéficiaires » (ronds aux initiales, un toucher écrit le numéro).
+- **Étape 2** (comme la capture « إرسال ») : numéro et nom en tête, montant en grand, montants rapides 5 / 10 / 20 / 50 / 100, « Transférer », « Changer de bénéficiaire ». Pas de pastille de solde ni de note : `admin_transfer_send` ne débite aucun portefeuille et n'a pas de champ note (rien d'inventé).
+- **Reçu** : coche dessinée, montant, carte du bénéficiaire, détails (pays, service, numéro, référence, date) qui apparaissent en cascade, « Voir le reçu » (reçu du kit). Le résultat s'affiche tout de suite, les listes se rafraîchissent derrière.
+- **Transfert de crédit** (`omx-topup.js`) : même règle — nom reconnu ou « Compte introuvable », rien n'est envoyé sans bénéficiaire enregistré.
+- Composant commun `js/ui/recipient.js`, style `css/amvora-transfer.css` (2D à plat). Tests : `admin-transfer.test.mjs` réécrit, `topup.test.mjs` adapté.
+- Contacts : ALI ########AMIS / 92907955 enregistré ; les numéros tronqués des captures (+9687805…, +9689473…, +96892514…, +96899551…) et le 7844 6269 sans nom ne sont pas enregistrés.
+
 # Amvora 20.1.1.20 — toucher perfectionné : chaque bouton répond sous le doigt
 
 - **Demande du propriétaire (09/12)** : « améliore ce que tu peux, perfectionne encore les effets visuels et le toucher ».
