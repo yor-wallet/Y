@@ -254,6 +254,12 @@ function rcOperation(r, tx){
   } else if (r.flow === 'CRYPTO_WITHDRAWAL' || kind === 'CRYPTO_WITHDRAWAL'){
     op = { type: 'withdraw_crypto', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.networkFee || r.fee) || 0, feeAsset: asset,
       network: rcNet(r.network), to: (tx && tx.address) || r.address || '' };
+  } else if (kind === 'FIAT_EXTERNAL' && r.flow === 'SERVICE'){      /* 20.1.1.19: a service confirmed by the administrator — a bill is a bill, mobile money a transfer to a number, a gift card a card */
+    const sName = String(r.serviceName || r.operator || ''), ph = p => p ? formatPhoneIntl(/^968/.test(String(p)) ? String(p) : '+' + String(p).replace(/^\+/, '')) : '';
+    const sBase = { direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset) };
+    if (r.serviceKind === 'MOBILE_MONEY') op = Object.assign(sBase, { type: 'transfer', fee: 0, feeAsset: asset, name: String(r.recipientName || ''), number: ph(bn.phone || r.phone), service: sName });
+    else if (r.serviceKind === 'GIFT_CARD') op = Object.assign(sBase, { type: 'gift', operator: sName, card: String(r.detail || bn.account || '') });
+    else op = Object.assign(sBase, { type: 'bill', operator: sName, number: bn.phone || r.phone ? ph(bn.phone || r.phone) : String(bn.account || r.accountRef || '') });
   } else if (kind === 'FIAT_EXTERNAL' && (r.flow === 'ADMIN_BILL' || r.billReference)){      /* 20.0.4: a bill, not a transfer (the administrator's payment to an operator) */
     const opName = ({ OMANTEL: 'Omantel', OOREDOO: 'Ooredoo', VODAFONE: 'Vodafone', AWASR: 'Awasr' })[String(r.operator || '').toUpperCase()] || String(r.operator || '');
     op = { type: 'bill', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), operator: opName, number: bn.phone ? formatPhoneIntl(String(bn.phone)) : String(bn.account || '') };
@@ -291,7 +297,8 @@ function rcResolve(){
     total: tx.total != null ? tx.total : s && s.total, asset: tx.asset || (s && s.asset), network: tx.network || (s && s.network),
     destinationAmount: tx.destinationAmount != null ? tx.destinationAmount : s && s.destinationAmount, destinationCurrency: tx.destinationCurrency || (s && s.destinationCurrency),
     exchangeRate: tx.exchangeRate || (s && s.exchangeRate), beneficiary: tx.beneficiary || (s && s.beneficiary), topupPhone: tx.topupPhone || (s && s.topupPhone),
-    direction: tx.direction || (s && s.direction), kind: tx.kind || (s && s.kind), flow: tx.flow, address: tx.address, networkFee: tx.networkFee, operator: tx.operator, billReference: tx.billReference
+    direction: tx.direction || (s && s.direction), kind: tx.kind || (s && s.kind), flow: tx.flow, address: tx.address, networkFee: tx.networkFee, operator: tx.operator, billReference: tx.billReference,
+    serviceKind: tx.serviceKind, serviceName: tx.serviceName, recipientName: tx.recipientName, detail: tx.detail, phone: tx.phone, accountRef: tx.accountRef
   }) : snap;
   const d = RCX.detail[r.transactionId || r.id];
   if (d && d.confirmedAt) r.confirmedAt = d.confirmedAt;

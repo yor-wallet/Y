@@ -195,6 +195,7 @@ const OMX = (() => {
           '<i class="am-sep" aria-hidden="true"></i><span class="am-hspark" id="am-home-spark" aria-hidden="true"></span></div>' : '') + '</section>' +
       '<div class="am-actions mq-actions">' + act3('deposit', 'plus', mqT('deposit')) + act3('withdraw', 'up', mqT('withdraw')) + act3('send-internal', 'send', mqT('send'), true) + act3('exchange', 'swap', mqT('swap')) +
         (Runtime.ctx && Runtime.ctx.role === 'admin' ? act3('topup', 'plus', t('tp.short')) + act3('admin-transfer', 'send', t('at.short')) : '') + '</div>' +
+      (typeof SvcHub !== 'undefined' ? SvcHub.strip() : '') +      /* 20.1.1.19 : Ooredoo / Omantel / Awasr / Orange Money / Wave / Likecard (js/screens/services.js) */
       '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
       '<div class="am-list" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
       (recentTx.length ? '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(t('px.recent')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="history">' + escapeHtml(t('px.seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +

@@ -22,7 +22,12 @@ const rasters = page => page.evaluate(async () => {
       const src = el.currentSrc || el.src; if (!src || /\.svg(\?|$)|^data:image\/svg/.test(src)) continue;
       if (!el.complete) await new Promise(res => { el.onload = el.onerror = res; setTimeout(res, 2000); });
       let w = r.width;
-      if (el.naturalWidth && el.naturalHeight && /contain|cover/.test(cs.objectFit)){ const s = (cs.objectFit === 'contain' ? Math.min : Math.max)(r.width / el.naturalWidth, r.height / el.naturalHeight); w = el.naturalWidth * s; }
+      if (el.naturalWidth && el.naturalHeight && /contain|cover/.test(cs.objectFit)){
+        /* object-fit works in the CONTENT box: without the padding and the border, a logo drawn inside a plaque would be counted too large (20.1.1.19) */
+        const cw = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+        const ch = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.borderTopWidth) - parseFloat(cs.borderBottomWidth);
+        const s = (cs.objectFit === 'contain' ? Math.min : Math.max)(cw / el.naturalWidth, ch / el.naturalHeight); w = el.naturalWidth * s;
+      }
       out.push({ src: src.replace(location.origin, ''), nw: el.naturalWidth, w: +w.toFixed(1) });
     }
   }
@@ -38,9 +43,9 @@ const rasters = page => page.evaluate(async () => {
     assert.equal(c.bw, Math.round(c.w * 3), 'largeur du tampon ' + c.bw + ' pour ' + c.w + ' points');
     assert.equal(c.bh, Math.round(c.h * 3), 'hauteur du tampon ' + c.bh + ' pour ' + c.h + ' points');
   });
-  await ok('chaque image matricielle a au moins 3 pixels par point (accueil, actifs, échange, compte, transfert, factures, recharge, marchés)', async () => {
+  await ok('chaque image matricielle a au moins 3 pixels par point (accueil, services, actifs, échange, compte, transfert, factures, recharge, marchés)', async () => {
     const low = [];
-    for (const id of ['home', 'wallet', 'exchange', 'account', 'admin-transfer', 'admin-bills', 'topup', 'markets', 'spot']){
+    for (const id of ['home', 'svc', 'wallet', 'exchange', 'account', 'admin-transfer', 'admin-bills', 'topup', 'markets', 'spot']){
       await page.evaluate(i => R.go(i, { force: true }), id); await wait(700);
       for (const im of await rasters(page)) if (!im.nw || im.nw < im.w * DPR - 0.5) low.push(id + ': ' + im.src + ' ' + im.nw + ' px pour ' + im.w + ' points');
     }

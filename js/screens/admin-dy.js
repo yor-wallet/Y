@@ -55,13 +55,21 @@ Object.assign(TR.ar, { 'tx.confAt':'وقت التأكيد','tx.new':'معامل�
 Object.assign(TR.en, { 'adm.kyc':'Identity checks','ak.docs':'View documents','ak.hide':'Hide documents','ak.pending':'Pending','ak.APPROVED':'Approved','ak.REJECTED':'Rejected','ak.none':'No identity check here.','ak.sched':'Decision recorded — published {t}','ak.schedA':'Approval','ak.schedR':'Refusal','ak.hold':'New account (held)','ak.sent':'Sent','ak.approve':'Approve','ak.reject':'Refuse','ak.docErr':'The documents could not be opened.','ak.rule':'A decision on an account whose withdrawal was held is recorded now and published (status, e-mail, notification) at least 24 hours after the documents were sent. Other accounts are decided immediately.','ad.e.already_decided':'This check was already decided.' });
 Object.assign(TR.fr, { 'adm.kyc':'Vérifications d’identité','ak.docs':'Voir les documents','ak.hide':'Masquer les documents','ak.pending':'En attente','ak.APPROVED':'Acceptées','ak.REJECTED':'Refusées','ak.none':'Aucune vérification ici.','ak.sched':'Décision enregistrée — publiée {t}','ak.schedA':'Acceptation','ak.schedR':'Refus','ak.hold':'Nouveau compte (gel)','ak.sent':'Envoyée','ak.approve':'Accepter','ak.reject':'Refuser','ak.docErr':'Les documents n’ont pas pu être ouverts.','ak.rule':'Une décision sur un compte dont le retrait a été gelé est enregistrée tout de suite et publiée (statut, e-mail, notification) au moins 24 heures après l’envoi des documents. Les autres comptes sont décidés immédiatement.','ad.e.already_decided':'Cette vérification a déjà été décidée.' });
 Object.assign(TR.ar, { 'adm.kyc':'التحقق من الهوية','ak.docs':'عرض الوثائق','ak.hide':'إخفاء الوثائق','ak.pending':'قيد الانتظار','ak.APPROVED':'المقبولة','ak.REJECTED':'المرفوضة','ak.none':'لا توجد طلبات تحقق.','ak.sched':'سُجّل القرار — يُنشر {t}','ak.schedA':'قبول','ak.schedR':'رفض','ak.hold':'حساب جديد (مجمّد)','ak.sent':'أُرسل','ak.approve':'قبول','ak.reject':'رفض','ak.docErr':'تعذّر فتح الوثائق.','ak.rule':'القرار على حساب جُمّد سحبه يُسجَّل الآن ويُنشر (الحالة والبريد والإشعار) بعد 24 ساعة على الأقل من إرسال الوثائق. أما الحسابات الأخرى فيُحسم قرارها فوراً.','ad.e.already_decided':'سبق البتّ في هذا الطلب.' });
+/* 20.1.1.19 — Services (Ooredoo / Omantel / Awasr / Orange Money / Wave / Likecard) : the person's request is « En cours » ; the administrator pays or buys OUTSIDE the app, then confirms here (the amount is debited) or refuses (the amount returns) */
+Object.assign(TR.en, { 'adm.svc':'Services','as.rule':'Pay or buy at the provider yourself, then confirm here. Confirming debits the person’s balance and writes the receipt; declining returns the amount and shows your message.','as.none':'No service request here.','as.sent':'Sent','as.confirm':'Confirm the request','as.refuse':'Decline the request','as.extRef':'Provider reference (optional)','as.pending':'Pending','as.CONFIRMED':'Confirmed','as.REFUSED':'Declined','as.CANCELLED':'Cancelled','as.country':'Country','as.card':'Card','as.number':'Number','as.recipient':'Recipient','as.ref':'Reference','as.ext':'Provider ref.' });
+Object.assign(TR.fr, { 'adm.svc':'Services','as.rule':'Payez ou achetez vous-même chez le prestataire, puis confirmez ici. Confirmer débite le solde de la personne et écrit le reçu ; refuser rend le montant et affiche votre message.','as.none':'Aucune demande de service ici.','as.sent':'Envoyée','as.confirm':'Confirmer la demande','as.refuse':'Refuser la demande','as.extRef':'Référence du prestataire (facultatif)','as.pending':'En attente','as.CONFIRMED':'Confirmées','as.REFUSED':'Refusées','as.CANCELLED':'Annulées','as.country':'Pays','as.card':'Carte','as.number':'Numéro','as.recipient':'Bénéficiaire','as.ref':'Référence','as.ext':'Réf. prestataire' });
+Object.assign(TR.ar, { 'adm.svc':'الخدمات','as.rule':'ادفع أو اشترِ بنفسك لدى مزوّد الخدمة ثم أكّد هنا. التأكيد يخصم من رصيد الشخص ويكتب الإيصال، والرفض يعيد المبلغ ويعرض رسالتك.','as.none':'لا توجد طلبات خدمات هنا.','as.sent':'أُرسل','as.confirm':'تأكيد الطلب','as.refuse':'رفض الطلب','as.extRef':'مرجع المزوّد (اختياري)','as.pending':'قيد الانتظار','as.CONFIRMED':'المؤكدة','as.REFUSED':'المرفوضة','as.CANCELLED':'الملغاة','as.country':'الدولة','as.card':'البطاقة','as.number':'الرقم','as.recipient':'المستفيد','as.ref':'المرجع','as.ext':'مرجع المزوّد' });
+/* 20.1.1.19 — état d'une demande de service, au singulier (les clés as.pending / as.CONFIRMED… sont les filtres, au pluriel) */
+Object.assign(TR.en, { 'as.st.PENDING':'Pending', 'as.st.CONFIRMED':'Confirmed', 'as.st.REFUSED':'Declined', 'as.st.CANCELLED':'Cancelled' });
+Object.assign(TR.fr, { 'as.st.PENDING':'En attente', 'as.st.CONFIRMED':'Confirmée', 'as.st.REFUSED':'Refusée', 'as.st.CANCELLED':'Annulée' });
+Object.assign(TR.ar, { 'as.st.PENDING':'قيد الانتظار', 'as.st.CONFIRMED':'مؤكَّدة', 'as.st.REFUSED':'مرفوضة', 'as.st.CANCELLED':'ملغاة' });
 /* Admin Control is bilingual like the reference: Arabic first, English under it, whatever the language of the app */
 /* 20.1.1.8 : en arabe, l'arabe seul (demande du propriétaire : « traduction totale ») */
 const bi = k => '<b>' + escapeHtml(TR.ar[k] || k) + '</b>' + (LANG === 'ar' ? '' : '<small>' + escapeHtml(TR.en[k] || k) + '</small>');
 
 const AdminDY = (() => {
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch(e){ return false; } };
-  const S = { tab: 'dash', stats: null, statsErr: false, bank: null, crypto: null, users: null, q: '', dy: null, ov: null, txs: null, txPending: null, kyc: null, docs: {}, filter: { bank: 'open', crypto: 'open', tx: 'PENDING', kyc: 'PENDING' }, err: {} };
+  const S = { tab: 'dash', stats: null, statsErr: false, bank: null, crypto: null, users: null, q: '', dy: null, ov: null, txs: null, txPending: null, kyc: null, svc: null, docs: {}, filter: { bank: 'open', crypto: 'open', tx: 'PENDING', kyc: 'PENDING', svc: 'PENDING' }, err: {} };
   const loc = () => (LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB');
   const when = iso => { try { return new Date(iso).toLocaleString(loc(), { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch(e){ return String(iso || ''); } };
   const num = n => { try { return Number(n || 0).toLocaleString('en-US'); } catch(e){ return String(n || 0); } };
@@ -87,6 +95,7 @@ const AdminDY = (() => {
       if (k === 'dash' || k === 'txs'){ S.txPending = (await rpc('admin_tx_list', { p_status: 'PENDING', p_limit: 200 })) || []; }
       if (k === 'txs'){ S.txs = S.filter.tx === 'PENDING' ? S.txPending : (await rpc('admin_tx_list', { p_status: S.filter.tx, p_limit: 100 })) || []; }
       if (k === 'kyc'){ S.kyc = (await rpc('admin_kyc_queue', { p_status: S.filter.kyc, p_limit: 100 })) || []; }
+      if (k === 'svc'){ S.svc = (await rpc('admin_service_list', { p_status: S.filter.svc === 'all' ? null : S.filter.svc, p_limit: 100 })) || []; }
       if ((k === 'assets' || k === 'settings') && (force || !S.ov)) S.ov = await rpc('crypto_withdraw_overview');
     } catch(e){ console.error('[admin]', k, e); S.err[k] = errText(e); }
     if (S.tab === k) paint();
@@ -259,7 +268,25 @@ const AdminDY = (() => {
     } catch(e){ console.warn('[admin] docs', e); S.docs[id] = 'err'; }
     paint();
   }
-  const SECTIONS = { dash: secDash, txs: secTxs, kyc: secKyc, users: secUsers, wdBank: secBank, wdCrypto: secCrypto, assets: secAssets, settings: secSettings, logs: secLogs };
+  function svcItem(x){
+    const pending = x.status === 'PENDING', H = typeof SvcHub !== 'undefined' ? SvcHub : null, nm = H && H.SV[x.service] ? H.SV[x.service].name : String(x.service || '');
+    const num = x.kind === 'GIFT_CARD' ? '' : x.kind === 'MOBILE_MONEY' ? '+' + (x.target || '') : (/^968[79][0-9]{7}$/.test(x.target || '') ? '+' + x.target.slice(0, 3) + ' ' + x.target.slice(3, 7) + ' ' + x.target.slice(7) : String(x.target || ''));
+    const st = '<span class="wd-chip s-' + ({ CONFIRMED: 'success', REFUSED: 'failed', CANCELLED: 'failed' }[x.status] || 'pending') + '">' + escapeHtml(t('as.st.' + x.status)) + '</span>';
+    const dl = (k, v) => v ? '<div><dt>' + escapeHtml(k) + '</dt><dd class="ltr" dir="auto">' + escapeHtml(v) + '</dd></div>' : '';
+    return '<article class="ad-item" data-svc-item="' + x.id + '"><div class="ad-row">' + who(x) + '<div class="ad-amt">' + st + '</div></div>' +
+      '<div class="as-svc">' + (H ? H.logoHtml(x.service, 'sv-sm') : '') + '<b>' + escapeHtml(nm) + '</b><span class="ltr" dir="ltr">' + OMR(x.amount) + '</span></div>' +
+      '<dl class="ad-dl">' + dl(t('as.number'), num) + dl(t('as.country'), x.country || '') + dl(t('as.recipient'), x.recipient || '') + dl(t('as.card'), x.detail || '') + dl(t('as.ref'), x.reference || '') +
+        dl(t('as.sent'), exact(x.created_at)) + dl(t('as.ext'), x.ext_ref || '') + (x.admin_note ? dl(t('wd.note'), x.admin_note) : '') + '</dl>' +
+      (pending ? '<div class="omx-btns"><button type="button" class="btn btn-primary" data-ad="s-confirm" data-id="' + x.id + '">' + escapeHtml(t('as.confirm')) + '</button><button type="button" class="btn btn-ghost" data-ad="s-refuse" data-id="' + x.id + '">' + escapeHtml(t('as.refuse')) + '</button></div>' : '') + '</article>';
+  }
+  function secSvc(){
+    const top = head('mobile', 'adm.svc') + '<p class="omx-info">' + icon('info', 18) + '<span>' + escapeHtml(t('as.rule')) + '</span></p>' +
+      filters('svc', [['PENDING', t('as.pending')], ['CONFIRMED', t('as.CONFIRMED')], ['REFUSED', t('as.REFUSED')], ['CANCELLED', t('as.CANCELLED')]]);
+    if (S.err.svc) return top + errBox('svc');
+    if (!S.svc) return top + '<section class="adm-card">' + skeletonRows(3) + '</section>';
+    return top + '<section class="adm-card">' + (S.svc.length ? S.svc.map(svcItem).join('') : '<p class="dy-desc">' + escapeHtml(t('as.none')) + '</p>') + '</section>';
+  }
+  const SECTIONS = { dash: secDash, txs: secTxs, kyc: secKyc, svc: secSvc, users: secUsers, wdBank: secBank, wdCrypto: secCrypto, assets: secAssets, settings: secSettings, logs: secLogs };
   function paint(){
     const h = main(); if (!h) return;
     h.innerHTML = SECTIONS[S.tab]();
@@ -300,6 +327,8 @@ const AdminDY = (() => {
     if (a === 'k-docs') return kycDocs(id);
     if (a === 'k-approve') return ask(t('ak.approve'), null, async () => { await rpc('admin_kyc_decide', { p_id: id, p_approve: true, p_reason: null }); S.docs = {}; await reload('kyc'); });
     if (a === 'k-reject') return ask(t('ak.reject'), { label: t('ad.reason'), min: 3 }, async v => { await rpc('admin_kyc_decide', { p_id: id, p_approve: false, p_reason: v }); S.docs = {}; await reload('kyc'); });
+    if (a === 's-confirm') return ask(t('as.confirm'), { label: t('as.extRef') }, async v => { await rpc('admin_service_decide', { p_id: id, p_confirm: true, p_note: null, p_ext_ref: v || null }); await reload('svc'); });
+    if (a === 's-refuse') return ask(t('as.refuse'), { label: t('ad.reason'), min: 3 }, async v => { await rpc('admin_service_decide', { p_id: id, p_confirm: false, p_note: v, p_ext_ref: null }); await reload('svc'); });
     if (a === 't-confirm') return confirmTx(id, b);
     if (a === 't-pause'){ try { await rpc('admin_tx_pause', { p_tx: id }); toast(t('tx.pausedDone'), 'success'); } catch(e){ console.warn('[admin] pause refused', e); toast(errText(e), 'error'); } return reload('txs'); }
     if (a === 't-reject') return ask(t('tx.reject'), { label: t('ad.reason'), min: 3 }, async v => { await rpc('admin_tx_reject', { p_tx: id, p_reason: v }); await reload('txs'); });
@@ -321,7 +350,7 @@ const AdminDY = (() => {
     if (!isAdmin()){ setTimeout(() => R.go('home', { reset: true }), 0); return ''; }
     const p = Runtime.profile || {}, me = [p.firstName, p.lastName].filter(Boolean).join(' ') || t('adm.role');
     const nav = (ic, k, attrs) => '<button type="button" class="adm-nav" ' + attrs + '><span class="adm-ni">' + icon(ic, 22) + '</span><span class="adm-nl">' + bi(k) + '</span></button>';
-    const tabs = [['dash', 'home', 'adm.dash'], ['txs', 'check', 'adm.txs'], ['kyc', 'shield', 'adm.kyc'], ['wdBank', 'bank', 'adm.wdBank'], ['wdCrypto', 'crypto', 'adm.wdCrypto'], ['users', 'user', 'adm.users'], ['assets', 'network', 'adm.assets'], ['settings', 'settings', 'adm.settings'], ['logs', 'doc', 'adm.logs']];
+    const tabs = [['dash', 'home', 'adm.dash'], ['txs', 'check', 'adm.txs'], ['svc', 'mobile', 'adm.svc'], ['kyc', 'shield', 'adm.kyc'], ['wdBank', 'bank', 'adm.wdBank'], ['wdCrypto', 'crypto', 'adm.wdCrypto'], ['users', 'user', 'adm.users'], ['assets', 'network', 'adm.assets'], ['settings', 'settings', 'adm.settings'], ['logs', 'doc', 'adm.logs']];
     return '<div class="adm"><header class="adm-top"><button class="hub-circ" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '">' + icon('back', 22) + '</button>' +
         '<div class="adm-ttl"><h1>' + escapeHtml(TR.ar['dy.sub']) + '</h1><small>' + escapeHtml(TR.en['dy.sub']) + '</small></div>' +
         '<div class="adm-me"><span class="px-ava" aria-hidden="true">' + escapeHtml(pxInitials(p)) + '</span><span class="adm-mt"><b>' + escapeHtml(me) + '</b><small>' + escapeHtml(LANG === 'ar' ? t('adm.role') : TR.en['adm.role']) + '</small></span></div></header>' +
@@ -354,7 +383,7 @@ const AdminDY = (() => {
       const nv = e.target.closest && e.target.closest('[data-adm]');
       if (nv){ S.tab = nv.getAttribute('data-adm'); paint(); loadTab(S.tab, S.tab !== 'users'); const m = main(); if (m && m.scrollIntoView && window.innerWidth < 1000) m.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const f = e.target.closest && e.target.closest('[data-ad-f]');
-      if (f){ const p = f.getAttribute('data-ad-f').split(':'); S.filter[p[0]] = p[1]; if (p[0] === 'tx'){ S.txs = null; paint(); loadTab('txs', true); return; } if (p[0] === 'kyc'){ S.kyc = null; paint(); loadTab('kyc', true); return; } paint(); return; }
+      if (f){ const p = f.getAttribute('data-ad-f').split(':'); S.filter[p[0]] = p[1]; if (p[0] === 'tx'){ S.txs = null; paint(); loadTab('txs', true); return; } if (p[0] === 'kyc'){ S.kyc = null; paint(); loadTab('kyc', true); return; } if (p[0] === 'svc'){ S.svc = null; paint(); loadTab('svc', true); return; } paint(); return; }
       const b = e.target.closest && e.target.closest('[data-ad]'); if (!b) return;
       const a = b.getAttribute('data-ad');
       if (a === 'reload'){ loadTab(S.tab, true); paint(); }

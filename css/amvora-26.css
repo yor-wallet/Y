@@ -158,6 +158,10 @@
 @P body .chips .chip[aria-pressed="true"]{color:#fff!important}
 @P body .chips .chip-pill{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;box-shadow:none!important;border:0!important}
 @P body .chips .chip svg{stroke:currentColor!important;color:inherit!important}
+/* anneau de succès (base.css : teal + halo + ombre portée) : menthe à plat */
+@P body .success-ring{color:var(--n-up)!important}
+@P body .success-ring::before{display:none!important}
+@P body .success-ring .sr-c{filter:none!important}
 /* console administrateur (20.1.1.18) : les onglets passent à la ligne (5 rangées sur un téléphone) — la capsule de 999 px rognait « Tableau de bord » ; rayon modéré, chaque onglet a sa forme, l'actif (.on / aria-current) est une pastille cobalt à plat */
 @P body nav.adm-tabs.chips{border-radius:24px!important;padding:8px!important;gap:6px!important}
 @P body nav.adm-tabs.chips .chip{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;min-height:36px!important}

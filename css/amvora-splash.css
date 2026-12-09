@@ -8,7 +8,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 #splash .amsp-quote{margin:0;font:600 26px/1.4 'Tajawal','Noto Naskh Arabic','Geeza Pro',serif;color:#EAF1FF;letter-spacing:0;display:flex;align-items:flex-start;gap:6px}
 #splash .amsp-q{font:700 40px/1 Georgia,serif;color:#8FAAFF;margin-top:-6px}
 #splash .amsp-odo{display:flex;gap:8px}
-#splash .amsp-reel{display:block;width:44px;height:58px;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#3F68F5,#2D4FE8);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px;box-shadow:0 12px 28px -14px rgba(63,104,245,.9)}
+#splash .amsp-reel{display:block;width:44px;height:58px;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#3F68F5,#2D4FE8);outline:1px solid rgba(255,255,255,.16);outline-offset:-1px}
 #splash .amsp-strip{display:flex;flex-direction:column}
 #splash .amsp-reel{-webkit-mask:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
 #splash .amsp-strip b{display:grid;place-items:center;height:58px;font:800 32px/1 'Inter',-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;color:#fff}

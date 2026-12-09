@@ -1,0 +1,155 @@
+/* ==========================================================================================================================
+   AMVORA 20.1.1.19 — SERVICES (Ooredoo, Omantel, Awasr, Orange Money, Wave, Likecard) : boutons à logos, formulaire, suivi.
+   Demande du propriétaire (09/12/2026) : des boutons riches, vivants, jamais « vides ». 2D à plat : filet de 1 px + aplat teinté en
+   diagonale 135° (jamais d'ombre, de reflet ni de halo — tests/ux/flat.test.mjs) ; jetons --n-* de amvora-26.css (clair et sombre) ;
+   le logo est TOUJOURS sur une plaque blanche (les logos officiels sont dessinés pour fond clair) ; mouvement = opacité / transformation
+   seulement, coupé en « réduire les animations ». @P = poids de trois identifiants (voir tools/build.mjs).
+   ========================================================================================================================== */
+
+/* ---------- plaques de logo ----------
+   L'image est POSÉE à plat dans la plaque (position absolue, remplit la plaque, object-fit: contain, marge intérieure) : une taille en
+   pourcentage ne se résout pas dans une grille à hauteur automatique, ce qui rognait les logos carrés (Awasr, Wave). */
+@P body .sv-logo{display:block;position:relative;flex:none;width:100%;height:54px;border-radius:15px;overflow:hidden;
+  background:#fff;border:1px solid var(--n-line2);box-shadow:none}
+@P body .sv-logo img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;padding:10px 16px;box-sizing:border-box;
+  object-fit:contain;object-position:center;background:none;border:0;border-radius:0}
+@P body .sv-logo.sv-sq img{padding:6px}
+@P body .sv-logo.sv-sm{width:54px;height:40px;border-radius:12px}
+@P body .sv-logo.sv-sm img{padding:6px 8px}
+@P body .sv-logo.sv-sm.sv-sq img{padding:4px}
+@P body .sv-logo.sv-big{width:92px;height:64px;border-radius:18px}
+@P body .sv-logo.sv-big img{padding:10px 12px}
+@P body .sv-logo.sv-big.sv-sq img{padding:6px}
+@P body .sv-logo.sv-xs{width:40px;height:28px;border-radius:9px}
+@P body .sv-logo.sv-xs img{padding:4px 6px}
+@P body .sv-logo.sv-xs.sv-sq img{padding:3px}
+/* sans fichier officiel (Likecard) : pastille au nom, aplat cobalt — jamais un logo inventé */
+@P body .sv-logo.sv-nm{display:grid;place-items:center;background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo));border:0}
+@P body .sv-logo.sv-nm b{color:#fff;font:800 15px/1 var(--font);letter-spacing:.015em;white-space:nowrap}
+@P body .sv-logo.sv-sm.sv-nm b{font-size:10.5px}
+@P body .sv-logo.sv-big.sv-nm b{font-size:17px}
+@P body .sv-logo.sv-xs.sv-nm b{font-size:8px}
+@P body .sv-chip .sv-logo{height:48px}
+@P body .sv-chip .sv-logo img{padding:9px 10px}
+@P body .sv-chip .sv-logo.sv-sq img{padding:5px}
+
+/* ---------- accueil : la rangée de boutons à logos ----------
+   Sur l'accueil, `#home .mq *` remet à zéro (avec !important) les marges et les remplissages de tout descendant, et `#home .mq button` la
+   largeur, le fond, la bordure, le rayon, l'ombre, la transition et la transformation (css/dyt-mq.css, généré : jamais édité à la main).
+   La rangée répond sur la même voie : !important + poids de trois identifiants (@P). Le mouvement passe par `translate` / `scale`
+   (propriétés individuelles), que cette remise à zéro ne touche pas. */
+@P body .sv-sh{margin-top:18px}
+@P body .sv-strip{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  padding:4px 2px 8px!important;margin:0 -2px 14px!important}
+@P body .sv-strip::-webkit-scrollbar{display:none}
+@P body .sv-chip{flex:none;display:flex;flex-direction:column;align-items:center;gap:9px;scroll-snap-align:start;cursor:pointer;
+  width:116px!important;min-width:116px!important;padding:10px 9px!important;border:1px solid var(--n-line)!important;border-radius:20px!important;
+  background:linear-gradient(135deg,var(--n-soft),transparent 72%),var(--n-s1)!important;box-shadow:none!important;color:var(--n-t1);
+  -webkit-tap-highlight-color:transparent;transition:scale .16s ease,border-color .16s ease!important}
+@P body .sv-chip .sv-logo img{padding:8px 9px!important}
+@P body .sv-chip .sv-logo.sv-sq img{padding:5px!important}
+@P body .sv-chip span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 12.5px/16px var(--font);color:var(--n-t1);text-align:center}
+@P body .sv-chip:active,@P body .sv-tile:active{scale:.96}
+@P body .sv-chip:focus-visible,@P body .sv-tile:focus-visible,@P body .sv-c:focus-visible,@P body .sv-cancel:focus-visible{outline:2px solid var(--n-ink);outline-offset:2px}
+
+/* ---------- écran Services : introduction + six tuiles ---------- */
+@P body .sv-intro{margin:2px 2px 14px;color:var(--n-t2);font:500 14px/21px var(--font)}
+@P body .sv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@P body .sv-tile{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px 12px 14px;min-height:128px;text-align:start;cursor:pointer;
+  border-radius:22px;border:1px solid var(--n-line);color:var(--n-t1);-webkit-tap-highlight-color:transparent;box-shadow:none;
+  background:linear-gradient(135deg,var(--n-soft),transparent 74%),var(--n-s1);transition:scale .16s ease,border-color .16s ease}
+@P body .sv-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+@P body .sv-tx b{font:750 16px/20px var(--font);letter-spacing:-.01em;color:var(--n-t1);white-space:normal;overflow-wrap:anywhere}
+@P body .sv-tx small{display:flex;align-items:center;gap:6px;min-height:30px;padding-inline-end:36px;color:var(--n-t2);font:550 12.5px/16px var(--font)}
+@P body .sv-tx small span{white-space:normal;overflow-wrap:anywhere}   /* jamais tronqué : une légende longue passe à la ligne */
+@P body .sv-ki{display:inline-flex;flex:none;color:var(--n-ink)}
+@P body .sv-ki svg{stroke:currentColor}
+@P body .sv-go{position:absolute;inset-inline-end:12px;bottom:12px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+  background:var(--n-soft2);color:var(--n-ink);transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s ease}
+@P body .sv-go svg{stroke:currentColor}
+@P body .sv-tile:active .sv-go{background:var(--n-fill-hi);color:#fff}
+
+/* apparition en cascade (opacité + translation seulement ; « backwards » : l'état final laisse la main au toucher) */
+@media (prefers-reduced-motion:no-preference){
+  @P body :is(.sv-tile,.sv-chip){animation:svIn .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 55ms)}
+  @P body .sv-tile:hover .sv-go{transform:translateX(3px)}
+  html[dir="rtl"] body .sv-tile:hover .sv-go{transform:translateX(-3px)}
+}
+@keyframes svIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+
+/* ---------- mes demandes ---------- */
+@P body .sv-list{list-style:none;margin:0;padding:0}
+@P body .sv-row{padding:14px 16px;border-top:1px solid var(--n-line)}
+@P body .sv-row:first-child{border-top:0}
+@P body .sv-r1{display:flex;align-items:center;gap:12px}
+@P body .sv-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+@P body .sv-rt b{font:700 15px/20px var(--font);color:var(--n-t1)}
+@P body .sv-rt small,@P body .sv-r2 small{color:var(--n-t2);font:500 12.5px/17px var(--font-num,var(--font));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P body .sv-ra{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+@P body .sv-ra b{font:750 15px/20px var(--font-num,var(--font));color:var(--n-t1)}
+@P body .sv-st{display:inline-flex;align-items:center;gap:7px;padding:2px 10px 2px 9px;border-radius:999px;font:700 11.5px/20px var(--font);font-style:normal;white-space:nowrap}
+@P body .sv-dot{position:relative;flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+@P body .s-pending .sv-st{background:var(--n-gold-soft);color:var(--n-t1)}
+@P body .s-pending .sv-dot{background:var(--n-gold)}
+@P body .s-confirmed .sv-st{background:var(--n-up-soft);color:var(--n-up)}
+@P body .s-refused .sv-st{background:var(--n-down-soft);color:var(--n-down)}
+@P body .s-cancelled .sv-st{background:var(--n-s2);color:var(--n-t2)}
+@P body .sv-r2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+@P body .sv-cancel{appearance:none;-webkit-appearance:none;flex:none;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--n-line2);background:none;color:var(--n-t2);font:650 12.5px/18px var(--font);box-shadow:none;transition:transform .14s ease,background .14s ease}
+@P body .sv-cancel:active{transform:scale(.96)}
+@P body .sv-cancel.armed{border-color:var(--n-down);background:var(--n-down-soft);color:var(--n-down)}
+@P body .sv-msg{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:var(--n-s2);color:var(--n-t1);font:500 13px/19px var(--font)}
+@P body .sv-msg b{color:var(--n-t2);font-weight:700;margin-inline-end:4px}
+@P body .sv-empty{padding:22px 16px;color:var(--n-t2);font:500 14px/20px var(--font);text-align:center}
+@media (prefers-reduced-motion:no-preference){
+  @P body .s-pending .sv-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--n-gold);opacity:0;animation:svPing 1.8s ease-out infinite}
+}
+@keyframes svPing{0%{transform:scale(.4);opacity:.75}100%{transform:scale(1.25);opacity:0}}
+
+/* ---------- formulaire, vérification, suivi ---------- */
+@P body .sv-head{display:flex;align-items:center;gap:14px;margin:2px 2px 14px}
+@P body .sv-head b{display:block;font:800 22px/26px var(--font);letter-spacing:-.02em;color:var(--n-t1)}
+@P body .sv-head small{display:flex;align-items:center;gap:6px;margin-top:3px;color:var(--n-t2);font:550 13px/18px var(--font)}
+@P body .sv-l2{display:block;margin-top:14px}
+@P body .sv-ctry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@P body .sv-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:76px;padding:10px 6px;cursor:pointer;
+  border-radius:16px;border:1.5px solid var(--n-line);background:var(--n-s2);color:var(--n-t1);box-shadow:none;transition:transform .14s ease,border-color .14s ease,background .14s ease}
+@P body .sv-c img{width:28px;height:20px;border-radius:4px;object-fit:cover;background:none}
+@P body .sv-c b{font:700 12.5px/16px var(--font);text-align:center;overflow-wrap:anywhere}
+@P body .sv-c small{color:var(--n-t2);font:550 12px/14px var(--font-num,var(--font))}
+@P body .sv-c.on{border-color:var(--n-ink);background:var(--n-soft2)}
+@P body .sv-c:active{transform:scale(.96)}
+@P body .sv-av{margin:10px 2px 0;color:var(--n-t2);font:500 13px/18px var(--font)}
+@P body .sv-av b{color:var(--n-t1);font-weight:700}
+@P body .sv-note{margin:12px 0;padding:12px 14px;border-radius:16px;background:var(--n-soft);color:var(--n-t2);font:500 13px/19px var(--font)}
+@P body .sv-inl{display:inline-flex;align-items:center;gap:8px}
+@P body .sv-form .wd-sum dd{min-width:0;overflow-wrap:anywhere}
+
+@P body .sv-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 16px}
+@P body .sv-hero b{font:800 19px/25px var(--font);color:var(--n-t1)}
+@P body .sv-hero p{margin:0;color:var(--n-t2);font:500 14px/20px var(--font)}
+@P body .sv-hamt{font:800 30px/38px var(--font-num,var(--font));color:var(--n-t1);direction:ltr}
+@P body .sv-anim svg{display:block;overflow:visible}
+@P body .sv-a-ring{fill:none;stroke:var(--n-fill-hi);stroke-width:3;stroke-linecap:round;stroke-dasharray:44 170;transform-origin:40px 40px}
+@P body .sv-a-face{fill:var(--n-soft);stroke:var(--n-line2);stroke-width:2}
+@P body .sv-a-h1,@P body .sv-a-h2{fill:none;stroke:var(--n-ink);stroke-width:4;stroke-linecap:round;transform-origin:40px 40px}
+@media (prefers-reduced-motion:no-preference){
+  @P body .sv-a-ring{animation:svSpin 1.7s linear infinite}
+  @P body .sv-a-h1{animation:svSpin 6s linear infinite}
+  @P body .sv-a-h2{animation:svSpin 40s linear infinite}
+}
+@keyframes svSpin{to{transform:rotate(360deg)}}
+
+@P body .sv-steps{list-style:none;margin:14px 2px;padding:0;display:flex;align-items:flex-start}
+@P body .sv-step{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--n-t3);text-align:center;font:650 12.5px/16px var(--font)}
+@P body .sv-step i{position:relative;z-index:1;width:14px;height:14px;border-radius:50%;border:2px solid var(--n-line2);background:var(--n-s1)}
+@P body .sv-step::before{content:"";position:absolute;top:6px;inset-inline-start:-50%;width:100%;height:2px;background:var(--n-line2)}
+@P body .sv-step:first-child::before{display:none}
+@P body .sv-step.ok,@P body .sv-step.now{color:var(--n-t1)}
+@P body .sv-step.ok i{background:var(--n-fill-hi);border-color:var(--n-fill-hi)}
+@P body .sv-step.ok::before,@P body .sv-step.now::before{background:var(--n-fill-hi)}
+@P body .sv-step.now i{border-color:var(--n-fill-hi)}
+@media (prefers-reduced-motion:no-preference){
+  @P body .sv-step.now i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--n-fill-hi);opacity:0;animation:svPing 1.8s ease-out infinite}
+}

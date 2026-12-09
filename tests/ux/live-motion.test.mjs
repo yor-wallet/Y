@@ -79,6 +79,10 @@ const watch = (page, ms) => page.evaluate(async ms => {
    catch an overlay, stop the live feed, finish the motion, photograph the figure with the overlay, then without it; compare the pixels in the page */
 async function sameAsReal(page, sel){
   const got = await page.evaluate(async sel => {
+    /* 20.1.1.19 — la rangée Services pousse la liste des actifs vers le bas : une ligne sous le bas de l'écran ne joue (à raison) aucune animation,
+       on amène donc d'abord la figure choisie à l'écran, comme le ferait la personne en faisant défiler */
+    const first = document.querySelector('.screen.active ' + sel), fr = first && first.getBoundingClientRect();
+    if (first && (fr.top <= 0 || fr.bottom >= innerHeight)) first.scrollIntoView({ block: 'center' });
     for (let i = 0; i < 240; i++){
       const o = [...document.querySelectorAll('.screen.active ' + sel + ' > .m-odo')].find(x => { const r = x.parentElement.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; });
       if (o){

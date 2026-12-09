@@ -186,6 +186,7 @@ const UserDataEngine = (() => {
       }
       if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'ADMIN_DIRECT'){ o.beneficiary = { name: meta.recipientName || '', phone: meta.phone || undefined, account: meta.accountMask || undefined, networkName: meta.bankName || undefined }; }   /* 19.3.9: the administrator's transfer (bank or number) — set AFTER the counterparty: sender and receiver are the same account, the beneficiary is in the meta */
       if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'ADMIN_BILL'){ o.beneficiary = { name: meta.recipientName || '', phone: meta.phone || undefined, account: meta.accountRef || undefined, networkName: meta.operator || undefined }; }   /* 20.0.3: a bill recorded by the administrator (operator + account reference) */
+      if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'SERVICE'){ o.beneficiary = { name: meta.serviceName || '', phone: meta.phone || undefined, account: meta.accountRef || meta.detail || undefined, networkName: meta.serviceName || undefined }; }   /* 20.1.1.19: a service confirmed by the administrator (bill, mobile money, gift card) : the list row says the service, the receipt reads the meta */
       return o;
     });
   }

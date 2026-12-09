@@ -129,7 +129,8 @@ def ring_ticks(cx, cy, r_in, r_out, n, long_every=6):
     return ' '.join(out)
 
 
-def build(variant, emblem_only=False, vb=(0, 0, W, H)):
+def build(variant, emblem_only=False, vb=(0, 0, W, H), ball_k=1.0, bare=False):
+    """ball_k : échelle des étincelles de la bille ; bare : monogramme + orbite seuls (sans flammes, cercle magique, particules ni étincelles secondaires — icônes de petite taille)."""
     p = PAL[variant]
     dark = variant == 'sombre'
     ecx, ecy = CX, EMB_CY
@@ -163,11 +164,12 @@ def build(variant, emblem_only=False, vb=(0, 0, W, H)):
     # ------------------------------------------------------------ aura (derrière tout)
     a('<g>')
     a('<ellipse cx="%d" cy="%.0f" rx="470" ry="330" fill="url(#halo)"/>' % (ecx, ecy + 10))
-    a('<g fill="url(#flame)">%s</g>' % flames(p, variant))
+    if not bare:
+        a('<g fill="url(#flame)">%s</g>' % flames(p, variant))
     a('</g>')
 
     # ------------------------------------------------------------ cercle magique
-    a('<g fill="none" stroke="url(#edge)" opacity="%s">' % p['ring_op'])
+    a('<g fill="none" stroke="url(#edge)" opacity="%s"%s>' % (p['ring_op'], ' display="none"' if bare else ''))
     a('<circle cx="%d" cy="%.0f" r="268" stroke-width="3"/>' % (ecx, ecy))
     a('<circle cx="%d" cy="%.0f" r="214" stroke-width="2" stroke-dasharray="26 14"/>' % (ecx, ecy))
     a('<circle cx="%d" cy="%.0f" r="176" stroke-width="1.5" opacity=".7"/>' % (ecx, ecy))
@@ -205,14 +207,15 @@ def build(variant, emblem_only=False, vb=(0, 0, W, H)):
     bx, by = ball
     a('<circle cx="%.0f" cy="%.0f" r="74" fill="url(#orb)" opacity=".9"/>' % (bx, by))
     a('<circle cx="%.0f" cy="%.0f" r="23" fill="%s" stroke="%s" stroke-width="5"/>' % (bx, by, p['orb_core'], p['edge1']))
-    a('<path d="%s" fill="#fff" filter="url(#b2)"/>' % sparkle_path(bx, by, 118, .09))
-    a('<path d="%s" fill="#fff"%s/>' % (sparkle_path(bx, by, 96, .1), '' if dark else ' stroke="%s" stroke-width="3"' % p['edge1']))
+    a('<path d="%s" fill="#fff" filter="url(#b2)"/>' % sparkle_path(bx, by, 118 * ball_k, .09))
+    a('<path d="%s" fill="#fff"%s/>' % (sparkle_path(bx, by, 96 * ball_k, .1), '' if dark else ' stroke="%s" stroke-width="3"' % p['edge1']))
     # étincelles secondaires
-    for sx, sy, sr in ((ecx, EMB_Y0 - 6, 40), (ox - rx * .9 * math.cos(math.radians(24)) - 6, oy + 170, 30), (ecx - 250, ecy - 120, 24)):
+    for sx, sy, sr in (() if bare else ((ecx, EMB_Y0 - 6, 40), (ox - rx * .9 * math.cos(math.radians(24)) - 6, oy + 170, 30), (ecx - 250, ecy - 120, 24))):
         a('<path d="%s" fill="#fff" opacity=".95"%s/>' % (sparkle_path(sx, sy, sr, .13), '' if dark else ' stroke="%s" stroke-width="2.5"' % p['edge1']))
 
     # ------------------------------------------------------------ particules
-    a('<g fill="%s">%s</g>' % (p['particle'], particles(p)))
+    if not bare:
+        a('<g fill="%s">%s</g>' % (p['particle'], particles(p)))
 
     if emblem_only:
         a('</svg>')

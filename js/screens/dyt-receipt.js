@@ -86,21 +86,24 @@
     fr: { title: { topup: { submitted: 'Transfert de crédit soumis', pending: 'Transfert de crédit en cours', confirmed: 'Crédit transféré', failed: 'Transfert de crédit refusé' },
                    transfer: { submitted: 'Transfert soumis', pending: 'Transfert en cours', confirmed: 'Transfert effectué', failed: 'Transfert refusé' },
                    bill: { submitted: 'Facture soumise', pending: 'Facture en cours', confirmed: 'Facture payée', failed: 'Facture refusée' },
+                   gift: { submitted: 'Carte cadeau soumise', pending: 'Carte cadeau en cours', confirmed: 'Carte cadeau achetée', failed: 'Carte cadeau refusée' },
                    credit: { submitted: 'Crédit détecté', pending: 'Crédit en cours', confirmed: 'Fonds reçus', failed: 'Crédit refusé' } },
-          type: { topup: 'Transfert de crédit', transfer: 'Transfert d’argent', bill: 'Paiement de facture', credit: 'Fonds reçus' },
-          k: { operator: 'Opérateur', number: 'Numéro', name: 'Nom', tid: 'TID', service: 'Service', sender: 'Expéditeur', source: 'Source', amountPaid: 'Montant' } },
+          type: { topup: 'Transfert de crédit', transfer: 'Transfert d’argent', bill: 'Paiement de facture', gift: 'Carte cadeau', credit: 'Fonds reçus' },
+          k: { operator: 'Opérateur', number: 'Numéro', name: 'Nom', tid: 'TID', service: 'Service', card: 'Carte', sender: 'Expéditeur', source: 'Source', amountPaid: 'Montant' } },
     en: { title: { topup: { submitted: 'Credit transfer submitted', pending: 'Credit transfer in progress', confirmed: 'Credit transferred', failed: 'Credit transfer declined' },
                    transfer: { submitted: 'Transfer submitted', pending: 'Transfer in progress', confirmed: 'Transfer completed', failed: 'Transfer declined' },
                    bill: { submitted: 'Bill submitted', pending: 'Bill in progress', confirmed: 'Bill paid', failed: 'Bill declined' },
+                   gift: { submitted: 'Gift card submitted', pending: 'Gift card in progress', confirmed: 'Gift card purchased', failed: 'Gift card declined' },
                    credit: { submitted: 'Credit detected', pending: 'Credit in progress', confirmed: 'Funds received', failed: 'Credit declined' } },
-          type: { topup: 'Credit transfer', transfer: 'Money transfer', bill: 'Bill payment', credit: 'Funds received' },
-          k: { operator: 'Operator', number: 'Number', name: 'Name', tid: 'TID', service: 'Service', sender: 'Sender', source: 'Source', amountPaid: 'Amount' } },
+          type: { topup: 'Credit transfer', transfer: 'Money transfer', bill: 'Bill payment', gift: 'Gift card', credit: 'Funds received' },
+          k: { operator: 'Operator', number: 'Number', name: 'Name', tid: 'TID', service: 'Service', card: 'Card', sender: 'Sender', source: 'Source', amountPaid: 'Amount' } },
     ar: { title: { topup: { submitted: 'تم إرسال تحويل الرصيد', pending: 'تحويل الرصيد قيد التنفيذ', confirmed: 'تم تحويل الرصيد', failed: 'تم رفض تحويل الرصيد' },
                    transfer: { submitted: 'تم إرسال التحويل', pending: 'التحويل قيد التنفيذ', confirmed: 'تم تنفيذ التحويل', failed: 'تم رفض التحويل' },
                    bill: { submitted: 'تم إرسال الفاتورة', pending: 'الفاتورة قيد التنفيذ', confirmed: 'تم دفع الفاتورة', failed: 'تم رفض الفاتورة' },
+                   gift: { submitted: 'تم إرسال بطاقة الهدية', pending: 'بطاقة الهدية قيد التنفيذ', confirmed: 'تم شراء بطاقة الهدية', failed: 'تم رفض بطاقة الهدية' },
                    credit: { submitted: 'تم رصد الرصيد', pending: 'الإضافة قيد التنفيذ', confirmed: 'تم استلام الأموال', failed: 'تم رفض الإضافة' } },
-          type: { topup: 'تحويل رصيد', transfer: 'تحويل أموال', bill: 'دفع فاتورة', credit: 'أموال مستلمة' },
-          k: { operator: 'المشغّل', number: 'الرقم', name: 'الاسم', tid: 'TID', service: 'الخدمة', sender: 'المرسل', source: 'المصدر', amountPaid: 'المبلغ' } }
+          type: { topup: 'تحويل رصيد', transfer: 'تحويل أموال', bill: 'دفع فاتورة', gift: 'بطاقة هدية', credit: 'أموال مستلمة' },
+          k: { operator: 'المشغّل', number: 'الرقم', name: 'الاسم', tid: 'TID', service: 'الخدمة', card: 'البطاقة', sender: 'المرسل', source: 'المصدر', amountPaid: 'المبلغ' } }
   };
   ['fr', 'en', 'ar'].forEach(function (l) { Object.assign(I18N[l].title, XT[l].title); Object.assign(I18N[l].type, XT[l].type); Object.assign(I18N[l].k, XT[l].k); });
 
@@ -200,6 +203,10 @@
     if (d.type === 'bill') {                                    /* 20.0.4 — a bill paid by the administrator: operator and number / account, nothing else */
       add(T.k.operator, d.operator);
       add(T.k.number, d.number, { mono: 1 });
+    }
+    if (d.type === 'gift') {                                    /* 20.1.1.19 — a gift card bought for the person: the service and the card, nothing else */
+      add(T.k.service, d.operator);
+      add(T.k.card, d.card, { wrap: 1 });
     }
     if (d.type === 'credit') {
       add(T.k.source, d.source);

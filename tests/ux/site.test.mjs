@@ -138,17 +138,45 @@ async function site(opts = {}){
 }
 {
   console.log('\n[site vitrine — prestations (16.1.0)]');
+  const PAYCAP = { fr: ['Facture', 'Facture', 'Facture', 'Mobile money', 'Mobile money', 'Carte cadeau'], en: ['Bill', 'Bill', 'Bill', 'Mobile money', 'Mobile money', 'Gift card'], ar: ['فاتورة', 'فاتورة', 'فاتورة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'بطاقة هدية'] };
   for (const [loc, lang, titre, bouton] of [['fr-FR', 'fr', /Toutes les prestations/, /Créer un compte pour les utiliser/], ['en-US', 'en', /Everything Amvora offers/, /Create account to use them/], ['ar-OM', 'ar', /كل ما يقدّمه/, /أنشئ حسابي/]]){
     const { ctx, page, errs } = await site({ locale: loc });
-    await ok(lang + ' : catalogue de 7 prestations, index, guide en 3 étapes chacune, sans erreur ni défilement horizontal', async () => {
+    await ok(lang + ' : catalogue de 8 prestations, index, guide en 3 étapes chacune, sans erreur ni défilement horizontal', async () => {
       assert.deepEqual(errs, []);
       assert.match(await page.locator('#sv-t').innerText(), titre);
-      assert.equal(await page.locator('.svc').count(), 7);
-      assert.equal(await page.locator('.svc-index a').count(), 7);
-      assert.equal(await page.locator('.svc-steps li').count(), 21);
+      assert.equal(await page.locator('.svc').count(), 8);
+      assert.equal(await page.locator('.svc-index a').count(), 8);
+      assert.equal(await page.locator('.svc-steps li').count(), 24);
       assert.match(await page.locator('.services .ctas a').innerText(), bouton);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('.svc [data-i]')].filter(e => !e.textContent.trim()).length), 0);
+    });
+    await ok(lang + ' : six boutons à logos (Ooredoo, Omantel, Awasr, Orange Money, Wave, Likecard) → inscription ; logos officiels chargés et contenus ; Likecard en pastille au nom', async () => {
+      await page.locator('#svc-pay').scrollIntoViewIfNeeded(); await page.waitForTimeout(700);
+      const b = await page.$$eval('.pay-btn', a => a.map(x => { const im = x.querySelector('img'), p = x.querySelector('.pay-logo').getBoundingClientRect(), r = im ? im.getBoundingClientRect() : null;
+        return { id: x.getAttribute('data-pay'), href: x.getAttribute('href'), src: im ? im.getAttribute('src') : null, loaded: im ? im.complete && im.naturalWidth > 0 : null, inside: r ? r.left >= p.left - .5 && r.right <= p.right + .5 && r.top >= p.top - .5 && r.bottom <= p.bottom + .5 : null,
+          nm: !!x.querySelector('.pay-nm'), name: x.querySelector(':scope > b').textContent.trim(), cap: x.querySelector('small').textContent.trim() }; }));
+      assert.deepEqual(b.map(x => x.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD']);
+      assert.deepEqual(b.map(x => x.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard']);
+      assert.deepEqual(b.map(x => x.cap), PAYCAP[lang]);
+      b.forEach(x => assert.equal(x.href, '/#/signup', x.id + ' : lien réel vers l’inscription'));
+      assert.deepEqual(b.slice(0, 5).map(x => x.src), ['/assets/logos/om-ooredoo.svg', '/assets/logos/om-omantel.svg', '/assets/logos/om-awasr.png', '/assets/logos/wiki/ci-orange.png', '/assets/logos/ci-wave.png']);
+      b.slice(0, 5).forEach(x => { assert.equal(x.loaded, true, x.id + ' : logo chargé'); assert.equal(x.inside, true, x.id + ' : logo dans sa plaque'); });
+      assert.equal(b[5].src, null); assert.equal(b[5].nm, true);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+      assert.doesNotMatch(await page.locator('#svc-pay').innerText(), /administrat/i, 'le mot « administrateur » n’apparaît pas côté public');
+    });
+    await ok(lang + ' : logos matriciels des six boutons : au moins 2 pixels par point réellement dessiné (zone de contenu, object-fit: contain)', async () => {
+      /* les <img> des plaques n'ont plus d'attribut width (la taille vient de la feuille de style) : crisp.test.mjs ne les voit donc plus, on les mesure ici */
+      const m = await page.$$eval('.pay-logo img', a => a.map(im => {
+        const r = im.getBoundingClientRect(), cs = getComputedStyle(im), nw = im.naturalWidth, nh = im.naturalHeight;
+        const cw = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ch = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const drawn = nw && nh ? nw * Math.min(cw / nw, ch / nh) : 0;
+        return { src: im.getAttribute('src'), svg: /\.svg(\?|$)/.test(im.getAttribute('src')), nw, drawn: +drawn.toFixed(1), fit: cs.objectFit };
+      }));
+      assert.equal(m.length, 5); m.forEach(x => assert.equal(x.fit, 'contain', x.src));
+      for (const x of m.filter(x => !x.svg)) assert.ok(x.nw >= 2 * x.drawn, x.src + ' : ' + x.nw + ' px pour ' + x.drawn + ' points dessinés');
+      assert.equal(m.filter(x => !x.svg).length, 3);
     });
     await ok(lang + ' : FAQ de 10 questions, assistance par e-mail réel, chaque lien d’index mène à une prestation', async () => {
       assert.equal(await page.locator('#faq details').count(), 10);

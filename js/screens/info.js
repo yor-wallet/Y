@@ -14,6 +14,13 @@ function notifView(n){
       return { title: t(n.type === 'TRANSFER_SENT' ? 'nt.sent' : 'nt.recv'), message: t(n.type === 'TRANSFER_SENT' ? 'nt.sentMsg' : 'nt.recvMsg').replace('{a}', a).replace('{n}', who) };
     }
   }
+  /* 20.1.1.19 — a service request : the person is told « Confirmé » or « Refusé » (with the reason given) ; the administrator is told a request arrived */
+  if ((n.type === 'SERVICE_DECISION' || n.type === 'SERVICE_REQUEST') && isFinite(amt) && amt > 0 && d.service){
+    const nm = (typeof SvcHub !== 'undefined' && SvcHub.SV[d.service]) ? SvcHub.SV[d.service].name : String(d.service), a = CurrencyEngine.format(amt, String(d.currency || 'OMR'));
+    if (n.type === 'SERVICE_REQUEST') return { title: t('adm.svc'), message: tf('sv.nt.request', { from: String(d.from || ''), service: nm, amount: a }) };
+    return d.status === 'CONFIRMED' ? { title: t('sv.t.confirmed'), message: tf('sv.nt.confirmed', { service: nm, amount: a }) }
+      : { title: t('sv.t.refused'), message: tf('sv.nt.refused', { service: nm, amount: a }) + (d.reason ? ' ' + String(d.reason) : '') };
+  }
   /* 14.1.0 — a transfer waits for the administrator, or was refused (its amount is back on the balance) */
   if ((n.type === 'TRANSFER_PENDING' || n.type === 'TRANSFER_REJECTED') && isFinite(amt) && amt > 0){
     const cur = String(d.currency || d.asset || 'OMR').toUpperCase();

@@ -174,6 +174,84 @@
       var n = (window.__bills = window.__bills || []).length + 1, b = { id: 'bill-' + n, reference: 'OMT0188' + (7000 + n), operator: a.p_operator, phone: a.p_phone, amount: Number(a.p_amount), status: 'PAID', created_at: new Date().toISOString() };
       window.__bills.push(b); return b;
     },
+    /* 20.1.1.19 — services (Ooredoo / Omantel / Awasr / Orange Money / Wave / Likecard), same rules as supabase/migrations/20261212_service_requests.sql :
+       the request reserves the amount (available -> reserved) and is « PENDING » ; the administrator confirms (the balance is debited, a FIAT_EXTERNAL operation with flow SERVICE is written) or refuses (the amount returns).
+       window.__svc = the rows, window.__svcCalls = every create call. FX.svcDisabled: the services are switched off. */
+    service_request_create: function(a){
+      (window.__svcCalls = window.__svcCalls || []).push(a);
+      var S = (window.__svc = window.__svc || []);
+      if (FX.svcDisabled) throw { message: 'services_disabled' };
+      var ex = S.filter(function(r){ return r.idem === a.p_key; })[0];
+      if (ex) return { ok: true, id: ex.id, reference: ex.reference, replayed: true };
+      var KIND = { OOREDOO: 'BILL', OMANTEL: 'BILL', AWASR: 'BILL', ORANGE_MONEY: 'MOBILE_MONEY', WAVE: 'MOBILE_MONEY', LIKECARD: 'GIFT_CARD' }, svc = String(a.p_service || '').toUpperCase(), kind = KIND[svc];
+      if (!kind) throw { message: 'invalid_service' };
+      var d = String(a.p_target || '').replace(/[^0-9]/g, ''), target = null, country = null, detail = null, rec = String(a.p_recipient || '').trim() || null;
+      if (kind === 'BILL'){
+        if (/^00968[79][0-9]{7}$/.test(d)) d = d.slice(2);
+        if (/^[79][0-9]{7}$/.test(d)) d = '968' + d;
+        if (/^968[79][0-9]{7}$/.test(d)) target = d;
+        else if (svc === 'AWASR' && /^[0-9A-Za-z-]{6,20}$/.test(String(a.p_target || '').trim())) target = String(a.p_target).trim().toUpperCase();
+        else throw { message: 'invalid_phone' };
+        rec = null;
+      } else if (kind === 'MOBILE_MONEY'){
+        var C = { CI: ['225', 10], SN: ['221', 9], ML: ['223', 8] }[String(a.p_country || '').toUpperCase()]; if (!C) throw { message: 'invalid_country' };
+        if (d.indexOf(C[0]) === 0 && d.length === C[0].length + C[1]) d = d.slice(C[0].length);
+        if (d.length !== C[1]) throw { message: 'invalid_phone' };
+        target = C[0] + d; country = String(a.p_country).toUpperCase();
+      } else { detail = String(a.p_detail || '').trim(); if (detail.length < 3) throw { message: 'invalid_card' }; rec = null; }
+      var amt = Math.round(Number(a.p_amount) * 1000) / 1000;
+      if (!(amt >= 1 && amt <= 500)) throw { message: 'amount_out_of_range' };
+      if (S.filter(function(r){ return r.status === 'PENDING'; }).length >= 5) throw { message: 'too_many_open' };
+      if (acc().available_balance < amt) throw { message: 'insufficient_balance' };
+      acc().available_balance = Math.round((acc().available_balance - amt) * 1000) / 1000; acc().reserved_balance = Math.round((acc().reserved_balance + amt) * 1000) / 1000;
+      var n = S.length + 1, r = { id: 'svc-' + n, reference: 'SV-TEST' + (1000 + n), user_id: uid, yor_id: profile.yor_id, full_name: 'Amira Al Said', phone: profile.phone, service: svc, kind: kind, target: target, recipient: rec, country: country, detail: detail,
+        amount: amt, currency: 'OMR', status: 'PENDING', admin_note: null, ext_ref: null, created_at: new Date().toISOString(), decided_at: null, idem: a.p_key };
+      S.push(r); return { ok: true, id: r.id, reference: r.reference };
+    },
+    service_request_list: function(){
+      return (window.__svc = window.__svc || []).slice().reverse().map(function(r){
+        return { id: r.id, reference: r.reference, service: r.service, kind: r.kind, target: r.target, recipient: r.recipient, country: r.country, detail: r.detail, amount: r.amount, currency: r.currency,
+          status: r.status, admin_note: (r.status === 'CONFIRMED' || r.status === 'REFUSED') ? r.admin_note : null, created_at: r.created_at, decided_at: r.decided_at };
+      });
+    },
+    service_request_cancel: function(a){
+      var r = (window.__svc = window.__svc || []).filter(function(x){ return x.id === a.p_id; })[0];
+      if (!r) throw { message: 'not_found' };
+      if (r.status !== 'PENDING') throw { message: 'invalid_state' };
+      acc().available_balance = Math.round((acc().available_balance + r.amount) * 1000) / 1000; acc().reserved_balance = Math.max(0, Math.round((acc().reserved_balance - r.amount) * 1000) / 1000);
+      r.status = 'CANCELLED'; r.decided_at = new Date().toISOString(); return { ok: true };
+    },
+    admin_service_list: function(a){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      return (window.__svc = window.__svc || []).filter(function(r){ return !a || !a.p_status || r.status === a.p_status; }).slice().reverse().map(function(r){ var o = Object.assign({}, r); delete o.idem; return o; });
+    },
+    admin_service_decide: function(a){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      (window.__svcDecides = window.__svcDecides || []).push(a);
+      var r = (window.__svc = window.__svc || []).filter(function(x){ return x.id === a.p_id; })[0];
+      if (!r) throw { message: 'not_found' };
+      if (r.status !== 'PENDING') throw { message: 'invalid_state' };
+      var NM = { OOREDOO: 'Ooredoo', OMANTEL: 'Omantel', AWASR: 'Awasr', ORANGE_MONEY: 'Orange Money', WAVE: 'Wave', LIKECARD: 'Likecard' };
+      var note = String(a.p_note || '').trim() || null, ext = String(a.p_ext_ref || '').trim() || null, nn = window.__svcDecides.length;
+      if (a.p_confirm){
+        var isNum = /^[0-9]+$/.test(r.target || '');
+        txs.unshift(tx(0, { id: 'tx-sv' + nn, reference: 'OMT0233' + (7000 + nn), kind: 'FIAT_EXTERNAL', direction: 'OUT', status: 'CONFIRMED', asset: 'OMR', amount: r.amount, total: r.amount, counterparty_name: null, counterparty_yor_id: null, created_at: new Date().toISOString(),
+          meta: { flow: 'SERVICE', service: r.service, serviceKind: r.kind, serviceName: NM[r.service], operator: r.service,
+            phone: isNum && (r.kind === 'MOBILE_MONEY' || /^968[79][0-9]{7}$/.test(r.target)) ? r.target : undefined, accountRef: r.kind === 'BILL' && !/^968[79][0-9]{7}$/.test(r.target) ? r.target : undefined,
+            recipientName: r.recipient || undefined, country: r.country || undefined, detail: r.detail || undefined, serviceRequest: r.id, requestReference: r.reference, extRef: ext || undefined } }));
+        acc().balance = Math.round((acc().balance - r.amount) * 1000) / 1000; acc().reserved_balance = Math.max(0, Math.round((acc().reserved_balance - r.amount) * 1000) / 1000);
+        r.status = 'CONFIRMED'; r.admin_note = note; r.ext_ref = ext; r.decided_at = new Date().toISOString();
+        tables.notifications.unshift({ id: 'n-sv' + nn, type: 'SERVICE_DECISION', title: 'Service confirmed', message: NM[r.service] + ' ' + r.amount + ' OMR', read: false, transaction_id: 'tx-sv' + nn, created_at: new Date().toISOString(),
+          data: { status: 'CONFIRMED', request: r.id, reference: r.reference, service: r.service, amount: r.amount, currency: 'OMR' } });
+      } else {
+        if (!note || note.length < 3) throw { message: 'reason_required' };
+        acc().available_balance = Math.round((acc().available_balance + r.amount) * 1000) / 1000; acc().reserved_balance = Math.max(0, Math.round((acc().reserved_balance - r.amount) * 1000) / 1000);
+        r.status = 'REFUSED'; r.admin_note = note; r.decided_at = new Date().toISOString();
+        tables.notifications.unshift({ id: 'n-sv' + nn, type: 'SERVICE_DECISION', title: 'Service refused', message: note, read: false, transaction_id: null, created_at: new Date().toISOString(),
+          data: { status: 'REFUSED', request: r.id, reference: r.reference, service: r.service, amount: r.amount, currency: 'OMR', reason: note } });
+      }
+      return { ok: true, reference: r.reference };
+    },
     /* 19.3.4 — money transfer to a bank account or a number, administrator only: confirmed right away, no wallet movement */
     admin_transfer_send: function(a){
       if (!FX.admin) throw { message: 'forbidden', code: '42501' };
