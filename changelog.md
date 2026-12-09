@@ -1,3 +1,15 @@
+# Amvora 20.1.1.30 — services du Nigeria, Zelle et MoneyGram (neuf nouveaux boutons) ; coffre crypto côté serveur
+
+- **Demande du propriétaire (09/12)** : « ajoute tous les autres services électroniques du Nigeria », avec les logos fournis (Zelle, MoneyGram, Airtel).
+- **Adresse du site sans nom de personne** : le sous-domaine Cloudflare est passé de `dy-toure` à `amvora` (https://y.amvora.workers.dev). Liens, vitrine, e-mails, gabarit de confirmation et « Site URL » Supabase mis à jour ; secret `APP_URL` posé ; l'ancienne adresse reste dans la liste des redirections.
+- **Toucher** : un défilement qui démarre juste après l'appui ne relâche plus l'effet d'appui.
+- **Neuf services de plus** dans la rangée de l'accueil, l'écran Services et la vitrine : OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo, Airtel Money (Nigeria), Zelle (États-Unis), MoneyGram (États-Unis, Nigeria, Côte d'Ivoire, Sénégal, Mali). Même circuit que les autres services : l'administrateur paie lui-même puis confirme, le montant est mis de côté puis débité, la personne voit « En cours » → « Confirmé » / « Refusé ».
+- **Logos** : Zelle, MoneyGram et Airtel Money = fichiers officiels du propriétaire (`assets/logos/SOURCES-NIGERIA.md`) ; OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo = pastille au nom (aucun logo officiel fourni, jamais de logo inventé). Drapeaux Nigeria et États-Unis ajoutés.
+- **Pays par service** : chaque service n'offre que ses pays (OPay… Nigeria ; Zelle États-Unis ; MoneyGram cinq pays). Nigeria : un numéro écrit `0803 123 4567` devient `803 123 4567` (+234), côté application ET côté serveur. États-Unis : 10 chiffres (+1).
+- **Serveur** : `supabase/migrations/20261215_services_nigeria.sql` (+ `_rollback.sql`) — 15 services acceptés, table des pays étendue à NG et US, ancienne définition sauvegardée dans `function_backups` (tag `20.1.1.30-before`). Appliquée en production.
+- **Coffre crypto (serveur seulement dans cette version)** : `supabase/migrations/20261216_crypto_vault.sql` (+ `_rollback.sql`) — tables `crypto_vault` / `crypto_vault_log` (sans policy), RPC `crypto_vault_move` (déplace un montant du solde disponible d'un portefeuille vers le coffre, ou l'inverse ; idempotent ; ni intérêt ni rendement), `crypto_vault_list`, `admin_crypto_vault_overview`. Appliquée et essayée dans une transaction annulée (aller, rejeu, solde insuffisant, coffre insuffisant, actif inconnu, montant nul, retour) : aucune trace laissée. L'écran de l'application arrive dans la version suivante. Le « coffre » en OMR de l'ancienne session (`vaults`, `vault_move`) n'est pas touché.
+- **Vitrine** : retrait du sélecteur de langue du mobile, des trois pastilles flottantes (« Prix en direct / Échange confirmé / Frais 0 % ») et de la tuile « 0 % » ; neuf boutons ajoutés à la grille des services.
+
 # Amvora 20.1.1.29 — le nouveau logo partout : vitrine /welcome, images de partage, e-mails, 404, présentation
 
 - **Demande du propriétaire (09/12)** : « la vitrine /welcome utilise encore l'ancien logo ; nouveau ». Étendu à tout ce qui montrait encore l'ancien logo (consigne « rien de l'ancien »).

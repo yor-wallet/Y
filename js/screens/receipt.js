@@ -173,7 +173,7 @@ function rcRow(label, valueHtml, opts){
    - the status shown is the server's (txState): « Confirmé » only once the server confirmed it, never before ; a line without data is not drawn ; nothing is invented
      (no default refusal reason, no USD value that cannot be known, no time that does not exist) ;
    - users only ever see « En cours » (never who decides) — the kit's wording already says « vérification », not who checks ;
-   - the QR of the ticket is https://y.dy-toure.workers.dev/#/receipt/<ref> : that link (also the e-mail button) opens THIS receipt for the person signed in to that account ;
+   - the QR of the ticket is https://y.amvora.workers.dev/#/receipt/<ref> : that link (also the e-mail button) opens THIS receipt for the person signed in to that account ;
    - animation: once per opening (from the history, right after a confirmation, when the status changes live) ; never again on a re-render ; reduced motion = final state.
    ============================================================ */
 Object.assign(TR.en, { 'rcx.goneT':'Receipt not found', 'rcx.goneD':'This receipt is not in the account you are signed in to. Sign in with the account that made the operation, or open it from your Activity.', 'rcx.goneB':'Back to Home' });

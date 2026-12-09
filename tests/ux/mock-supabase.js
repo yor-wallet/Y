@@ -183,7 +183,7 @@
       if (FX.svcDisabled) throw { message: 'services_disabled' };
       var ex = S.filter(function(r){ return r.idem === a.p_key; })[0];
       if (ex) return { ok: true, id: ex.id, reference: ex.reference, replayed: true };
-      var KIND = { OOREDOO: 'BILL', OMANTEL: 'BILL', AWASR: 'BILL', ORANGE_MONEY: 'MOBILE_MONEY', WAVE: 'MOBILE_MONEY', LIKECARD: 'GIFT_CARD' }, svc = String(a.p_service || '').toUpperCase(), kind = KIND[svc];
+      var KIND = { OOREDOO: 'BILL', OMANTEL: 'BILL', AWASR: 'BILL', ORANGE_MONEY: 'MOBILE_MONEY', WAVE: 'MOBILE_MONEY', LIKECARD: 'GIFT_CARD', OPAY: 'MOBILE_MONEY', PALMPAY: 'MOBILE_MONEY', PAGA: 'MOBILE_MONEY', MONIEPOINT: 'MOBILE_MONEY', KUDA: 'MOBILE_MONEY', MTN_MOMO: 'MOBILE_MONEY', AIRTEL_MONEY: 'MOBILE_MONEY', ZELLE: 'MOBILE_MONEY', MONEYGRAM: 'MOBILE_MONEY' }, svc = String(a.p_service || '').toUpperCase(), kind = KIND[svc];
       if (!kind) throw { message: 'invalid_service' };
       var d = String(a.p_target || '').replace(/[^0-9]/g, ''), target = null, country = null, detail = null, rec = String(a.p_recipient || '').trim() || null;
       if (kind === 'BILL'){
@@ -194,7 +194,8 @@
         else throw { message: 'invalid_phone' };
         rec = null;
       } else if (kind === 'MOBILE_MONEY'){
-        var C = { CI: ['225', 10], SN: ['221', 9], ML: ['223', 8] }[String(a.p_country || '').toUpperCase()]; if (!C) throw { message: 'invalid_country' };
+        var C = { CI: ['225', 10], SN: ['221', 9], ML: ['223', 8], NG: ['234', 10], US: ['1', 10] }[String(a.p_country || '').toUpperCase()]; if (!C) throw { message: 'invalid_country' };
+        if (String(a.p_country).toUpperCase() === 'NG' && /^0[0-9]{10}$/.test(d)) d = d.slice(1);
         if (d.indexOf(C[0]) === 0 && d.length === C[0].length + C[1]) d = d.slice(C[0].length);
         if (d.length !== C[1]) throw { message: 'invalid_phone' };
         target = C[0] + d; country = String(a.p_country).toUpperCase();
@@ -231,7 +232,7 @@
       var r = (window.__svc = window.__svc || []).filter(function(x){ return x.id === a.p_id; })[0];
       if (!r) throw { message: 'not_found' };
       if (r.status !== 'PENDING') throw { message: 'invalid_state' };
-      var NM = { OOREDOO: 'Ooredoo', OMANTEL: 'Omantel', AWASR: 'Awasr', ORANGE_MONEY: 'Orange Money', WAVE: 'Wave', LIKECARD: 'Likecard' };
+      var NM = { OOREDOO: 'Ooredoo', OMANTEL: 'Omantel', AWASR: 'Awasr', ORANGE_MONEY: 'Orange Money', WAVE: 'Wave', LIKECARD: 'Likecard', OPAY: 'OPay', PALMPAY: 'PalmPay', PAGA: 'Paga', MONIEPOINT: 'Moniepoint', KUDA: 'Kuda', MTN_MOMO: 'MTN MoMo', AIRTEL_MONEY: 'Airtel Money', ZELLE: 'Zelle', MONEYGRAM: 'MoneyGram' };
       var note = String(a.p_note || '').trim() || null, ext = String(a.p_ext_ref || '').trim() || null, nn = window.__svcDecides.length;
       if (a.p_confirm){
         var isNum = /^[0-9]+$/.test(r.target || '');

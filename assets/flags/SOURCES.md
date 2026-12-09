@@ -18,3 +18,5 @@ Fichiers « Flag of … » de Wikimedia Commons (domaine public), rendus en PNG 
 | IN | Flag of India.svg | https://commons.wikimedia.org/wiki/File:Flag_of_India.svg |
 | PK | Flag of Pakistan.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Pakistan.svg |
 | BD | Flag of Bangladesh.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Bangladesh.svg |
+| NG | Flag of Nigeria.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Nigeria.svg |
+| US | Flag of the United States.svg | https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg |

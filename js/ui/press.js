@@ -8,7 +8,7 @@
   const D = document;
   const SEL = 'button,a[href],[role="button"],[role="tab"],[data-nav],[data-action],[data-go],.mq-link,.am-link,.mq-asset,.nav-item';
   const SKIP = 'input,textarea,select,[contenteditable],.fk-key,canvas,[data-nopress]';
-  let cur = null, x0 = 0, y0 = 0, upT = 0;
+  let cur = null, x0 = 0, y0 = 0, upT = 0, t0 = 0;
   const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_){ return false; } };
   function kind(el){
     const r = el.getBoundingClientRect();
@@ -28,7 +28,7 @@
     const el = t.closest(SEL);
     if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
     if (cur && cur !== el) release(cur);
-    cur = el; x0 = e.clientX; y0 = e.clientY;
+    cur = el; x0 = e.clientX; y0 = e.clientY; t0 = performance.now();
     clearTimeout(el.__nUp); el.classList.remove('n-up', 'n-row', 'n-ico');
     const k = kind(el); if (k) el.classList.add(k);
     el.classList.add('n-down');
@@ -38,7 +38,12 @@
   }, { passive: true, capture: true });
   const up = () => { if (cur){ release(cur); cur = null; } };
   ['pointerup', 'pointercancel', 'blur'].forEach(t => window.addEventListener(t, up, { passive: true, capture: true }));
-  D.addEventListener('scroll', up, { passive: true, capture: true });
+  /* un défilement annule l'appui, SAUF le petit recalage (≤ 4 px) d'une rangée à aimantation juste après le toucher (la rangée de services se recale seule : sans cela l'appui s'éteignait aussitôt) */
+  D.addEventListener('scroll', e => {
+    const s = e.target;
+    if (cur && performance.now() - t0 < 400 && s && s.nodeType === 1 && Math.abs(s.scrollLeft) <= 4 && Math.abs(s.scrollTop) <= 4) return;
+    up();
+  }, { passive: true, capture: true });
   /* bouton principal : un léger retour haptique au relâcher (UIKit.haptic gère iPhone et Android) */
   D.addEventListener('click', e => {
     const b = e.target && e.target.closest && e.target.closest('.mq-btn-primary,.btn-primary,.sv-go,[data-primary]');

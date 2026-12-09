@@ -263,7 +263,7 @@
         + (r.copy ? '<button class="rc-copy" type="button" data-copy="' + esc(r.copy) + '" aria-label="' + esc(r.k) + '">' + svg('copy', 'i-cp') + svg('ok', 'i-ok') + '</button>' : '') + '</dd></div>';
     });
     h += '</dl></div><div class="rc-perf" aria-hidden="true"><i></i></div>';
-    h += '<footer class="rc-foot" style="--i:' + (i++) + '"><div class="rc-qr" role="img" aria-label="QR ' + esc(d.ref) + '">' + qrSVG('https://y.dy-toure.workers.dev/#/receipt/' + d.ref) + '</div>'
+    h += '<footer class="rc-foot" style="--i:' + (i++) + '"><div class="rc-qr" role="img" aria-label="QR ' + esc(d.ref) + '">' + qrSVG('https://y.amvora.workers.dev/#/receipt/' + d.ref) + '</div>'
       + '<div class="rc-seal"><b>' + SHIELD + T.seal + '</b>' + T.sealP + '</div></footer></article>';
     h += '<div class="rc-actions"><button class="rc-btn" type="button" data-act="share">' + svg('share') + T.share + '</button>'
       + '<button class="rc-btn primary" type="button" data-act="png">' + svg('down') + T.download + '</button></div>';
@@ -348,7 +348,7 @@
     // QR + sceau
     y += 10; var qx = rtl ? W - pad - 40 - 190 : pad + 40;
     rrect(c, qx, y, 190, 190, 24); c.fillStyle = '#fff'; c.fill();
-    if (global.qrcode) { var q = global.qrcode(0, 'M'); q.addData('https://y.dy-toure.workers.dev/#/receipt/' + d.ref); q.make(); var n = q.getModuleCount(), ms = 166 / n; c.fillStyle = '#090B09';
+    if (global.qrcode) { var q = global.qrcode(0, 'M'); q.addData('https://y.amvora.workers.dev/#/receipt/' + d.ref); q.make(); var n = q.getModuleCount(), ms = 166 / n; c.fillStyle = '#090B09';
       for (var a = 0; a < n; a++) for (var b = 0; b < n; b++) if (q.isDark(a, b)) c.fillRect(qx + 12 + b * ms, y + 12 + a * ms, ms + .5, ms + .5); }
     c.textAlign = rtl ? 'right' : 'left'; var tx = rtl ? qx - 36 : qx + 226;
     c.fillStyle = col.t; c.font = '700 36px ' + F; c.fillText(T.seal, tx, y + 70);

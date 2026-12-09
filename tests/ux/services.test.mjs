@@ -2,7 +2,7 @@
    Demande du propriétaire (09/12/2026) : des boutons à logos sur le site ET dans l'application ; seul l'administrateur confirme.
    Ce que la suite garantit :
    - l'accueil montre six boutons de même taille, les cinq logos officiels chargés et contenus dans leur plaque (jamais rognés), et
-     Likecard en pastille au nom (aucun logo inventé) ; l'écran Services montre six tuiles, légendes entières ;
+     Likecard en pastille au nom (aucun logo inventé) ; l'écran Services montre quinze tuiles, légendes entières ;
    - chaque formulaire contrôle ses champs AVANT l'envoi (numéro omanais, référence Awasr, pays + longueur du numéro, nom de carte, montant,
      solde) et n'envoie rien tant qu'un champ est faux ;
    - l'envoi dit « En cours » (jamais « administrateur »), met le montant de côté, garde la même clé si la réponse se perd (une seule demande),
@@ -39,27 +39,29 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     await page.evaluate(() => { document.querySelector('.sv-strip').scrollLeft = 9999; }); await wait(500);
     const chips = await page.$$eval('.sv-strip .sv-chip', a => a.map(b => { const im = b.querySelector('img'); return { id: b.getAttribute('data-svc-open'), name: b.querySelector('span:last-child').textContent.trim(), src: im ? im.getAttribute('src') : null,
       nm: !!b.querySelector('.sv-nm'), w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), loaded: im ? (im.complete && im.naturalWidth > 0) : null }; }));
-    assert.deepEqual(chips.map(c => c.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD']);
-    assert.deepEqual(chips.map(c => c.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard']);
+    assert.deepEqual(chips.map(c => c.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM']);
+    assert.deepEqual(chips.map(c => c.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
     assert.equal(chips[0].src, 'assets/logos/om-ooredoo.svg'); assert.equal(chips[1].src, 'assets/logos/om-omantel.svg'); assert.equal(chips[2].src, 'assets/logos/om-awasr.png');
     assert.match(chips[3].src, /ci-orange/); assert.match(chips[4].src, /ci-wave/);
     assert.equal(chips[5].src, null, 'Likecard : aucun fichier de logo'); assert.equal(chips[5].nm, true, 'Likecard : pastille au nom');
-    chips.slice(0, 5).forEach(c => assert.equal(c.loaded, true, c.id + ' : logo chargé'));
+    for (const i of [6, 7, 8, 9, 10, 11]) { assert.equal(chips[i].src, null, chips[i].id + ' : aucun logo officiel, aucun logo inventé'); assert.equal(chips[i].nm, true, chips[i].id + ' : pastille au nom'); }
+    assert.match(chips[12].src, /ng-airtel/); assert.match(chips[13].src, /us-zelle/); assert.match(chips[14].src, /mg-moneygram/);
+    [0, 1, 2, 3, 4, 12, 13, 14].forEach(i => assert.equal(chips[i].loaded, true, chips[i].id + ' : logo chargé'));
     assert.equal(new Set(chips.map(c => c.w)).size, 1, 'largeurs inégales : ' + chips.map(c => c.w)); assert.equal(new Set(chips.map(c => c.h)).size, 1, 'hauteurs inégales : ' + chips.map(c => c.h));
     for (const f of ['om-ooredoo.svg', 'om-omantel.svg', 'om-awasr.png']) { const r = await page.request.get(url + '/assets/logos/' + f); assert.equal(r.status(), 200, f); }
   });
   await ok('chaque logo est posé DANS sa plaque, en « contain » (le logo carré d’Awasr et de Wave n’est plus rogné) ; accueil sans défilement horizontal', async () => {
     const rows = await page.$$eval('.sv-strip .sv-logo img', a => a.map(im => { const r = im.getBoundingClientRect(), p = im.parentElement.getBoundingClientRect(); return { fit: getComputedStyle(im).objectFit,
       inside: r.left >= p.left - .5 && r.right <= p.right + .5 && r.top >= p.top - .5 && r.bottom <= p.bottom + .5 }; }));
-    assert.equal(rows.length, 5); rows.forEach(r => { assert.equal(r.fit, 'contain'); assert.equal(r.inside, true); });
+    assert.equal(rows.length, 8); rows.forEach(r => { assert.equal(r.fit, 'contain'); assert.equal(r.inside, true); });
     await noHScroll(page);
   });
-  await ok('« Voir tout » ouvre l’écran Services : six tuiles, légendes entières, liste vide, rien sur un administrateur', async () => {
+  await ok('« Voir tout » ouvre l’écran Services : quinze tuiles, légendes entières, liste vide, rien sur un administrateur', async () => {
     await page.click('.sv-sh [data-nav="svc"]'); await page.waitForSelector('#svc.active .sv-tile', { state: 'attached', timeout: 8000 }); await wait(900);
     assert.equal(await cur(page), 'svc');
     const tiles = await page.$$eval('#svc .sv-tile', a => a.map(b => ({ n: b.querySelector('b').textContent.trim(), c: b.querySelector('small').textContent.trim(), nh: Math.round(b.querySelector('b').getBoundingClientRect().height), ch: Math.round(b.querySelector('small').getBoundingClientRect().height) })));
-    assert.deepEqual(tiles.map(x => x.n), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard']);
-    assert.deepEqual(tiles.map(x => x.c), ['Facture', 'Facture', 'Facture', 'Mobile money', 'Mobile money', 'Carte cadeau']);
+    assert.deepEqual(tiles.map(x => x.n), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
+    assert.deepEqual(tiles.map(x => x.c), ['Facture', 'Facture', 'Facture', 'Mobile money', 'Mobile money', 'Carte cadeau'].concat(Array(9).fill('Mobile money')));
     tiles.forEach(x => { assert.ok(x.nh <= 22, x.n + ' : nom sur plusieurs lignes'); assert.ok(x.ch <= 32, x.n + ' : légende trop haute'); });
     assert.match(await page.locator('#sv-list').innerText(), /Aucune demande/);
     assert.doesNotMatch(await page.locator('#svc').innerText(), /admin/i, 'une personne ordinaire ne voit jamais le mot administrateur');
@@ -172,6 +174,28 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     const c = (await calls(page)).slice(n0); assert.equal(c.length, 1);
     assert.equal(c[0].p_service, 'ORANGE_MONEY'); assert.equal(c[0].p_target, '221771234567'); assert.equal(c[0].p_country, 'SN'); assert.equal(c[0].p_recipient, 'Moussa Diop'); assert.equal(c[0].p_amount, 7.25); assert.equal(c[0].p_detail, null);
     await page.evaluate(() => { SvcHub.state.f = null; });
+  });
+  await ok('Nigeria et États-Unis : OPay n’offre que le Nigeria (0803… devient 803…, +234), Zelle que les États-Unis (+1), MoneyGram cinq pays ; Airtel / Zelle / MoneyGram ont un logo, OPay une pastille', async () => {
+    await go(page, 'svc', '#svc.active .sv-tile'); await openSvc(page, 'OPAY');
+    assert.equal(await page.locator('#svc-form .sv-head .sv-nm').count(), 1, 'OPay : pastille au nom, jamais un logo inventé');
+    assert.deepEqual(await page.$$eval('#svc-form [data-svc-country]', a => a.map(b => b.getAttribute('data-svc-country'))), ['NG']);
+    assert.equal(await page.locator('#sv-dial').innerText(), '+234');
+    assert.equal(await page.locator('#svc-form [data-svc-country] img').first().getAttribute('src'), 'assets/flags/ng.png');
+    await fill(page, { '#sv-target': '0803 123 4567', '#sv-amt': '5' }); await next(page);
+    assert.match(await page.locator('#svc-form .wd-sum').innerText(), /OPay/); assert.match(await page.locator('#svc-form .wd-sum').innerText(), /\+234 8031234567/);
+    const n0 = (await calls(page)).length;
+    await page.click('#sv-send'); await page.waitForSelector('#svc-form .sv-hero', { state: 'attached', timeout: 8000 }); await wait(600);
+    const c = (await calls(page)).slice(n0); assert.equal(c.length, 1);
+    assert.equal(c[0].p_service, 'OPAY'); assert.equal(c[0].p_target, '2348031234567'); assert.equal(c[0].p_country, 'NG'); assert.equal(c[0].p_amount, 5);
+    await go(page, 'svc', '#svc.active .sv-tile'); await openSvc(page, 'ZELLE');
+    assert.deepEqual(await page.$$eval('#svc-form [data-svc-country]', a => a.map(b => b.getAttribute('data-svc-country'))), ['US']);
+    assert.equal(await page.locator('#svc-form .sv-head img').count(), 1, 'Zelle : logo officiel'); assert.equal(await page.locator('#sv-dial').innerText(), '+1');
+    await fill(page, { '#sv-target': '212 555 0100', '#sv-amt': '3' }); await next(page);
+    assert.match(await page.locator('#svc-form .wd-sum').innerText(), /\+1 2125550100/);
+    await go(page, 'svc', '#svc.active .sv-tile'); await openSvc(page, 'MONEYGRAM');
+    assert.deepEqual(await page.$$eval('#svc-form [data-svc-country]', a => a.map(b => b.getAttribute('data-svc-country'))), ['US', 'NG', 'CI', 'SN', 'ML']);
+    await go(page, 'svc', '#svc.active .sv-tile'); await openSvc(page, 'AIRTEL_MONEY');
+    assert.equal(await page.locator('#svc-form .sv-head img').count(), 1, 'Airtel Money : logo fourni');
   });
   await ok('Likecard : nom de carte exigé (3 caractères), charge sans numéro ni pays', async () => {
     await go(page, 'svc', '#svc.active .sv-tile'); await openSvc(page, 'LIKECARD');
@@ -289,7 +313,7 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     await go(page, 'svc', '#svc.active .sv-tile');
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
     const t = await page.$$eval('#svc .sv-tile', a => a.map(b => { const r = b.getBoundingClientRect(), g = b.querySelector('.sv-go').getBoundingClientRect(); return { c: b.querySelector('small').textContent.trim(), left: g.left + g.width / 2 < r.left + r.width / 2 }; }));
-    assert.deepEqual(t.map(x => x.c), ['فاتورة', 'فاتورة', 'فاتورة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'بطاقة هدية']);
+    assert.deepEqual(t.map(x => x.c), ['فاتورة', 'فاتورة', 'فاتورة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'بطاقة هدية'].concat(Array(9).fill('المحفظة المتنقلة')));
     t.forEach(x => assert.equal(x.left, true, 'la flèche est à gauche en arabe'));
     await noHScroll(page);
   });
@@ -306,11 +330,11 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
   console.log('\n[anglais — petit écran 360 × 740, « réduire les animations »]');
   await ok('accueil et écran Services tiennent sur 360 px : aucun défilement horizontal, noms et légendes entiers, aucune animation', async () => {
     await go(page, 'home', '.sv-strip .sv-chip'); await noHScroll(page);
-    assert.deepEqual(await page.$$eval('.sv-chip span:last-child', a => a.map(x => x.textContent.trim())), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard']);
+    assert.deepEqual(await page.$$eval('.sv-chip span:last-child', a => a.map(x => x.textContent.trim())), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sv-chip')).animationName), 'none');
     await go(page, 'svc', '#svc.active .sv-tile'); await noHScroll(page);
     const t = await page.$$eval('#svc .sv-tile', a => a.map(b => ({ n: b.querySelector('b').textContent.trim(), nh: Math.round(b.querySelector('b').getBoundingClientRect().height), c: b.querySelector('small').textContent.trim(), an: getComputedStyle(b).animationName })));
-    assert.deepEqual(t.map(x => x.c), ['Bill', 'Bill', 'Bill', 'Mobile money', 'Mobile money', 'Gift card']);
+    assert.deepEqual(t.map(x => x.c), ['Bill', 'Bill', 'Bill', 'Mobile money', 'Mobile money', 'Gift card'].concat(Array(9).fill('Mobile money')));
     t.forEach(x => { assert.ok(x.nh <= 22, x.n + ' sur une ligne'); assert.equal(x.an, 'none'); });
   });
   await ok('formulaire Orange Money sur 360 px : rien ne dépasse, le bouton Continuer est atteignable en défilant', async () => {

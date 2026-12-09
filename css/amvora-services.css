@@ -39,7 +39,7 @@
    La rangée répond sur la même voie : !important + poids de trois identifiants (@P). Le mouvement passe par `translate` / `scale`
    (propriétés individuelles), que cette remise à zéro ne touche pas. */
 @P body .sv-sh{margin-top:18px}
-@P body .sv-strip{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+@P body .sv-strip{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;
   padding:4px 2px 8px!important;margin:0 -2px 14px!important}
 @P body .sv-strip::-webkit-scrollbar{display:none}
 @P body .sv-chip{flex:none;display:flex;flex-direction:column;align-items:center;gap:9px;scroll-snap-align:start;cursor:pointer;

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /offline.html
 Disallow: /404.html
-Sitemap: https://y.dy-toure.workers.dev/sitemap.xml
+Sitemap: https://y.amvora.workers.dev/sitemap.xml

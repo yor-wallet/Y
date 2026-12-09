@@ -42,13 +42,15 @@ async function site(opts = {}){
     assert.equal(await page.locator('.hx-waves').count(), 0, '20.1.1.18 : plus de vagues lime (ancienne identité) ; le décor est le halo et l’orbite cobalt');
   });
   await ok('arabe : de droite à gauche, textes et captures en arabe ; choix retenu', async () => {
-    await page.click('[data-lang="ar"]:visible'); await page.waitForTimeout(300);
+    /* 20.1.1.30 : le sélecteur de langue du mobile est retiré (demande du propriétaire) : la langue vient du lien ?lang= ou du système */
+    assert.equal(await page.locator('[data-lang]:visible').count(), 0, 'plus de sélecteur de langue visible sur le mobile');
+    await page.goto(url + 'welcome/index.html?lang=ar'); await page.waitForTimeout(900);
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
     assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /محفظتك للعملات الرقمية، بسيطة وآمنة/);
     assert.match(await page.locator('img[data-shot="home"]').getAttribute('src'), /home-ar\.webp/);
     await page.goto(url + 'welcome/index.html');      /* the saved choice, without a ?lang= link */ await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'ar');
-    await page.click('[data-lang="en"]:visible'); await page.waitForTimeout(200);
+    await page.goto(url + 'welcome/index.html?lang=en'); await page.waitForTimeout(900);
     assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
   });
   await ok('identité « Amvora 26 » (20.1.1.18 : bleu nuit et cobalt ; plus de lime, de jaune ni de teal d’avant) : aucune ancienne couleur dessinée par la feuille de style, fond #F2F5FB, marque « Arche », icône actuelle', async () => {
@@ -99,10 +101,10 @@ async function site(opts = {}){
   await ok('partage : balises Open Graph absolues sur le site en ligne, image 1200 x 630, aucun ancien domaine', async () => {
     const html = await page.content();
     assert.doesNotMatch(html, /netlify/);
-    assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /^https:\/\/y\.dy-toure\.workers\.dev\/assets\/share\/og-en\.png$/);
+    assert.match(await page.locator('meta[property="og:image"]').getAttribute('content'), /^https:\/\/y\.amvora\.workers\.dev\/assets\/share\/og-en\.png$/);
     assert.equal(await page.locator('meta[property="og:image:width"]').getAttribute('content'), '1200');
     assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
-    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://y.dy-toure.workers.dev/welcome');
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://y.amvora.workers.dev/welcome');
     assert.equal(await page.locator('link[rel="alternate"][hreflang]').count(), 4);      /* fr, en, ar + x-default (anglais) */
   });
   await ok('un prix qui bouge : la carte reste (mise à jour sur place) et le chiffre clignote vert / rouge', async () => {
@@ -158,7 +160,7 @@ async function site(opts = {}){
 }
 {
   console.log('\n[site vitrine — prestations (16.1.0)]');
-  const PAYCAP = { fr: ['Facture', 'Facture', 'Facture', 'Mobile money', 'Mobile money', 'Carte cadeau'], en: ['Bill', 'Bill', 'Bill', 'Mobile money', 'Mobile money', 'Gift card'], ar: ['فاتورة', 'فاتورة', 'فاتورة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'بطاقة هدية'] };
+  const PAYCAP = { fr: ['Facture', 'Facture', 'Facture', 'Mobile money', 'Mobile money', 'Carte cadeau', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money'], en: ['Bill', 'Bill', 'Bill', 'Mobile money', 'Mobile money', 'Gift card', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money', 'Mobile money'], ar: ['فاتورة', 'فاتورة', 'فاتورة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'بطاقة هدية', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'المحفظة المتنقلة'] };
   for (const [loc, lang, titre, bouton] of [['fr-FR', 'fr', /Toutes les prestations/, /Créer un compte pour les utiliser/], ['en-US', 'en', /Everything Amvora offers/, /Create account to use them/], ['ar-OM', 'ar', /كل ما يقدّمه/, /أنشئ حسابي/]]){
     const { ctx, page, errs } = await site({ locale: loc });
     await ok(lang + ' : catalogue de 8 prestations, index, guide en 3 étapes chacune, sans erreur ni défilement horizontal', async () => {
@@ -176,13 +178,16 @@ async function site(opts = {}){
       const b = await page.$$eval('.pay-btn', a => a.map(x => { const im = x.querySelector('img'), p = x.querySelector('.pay-logo').getBoundingClientRect(), r = im ? im.getBoundingClientRect() : null;
         return { id: x.getAttribute('data-pay'), href: x.getAttribute('href'), src: im ? im.getAttribute('src') : null, loaded: im ? im.complete && im.naturalWidth > 0 : null, inside: r ? r.left >= p.left - .5 && r.right <= p.right + .5 && r.top >= p.top - .5 && r.bottom <= p.bottom + .5 : null,
           nm: !!x.querySelector('.pay-nm'), name: x.querySelector(':scope > b').textContent.trim(), cap: x.querySelector('small').textContent.trim() }; }));
-      assert.deepEqual(b.map(x => x.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD']);
-      assert.deepEqual(b.map(x => x.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard']);
+      assert.deepEqual(b.map(x => x.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM']);
+      assert.deepEqual(b.map(x => x.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
       assert.deepEqual(b.map(x => x.cap), PAYCAP[lang]);
       b.forEach(x => assert.equal(x.href, '/#/signup', x.id + ' : lien réel vers l’inscription'));
       assert.deepEqual(b.slice(0, 5).map(x => x.src), ['/assets/logos/om-ooredoo.svg', '/assets/logos/om-omantel.svg', '/assets/logos/om-awasr.png', '/assets/logos/wiki/ci-orange.png', '/assets/logos/ci-wave.png']);
       b.slice(0, 5).forEach(x => { assert.equal(x.loaded, true, x.id + ' : logo chargé'); assert.equal(x.inside, true, x.id + ' : logo dans sa plaque'); });
       assert.equal(b[5].src, null); assert.equal(b[5].nm, true);
+      [6, 7, 8, 9, 10, 11].forEach(i => { assert.equal(b[i].src, null, b[i].id); assert.equal(b[i].nm, true, b[i].id); });
+      assert.deepEqual(b.slice(12).map(x => x.src), ['/assets/logos/ng-airtel.svg', '/assets/logos/us-zelle.png', '/assets/logos/mg-moneygram.png']);
+      b.slice(12).forEach(x => { assert.equal(x.loaded, true, x.id + ' : logo chargé'); assert.equal(x.inside, true, x.id + ' : logo dans sa plaque'); });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
       assert.doesNotMatch(await page.locator('#svc-pay').innerText(), /administrat/i, 'le mot « administrateur » n’apparaît pas côté public');
     });
@@ -194,9 +199,9 @@ async function site(opts = {}){
         const drawn = nw && nh ? nw * Math.min(cw / nw, ch / nh) : 0;
         return { src: im.getAttribute('src'), svg: /\.svg(\?|$)/.test(im.getAttribute('src')), nw, drawn: +drawn.toFixed(1), fit: cs.objectFit };
       }));
-      assert.equal(m.length, 5); m.forEach(x => assert.equal(x.fit, 'contain', x.src));
+      assert.equal(m.length, 8); m.forEach(x => assert.equal(x.fit, 'contain', x.src));
       for (const x of m.filter(x => !x.svg)) assert.ok(x.nw >= 2 * x.drawn, x.src + ' : ' + x.nw + ' px pour ' + x.drawn + ' points dessinés');
-      assert.equal(m.filter(x => !x.svg).length, 3);
+      assert.equal(m.filter(x => !x.svg).length, 5);
     });
     await ok(lang + ' : FAQ de 10 questions, assistance par e-mail réel, chaque lien d’index mène à une prestation', async () => {
       assert.equal(await page.locator('#faq details').count(), 10);
@@ -323,7 +328,7 @@ async function site(opts = {}){
     assert.equal(await page.title(), 'Amvora — Simple and safe crypto wallet');
   });
   await ok('le choix du visiteur est retenu : FR puis rechargement = français, titre avec sa partie en couleur', async () => {
-    await page.click('[data-lang="fr"]:visible'); await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(800);
+    await page.goto(url + 'welcome/index.html?lang=fr'); await page.waitForTimeout(600); await page.reload(); await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => document.documentElement.lang), 'fr');
     assert.equal(await page.locator('h1:visible em').innerText(), 'simple et sûr.');
   });

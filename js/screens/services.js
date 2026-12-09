@@ -26,7 +26,7 @@ Object.assign(TR.en, {
   'sv.st.sent':'Sent','sv.st.wait':'In progress','sv.st.done':'Confirmed',
   'sv.s.PENDING':'In progress','sv.s.CONFIRMED':'Confirmed','sv.s.REFUSED':'Declined','sv.s.CANCELLED':'Cancelled',
   'sv.t.confirmed':'Request confirmed','sv.t.refused':'Request declined','sv.t.cancelled':'Request cancelled','sv.t.sent':'Request sent',
-  'sv.cc.CI':'Côte d’Ivoire','sv.cc.SN':'Senegal','sv.cc.ML':'Mali',
+  'sv.cc.CI':'Côte d’Ivoire','sv.cc.SN':'Senegal','sv.cc.ML':'Mali','sv.cc.NG':'Nigeria','sv.cc.US':'United States',
   'sv.e.invalid_phone':'Enter a valid number.','sv.e.invalid_country':'Choose a country.','sv.e.invalid_card':'Enter the name of the card.','sv.e.invalid_amount':'Enter an amount.',
   'sv.e.amount_out_of_range':'This amount is outside the limits for this service.','sv.e.too_many_open':'You already have 5 requests in progress. Wait for one to be confirmed or cancel one.',
   'sv.e.insufficient_balance':'Insufficient balance. Nothing was set aside.','sv.e.services_disabled':'Services are not available right now.','sv.e.kyc_required':'Verify your identity to use services.',
@@ -49,7 +49,7 @@ Object.assign(TR.fr, {
   'sv.st.sent':'Envoyée','sv.st.wait':'En cours','sv.st.done':'Confirmée',
   'sv.s.PENDING':'En cours','sv.s.CONFIRMED':'Confirmé','sv.s.REFUSED':'Refusé','sv.s.CANCELLED':'Annulé',
   'sv.t.confirmed':'Demande confirmée','sv.t.refused':'Demande refusée','sv.t.cancelled':'Demande annulée','sv.t.sent':'Demande envoyée',
-  'sv.cc.CI':'Côte d’Ivoire','sv.cc.SN':'Sénégal','sv.cc.ML':'Mali',
+  'sv.cc.CI':'Côte d’Ivoire','sv.cc.SN':'Sénégal','sv.cc.ML':'Mali','sv.cc.NG':'Nigeria','sv.cc.US':'États-Unis',
   'sv.e.invalid_phone':'Saisissez un numéro valide.','sv.e.invalid_country':'Choisissez un pays.','sv.e.invalid_card':'Saisissez le nom de la carte.','sv.e.invalid_amount':'Saisissez un montant.',
   'sv.e.amount_out_of_range':'Ce montant est hors des limites de ce service.','sv.e.too_many_open':'Vous avez déjà 5 demandes en cours. Attendez qu’une soit confirmée ou annulez-en une.',
   'sv.e.insufficient_balance':'Solde insuffisant. Rien n’a été mis de côté.','sv.e.services_disabled':'Les services ne sont pas disponibles pour le moment.','sv.e.kyc_required':'Vérifiez votre identité pour utiliser les services.',
@@ -72,7 +72,7 @@ Object.assign(TR.ar, {
   'sv.st.sent':'أُرسل','sv.st.wait':'قيد التنفيذ','sv.st.done':'تم التأكيد',
   'sv.s.PENDING':'قيد التنفيذ','sv.s.CONFIRMED':'تم التأكيد','sv.s.REFUSED':'مرفوض','sv.s.CANCELLED':'ملغى',
   'sv.t.confirmed':'تم تأكيد الطلب','sv.t.refused':'تم رفض الطلب','sv.t.cancelled':'تم إلغاء الطلب','sv.t.sent':'تم إرسال الطلب',
-  'sv.cc.CI':'ساحل العاج','sv.cc.SN':'السنغال','sv.cc.ML':'مالي',
+  'sv.cc.CI':'ساحل العاج','sv.cc.SN':'السنغال','sv.cc.ML':'مالي','sv.cc.NG':'نيجيريا','sv.cc.US':'الولايات المتحدة',
   'sv.e.invalid_phone':'أدخل رقمًا صحيحًا.','sv.e.invalid_country':'اختر الدولة.','sv.e.invalid_card':'أدخل اسم البطاقة.','sv.e.invalid_amount':'أدخل مبلغًا.',
   'sv.e.amount_out_of_range':'هذا المبلغ خارج حدود هذه الخدمة.','sv.e.too_many_open':'لديك 5 طلبات قيد التنفيذ. انتظر تأكيد أحدها أو ألغِ أحدها.',
   'sv.e.insufficient_balance':'الرصيد غير كافٍ. لم يُحجز أي مبلغ.','sv.e.services_disabled':'الخدمات غير متاحة حاليًا.','sv.e.kyc_required':'وثّق هويتك لاستخدام الخدمات.',
@@ -91,11 +91,23 @@ const SvcHub = (() => {
     AWASR: { kind: 'BILL', name: 'Awasr', file: 'om-awasr.png', sq: 1 },
     ORANGE_MONEY: { kind: 'MOBILE_MONEY', name: 'Orange Money', file: bl('ci-orange') || 'wiki/ci-orange.png' },
     WAVE: { kind: 'MOBILE_MONEY', name: 'Wave', file: bl('ci-wave') || 'ci-wave.png', sq: 1 },
-    LIKECARD: { kind: 'GIFT_CARD', name: 'Likecard', file: '' }
+    LIKECARD: { kind: 'GIFT_CARD', name: 'Likecard', file: '' },
+    /* Nigeria + transferts internationaux (20.1.1.30) : logos officiels fournis par le propriétaire (Zelle, MoneyGram, Airtel) ; sans fichier = pastille au nom */
+    OPAY: { kind: 'MOBILE_MONEY', name: 'OPay', file: '', cc: ['NG'] },
+    PALMPAY: { kind: 'MOBILE_MONEY', name: 'PalmPay', file: '', cc: ['NG'] },
+    PAGA: { kind: 'MOBILE_MONEY', name: 'Paga', file: '', cc: ['NG'] },
+    MONIEPOINT: { kind: 'MOBILE_MONEY', name: 'Moniepoint', file: '', cc: ['NG'] },
+    KUDA: { kind: 'MOBILE_MONEY', name: 'Kuda', file: '', cc: ['NG'] },
+    MTN_MOMO: { kind: 'MOBILE_MONEY', name: 'MTN MoMo', file: '', cc: ['NG'] },
+    AIRTEL_MONEY: { kind: 'MOBILE_MONEY', name: 'Airtel Money', file: 'ng-airtel.svg', cc: ['NG'] },
+    ZELLE: { kind: 'MOBILE_MONEY', name: 'Zelle', file: 'us-zelle.png', sq: 1, cc: ['US'] },
+    MONEYGRAM: { kind: 'MOBILE_MONEY', name: 'MoneyGram', file: 'mg-moneygram.png', sq: 1, cc: ['US', 'NG', 'CI', 'SN', 'ML'] }
   };
-  const ORDER = ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD'];
+  SV.ORANGE_MONEY.cc = ['CI', 'SN', 'ML']; SV.WAVE.cc = ['CI', 'SN', 'ML'];
+  const ORDER = ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM'];
   const KIND_IC = { BILL: 'doc', MOBILE_MONEY: 'mobile', GIFT_CARD: 'cards' };
-  const CC = { CI: { dial: '225', len: 10, flag: 'ci' }, SN: { dial: '221', len: 9, flag: 'sn' }, ML: { dial: '223', len: 8, flag: 'ml' } };
+  const CC = { CI: { dial: '225', len: 10, flag: 'ci' }, SN: { dial: '221', len: 9, flag: 'sn' }, ML: { dial: '223', len: 8, flag: 'ml' }, NG: { dial: '234', len: 10, flag: 'ng' }, US: { dial: '1', len: 10, flag: 'us' } };
+  const ccOf = svc => ((SV[svc] && SV[svc].cc) || ['CI', 'SN', 'ML']);
   const CODES = ['invalid_phone', 'invalid_country', 'invalid_card', 'amount_out_of_range', 'too_many_open', 'insufficient_balance', 'services_disabled', 'kyc_required', 'invalid_state', 'not_found'];
 
   const S = { list: null, loadErr: false, f: null, busy: false, timer: 0, arm: '', armT: 0 };
@@ -188,7 +200,7 @@ const SvcHub = (() => {
   }
 
   /* ---------- form ---------- */
-  const blank = svc => ({ svc, step: 'form', target: '', country: 'CI', recipient: '', detail: '', amount: '', idem: '', err: {}, ref: '', amt: 0 });
+  const blank = svc => ({ svc, step: 'form', target: '', country: ccOf(svc)[0], recipient: '', detail: '', amount: '', idem: '', err: {}, ref: '', amt: 0 });
   function open(svc) {
     if (!SV[svc]) return;
     S.f = blank(svc);
@@ -204,6 +216,7 @@ const SvcHub = (() => {
     if (kind === 'MOBILE_MONEY') {
       const c = CC[f.country]; if (!c) return { ok: false };
       let d = raw.replace(/[^0-9]/g, '');
+      if (f.country === 'NG' && /^0[0-9]{10}$/.test(d)) d = d.slice(1);       /* 0803… -> 803… (même règle que le serveur) */
       if (d.indexOf(c.dial) === 0 && d.length === c.dial.length + c.len) d = d.slice(c.dial.length);
       if (d.length !== c.len) return { ok: false };
       return { ok: true, value: c.dial + d, show: '+' + c.dial + ' ' + d };
@@ -238,7 +251,7 @@ const SvcHub = (() => {
         errP('target', f.err.target) + '</section>';
     } else if (kind === 'MOBILE_MONEY') {
       fields = '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + E(t('sv.f.country')) + '</h2></div><div class="sv-ctry" role="group" aria-label="' + E(t('sv.f.country')) + '">' +
-        Object.keys(CC).map(k => '<button type="button" class="sv-c' + (f.country === k ? ' on' : '') + '" data-svc-country="' + k + '" aria-pressed="' + (f.country === k) + '"><img src="assets/flags/' + CC[k].flag + '.png" alt="" width="28" height="20" decoding="async"><b>' + E(t('sv.cc.' + k)) + '</b><small class="ltr" dir="ltr">+' + CC[k].dial + '</small></button>').join('') + '</div></section>' +
+        ccOf(f.svc).map(k => '<button type="button" class="sv-c' + (f.country === k ? ' on' : '') + '" data-svc-country="' + k + '" aria-pressed="' + (f.country === k) + '"><img src="assets/flags/' + CC[k].flag + '.png" alt="" width="28" height="20" decoding="async"><b>' + E(t('sv.cc.' + k)) + '</b><small class="ltr" dir="ltr">+' + CC[k].dial + '</small></button>').join('') + '</div></section>' +
         '<section class="omx-card wd-fields"><label for="sv-target">' + E(t('sv.f.mmNum')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true" id="sv-dial">+' + CC[f.country].dial + '</span>' +
         '<input id="sv-target" class="input ltr" dir="ltr" type="tel" inputmode="tel" autocomplete="off" maxlength="18" data-sv-in="target" value="' + E(f.target) + '"></div>' + errP('target', f.err.target) +
         '<label for="sv-rec" class="sv-l2">' + E(t('sv.f.recipient')) + '</label><input id="sv-rec" class="input" maxlength="80" autocomplete="off" data-sv-in="recipient" value="' + E(f.recipient) + '"></section>';

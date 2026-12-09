@@ -1,7 +1,7 @@
 """Site autonome (25/11) : la vitrine welcome/ (français) en UNE page HTML statique, sans script, qui s'ouvre sans serveur
 et se dépose chez n'importe quel hébergeur — c'est elle qui est en ligne sur https://om-wallet.weinc.app/ (Copy Any Design).
 - le choix de langue, le défilé des cours et les onglets de captures (tous en JavaScript) deviennent des parties statiques
-- images incluses dans la page (data: URI) ; avec --linked, liens vers y.dy-toure.workers.dev (page légère, pour WeInc)
+- images incluses dans la page (data: URI) ; avec --linked, liens vers y.amvora.workers.dev (page légère, pour WeInc)
 - chaque texte traduit de la vitrine (data-i) reçoit un id data-w, chaque image un id data-img : modifiables ensuite par id
 - un formulaire de contact remplace le lien mailto (WeInc l'envoie sur l'e-mail du compte du propriétaire)
 Lancer depuis la racine du dépôt :  python3 -I tools/site-autonome.py . sortie.html [--linked]
@@ -11,7 +11,7 @@ import base64, re, sys, pathlib
 repo = pathlib.Path(sys.argv[1]); out = pathlib.Path(sys.argv[2]); LINKED = len(sys.argv) > 3 and sys.argv[3] == '--linked'
 html = (repo / 'welcome/index.html').read_text(encoding='utf-8')
 css = (repo / 'welcome/site.css').read_text(encoding='utf-8')
-APP = 'https://y.dy-toure.workers.dev'
+APP = 'https://y.amvora.workers.dev'
 
 # ---- CSS: Google Fonts instead of self-hosted files; reveal-on-scroll needs JS -> always visible
 css = re.sub(r'@font-face\{[^}]*\}\s*', '', css)

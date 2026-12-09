@@ -13,7 +13,7 @@ FILES = {
  'OM': 'Flag of Oman.svg', 'AE': 'Flag of the United Arab Emirates.svg', 'SA': 'Flag of Saudi Arabia.svg', 'QA': 'Flag of Qatar.svg',
  'KW': 'Flag of Kuwait.svg', 'BH': 'Flag of Bahrain.svg', 'ML': 'Flag of Mali.svg', 'CI': "Flag of Côte d'Ivoire.svg",
  'SN': 'Flag of Senegal.svg', 'MA': 'Flag of Morocco.svg', 'EG': 'Flag of Egypt.svg', 'IN': 'Flag of India.svg',
- 'PK': 'Flag of Pakistan.svg', 'BD': 'Flag of Bangladesh.svg',
+ 'PK': 'Flag of Pakistan.svg', 'BD': 'Flag of Bangladesh.svg', 'NG': 'Flag of Nigeria.svg', 'US': 'Flag of the United States.svg',
 }
 
 import hashlib

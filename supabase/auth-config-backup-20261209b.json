@@ -1,0 +1,5 @@
+{
+ "_note": "Valeurs d avant le changement de sous-domaine (09/12/2026) : site_url et uri_allow_list seulement (rien de secret).",
+ "site_url": "https://y.dy-toure.workers.dev/",
+ "uri_allow_list": "https://y.dy-toure.workers.dev/**,https://y.dy-toure.workers.dev,https://adamdxb2.github.io/Yor-walllet/**,https://yor-wallet.netlify.app/**,https://yor-wallet-yordigitalefinance.vercel.app/,https://yor-wallet-yordigitalefinance.vercel.app/**,https://yor-*-wallet-yordigitalefinance.vercel.app,https://yor-*-wallet-yordigitalefinance.vercel.app/**,https://live-x-digitale.vercel.app/,https://yor-wallet.vercel.app/**,https://yor-wallet.vercel.app,https://amvora-wallet-app.netlify.app/**,https://amvora-wallet-app.netlify.app/"
+}
