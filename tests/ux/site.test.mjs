@@ -38,8 +38,8 @@ async function site(opts = {}){
     assert.ok(await page.locator('a[href="/#/login"]').count() >= 3, 'se connecter : en-tête, accueil, pied de page, fin de page');
     assert.equal(await page.locator('a[href="/"]').count(), 0, '17.4.0: « / » renverrait un nouveau visiteur vers ce site');
     assert.equal(await page.locator('.hero-logo').count(), 0, 'pas de second grand logo avant le titre (le logo est dans l’en-tête)');
-    assert.equal(await page.locator('canvas').count(), 0, 'aucun canevas : vagues SVG statiques');
-    assert.equal(await page.locator('.hx-waves[aria-hidden="true"]').count(), 1, 'vagues décoratives');
+    assert.equal(await page.locator('canvas').count(), 0, 'aucun canevas : décor en SVG / CSS statiques');
+    assert.equal(await page.locator('.hx-waves').count(), 0, '20.1.1.18 : plus de vagues lime (ancienne identité) ; le décor est le halo et l’orbite cobalt');
   });
   await ok('arabe : de droite à gauche, textes et captures en arabe ; choix retenu', async () => {
     await page.click('[data-lang="ar"]:visible'); await page.waitForTimeout(300);
@@ -51,8 +51,8 @@ async function site(opts = {}){
     await page.click('[data-lang="en"]:visible'); await page.waitForTimeout(200);
     assert.match((await page.locator('h1:visible').innerText()).replace(/\s+/g, ' '), /Your crypto wallet, simple and safe/);
   });
-  await ok('identité verre Amvora (20.1.1.11 : teal et encre admis, pas de bleu) : aucune couleur bleue dessinée par la feuille de style, thème clair, marque « Arche », icône actuelle', async () => {
-    const blues = await page.evaluate(() => {
+  await ok('identité « Amvora 26 » (20.1.1.18 : bleu nuit et cobalt ; plus de lime, de jaune ni de teal d’avant) : aucune ancienne couleur dessinée par la feuille de style, fond #F2F5FB, marque « Arche », icône actuelle', async () => {
+    const old = await page.evaluate(() => {
       const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; return [h, s, l]; };
       const bad = new Set();
       for (const el of document.querySelectorAll('body, body *')) {
@@ -60,17 +60,19 @@ async function site(opts = {}){
         for (const prop of ['color', 'backgroundColor', 'borderTopColor', 'outlineColor']) {
           const m = String(cs[prop]).match(/rgba?\(([^)]+)\)/); if (!m) continue;
           const [r, g, b, a = 1] = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); if (a < 0.2) continue;
-          const [h, s, l] = hsl(r, g, b); if (h >= 215 && h <= 265 && s > 0.28 && l > 0.08 && l < 0.92) bad.add(el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] + ' ' + prop + ' ' + cs[prop]);
+          const [h, s, l] = hsl(r, g, b);
+          /* lime et jaune : teinte 50–100° ; teal d’avant : 168–200° (la menthe des gains, 150–165°, reste permise) */
+          if (((h >= 50 && h <= 100) || (h >= 168 && h <= 200)) && s > 0.4 && l > 0.15 && l < 0.92) bad.add(el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] + ' ' + prop + ' ' + cs[prop]);
         }
-        for (const prop of ['backgroundImage', 'boxShadow']) { if (/rgba?\((?:[0-9]{1,2}|1[0-3][0-9]),\s*(?:1[3-9][0-9]|2[0-4][0-9]),\s*2[0-5][0-9]/.test(cs[prop])) bad.add(el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] + ' ' + prop); }
+        for (const prop of ['backgroundImage', 'boxShadow']) { if (/rgba?\((?:19[0-9]|2[0-2][0-9]),\s*2[3-5][0-9],\s*(?:[0-9]|[1-5][0-9])\b/.test(cs[prop])) bad.add(el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] + ' ' + prop); }
       }
       return [...bad].slice(0, 8);
     });
-    assert.deepEqual(blues, [], 'bleu restant : ' + blues.join(' | '));
-    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(238, 242, 245)');
-    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#EEF2F5');
+    assert.deepEqual(old, [], 'ancienne couleur restante : ' + old.join(' | '));
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(242, 245, 251)');
+    assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#F2F5FB');
     assert.match(await page.locator('.top .brand img').getAttribute('src'), /amvora-logo(-768)?\.webp/);   /* 20.1.1.15 : logo du propriétaire */
-    assert.match(await page.locator('.final-in img').getAttribute('src'), /app-icon\.webp/);
+    assert.match(await page.locator('.final-in img').getAttribute('src'), /amvora-emblem\.webp/);   /* 20.1.1.18 : l’emblème du logo « Solo Leveling » clôt la page (l’icône d’application garde l’ancien rendu) */
     assert.equal(await page.locator('.hx-art .hx-mascot img').count(), 1, 'la mascotte au premier plan');
     assert.equal(await page.locator('.hx-art .hx-wallet').count(), 1, 'un seul aperçu du wallet');
   });
@@ -237,20 +239,22 @@ async function site(opts = {}){
     await ctx.close();
     const rm = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR', serviceWorkers: 'block', reducedMotion: 'reduce' });
     const pr = await rm.newPage(); await pr.route(/binance\.vision/, r => r.abort()); await pr.goto(url + 'welcome/index.html'); await pr.waitForTimeout(80);
-    await ok('mouvement réduit : visuel final tout de suite, aucune intro, vagues visibles', async () => {
+    await ok('mouvement réduit : visuel final tout de suite, aucune intro, halo et orbite visibles', async () => {
       assert.equal(await pr.evaluate(() => document.documentElement.classList.contains('hx-intro')), false);
-      assert.equal(await pr.evaluate(() => getComputedStyle(document.querySelector('.hx-waves')).opacity), '1');
+      assert.equal(await pr.evaluate(() => getComputedStyle(document.querySelector('.hx-orbit')).opacity), '1');   /* 20.1.1.18 : l’orbite cobalt remplace les vagues */
+      assert.equal(await pr.evaluate(() => getComputedStyle(document.querySelector('.hx-art .hx-wallet')).opacity), '1');
       assert.equal(await pr.locator('.hx-skip').isHidden(), true);
     });
     await rm.close();
     const fb = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR', serviceWorkers: 'block' });
     const pf = await fb.newPage(); await pf.route(/binance\.vision/, r => r.abort()); await pf.route(/\.(webp|png|jpe?g)(\?|$)/, r => r.abort());
     await pf.goto(url + 'welcome/index.html?intro=0'); await pf.waitForTimeout(500);
-    await ok('images bloquées : titre, boutons, fond sombre et vagues statiques restent cohérents', async () => {
+    await ok('images bloquées : titre, boutons et fond uni restent cohérents (plus de vagues)', async () => {
       assert.equal(await pf.locator('.hero h1').isVisible(), true);
       assert.equal(await pf.locator('.hx-copy .btn-primary').isVisible(), true);
       assert.equal(await pf.evaluate(() => getComputedStyle(document.querySelector('.hero')).backgroundColor), 'rgba(0, 0, 0, 0)');
-      assert.equal(await pf.locator('.hx-waves').isVisible(), true);
+      assert.equal(await pf.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(242, 245, 251)');   /* 20.1.1.18 : fond uni, halos en CSS (pas d’image) */
+      assert.equal(await pf.locator('.hx-waves').count(), 0, 'plus de vagues lime (ancienne identité)');
     });
     await fb.close();
     const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', serviceWorkers: 'block' });

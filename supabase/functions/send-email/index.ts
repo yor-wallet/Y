@@ -58,9 +58,13 @@ type Lang = "fr" | "en" | "ar";
 // deno-lint-ignore no-explicit-any
 type Row = Record<string, any>;
 
-// OM Wallet palette (application : css/glass.css)
-/* 18.2.0 — the owner's « Reçu et e-mail de confirmation » model: dark header, white card, chartreuse button */
-const SKY = "#E5141B", ON_SKY = "#FFFFFF", SKY_LIGHT = "#E3E3E8", INK = "#0B0B0D", BG = "#F3F3F5", MUTED = "#8A8A93", LINE = "#E8E8EC", DARK = "#121214";
+// Amvora palette (application : css/amvora-26.css)
+/* 20.1.1.18 — Amvora 26, same identity as the application and the site (css/amvora-26.css): night blue + cobalt, the red is only a state (refusal, alert).
+   Contrast (WCAG): muted text 5.05–5.6:1, white on the cobalt button 4.7–5.8:1, ink on white 18:1. */
+const SKY = "#2F55EA", ON_SKY = "#FFFFFF", SKY_LIGHT = "#DCE4F7", INK = "#0B1226", BG = "#F2F5FB", MUTED = "#5B6788", LINE = "#E6EBF5", DARK = "#0B1226";
+const TINT = "#EEF3FF", TINT_LINE = "#D6E0FF", SLATE = "#4A5576", DANGER = "#C7243B", WARN = "#B45309";
+/* the cobalt button: a solid colour first (Outlook ignores gradients), the gradient on top */
+const BTN = `background-color:${SKY};background-image:linear-gradient(135deg,#3F68F5,#2D4FE8)`;
 
 const T: Record<Lang, Row> = {
   fr: {
@@ -232,16 +236,18 @@ function layout(lang: Lang, title: string, intro: string, rows: [string, string]
   const body = rows.map(([k, v]) =>
     `<tr><td style="padding:11px 0;color:${MUTED};font-size:14px;text-align:${al};border-bottom:1px solid ${LINE}">${esc(k)}</td>` +
     `<td style="padding:11px 0;color:${INK};font-size:14px;font-weight:700;text-align:${ar};border-bottom:1px solid ${LINE}${wrap(v)}" dir="auto">${esc(v)}</td></tr>`).join("");
-  const logo = APP_URL ? `<img src="${esc(APP_URL)}/assets/amvora/icons/icon-192.png" width="38" height="38" alt="" style="display:inline-block;width:38px;height:38px;border-radius:9px;vertical-align:middle;border:0">` : "";
+  /* 20.1.1.18 — the Amvora emblem (PNG: WebP is not read by every mail client), 57 x 44 pt, drawn for the night-blue band */
+  const logo = APP_URL ? `<img src="${esc(APP_URL)}/assets/brand/amvora-mail-logo.png" width="57" height="44" alt="" style="display:inline-block;width:57px;height:44px;vertical-align:middle;border:0">` : "";
   const font = lang === "ar" ? "'IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,'Geeza Pro',Arial,sans-serif" : "Satoshi,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   return `<!doctype html><html lang="${lang}" dir="${t.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>` +
     `<body style="margin:0;background:${BG};font-family:${font}" dir="${t.dir}">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG}"><tr><td align="center" style="padding:28px 12px">` +
-    `<table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid ${SKY_LIGHT}" cellpadding="0" cellspacing="0">` +
-    `<tr><td style="background:${DARK};padding:20px 24px;text-align:${al}">${logo}` +
-    `<span style="color:#F4F6FB;font-size:15px;font-weight:800;letter-spacing:3px;margin:0 12px;vertical-align:middle;font-family:Satoshi,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">AMVORA</span></td></tr>` +
+    `<table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:22px;overflow:hidden;border:1px solid ${SKY_LIGHT};box-shadow:0 10px 32px rgba(20,34,90,.10)" cellpadding="0" cellspacing="0">` +
+    `<tr><td style="background:${DARK};padding:16px 24px;text-align:${al}">${logo}` +
+    `<span style="color:#F4F6FB;font-size:15px;font-weight:800;letter-spacing:4px;margin:0 12px;vertical-align:middle;font-family:Satoshi,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">AMVORA</span></td></tr>` +
+    `<tr><td style="height:4px;line-height:4px;font-size:0;background-color:#3F68F5;background-image:linear-gradient(90deg,#3F68F5,#7A4DFF)">&nbsp;</td></tr>` +
     `<tr><td style="padding:30px 24px 26px;text-align:${al}"><h1 style="margin:0 0 14px;font-size:26px;line-height:1.25;font-weight:800;color:${INK}">${esc(title)}</h1>` +
-    (intro ? `<p style="margin:0 0 22px;font-size:16px;line-height:1.6;color:#55555E">${esc(intro)}</p>` : "") +
+    (intro ? `<p style="margin:0 0 22px;font-size:16px;line-height:1.6;color:${SLATE}">${esc(intro)}</p>` : "") +
     (rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${body}</table>` : "") +
     extraHtml + `</td></tr></table>` +
     `<table role="presentation" width="100%" style="max-width:560px" cellpadding="0" cellspacing="0"><tr><td style="padding:16px 24px 0;font-size:12px;line-height:1.7;color:${MUTED};text-align:${al}">` +
@@ -257,17 +263,17 @@ const RC: Record<Lang, { subject: string; title: string; body: string; ref: stri
 function confirmedMail(lang: Lang, ref: string, msg = ""): Built {
   const c = RC[lang], t = T[lang], al = t.dir === "rtl" ? "right" : "left", ar = t.dir === "rtl" ? "left" : "right";
   const url = `${APP_URL}/#/receipt/${encodeURIComponent(ref)}`;
-  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F2F4;border-radius:10px"><tr>` +
-    `<td style="padding:15px 16px;font-size:14px;color:#8A8A93;text-align:${al}">${esc(c.ref)}</td>` +
+  const box = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${TINT};border:1px solid ${TINT_LINE};border-radius:12px"><tr>` +
+    `<td style="padding:15px 16px;font-size:14px;color:${MUTED};text-align:${al}">${esc(c.ref)}</td>` +
     `<td style="padding:15px 16px;font-size:14px;font-weight:800;color:${INK};text-align:${ar}" dir="ltr">${esc(ref)}</td></tr></table>`;
-  const btn = `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
+  const btn = `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;${BTN};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:12px;font-size:16px">${esc(c.btn)}</a></p>` +
     `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(c.note)}</p>`;
   /* 18.2.1 (owner): a credit transfer keeps the owner's message with the TID, in its own box above the reference */
-  const note = msg ? `<p style="margin:0 0 18px;padding:14px 16px;border-radius:10px;background:#FDECEC;border:1px solid #F7C9C9;color:${INK};font-size:15px;line-height:1.7;font-weight:700;text-align:${al}" dir="${t.dir}">${esc(msg)}</p>` : "";
+  const note = msg ? `<p style="margin:0 0 18px;padding:14px 16px;border-radius:12px;background:${TINT};border:1px solid ${TINT_LINE};color:${INK};font-size:15px;line-height:1.7;font-weight:700;text-align:${al}" dir="${t.dir}">${esc(msg)}</p>` : "";
   return { subject: c.subject, html: layout(lang, c.title, c.body, [], note + box + btn), text: [c.title, "", c.body, "", ...(msg ? [msg.replace(/[\u2066\u2069]/g, ""), ""] : []), `${c.ref} : ${ref}`, "", `${c.btn} : ${url}`, c.note, "", "Amvora"].join("\n") };
 }
-const button = (label: string) => APP_URL ? `<p style="margin:24px 0 0;text-align:center"><a href="${esc(APP_URL)}" style="display:inline-block;background:${SKY};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 40px;border-radius:10px;font-size:16px">${esc(label)}</a></p>` : "";
-const rewardBox = (text: string) => `<div style="margin:0 0 18px;padding:14px 16px;border-radius:14px;background:#F2F2F4;border:1px solid #DDE2D6;color:${INK};font-size:15px;font-weight:700;line-height:1.5">${esc(text)}</div>`;
+const button = (label: string) => APP_URL ? `<p style="margin:24px 0 0;text-align:center"><a href="${esc(APP_URL)}" style="display:inline-block;${BTN};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 40px;border-radius:12px;font-size:16px">${esc(label)}</a></p>` : "";
+const rewardBox = (text: string) => `<div style="margin:0 0 18px;padding:14px 16px;border-radius:14px;background:${TINT};border:1px solid ${TINT_LINE};color:${INK};font-size:15px;font-weight:700;line-height:1.5">${esc(text)}</div>`;
 const textOf = (title: string, lines: string[]) => [title, "", ...lines, "", "Amvora"].join("\n");
 
 const AR_COUNTRIES = ["OM", "AE", "SA", "QA", "KW", "BH", "EG", "JO", "LB", "IQ", "SY", "YE", "MA", "DZ", "TN", "LY", "SD", "PS", "MR"];
@@ -324,9 +330,9 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     else if (!tp && p.note) rows.push([t.f.note, String(p.note)]);
     rows.push([t.f.date, when(String(p.created_at ?? log.created_at), lang)]);
     const url = (tok: string) => `${APP_URL}/admin-action#t=${tok}`;
-    const btn = (label: string, color: string, tok: string) => `<a href="${esc(url(String(tok)))}" style="display:inline-block;margin:6px;background:${color};color:#fff;text-decoration:none;font-weight:800;padding:13px 22px;border-radius:14px;font-size:15px">${esc(label)}</a>`;
-    const extra = `<div style="margin:24px 0 0;text-align:center">${btn(t.act.confirm, "#E5141B", tk.confirm)}${btn(t.act.reject, "#55555E", tk.reject)}${btn(t.act.pause, "#F79009", tk.pause)}</div>` +
-      `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#8A8A93">${esc(t.act.expires)}</p>`;
+    const btn = (label: string, color: string, tok: string) => `<a href="${esc(url(String(tok)))}" style="display:inline-block;margin:6px;background:${color};color:#fff;text-decoration:none;font-weight:800;padding:13px 22px;border-radius:12px;font-size:15px">${esc(label)}</a>`;
+    const extra = `<div style="margin:24px 0 0;text-align:center">${btn(t.act.confirm, SKY, tk.confirm)}${btn(t.act.reject, DANGER, tk.reject)}${btn(t.act.pause, WARN, tk.pause)}</div>` +
+      `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(t.act.expires)}</p>`;
     const a = tp ? t.tu.act : t.act, intro = tp ? t.tu.act.intro(amt, operatorName(tp.operator), fmtOmanPhone(tp.phone)) : t.act.intro(amt);
     return { subject: a.subject(dispId(p.reference)), html: layout(lang, a.title, intro, rows, extra),
       text: textOf(a.title, [intro, "", ...rows.map(([k, v]) => `${k} : ${v}`), "", `${t.act.confirm} : ${url(String(tk.confirm))}`, `${t.act.reject} : ${url(String(tk.reject))}`, `${t.act.pause} : ${url(String(tk.pause))}`, "", t.act.expires]) };
@@ -405,8 +411,8 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     if (debit.balance_after != null) rows.push([t.bl.bal, money(debit.balance_after, "OMR", lang)]);
     const c = RC[lang], al = t.dir === "rtl" ? "right" : "left", url = `${APP_URL}/#/receipt/${encodeURIComponent(ref)}`;
     // 20.1.0 — the owner's note on delivery times, in the language of the e-mail (Arabic for the administrator): the payment is made, the operator's confirmation is awaited
-    const noteBox = `<div style="margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#F2F2F4;border:1px solid #DDE2D6;color:${INK};font-size:14px;line-height:1.75">${esc(t.bl.note)}</div>`;
-    const btn = noteBox + `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;background:${SKY};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:10px;font-size:16px">${esc(c.btn)}</a></p>` +
+    const noteBox = `<div style="margin:18px 0 0;padding:14px 16px;border-radius:14px;background:${TINT};border:1px solid ${TINT_LINE};color:${INK};font-size:14px;line-height:1.75">${esc(t.bl.note)}</div>`;
+    const btn = noteBox + `<p style="margin:22px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;${BTN};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 46px;border-radius:12px;font-size:16px">${esc(c.btn)}</a></p>` +
       `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${esc(c.note)}</p>`;
     const line = t.bl.line(op, amt);
     return { subject: t.bl.subject(ref), html: layout(lang, t.bl.title, line, rows, btn),
@@ -479,7 +485,7 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
   if (type.startsWith("SEC_")) {
     const pair = t.sec[type];
     if (!pair) return { skip: "unknown_security_type" };
-    const extra = `<p style="margin:20px 0 0;font-size:14px;color:#A30008">${esc(t.sec.warn)} <a href="mailto:${REPLY_TO}" style="color:#A30008">${REPLY_TO}</a></p>`;
+    const extra = `<p style="margin:20px 0 0;font-size:14px;color:${DANGER}">${esc(t.sec.warn)} <a href="mailto:${REPLY_TO}" style="color:${DANGER}">${REPLY_TO}</a></p>`;
     let intro = pair[1];
     if (type === "SEC_EMAIL_CHANGED" && log.payload?.new_email) intro += ` (${log.payload.new_email}).`;
     return { subject: pair[0], html: layout(lang, pair[0], intro, [], extra) };

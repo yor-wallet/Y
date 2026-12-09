@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Amvora — Simple and safe crypto wallet</title>
 <meta name="description" content="Amvora: your crypto wallet in Arabic, English and French. A personal deposit address with its QR code, swaps at a server-fixed price, live markets, withdrawals to a bank or in crypto.">
-<meta name="theme-color" content="#EEF2F5">
+<meta name="theme-color" content="#F2F5FB">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://y.dy-toure.workers.dev/welcome">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
@@ -28,13 +29,10 @@
 <link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin media="(min-width:641px)">
 <link rel="preload" href="/assets/fonts/satoshi-900.woff2" as="font" type="font/woff2" crossorigin media="(max-width:640px)">
 <script>(function(){var d=document.documentElement,l=(new URLSearchParams(location.search).get("lang")||"").slice(0,2);if(!/^(en|fr|ar)$/.test(l)){try{l=localStorage.getItem("omw.site.lang")||""}catch(e){l=""}}if(l==="ar"){d.lang="ar";d.dir="rtl"}else if(l==="fr"){d.lang="fr"}})()</script>
+<script>(function(){var d=document.documentElement,m=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(!m){try{m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){m="light"}}d.setAttribute("data-theme",m);var c=document.querySelector('meta[name="theme-color"]');if(c)c.content=m==="dark"?"#070A13":"#F2F5FB"})()</script>
 <link rel="stylesheet" href="/css/dyt-fonts.css">
 <link rel="stylesheet" href="/css/dyt-mq.css">
 <link rel="stylesheet" href="/welcome/site.css">
-<link rel="stylesheet" href="/css/dyt-ios26.css">
-<link rel="stylesheet" href="/css/apple.css">
-<link rel="stylesheet" href="/css/amvora-glass.css">
-<link rel="stylesheet" href="/welcome/amvora-glass.css">
 <link rel="stylesheet" href="/css/amvora-logo.css">
 <script>(function(){try{var d=document.documentElement,s=sessionStorage;if(matchMedia("(prefers-reduced-motion: reduce)").matches||matchMedia("(max-width:640px)").matches||/[?&]intro=0/.test(location.search))return;if(!/[?&]intro=1/.test(location.search)){if(s.getItem("dyt_intro2")==="1")return;s.setItem("dyt_intro2","1")}d.className+=" hx-intro"}catch(e){}})()</script>
 </head>
@@ -56,7 +54,7 @@
       <h1 class="mq-h1" style="margin-top:8px!important" data-i="hero.title" data-html>Your crypto wallet, <em>simple and safe.</em></h1>
       <p class="mq-lead" style="margin-top:8px!important" data-i="hero.lead">Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.</p>
       <div class="mq-mascot" aria-hidden="true">
-        <div class="mq-art"><img src="/welcome/img/dyt-mascotte-portrait.webp" alt="" width="625" height="795" fetchpriority="high" decoding="async"></div>
+        <div class="mq-art"><img src="/assets/brand/amvora-emblem.webp" alt="" width="1032" height="802" fetchpriority="high" decoding="async"></div>
         <div class="mq-float mq-f1"><span class="mq-dot"></span><span data-i="fl.live">Live prices</span></div>
         <div class="mq-float mq-f2"><span class="mq-ok"><svg class="mq-i" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5 10 17l9-10"/></svg></span><span data-i="fl.ok">Swap confirmed</span></div>
         <div class="mq-float mq-f3"><span data-i="fl.fee">Swap fees</span> <b class="mq-num" style="color:var(--accent)!important">0%</b></div>
@@ -96,7 +94,6 @@
 <main id="main">
   <!-- HERO (cahier des charges Amvora : deux actions, mascotte en premier plan, un seul aperçu du wallet, vagues décoratives) -->
   <section class="hero" id="hero">
-    <svg class="hx-waves" aria-hidden="true" focusable="false" viewBox="0 0 1440 480" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="hxw" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#c4ef1c" stop-opacity="0"/><stop offset=".18" stop-color="#c4ef1c" stop-opacity=".11"/><stop offset=".6" stop-color="#d0f51d" stop-opacity=".33"/><stop offset=".83" stop-color="#d5fa31" stop-opacity=".69"/><stop offset="1" stop-color="#bddf27" stop-opacity=".08"/></linearGradient></defs><g fill="none" stroke="url(#hxw)" vector-effect="non-scaling-stroke"><path d="M-20 337C166 279 251 286 407 329s219 67 361 3c136-62 221-157 389-103 106 35 194 88 303 44" stroke-width="2"/><path d="M-20 390c166-75 310-58 454-20s249 58 386-9c152-74 221-126 361-75 103 36 191 65 279 30" stroke-width="1.2" opacity=".72"/><path d="M-20 304c130-56 275-51 440-14 163 37 215 57 350-4 144-65 218-146 360-106 100 29 217 95 330 47" opacity=".5"/></g></svg>
     <div class="wrap hx-in">
       <div class="hx-copy">
         <p class="eyebrow"><span class="hx-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Your account in minutes</span></p>
@@ -111,10 +108,10 @@
       </div>
       <div class="hx-art">
         <div class="hx-halo" aria-hidden="true"></div>
-        <svg class="hx-orbit" aria-hidden="true" focusable="false" viewBox="0 0 400 300"><path d="M36 214C-6 170 70 96 190 54s214-34 200 14" fill="none" stroke="#D0F51D" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/><path d="M382 64c2 10 8 15 18 16-10 2-16 7-18 18-2-11-8-16-18-18 10-1 16-6 18-16z" fill="#E7FF76" transform="translate(-8 -4)"/></svg>
+        <svg class="hx-orbit" aria-hidden="true" focusable="false" viewBox="0 0 400 300"><path d="M36 214C-6 170 70 96 190 54s214-34 200 14" fill="none" stroke="#6D8DFF" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/><path d="M382 64c2 10 8 15 18 16-10 2-16 7-18 18-2-11-8-16-18-18 10-1 16-6 18-16z" fill="#BBCBFF" transform="translate(-8 -4)"/></svg>
         <figure class="hx-wallet"><img data-shot="home" src="/welcome/img/home-fr.webp" alt="" width="300" height="650" loading="lazy" decoding="async"><figcaption data-i="hero.sample">Preview · Sample data</figcaption></figure>
-        <figure class="hx-mascot"><picture><source media="(max-width:640px)" srcset="/welcome/img/dyt-mascotte-portrait.webp" width="625" height="795"><img src="/welcome/img/dyt-mascotte-crop.webp" alt="" width="750" height="1386" fetchpriority="high" decoding="async"></picture></figure>
-        <div class="hx-float f1"><span class="hx-dot" aria-hidden="true"></span><span data-i="fl.live">Live prices</span></div><div class="hx-float f2"><span class="hx-ok" aria-hidden="true">✓</span><span data-i="fl.ok">Swap confirmed</span></div><div class="hx-float f3"><span data-i="fl.fee">Swap fees</span> <b class="num">0%</b></div>
+        <figure class="hx-mascot"><img src="/assets/brand/amvora-emblem.webp" alt="" width="1032" height="802" fetchpriority="high" decoding="async"></figure>
+        <div class="hx-float f1"><span class="hx-dot" aria-hidden="true"></span><span data-i="fl.live">Live prices</span></div><div class="hx-float f2"><span class="hx-ok" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 12.5l4 4L18.5 8"/></svg></span><span data-i="fl.ok">Swap confirmed</span></div><div class="hx-float f3"><span data-i="fl.fee">Swap fees</span> <b class="num">0%</b></div>
         <button type="button" class="hx-skip" hidden data-i="hero.skip">Skip intro</button>
       </div>
     </div>
@@ -252,7 +249,7 @@
   <!-- FINAL CTA -->
   <section class="final">
     <div class="wrap final-in">
-      <img src="/welcome/img/app-icon.webp" alt="" width="96" height="96" decoding="async">
+      <img src="/assets/brand/amvora-emblem.webp" alt="" width="1032" height="802" loading="lazy" decoding="async">
       <h2 data-i="fn.title">Ready to start?</h2>
       <p data-i="fn.p">Create your account in a few minutes.</p>
       <div class="ctas center"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Create account</a><a class="btn btn-ghost" href="/#/login" data-i="cta.login">Sign in</a></div>

@@ -69,7 +69,7 @@ function applyTheme(mode){
   document.documentElement.setAttribute('data-theme', eff);
   document.documentElement.setAttribute('data-tone', eff === 'dark' ? 'night' : 'day');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', eff === 'dark' ? '#000000' : '#EEF2F5');   /* 20.1.0: the white theme */
+  if (meta) meta.setAttribute('content', eff === 'dark' ? '#070A13' : '#F2F5FB');   /* 20.1.1.18: « Amvora 26 » — bleu nuit / blanc bleuté (css/amvora-26.css : --n-bg) */
   /* « Système » suit le téléphone en direct (nuit / jour), sans recharger */
   if (!_themeMq && window.matchMedia){
     try {

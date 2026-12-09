@@ -5,40 +5,39 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0B0A07">
+<meta name="theme-color" content="#070A13">
 <title>Amvora · Admin</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon-180.png">
 <style>
-/* 15.2.0 — black and yellow, like the app (the page keeps its logic untouched: only colours changed) */
-:root{--ink:#F5F3EE;--ink2:#BDB9AC;--sky:#FFC800;--ok:#0ECB81;--bad:#FF5A6E;--warn:#FFB020;--bg:#0B0A07;--card:#17160F;--line:#2F2D26;--on:#14110A;color-scheme:dark}
+/* 20.1.1.18 — « Amvora 26 » : bleu nuit et cobalt, à plat, comme l'application (la logique de la page ne bouge pas : seules les couleurs changent) */
+:root{--ink:#F4F7FF;--ink2:#AAB6CF;--sky:#8FAAFF;--ok:#2BD99F;--bad:#FF6B7D;--warn:#F7C04A;--bg:#070A13;--card:#0E1426;--line:rgba(255,255,255,.12);--field:#151D35;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{font:16px/1.55 -apple-system,"Segoe UI",Roboto,"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 50% -12%,rgba(255,200,0,.20),transparent 65%),var(--bg);padding:24px 16px;display:flex;justify-content:center}
+body{font:16px/1.55 -apple-system,"Segoe UI",Roboto,"IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 50% -12%,rgba(63,104,245,.34),transparent 65%),var(--bg);padding:24px 16px;display:flex;justify-content:center}
 main{width:100%;max-width:460px}
 .brand{display:flex;align-items:center;gap:10px;margin:8px 0 18px;font-weight:800;font-size:20px}
 .brand img{width:36px;height:36px;border-radius:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 22px 44px -24px rgba(0,0,0,.9)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
 h1{margin:0 0 6px;font-size:22px;line-height:1.25}
 p{margin:0 0 14px;color:var(--ink2)}
 dl{margin:16px 0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
 dt{color:var(--ink2);font-size:14px}
 dd{margin:0;font-weight:700;font-size:14px;text-align:end;overflow-wrap:anywhere}
-textarea{width:100%;min-height:76px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;font:inherit;color:var(--ink);background:#0F0E0B;resize:vertical}
+textarea{width:100%;min-height:76px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:14px;font:inherit;color:var(--ink);background:var(--field);resize:vertical}
 textarea:focus-visible,button.go:focus-visible,a.app:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
-button.go{display:block;width:100%;min-height:54px;border:0;border-radius:999px;color:var(--on);font:inherit;font-weight:800;font-size:17px;cursor:pointer;background:var(--sky);transition:transform .12s,opacity .12s}
+button.go{display:block;width:100%;min-height:54px;border:0;border-radius:999px;color:#fff;font:inherit;font-weight:800;font-size:17px;cursor:pointer;background:linear-gradient(135deg,#3F68F5,#2D4FE8);transition:transform .12s,opacity .12s}
 button.go:active{transform:scale(.975);opacity:.9}
 button.go[disabled]{opacity:.55;cursor:default;transform:none}
-button.go.CONFIRM{background:var(--ok)}button.go.REJECT{background:var(--bad)}button.go.PAUSE{background:var(--warn)}
+button.go.CONFIRM{background:var(--ok);color:#03231A}button.go.REJECT{background:var(--bad);color:#2C0610}button.go.PAUSE{background:var(--warn);color:#2A1D00}
 .msg{margin:14px 0 0;padding:12px 14px;border-radius:14px;font-weight:700}
-.msg.ok{background:#0E2E23;color:#0ECB81}.msg.err{background:#35151B;color:#FF8A98}.msg.info{background:#2B2410;color:#FFD84A}
+.msg.ok{background:rgba(43,217,159,.15);color:var(--ok)}.msg.err{background:rgba(255,107,125,.15);color:#FF8A98}.msg.info{background:rgba(96,136,255,.16);color:var(--sky)}
 a.app{display:block;margin-top:16px;text-align:center;color:var(--sky);font-weight:700;text-decoration:none;min-height:44px;line-height:44px}
-.spin{display:inline-block;width:18px;height:18px;border:3px solid #3A3727;border-top-color:var(--sky);border-radius:50%;animation:r .8s linear infinite;vertical-align:middle}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #2A3558;border-top-color:var(--sky);border-radius:50%;animation:r .8s linear infinite;vertical-align:middle}
 @keyframes r{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}button.go{transition:none}}
-</style>
+@media (prefers-reduced-motion:reduce){.spin{animation:none}button.go{transition:none}}</style>
 </head>
 <body>
 <main>

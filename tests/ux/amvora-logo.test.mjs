@@ -13,7 +13,10 @@ const ok = (name, fn) => Promise.resolve().then(fn).then(() => console.log('  ok
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const SRC = 'brand/originals/amvora-logo-owner-20261207.png';
 
-await ok('2D propre (09/12) : mêmes contours que le fichier du propriétaire, aplats seulement (peu de couleurs), fond et creux transparents, texte du cartouche opaque', () => {
+await ok('logo 2D style Solo Leveling (08–09/12) : même composition que le fichier du propriétaire, fond transparent, A et cartouche présents', () => {
+  /* 20.1.1.18 — le propriétaire a autorisé à redessiner les formes (« tu peux redessiner les formes si c'est pour un meilleur résultat ») et choisi le style
+     Solo Leveling : lettres en cristal lumineux, orbite et étoile. Les contours ne sont donc plus identiques à son fichier (ancienne exigence : 95 %), mais la
+     COMPOSITION reste la sienne (A + orbite au-dessus, AMVORA, TECHNOLOGIES, devise, cartouche « AMT ») et le fond reste transparent. */
   assert.ok(fs.existsSync(SRC));
   const py = [
     "from PIL import Image", "import sys",
@@ -21,18 +24,16 @@ await ok('2D propre (09/12) : mêmes contours que le fichier du propriétaire, a
     "A=b.getchannel('A'); k=b.size[0]/1536",
     "ao=a.resize(b.size,Image.LANCZOS); wo=[1 if min(p)<235 else 0 for p in ao.getdata()]; ob=[1 if v>128 else 0 for v in A.getdata()]",
     "inter=sum(1 for x,y in zip(wo,ob) if x and y); print(round(inter/max(1,sum(ob)),3))",
-    "cols=set(p[:3] for p,v in zip(b.getdata(),A.getdata()) if v==255); print(len(cols))",
-    "print(A.getpixel((4,4)), A.getpixel((int(760*k),int(709*k))), max(A.getpixel((int(x*k),int(y*k))) for x in range(560,1170,4) for y in range(870,905,3)), A.getpixel((int(640*k),int(300*k))))"
+    "box=A.crop((int(520*k),int(60*k),int(1016*k),int(640*k))); px=list(box.getdata()); print(round(sum(1 for v in px if v>=200)/len(px),3))",
+    "print(A.getpixel((4,4)), max(A.getpixel((int(x*k),int(y*k))) for x in range(560,1170,4) for y in range(870,905,3)))"
   ].join('\n');
-  const [sz, overlap, ncol, alphas] = child_process.execFileSync('python3', ['-I', '-c', py, SRC, 'assets/brand/amvora-logo.webp'], { encoding: 'utf8' }).trim().split('\n');
+  const [sz, overlap, aShare, alphas] = child_process.execFileSync('python3', ['-I', '-c', py, SRC, 'assets/brand/amvora-logo.webp'], { encoding: 'utf8' }).trim().split('\n');
   assert.equal(sz, '1536 1024 1536 1024');
-  assert.ok(Number(overlap) > .95, 'the flat logo no longer follows the owner’s shapes (' + overlap + ')');
-  assert.ok(Number(ncol) <= 12, 'not flat: ' + ncol + ' colours');
-  const [corner, counter, pillText, aBody] = alphas.split(' ').map(Number);
+  assert.ok(Number(overlap) > .40, 'the redrawn logo no longer follows the owner’s composition (' + overlap + ')');
+  assert.ok(Number(aShare) > .2, 'the letter A is not solid enough (' + aShare + ')');
+  const [corner, pillText] = alphas.split(' ').map(Number);
   assert.equal(corner, 0, 'white background still there');
-  assert.equal(counter, 0, 'the inside of the O of TECHNOLOGIES is still white');
-  assert.equal(pillText, 255, 'the white text of the black cartouche must stay');
-  assert.equal(aBody, 255, 'the A must stay opaque');
+  assert.equal(pillText, 255, 'the text of the AMT cartouche must stay opaque');
 });
 await ok('plus aucune trace de l’ancienne marque dans ce qui est servi (pages, styles, scripts, précache)', () => {
   for (const f of ['index.html', 'js/app.js', 'css/app.css', 'sw.js', 'welcome/index.html'])

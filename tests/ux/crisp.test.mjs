@@ -1,7 +1,7 @@
 /* 20.1.1.2 — netteté « 4K » (demande du propriétaire, 06/12/2026) : sur un téléphone à 3 pixels par point (iPhone Pro, Android haut de gamme),
    - le graphique du Spot est dessiné à la densité de l'écran (3x), pas agrandi depuis 2x ;
    - chaque image matricielle des écrans principaux a au moins 3 pixels par point affiché (les SVG sont nets par nature) ;
-   - l'icône de l'application montrée par la vitrine (96 points) a au moins 288 pixels.
+   - les images de la vitrine (captures de téléphone, logo) ont au moins 2 pixels par point (20.1.1.18 : vitrine refaite, plus d'icône de 96 points).
    Seule exception mesurée : le portrait de la mascotte de la vitrine, dont l'original du propriétaire ne fait que 750 pixels de large. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -49,16 +49,27 @@ const rasters = page => page.evaluate(async () => {
   assert.deepEqual(logs.filter(l => /PAGEERROR/.test(l)), []);
   await ctx.close();
 }
-await ok('vitrine : l’icône de l’application (96 points) a au moins 288 pixels', async () => {
-  const b = fs.readFileSync('welcome/img/app-icon.webp');
-  assert.equal(b.toString('ascii', 0, 4) + b.toString('ascii', 8, 12), 'RIFFWEBP');
-  const html = fs.readFileSync('welcome/index.html', 'utf8'); assert.match(html, /app-icon\.webp" alt="" width="96" height="96"/);
-  /* VP8X (extended) or VP8L (lossless) or VP8 (lossy) header: read the canvas width */
-  const kind = b.toString('ascii', 12, 16); let w;
-  if (kind === 'VP8X') w = 1 + b.readUIntLE(24, 3);
-  else if (kind === 'VP8L') w = 1 + (b.readUInt32LE(21) & 0x3FFF);
-  else w = b.readUInt16LE(26) & 0x3FFF;
-  assert.ok(w >= 288, 'largeur ' + w);
+await ok('vitrine : chaque image matricielle a au moins 2 pixels par point (captures de téléphone, logo)', async () => {
+  /* 20.1.1.18 — la vitrine est refaite (plus d'icône d'application de 96 points) : on contrôle chaque <img> .webp / .png de welcome/index.html dont la largeur
+     déclarée est celle d'affichage (≤ 400 points). Les grandes illustrations (l'emblème, 1032 px) sont dimensionnées par la feuille de style, pas par l'attribut. */
+  const pxWidth = f => {
+    const b = fs.readFileSync(f);
+    if (b.toString('ascii', 1, 4) === 'PNG') return b.readUInt32BE(16);
+    assert.equal(b.toString('ascii', 0, 4) + b.toString('ascii', 8, 12), 'RIFFWEBP', f);
+    const kind = b.toString('ascii', 12, 16);
+    return kind === 'VP8X' ? 1 + b.readUIntLE(24, 3) : kind === 'VP8L' ? 1 + (b.readUInt32LE(21) & 0x3FFF) : b.readUInt16LE(26) & 0x3FFF;
+  };
+  const html = fs.readFileSync('welcome/index.html', 'utf8');
+  const imgs = [...html.matchAll(/<img\b[^>]*\bsrc="([^"]+\.(?:webp|png))"[^>]*\bwidth="(\d+)"/g)].map(m => ({ src: m[1].replace(/^\//, ''), pt: Number(m[2]) }));
+  assert.ok(imgs.length >= 4, 'images not found: ' + imgs.length);
+  let checked = 0;
+  for (const { src, pt } of imgs){
+    if (pt > 400) continue;
+    assert.ok(fs.existsSync(src), 'missing ' + src);
+    const w = pxWidth(src); checked++;
+    assert.ok(w >= 2 * pt, src + ' : ' + w + ' px pour ' + pt + ' points');
+  }
+  assert.ok(checked >= 3, 'too few images checked: ' + checked);
 });
 await browser.close(); srv.close();
 console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);

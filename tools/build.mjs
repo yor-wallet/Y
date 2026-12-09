@@ -19,13 +19,17 @@ const local = re => [...src.matchAll(re)].map(m => m[1]).filter(u => !/^https?:/
 const jsFiles = local(/<script src="([^"]+)"[^>]*><\/script>/g).filter(u => !u.startsWith('js/vendor/'));
 const cssFiles = local(/<link rel="stylesheet" href="([^"]+)">/g);
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+/* 20.1.1.18 — macros du système de design « Amvora 26 » (css/amvora-26.css) : @P = poids de 3 identifiants (gagne sur toute la pile historique,
+   sans reposer sur un identifiant réel), @D / @L = idem pour le thème sombre / clair. Voir l'en-tête de ce fichier. */
+const PFX = ':is(html,#a):is(html,#b):is(html,#c)';
+const expand = s => s.replace(/@D(?![A-Za-z0-9_-])/g, PFX + '[data-theme="dark"]').replace(/@L(?![A-Za-z0-9_-])/g, PFX + '[data-theme="light"]').replace(/@P(?![A-Za-z0-9_-])/g, PFX);
 
 /* JS */
 const jsIn = jsFiles.map(f => '/* ' + f + ' */\n' + read(f)).join('\n;\n');
 const js = esbuild.transformSync(jsIn, { loader: 'js', minify: true, target: 'es2020', legalComments: 'none', charset: 'utf8' }).code;
 fs.writeFileSync(path.join(ROOT, 'js/app.js'), js);
 /* CSS */
-const cssIn = cssFiles.map(f => '/* ' + f + ' */\n' + read(f).replace(/url\((\.\.\/assets\/)/g, 'url(../assets/')).join('\n');
+const cssIn = cssFiles.map(f => '/* ' + f + ' */\n' + expand(read(f)).replace(/url\((\.\.\/assets\/)/g, 'url(../assets/')).join('\n');
 const css = transform({ filename: 'app.css', code: Buffer.from(cssIn), minify: true }).code.toString();
 fs.writeFileSync(path.join(ROOT, 'css/app.css'), css);
 /* page: the same head and body, the scripts / styles replaced by the two bundles */

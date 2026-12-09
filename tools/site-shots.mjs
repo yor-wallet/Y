@@ -1,5 +1,5 @@
 /* Régénère les captures de la vitrine (welcome/img/{home,markets,spot,swap}-{fr,en,ar}.webp) à partir de l'APPLICATION RÉELLE, telle qu'elle est dessinée
-   aujourd'hui (Noir & Jaune), servie par le banc d'essai (faux serveur de test : prénom, montants et cours sont des DONNÉES D'EXEMPLE, ce que la page dit).
+   aujourd'hui (Amvora 26 : bleu nuit et cobalt), servie par le banc d'essai (faux serveur de test : prénom, montants et cours sont des DONNÉES D'EXEMPLE, ce que la page dit).
    Aucun réseau externe n'est contacté. Lancer depuis la racine du dépôt (Playwright et Pillow requis) :
      NODE_PATH=$(npm root -g) node tools/site-shots.mjs
    Les images sont à 2x (téléphone de 360 × 780 px), réduites à 600 px de large, en WebP. */
@@ -19,7 +19,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const SCREENS = {
   home: async page => { await page.evaluate(() => { try { Runtime.hideBalance = false; } catch (e) {} R.go('home', { force: true }); }); await wait(1500); },
   markets: async page => { await page.evaluate(() => R.go('markets', { force: true })); await wait(1500); },
-  spot: async page => { await page.evaluate(() => R.go('spot', { force: true })); await wait(2200); },
+  spot: async page => { await page.evaluate(() => R.go('spot', { force: true })); await wait(2200); await page.addStyleTag({ content: '.tr-px,.tr-px.up,.tr-px.down,.tr-px.flash,.tr-px.flash2{animation:none!important;background:none!important;color:var(--n-ink,#fff)!important}.tr-out.flash,.tr-out.flash2{animation:none!important}' }); await wait(450); },   /* le clignotement d'un prix qui bouge (cadre rouge / vert) ne doit pas figurer sur une image fixe : le flux simulé en relance un à chaque trame, on neutralise donc la feuille au lieu de retirer les classes */
   swap: async page => { await page.evaluate(() => R.go('exchange', { force: true })); await wait(1300); await page.click('#exchange .lt-key[data-k="5"]').catch(() => {}); await wait(500); await page.evaluate(() => { document.querySelector('#exchange').scrollTop = 0; }); await wait(400); },
 };
 

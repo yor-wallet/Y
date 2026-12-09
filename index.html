@@ -72,7 +72,7 @@
   /* 14.8.0 « Noir & Jaune »: dark by default, light only when the saved setting says so (« system » follows the phone) */
   var dk=t==='dark'?true:t==='system'?!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):false;
   d.setAttribute('data-theme',dk?'dark':'light');d.setAttribute('data-tone',dk?'night':'day');
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#000000':'#EEF2F5');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#070A13':'#F2F5FB');
 }catch(e){}})();
 </script>
 <meta name="mobile-web-app-capable" content="yes">

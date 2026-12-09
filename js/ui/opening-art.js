@@ -26,7 +26,7 @@ const OpeningArt = (() => {
     const reel = i => '<span class="amsp-reel" style="--i:' + i + '"><span class="amsp-strip">' + '0123456789'.split('').concat(['0']).map(d => '<b>' + d + '</b>').join('') + '</span></span>';
     return '<div class="amsp" role="img" aria-label="Amvora">' +
       '<div class="amsp-halo" aria-hidden="true"></div>' +
-      '<div class="amsp-logo" aria-hidden="true"><img src="assets/brand/amvora-logo-768.webp" alt="" width="240" height="160" decoding="async" draggable="false"></div>' +
+      '<div class="amsp-logo" aria-hidden="true"><img src="assets/brand/amvora-logo-dark-768.webp" alt="" width="300" height="200" decoding="async" draggable="false"></div>' +
       '<p class="amsp-quote" lang="ar" dir="rtl" aria-hidden="true"><span class="amsp-q">“</span>خيرُ البِرِّ عاجِلُه</p>' +
       '<div class="amsp-odo" dir="ltr" aria-hidden="true">' + reel(0) + reel(1) + reel(2) + reel(3) + '</div>' +
       '<div class="amsp-bar" aria-hidden="true"><i></i></div></div>';

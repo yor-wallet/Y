@@ -21,7 +21,7 @@ export const omr3 = (n: unknown): string => Number(n).toFixed(3);
 /** Le message exact de la confirmation. [isolate] entoure les nombres d'isolats gauche-droite (affichage correct dans un texte arabe de l'e-mail). */
 export function topupMessage(lang: Lang, amount: unknown, phone: unknown, tid: unknown, isolate = false): string {
   const a = omr3(amount), p = String(phone ?? "").replace(/\D/g, ""), id = String(tid ?? "").trim();
-  const i = (s: string) => (isolate ? `⁦${s}⁩` : s);
+  const i = (s: string) => (isolate ? `\u2066${s}\u2069` : s);   // 20.1.1.18: escapes instead of raw invisible characters (same text, safe to copy)
   if (lang === "ar") return `تمت عملية تحويل مبلغ ${i(a)} ريال بنجاح إلى الرقم ${i(p)}. (TID: ${i(id)}).`;
   if (lang === "fr") return `Le transfert de crédit de ${a.replace(".", ",")} OMR vers le numéro ${p} a été effectué avec succès. (TID : ${id}).`;   // virgule décimale : « 1.000 » se lirait « mille »
   return `The credit transfer of OMR ${a} to number ${p} was completed successfully. (TID: ${i(id)}).`;

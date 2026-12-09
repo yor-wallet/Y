@@ -17,7 +17,7 @@ for (const lang of ['en', 'ar']) {
     assert.match(r.n, /tabular-nums/);
     assert.match(r.cls, /\bf-inter\b/, 'off Apple devices the Inter tracking is used');
   });
-  await ok('réglages (17.6.0, kit) : lignes de 52 px au moins, texte 17 px, carrés d’icône de 30 px aux coins de 7 px, trait de séparation à 58 px', async () => {
+  await ok('réglages (17.6.0, kit ; 20.1.1.18 : carrés d’icône aux coins de 12 px) : lignes de 52 px au moins, texte 17 px, carrés d’icône de 30 px, trait de séparation à 60 px', async () => {
     await go(page, 'settings');
     const r = await page.evaluate((lang) => {
       const rows = [...document.querySelectorAll('#settings .kg .kr')].filter(x => x.offsetHeight), row = rows[0], second = rows[1], sqr = row.querySelector('.kr-i'), cs = getComputedStyle(row.querySelector('.kr-t')), sep = getComputedStyle(second, '::before');
@@ -25,9 +25,9 @@ for (const lang of ['en', 'ar']) {
     }, lang);
     assert.ok(r.h >= 52, 'hauteur ' + r.h); assert.equal(r.fs, '17px');
     if (lang === 'ar') assert.ok(r.ls === 'normal' || r.ls === '0px', 'pas d’approche en arabe : ' + r.ls);
-    assert.equal(r.w, 30); assert.equal(r.rad, '7px'); assert.equal(r.sepStart, '60px');   /* 18.1.0: 06_reglages-profil — séparateur à 60 px */
+    assert.equal(r.w, 30); assert.equal(r.rad, '12px');   /* 20.1.1.18 : tuiles tonales aux coins de 12 px (7 px avant) */ assert.equal(r.sepStart, '60px');   /* 18.1.0: 06_reglages-profil — séparateur à 60 px */
   });
-  await ok('interrupteur iOS : 51 x 31, bouton de 27 px, jaune quand il est actif, bouton à droite (à gauche en arabe)', async () => {
+  await ok('interrupteur iOS : 51 x 31, bouton de 27 px, piste cobalt quand il est actif, bouton à droite (à gauche en arabe)', async () => {
     await page.click('#settings [data-k="notifs"]'); await page.waitForTimeout(700);     /* 18.1.1 : les interrupteurs sont dans la feuille « Notifications » (maquette 06) */
     const r = await page.evaluate(() => {
       const row = document.querySelector('#ov-root .settings-row[role="switch"][aria-checked="true"]'), sw = row.querySelector('.switch');
@@ -35,24 +35,24 @@ for (const lang of ['en', 'ar']) {
       return { w: Math.round(b.width), h: Math.round(b.height), kw: k.width, bg: getComputedStyle(sw).backgroundColor, tf: k.transform };
     });
     assert.equal(r.w, 51); assert.equal(r.h, 31); assert.equal(r.kw, '27px');
-    assert.equal(r.bg, 'rgb(208, 245, 29)');
+    assert.equal(r.bg, 'rgb(45, 79, 232)');   /* 20.1.1.18 : cobalt #2D4FE8 (lime avant) : contraste du bouton blanc */
     assert.match(r.tf, lang === 'ar' ? /matrix\(1, 0, 0, 1, -20, 0\)/ : /matrix\(1, 0, 0, 1, 20, 0\)/);
     await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   });
   await ok('grand titre : 34 px gras, aligné au début ; au défilement une barre compacte montre le titre et un bouton retour nommé', async () => {
     const r0 = await page.evaluate(() => { const h = document.querySelector('#settings .w-title h1'), cs = getComputedStyle(h); return { fs: cs.fontSize, fw: cs.fontWeight, ta: cs.textAlign }; });
-    assert.equal(r0.fs, '34px'); assert.equal(r0.fw, '700'); assert.ok(['start', 'left', 'right'].includes(r0.ta), 'alignement ' + r0.ta);
+    assert.equal(r0.fs, '34px'); assert.equal(r0.fw, '800');   /* 20.1.1.18 : titres plus affirmés (700 avant) */ assert.ok(['start', 'left', 'right'].includes(r0.ta), 'alignement ' + r0.ta);
     await page.evaluate(() => { document.querySelector('#settings').scrollTop = 300; }); await page.waitForTimeout(700);
     const r = await page.evaluate(() => { const b = document.querySelector('#settings > .ios-cbar'); return { cls: document.querySelector('#settings').className, op: getComputedStyle(b.querySelector('.ios-cbar-in')).opacity, t: b.querySelector('.ios-cbar-t').textContent, back: (b.querySelector('.ios-cbar-back') || {}).getAttribute && b.querySelector('.ios-cbar-back').getAttribute('aria-label') }; });
     assert.match(r.cls, /ios-collapsed/); assert.equal(r.op, '1');
     assert.equal(r.t, await page.evaluate(() => document.querySelector('#settings .w-title h1').textContent.trim()));
     assert.ok(r.back && r.back.length > 1, 'nom du bouton retour : ' + r.back);
   });
-  await ok('boutons (19.1.0, maquette 05) : 48 px, coins de 14 px, texte 15 px gras, chartreuse', async () => {
+  await ok('boutons (19.1.0 ; 20.1.1.18 : pastille cobalt) : 48 px, coins ronds, texte 15 px gras, aplat cobalt en diagonale', async () => {
     await go(page, 'exchange');
     const r = await page.evaluate(() => { const b = document.querySelector('#exchange #sw-go'); const cs = getComputedStyle(b), rc = b.getBoundingClientRect(); return { h: Math.round(rc.height), r: cs.borderRadius, fw: cs.fontWeight, fs: cs.fontSize, bg: cs.backgroundColor, img: cs.backgroundImage }; });
-    assert.equal(r.h, 48, 'hauteur ' + r.h); assert.equal(r.r, '14px'); assert.equal(r.fw, '700'); assert.equal(r.fs, '15px');
-    assert.equal(r.bg, 'rgb(208, 245, 29)'); assert.equal(r.img, 'none');
+    assert.equal(r.h, 48, 'hauteur ' + r.h); assert.equal(r.r, '999px'); assert.equal(r.fw, '700'); assert.equal(r.fs, '15px');   /* 20.1.1.18 : boutons en pastille (14 px avant) */
+    assert.match(r.img, /linear-gradient\(135deg/); assert.equal(r.bg, 'rgba(0, 0, 0, 0)');
   });
   await ok('aucune erreur de page', async () => { assert.deepEqual(logs, []); });
   await ctx.close();

@@ -1,0 +1,343 @@
+/* ==========================================================================================================================
+   AMVORA 26 — nouveau système visuel (20.1.1.18), demande du propriétaire du 09/12/2026 :
+   « refais totalement tout aspect visuel pour les meilleurs (Binance, Trust Wallet, Oman Pay), jamais vilain, on est en 2026 ;
+     change les couleurs, supprime les thèmes actuels, rien ne doit rester comme l'apparence actuelle ».
+   Une seule couche, chargée en dernier. Elle REMPLACE les anciens thèmes : toutes les variables de couleur historiques
+   (--accent, --lt-*, --om-*, --w-*, --ios-*…) sont redéfinies ici ; les composants sont redessinés par-dessus.
+   (section 19 : la présentation des visiteurs /welcome a sa propre feuille, welcome/site.css)
+   Macros du build (tools/build.mjs) : @P = poids de 3 identifiants, @D = thème sombre, @L = thème clair.
+   Palette : encre bleu nuit + bleu cobalt (le bleu du logo) + menthe pour les gains ; rouge corail pour les pertes ; or pour les étoiles.
+   Contrastes : texte ≥ 4,5:1 sur sa surface (tests/ux/accent.test.mjs), étiquettes blanches sur le dégradé cobalt ≥ 4,6:1.
+   ========================================================================================================================== */
+
+/* ---------- 1. jetons ---------- */
+@D{
+  color-scheme:dark;
+  --n-bg:#070A13;--n-bg2:#0B1020;--n-s1:#0E1426;--n-s2:#151D35;--n-s3:#1E2847;
+  --n-line:rgba(255,255,255,.08);--n-line2:rgba(255,255,255,.15);
+  --n-t1:#F4F7FF;--n-t2:#AAB6CF;--n-t3:#8392AE;
+  --n-ink:#8FAAFF;--n-ink2:#BBCBFF;
+  --n-fill-hi:#3F68F5;--n-fill-lo:#2D4FE8;--n-soft:rgba(96,136,255,.16);--n-soft2:rgba(96,136,255,.26);
+  --n-off:#2A3558;--n-up:#2BD99F;--n-up-soft:rgba(43,217,159,.15);--n-down:#FF6B7D;--n-down-soft:rgba(255,107,125,.15);--n-gold:#F7C04A;--n-gold-soft:rgba(247,192,74,.16);
+  --n-card-fx:none;--n-lift:none;
+  --n-dock:rgba(12,17,34,.84);--n-scrim:rgba(3,5,12,.6);
+  --n-glow-a:rgba(63,104,245,.34);--n-glow-b:rgba(122,77,255,.20);
+  --n-buy:linear-gradient(135deg,#27D49B,#12AB78);--n-buy-ink:#03231A;--n-sell:linear-gradient(135deg,#FF7C8C,#EC5368);--n-sell-ink:#2C0610;
+}
+@L{
+  color-scheme:light;
+  --n-bg:#F2F5FB;--n-bg2:#EAEFF8;--n-s1:#FFFFFF;--n-s2:#EEF2FA;--n-s3:#E1E8F5;
+  --n-line:rgba(14,24,52,.075);--n-line2:rgba(14,24,52,.14);
+  --n-t1:#0A1226;--n-t2:#47536C;--n-t3:#66728B;
+  --n-ink:#2447D8;--n-ink2:#1B38B0;
+  --n-fill-hi:#3F68F5;--n-fill-lo:#2D4FE8;--n-soft:rgba(47,92,240,.09);--n-soft2:rgba(47,92,240,.16);
+  --n-off:#C9D2E6;--n-up:#04785A;--n-up-soft:rgba(4,120,90,.11);--n-down:#C7243B;--n-down-soft:rgba(199,36,59,.10);--n-gold:#B07A00;--n-gold-soft:rgba(224,160,20,.16);
+  --n-card-fx:none;--n-lift:none;
+  --n-dock:rgba(255,255,255,.88);--n-scrim:rgba(10,18,38,.38);
+  --n-glow-a:rgba(63,104,245,.15);--n-glow-b:rgba(122,77,255,.10);
+  --n-buy:linear-gradient(135deg,#0A8E6B,#04785A);--n-buy-ink:#fff;--n-sell:linear-gradient(135deg,#D7344B,#C7243B);--n-sell-ink:#fff;
+}
+
+/* ---------- 2. toutes les variables historiques pointent maintenant sur les jetons ---------- */
+@D,@L,
+@D body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq,
+@L body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{
+  --bg:var(--n-bg);--bg-1:var(--n-s1);--bg-2:var(--n-bg2);--bg-3:var(--n-s2);--canvas:var(--n-bg);
+  --lt-bg:var(--n-bg);--om-bg:var(--n-bg);--w-bg:var(--n-bg);--w-bg2:var(--n-bg2);--ios-page:var(--n-bg);
+  --lt-card:var(--n-s1);--om-surface:var(--n-s1);--om-glass:var(--n-s1);--w-glass:var(--n-s1);--w-glass2:var(--n-s1);--ios-group:var(--n-s1);
+  --lt-card2:var(--n-s2);--w-glass3:var(--n-s2);--ios-group2:var(--n-s2);--glass-1:var(--n-s1);--glass-2:var(--n-s2);--glass-3:var(--n-s1);
+  --text:var(--n-t1);--ink:var(--n-t1);--lt-ink:var(--n-t1);--om-text:var(--n-t1);--w-ink:var(--n-t1);--ios-label:var(--n-t1);--om-blue-deep:var(--n-t1);
+  --text-2:var(--n-t2);--ink-2:var(--n-t2);--lt-ink2:var(--n-t2);--om-text-2:var(--n-t2);--w-ink2:var(--n-t2);--ios-label2:var(--n-t2);
+  --text-3:var(--n-t3);--ink-3:var(--n-t3);--lt-ink3:var(--n-t3);--ios-label3:var(--n-t3);--ink-4:var(--n-line2);
+  --border:var(--n-line);--border-2:var(--n-line);--line:var(--n-line);--lt-edge:var(--n-line);--om-border-glass:var(--n-line);--ios-sep:var(--n-line);--w-stroke:var(--n-line);--ios-chev:var(--n-t3);
+  --accent:var(--n-ink);--tint:var(--n-ink);--tint-2:var(--n-ink2);--accent-600:var(--n-ink);--ios-tint:var(--n-ink);--ios-tint-text:var(--n-ink);
+  --lt-yellow:var(--n-fill-lo);--lt-yellow-hi:var(--n-fill-hi);--lt-yellow-lo:var(--n-fill-lo);--lt-link:var(--n-ink);--lt-active:var(--n-t1);
+  --om-sky:var(--n-ink);--om-sky-accent:var(--n-ink);--w-blue:var(--n-ink);--w-blue2:var(--n-ink);
+  --accent-soft:var(--n-soft);--accent-subtle:var(--n-soft);--accent-glow:var(--n-soft2);--lt-soft:var(--n-soft);--om-sky-light:var(--n-soft);--ios-tint-soft:var(--n-soft);
+  --on-accent:#fff;--on-tint:#fff;--ios-on-tint:#fff;--lt-on-yellow:#fff;
+  --success:var(--n-up);--lt-pos:var(--n-up);--om-success:var(--n-up);--ios-green:var(--n-up);--success-bg:var(--n-up-soft);--lt-chip-up:var(--n-up-soft);
+  --danger:var(--n-down);--lt-neg:var(--n-down);--om-danger:var(--n-down);--ios-red:var(--n-down);--danger-bg:var(--n-down-soft);--lt-chip-dn:var(--n-down-soft);
+  --om-warning:var(--n-gold);--ios-orange:var(--n-gold);
+  --warn:var(--n-gold);--w-warn:var(--n-gold);--st-wait:var(--n-gold);--w-pos:var(--n-up);--w-neg:var(--n-down);--w-violet:var(--n-ink);
+  --ap-green:var(--n-up);--ap-red:var(--n-down);--ap-orange:var(--n-gold);--ap-tint-text:var(--n-ink);--dyt-up:var(--n-up);--dyt-down:var(--n-down);--dyt-warn:var(--n-gold);
+  --lt-nav:var(--n-dock);
+  /* 2D propre (propriétaire, 07–09/12/2026) : aucun relief, aucune ombre ; les jetons d'ombre des anciennes feuilles de style valent « none » */
+  --om-shine:none;--lt-glow:none;--lt-lift:none;--om-shadow:none;--px-sh-card:none;--px-sh-2:none;--px-sh-1:none;--w-shadow:none;--w-shadow-lg:none;--shadow:none;--btn-glow:none;--yor-glow:none;--i26-shadow:none;--i26-shadow-hi:none;--am-sh:none;--el-1:none;--el-2:none;--el-3:none;--ios-knob-shadow:none;
+  --lt-hero:radial-gradient(120% 70% at 50% -15%,var(--n-glow-a),transparent 62%);
+  --om-r-card:24px;--px-r-card:24px;--ios-r-group:24px;--om-r-btn:18px;--px-r-tile:14px;--w-r-card:24px;--r-xl:24px;--r-cell:20px;
+  --am-ink:var(--n-t1);--am-mute:var(--n-t2);--am-teal:var(--n-ink);--am-up:var(--n-up);--am-down:var(--n-down);
+  --glass-edge:var(--n-line);--glass-hl:transparent;--glass-spec:transparent;--ios-fill:var(--n-s2);--ios-fill2:var(--n-s2);
+  /* couche « Apple » (ui.css) : ses surfaces, séparateurs, remplissages et états prennent les jetons Amvora 26 */
+  --grouped:var(--n-bg);--cell:var(--n-s1);--elev:var(--n-s1);--sep:var(--n-line);--fill:var(--n-s3);--fill-2:var(--n-s2);--fill-3:var(--n-s2);--mat:var(--n-dock);
+  --pos:var(--n-up);--neg:var(--n-down);--st-ok:var(--n-up);--st-ok-bg:var(--n-up-soft);--st-wait-bg:var(--n-gold-soft);--st-bad:var(--n-down);--st-bad-bg:var(--n-down-soft);
+  --info:var(--n-ink);--warning:var(--n-gold);--btn-grad:var(--n-fill-lo);--yor-violet:var(--n-ink);
+}
+/* la dureté du texte sur les surfaces « accent plein » : en sombre, --accent est un bleu clair → texte encre */
+@D,@D body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--on-accent:#071130;--on-tint:#071130;--ios-on-tint:#071130;--lt-on-yellow:#071130}
+
+/* ---------- 3. page : fond uni profond + halos de la marque (plus d'image derrière les cartes) ---------- */
+@D,@L,@D body,@L body{background-image:none!important;background-color:var(--n-bg)!important}
+@D body,@L body{color:var(--n-t1)!important}
+@D body #aurora,@L body #aurora{background:var(--n-bg)!important;overflow:hidden;animation:none!important}
+@D body #aurora i,@L body #aurora i{display:none!important}
+@D body #aurora::before,@L body #aurora::before{content:"";position:absolute;inset:-25% -15% auto -15%;height:80%;pointer-events:none;
+  background:radial-gradient(55% 55% at 22% 22%,var(--n-glow-a),transparent 70%),radial-gradient(45% 45% at 82% 12%,var(--n-glow-b),transparent 70%)}
+@D body #aurora::after,@L body #aurora::after{display:none!important}
+@media (prefers-reduced-motion:no-preference){
+  @D body #aurora::before,@L body #aurora::before{will-change:transform;animation:nDrift 26s ease-in-out infinite alternate}
+  html.w-lite #aurora::before{animation:none!important}
+}
+@keyframes nDrift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(4%,3%,0) scale(1.08)}}
+::selection{background:var(--n-soft2)}
+
+/* ---------- 4. barre d'onglets : dock flottant, onglet actif = pastille cobalt ---------- */
+@P body #bottom-nav .nav-dock{background:var(--n-dock)!important;-webkit-backdrop-filter:blur(26px) saturate(1.7)!important;backdrop-filter:blur(26px) saturate(1.7)!important;
+  border:1px solid var(--n-line2)!important;border-radius:28px!important;box-shadow:var(--n-lift)!important;outline:0!important}
+@P body #bottom-nav .nav-ind{display:none!important}
+@P body #bottom-nav .nav-item{color:var(--n-t3)!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:22px!important;outline:0!important;transition:color .25s,background .25s}
+@P body #bottom-nav .nav-item::after{display:none!important}
+@P body #bottom-nav .nav-item :is(.nav-ic,.nav-lb,svg){color:inherit!important}
+@P body #bottom-nav .nav-item .nav-lb{font-size:11px!important;font-weight:650!important;letter-spacing:.1px!important}
+@P body #bottom-nav .nav-item[aria-current="page"]{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;box-shadow:none!important}
+@media (prefers-reduced-motion:no-preference){
+  @P body #bottom-nav .nav-item[aria-current="page"] .nav-ic{animation:nPop .5s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes nPop{0%{transform:scale(.7) translateY(3px)}60%{transform:scale(1.14) translateY(-2px)}100%{transform:none}}
+/* glisser entre onglets (js/ui/tab-swipe.js) */
+.tsw-move{transition:none!important;will-change:transform}
+.tsw-back{transition:transform .38s cubic-bezier(.32,1.25,.5,1),opacity .3s!important}
+.tsw-in{transition:transform .34s cubic-bezier(.2,.9,.25,1),opacity .28s ease!important}
+
+/* ---------- 5. en-têtes ---------- */
+@P body .topbar-title{color:var(--n-t1)!important;font-weight:750!important;letter-spacing:-.01em}
+@P body :is(.topbar-back,.w-sq,.topbar-action,.hub-circ,.rv-circ,.ios-cbar-back,.am-bell,.am-eye,.am-orb,.mq-iconbtn){background:var(--n-s2)!important;background-image:none!important;color:var(--n-t1)!important;
+  border:1px solid var(--n-line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:transform .15s,background .2s}
+@P body :is(.topbar-back,.w-sq,.topbar-action,.hub-circ,.rv-circ,.ios-cbar-back,.am-bell,.am-eye,.am-orb,.mq-iconbtn):active{transform:scale(.94);background:var(--n-s3)!important}
+@P body :is(.ios-lt,.w-title h1,.lt-title h1){color:var(--n-t1)!important;font-weight:800!important;letter-spacing:-.025em}
+@P body .ios-cbar{background:var(--n-dock)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6)!important;backdrop-filter:blur(22px) saturate(1.6)!important;border-bottom:1px solid var(--n-line)!important;box-shadow:none!important}
+@P body .am-bell .mq-bell-dot{background:var(--n-down)!important;box-shadow:0 0 0 2px var(--n-s2)!important}
+
+/* ---------- 6. surfaces : cartes, groupes, listes ---------- */
+@P body :is(.omx-card,.kg,.k-me,.ds-empty,.rv-list,.ds-list,.settings-group,.mq-card,.px-card,.omx-hero,.tr-field,.card,.omx-list,.px-hero,.wd-amt-in,.dyt-me-card,.am-list){
+  background:var(--n-s1)!important;background-image:none!important;border:1px solid var(--n-line)!important;border-radius:24px!important;box-shadow:var(--n-card-fx)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;outline:0!important;color:var(--n-t1)}
+@P body :is(.omx-card,.kg) :is(.omx-list,.rv-list,.ds-list){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+/* surfaces et éléments flottants des anciennes feuilles : plus d'ombre portée (le filet et le voile du fond séparent) */
+@P body :is(.glass,.glass-subtle,.glass-elevated,.hub-card,.faq-item,.contact-card,.receipt-panel,.pi-card,.wd-card,.w-glass,.summary,.px-ava,.toast,.ov .ov-panel,.screen[data-ios-mode="sheet"],.omx-sheet){box-shadow:none!important}
+@P body :is(.wd-amt-in,.tr-field){border-radius:18px!important;background:var(--n-s2)!important;box-shadow:none!important}
+/* lignes : filets fins à la place des cartes empilées */
+@P body :is(.omx-row,.kr,.rv-list>*,.ds-list>*,.settings-row,.item){background:none!important;border-color:var(--n-line)!important;box-shadow:none!important;outline:0!important}
+@P body :is(.omx-row,.kr):active{background:var(--n-s2)!important}
+@P body :is(.omx-sh h2,.kg-h,.mq-sec-h h3,.am-sh h3){color:var(--n-t1)!important;font-weight:750!important;letter-spacing:-.015em}
+@P body :is(.omx-lead,.caption,.omx-src,.settings-row-sub,.item-sub,.omx-rn small,.mq-n span){color:var(--n-t2)!important}
+
+/* feuilles (.omx-sheet) et voile derrière les feuilles : plein, à plat, aux couleurs du thème (l'ancien verre gris-vert et le voile noir sont retirés) */
+@P body .omx-sheet{background:var(--n-s1)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--n-line)!important;box-shadow:none!important;color:var(--n-t1)}
+@P body .ov-backdrop,@P body .ov .ov-backdrop,@P body .ov:has(.dy-modal) .ov-backdrop{background:var(--n-scrim)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@P body .ov-panel .omx-sheet{background:none!important;border:0!important}
+@P body .ov .ov-panel{background:var(--n-s1)!important;border:1px solid var(--n-line2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@P body .ov:not(.is-modal) .ov-panel{border-bottom:0!important}
+
+/* ---------- 7. boutons ---------- */
+@P body :is(.btn-primary,.mq-btn-primary,#au-submit,#su-submit,.nwc-primary,.mq-cta,.mq-cta2,.yb-cta,.rv-promo-cta,#sw-go,#wr-go,#tr-go,#tp-go,#si-go){
+  background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;border:0!important;border-radius:999px!important;
+  box-shadow:none!important;text-shadow:none!important;font-weight:700!important;letter-spacing:0!important}
+@P body :is(.btn-primary,.mq-btn-primary,#au-submit,#su-submit,.nwc-primary,.mq-cta,.mq-cta2,.yb-cta,.rv-promo-cta,#sw-go,#wr-go,#tr-go,#tp-go,#si-go) :is(svg,span,b){color:#fff!important;stroke:currentColor}
+@P body :is(.btn-primary,.mq-btn-primary,#sw-go,#wr-go,#tr-go,#tp-go,#si-go):active{filter:brightness(.92);transform:scale(.985)}
+@P body :is(.btn-primary,.mq-btn-primary,#sw-go,#wr-go,#tr-go,#tp-go,#si-go):disabled{opacity:.45;filter:none}
+@P body :is(.btn-secondary,.mq-btn-secondary,.btn-ghost){background:var(--n-s2)!important;color:var(--n-t1)!important;border:1px solid var(--n-line)!important;border-radius:999px!important;box-shadow:none!important;font-weight:650!important}
+@P body :is(.btn-danger,.btn-destructive){background:var(--n-down-soft)!important;color:var(--n-down)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;font-weight:700!important}
+
+/* 2D : brillance du haut des boutons et halo lime des écrans « maquette » (dyt-mq.css, généré) retirés ; le halo cobalt de la page vient de #aurora */
+@P body .btn-primary::after{display:none!important}
+@P body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq::before{background:none!important}
+
+/* ---------- 8. puces / segments, badges ---------- */
+@P body .chips{background:var(--n-s2)!important;border:1px solid var(--n-line)!important;border-radius:999px!important;box-shadow:none!important}
+@P body .chips .chip{color:var(--n-t2)!important;background:none!important;font-weight:650!important}
+@P body .chips .chip[aria-pressed="true"]{color:#fff!important}
+@P body .chips .chip-pill{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;box-shadow:none!important;border:0!important}
+@P body .chips .chip svg{stroke:currentColor!important;color:inherit!important}
+/* console administrateur (20.1.1.18) : les onglets passent à la ligne (5 rangées sur un téléphone) — la capsule de 999 px rognait « Tableau de bord » ; rayon modéré, chaque onglet a sa forme, l'actif (.on / aria-current) est une pastille cobalt à plat */
+@P body nav.adm-tabs.chips{border-radius:24px!important;padding:8px!important;gap:6px!important}
+@P body nav.adm-tabs.chips .chip{background:var(--n-s1)!important;border:1px solid var(--n-line)!important;min-height:36px!important}
+@P body nav.adm-tabs.chips .chip:is(.on,[aria-current="page"]){color:#fff!important;background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;border-color:transparent!important;box-shadow:none!important}
+@P body :is(.px-chip.id,.px-chip){background:var(--n-soft)!important;color:var(--n-ink)!important;border-color:transparent!important}
+@P body :is(.px-chip.ok,.omx-tag.ok,.k-badge){background:var(--n-up-soft)!important;color:var(--n-up)!important;border:0!important}
+@P body .omx-status>i{background:var(--n-up)!important;box-shadow:0 0 0 3px var(--n-up-soft)!important}
+@P body .omx-status{color:var(--n-t2)!important}
+
+/* ---------- 9. champs ---------- */
+@P body :is(.field-box,.omx-search,.input,input.input,.wd-fields .field,.omx-pick){background:var(--n-s2)!important;background-image:none!important;border:1px solid var(--n-line)!important;border-radius:16px!important;box-shadow:none!important;color:var(--n-t1)!important}
+@P body :is(.field-box,.omx-search):focus-within,@P body :is(.input,input.input):focus{border-color:var(--n-ink)!important;box-shadow:0 0 0 3px var(--n-soft2)!important}
+@P body :is(input,textarea){caret-color:var(--n-ink)}
+@P body :is(input,textarea)::placeholder{color:var(--n-t3)!important;opacity:1}
+
+/* ---------- 10. bandeaux d'information ---------- */
+@P body :is(.omx-info,.mq-timer){background:var(--n-soft)!important;border:1px solid var(--n-soft2)!important;border-radius:18px!important;color:var(--n-t2)!important;box-shadow:none!important}
+@P body :is(.omx-info,.mq-timer) svg{stroke:var(--n-ink)!important;color:var(--n-ink)!important}
+@P body .mq-ring circle:first-child{stroke:var(--n-soft2)!important}
+@P body .mq-ring circle:last-child{stroke:var(--n-ink)!important}
+
+/* ---------- 11. accent texte (liens, montants mis en avant) ---------- */
+@P body :is(.mq-link,.am-link,.omx-sh>button:not(.lt-plus),.px-link,#sw-out){color:var(--n-ink)!important}
+@P body .lt-plus{background:var(--n-soft)!important;border:0!important;color:var(--n-ink)!important}
+@P body .lt-plus svg{stroke:var(--n-ink)!important}
+@P body .mq-swapmid>span{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;border-color:var(--n-bg)!important;box-shadow:none!important}
+@P body .mq-swapmid>span svg{stroke:#fff!important;color:#fff!important}
+
+/* ---------- 12. accueil ---------- */
+@P body #home .am-home .mq-body{padding:12px 18px 132px!important;gap:0!important}
+@P body #home .am-home .am-top{display:flex!important;align-items:center;justify-content:space-between;height:56px;margin:0 0 14px}
+@P body #home .am-home .am-sp{display:block;width:44px;height:44px}
+@P body #home .am-home :is(.am-bell,.am-eye){display:grid!important;place-items:center;width:44px!important;height:44px!important;min-width:44px!important;border-radius:50%!important;padding:0!important;cursor:pointer;position:relative}
+@P body #home .am-home .am-bell .mq-bell-dot{position:absolute;top:10px;inset-inline-end:11px;width:9px;height:9px;border-radius:50%}
+/* carte du solde : dégradé cobalt, anneaux d'orbite (rappel du logo) */
+@P body #home .am-home .am-bal,@P body .lt-wbal{position:relative;overflow:hidden;border:0!important;border-radius:28px!important;color:#fff!important;box-shadow:none!important;
+  background:radial-gradient(110% 85% at 108% -25%,rgba(255,255,255,.28),transparent 55%),radial-gradient(80% 70% at -8% 125%,rgba(30,214,166,.40),transparent 60%),linear-gradient(135deg,#1A36C6 0%,#2A4FEC 50%,#4A7CFF 100%)!important}
+@P body #home .am-home .am-bal::before,@P body .lt-wbal::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-radial-gradient(circle at 104% -6%,transparent 0 34px,rgba(255,255,255,.10) 34px 35px);
+  -webkit-mask-image:linear-gradient(200deg,#000 0%,transparent 62%);mask-image:linear-gradient(200deg,#000 0%,transparent 62%)}
+@P body #home .am-home .am-bal{padding:20px 20px 18px!important;margin:0 0 22px!important}
+@P body #home .am-home .am-bal>*,@P body .lt-wbal>*{position:relative}
+@P body #home .am-home .am-lbl,@P body .lt-wbal .lt-lbl{display:block;font-size:14px;font-weight:600;color:rgba(255,255,255,.86)!important;letter-spacing:.1px}
+@P body #home .am-home .am-amt{display:flex!important;align-items:center;gap:12px;margin:8px 0 2px!important}
+@P body #home .am-home .am-amtn{flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;display:block!important;font-size:38px!important}
+@P body #home .am-home .am-amtn .mq-num,@P body .lt-wbal .lt-wv b{font-size:inherit!important;font-weight:800!important;color:#fff!important;line-height:1.1!important;letter-spacing:-.02em}
+@P body :is(#home .am-home .am-bal .am-eye,.lt-wbal .lt-eye){background:rgba(255,255,255,.18)!important;border:0!important;color:#fff!important}
+@P body :is(#home .am-home .am-bal .am-eye,.lt-wbal .lt-eye) svg{stroke:#fff!important;color:#fff!important}
+/* actions rapides */
+@P body #home .am-home .am-actions{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:0 0 26px!important}
+@P body #home .am-home .am-actions>div{display:flex!important;flex-direction:column;align-items:center;gap:9px!important;font-size:13px!important;font-weight:650;color:var(--n-t1)!important;background:none!important;border:0!important;cursor:pointer;text-align:center}
+@P body #home .am-home .am-circ{display:grid!important;place-items:center;width:60px!important;height:60px!important;border-radius:50%!important;background:var(--n-soft)!important;border:1px solid var(--n-soft2)!important;color:var(--n-ink)!important;box-shadow:none!important;transition:transform .18s,background .2s}
+@P body #home .am-home .am-circ .mq-i{width:26px!important;height:26px!important;stroke:var(--n-ink)!important;color:var(--n-ink)!important;stroke-width:1.8}
+@P body #home .am-home .am-actions>div:active .am-circ{transform:scale(.9);background:var(--n-soft2)!important}
+/* titre de section */
+@P body #home .am-home .am-sh{display:flex!important;align-items:center;justify-content:space-between;margin:0 2px 12px!important}
+@P body #home .am-home .am-sh h3{font-size:20px!important;margin:0!important}
+@P body #home .am-home .am-link{display:inline-flex!important;align-items:center;gap:2px;font-size:14px!important;font-weight:650;cursor:pointer;background:none!important;min-height:44px}
+@P body #home .am-home .am-chev{width:16px;height:16px;transform:rotate(-90deg)}[dir="rtl"] .am-home .am-chev{transform:scaleX(-1)}
+/* liste des actifs : une seule carte, filets fins */
+@P body #home .am-home .am-list{display:block!important;margin:0 0 22px!important;padding:4px 0!important;overflow:hidden}
+@P body #home .am-home .am-list .mq-asset{display:grid!important;grid-template-columns:44px 1fr auto!important;gap:14px!important;align-items:center!important;padding:12px 18px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--n-line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
+@P body #home .am-home .am-list .mq-asset:last-child{border-bottom:0!important}
+@P body #home .am-home .am-list .mq-asset:active{background:var(--n-s2)!important}
+@P body :is(#home .am-home .am-list .mq-asset .mq-n b,.omx-rn b){font-size:16px!important;font-weight:700!important;color:var(--n-t1)!important}
+@P body :is(#home .am-home .am-list .mq-asset .mq-n span,.omx-rn small){font-size:13px!important;font-weight:500!important;color:var(--n-t2)!important}
+@P body :is(#home .am-home .am-list .mq-asset .mq-v>b,.omx-rv b){font-size:16px!important;font-weight:700!important;color:var(--n-t1)!important}
+@P body #home .am-home .mq-v{text-align:end}
+@P body #home .am-home .am-vs{display:flex!important;align-items:center;justify-content:flex-end;gap:8px;margin-top:3px}
+@P body #home .am-home .am-vs .am-rs{display:inline-block;width:52px;height:18px}
+@P body #home .am-home .am-vs .am-rs svg{width:52px;height:18px;display:block}
+/* variation en pastille (gain menthe / perte corail) */
+@P body :is(#home .am-home .am-vs .mq-num,.omx-rv small,.omx-apc){font-size:12.5px!important;font-weight:700!important;padding:2px 8px;border-radius:999px;line-height:1.5}
+@P body :is(.mq-num.up,.omx-rv small.up,.omx-apc.up,.am-chip.up){color:var(--n-up)!important;background:var(--n-up-soft)!important}
+@P body :is(.mq-num.down,.omx-rv small.down,.omx-apc.down,.am-chip.down){color:var(--n-down)!important;background:var(--n-down-soft)!important}
+@P body #home .am-home .am-recent .rv-day{display:none}
+
+/* ---------- 13. portefeuille ---------- */
+@P body .lt-wbal{padding:20px!important;margin:0 0 22px!important}
+@P body .lt-wbal .lt-wl{display:flex;align-items:center;justify-content:space-between}
+@P body .lt-wbal .lt-wv{margin:6px 0 16px;font-size:38px}
+@P body .lt-wbal .lt-two{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+@P body .lt-wbal .lt-two .btn{height:48px;min-height:48px;border-radius:999px!important;font-size:15px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:none!important}
+@P body .lt-wbal .lt-two .btn:first-child{background:#fff!important;color:#1B38B0!important}
+@P body .lt-wbal .lt-two .btn:first-child :is(svg,span){color:#1B38B0!important;stroke:#1B38B0!important}
+@P body .lt-wbal .lt-two .btn:last-child{background:rgba(6,14,60,.34)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}
+@P body .lt-wbal .lt-two .btn:last-child :is(svg,span){color:#fff!important;stroke:#fff!important}
+@P body :is(.omx-list .omx-row,.omx-card .omx-row){padding:12px 18px!important;border-radius:0!important;border:0!important;border-bottom:1px solid var(--n-line)!important}
+@P body :is(.omx-list,.omx-card) .omx-row:last-child{border-bottom:0!important}
+
+/* ---------- 14. marchés : tuiles Spot / Réseaux ---------- */
+@P body #markets .mk-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 16px}
+@P body #markets .mk-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;text-align:start;padding:16px;min-height:116px;border-radius:22px!important;overflow:hidden;cursor:pointer;
+  background:var(--n-s1)!important;border:1px solid var(--n-line)!important;box-shadow:var(--n-card-fx)!important;color:var(--n-t1)!important;transition:transform .18s}
+@P body #markets .mk-tile::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(150deg,var(--mk-a),transparent 64%)}
+@P body #markets .mk-tile:active{transform:scale(.97)}
+@P body #markets .mk-spot{--mk-a:var(--n-soft2)}
+@P body #markets .mk-net{--mk-a:var(--n-up-soft)}
+@P body #markets .mk-ico{position:relative;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important}
+@P body #markets .mk-ico svg{stroke:currentColor!important;color:inherit!important}
+@P body #markets .mk-net .mk-ico{background:linear-gradient(135deg,#2BE3B1,#10B68B)!important;color:#03241B!important}
+@P body #markets .mk-spot .mk-ico::after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:11px;height:11px;border-radius:50%;background:var(--n-up);border:2px solid var(--n-s1)}
+@P body #markets .mk-txt{position:relative;display:block}
+@P body #markets .mk-t{display:block;font-size:17px;font-weight:750;color:var(--n-t1)!important}
+@P body #markets .mk-sub{display:block;font-size:12.5px;font-weight:500;color:var(--n-t2)!important;margin-top:2px}
+@P body #markets .mk-go{position:absolute;top:14px;inset-inline-end:14px;width:28px;height:28px;border-radius:50%;background:var(--n-s2);display:grid;place-items:center;color:var(--n-t2)!important}
+@P body #markets .mk-go svg{width:14px;height:14px;stroke:currentColor!important}
+[dir="rtl"] #markets .mk-go svg{transform:scaleX(-1)}
+@media (prefers-reduced-motion:no-preference){
+  @P body #markets.active .mk-spot .mk-ico::after{animation:nLive 2.2s ease-out infinite}
+  @P body #markets.active .mk-ico{animation:nFloat 3.6s ease-in-out infinite}
+  @P body #markets.active .mk-net .mk-ico{animation-delay:-1.8s}
+}
+@keyframes nFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes nLive{0%{box-shadow:0 0 0 0 var(--n-up-soft)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ---------- 15. fiche d'un actif : actions ---------- */
+@P body .omx-act{background:var(--n-s1)!important;background-image:none!important;border:1px solid var(--n-line)!important;border-radius:22px!important;box-shadow:var(--n-card-fx)!important;color:var(--n-t1)!important}
+@P body .omx-act i{background:var(--n-soft)!important;color:var(--n-ink)!important;border-radius:50%}
+@P body .omx-act svg{stroke:var(--n-ink)!important;color:var(--n-ink)!important}
+@P body .omx-act.p{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;border:0!important;color:#fff!important;box-shadow:none!important}
+@P body .omx-act.p i{background:rgba(255,255,255,.2)!important}
+@P body .omx-act.p svg{stroke:#fff!important;color:#fff!important}
+
+/* ---------- 16. compte et réglages : icônes en tuiles tonales ---------- */
+@P body :is(.kr-i,.settings-row .tile,.yb-svc-i,.wd-mi){background:var(--n-soft)!important;color:var(--n-ink)!important;border-radius:12px!important;box-shadow:none!important}
+@P body :is(.kr-i,.settings-row .tile,.yb-svc-i,.wd-mi) :is(svg,.ic){stroke:var(--n-ink)!important;color:var(--n-ink)!important}
+@P body :is(.kr-t,.settings-row-title,.k-name){color:var(--n-t1)!important;font-weight:650}
+@P body :is(.kr-v,.kr-chev,.k-me-body small){color:var(--n-t2)!important}
+@P body .k-id{background:var(--n-s2)!important;color:var(--n-t1)!important;border-radius:999px!important;border:1px solid var(--n-line)!important}
+/* interrupteurs : piste cobalt pleine (le bleu clair des textes contraste mal avec le bouton blanc), piste grise éteinte, bouton blanc à plat cerné d'un filet */
+@P body :is(.switch,.settings-row[role="switch"] .switch){background:var(--n-off)!important}
+@P body :is(.switch[aria-checked="true"],.settings-row[role="switch"][aria-checked="true"] .switch){background:var(--n-fill-lo)!important}
+@P body :is(.switch,.settings-row[role="switch"] .switch)::after{box-shadow:0 0 0 1px var(--n-line)!important}
+
+/* ---------- 17. les écrans « maquette » posaient leurs variables locales avec !important : on reprend la main ---------- */
+@D body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq,
+@L body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{
+  --bg:var(--n-bg)!important;--surface:var(--n-s1)!important;--surface-2:var(--n-s2)!important;
+  --line:var(--n-line)!important;--line-2:var(--n-line2)!important;
+  --text:var(--n-t1)!important;--muted:var(--n-t2)!important;--faint:var(--n-t3)!important;
+  --up:var(--n-up)!important;--down:var(--n-down)!important;--warn:var(--n-gold)!important;
+  --accent:var(--n-ink)!important;--on-accent:#fff!important;
+}
+@D body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--on-accent:#071130!important}
+@P body #exchange .mq #sw-out{--accent:var(--n-ink)!important}
+
+/* ---------- 18. Spot : achat = menthe, vente = corail ; puces de variation en pastilles tonales ---------- */
+@P body :is(.tr-buy,.tr-side button.on.buy){background:var(--n-buy)!important;background-image:var(--n-buy)!important;color:var(--n-buy-ink)!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+@P body :is(.tr-sell,.tr-side button.on.sell){background:var(--n-sell)!important;background-image:var(--n-sell)!important;color:var(--n-sell-ink)!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+@P body .tr-side{background:var(--n-s2)!important;border:1px solid var(--n-line)!important}
+@P body .tr-chg.up,@P body .omx-chip.up{background:var(--n-up-soft)!important;color:var(--n-up)!important}
+@P body .tr-chg.down,@P body .omx-chip.down{background:var(--n-down-soft)!important;color:var(--n-down)!important}
+@P body .tr-dot{background:var(--n-gold)!important}
+@P body .tr-dot.live{background:var(--n-up)!important}
+@P body .tr-dot.off{background:var(--n-down)!important}
+@P body .omx-star{color:var(--n-t3)!important}
+@P body .omx-star[aria-pressed="true"],@P body .omx-star.on{color:var(--n-gold)!important}
+
+/* ---------- 19. présentation : accueil visiteur, diaporama du premier lancement ----------
+   Le héros n'est plus la mascotte sur fond lime : c'est le monogramme Amvora (assets/brand/amvora-emblem.webp, brand/make_amvora_logo_solo.py)
+   dans un portail bleu nuit ; l'art de la mascotte reste intact dans ses fichiers (avatar du profil). */
+@P body .mq .mq-waves{display:none!important}
+
+/* diaporama du premier lancement : toujours nuit (jetons sombres posés sur l'élément) */
+@P body .wp{--n-bg:#070A13;--n-s1:#0E1426;--n-s2:#151D35;--n-line:rgba(255,255,255,.08);--n-line2:rgba(255,255,255,.15);--n-t1:#F4F7FF;--n-t2:#AAB6CF;--n-ink:#8FAAFF;color:#F4F7FF;
+  background:radial-gradient(110% 60% at 50% 0%,rgba(63,104,245,.40),transparent 62%),radial-gradient(90% 46% at 85% 100%,rgba(122,77,255,.28),transparent 62%),#070A13!important}
+@P body :is(.wp-wavelight,.wp-wave){display:none!important}
+@P body .wp-art :is(img.wp-card,img.wp-head){display:none!important}
+@P body .wp-art::before{content:"";position:relative;z-index:1;width:min(92vw,430px);aspect-ratio:1032/802;max-height:calc(var(--art-h,400px) - 64px);background:url(../assets/brand/amvora-emblem.webp) center/contain no-repeat}
+@P body .wp-halo{background:radial-gradient(closest-side,rgba(96,136,255,.42),rgba(122,77,255,.16) 58%,transparent)!important}
+@P body .wp-act i{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;box-shadow:none!important}
+@P body .wp-act i svg{color:#fff!important;stroke:#fff!important}
+@P body .wp-act b{color:#F4F7FF!important}
+@P body .wp-chip{background:rgba(14,20,38,.86)!important;border:1px solid var(--n-line2)!important;color:#F4F7FF!important}
+@P body .wp-chip i{background:var(--n-up)!important}
+@P body .wp-chip i svg{color:#03231A!important;stroke:#03231A!important}
+@P body .wp-glass{background:rgba(14,20,38,.92)!important;border:1px solid var(--n-line2)!important;border-radius:28px!important;box-shadow:none!important}
+
+/* ---------- 20. logos des cryptos : badges ronds officiels (pack web3icons, variante « background », assets/crypto/kit), le même fichier dans les deux thèmes ---------- */
+@P body .omx-logo.kit-logo{border-radius:50%!important;overflow:hidden!important;background:transparent!important;box-shadow:0 0 0 1px var(--n-line)!important}
+@P body .omx-logo.kit-logo img{width:100%!important;height:100%!important;border-radius:50%!important}
+@P body .mq .mq-coin.mq-coin-logo{box-shadow:0 0 0 1px var(--n-line)!important}

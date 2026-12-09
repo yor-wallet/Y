@@ -41,22 +41,22 @@ const LiveScene = (() => {
     const dark = root.getAttribute('data-theme') !== 'light', t = now / 1000;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const speed = 1 + Math.abs(mood) * 1.2, dir = mood < -.15 ? -1 : 1;   /* le marché baisse : les particules descendent */
-    const hue = mood > .15 ? '110,235,140' : mood < -.15 ? '255,95,95' : dark ? '208,245,29' : '30,70,140';
+    const hue = mood > .15 ? '43,217,159' : mood < -.15 ? '255,107,125' : dark ? '143,170,255' : '36,71,216';   /* 20.1.1.18 : menthe / corail / bleu cobalt (plus de lime) */
     P.forEach(p => {
       p.y -= p.s * speed * dir * dt; if (p.y < -6) p.y = H + 6; if (p.y > H + 6) p.y = -6;
       const a = (.16 + .3 * (.5 + .5 * Math.sin(t * 1.6 + p.p))) * (dark ? 1 : .55);
-      g.fillStyle = p.h < .55 ? 'rgba(' + hue + ',' + a + ')' : dark ? 'rgba(120,170,255,' + a * .9 + ')' : 'rgba(40,90,200,' + a * .7 + ')';
+      g.fillStyle = p.h < .55 ? 'rgba(' + hue + ',' + a + ')' : dark ? 'rgba(150,118,255,' + a * .9 + ')' : 'rgba(47,92,240,' + a * .7 + ')';
       g.beginPath(); g.arc(p.x + Math.sin(t * .9 + p.p) * 9, p.y, p.r, 0, 6.2832); g.fill();
     });
     /* l'orbite d'Amvora : une ellipse inclinée qui tourne lentement, avec sa petite planète */
     const cx = W * .78, cy = H * .17, rx = Math.min(W, 520) * .34, ry = rx * .3, rot = -.38 + Math.sin(t * .15) * .08;
     g.save(); g.translate(cx, cy); g.rotate(rot);
-    g.strokeStyle = dark ? 'rgba(208,245,29,.16)' : 'rgba(20,60,140,.14)'; g.lineWidth = 1.2;
+    g.strokeStyle = dark ? 'rgba(143,170,255,.18)' : 'rgba(36,71,216,.14)'; g.lineWidth = 1.2;
     g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 6.2832); g.stroke();
     const k = t * .45, px = Math.cos(k) * rx, py = Math.sin(k) * ry, depth = .5 + .5 * Math.sin(k);
-    const gr = g.createRadialGradient(px, py, 0, px, py, 14); gr.addColorStop(0, dark ? 'rgba(208,245,29,' + (.55 + .3 * depth) + ')' : 'rgba(20,70,170,.5)'); gr.addColorStop(1, 'rgba(208,245,29,0)');
+    const gr = g.createRadialGradient(px, py, 0, px, py, 14); gr.addColorStop(0, dark ? 'rgba(143,170,255,' + (.55 + .3 * depth) + ')' : 'rgba(36,71,216,.5)'); gr.addColorStop(1, dark ? 'rgba(143,170,255,0)' : 'rgba(36,71,216,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(px, py, 14, 0, 6.2832); g.fill();
-    g.fillStyle = dark ? '#D0F51D' : '#1446AA'; g.beginPath(); g.arc(px, py, 2.6 + depth * 1.2, 0, 6.2832); g.fill();
+    g.fillStyle = dark ? '#8FAAFF' : '#2447D8'; g.beginPath(); g.arc(px, py, 2.6 + depth * 1.2, 0, 6.2832); g.fill();
     g.restore();
   }
   function startScene(){
