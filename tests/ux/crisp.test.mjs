@@ -1,7 +1,8 @@
 /* 20.1.1.2 — netteté « 4K » (demande du propriétaire, 06/12/2026) : sur un téléphone à 3 pixels par point (iPhone Pro, Android haut de gamme),
    - le graphique du Spot est dessiné à la densité de l'écran (3x), pas agrandi depuis 2x ;
    - chaque image matricielle des écrans principaux a au moins 3 pixels par point affiché (les SVG sont nets par nature) ;
-   - les images de la vitrine (captures de téléphone, logo) ont au moins 2 pixels par point (20.1.1.18 : vitrine refaite, plus d'icône de 96 points).
+   - les images de la vitrine (captures de téléphone) ont au moins 2 pixels par point (20.1.1.18 : vitrine refaite, plus d'icône de 96 points) ; 20.1.1.29 : le logo
+     de la vitrine est le symbole peint par masque (720 pixels de haut), mesuré dans la page vivante, téléphone et ordinateur.
    Seule exception mesurée : le portrait de la mascotte de la vitrine, dont l'original du propriétaire ne fait que 750 pixels de large. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -66,7 +67,7 @@ await ok('vitrine : chaque image matricielle a au moins 2 pixels par point (capt
   };
   const html = fs.readFileSync('welcome/index.html', 'utf8');
   const imgs = [...html.matchAll(/<img\b[^>]*\bsrc="([^"]+\.(?:webp|png))"[^>]*\bwidth="(\d+)"/g)].map(m => ({ src: m[1].replace(/^\//, ''), pt: Number(m[2]) }));
-  assert.ok(imgs.length >= 4, 'images not found: ' + imgs.length);
+  assert.ok(imgs.length >= 2, 'images not found: ' + imgs.length);   /* 20.1.1.29 : les deux captures de téléphone ; le logo n'est plus une image */
   let checked = 0;
   for (const { src, pt } of imgs){
     if (pt > 400) continue;
@@ -74,7 +75,18 @@ await ok('vitrine : chaque image matricielle a au moins 2 pixels par point (capt
     const w = pxWidth(src); checked++;
     assert.ok(w >= 2 * pt, src + ' : ' + w + ' px pour ' + pt + ' points');
   }
-  assert.ok(checked >= 3, 'too few images checked: ' + checked);
+  assert.ok(checked >= 2, 'too few images checked: ' + checked);
+});
+await ok('vitrine : le symbole du logo (masques de 720 pixels de haut) a au moins 2 pixels par point, téléphone et ordinateur', async () => {
+  for (const [w, h] of [[390, 844], [1440, 900]]){
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await page.goto(url + 'welcome/index.html?lang=fr&theme=dark', { waitUntil: 'load' }); await wait(500);
+    const rows = await page.evaluate(() => [...document.querySelectorAll('.amv-sym')].map(el => { const r = el.getBoundingClientRect(); return { vis: r.width > 2 && r.height > 2 && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden', h: r.height }; }).filter(x => x.vis));
+    assert.ok(rows.length >= 3, w + ' : symboles visibles ' + rows.length);
+    for (const x of rows) assert.ok(720 / x.h >= 2, w + ' : symbole de ' + x.h.toFixed(0) + ' points sur 720 pixels');
+    await ctx.close();
+  }
 });
 await browser.close(); srv.close();
 console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed'); process.exit(failed ? 1 : 0);

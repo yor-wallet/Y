@@ -71,9 +71,29 @@ async function site(opts = {}){
     assert.deepEqual(old, [], 'ancienne couleur restante : ' + old.join(' | '));
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(242, 245, 251)');
     assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#F2F5FB');
-    assert.match(await page.locator('.top .brand img').getAttribute('src'), /amvora-logo(-768)?\.webp/);   /* 20.1.1.15 : logo du propriétaire */
-    assert.match(await page.locator('.final-in img').getAttribute('src'), /amvora-emblem\.webp/);   /* 20.1.1.18 : l’emblème du logo « Solo Leveling » clôt la page (l’icône d’application garde l’ancien rendu) */
-    assert.equal(await page.locator('.hx-art .hx-mascot img').count(), 1, 'la mascotte au premier plan');
+    /* 20.1.1.29 : le NOUVEAU logo (symbole en trois pièces + AMVORA) partout, plus aucune image de l’ancien logo ni de l’emblème « Solo Leveling » */
+    const symOk = async (sel, label) => {
+      const r = await page.evaluate(async (q) => {
+        const el = document.querySelector(q); if (!el) return { err: 'absent' };
+        const pieces = [...el.querySelectorAll('.amv-sym > i.amv-sym-p, i.amv-sym-p')].filter(i => el.contains(i));
+        const urls = pieces.map(i => (getComputedStyle(i).maskImage || getComputedStyle(i).webkitMaskImage || '').replace(/^url\(["']?|["']?\)$/g, ''));
+        const st = await Promise.all(urls.map(u => u && u !== 'none' ? fetch(u).then(async x => { const b = new Uint8Array(await x.arrayBuffer()); const t = String.fromCharCode(...b.slice(0, 4)) + String.fromCharCode(...b.slice(8, 12)); return x.status + ' ' + t; }) : 'aucun masque'));
+        return { n: pieces.length, urls, st };
+      }, sel);
+      assert.equal(r.n, 3, label + ' : trois pièces du symbole');
+      assert.ok(r.urls.every((u, i) => new RegExp('amvora-sym-(body|wl|wr)\\.webp$').test(u)), label + ' : masques ' + r.urls.join(' '));
+      assert.ok(r.st.every(x => x === '200 RIFFWEBP'), label + ' : fichiers WebP chargés ' + r.st.join(' | '));
+    };
+    await symOk('.top .brand', 'en-tête');
+    assert.equal((await page.locator('.top .brand .vt-name').textContent()).trim(), 'AMVORA');
+    await symOk('.final-in', 'appel final');
+    await symOk('.hx-art .hx-mascot', 'héros');
+    await symOk('#mq-site .mq-art', 'téléphone');
+    await symOk('footer', 'pied de page');
+    assert.equal(await page.locator('.hx-art .hx-mascot .amv-sym').count(), 1, 'le symbole au premier plan du héros');
+    const html0 = await page.content();
+    assert.doesNotMatch(html0, /amvora-(logo|emblem)(-dark)?(-768)?\.webp|amvora-mail-logo/, 'aucune trace de l’ancien logo dans la page');
+    assert.equal(await page.locator('.top .brand img, .final-in img, .hx-mascot img, .mq-art img').count(), 0, 'plus d’image de logo : le symbole est peint par masque');
     assert.equal(await page.locator('.hx-art .hx-wallet').count(), 1, 'un seul aperçu du wallet');
   });
   await ok('partage : balises Open Graph absolues sur le site en ligne, image 1200 x 630, aucun ancien domaine', async () => {
@@ -227,8 +247,8 @@ async function site(opts = {}){
       await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
     });
     await ok(lang + ' : mascotte jamais retournée en miroir, vagues et halo décoratifs, lang / dir corrects', async () => {
-      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hx-mascot img')).transform), 'none');
-      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#mq-site .mq-art img')).transform), 'none');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hx-mascot .amv-sym')).transform), 'none');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#mq-site .mq-art .amv-sym')).transform), 'none');
       assert.equal(await page.evaluate(() => document.documentElement.dir), lang === 'ar' ? 'rtl' : 'ltr');
       assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
       assert.equal(await page.locator('.hx-halo[aria-hidden="true"], .hx-orbit[aria-hidden="true"]').count(), 2);

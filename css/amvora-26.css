@@ -322,8 +322,8 @@
 @P body .omx-star[aria-pressed="true"],@P body .omx-star.on{color:var(--n-gold)!important}
 
 /* ---------- 19. présentation : accueil visiteur, diaporama du premier lancement ----------
-   Le héros n'est plus la mascotte sur fond lime : c'est le monogramme Amvora (assets/brand/amvora-emblem.webp, brand/make_amvora_logo_solo.py)
-   dans un portail bleu nuit ; l'art de la mascotte reste intact dans ses fichiers (avatar du profil). */
+   Le héros n'est plus la mascotte sur fond lime : c'est le symbole du logo officiel (trois pièces peintes par masque, 20.1.1.29 ; avant : l'emblème
+   Solo Leveling, retiré) dans un portail bleu nuit ; l'art de la mascotte reste intact dans ses fichiers (avatar du profil). */
 @P body .mq .mq-waves{display:none!important}
 
 /* diaporama du premier lancement : toujours nuit (jetons sombres posés sur l'élément) */
@@ -331,7 +331,10 @@
   background:radial-gradient(110% 60% at 50% 0%,rgba(63,104,245,.40),transparent 62%),radial-gradient(90% 46% at 85% 100%,rgba(122,77,255,.28),transparent 62%),#070A13!important}
 @P body :is(.wp-wavelight,.wp-wave){display:none!important}
 @P body .wp-art :is(img.wp-card,img.wp-head){display:none!important}
-@P body .wp-art::before{content:"";position:relative;z-index:1;width:min(92vw,430px);aspect-ratio:1032/802;max-height:calc(var(--art-h,400px) - 64px);background:url(../assets/brand/amvora-emblem.webp) center/contain no-repeat}
+@P body .wp-art::before{content:none!important;display:none!important}
+@P body .wp-art .wp-sym{position:relative!important;z-index:1!important;width:auto!important;height:clamp(116px,calc(var(--art-h,400px) - 128px),270px)!important;aspect-ratio:556/720!important}
+@P body .wp-art-acts .wp-sym{height:clamp(104px,calc(var(--art-h,400px) - 200px),220px)!important}
+@P body .wp-art-2fa .wp-sym{height:clamp(104px,calc(var(--art-h,400px) - 156px),230px)!important}
 @P body .wp-halo{background:radial-gradient(closest-side,rgba(96,136,255,.42),rgba(122,77,255,.16) 58%,transparent)!important}
 @P body .wp-act i{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;box-shadow:none!important}
 @P body .wp-act i svg{color:#fff!important;stroke:#fff!important}

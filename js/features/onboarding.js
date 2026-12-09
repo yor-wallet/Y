@@ -33,12 +33,15 @@ const Onboarding = (() => {
   const X = { en:{ acts:['Deposit', 'Send', 'Withdraw'], chip:'Two-step verification' }, fr:{ acts:['Dépôt', 'Envoyer', 'Retrait'], chip:'Vérification en deux étapes' },
               ar:{ acts:['إيداع', 'إرسال', 'سحب'], chip:'التحقق بخطوتين' } };
   const ic = (n, sz) => (typeof icon === 'function' ? icon(n, sz || 22) : '');
+  /* 20.1.1.29 : le symbole du logo officiel (trois pièces peintes au dégradé par masque, css/amvora-appicon.css) remplace l'ancien emblème ;
+     sa taille vient de la feuille de style (--art-h, mesurée par diapositive) ; « amv-sym-play » (les pièces s'assemblent) n'est posé que sur la diapositive visible */
+  const SYM = '<span class="amv-sym amv-sym-float wp-sym" aria-hidden="true"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i><i class="amv-sym-shine"></i></span>';
   function artHtml(a, lang){
     const x = X[lang] || X.en, wave = '<img class="wp-wavelight" src="assets/brand/dyt-wave.webp" alt="" width="2048" height="236" decoding="async">';
-    if (a.art === 'acts') return '<div class="wp-art wp-art-acts" aria-hidden="true"><span class="wp-halo"></span>' +
+    if (a.art === 'acts') return '<div class="wp-art wp-art-acts" aria-hidden="true"><span class="wp-halo"></span>' + SYM +
       '<img class="wp-head" src="assets/brand/dyt-mascot-head.webp" alt="" width="760" height="760" decoding="async">' +
       '<div class="wp-acts">' + [['receive', 0], ['send', 1], ['withdraw', 2]].map(([n, k]) => '<span class="wp-act"><i>' + ic(n, 22) + '</i><b>' + escapeHtml(x.acts[k]) + '</b></span>').join('') + '</div>' + wave + '</div>';
-    return '<div class="wp-art wp-art-card' + (a.chip ? ' wp-art-2fa' : '') + '" aria-hidden="true"><span class="wp-halo"></span>' +
+    return '<div class="wp-art wp-art-card' + (a.chip ? ' wp-art-2fa' : '') + '" aria-hidden="true"><span class="wp-halo"></span>' + SYM +
       '<img class="wp-card" src="assets/brand/dyt-mascot.webp" alt="" width="796" height="1404" decoding="async">' +
       (a.chip ? '<span class="wp-chip"><i>' + ic('check', 14) + '</i>' + escapeHtml(x.chip) + '</span>' : '') + wave + '</div>';
   }
@@ -106,7 +109,7 @@ const Onboarding = (() => {
     }
     function paint(first){
       const T = S[lang], last = i === n - 1;
-      el.querySelectorAll('.wp-slide').forEach((s, k) => { const on = k === i; s.classList.toggle('on', on); if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); s.querySelectorAll('button').forEach(b => { b.tabIndex = on ? 0 : -1; }); });
+      el.querySelectorAll('.wp-slide').forEach((s, k) => { const on = k === i; s.classList.toggle('on', on); s.querySelectorAll('.wp-sym').forEach(y => y.classList.toggle('amv-sym-play', on)); if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); s.querySelectorAll('button').forEach(b => { b.tabIndex = on ? 0 : -1; }); });
       const skip = $('#ob-skip'); if (skip){ skip.style.visibility = last ? 'hidden' : 'visible'; skip.tabIndex = last ? -1 : 0; }
       const live = $('#ob-live'); if (live && !first) live.textContent = T.slides[i].title;
       place(0, !first && !reduced());

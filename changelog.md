@@ -1,3 +1,14 @@
+# Amvora 20.1.1.29 — le nouveau logo partout : vitrine /welcome, images de partage, e-mails, 404, présentation
+
+- **Demande du propriétaire (09/12)** : « la vitrine /welcome utilise encore l'ancien logo ; nouveau ». Étendu à tout ce qui montrait encore l'ancien logo (consigne « rien de l'ancien »).
+- **Vitrine `/welcome`** : le symbole du logo officiel (trois pièces, dégradé violet → turquoise peint par masque — le même composant que l'application) accompagné d'AMVORA dans l'en-tête (mobile et ordinateur), le bandeau du téléphone, le pied de page et l'appel final ; dans les deux visuels du héros, les pièces s'assemblent à l'ouverture, le dégradé coule, un reflet passe, le symbole flotte entre deux anneaux fins. Plus aucune image de logo dans la page ; mouvement réduit : immobile ; aucune ombre. Corrigé en route : un `position: relative` posé par erreur faisait disparaître le panneau du héros sur téléphone.
+- **Images de partage** (`assets/share/og-en|fr|ar.png`, 1200 × 630) : refaites avec le symbole, le titre et la phrase d'accroche de la vitrine (outil `tools/share-images.mjs`, palette de 256 couleurs ≈ 138 Ko : WhatsApp refuse au-delà de ~300 Ko). Les réseaux sociaux gardent l'ancienne image en cache un certain temps.
+- **Captures de l'application** de la vitrine (`welcome/img/*`) régénérées (`tools/site-shots.mjs`) : le nouvel en-tête y figure.
+- **Logo des e-mails, de la page 404 et de la page hors ligne** (`assets/brand/amvora-mail-logo.png`, `brand/make_mail_logo.py`) : le symbole seul (le mot AMVORA est du texte à côté) ; trois teintes à plus de 3 : 1 de contraste à la fois sur la bande bleu nuit des e-mails et sur le fond clair de la 404 (mesuré par le script, qui refuse sinon). Même nom, mêmes dimensions (171 × 133) : la fonction Edge `send-email` n'est pas redéployée. Les e-mails déjà envoyés gardent évidemment l'ancien logo.
+- **Présentation du premier lancement** : l'emblème « Solo Leveling » est remplacé par le symbole, dont les pièces s'assemblent à chaque diapositive (sa taille suit la hauteur de chaque diapositive).
+- **Pré-cache hors ligne** : les trois anciens logos (`amvora-logo-768`, `amvora-logo-dark-768`, `amvora-emblem`) n'y sont plus (aucune requête vers eux relevée sur 29 écrans, clair / sombre, français / arabe, présentation comprise).
+- Test : `site.test.mjs` contrôle les trois pièces du symbole et leurs masques (vrais WebP chargés) dans l'en-tête, le héros, le téléphone, l'appel final et le pied de page, le mot AMVORA, et l'absence de toute image de logo ou de trace de l'ancien logo.
+
 # Amvora 20.1.1.28 — glisser pour confirmer le transfert (3 s), symbole du logo, police arabe Readex Pro
 
 - **Demande du propriétaire (09/12)** : « un slide pour confirmer le transfert avec une légère animation de 3 secondes ».
