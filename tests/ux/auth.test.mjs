@@ -8,6 +8,14 @@ const ok = async (name, fn) => { try { await fn(); console.log('  ok  ', name); 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 for (const lang of ['fr', 'en', 'ar']){
   const { ctx, page, logs } = await openApp(browser, url, { lang, signedOut: true, settle: 900 });
+  console.log('\n[connexion — ' + lang + ']');
+  await page.evaluate(() => R.go('login')); await wait(1200);
+  await ok('connexion : l’icône officielle (tuile + symbole) chargée, centrée, symbole au milieu de la tuile', async () => {
+    const r = await page.evaluate(() => { const a = document.querySelector('#login .amv-app'); if (!a) return null; const t = a.querySelector('.amv-app-tile'), g = a.querySelector('.amv-app-glyph'), b = a.getBoundingClientRect(), gb = g.getBoundingClientRect(), v = document.querySelector('#login .mq-body').getBoundingClientRect();
+      return { src: t.getAttribute('src'), gsrc: g.getAttribute('src'), loaded: t.naturalWidth > 0 && g.naturalWidth > 0, w: b.width, dx: Math.abs(gb.left + gb.width / 2 - b.left - b.width / 2), dy: Math.abs(gb.top + gb.height / 2 - b.top - b.height / 2), mid: Math.abs(b.left + b.width / 2 - v.left - v.width / 2), old: !!document.querySelector('#login .amv-logo') }; });
+    assert.ok(r, 'icône absente'); assert.equal(r.src, 'assets/brand/amvora-app-tile.webp'); assert.equal(r.gsrc, 'assets/brand/amvora-glyph.webp'); assert.ok(r.loaded, 'images non chargées');
+    assert.equal(r.w, 84); assert.ok(r.dx < 1.5 && r.dy < 1.5, 'symbole décentré ' + r.dx + ',' + r.dy); assert.ok(r.mid < 2, 'icône pas centrée (' + r.mid + ')'); assert.ok(!r.old, 'ancien logo encore présent');
+  });
   console.log('\n[inscription — ' + lang + ']');
   await page.evaluate(() => R.go('signup')); await wait(600);
   await ok('4 champs seulement : prénom, nom, e-mail, mot de passe — aucun téléphone', async () => {

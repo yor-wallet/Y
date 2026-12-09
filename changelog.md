@@ -437,6 +437,10 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.26 — 09/12/2026 — Icône officielle sur la page de connexion
+
+- La page de connexion montre l'icône officielle de l'application (84 pt, tuile + symbole du propriétaire) avec AMVORA dessous, à la place de l'ancien logo dans la barre du haut ; arrivée sur un ressort, immobile en mouvement réduit. Composant `appIcon()` (`js/ui/icons.js`), `css/amvora-appicon.css`. Test : `auth.test.mjs`.
+
 ## 20.1.1.25 — 09/12/2026 — Icône officielle du propriétaire + nouvelle ouverture
 
 - Icône de l'application = le logo officiel fourni par le propriétaire (tuile dégradé violet → turquoise, symbole blanc), extrait tel quel de son image (`brand/originals/amvora-app-icon-owner.jpg`), à plat (ombre et fond photo retirés) : icônes PWA, maskable, apple-touch, favicons, 24 écrans de démarrage iPhone, calques Android, icône boutique, icône de la vitrine (`brand/make_app_icon.py`).

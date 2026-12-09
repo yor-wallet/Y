@@ -96,6 +96,13 @@ function amvLogo(h, cls, attrs){
   h = h || 48; const w = Math.round(h * 1.5);
   return '<span class="amv-logo' + (cls ? ' ' + cls : '') + '" role="img" aria-label="Amvora"' + (attrs ? ' ' + attrs : '') + ' style="width:' + w + 'px!important;height:' + h + 'px!important"><img src="assets/brand/amvora-logo-768.webp" alt="" width="' + w + '" height="' + h + '" decoding="async" draggable="false"></span>';
 }
+/* 20.1.1.26 — l'icône officielle de l'application (tuile + symbole du propriétaire, assets/brand/amvora-app-*.webp) ; css/amvora-appicon.css. */
+function appIcon(size, cls){
+  size = size || 72; const gw = Math.round(size * .453), gh = Math.round(size * .586);
+  return '<span class="amv-app' + (cls ? ' ' + cls : '') + '" role="img" aria-label="Amvora" style="width:' + size + 'px!important;height:' + size + 'px!important">' +
+    '<img class="amv-app-tile" src="assets/brand/amvora-app-tile.webp" alt="" width="' + size + '" height="' + size + '" decoding="async" draggable="false">' +
+    '<img class="amv-app-glyph" src="assets/brand/amvora-glyph.webp" alt="" width="' + gw + '" height="' + gh + '" decoding="async" draggable="false"></span>';
+}
 function logoMark(size){ return amvLogo(Math.round((size || 48) * 1.2)); }
 function logoLockup(size){ return amvLogo(Math.round((size || 48) * 1.8), 'amv-lockup'); }
 const ASSET_INITIALS = { BTC:'₿', ETH:'Ξ', USDT:'₮', USDC:'$', BNB:'BNB', SOL:'SOL', XRP:'XRP', LTC:'Ł' };

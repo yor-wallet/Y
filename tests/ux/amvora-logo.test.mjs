@@ -69,7 +69,8 @@ for (const theme of ['light', 'dark']){
 {
   const { page } = await openApp(browser, url, { lang: 'ar', signedOut: true });
   console.log('\n[connexion, arabe]');
-  await ok('connexion : le logo', async () => { await page.evaluate(() => R.go('login', { force: true })); await wait(800); await check(page, 'login'); });
+  await ok('connexion : le logo', async () => { await page.evaluate(() => R.go('login', { force: true })); await wait(800); const r = await page.evaluate(() => { const a = document.querySelector('#login .amv-app'); return a && [...a.querySelectorAll('img')].map(i => i.getAttribute('src') + ':' + (i.naturalWidth > 0)); });   /* 20.1.1.26 : la connexion montre l'icône officielle (auth.test.mjs vérifie le placement) */
+    assert.deepEqual(r, ['assets/brand/amvora-app-tile.webp:true', 'assets/brand/amvora-glyph.webp:true']); });
   await page.context().close();
 }
 {

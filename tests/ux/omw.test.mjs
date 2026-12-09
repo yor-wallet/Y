@@ -33,7 +33,7 @@ const cur = page => page.evaluate(() => R.current());
   await wait(900);
   await ok('visiteur déjà venu : l’application ouvre la connexion', async () => { assert.equal(await cur(page), 'login'); assert.equal(await page.locator('.wp').count(), 0); });
   await ok('connexion : icône, titre, carte, mot de passe oublié → réinitialisation, créer un compte → inscription', async () => {
-    assert.equal(await page.locator('#login .mq-topnav .amv-logo:visible').count(), 1);   /* 20.1.0: two files (letters white / black), one shown per theme */      /* 19.1.0 maquette 02 : logo, titre, champs, bouton */
+    assert.equal(await page.locator('#login .amv-app-hero .amv-app:visible').count(), 1);   /* 20.1.0: two files (letters white / black), one shown per theme */      /* 19.1.0 maquette 02 : logo, titre, champs, bouton */
     assert.equal(await page.locator('#login .mq-field #au-email').count(), 1);
     await page.click('#au-to-reset'); await wait(700); assert.equal(await cur(page), 'reset');
     await page.evaluate(() => R.go('login', { force: true })); await wait(600);
