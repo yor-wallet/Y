@@ -12,7 +12,7 @@ for (const lang of ['en', 'ar']) {
   const { ctx, page, logs } = await openApp(browser, url, { lang, theme: 'dark', scheme: 'dark', width: 390, height: 844, touch: true, admin: true });
   await ok('police : celle de l’iPhone d’abord (SF), Inter / IBM Plex Sans Arabic sinon ; chiffres tabulaires', async () => {
     const r = await page.evaluate(() => ({ f: getComputedStyle(document.body).fontFamily, n: getComputedStyle(document.body).fontVariantNumeric, cls: document.documentElement.className }));
-    assert.match(r.f, /^("Amvora AR Digits", )?-apple-system\b/);   /* 20.1.1.8 : en arabe, la police des chiffres arabes passe devant (elle ne dessine que 0-9) */      /* 20.1.1.7 : police du système Apple d'abord (SF Pro / SF Arabic) */
+    assert.match(r.f, /^("Amvora AR Digits", )?("Amvora Arabic", )?-apple-system\b/);   /* 20.1.1.27 : en arabe, Readex Pro (arabe seulement) passe devant */   /* 20.1.1.8 : en arabe, la police des chiffres arabes passe devant (elle ne dessine que 0-9) */      /* 20.1.1.7 : police du système Apple d'abord (SF Pro / SF Arabic) */
     assert.match(r.f, lang === 'ar' ? /"SF Arabic", "IBM Plex Sans Arabic"/ : /"SF Pro Text".*Inter/);
     assert.match(r.n, /tabular-nums/);
     assert.match(r.cls, /\bf-inter\b/, 'off Apple devices the Inter tracking is used');

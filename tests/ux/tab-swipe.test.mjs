@@ -52,8 +52,8 @@ for (const lang of ['en', 'ar']){
     const t = await page.evaluate(() => document.getElementById('markets').style.transform); assert.ok(!t || t === 'none', t);
   });
   if (lang === 'en') await ok('fond du mode sombre = bleu nuit uni (20.1.1.18, plus d’image derrière les cartes) ; onglet actif en dégradé', async () => {
-    const r = await page.evaluate(() => ({ bg: getComputedStyle(document.getElementById('aurora')).backgroundColor, logo: getComputedStyle(document.querySelector('.amv-logo img')).content, ind: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
-    assert.equal(r.bg, 'rgb(7, 10, 19)'); assert.match(r.logo, /amvora-logo-dark-768\.webp/, 'logo sombre : ' + r.logo); assert.match(r.ind, /gradient/);
+    const r = await page.evaluate(() => ({ bg: getComputedStyle(document.getElementById('aurora')).backgroundColor, logo: getComputedStyle(document.querySelector('.amv-logo .amv-sym-body')).backgroundImage, ind: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
+    assert.equal(r.bg, 'rgb(7, 10, 19)'); assert.match(r.logo, /rgb\(122, 102, 255\)/, 'symbole au dégradé clair du thème sombre : ' + r.logo);   /* 20.1.1.27 */ assert.match(r.ind, /gradient/);
   });
   await page.context().close();
 }

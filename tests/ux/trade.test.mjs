@@ -34,7 +34,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
   await ok('Spot : logo, paire, état « En direct », carnet d’ordres et transactions qui arrivent', async () => {
     await page.evaluate(() => R.go('spot')); await wait(2200);
     assert.equal(await cur(page), 'spot');
-    assert.equal(await page.locator('#spot .w-reftop-logo img').count() > 0, true);
+    assert.equal(await page.locator('#spot .w-reftop-logo .amv-sym').count() > 0, true);   /* 20.1.1.27 : symbole du logo */
     assert.match(await page.locator('#spot .tr-pairbtn').innerText(), /BTC\/USDT/);
     assert.match(await page.locator('#tr-status').innerText(), /En direct/);
     assert.equal(await page.locator('#tr-book .tb-row.ask').count(), 7);

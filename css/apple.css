@@ -12,10 +12,13 @@
    redéfinit ici avec un sélecteur plus fort. Aucune valeur d'argent, aucun bouton, aucun texte n'est ajouté ou retiré.
    ========================================================================================================================== */
 
+/* 20.1.1.27 — police arabe de l'application : Readex Pro (variable 160–700, SIL OFL 1.1, assets/fonts/license-readexpro-ofl.txt), arabe seulement ;
+   le latin et les chiffres gardent leurs polices. Choisie contre IBM Plex Sans Arabic, Noto Kufi, Almarai et Noto Sans Arabic : la plus nette en gras. */
+@font-face{font-family:'Amvora Arabic';font-style:normal;font-weight:160 700;font-display:swap;src:url('/assets/fonts/readex-pro-arabic-var.woff2') format('woff2-variations'),url('/assets/fonts/readex-pro-arabic-var.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 /* ---------- 0. jetons Apple ---------- */
 :root{
   --ap-sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Inter',system-ui,'Segoe UI',sans-serif;
-  --ap-sans-ar:-apple-system,BlinkMacSystemFont,'SF Arabic','IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,sans-serif;
+  --ap-sans-ar:'Amvora Arabic',-apple-system,BlinkMacSystemFont,'SF Arabic','IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,sans-serif;   /* 20.1.1.27 : Readex Pro en tête (arabe gras et net, demande du propriétaire) */
   --ap-tint:#D0F51D;--ap-on-tint:#111507;
   --ap-r-group:26px;--ap-r-sheet:34px;--ap-r-btn:999px;
 }

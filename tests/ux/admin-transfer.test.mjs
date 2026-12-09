@@ -6,6 +6,9 @@ const { srv, url } = await serve(); const browser = await launch();
 let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
+/* 20.1.1.28 : « glisser pour confirmer » — un vrai glissé à la souris (pointer events), de la pastille jusqu'au bout */
+const slide = async (page, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await wait(150); const t = await page.locator(sel + ' .sc-thumb').boundingBox(), w = await page.locator(sel).boundingBox(); const rtl = await page.evaluate(() => document.documentElement.dir === 'rtl');
+  const x0 = t.x + t.width / 2, y = t.y + t.height / 2, x1 = rtl ? w.x + 12 : w.x + w.width - 12; await page.mouse.move(x0, y); await page.mouse.down(); for (let i = 1; i <= 10; i++) await page.mouse.move(x0 + (x1 - x0) * i / 10, y); await page.mouse.up(); };
 const cur = page => page.evaluate(() => R.current());
 const calls = page => page.evaluate(() => window.__transferCalls || []);
 const form = async page => { await page.waitForSelector('#admin-transfer.active #at-next', { state: 'attached', timeout: 8000 }); await wait(900); };
@@ -48,10 +51,20 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     assert.match(await page.locator('#at-who .rc-ok .tp-name').innerText(), /AMI###SAID/);
     await next(page);
     assert.match(await page.locator('#admin-transfer .at-head').innerText(), /AMI###SAID/);
-    await page.click('#at-go'); await wait(300);
+    await slide(page, '#at-go'); await wait(300);
     assert.match(await page.locator('#at-e-amt').innerText(), /montant/); assert.equal((await calls(page)).length, 0);
     await wait(1200);
-    await page.fill('#at-amt', '150'); await page.click('#at-go'); await done(page);
+    await page.fill('#at-amt', '150');
+    { /* 20.1.1.28 : relâché à mi-course → la pastille revient, rien ne part ; glissé jusqu'au bout → envoi + 3 s d'animation */
+      const t = await page.locator('#at-go .sc-thumb').boundingBox(), w = await page.locator('#at-go').boundingBox();
+      await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2); await page.mouse.down(); await page.mouse.move(t.x + t.width / 2 + (w.width - t.width) * .45, t.y + t.height / 2, { steps: 6 }); await page.mouse.up(); await wait(600);
+      assert.equal((await calls(page)).length, 0, 'mi-course : rien ne part');
+      const back = await page.locator('#at-go .sc-thumb').boundingBox(); assert.ok(Math.abs(back.x - t.x) < 2, 'la pastille revient au départ (' + (back.x - t.x) + ')'); }
+    const t0 = Date.now(); await slide(page, '#at-go'); await wait(400);
+    assert.equal(await page.locator('#at-go').getAttribute('aria-busy'), 'true'); assert.match(await page.locator('#at-go .sc-txt').innerText(), /Envoi en cours/);
+    assert.equal((await calls(page)).length, 1, 'l’envoi part dès la fin du glissé');
+    await page.waitForSelector('#admin-transfer-done.active', { state: 'attached', timeout: 8000 }); const dt = Date.now() - t0;
+    assert.ok(dt >= 2900 && dt < 5000, 'animation de 3 s (' + dt + ' ms)'); await wait(1300);
     const c = (await calls(page))[0];
     assert.equal(c.p_channel, 'BANK'); assert.equal(c.p_country, 'OM'); assert.equal(c.p_service, 'om-bank-muscat'); assert.ok(/muscat/i.test(c.p_bank), 'nom de la banque : ' + c.p_bank);
     assert.equal(c.p_account, 'OM810270000000000004821'); assert.equal(c.p_phone, null); assert.match(c.p_recipient, /AMIRA AL SAID/i); assert.equal(c.p_amount, 150); assert.equal(c.p_tid, null);
@@ -69,7 +82,7 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     await next(page);
     assert.match(await page.locator('#admin-transfer .at-hnum').innerText(), /\+968 9123 4567/);
     await page.click('#admin-transfer [data-at-amt="20"]'); assert.equal(await page.inputValue('#at-amt'), '20');
-    await page.click('#at-go'); await done(page);
+    await slide(page, '#at-go'); await done(page);
     const c = (await calls(page))[1];
     assert.equal(c.p_channel, 'NUMBER'); assert.equal(c.p_phone, '96891234567'); assert.equal(c.p_account, null); assert.equal(c.p_bank, null); assert.equal(c.p_service, null); assert.equal(c.p_country, 'OM'); assert.equal(c.p_recipient, 'Salim Test'); assert.equal(c.p_amount, 20);
     await wait(800);
@@ -83,7 +96,7 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     await page.click('#admin-transfer [data-at-ben="79340117"]'); await wait(150);
     assert.equal(await page.inputValue('#at-phone'), '79340117');
     assert.equal((await page.locator('#at-who .tp-name').innerText()).trim(), NAME);
-    await next(page); await page.fill('#at-amt', '10'); await page.click('#at-go'); await done(page);
+    await next(page); await page.fill('#at-amt', '10'); await slide(page, '#at-go'); await done(page);
     const c = (await calls(page))[2]; assert.equal(c.p_phone, '96879340117'); assert.equal(c.p_recipient, NAME);
     assert.ok((await page.locator('#admin-transfer-done').innerText()).includes(NAME));
   });
@@ -107,7 +120,7 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     assert.match(await page.locator('#admin-transfer .at-svc').innerText(), /Orange/);
     assert.match(await page.locator('#admin-transfer .tp-ph span').innerText(), /\+223/);
     await page.fill('#at-phone', '76 12 34 56'); await wait(150); assert.equal((await page.locator('#at-who .tp-name').innerText()).trim(), 'Awa###Test');
-    await next(page); await page.fill('#at-amt', '30'); await page.click('#at-go'); await done(page);
+    await next(page); await page.fill('#at-amt', '30'); await slide(page, '#at-go'); await done(page);
     const c = (await calls(page)).slice(-1)[0];
     assert.equal(c.p_country, 'ML'); assert.equal(c.p_service, 'ml-orange'); assert.equal(c.p_phone, '22376123456'); assert.equal(c.p_channel, 'NUMBER'); assert.ok(/orange/i.test(c.p_bank)); assert.equal(c.p_recipient, 'Awa Test');
   });

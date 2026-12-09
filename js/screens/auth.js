@@ -14,7 +14,7 @@ function renderLogin(){
   return '<div class="mq mq-nobar">' + MQ_WAVES + '<div class="mq-body screen-body">' +
     '<div class="mq-topnav"><a class="mq-iconbtn" href="/welcome" aria-label="' + escapeHtml(t('ui.back')) + '">' + mqI('back', 'flip') + '</a>' +
       '<span style="width:40px' + I() + '"></span></div>' +
-    '<div class="amv-app-hero">' + appIcon(84, 'amv-app-login') + '<span class="amv-app-name" dir="ltr" aria-hidden="true">AMVORA</span></div>' +
+    '<div class="amv-app-hero">' + appSymbol(96, 'amv-sym-play amv-sym-float') + '<span class="amv-app-name" dir="ltr" aria-hidden="true">AMVORA</span></div>' +
     '<h2 class="mq-h2" style="margin-top:22px' + I() + '">' + escapeHtml(mqT('loginTitle')) + '</h2>' +
     '<p class="mq-lead" style="margin-top:4px' + I() + '">' + escapeHtml(mqT('loginSub')) + '</p>' +
     '<div style="margin-top:26px' + I() + '"><label class="mq-label" for="au-email">' + escapeHtml(mqT('email')) + '</label>' +

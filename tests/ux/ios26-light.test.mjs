@@ -102,7 +102,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const r = await light.page.evaluate(() => { const m = document.querySelector('#login .mq'); return { th: document.documentElement.getAttribute('data-theme'), surface: m && getComputedStyle(m).getPropertyValue('--surface').trim(), btn: m && getComputedStyle(m.querySelector('.mq-btn-primary')).backgroundImage }; });
     assert.equal(r.th, 'light'); assert.match(r.surface, /^#(fff|ffffff)$/i); assert.match(r.btn, /linear-gradient\(135deg/);   /* 20.1.1.18 : bouton cobalt en dégradé diagonal (teal avant) */
     /* 20.1.1.15 : un seul logo, celui du propriétaire (fond retiré), le même dans les deux thèmes */
-    assert.equal(await light.page.locator('#login .amv-app-hero .amv-app:visible').count(), 1);
+    assert.equal(await light.page.locator('#login .amv-app-hero .amv-sym:visible').count(), 1);
     await light.ctx.close();
   });
 }

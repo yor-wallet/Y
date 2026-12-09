@@ -41,6 +41,7 @@ for (const theme of ['dark', 'light']){
         for (const e of [...root.querySelectorAll('*'), document.getElementById('bottom-nav')].filter(Boolean)){
           const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
           if (e.closest('.px-ava')) continue;
+          { const m = getComputedStyle(e).webkitMaskImage || getComputedStyle(e).maskImage || ''; if (/amvora-sym/.test(m) || e.closest('.amv-sym,.amv-app-name')) continue; }   /* 20.1.1.27 : le symbole du logo officiel garde ses couleurs (violet → turquoise) */
           const sv = e.closest('svg'); if (sv && sv.getAttribute('viewBox') === '0 0 30 20') continue;   /* drapeaux nationaux : leurs couleurs sont celles du pays */
           const cs = getComputedStyle(e);
           const props = { bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, fill: cs.fill, stroke: cs.stroke, bgimg: cs.backgroundImage };

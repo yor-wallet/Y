@@ -94,14 +94,16 @@ const isArabicUi = () => typeof LANG === 'string' && LANG === 'ar';
    h = hauteur en points ; la largeur suit les proportions de l'image (×1,5). */
 function amvLogo(h, cls, attrs){
   h = h || 48; const w = Math.round(h * 1.5);
-  return '<span class="amv-logo' + (cls ? ' ' + cls : '') + '" role="img" aria-label="Amvora"' + (attrs ? ' ' + attrs : '') + ' style="width:' + w + 'px!important;height:' + h + 'px!important"><img src="assets/brand/amvora-logo-768.webp" alt="" width="' + w + '" height="' + h + '" decoding="async" draggable="false"></span>';
+  /* 20.1.1.27 : le symbole du logo officiel, centré dans la même boîte (mise en page des en-têtes inchangée) */
+  return '<span class="amv-logo amv-symlogo' + (cls ? ' ' + cls : '') + '" role="img" aria-label="Amvora"' + (attrs ? ' ' + attrs : '') + ' style="width:' + w + 'px!important;height:' + h + 'px!important">' + appSymbol(Math.round(h * .86)) + '</span>';
 }
-/* 20.1.1.26 — l'icône officielle de l'application (tuile + symbole du propriétaire, assets/brand/amvora-app-*.webp) ; css/amvora-appicon.css. */
-function appIcon(size, cls){
-  size = size || 72; const gw = Math.round(size * .453), gh = Math.round(size * .586);
-  return '<span class="amv-app' + (cls ? ' ' + cls : '') + '" role="img" aria-label="Amvora" style="width:' + size + 'px!important;height:' + size + 'px!important">' +
-    '<img class="amv-app-tile" src="assets/brand/amvora-app-tile.webp" alt="" width="' + size + '" height="' + size + '" decoding="async" draggable="false">' +
-    '<img class="amv-app-glyph" src="assets/brand/amvora-glyph.webp" alt="" width="' + gw + '" height="' + gh + '" decoding="async" draggable="false"></span>';
+/* 20.1.1.27 — le SYMBOLE du logo officiel, seul (demande du propriétaire : « joue avec le symbole ; le rond, c'est uniquement l'icône de l'app »).
+   Trois pièces (corps, aile gauche, aile droite : assets/brand/amvora-sym-*.webp, brand/make_app_icon.py) peintes au dégradé du logo par masque CSS,
+   superposées sur la même toile ; « play » = elles s'assemblent. css/amvora-appicon.css. h = hauteur en points (largeur = h × 556 / 720). */
+function appSymbol(h, cls){
+  h = h || 72; const w = Math.round(h * 556 / 720);
+  return '<span class="amv-sym' + (cls ? ' ' + cls : '') + '" aria-hidden="true" style="width:' + w + 'px!important;height:' + h + 'px!important">' +
+    '<i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i><i class="amv-sym-shine"></i></span>';
 }
 function logoMark(size){ return amvLogo(Math.round((size || 48) * 1.2)); }
 function logoLockup(size){ return amvLogo(Math.round((size || 48) * 1.8), 'amv-lockup'); }

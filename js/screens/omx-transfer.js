@@ -199,7 +199,7 @@ const AdminTransfer = (() => {
         '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(svc && !svc.generic ? nm(svc) : nm(c)) + '</span></section>' +
       '<section class="omx-card wd-amt at-amt"><label for="at-amt" class="sr-only">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in at-big ltr" dir="ltr"><span class="at-cur">OMR</span><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0.000" value="' + escapeHtml(f.amount || '') + '"></div>' +
         '<div class="tp-chips at-chips" role="group" aria-label="' + escapeHtml(t('at.amount')) + '">' + [5, 10, 20, 50, 100].map(a => '<button type="button" class="chip" data-at-amt="' + a + '">' + a + '</button>').join('') + '</div><p class="wd-err" id="at-e-amt" role="alert"></p><p class="wd-err" id="at-e-phone" role="alert"></p></section>' +
-      '<button class="btn btn-primary btn-block" id="at-go">' + icon('send', 18) + '<span>' + escapeHtml(t('at.go')) + '</span></button>' +
+      SlideConfirm.html('at-go', t('sc.transfer'), t('sc.run')) +   /* 20.1.1.28 : glisser pour confirmer */
       '<button type="button" class="btn btn-secondary btn-block" data-at-back>' + escapeHtml(t('at.change')) + '</button></div>';
   }
 
@@ -216,10 +216,10 @@ const AdminTransfer = (() => {
     const ePh = !bank ? (!p ? t('at.e.invalid_phone') : (name.length < 2 ? t('rc.need') : '')) : '';
     const eAmt = !(amt > 0) || !/^\d+(\.\d{0,3})?$/.test(raw) ? t('at.e.invalid_amount') : '';
     [['at-e-acc', eAcc], ['at-e-phone', ePh], ['at-e-amt', eAmt]].forEach(([id, m]) => { const el = document.getElementById(id); if (el) el.textContent = m; });
-    if (eAcc || ePh || eAmt || !svc) return;
-    if (navigator.onLine === false) { toast(t('px.offlineSend'), 'error'); return; }
+    if (eAcc || ePh || eAmt || !svc) { SlideConfirm.reset(btn); return; }
+    if (navigator.onLine === false) { SlideConfirm.reset(btn); toast(t('px.offlineSend'), 'error'); return; }
     if (!S.idem) S.idem = uuid();                       /* the same transfer is never counted twice, even if the answer is lost */
-    S.busy = true; UIKit.loading(btn, true);
+    S.busy = true; const anim = SlideConfirm.start(btn);       /* 3 s d'animation légère pendant l'envoi */
     const bankName = svc.generic ? '' : nm(svc);
     const review = { ch, country: c.iso, countryName: nm(c), svc: bankName, phone: p, account: acc, name, amount: Math.round(amt * 1000) / 1000 };
     let res;
@@ -227,10 +227,10 @@ const AdminTransfer = (() => {
       res = await sb.rpc('admin_transfer_send', { p_channel: ch, p_bank: bankName || null, p_account: bank ? acc : null, p_phone: bank ? null : p,
         p_recipient: name, p_amount: review.amount, p_tid: null, p_idempotency_key: S.idem, p_country: c.iso, p_service: svc.generic ? null : svc.id });
     } catch (e) { res = { error: e }; }
-    S.busy = false; UIKit.loading(btn, false);
+    await anim; S.busy = false;
     if (res.error || !res.data || res.data.ok === false) {
       const e = res.error;
-      if (e && isNetErr(e)) { toast(t('at.e.uncertain'), 'error'); return; }
+      if (e && isNetErr(e)) { SlideConfirm.reset(btn); toast(t('at.e.uncertain'), 'error'); return; }
       const m = String((e && (e.message || e.code)) || (res.data && res.data.error) || ''), k = (m.match(/[a-z]+(?:_[a-z]+)+(?::[a-z_]+)?/) || [])[0];
       S.idem = '';
       S.done = { review, error: errText(k) };
@@ -288,7 +288,7 @@ const AdminTransfer = (() => {
     }
     const ac = document.getElementById('at-acc'); if (ac) ac.oninput = () => { S.f.account = ac.value; paintWho(); };
     if (S.step !== 'amt') paintWho();
-    const go = document.getElementById('at-go'); if (go) go.onclick = () => send(go);
+    const go = document.getElementById('at-go'); if (go) SlideConfirm.bind(go, send);
     const nx = document.getElementById('at-next'); if (nx) nx.onclick = () => next();
     const am = document.getElementById('at-amt');
     if (am) {

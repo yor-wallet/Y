@@ -26,17 +26,12 @@ const OpeningArt = (() => {
      le symbole blanc s'y pose, un reflet la traverse, une onde s'en échappe, puis le nom AMVORA. Tuile et symbole sont deux images
      (assets/brand/amvora-app-tile.webp, amvora-glyph.webp, générées par brand/make_app_icon.py depuis le logo du propriétaire). */
   function splash(){
-    const reel = i => '<span class="amsp-reel" style="--i:' + i + '"><span class="amsp-strip">' + '0123456789'.split('').concat(['0']).map(d => '<b>' + d + '</b>').join('') + '</span></span>';
     return '<div class="amsp" role="img" aria-label="Amvora">' +
       '<div class="amsp-halo" aria-hidden="true"></div>' +
-      '<div class="amsp-icon" aria-hidden="true"><i class="amsp-wave"></i><i class="amsp-wave amsp-wave2"></i>' +
-        '<img class="amsp-tile" src="assets/brand/amvora-app-tile.webp" alt="" width="128" height="128" decoding="async" draggable="false">' +
-        '<img class="amsp-glyph" src="assets/brand/amvora-glyph.webp" alt="" width="58" height="75" decoding="async" draggable="false">' +
-        '<i class="amsp-shine"></i></div>' +
+      '<div class="amsp-icon" aria-hidden="true"><i class="amsp-wave"></i><i class="amsp-wave amsp-wave2"></i>' + appSymbol(150, 'amv-sym-play amsp-sym') + '</div>' +
       '<div class="amsp-name" dir="ltr" aria-hidden="true">AMVORA</div>' +
-      '<p class="amsp-quote" lang="ar" dir="rtl" aria-hidden="true"><span class="amsp-q">“</span>خيرُ البِرِّ عاجِلُه</p>' +
-      '<div class="amsp-odo" dir="ltr" aria-hidden="true">' + reel(0) + reel(1) + reel(2) + reel(3) + '</div>' +
-      '<div class="amsp-bar" aria-hidden="true"><i></i></div></div>';
+      '<i class="amsp-rule" aria-hidden="true"></i>' +
+      '<p class="amsp-quote" lang="ar" dir="rtl" aria-hidden="true">خيرُ البِرِّ عاجِلُه</p></div>';   /* 20.1.1.27 : plus de chiffres 0000 ni de barre (demande du propriétaire) */
   }
 
   /* ---------- the four illustrations (viewBox 320 x 260) ---------- */

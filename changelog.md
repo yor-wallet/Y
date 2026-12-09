@@ -1,3 +1,12 @@
+# Amvora 20.1.1.28 — glisser pour confirmer le transfert (3 s), symbole du logo, police arabe Readex Pro
+
+- **Demande du propriétaire (09/12)** : « un slide pour confirmer le transfert avec une légère animation de 3 secondes ».
+- **Glisser pour confirmer** (`js/ui/slide-confirm.js`, `SlideConfirm`) : le bouton « Transférer » / « Envoyer » devient une piste de 64 px avec une pastille à faire glisser (au doigt ou à la souris) ; relâchée avant 86 % de la course, elle revient au départ et rien ne part ; glissée jusqu'au bout, elle déclenche l'envoi. Clavier : Entrée, Espace ou Fin confirment. Le texte brille et les flèches guident ; arabe = sens inversé ; vibration à la confirmation.
+- **Animation de 3 secondes** : après le glissé, la piste se remplit (« Envoi en cours… », rond qui tourne, ligne de progression) pendant 3 s au moins ; l'écran final n'apparaît qu'à la fin de l'animation ET de la réponse du serveur. L'animation ne dit jamais « confirmé » : seul le serveur le fait. Mouvement réduit : 0,6 s. Erreur ou hors ligne : la pastille revient, le message s'affiche.
+- Appliqué au transfert d'argent (`omx-transfer.js`) et au transfert de crédit (`omx-topup.js`). Tests : `admin-transfer` (mi-course = rien ne part, glissé = envoi, écran final après ≥ 2,9 s), `topup`.
+- **Symbole du logo** : le symbole officiel seul (trois pièces : corps et deux ailes, dégradé violet → turquoise qui coule, reflet, flottement) remplace la tuile arrondie partout dans l'application ; la tuile reste réservée aux icônes d'application. Écran d'ouverture : symbole, AMVORA, trait et proverbe — les chiffres 0000 et la barre de chargement sont retirés.
+- **Police arabe** : Readex Pro (variable 160–700, SIL OFL, auto-hébergée) pour tout le texte arabe, plus grasse et plus nette. Test : `arabic-font.test.mjs`.
+
 # Amvora 20.1.1.24 — Sentinelle : Gmail / iCloud seulement, quarantaine, comptes hors règle bloqués
 
 - **Demande du propriétaire (09/12)** : « tout compte qui n'est pas Gmail / iCloud … un système qui protège des faux comptes ou des hackeurs … les bloque … tu vérifies aussi ».

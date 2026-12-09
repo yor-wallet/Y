@@ -80,7 +80,7 @@ const OMXTopup = (() => {
         '<div class="tp-chips" role="group">' + AMOUNTS.map(a => '<button type="button" class="chip" data-tp-amt="' + a + '">' + a + '</button>').join('') + '</div><p class="wd-err" id="tp-e-amt" role="alert"></p>' +
         '<label for="tp-tid">' + escapeHtml(t('tp.tid')) + '</label><input id="tp-tid" class="input ltr" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.tid || '') + '"><small class="omx-muted">' + escapeHtml(t('tp.tidHint')) + '</small><p class="wd-err" id="tp-e-tid" role="alert"></p></section>' +
       '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('tp.rule')) + '</span></p>' +
-      '<button class="btn btn-primary btn-block" id="tp-go">' + icon('send', 18) + '<span>' + escapeHtml(t('tp.go')) + '</span></button></div>';
+      SlideConfirm.html('tp-go', t('sc.send'), t('sc.run')) + '</div>';   /* 20.1.1.28 : glisser pour confirmer */
   }
   async function send(btn){
     if (S.busy) return;
@@ -88,18 +88,18 @@ const OMXTopup = (() => {
     const known = p ? !!(ContactsEngine.byExactNumber(p) && String(ContactsEngine.byExactNumber(p).name || ContactsEngine.byExactNumber(p).fullName || '').trim()) : false;
     const eP = !p ? t('tp.e.invalid_phone') : (known ? '' : t('rc.need')), eA = !(amt > 0) || !/^\d+(\.\d{0,3})?$/.test(raw) ? t('tp.e.invalid_amount') : '', eT = tid && !/^[0-9A-Za-z._-]{4,32}$/.test(tid) ? t('tp.e.invalid_tid') : '';
     [['tp-e-phone', eP], ['tp-e-amt', eA], ['tp-e-tid', eT]].forEach(([id, m]) => { const el = document.getElementById(id); if (el) el.textContent = m; });
-    if (eP || eA || eT) return;
-    if (navigator.onLine === false){ toast(t('px.offlineSend'), 'error'); return; }
+    if (eP || eA || eT) { SlideConfirm.reset(btn); return; }
+    if (navigator.onLine === false){ SlideConfirm.reset(btn); toast(t('px.offlineSend'), 'error'); return; }
     if (!S.idem) S.idem = uuid();                       /* the same sending is never counted twice, even if the answer is lost and the button pressed again */
-    S.busy = true; UIKit.loading(btn, true);
+    S.busy = true; const anim = SlideConfirm.start(btn);
     const review = { op: f.op, opName: (OPS.find(o => o[0] === f.op) || [])[1] || f.op, phone: p, amount: Math.round(amt * 1000) / 1000 };
     let res;
     try { res = await sb.rpc('admin_topup_send', { p_operator: f.op, p_phone: p, p_amount: review.amount, p_tid: tid || null, p_idempotency_key: S.idem }); }
     catch(e){ res = { error: e }; }
-    S.busy = false; UIKit.loading(btn, false);
+    await anim; S.busy = false;
     if (res.error || !res.data || res.data.ok === false){
       const e = res.error;
-      if (e && isNetErr(e)){ toast(t('tp.e.uncertain'), 'error'); return; }          /* answer lost: the same key is kept, a second press cannot send twice */
+      if (e && isNetErr(e)){ SlideConfirm.reset(btn); toast(t('tp.e.uncertain'), 'error'); return; }          /* answer lost: the same key is kept, a second press cannot send twice */
       const m = String((e && (e.message || e.code)) || (res.data && res.data.error) || ''), k = (m.match(/[a-z]+(?:_[a-z]+)+/) || [])[0];
       S.idem = '';
       S.done = { review, error: errText(k) };
@@ -146,7 +146,7 @@ const OMXTopup = (() => {
       paintWho(el);
       if (a) a.oninput = () => { Recipient.amountInput(a); f.amount = a.value; };
       if (ti) ti.oninput = () => { f.tid = ti.value; };
-      if (go) go.onclick = () => send(go);
+      if (go) SlideConfirm.bind(go, send);
     }
     if (el.__tp) return;
     el.__tp = true;

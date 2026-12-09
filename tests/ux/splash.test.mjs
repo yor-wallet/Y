@@ -1,5 +1,5 @@
 /* 20.1.1.17 — écran d'ouverture selon la maquette « Amvora » du propriétaire (09/12/2026) : son logo, le proverbe « خيرُ البِرِّ عاجِلُه »,
-   quatre chiffres qui roulent puis s'arrêtent sur 0 0 0 0 (affichage seulement) ; plus aucune trace de DYT ; mouvement réduit : tout est immobile. */
+   symbole en trois pièces qui s'assemblent, nom, proverbe — plus de chiffres ni de barre (20.1.1.27) ; plus aucune trace de DYT ; mouvement réduit : tout est immobile. */
 import assert from 'node:assert/strict';
 import { serve, launch } from './harness.mjs';
 const { srv, url } = await serve(); const browser = await launch();
@@ -10,15 +10,15 @@ for (const reduced of [false, true]){
   await page.addInitScript(() => { window.__FP_SPLASH_MIN = 60000; localStorage.setItem('yor_onboarded', '1'); });
   await page.goto(url + '/index.html'); await page.waitForTimeout(2900);
   console.log('\n[' + (reduced ? 'mouvement réduit' : 'animé') + ']');
-  const r = await page.evaluate(() => { const sp = document.getElementById('splash'), img = sp.querySelector('.amsp-tile'), gl = sp.querySelector('.amsp-glyph');
+  const r = await page.evaluate(() => { const sp = document.getElementById('splash'), img = sp.querySelector('.amv-sym'), gl = sp.querySelector('.amsp-tile');
     const digits = [...sp.querySelectorAll('.amsp-reel')].map(reel => { const rr = reel.getBoundingClientRect(); const b = [...reel.querySelectorAll('b')].find(x => { const q = x.getBoundingClientRect(); return Math.abs(q.top - rr.top) < 2; }); return b ? b.textContent : '?'; });
-    return { logo: img && img.getAttribute('src'), loaded: !!(img && img.naturalWidth > 0 && gl && gl.naturalWidth > 0), glyph: gl && gl.getAttribute('src'), name: (sp.querySelector('.amsp-name') || {}).textContent || '', quote: (sp.querySelector('.amsp-quote') || {}).textContent || '', digits: digits.join(''), text: sp.textContent, anim: getComputedStyle(sp.querySelector('.amsp-strip')).animationName }; });
-  await ok('logo du propriétaire, proverbe, quatre chiffres à 0', async () => {
-    assert.equal(r.logo, 'assets/brand/amvora-app-tile.webp'); assert.equal(r.glyph, 'assets/brand/amvora-glyph.webp');   /* 20.1.1.25 : icône officielle du propriétaire */ assert.ok(r.loaded, 'logo not loaded'); assert.equal(r.name, 'AMVORA');
-    assert.match(r.quote, /خيرُ البِرِّ عاجِلُه/); assert.equal(r.digits, '0000');
+    return { logo: img && img.className, loaded: !!img, glyph: [...sp.querySelectorAll('.amv-sym > i')].map(i => (getComputedStyle(i).webkitMaskImage || getComputedStyle(i).maskImage).replace(/^.*\/(amvora-[a-z-]+)\.webp.*$/, '$1')).join(' '), tile: !!gl, name: (sp.querySelector('.amsp-name') || {}).textContent || '', quote: (sp.querySelector('.amsp-quote') || {}).textContent || '', digits: digits.join(''), text: sp.textContent, bar: !!sp.querySelector('.amsp-bar'), anim: getComputedStyle(sp.querySelector('.amv-sym-body')).animationName }; });
+  await ok('symbole du logo, nom, proverbe ; ni chiffres ni barre', async () => {
+    assert.match(r.logo, /amv-sym-play/); assert.equal(r.glyph, 'amvora-sym-body amvora-sym-wl amvora-sym-wr amvora-symbol'); assert.ok(!r.tile, 'la tuile arrondie est réservée à l’icône');   /* 20.1.1.27 : le symbole seul, en trois pièces */ assert.ok(r.loaded, 'logo not loaded'); assert.equal(r.name, 'AMVORA');
+    assert.match(r.quote, /خيرُ البِرِّ عاجِلُه/); assert.equal(r.digits, '', 'les chiffres 0000 sont retirés'); assert.ok(!r.bar, 'la barre est retirée');
   });
   await ok('plus aucune trace de DYT', async () => { assert.ok(!/DYT/.test(r.text), r.text); });
-  await ok(reduced ? 'mouvement réduit : aucune animation' : 'les chiffres roulent', async () => { assert.equal(r.anim === 'none', reduced, r.anim); });
+  await ok(reduced ? 'mouvement réduit : aucune animation' : 'le symbole s’assemble', async () => { assert.equal(r.anim === 'none', reduced, r.anim); if (!reduced) assert.match(r.anim, /amvBody/); });
   await ctx.close();
 }
 await browser.close(); srv.close();

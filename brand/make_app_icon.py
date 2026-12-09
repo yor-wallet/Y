@@ -139,4 +139,17 @@ rounded(any1024.resize((288, 288), LANCZOS)).save(dest('welcome/img/app-icon.web
 # ---------- 6. écran d'ouverture de l'application (tuile et symbole séparés, animés par css/amvora-splash.css) ----------
 rounded(gradient(384)).save(dest('assets/brand/amvora-app-tile.webp'), 'WEBP', quality=94, method=6)          # 128 points × 3
 glyph(round(384 * GLYPH_H)).save(dest('assets/brand/amvora-glyph.webp'), 'WEBP', quality=96, method=6, exact=True)
+_sym = glyph(720); _sym.save(dest('assets/brand/amvora-symbol.webp'), 'WEBP', lossless=True, method=6, exact=True)
+# les trois pièces du symbole (corps, aile gauche, aile droite), même toile : l'application les assemble en mouvement
+def _pieces(im):
+    from scipy import ndimage as nd
+    a = np.asarray(im)[..., 3]; lab, n = nd.label(a > 40); assert n == 3, n
+    near = nd.distance_transform_edt(lab == 0, return_distances=False, return_indices=True)   # chaque pixel d'anticrénelage va à la pièce la plus proche
+    owner = lab[near[0], near[1]]; sizes = [(lab == i).sum() for i in (1, 2, 3)]
+    order = sorted((1, 2, 3), key=lambda i: (-sizes[i - 1] if i == 1 else 0, nd.center_of_mass(lab == i)[1]))
+    body = max((1, 2, 3), key=lambda i: sizes[i - 1]); wings = sorted([i for i in (1, 2, 3) if i != body], key=lambda i: nd.center_of_mass(lab == i)[1])
+    for name, i in (('body', body), ('wl', wings[0]), ('wr', wings[1])):
+        out = np.asarray(im).copy(); out[..., 3] = np.where(owner == i, a, 0)
+        Image.fromarray(out, 'RGBA').save(dest('assets/brand/amvora-sym-%s.webp' % name), 'WEBP', lossless=True, method=6, exact=True)
+_pieces(_sym)   # 20.1.1.27 : symbole seul (masque CSS, rempli au dégradé) dans l'application
 print('icône Amvora (logo officiel du propriétaire) écrite dans', OUT, '· écart moyen du dégradé : %.1f / 255' % RES, '· symbole : %.3f du côté' % GLYPH_H)

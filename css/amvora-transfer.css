@@ -124,3 +124,46 @@
 @P .sec-rules{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
 @P .sec-rules li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45}
 @P .sec-rules li svg{flex:none;margin-top:2px;color:var(--n-up)}
+/* 20.1.1.28 — glisser pour confirmer (js/ui/slide-confirm.js). 2D à plat, aucune ombre. */
+@P .sc{position:relative!important;display:block!important;height:64px!important;margin:18px 0 10px!important;border-radius:32px!important;overflow:hidden!important;user-select:none!important;-webkit-user-select:none!important;touch-action:pan-y!important;
+  background:var(--n-card,#0E1426)!important;border:1px solid color-mix(in srgb,var(--n-text,#F3F6FF) 12%,transparent)!important;--sc-x:0px;--sc-p:0;cursor:default}
+@L .sc{background:#fff!important;border-color:rgba(20,30,60,.10)!important}
+@P .sc:focus-visible{outline:2px solid #4C8CF5!important;outline-offset:3px!important}
+@P .sc .sc-fill{position:absolute!important;inset:0 auto 0 0!important;width:calc(var(--sc-x) + 60px)!important;border-radius:32px!important;background:linear-gradient(90deg,rgba(91,69,214,.26),rgba(63,104,245,.32))!important}
+@P[dir="rtl"] .sc .sc-fill{inset:0 0 0 auto!important}
+@P .sc .sc-label{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding-inline-start:56px!important;opacity:calc(1 - var(--sc-p) * 1.6)!important;
+  font:600 16px/1 var(--ap-sans,-apple-system,'Inter',sans-serif)!important;color:var(--n-text,#F3F6FF)!important;pointer-events:none!important}
+@L .sc .sc-label{color:#0B1530!important}
+@P[dir="rtl"] .sc .sc-label{font-family:var(--ap-sans-ar)!important}
+@P .sc .sc-txt{background:linear-gradient(90deg,currentColor 0%,currentColor 40%,#7FB6FF 50%,currentColor 60%,currentColor 100%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+@P .sc .sc-chev{display:inline-flex!important;color:#4C8CF5!important;opacity:.85}
+@P .sc .sc-chev svg{width:14px!important;height:14px!important;margin-inline-start:-7px!important}
+@P[dir="rtl"] .sc .sc-chev,@P[dir="rtl"] .sc .sc-thumb .sc-go{scale:-1 1}
+@P .sc .sc-thumb{position:absolute!important;top:4px!important;left:4px!important;width:56px!important;height:56px!important;border-radius:50%!important;display:grid!important;place-items:center!important;
+  background:linear-gradient(135deg,#6A55E8,#3F68F5 60%,#2D4FE8)!important;color:#fff!important;translate:var(--sc-x) 0!important;cursor:grab;touch-action:none!important;z-index:2}
+@P[dir="rtl"] .sc .sc-thumb{left:auto!important;right:4px!important;translate:calc(var(--sc-x) * -1) 0!important}
+@P .sc.sc-drag .sc-thumb{cursor:grabbing;scale:1.04}
+@P .sc.sc-back .sc-thumb,@P .sc.sc-back .sc-fill{transition:translate .42s cubic-bezier(.2,1.4,.35,1),width .42s cubic-bezier(.2,1.4,.35,1)!important}
+@P .sc.sc-lock .sc-thumb,@P .sc.sc-lock .sc-fill{transition:translate .25s ease-out,width .25s ease-out!important}
+@P .sc .sc-ico{position:absolute!important;display:grid!important;place-items:center!important;transition:opacity .25s,scale .25s}
+@P .sc .sc-go svg{width:22px!important;height:22px!important}
+@P .sc .sc-spin{width:26px!important;height:26px!important;opacity:0;fill:none!important;stroke:#fff!important;stroke-width:2.4!important;stroke-linecap:round!important;stroke-dasharray:40 100!important}
+@P .sc .sc-prog{position:absolute!important;left:20px!important;right:20px!important;bottom:6px!important;height:2px!important;border-radius:1px!important;background:linear-gradient(90deg,#7A66FF,#3F68F5)!important;transform:scaleX(0)!important;transform-origin:0 50%!important;opacity:0}
+@P[dir="rtl"] .sc .sc-prog{transform-origin:100% 50%!important}
+@P .sc.sc-run .sc-go{opacity:0!important;scale:.5!important}
+@P .sc.sc-run .sc-spin{opacity:1!important}
+@P .sc.sc-run .sc-label{opacity:1!important;padding-inline-start:0!important;padding-inline-end:64px!important}
+@P .sc.sc-run .sc-chev{display:none!important}
+@P .sc.sc-run .sc-fill{width:100%!important;background:linear-gradient(90deg,rgba(91,69,214,.32),rgba(63,104,245,.38))!important}
+@P .sc.sc-run .sc-prog{opacity:1!important}
+@media (prefers-reduced-motion:no-preference){
+  @P .sc:not(.sc-run) .sc-txt{animation:scShimmer 2.6s linear infinite!important}
+  @P .sc:not(.sc-run):not(.sc-drag) .sc-chev{animation:scNudge 1.6s ease-in-out infinite!important}
+  @P .sc.sc-run .sc-spin{animation:scSpin .9s linear infinite!important}
+  @P .sc.sc-run .sc-prog{animation:scProg 3s cubic-bezier(.4,0,.2,1) forwards!important}
+  @P .sc.sc-run .sc-txt{animation:scShimmer 1.4s linear infinite!important}
+}
+@keyframes scShimmer{from{background-position:100% 0}to{background-position:-150% 0}}
+@keyframes scNudge{0%,100%{translate:0 0}50%{translate:4px 0}}
+@keyframes scSpin{to{rotate:1turn}}
+@keyframes scProg{to{transform:scaleX(1)}}

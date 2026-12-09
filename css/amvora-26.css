@@ -139,12 +139,12 @@
 @P body .ov:not(.is-modal) .ov-panel{border-bottom:0!important}
 
 /* ---------- 7. boutons ---------- */
-@P body :is(.btn-primary,.mq-btn-primary,#au-submit,#su-submit,.nwc-primary,.mq-cta,.mq-cta2,.yb-cta,.rv-promo-cta,#sw-go,#wr-go,#tr-go,#tp-go,#si-go){
+@P body :is(.btn-primary,.mq-btn-primary,#au-submit,#su-submit,.nwc-primary,.mq-cta,.mq-cta2,.yb-cta,.rv-promo-cta,#sw-go,#wr-go,#tr-go,#tp-go:not(.sc),#si-go){
   background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;border:0!important;border-radius:999px!important;
   box-shadow:none!important;text-shadow:none!important;font-weight:700!important;letter-spacing:0!important}
-@P body :is(.btn-primary,.mq-btn-primary,#au-submit,#su-submit,.nwc-primary,.mq-cta,.mq-cta2,.yb-cta,.rv-promo-cta,#sw-go,#wr-go,#tr-go,#tp-go,#si-go) :is(svg,span,b){color:#fff!important;stroke:currentColor}
-@P body :is(.btn-primary,.mq-btn-primary,#sw-go,#wr-go,#tr-go,#tp-go,#si-go):active{filter:brightness(.92);transform:scale(.985)}
-@P body :is(.btn-primary,.mq-btn-primary,#sw-go,#wr-go,#tr-go,#tp-go,#si-go):disabled{opacity:.45;filter:none}
+@P body :is(.btn-primary,.mq-btn-primary,#au-submit,#su-submit,.nwc-primary,.mq-cta,.mq-cta2,.yb-cta,.rv-promo-cta,#sw-go,#wr-go,#tr-go,#tp-go:not(.sc),#si-go) :is(svg,span,b){color:#fff!important;stroke:currentColor}
+@P body :is(.btn-primary,.mq-btn-primary,#sw-go,#wr-go,#tr-go,#tp-go:not(.sc),#si-go):active{filter:brightness(.92);transform:scale(.985)}
+@P body :is(.btn-primary,.mq-btn-primary,#sw-go,#wr-go,#tr-go,#tp-go:not(.sc),#si-go):disabled{opacity:.45;filter:none}
 @P body :is(.btn-secondary,.mq-btn-secondary,.btn-ghost){background:var(--n-s2)!important;color:var(--n-t1)!important;border:1px solid var(--n-line)!important;border-radius:999px!important;box-shadow:none!important;font-weight:650!important}
 @P body :is(.btn-danger,.btn-destructive){background:var(--n-down-soft)!important;color:var(--n-down)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;font-weight:700!important}
 
