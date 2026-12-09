@@ -80,3 +80,42 @@
 @L .st.st-pending{color:#8A5E00!important}
 @L .omx-tag.ok{color:#03664C!important}
 @P body #home .am-home .am-lbl,@P body .lt-wbal .lt-lbl{color:#fff!important}
+/* 20.1.1.23 — page « Utilisateur » de la console (admin-users.js) et bandeau d'un compte restreint */
+@P .au-page{display:flex;flex-direction:column;gap:12px}
+@P .au-hero{display:flex!important;align-items:center;gap:12px;padding:16px!important}
+@P .au-av{width:52px;height:52px;flex:none;font-size:18px}
+@P .au-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+@P .au-who b{font:800 18px/24px var(--font);color:var(--n-text,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P .au-who small{font:500 13px/18px var(--font);opacity:.7}
+@P .au-sec{padding:16px!important}
+@P .au-h{margin:0 0 10px;font:800 15px/20px var(--font)}
+@P .au-seg{display:grid;gap:8px}
+@P .au-opt{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:12px 14px!important;border-radius:16px!important;border:1.5px solid rgba(127,140,170,.25)!important;background:transparent!important;color:inherit!important;min-height:58px}
+@P .au-opt b{font:800 15px/20px var(--font)}
+@P .au-opt small{font:500 12.5px/17px var(--font);opacity:.75}
+@P .au-opt.on.s-active{border-color:#1FB57A!important;background:rgba(31,181,122,.10)!important}
+@P .au-opt.on.s-restricted{border-color:#E0A21B!important;background:rgba(224,162,27,.12)!important}
+@P .au-opt.on.s-suspended{border-color:#E5484D!important;background:rgba(229,72,77,.10)!important}
+@P .au-page .ad-lbl{margin-top:12px}
+@P .au-page #au-apply{margin-top:10px}
+@P .au-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+@P .au-counts>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:rgba(127,140,170,.10)}
+@P .au-counts b{font:800 18px/22px var(--font)}
+@P .au-counts small{font:600 11.5px/15px var(--font);opacity:.75;text-align:center}
+@P .au-tx,@P .au-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+@P .au-tx li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(127,140,170,.16)}
+@P .au-tx li:first-child{border-top:0}
+@P .au-dir{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%}
+@P .au-dir.in{background:rgba(31,181,122,.14);color:#1FB57A}
+@P .au-dir.out{background:rgba(63,104,245,.14);color:#3F68F5}
+@P .au-tm{flex:1;min-width:0;display:flex;flex-direction:column}
+@P .au-tm b{font:700 14px/19px var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P .au-tm small,@P .au-ta small{font:500 12px/16px var(--font);opacity:.7}
+@P .au-ta{display:flex;flex-direction:column;align-items:flex-end}
+@P .au-ta b{font:800 14px/19px var(--font)}
+@P .au-log li{display:flex;align-items:flex-start;gap:10px;padding:8px 0}
+@P .au-log p{margin:2px 0 0;font:500 13px/18px var(--font)}
+@P .au-skel{display:flex;flex-direction:column;gap:10px}
+@P .au-skel span{height:16px;border-radius:8px;background:rgba(127,140,170,.16)}
+@P .ad-user[data-au]{cursor:pointer}
+.acc-gate{position:fixed;inset-inline:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9000;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:#7A4B00;color:#fff;font:600 13px/18px var(--font,system-ui)}

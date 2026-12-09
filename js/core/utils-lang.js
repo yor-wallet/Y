@@ -79,6 +79,19 @@ function applyTheme(mode){
     } catch(e){ _themeMq = null; }
   }
 }
+/* 20.1.1.23 — demande du propriétaire : le nom d'une autre personne est toujours caché (« ADAM TOURE » → « ADA###OURE »), même dans les anciens
+   transferts. Affichage seulement : la donnée enregistrée reste intacte. Un nom déjà masqué (#) ou sans lettre (numéro, identifiant) ne change pas. */
+function maskName(s){
+  const v = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  if (!v || v.indexOf('#') !== -1 || !/\p{L}/u.test(v)) return v;
+  const c = Array.from(v), n = c.length;
+  if (n <= 3) return c[0] + '###';
+  const k = (a, b) => a.join('').trimEnd() + '###' + b.join('').trimStart();
+  if (n <= 7) return k(c.slice(0, 2), c.slice(-2));
+  return k(c.slice(0, 3), c.slice(-4));
+}
+/* noms écrits par le serveur dans un texte (« 12.000 OMR → NOM · RÉF ») */
+function maskNamesIn(text){ return String(text == null ? '' : text).replace(/(\u2192\s*)([^\u00b7\n]+?)(\s*\u00b7|\s*$)/g, (m, a, b, c) => a + maskName(b) + c); }
 function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
 function timeAgo(ts){
   const d = Date.now() - ts;

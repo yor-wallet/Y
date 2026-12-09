@@ -55,8 +55,8 @@ function contactCardHTML(c){
     '<div class="contact-avatar">' + escapeHtml((c.fullName || c.name || '').split(' ').map(w => w[0]).slice(0, 2).join('')) + '</div>' +
     '<div class="contact-info">' +
       '<div class="contact-number ltr">' + escapeHtml(c.number) + '</div>' +
-      '<div class="contact-name ltr">' + escapeHtml(c.name) + '</div>' +
-      '<div class="contact-fullname">' + escapeHtml(c.fullName || c.name) + '</div>' +
+      '<div class="contact-name ltr">' + escapeHtml(maskName(c.name)) + '</div>' +
+      '<div class="contact-fullname">' + escapeHtml(maskName(c.fullName || c.name)) + '</div>' +
     '</div>' +
     (c.verified ? '<div class="contact-verified">' + icon('check', 10) + '</div>' : '') +
     '<button data-action="contact-remove" data-id="' + c.id + '" style="color:var(--danger);padding:calc(6px*var(--ui))" aria-label="' + t('ui.remove') + '">' + icon('close', 16) + '</button>' +

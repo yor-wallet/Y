@@ -201,7 +201,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     await page.evaluate(async () => { window.__txs()[0].status = 'CONFIRMED'; await AuthEngine.hydrateRuntime(); R.go('send-internal-done', { force: true }); }); await wait(600);
     assert.match(await page.locator('#send-internal-done').innerText(), /Transfert confirmé/); assert.equal(await page.locator('#send-internal-done .omx-prog').count(), 0);
     await page.evaluate(() => R.go('history', { force: true })); await wait(700);
-    assert.match(await page.locator('#history').innerText(), /Salim Al Harthy/);
+    assert.match(await page.locator('#history').innerText(), /Sal###rthy/);
   });
   await ok('no page errors', async () => assert.deepEqual(logs, []));
   await ctx.close();

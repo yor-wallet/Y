@@ -14,6 +14,7 @@ const AuthEngine = (() => {
     if (!err) return 'auth.err.unavailable';
     const m = String(err.message || '').toLowerCase(), code = String(err.code || '').toLowerCase();
     if (m.includes('invalid login') || m.includes('invalid credentials')) return 'auth.err.wrongPassword';
+    if (m.includes('banned') || code === 'user_banned') return 'auth.err.blocked';   /* 20.1.1.23: account blocked */
     if (m.includes('phone') && (m.includes('required') || m.includes('invalid'))) return 'auth.err.phone';
     if (m.includes('already registered') || code === 'user_already_exists') return 'auth.err.emailInUse';
     if (m.includes('password should') || code === 'weak_password') return 'auth.err.weak';

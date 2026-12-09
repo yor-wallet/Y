@@ -158,7 +158,7 @@ function wire(id){
       if (dst.iso === 'OM' && own && d === own){ err.textContent = t('sp.err_self'); return null; }
       if (dyBlock && dyBlock.key === dst.iso + ':' + d){ known.innerHTML = dyNameCard(dyBlock.name); return null; }   /* DY: stays blocked even when the window closes / the field loses focus */
       const c = findContact(d);
-      if (c) known.innerHTML = '<div class="sp-known glass-subtle">' + icon('check', 18) + '<span>' + escapeHtml(t('sp.known')) + '</span><b>' + escapeHtml(c.fullName || c.name || '') + '</b></div>';
+      if (c) known.innerHTML = '<div class="sp-known glass-subtle">' + icon('check', 18) + '<span>' + escapeHtml(t('sp.known')) + '</span><b>' + escapeHtml(maskName(c.fullName || c.name || '')) + '</b></div>';
       /* Orange Money: the server requires the recipient's first and last name */
       let first = '', last = '';
       if (dst.names){

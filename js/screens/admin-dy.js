@@ -142,7 +142,7 @@ const AdminDY = (() => {
   }
   /* 14.1.0 — transactions confirmed by the administrator: ONE button credits the recipient, records the exact time and queues ONE e-mail */
   const amtOf = x => (x.kind === 'CRYPTO_TRANSFER' || x.kind === 'CRYPTO_SWAP') ? (typeof omxLogo === 'function' ? omxLogo(x.asset, 20) : '') + escapeHtml(omxQty(x.amount, x.asset)) : OMR(x.amount);
-  const party = p => escapeHtml((p && (p.name || dispId(p.yor_id || ''))) || '—') + (p && p.yor_id ? ' <small class="ltr" dir="ltr">' + escapeHtml(dispId(p.yor_id)) + '</small>' : '');
+  const party = p => escapeHtml((p && (p.name ? maskName(p.name) : dispId(p.yor_id || ''))) || '—') + (p && p.yor_id ? ' <small class="ltr" dir="ltr">' + escapeHtml(dispId(p.yor_id)) + '</small>' : '');
   function mailLine(x){
     if (x.status !== 'CONFIRMED') return '';
     if (!x.receiver || !x.receiver.has_email) return '<p class="tx-mail no">' + escapeHtml(t('tx.mail.none')) + '</p>';
@@ -208,8 +208,8 @@ const AdminDY = (() => {
     const list = S.users;
     return head('user', 'adm.users') + '<div class="field-box omx-search">' + icon('search', 18) + '<input type="search" id="ad-q" placeholder="' + escapeHtml(t('ad.search')) + '" value="' + escapeHtml(S.q) + '" autocomplete="off" aria-label="' + escapeHtml(t('ad.search')) + '"></div>' +
       (S.err.users ? errBox('users') : '<section class="adm-card">' + (!list ? skeletonRows(4) : !list.length ? '<p class="dy-desc">' + escapeHtml(t('ad.noUsers')) + '</p>' :
-        list.map(u => '<article class="ad-item ad-user"><div class="ad-row"><div class="ad-who"><b>' + escapeHtml([u.first_name, u.last_name].filter(Boolean).join(' ') || dispId(u.yor_id || '')) + '</b><small class="ltr" dir="ltr">' + escapeHtml([dispId(u.yor_id || ''), u.phone ? formatPhoneIntl(u.phone) : '', u.email || ''].filter(Boolean).join(' · ')) + '</small></div>' +
-          '<div class="ad-amt">' + chipSt(String(u.status || '').toUpperCase() === 'ACTIVE' ? 'ACTIVE' : String(u.status || '—').toUpperCase()) + (u.role === 'admin' ? '<span class="wd-chip s-success">admin</span>' : '') + '</div></div>' +
+        list.map(u => '<article class="ad-item ad-user" role="button" tabindex="0" data-au="' + escapeHtml(u.yor_id || '') + '"><div class="ad-row"><div class="ad-who"><b>' + escapeHtml(maskName([u.first_name, u.last_name].filter(Boolean).join(' ')) || dispId(u.yor_id || '')) + '</b><small class="ltr" dir="ltr">' + escapeHtml([dispId(u.yor_id || ''), u.phone ? formatPhoneIntl(u.phone) : '', u.email || ''].filter(Boolean).join(' · ')) + '</small></div>' +
+          '<div class="ad-amt">' + (typeof AdminUsers !== 'undefined' ? AdminUsers.chip(u.status) : chipSt(String(u.status || '—').toUpperCase())) + (u.role === 'admin' ? '<span class="wd-chip s-success">admin</span>' : '') + '</div></div>' +
           '<small class="ad-sub">' + escapeHtml(t('ad.joined')) + ' ' + escapeHtml(when(u.created_at)) + '</small></article>').join('')) + '</section>');
   }
   function secAssets(){

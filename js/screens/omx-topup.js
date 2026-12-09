@@ -103,9 +103,11 @@ const OMXTopup = (() => {
       const m = String((e && (e.message || e.code)) || (res.data && res.data.error) || ''), k = (m.match(/[a-z]+(?:_[a-z]+)+/) || [])[0];
       S.idem = '';
       S.done = { review, error: errText(k) };
+      try { UIKit.haptic('error'); } catch (x) {}
     } else {
       const d = res.data; S.idem = '';
       S.done = { review, id: d.transaction_id, reference: d.reference, tid: d.tid };
+      try { UIKit.haptic('success'); } catch (x) {}
       S.f = { op: f.op };
       Promise.resolve().then(() => AuthEngine.hydrateRuntime()).catch(() => {});      /* the result shows at once; the lists refresh behind it */
     }
@@ -121,7 +123,7 @@ const OMXTopup = (() => {
         '<div class="wd-anim k-' + (ok ? 'done' : 'fail') + '" aria-hidden="true"><svg viewBox="0 0 80 80" width="96" height="96">' + g + '</svg></div><div class="wd-hamt ltr">' + escapeHtml(omr(r.amount)) + '</div><b>' + escapeHtml(t(ok ? 'tp.s.CONFIRMED' : 'tp.s.FAILED')) + '</b>' +
         (ok ? '<p class="wd-msg" dir="auto" id="tp-msg">' + escapeHtml(msg) + '</p><small class="omx-muted">' + escapeHtml(t('tp.smsNote')) + '</small>' : '<p class="wd-msg">' + escapeHtml(d.error) + '</p>') + '</section>' +
       '<section class="omx-card"><dl class="wd-sum"><div><dt>' + escapeHtml(t('tp.opL')) + '</dt><dd>' + escapeHtml(r.opName || '') + '</dd></div>' +
-        (savedName ? '<div><dt>' + escapeHtml(t('dyt.to')) + '</dt><dd class="ltr tp-sn" id="tp-done-name">' + escapeHtml(savedName) + '</dd></div>' : '') + '<div><dt>' + escapeHtml(t(savedName ? 'dyt.number' : 'tp.to')) + '</dt><dd class="ltr">' + escapeHtml(phoneShow(r.phone)) + '</dd></div>' +
+        (savedName ? '<div><dt>' + escapeHtml(t('dyt.to')) + '</dt><dd class="ltr tp-sn" id="tp-done-name">' + escapeHtml(maskName(savedName)) + '</dd></div>' : '') + '<div><dt>' + escapeHtml(t(savedName ? 'dyt.number' : 'tp.to')) + '</dt><dd class="ltr">' + escapeHtml(phoneShow(r.phone)) + '</dd></div>' +
         (d.tid ? '<div><dt>TID</dt><dd class="ltr">' + escapeHtml(d.tid) + '</dd></div>' : '') + (d.reference ? '<div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(d.reference) + '</dd></div>' : '') + '</dl></section>' +
       '<div class="omx-btns"><button class="btn btn-secondary" data-tp="again">' + escapeHtml(t('tp.again')) + '</button><button class="btn btn-primary" data-tp="home">' + escapeHtml(t('tp.done')) + '</button></div></div>';
   }

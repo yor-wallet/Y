@@ -160,7 +160,7 @@ const AdminTransfer = (() => {
     const show = d => iso === 'OM' ? phoneShow('OM', phoneOf(d)) : '+' + d;
     const local = d => iso === 'OM' ? phoneOf(d).slice(3) : d.slice(dial.length);
     return '<section class="omx-card omx-sec at-bf"><div class="omx-sh"><h2>' + escapeHtml(t('at.benef')) + ' · ' + l.length + '</h2></div><div class="at-bf-row" role="list">' +
-      l.map(o => '<button type="button" class="at-bf-it" role="listitem" data-at-ben="' + escapeHtml(local(o.d)) + '" aria-label="' + escapeHtml(nameOf(o.x) + ' ' + show(o.d)) + '"><span class="rc-av">' + escapeHtml(Recipient.initials(nameOf(o.x))) + '</span><b dir="ltr">' + escapeHtml(nameOf(o.x)) + '</b><small class="ltr" dir="ltr">' + escapeHtml(show(o.d)) + '</small></button>').join('') + '</div></section>';
+      l.map(o => '<button type="button" class="at-bf-it" role="listitem" data-at-ben="' + escapeHtml(local(o.d)) + '" aria-label="' + escapeHtml(maskName(nameOf(o.x)) + ' ' + show(o.d)) + '"><span class="rc-av">' + escapeHtml(Recipient.initials(nameOf(o.x))) + '</span><b dir="ltr">' + escapeHtml(maskName(nameOf(o.x))) + '</b><small class="ltr" dir="ltr">' + escapeHtml(show(o.d)) + '</small></button>').join('') + '</div></section>';
   }
   function renderForm() {
     if (!isAdmin()) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
@@ -195,7 +195,7 @@ const AdminTransfer = (() => {
     const f = S.f, svc = svcOf(), ch = kindOf(svc), c = countryOf(f.country), { key } = idOf();
     const show = ch === 'NUMBER' ? phoneShow(c.iso, key) : key;
     return top(t('at.title')) + '<div class="screen-body omx-page wd-form at-amtp">' +
-      '<section class="at-head" aria-live="polite"><span class="rc-av at-av" aria-hidden="true">' + escapeHtml(Recipient.initials(f.name)) + '</span><b class="at-hnum ltr" dir="ltr">' + escapeHtml(show) + '</b><span class="at-hname" dir="ltr">' + escapeHtml(f.name) + '</span>' +
+      '<section class="at-head" aria-live="polite"><span class="rc-av at-av" aria-hidden="true">' + escapeHtml(Recipient.initials(f.name)) + '</span><b class="at-hnum ltr" dir="ltr">' + escapeHtml(show) + '</b><span class="at-hname" dir="ltr">' + escapeHtml(maskName(f.name)) + '</span>' +
         '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(svc && !svc.generic ? nm(svc) : nm(c)) + '</span></section>' +
       '<section class="omx-card wd-amt at-amt"><label for="at-amt" class="sr-only">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in at-big ltr" dir="ltr"><span class="at-cur">OMR</span><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0.000" value="' + escapeHtml(f.amount || '') + '"></div>' +
         '<div class="tp-chips at-chips" role="group" aria-label="' + escapeHtml(t('at.amount')) + '">' + [5, 10, 20, 50, 100].map(a => '<button type="button" class="chip" data-at-amt="' + a + '">' + a + '</button>').join('') + '</div><p class="wd-err" id="at-e-amt" role="alert"></p><p class="wd-err" id="at-e-phone" role="alert"></p></section>' +
@@ -234,9 +234,11 @@ const AdminTransfer = (() => {
       const m = String((e && (e.message || e.code)) || (res.data && res.data.error) || ''), k = (m.match(/[a-z]+(?:_[a-z]+)+(?::[a-z_]+)?/) || [])[0];
       S.idem = '';
       S.done = { review, error: errText(k) };
+      try { UIKit.haptic('error'); } catch (x) {}
     } else {
       const d = res.data; S.idem = '';
       S.done = { review, id: d.transaction_id, reference: d.reference, at: Date.now() };
+      try { UIKit.haptic('success'); } catch (x) {}
       S.f = { country: f.country, svc: S.f.svc }; S.step = 'num';
       Promise.resolve().then(() => AuthEngine.hydrateRuntime()).catch(() => {});      /* the receipt shows at once; the lists refresh behind it */
     }
@@ -253,10 +255,10 @@ const AdminTransfer = (() => {
     return top(t('at.title')) + '<div class="screen-body omx-page wd-track at-done"><section class="omx-card wd-hero at-hero s-' + (ok ? 'success' : 'failed') + '" aria-live="polite">' +
       '<div class="wd-anim k-' + (ok ? 'done' : 'fail') + '" aria-hidden="true"><svg viewBox="0 0 80 80" width="88" height="88">' + g + '</svg></div>' +
       '<b class="at-st">' + escapeHtml(ok ? t('at.ok') : t('at.ko')) + '</b><div class="wd-hamt ltr">' + escapeHtml(omr(r.amount)) + '</div>' +
-      (ok ? '<div class="rc-card rc-ok at-to"><span class="rc-av" aria-hidden="true">' + escapeHtml(Recipient.initials(r.name)) + '</span><span class="rc-tx"><b class="rc-name" dir="ltr">' + escapeHtml(r.name) + '</b><span class="rc-num ltr" dir="ltr">' + escapeHtml(to) + '</span></span></div>'
+      (ok ? '<div class="rc-card rc-ok at-to"><span class="rc-av" aria-hidden="true">' + escapeHtml(Recipient.initials(r.name)) + '</span><span class="rc-tx"><b class="rc-name" dir="ltr">' + escapeHtml(maskName(r.name)) + '</b><span class="rc-num ltr" dir="ltr">' + escapeHtml(to) + '</span></span></div>'
           : '<p class="wd-msg">' + escapeHtml(d.error) + '</p>') + '</section>' +
       (ok ? '<section class="omx-card at-rc"><dl class="wd-sum">' + row(t('at.country'), r.countryName || '') + (r.svc ? row(t('at.service'), r.svc) : '') +
-        row(t('at.recipient'), r.name) + row(bank ? t('at.account') : t('at.phone'), to, 'ltr') + (d.reference ? row(t('wd.ref'), d.reference, 'ltr') : '') + (when ? row(t('at.when'), when) : '') +
+        row(t('at.recipient'), maskName(r.name)) + row(bank ? t('at.account') : t('at.phone'), to, 'ltr') + (d.reference ? row(t('wd.ref'), d.reference, 'ltr') : '') + (when ? row(t('at.when'), when) : '') +
         '</dl></section>' : '') +
       (ok && d.id ? '<button type="button" class="btn btn-secondary btn-block" data-at="receipt">' + icon('doc', 18) + '<span>' + escapeHtml(t('at.receipt')) + '</span></button>' : '') +
       '<div class="omx-btns"><button class="btn btn-secondary" data-at="again">' + escapeHtml(t('at.again')) + '</button><button class="btn btn-primary" data-at="home">' + escapeHtml(t('at.done')) + '</button></div>' +

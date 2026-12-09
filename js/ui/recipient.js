@@ -33,9 +33,9 @@ const Recipient = (() => {
       const sig = 'ok|' + key + '|' + name; st.name = name;
       if (st.sig !== sig) {
         st.sig = sig;
-        box.innerHTML = '<div class="rc-card rc-ok" role="group" aria-label="' + escapeHtml(t('rc.to') + ' ' + name) + '">' +
+        box.innerHTML = '<div class="rc-card rc-ok" role="group" aria-label="' + escapeHtml(t('rc.to') + ' ' + maskName(name)) + '">' +
           '<span class="rc-av" aria-hidden="true">' + escapeHtml(initials(name)) + '</span>' +
-          '<span class="rc-tx"><span class="rc-lbl tp-lbl">' + escapeHtml(t('rc.to')) + '</span><b class="rc-name tp-name" dir="ltr">' + escapeHtml(name) + '</b>' +
+          '<span class="rc-tx"><span class="rc-lbl tp-lbl">' + escapeHtml(t('rc.to')) + '</span><b class="rc-name tp-name" dir="ltr">' + escapeHtml(maskName(name)) + '</b>' +
           '<span class="rc-num tp-num ltr" dir="ltr">' + escapeHtml(o.show || key) + '</span></span>' +
           '<span class="rc-ic" aria-hidden="true">' + icon('check', 16) + '</span></div>';
       }

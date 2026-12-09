@@ -182,9 +182,10 @@ const UserDataEngine = (() => {
       if (!fiat && r.kind !== 'CREDIT_TOPUP') o.asset = r.asset;     /* 15.0.0: a credit transfer is an OMR operation (no crypto asset) */
       if (r.kind === 'CREDIT_TOPUP' && meta.topup){ o.beneficiary = { name: (meta.topup.operatorName || '') + ' · ' + (meta.topup.phone || '') }; o.topupPhone = meta.topup.phone || undefined; }   /* 19.1.2: the number (kept apart: the history row keeps « operator · number ») finds the saved name on the receipt */
       if (r.counterparty_name || r.counterparty_yor_id){
-        o.beneficiary = { name: r.counterparty_name || dispId(r.counterparty_yor_id), yorId: r.counterparty_yor_id || undefined };
+        o.beneficiary = { name: r.counterparty_name ? maskName(r.counterparty_name) : dispId(r.counterparty_yor_id), yorId: r.counterparty_yor_id || undefined };
       }
-      if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'ADMIN_DIRECT'){ o.beneficiary = { name: meta.recipientName || '', phone: meta.phone || undefined, account: meta.accountMask || undefined, networkName: meta.bankName || undefined }; }   /* 19.3.9: the administrator's transfer (bank or number) — set AFTER the counterparty: sender and receiver are the same account, the beneficiary is in the meta */
+      if (o.recipientName && !meta.billReference && meta.flow !== 'ADMIN_BILL') o.recipientName = maskName(o.recipientName);   /* 20.1.1.23: names hidden, old transfers included */
+      if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'ADMIN_DIRECT'){ o.beneficiary = { name: meta.billReference ? (meta.recipientName || '') : maskName(meta.recipientName || ''), phone: meta.phone || undefined, account: meta.accountMask || undefined, networkName: meta.bankName || undefined }; }   /* 19.3.9: the administrator's transfer (bank or number) — set AFTER the counterparty: sender and receiver are the same account, the beneficiary is in the meta */
       if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'ADMIN_BILL'){ o.beneficiary = { name: meta.recipientName || '', phone: meta.phone || undefined, account: meta.accountRef || undefined, networkName: meta.operator || undefined }; }   /* 20.0.3: a bill recorded by the administrator (operator + account reference) */
       if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'SERVICE'){ o.beneficiary = { name: meta.serviceName || '', phone: meta.phone || undefined, account: meta.accountRef || meta.detail || undefined, networkName: meta.serviceName || undefined }; }   /* 20.1.1.19: a service confirmed by the administrator (bill, mobile money, gift card) : the list row says the service, the receipt reads the meta */
       return o;
@@ -196,8 +197,8 @@ const UserDataEngine = (() => {
   }
   async function readNotifications(uid){
     const srv = must(await sb.from('notifications').select('*').eq('user_id', uid).order('created_at', { ascending:false }).limit(100)) || [];
-    return srv.map(n => ({ id: n.id, type: n.type, title: n.title, message: n.message, read: n.read,
-      transactionId: n.transaction_id, data: n.data || {}, createdAt: ms(n.created_at) }));
+    return srv.map(n => { const d = Object.assign({}, n.data || {}); ['from', 'to', 'name', 'recipientName'].forEach(k => { if (typeof d[k] === 'string') d[k] = maskName(d[k]); });
+      return { id: n.id, type: n.type, title: n.title, message: maskNamesIn(n.message), read: n.read, transactionId: n.transaction_id, data: d, createdAt: ms(n.created_at) }; });   /* 20.1.1.23: names hidden */
   }
   const readCards = uid => readCollection(uid, 'cards');
   const readBankAccounts = uid => readCollection(uid, 'bankAccounts');

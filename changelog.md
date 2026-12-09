@@ -1,3 +1,13 @@
+# Amvora 20.1.1.23 — noms cachés, comptes (bloquer / restreindre / activité), alertes push des transferts, vibration
+
+- **Demandes du propriétaire (09/12)** : « chaque nom doit être caché, même les précédents transferts, comme ADA###OURE » ; « consulter la page des nouveaux utilisateurs, les bloquer ou restreindre l'accès à leur compte, connaître leur activité » ; « recevoir un message quand je fais un transfert » ; « vibreur + notifications push natives » ; défilement à 60 images / s.
+- **Noms cachés** : `maskName` (`js/core/utils-lang.js`) — 3 premières lettres + `###` + 4 dernières (« ADAM TOURE » → « ADA###OURE ») ; appliqué à la lecture des opérations et des notifications (anciennes comprises, données intactes en base), au bénéficiaire reconnu, à la rangée des bénéficiaires, à l'écran final, au reçu, aux contacts, à la console et aux notifications push. Un nom déjà masqué ou un numéro ne change pas.
+- **Comptes** (migration `20261213_user_access.sql` + `_rollback.sql`) : statut `ACTIVE` / `RESTRICTED` / `SUSPENDED` ; garde serveur `_guard_account_status` (avant insertion dans `transactions`, `withdrawal_requests`, `crypto_withdrawals`, `service_requests`) ; `admin_user_set_status` (motif exigé, journal `user_status_log`, blocage de connexion par `auth.users.banned_until`) ; `admin_user_activity` ; `my_account_status`. Écran `admin-user` (`js/screens/admin-users.js`) ouvert depuis Console → Utilisateurs. La personne restreinte voit un bandeau ; la personne bloquée est déconnectée.
+- **Push des transferts de l'administrateur** (migration `20261213_push_admin_confirmations.sql` + `_rollback.sql`, `push-send` v46+) : `TRANSFER_CONFIRMED` et `TOPUP_CONFIRMED` partent sur le téléphone (ar/en/fr, montant, nom masqué, référence / TID). Essai réel : 7 appareils sur 7 livrés (Apple 201).
+- **Vibration** : notification push `vibrate` + `renotify` (Android) ; vibration de réussite / d'erreur à la fin d'un transfert d'argent ou de crédit (`UIKit.haptic`).
+- **Défilement** : mesuré à 60 images / s (16,7 ms par image) sur 8 écrans, clair et sombre ; aucune longue tâche.
+- Test : `tests/ux/user-access.test.mjs`.
+
 # Amvora 20.1.1.22 — les détails : saisie, actions et contrastes
 
 - **Demande du propriétaire (09/12)** : « améliore encore tous les petits détails et actions ».

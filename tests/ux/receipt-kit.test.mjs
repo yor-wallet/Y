@@ -195,7 +195,7 @@ console.log('\n[lien / QR à l’ouverture de l’application]');
   await ok('l’adresse du QR ouvre directement le reçu de cette opération, rempli par le serveur', async () => {
     await page.waitForSelector('#rcx .rc-ticket', { timeout: 12000 }); await wait(500);
     assert.equal(await page.evaluate(() => R.current()), 'receipt');
-    const t = await txt(page); assert.match(await qrRef(page), /FRD-TX100003/); assert.match(t, /Transfert effectué|Transfert en cours/); assert.match(t, /Salim Al Harthy|Maryam Al Balushi|Noor Al Lawati|Hamad Al Siyabi|Khalid Al Rawahi|Fatma Al Kindi/);
+    const t = await txt(page); assert.match(await qrRef(page), /FRD-TX100003/); assert.match(t, /Transfert effectué|Transfert en cours/); assert.match(t, /Sal###rthy|Mar###ushi|Noo###wati|Ham###yabi|Kha###wahi|Fat###indi/);
     assert.ok((await page.evaluate(() => location.hash)).endsWith('FRD-TX100003'));
   });
   await ok('pas d’erreur de page', async () => assert.deepEqual(logs, []));

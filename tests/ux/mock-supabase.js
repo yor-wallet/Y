@@ -375,6 +375,19 @@
       if (!x || x.status !== 'PENDING') throw { message: 'invalid_state' }; x.status = 'REJECTED'; return { ok: true, status: 'REJECTED' }; },
     admin_recent_users: function(){ adm(); return [{ yor_id: 'YOR-A1B2C3', first_name: 'Amira', last_name: 'Al Said', email: profile.email, phone: profile.phone, country: 'OM', status: 'active', role: profile.role, created_at: profile.created_at, email_confirmed: true }]; },
     admin_search_users: function(a){ adm(); return /amira/i.test(a.p_query || '') ? rpcs.admin_recent_users() : []; },
+    /* 20.1.1.23: account access (Active / Restricted / Blocked) and activity */
+    admin_user_activity: function(a){ adm(); var u = window.__users = window.__users || { 'YOR-A1B2C3': { status: 'ACTIVE', log: [] } }; var x = u[String(a.p_yor_id || '').toUpperCase()]; if (!x) throw { message: 'user_not_found' };
+      return { profile: { yor_id: 'YOR-A1B2C3', first_name: 'Adam', last_name: 'Toure', email: 'adam@example.com', phone: '+96891234567', country: 'OM', status: x.status, role: 'user', created_at: '2026-12-08T10:00:00Z', kyc: null },
+        auth: { last_sign_in_at: '2026-12-09T08:30:00Z', email_confirmed: true, banned_until: x.status === 'SUSPENDED' ? 'infinity' : null },
+        accounts: [{ currency: 'OMR', balance: 12.5, available: 12.5 }], counts: { tx: 2, services: 1, withdrawals: 0, devices: 1 },
+        transactions: [{ id: 't1', kind: 'FIAT_EXTERNAL', status: 'CONFIRMED', amount: 5, asset: 'OMR', reference: 'SP-111', created_at: '2026-12-09T09:00:00Z', flow: null, outgoing: true },
+                       { id: 't2', kind: 'DEPOSIT', status: 'CONFIRMED', amount: 17.5, asset: 'OMR', reference: 'SP-110', created_at: '2026-12-08T11:00:00Z', flow: null, outgoing: false }],
+        log: x.log.slice() }; },
+    admin_user_set_status: function(a){ adm(); var u = window.__users = window.__users || { 'YOR-A1B2C3': { status: 'ACTIVE', log: [] } }; var x = u[String(a.p_yor_id || '').toUpperCase()]; if (!x) throw { message: 'user_not_found' };
+      var st = String(a.p_status || '').toUpperCase(); if (['ACTIVE', 'RESTRICTED', 'SUSPENDED'].indexOf(st) === -1) throw { message: 'invalid_status' };
+      if (st !== 'ACTIVE' && String(a.p_reason || '').trim().length < 3) throw { message: 'reason_required' };
+      window.__statusCalls = (window.__statusCalls || 0) + 1; x.log.unshift({ old_status: x.status, new_status: st, reason: a.p_reason || null, created_at: new Date().toISOString() }); x.status = st; return { ok: true, status: st }; },
+    my_account_status: function(){ return FX.accountStatus || 'ACTIVE'; },
     admin_set_setting: function(a){ adm(); if (a.p_key === 'withdraw_enabled'){ if (typeof a.p_value !== 'boolean') throw { message: 'invalid_value' }; wdEnabled = a.p_value; } return {}; },
     get_tx_balance_after: function(){ return null; }
   };

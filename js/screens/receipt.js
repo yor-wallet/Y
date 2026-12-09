@@ -73,7 +73,7 @@ function receiptSenderPhone(){
 /* 19.1.2: the name saved for this number in the address book (the administrator's « Crédit » screen), '' when none */
 function receiptSavedName(topupPhone){
   const c = topupPhone ? ContactsEngine.byExactNumber(topupPhone) : null;
-  return c ? String(c.name || c.fullName || '').trim() : '';
+  return c ? maskName(String(c.name || c.fullName || '').trim()) : '';   /* 20.1.1.23: names hidden */
 }
 function receiptBenName(b){
   if (!b || !b.name) return '';

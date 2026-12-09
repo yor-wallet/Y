@@ -36,8 +36,8 @@ for (const lang of ['en', 'ar']){
   await ok('notifications de transfert dans la langue de l’application, avec les vraies valeurs', async () => {
     await page.evaluate(() => R.go('notifications', { force: true })); await wait(800);
     const txt = await page.locator('#notifications').innerText();
-    if (lang === 'ar'){ assert.match(txt, /استلمت 120\.000 OMR من Khalid Al Rawahi/); assert.match(txt, /تم إرسال 25\.500 OMR إلى Salim Al Harthy/); assert.doesNotMatch(txt, /Money received|Transfer sent/); }
-    else { assert.match(txt, /You received OMR 120\.000 from Khalid Al Rawahi/); assert.match(txt, /OMR 25\.500 sent to Salim Al Harthy/); }
+    if (lang === 'ar'){ assert.match(txt, /استلمت 120\.000 OMR من Kha###wahi/); assert.match(txt, /تم إرسال 25\.500 OMR إلى Sal###rthy/); assert.doesNotMatch(txt, /Money received|Transfer sent/); }
+    else { assert.match(txt, /You received OMR 120\.000 from Kha###wahi/); assert.match(txt, /OMR 25\.500 sent to Sal###rthy/); }
   });
   if (lang === 'ar'){
     await ok('un nom latin dans une ligne arabe : titre en « plaintext » (coupé à la fin, aligné à droite)', async () => {
@@ -74,7 +74,7 @@ for (const lang of ['en', 'ar']){
   });
   await ok('les anciens transferts restent dans l’historique', async () => {
     await page.evaluate(() => R.go('history', { force: true })); await wait(700);
-    assert.match(await page.locator('#history').innerText(), /Salim Al Harthy/);
+    assert.match(await page.locator('#history').innerText(), /Sal###rthy/);
   });
   await ok('le portefeuille CFA (XOF) n’apparaît nulle part, mais il est conservé', async () => {
     const r = await page.evaluate(() => ({ shown: Runtime.accounts.map(a => a.currency), kept: (Runtime.accountsArchived || []).map(a => a.currency) }));

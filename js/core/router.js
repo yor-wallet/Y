@@ -23,7 +23,7 @@ const R = (() => {
     'country-select':'home',
     'tx-amount':'country-select', 'tx-review':'tx-amount', 'receipt':'home',
     'receive':'home', 'profile-edit':'profile', 'tx-result':'home',
-    'devices':'settings', 'sessions':'settings', 'privacy':'settings', 'help':'account', 'about':'account', 'history':'home', 'dy-control':'account', 'payouts':'dy-control',
+    'devices':'settings', 'sessions':'settings', 'privacy':'settings', 'help':'account', 'about':'account', 'history':'home', 'dy-control':'account', 'admin-user':'dy-control', 'payouts':'dy-control',
     /* 14.0.0 — Amvora crypto + withdrawals */
     'wallet':'home', 'markets':'home', 'networks':'home', 'asset':'markets', 'deposit':'home', 'exchange':'home',
     /* 14.5 — Spot / Swap */
@@ -40,7 +40,7 @@ const R = (() => {
      PIN, « En cours », confirmed by the administrator. */
   const LEGACY_TRADE_RE = /^crypto-(buy|sell|swap)(-amount|-to)?$/;
   const NAV_KEYS = {
-    'home':'home','services':'services','chain':'services','history':'history','country-select':'country-select','service-select':'country-select','identifier-input':'country-select','tx-amount':'country-select','tx-review':'country-select','profile':'account','settings':'account','account':'account','dy-control':'account','payouts':'account','banks':'services','banks-add':'services','privacy':'settings','help':'settings','about':'settings',
+    'home':'home','services':'services','chain':'services','history':'history','country-select':'country-select','service-select':'country-select','identifier-input':'country-select','tx-amount':'country-select','tx-review':'country-select','profile':'account','settings':'account','account':'account','admin-user':'account','dy-control':'account','payouts':'account','banks':'services','banks-add':'services','privacy':'settings','help':'settings','about':'settings',
     'notifications':'notifications','crypto':'crypto','crypto-market':'crypto-market','crypto-networks':'crypto-market','crypto-spot':'crypto-market',
     'crypto-buy':'crypto','crypto-buy-amount':'crypto','crypto-sell':'crypto','crypto-sell-amount':'crypto',
     'crypto-swap':'crypto','crypto-swap-to':'crypto','crypto-swap-amount':'crypto',

@@ -5,7 +5,7 @@
    - Hors ligne : l'application démarre depuis la copie locale ; si elle n'existe pas encore, « offline.html » explique la situation.
    - Il ne touche JAMAIS aux ressources d'autres sites (client Supabase sur le CDN, WalletConnect, chaîne) : le navigateur les charge lui-même.
      (12.11.0 interceptait le client Supabase : la CSP bloquait ce rechargement par le service worker et l'application ne démarrait plus dès la 2e ouverture.) */
-const CACHE = 'fp-shell-v20.1.1.22';
+const CACHE = 'fp-shell-v20.1.1.23';
 const SLOW_MS = 4500;      /* au-delà, on sert la copie locale si on en a une */
 
 const SHELL = [
@@ -105,6 +105,8 @@ self.addEventListener('push', e => {
     icon: 'assets/icons/icon-192.png',
     badge: 'assets/icons/icon-192.png',
     tag: String(d.tag || 'fp'),
+    renotify: true,                         /* même étiquette : le téléphone sonne et vibre quand même */
+    vibrate: [0, 120, 60, 120],             /* Android : deux pulsations (iOS règle la vibration lui-même) */
     data: { url: typeof d.url === 'string' && d.url.charAt(0) === '#' ? d.url : '#/notifications' },
   };
   if (d.lang) opts.lang = String(d.lang);
