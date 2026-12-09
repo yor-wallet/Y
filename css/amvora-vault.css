@@ -1,0 +1,28 @@
+/* Amvora 20.1.1.31 — coffre crypto : 2D à plat (filets de 1 px, aplats), accent cobalt, comme le reste de « Amvora 26 » */
+@P body .cv-intro{margin:2px 2px 14px;color:var(--n-t2);font:500 14px/21px var(--font)}
+@P body .cv-card{padding:16px;display:flex;flex-direction:column;gap:10px}
+@P body .cv-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--n-line);border-radius:14px;background:var(--n-card2,transparent)}
+@P body .cv-seg button{min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--n-t2);font:700 14px/1 var(--font);transition:background .2s,color .2s}
+@P body .cv-seg button.on{background:linear-gradient(135deg,#3F68F5,#2D4FE8);color:#fff}
+@P body .cv-l{margin-top:4px;color:var(--n-t2);font:600 12px/16px var(--font);letter-spacing:.02em}
+@P body .cv-hint{color:var(--n-t2);font:500 12.5px/18px var(--font)}
+@P body .cv-amt{display:flex;gap:8px;align-items:stretch}
+@P body .cv-amt .input{flex:1;min-width:0}
+@P body .cv-max{min-width:64px;border:1px solid var(--n-line);border-radius:12px;background:transparent;color:var(--n-acc,#3F68F5);font:700 13px/1 var(--font)}
+@P body .cv-none{margin:8px 2px;color:var(--n-t2);font:500 14px/21px var(--font)}
+@P body .cv-items,@P body .cv-log{list-style:none;margin:0;padding:0}
+@P body .cv-item,@P body .cv-log li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--n-line)}
+@P body .cv-item:first-child,@P body .cv-log li:first-child{border-top:0}
+@P body .cv-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+@P body .cv-n b{font:700 15px/20px var(--font);color:var(--n-t1)}
+@P body .cv-n small{font:500 12.5px/17px var(--font);color:var(--n-t2)}
+@P body .cv-a{font:700 14.5px/20px var(--font);color:var(--n-t1);font-variant-numeric:tabular-nums}
+@P body .cv-take{min-height:36px;padding:0 14px;border:1px solid var(--n-line);border-radius:12px;background:transparent;color:var(--n-acc,#3F68F5);font:700 13px/1 var(--font)}
+@P body .cv-dir{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--n-line);color:var(--n-t2)}
+@P body .cv-dir.in{color:var(--n-acc,#3F68F5)}
+@P body .cv-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 8px;text-align:center;color:var(--n-t2)}
+@P body .cv-empty b{color:var(--n-t1);font:700 15px/20px var(--font)}
+@P body .cv-empty p{margin:0;font:500 13.5px/20px var(--font)}
+@P body .cv-entry{width:100%;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;text-align:start;color:var(--n-acc,#3F68F5)}
+@P body .cv-entry .cv-n small{color:var(--n-t2)}
+@P html[dir="rtl"] body .cv-entry>svg:last-child{scale:-1 1}

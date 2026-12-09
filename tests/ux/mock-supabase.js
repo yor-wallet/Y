@@ -209,6 +209,26 @@
         amount: amt, currency: 'OMR', status: 'PENDING', admin_note: null, ext_ref: null, created_at: new Date().toISOString(), decided_at: null, idem: a.p_key };
       S.push(r); return { ok: true, id: r.id, reference: r.reference };
     },
+    crypto_vault_list: function(){
+      var V = window.__cv = window.__cv || { items: {}, log: [], keys: {} };
+      return { enabled: true, items: Object.keys(V.items).filter(function(k){ return V.items[k].amount > 0; }).map(function(k){ return V.items[k]; }), log: V.log.slice().reverse() };
+    },
+    crypto_vault_move: function(a){
+      var V = window.__cv = window.__cv || { items: {}, log: [], keys: {} };
+      (window.__cvCalls = window.__cvCalls || []).push(a);
+      if (window.__cvLose) { window.__cvLose = false; throw new Error('Failed to fetch'); }
+      if (V.keys[a.p_idempotency_key]) return V.keys[a.p_idempotency_key];
+      var amt = Math.round(Number(a.p_amount) * 1e8) / 1e8, k = a.p_asset + '|' + a.p_network;
+      if (!(amt > 0)) throw { message: 'invalid_amount' };
+      var w = tables.crypto_wallets.filter(function(x){ return x.asset === a.p_asset && x.network === a.p_network; })[0];
+      if (!w) throw { message: 'wallet_missing' };
+      var it = V.items[k] = V.items[k] || { asset: a.p_asset, network: a.p_network, amount: 0, updated_at: new Date().toISOString() };
+      if (a.p_direction === 'in') { if (w.available_balance < amt) throw { message: 'insufficient_balance' }; w.available_balance -= amt; w.balance -= amt; it.amount += amt; }
+      else { if (it.amount < amt) throw { message: 'insufficient_vault' }; it.amount -= amt; w.available_balance += amt; w.balance += amt; }
+      V.log.push({ asset: a.p_asset, network: a.p_network, direction: a.p_direction, amount: amt, reference: 'CV-T' + V.log.length, created_at: new Date().toISOString() });
+      var r = { ok: true, reference: 'CV-T' + V.log.length, direction: a.p_direction, asset: a.p_asset, network: a.p_network, amount: amt, vault: it.amount, available: w.available_balance };
+      V.keys[a.p_idempotency_key] = r; return r;
+    },
     service_request_list: function(){
       return (window.__svc = window.__svc || []).slice().reverse().map(function(r){
         return { id: r.id, reference: r.reference, service: r.service, kind: r.kind, target: r.target, recipient: r.recipient, country: r.country, detail: r.detail, amount: r.amount, currency: r.currency,

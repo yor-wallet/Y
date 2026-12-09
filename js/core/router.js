@@ -29,7 +29,7 @@ const R = (() => {
     /* 14.5 — Spot / Swap */
     'spot':'home', 'trade-review':'exchange', 'trade-done':'home',
     'send-internal':'wallet', 'send-internal-review':'send-internal', 'send-internal-done':'wallet',
-    'topup':'home', 'topup-done':'home', 'admin-transfer':'home', 'admin-transfer-pick':'admin-transfer', 'admin-transfer-done':'home', 'transfers':'home', 'admin-bills':'home', 'svc':'home', 'svc-form':'svc',
+    'topup':'home', 'topup-done':'home', 'admin-transfer':'home', 'admin-transfer-pick':'admin-transfer', 'admin-transfer-done':'home', 'transfers':'home', 'admin-bills':'home', 'svc':'home', 'vault':'wallet', 'svc-form':'svc',
     'withdraw':'home', 'withdraw-bank':'withdraw', 'withdraw-crypto':'withdraw', 'withdraw-confirm':'withdraw', 'withdraw-track':'withdraw', 'verify':'account'
   };
   /* 14.0.0 — money transfers are retired from the app (their history and receipts stay readable). An old link, a saved screen or a
@@ -48,7 +48,7 @@ const R = (() => {
     'crypto-review':'crypto','crypto-receive':'crypto','crypto-receive-address':'crypto',
     'crypto-to-bank':'crypto','crypto-to-bank-account':'crypto','crypto-to-bank-amount':'crypto','crypto-bank-review':'crypto',
     'wallet':'wallet','networks':'networks','asset':'wallet','deposit':'home','exchange':'exchange','spot':'spot','trade-review':'exchange','trade-done':'exchange','withdraw':'home','withdraw-bank':'home','withdraw-crypto':'home','withdraw-confirm':'home','withdraw-track':'home',
-    'markets':'markets','topup':'home','topup-done':'home','admin-transfer':'home','admin-transfer-pick':'home','admin-transfer-done':'home','transfers':'home','admin-bills':'home','svc':'home','svc-form':'home','receipt':'history','send-internal':'home','send-internal-review':'home','send-internal-done':'home'
+    'markets':'markets','topup':'home','topup-done':'home','admin-transfer':'home','admin-transfer-pick':'home','admin-transfer-done':'home','transfers':'home','admin-bills':'home','svc':'home','vault':'wallet','svc-form':'home','receipt':'history','send-internal':'home','send-internal-review':'home','send-internal-done':'home'
   };
   function register(map){ Object.assign(SCREENS, map); }
   function onLeave(fn){ if (typeof fn === 'function') cleanups.push(fn); }

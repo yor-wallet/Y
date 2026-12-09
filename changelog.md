@@ -1,3 +1,10 @@
+# Amvora 20.1.1.31 — coffre crypto : mettre des cryptos de côté et les reprendre
+
+- **Demande du propriétaire (09/12)** : « possibilité de cacher des crypto dans un coffre et le récupérer, comme Wave ».
+- **Nouvel écran « Coffre crypto »** (entrée sur l'écran Portefeuille) : on choisit un actif et un montant, on le met au coffre ou on le reprend (bouton « Max », bouton « Reprendre » sur chaque ligne du coffre), et on voit les derniers mouvements. Arabe, anglais, français ; 2D à plat.
+- **Honnête** : le coffre ne verse aucun intérêt et ne crée aucune opération dans l'historique ; il déplace seulement un montant entre le solde disponible et une réserve à part. Un montant trop grand est refusé avant l'envoi ; une réponse perdue renvoie la même clé (un seul mouvement). Le serveur (`crypto_vault_move`, `crypto_vault_list`) était déjà en place en 20.1.1.30.
+- Test : `crypto-vault.test.mjs`.
+
 # Amvora 20.1.1.30 — services du Nigeria, Zelle et MoneyGram (neuf nouveaux boutons) ; coffre crypto côté serveur
 
 - **Demande du propriétaire (09/12)** : « ajoute tous les autres services électroniques du Nigeria », avec les logos fournis (Zelle, MoneyGram, Airtel).

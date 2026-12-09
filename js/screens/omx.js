@@ -253,6 +253,7 @@ const OMX = (() => {
       '<div class="omx-sh lt-sh"><h2>' + escapeHtml(t('lt.myAssets')) + '</h2><button class="lt-plus" data-nav="deposit" aria-label="' + escapeHtml(t('omx.deposit')) + '">' + icon('plus', 18) + '</button></div>' +
       (hs.length ? '<div class="omx-list">' + hs.map(h => assetRow(omxAsset(h.sym) || { sym: h.sym, name: h.sym }, { qty: h.qty, mask: hide })).join('') + '</div>'
         : '<section class="omx-card omx-empty">' + icon('crypto', 30) + '<b>' + escapeHtml(t('omx.noAssets')) + '</b><p>' + escapeHtml(t('omx.noAssetsD')) + '</p></section>') +
+      (typeof CryptoVault !== 'undefined' ? CryptoVault.entry() : '') +      /* 20.1.1.31 : coffre crypto (js/screens/crypto-vault.js) */
       /* 19.1.0 — the board's home (screen 04) has no « recent activity »: the operations and their receipts are reached from here (tab « Actifs »,
          also « Mes actifs · Tout voir » on the home screen) */
       '<section class="lt-sec lt-recent"><div class="omx-sh"><h2>' + escapeHtml(t('px.recent')) + '</h2><button data-nav="history">' + escapeHtml(t('px.seeAll')) + '</button></div>' +
