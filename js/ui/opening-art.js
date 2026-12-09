@@ -20,19 +20,16 @@ const OpeningArt = (() => {
     '<path class="oa-m" pathLength="1" d="M292 332V198l66 82 66-82v134" fill="none" stroke="url(#' + p + '-ink)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<rect x="3" y="3" width="506" height="506" rx="111" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="6"/></g>';
 
-  function splash(lang){
-    lang = lang || (typeof LANG === 'string' ? LANG : 'en');
-    const ar = lang === 'ar';
-    /* 19.0.1 (owner) — démarrage pro et animé : noir uni ; le Y en orbite se dessine (orbite, Y, comète, étincelle), puis Amvora en grosses lettres bien séparées (le Y en chartreuse) */
-    const Y = 'M168 166h53l39 62 48-62h55l-81 99-7 78h-49l9-79z', ORB = 'M179 308c-29-2-46-12-50-27-7-29 42-72 104-102 57-27 114-36 143-22', COM = 'M382 201c6 27-35 69-96 99-62 30-127 42-152 18';
-    return '<div class="sp2 sp3" role="img" aria-label="Amvora">' +
-      '<svg class="sp3-mark" viewBox="100 120 340 260" width="190" height="145" aria-hidden="true" focusable="false"><defs><linearGradient id="sp3l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDFF7A"/><stop offset="1" stop-color="#B9ED13"/></linearGradient></defs>' +
-        '<path class="sp3-orb" pathLength="1" d="' + ORB + '" fill="none" stroke="#A7B98B" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"/>' +
-        '<path class="sp3-y" d="' + Y + '" fill="url(#sp3l)"/>' +
-        '<path class="sp3-cm0" pathLength="1" d="' + COM + '" fill="none" stroke="#000" stroke-width="23" stroke-linecap="round"/>' +
-        '<path class="sp3-cm" pathLength="1" d="' + COM + '" fill="none" stroke="#F1F5E9" stroke-width="12" stroke-linecap="round"/>' +
-        '<path class="sp3-star" d="M390 164c1 12 7 18 19 19-12 2-18 8-19 20-2-12-8-18-20-20 12-1 18-7 20-19z" fill="#E7FF76"/></svg>' +
-      '<div class="sp3-word" aria-hidden="true"><b>D</b><b class="y">Y</b><b>T</b></div></div>';
+  /* 20.1.1.17 — maquette « Amvora » du propriétaire (09/12/2026) : son logo (sans fond, inchangé), le proverbe « خيرُ البِرِّ عاجِلُه »,
+     et quatre chiffres qui roulent (affichage seulement : aucune donnée, ils reviennent à 0 comme sur la maquette). */
+  function splash(){
+    const reel = i => '<span class="amsp-reel" style="--i:' + i + '"><span class="amsp-strip">' + '0123456789'.split('').concat(['0']).map(d => '<b>' + d + '</b>').join('') + '</span></span>';
+    return '<div class="amsp" role="img" aria-label="Amvora">' +
+      '<div class="amsp-halo" aria-hidden="true"></div>' +
+      '<div class="amsp-logo" aria-hidden="true"><img src="assets/brand/amvora-logo-768.webp" alt="" width="240" height="160" decoding="async" draggable="false"></div>' +
+      '<p class="amsp-quote" lang="ar" dir="rtl" aria-hidden="true"><span class="amsp-q">“</span>خيرُ البِرِّ عاجِلُه</p>' +
+      '<div class="amsp-odo" dir="ltr" aria-hidden="true">' + reel(0) + reel(1) + reel(2) + reel(3) + '</div>' +
+      '<div class="amsp-bar" aria-hidden="true"><i></i></div></div>';
   }
 
   /* ---------- the four illustrations (viewBox 320 x 260) ---------- */

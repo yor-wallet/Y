@@ -13,19 +13,21 @@ const ok = (name, fn) => Promise.resolve().then(fn).then(() => console.log('  ok
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const SRC = 'brand/originals/amvora-logo-owner-20261207.png';
 
-await ok('fond blanc retiré proprement : reposé sur blanc, le logo servi = le fichier envoyé ; coins et creux des lettres transparents ; texte du cartouche opaque', () => {
+await ok('2D propre (09/12) : mêmes contours que le fichier du propriétaire, aplats seulement (peu de couleurs), fond et creux transparents, texte du cartouche opaque', () => {
   assert.ok(fs.existsSync(SRC));
   const py = [
     "from PIL import Image", "import sys",
     "a=Image.open(sys.argv[1]).convert('RGB'); b=Image.open(sys.argv[2]).convert('RGBA'); print(a.size[0],a.size[1],b.size[0],b.size[1])",
-    "w=Image.new('RGBA',b.size,(255,255,255,255)); w.alpha_composite(b); r=a.resize(b.size,Image.LANCZOS)",
-    "d=[abs(x-y) for p,q in zip(r.getdata(),w.convert('RGB').getdata()) for x,y in zip(p,q)]; print(round(sum(d)/len(d),3))",
     "A=b.getchannel('A'); k=b.size[0]/1536",
+    "ao=a.resize(b.size,Image.LANCZOS); wo=[1 if min(p)<235 else 0 for p in ao.getdata()]; ob=[1 if v>128 else 0 for v in A.getdata()]",
+    "inter=sum(1 for x,y in zip(wo,ob) if x and y); print(round(inter/max(1,sum(ob)),3))",
+    "cols=set(p[:3] for p,v in zip(b.getdata(),A.getdata()) if v==255); print(len(cols))",
     "print(A.getpixel((4,4)), A.getpixel((int(760*k),int(709*k))), max(A.getpixel((int(x*k),int(y*k))) for x in range(560,1170,4) for y in range(870,905,3)), A.getpixel((int(640*k),int(300*k))))"
   ].join('\n');
-  const [sz, diff, alphas] = child_process.execFileSync('python3', ['-I', '-c', py, SRC, 'assets/brand/amvora-logo.webp'], { encoding: 'utf8' }).trim().split('\n');
+  const [sz, overlap, ncol, alphas] = child_process.execFileSync('python3', ['-I', '-c', py, SRC, 'assets/brand/amvora-logo.webp'], { encoding: 'utf8' }).trim().split('\n');
   assert.equal(sz, '1536 1024 1536 1024');
-  assert.ok(Number(diff) < 1.5, 'once back on white, the served logo differs from the owner’s file (mean ' + diff + ')');
+  assert.ok(Number(overlap) > .95, 'the flat logo no longer follows the owner’s shapes (' + overlap + ')');
+  assert.ok(Number(ncol) <= 12, 'not flat: ' + ncol + ' colours');
   const [corner, counter, pillText, aBody] = alphas.split(' ').map(Number);
   assert.equal(corner, 0, 'white background still there');
   assert.equal(counter, 0, 'the inside of the O of TECHNOLOGIES is still white');

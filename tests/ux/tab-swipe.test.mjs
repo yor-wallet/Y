@@ -33,8 +33,8 @@ for (const lang of ['en', 'ar']){
     const t = await page.evaluate(() => document.getElementById('markets').style.transform); assert.ok(!t || t === 'none', t);
   });
   if (lang === 'en') await ok('fond du mode sombre = image du propriétaire ; onglet actif en dégradé', async () => {
-    const r = await page.evaluate(() => ({ bg: getComputedStyle(document.getElementById('aurora')).backgroundImage, ind: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
-    assert.match(r.bg, /amvora-dark-bg\.webp/); assert.match(r.ind, /gradient/);
+    const r = await page.evaluate(() => ({ bg: getComputedStyle(document.getElementById('aurora')).backgroundImage, logo: getComputedStyle(document.querySelector('.amv-logo img')).content, ind: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
+    assert.match(r.bg, /amvora-dark-bg\.webp/); assert.match(r.logo, /amvora-logo-dark-768\.webp/, 'logo sombre : ' + r.logo); assert.match(r.ind, /gradient/);
   });
   await page.context().close();
 }

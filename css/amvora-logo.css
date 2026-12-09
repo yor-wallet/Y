@@ -28,3 +28,10 @@ html:root:root body .notif-ios-icon{background-color:#fff!important;background-s
 html:root:root:root[data-theme="dark"] body :is(.lt-mark,.topbar.w-reftop .w-sp:last-child,.w-title .w-sp:last-child){filter:drop-shadow(0 0 .6px rgba(255,255,255,.9)) drop-shadow(0 0 4px rgba(170,200,255,.35))}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-top{height:56px!important;margin:0!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home .am-top .am-sp{display:block;width:44px;height:44px;flex:none}
+/* 20.1.1.17 — « enlève le 3D, 2D propre » (propriétaire, 09/12/2026) : logo à plat (brand/make_amvora_logo_flat.py), aucune lueur ni ombre ;
+   thème sombre : la version aux lettres blanches. Seul le reflet qui traverse reste (mouvement 2D). */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body .amv-logo img,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body .amv-logo img{filter:none!important;animation:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body .amv-logo img{content:url(../assets/brand/amvora-logo-dark-768.webp)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(.lt-mark,.topbar.w-reftop .w-sp:last-child,.w-title .w-sp:last-child){filter:none!important}
+/* en-têtes qui posent le logo en image de fond (Marchés, écrans à titre, marques) : même version sombre */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(.lt-mark,.logo-mark,.topbar.w-reftop .w-sp:last-child,.w-title .w-sp:last-child){background-image:url(../assets/brand/amvora-logo-dark-768.webp)!important;filter:none!important}

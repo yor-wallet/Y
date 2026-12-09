@@ -1,3 +1,11 @@
+# Amvora 20.1.1.17 — écran d'ouverture selon la maquette « Amvora », logo en 2D propre
+
+- **Demande du propriétaire (09/12)** : fusionner sa maquette (proverbe « خيرُ البِرِّ عاجِلُه », Amvora, quatre chiffres 0) dans l'application, animations au choix, affichage seulement.
+- L'ancien écran d'ouverture (Y en orbite + « DYT ») est remplacé : fond de vagues clair, logo AMVORA TECHNOLOGIES du propriétaire qui apparaît avec un reflet et un halo, le proverbe qui monte, quatre chiffres qui roulent l'un après l'autre et s'arrêtent sur 0 0 0 0 comme sur la maquette (aucune donnée), barre de chargement teal → lime (`js/ui/opening-art.js`, `css/amvora-splash.css`). Première ouverture : 2,3 s ; mouvement réduit : immobile.
+- Logo en 2D propre (le propriétaire autorise à retoucher couleurs et design, puis « enlève le 3D, 2D propre ») : mêmes formes, rendu à plat — aplats encre / gris / bleu / bleu clair, plus de relief, de reflets ni de lueurs ; reflets bleus posés sur les lettres remis à l'encre ; version sombre aux lettres blanches avec cartouche ardoise (`brand/make_amvora_logo_flat.py`, source 3D gardée dans `brand/originals/amvora-logo-3d-cutout.webp`). Plus de halo autour du logo.
+- Palette (accord du propriétaire pour changer les couleurs du thème, recherche web : base bleu profond / teal, un seul accent vif, contrastes AA) : l'accent des éléments récents devient le bleu électrique du logo (bleu → cyan) à la place du mélange rouge / lime / teal : onglet actif, tuiles Spot / Réseaux, barre et guillemet de l'ouverture ; le logo sombre est aussi posé sur les en-têtes qui l'affichent en image de fond.
+- Tests : `splash.test.mjs` (48 suites), `amvora-logo.test.mjs` réécrit pour le rendu 2D.
+
 # Amvora 20.1.1.16 — fond sombre du propriétaire, barre d'onglets stylée, glissement entre onglets, tuiles Spot / Réseaux
 
 - **Demandes du propriétaire (07/12)** : son image (vagues rouge / blanc / bleu nuit) en fond du mode sombre ; des boutons avec du style ; changer d'onglet en glissant à gauche / à droite, très fluide.

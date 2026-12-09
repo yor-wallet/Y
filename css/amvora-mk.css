@@ -5,14 +5,14 @@ html:root:root:root:root:root body #markets .mk-tile{position:relative!important
   text-align:start!important;min-height:96px!important;height:auto!important;padding:12px 12px 12px 14px!important;border:0!important;border-radius:22px!important;box-shadow:none!important;
   outline:1px solid rgba(15,26,31,.08)!important;outline-offset:-1px!important;cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:#0F1A1F!important;
   transition:transform .18s cubic-bezier(.3,.7,.4,1.4),filter .18s!important;width:auto!important;margin:0!important}
-html:root:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,#F7FCDD 0%,#E8F7A8 100%)!important}
+html:root:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,#EAF2FF 0%,#CFE2FF 100%)!important}
 html:root:root:root:root:root body #markets .mk-tile.mk-net{background:linear-gradient(140deg,#E6F7F5 0%,#C4ECE8 100%)!important}
 html:root:root:root:root:root body #markets .mk-tile:active{transform:scale(.965)!important;filter:brightness(.97)}
 html:root:root:root:root:root body #markets .mk-ico{grid-column:1!important;grid-row:1!important;position:relative!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;border-radius:13px!important;margin:0!important}
-html:root:root:root:root:root body #markets .mk-spot .mk-ico{background:linear-gradient(145deg,#E4FF3A,#9CCB16)!important;color:#0F1A1F!important}
+html:root:root:root:root:root body #markets .mk-spot .mk-ico{background:linear-gradient(145deg,#4FA3FF,#1F5FE0)!important;color:#fff!important}
 html:root:root:root:root:root body #markets .mk-net .mk-ico{background:linear-gradient(145deg,#3FD4C4,#0E7C86)!important;color:#fff!important}
 html:root:root:root:root:root body #markets .mk-ico svg{width:22px!important;height:22px!important;stroke:currentColor!important}
-html:root:root:root:root:root body #markets .mk-spot .mk-ico::after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:10px;height:10px;border-radius:50%;background:#16A34A;border:2px solid #F3FBCF}
+html:root:root:root:root:root body #markets .mk-spot .mk-ico::after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:10px;height:10px;border-radius:50%;background:#16A34A;border:2px solid #EAF2FF}
 html:root:root:root:root:root body #markets .mk-go{grid-column:2!important;grid-row:1!important;justify-self:end!important;display:grid!important;place-items:center!important;width:26px!important;height:26px!important;border-radius:50%!important;background:rgba(255,255,255,.75)!important;color:#0F1A1F!important;margin:0!important}
 html:root:root:root:root:root body #markets .mk-go svg{width:14px!important;height:14px!important}
 html:root[dir="rtl"]:root:root:root:root body #markets .mk-go svg{transform:scaleX(-1)}
@@ -23,7 +23,7 @@ html:root:root:root:root:root body #markets .mk-sub{font-size:12px!important;fon
 html:root:root:root:root:root body #markets .mk-tile::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:180% 0}
 /* sombre */
 html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile{color:#fff!important;outline-color:rgba(255,255,255,.10)!important}
-html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,rgba(212,255,0,.20) 0%,rgba(212,255,0,.05) 100%)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,rgba(47,123,255,.30) 0%,rgba(47,123,255,.06) 100%)!important}
 html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-net{background:linear-gradient(140deg,rgba(63,212,196,.22) 0%,rgba(63,212,196,.05) 100%)!important}
 html:root[data-theme="dark"]:root:root:root:root body #markets .mk-sub{color:rgba(255,255,255,.66)!important}
 html:root[data-theme="dark"]:root:root:root:root body #markets .mk-go{background:rgba(255,255,255,.12)!important;color:#fff!important}

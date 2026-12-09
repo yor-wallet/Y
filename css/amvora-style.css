@@ -15,7 +15,7 @@ html:root:root:root:root:root body #bottom-nav .nav-item[aria-current="page"]{co
 html:root:root:root:root:root body #bottom-nav .nav-item[aria-current="page"] .nav-lb{color:#fff!important;font-weight:700!important}
 html:root:root:root:root:root body #bottom-nav .nav-item::after,html:root:root:root:root:root body #bottom-nav .nav-item[aria-current="page"]::after{display:none!important}
 html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-dock{background:rgba(14,18,28,.72)!important;outline-color:rgba(255,255,255,.12)!important}
-html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-ind{background:linear-gradient(135deg,#B3121F,#F2382F 55%,#FF8A7A)!important}
+html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-ind{background:linear-gradient(135deg,#1F5FE0,#2F9BFF 60%,#3DD6F5)!important}
 html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-item{color:rgba(255,255,255,.70)!important}
 html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-item[aria-current="page"]{color:#fff!important}
 @media (prefers-reduced-motion:no-preference){
@@ -23,12 +23,12 @@ html:root[data-theme="dark"]:root:root:root:root body #bottom-nav .nav-item[aria
 }
 @keyframes navPop{0%{transform:scale(.7) translateY(3px)}60%{transform:scale(1.15) translateY(-2px)}100%{transform:none}}
 
-/* tuiles Spot / Réseaux en sombre : aux couleurs du fond (rouge, bleu nuit) */
-html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,rgba(242,56,47,.34) 0%,rgba(120,18,28,.30) 100%)!important}
-html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-net{background:linear-gradient(140deg,rgba(120,150,190,.32) 0%,rgba(30,44,70,.40) 100%)!important}
-html:root[data-theme="dark"]:root:root:root:root body #markets .mk-spot .mk-ico{background:linear-gradient(145deg,#FF6A5A,#C8141F)!important;color:#fff!important}
-html:root[data-theme="dark"]:root:root:root:root body #markets .mk-net .mk-ico{background:linear-gradient(145deg,#E8EEF6,#8FA6C4)!important;color:#0B1220!important}
-html:root[data-theme="dark"]:root:root:root:root body #markets .mk-spot .mk-ico::after{background:#3DDC84;border-color:#3A1418}
+/* tuiles Spot / Réseaux en sombre : aux couleurs du fond (bleu du logo, teal) */
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-spot{background:linear-gradient(140deg,rgba(47,123,255,.36) 0%,rgba(20,50,130,.34) 100%)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-tile.mk-net{background:linear-gradient(140deg,rgba(61,214,196,.26) 0%,rgba(14,60,70,.40) 100%)!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-spot .mk-ico{background:linear-gradient(145deg,#4FA3FF,#1F5FE0)!important;color:#fff!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-net .mk-ico{background:linear-gradient(145deg,#7BEBD8,#0FA39B)!important;color:#06222A!important}
+html:root[data-theme="dark"]:root:root:root:root body #markets .mk-spot .mk-ico::after{background:#3DDC84;border-color:#0B1E3F}
 
 /* glissement entre onglets (js/ui/tab-swipe.js) */
 .tsw-move{transition:none!important;will-change:transform}
@@ -36,11 +36,11 @@ html:root[data-theme="dark"]:root:root:root:root body #markets .mk-spot .mk-ico:
 .tsw-in{transition:transform .34s cubic-bezier(.2,.9,.25,1),opacity .28s ease!important}
 
 /* onglet actif : la pastille est posée sur l'onglet lui-même (les règles de base masquent .nav-ind et colorent l'onglet) */
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item[aria-current="page"]{background:linear-gradient(135deg,#0E7C86,#2FC3B4 60%,#B9E43A)!important;color:#fff!important;border-radius:22px!important;box-shadow:none!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item[aria-current="page"]{background:linear-gradient(135deg,#1F5FE0,#2F9BFF 60%,#3DD6F5)!important;color:#fff!important;border-radius:22px!important;box-shadow:none!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item[aria-current="page"] *{color:#fff!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item[aria-current="page"] .nav-lb{font-weight:700!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item::before{display:none!important}
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-dock .nav-item[aria-current="page"]{background:linear-gradient(135deg,#B3121F,#F2382F 55%,#FF8A7A)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-dock .nav-item[aria-current="page"]{background:linear-gradient(135deg,#1F5FE0,#2F9BFF 60%,#3DD6F5)!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]){background:transparent!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]),html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]) *{color:rgba(255,255,255,.72)!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]),html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-dock .nav-item:not([aria-current="page"]) *{color:#4E5C65!important}

@@ -148,7 +148,7 @@ function boot(){
   const reduced = (() => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){ return false; } })();
   /* 19.1.1 — the full opening animation once per browsing session; a reload or a return in the same tab only waits for the app (no 1.9 s pause) */
   const firstOpen = (() => { try { const k = 'dyt_splash_seen', seen = sessionStorage.getItem(k) === '1'; sessionStorage.setItem(k, '1'); return !seen; } catch(e){ return true; } })();
-  const SPLASH_MIN = typeof window.__FP_SPLASH_MIN === 'number' ? window.__FP_SPLASH_MIN : (reduced ? 500 : firstOpen ? 1900 : 400);   /* __FP_SPLASH_MIN : crochet de test */
+  const SPLASH_MIN = typeof window.__FP_SPLASH_MIN === 'number' ? window.__FP_SPLASH_MIN : (reduced ? 500 : firstOpen ? 2300 : 400);   /* __FP_SPLASH_MIN : crochet de test */
   const splashT0 = Date.now();
   const splashWait = () => Math.max(250, SPLASH_MIN - (Date.now() - splashT0));
   AuthEngine.subscribe((signedIn, authEvent) => {
