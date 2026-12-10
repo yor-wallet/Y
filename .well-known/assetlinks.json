@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.amvora.wallet",
+    "sha256_cert_fingerprints": [
+      "B0:CD:65:AD:12:61:03:3D:42:97:7A:BB:78:52:E9:B9:02:B3:E6:24:A6:E0:D1:73:E3:26:16:77:E7:96:46:C7"
+    ]
+  }
+}]

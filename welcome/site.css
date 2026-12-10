@@ -121,6 +121,9 @@ section{padding:clamp(52px,7vw,92px) 0}
 .hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--n-grad-a),var(--n-grad-b));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .hx-copy .lead{font-size:clamp(1rem,1.6vw,1.2rem);max-width:34em}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hx-android{margin-top:10px}
+.hx-apk{background:var(--n-s1);border:1px solid var(--n-line2);color:var(--ink);box-shadow:var(--n-card-fx)}
+.hx-apk:hover{border-color:var(--y-line);color:var(--y-hi);transform:translateY(-1px)}
 .ctas.center{justify-content:center}
 .hx-more{margin-top:14px;padding-inline:0}
 .hx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;max-width:440px}

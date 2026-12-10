@@ -1,3 +1,12 @@
+# Amvora 20.1.1.32 — APK Android (TWA), lien de téléchargement
+
+- **Demande du propriétaire (10/12)** : « fait une apk autonome et ultra complète et inclu un lien de téléchargement de lapplication sur android 12 13 14 plus ».
+- **L'application Android native (Kotlin/Compose, `android/`) n'existe plus dans le dépôt** depuis le retour à 20.1.1 (tâche #64) — seuls `android/README.md` et `.gitignore` restent. La refaire de zéro dépasse une seule demande ; livré à la place : une **Trusted Web Activity** (TWA) qui ouvre le site en plein écran, sans barre d'adresse, comme une vraie application installée — pas une réécriture du code Kotlin d'avant.
+- **`downloads/amvora.apk`** : APK signé (`app.amvora.wallet`, `minSdk 26`, `targetSdk 36` — couvre Android 12/13/14 et plus), bâti avec Bubblewrap à partir du manifeste web en ligne (icône, nom, couleurs, raccourcis Envoyer/Recevoir/Historique). **Lien « Télécharger pour Android »** sur la vitrine `/welcome` (ar/en/fr), sous les boutons de connexion.
+- **`.well-known/assetlinks.json`** : empreinte du certificat de signature, pour que l'APK s'ouvre sans barre de navigateur.
+- **Pas vérifié** : aucune installation sur un téléphone réel ni émulateur (aucun des deux n'est disponible dans cet environnement) — seule la construction et la signature de l'APK sont confirmées (`apksigner verify`, `aapt dump badging`).
+- Le projet Android (Gradle, clé de signature) n'est pas dans ce dépôt : il vit dans l'environnement de travail de cette session, pas durablement sauvegardé ailleurs.
+
 # Amvora 20.1.1.31 — coffre crypto : mettre des cryptos de côté et les reprendre
 
 - **Demande du propriétaire (09/12)** : « possibilité de cacher des crypto dans un coffre et le récupérer, comme Wave ».
