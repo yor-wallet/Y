@@ -2,39 +2,42 @@
    AMVORA 26 — nouveau système visuel (20.1.1.18), demande du propriétaire du 09/12/2026 :
    « refais totalement tout aspect visuel pour les meilleurs (Binance, Trust Wallet, Oman Pay), jamais vilain, on est en 2026 ;
      change les couleurs, supprime les thèmes actuels, rien ne doit rester comme l'apparence actuelle ».
+   20.1.1.33 (14/12/2026) — demande du propriétaire : rendu clair « blanc iOS », jamais présenté avant, accent inédit ;
+     le sombre reste sombre (iOS noir OLED, pas de blanc forcé) : seul le clair devient « fond blanc façon iOS ».
    Une seule couche, chargée en dernier. Elle REMPLACE les anciens thèmes : toutes les variables de couleur historiques
    (--accent, --lt-*, --om-*, --w-*, --ios-*…) sont redéfinies ici ; les composants sont redessinés par-dessus.
    (section 19 : la présentation des visiteurs /welcome a sa propre feuille, welcome/site.css)
    Macros du build (tools/build.mjs) : @P = poids de 3 identifiants, @D = thème sombre, @L = thème clair.
-   Palette : encre bleu nuit + bleu cobalt (le bleu du logo) + menthe pour les gains ; rouge corail pour les pertes ; or pour les étoiles.
-   Contrastes : texte ≥ 4,5:1 sur sa surface (tests/ux/accent.test.mjs), étiquettes blanches sur le dégradé cobalt ≥ 4,6:1.
+   Palette : violet électrique (accent unique, 20.1.1.33) ; menthe pour les gains ; rouge corail pour les pertes ; or pour les étoiles.
+   2D à plat : --n-card-fx / --n-lift restent 'none' (aucune ombre portée, aucun relief) — voir tests/ux/flat.test.mjs.
+   Contrastes : texte ≥ 4,5:1 sur sa surface (tests/ux/accent.test.mjs), étiquettes blanches sur le dégradé violet ≥ 4,6:1.
    ========================================================================================================================== */
 
 /* ---------- 1. jetons ---------- */
 @D{
   color-scheme:dark;
-  --n-bg:#070A13;--n-bg2:#0B1020;--n-s1:#0E1426;--n-s2:#151D35;--n-s3:#1E2847;
-  --n-line:rgba(255,255,255,.08);--n-line2:rgba(255,255,255,.15);
-  --n-t1:#F4F7FF;--n-t2:#AAB6CF;--n-t3:#8392AE;
-  --n-ink:#8FAAFF;--n-ink2:#BBCBFF;
-  --n-fill-hi:#3F68F5;--n-fill-lo:#2D4FE8;--n-soft:rgba(96,136,255,.16);--n-soft2:rgba(96,136,255,.26);
-  --n-off:#2A3558;--n-up:#2BD99F;--n-up-soft:rgba(43,217,159,.15);--n-down:#FF6B7D;--n-down-soft:rgba(255,107,125,.15);--n-gold:#F7C04A;--n-gold-soft:rgba(247,192,74,.16);
+  --n-bg:#000000;--n-bg2:#060608;--n-s1:#121214;--n-s2:#1C1C1F;--n-s3:#28282C;
+  --n-line:rgba(255,255,255,.09);--n-line2:rgba(255,255,255,.16);
+  --n-t1:#F5F5F7;--n-t2:#A6A6AE;--n-t3:#7D7D86;
+  --n-ink:#B388FF;--n-ink2:#D2BBFF;
+  --n-fill-hi:#9D4EDD;--n-fill-lo:#7C3FDE;--n-soft:rgba(168,85,247,.17);--n-soft2:rgba(168,85,247,.27);
+  --n-off:#2E2E33;--n-up:#2BD99F;--n-up-soft:rgba(43,217,159,.15);--n-down:#FF6B7D;--n-down-soft:rgba(255,107,125,.15);--n-gold:#F7C04A;--n-gold-soft:rgba(247,192,74,.16);
   --n-card-fx:none;--n-lift:none;
-  --n-dock:rgba(12,17,34,.84);--n-scrim:rgba(3,5,12,.6);
-  --n-glow-a:rgba(63,104,245,.34);--n-glow-b:rgba(122,77,255,.20);
+  --n-dock:rgba(10,10,12,.84);--n-scrim:rgba(0,0,0,.6);
+  --n-glow-a:rgba(168,85,247,.32);--n-glow-b:rgba(139,56,221,.20);
   --n-buy:linear-gradient(135deg,#27D49B,#12AB78);--n-buy-ink:#03231A;--n-sell:linear-gradient(135deg,#FF7C8C,#EC5368);--n-sell-ink:#2C0610;
 }
 @L{
   color-scheme:light;
-  --n-bg:#F2F5FB;--n-bg2:#EAEFF8;--n-s1:#FFFFFF;--n-s2:#EEF2FA;--n-s3:#E1E8F5;
-  --n-line:rgba(14,24,52,.075);--n-line2:rgba(14,24,52,.14);
-  --n-t1:#0A1226;--n-t2:#47536C;--n-t3:#66728B;
-  --n-ink:#2447D8;--n-ink2:#1B38B0;
-  --n-fill-hi:#3F68F5;--n-fill-lo:#2D4FE8;--n-soft:rgba(47,92,240,.09);--n-soft2:rgba(47,92,240,.16);
-  --n-off:#C9D2E6;--n-up:#04785A;--n-up-soft:rgba(4,120,90,.11);--n-down:#C7243B;--n-down-soft:rgba(199,36,59,.10);--n-gold:#B07A00;--n-gold-soft:rgba(224,160,20,.16);
+  --n-bg:#F6F6F9;--n-bg2:#EFEFF4;--n-s1:#FFFFFF;--n-s2:#F2F2F7;--n-s3:#E9E9EF;
+  --n-line:rgba(28,28,30,.085);--n-line2:rgba(28,28,30,.15);
+  --n-t1:#111113;--n-t2:#5A5A61;--n-t3:#7A7A82;
+  --n-ink:#7C3FDE;--n-ink2:#5E2BB0;
+  --n-fill-hi:#9D4EDD;--n-fill-lo:#7C3FDE;--n-soft:rgba(124,63,222,.10);--n-soft2:rgba(124,63,222,.17);
+  --n-off:#DADAE2;--n-up:#04785A;--n-up-soft:rgba(4,120,90,.11);--n-down:#C7243B;--n-down-soft:rgba(199,36,59,.10);--n-gold:#B07A00;--n-gold-soft:rgba(224,160,20,.16);
   --n-card-fx:none;--n-lift:none;
-  --n-dock:rgba(255,255,255,.88);--n-scrim:rgba(10,18,38,.38);
-  --n-glow-a:rgba(63,104,245,.15);--n-glow-b:rgba(122,77,255,.10);
+  --n-dock:rgba(255,255,255,.9);--n-scrim:rgba(17,17,19,.38);
+  --n-glow-a:rgba(168,85,247,.14);--n-glow-b:rgba(124,63,222,.09);
   --n-buy:linear-gradient(135deg,#0A8E6B,#04785A);--n-buy-ink:#fff;--n-sell:linear-gradient(135deg,#D7344B,#C7243B);--n-sell-ink:#fff;
 }
 
@@ -73,7 +76,7 @@
   --info:var(--n-ink);--warning:var(--n-gold);--btn-grad:var(--n-fill-lo);--yor-violet:var(--n-ink);
 }
 /* la dureté du texte sur les surfaces « accent plein » : en sombre, --accent est un bleu clair → texte encre */
-@D,@D body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--on-accent:#071130;--on-tint:#071130;--ios-on-tint:#071130;--lt-on-yellow:#071130}
+@D,@D body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--on-accent:#0D0A14;--on-tint:#0D0A14;--ios-on-tint:#0D0A14;--lt-on-yellow:#0D0A14}
 
 /* ---------- 3. page : fond uni profond + halos de la marque (plus d'image derrière les cartes) ---------- */
 @D,@L,@D body,@L body{background-image:none!important;background-color:var(--n-bg)!important}
@@ -198,7 +201,7 @@
 @P body #home .am-home .am-bell .mq-bell-dot{position:absolute;top:10px;inset-inline-end:11px;width:9px;height:9px;border-radius:50%}
 /* carte du solde : dégradé cobalt, anneaux d'orbite (rappel du logo) */
 @P body #home .am-home .am-bal,@P body .lt-wbal{position:relative;overflow:hidden;border:0!important;border-radius:28px!important;color:#fff!important;box-shadow:none!important;
-  background:radial-gradient(110% 85% at 108% -25%,rgba(255,255,255,.28),transparent 55%),radial-gradient(80% 70% at -8% 125%,rgba(30,214,166,.40),transparent 60%),linear-gradient(135deg,#1A36C6 0%,#2A4FEC 50%,#4A7CFF 100%)!important}
+  background:radial-gradient(110% 85% at 108% -25%,rgba(255,255,255,.28),transparent 55%),radial-gradient(80% 70% at -8% 125%,rgba(30,214,166,.40),transparent 60%),linear-gradient(135deg,#5B2BA8 0%,#7C3FDE 50%,#9D4EDD 100%)!important}
 @P body #home .am-home .am-bal::before,@P body .lt-wbal::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:repeating-radial-gradient(circle at 104% -6%,transparent 0 34px,rgba(255,255,255,.10) 34px 35px);
   -webkit-mask-image:linear-gradient(200deg,#000 0%,transparent 62%);mask-image:linear-gradient(200deg,#000 0%,transparent 62%)}
@@ -245,8 +248,8 @@
 @P body .lt-wbal .lt-wv{margin:6px 0 16px;font-size:38px}
 @P body .lt-wbal .lt-two{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
 @P body .lt-wbal .lt-two .btn{height:48px;min-height:48px;border-radius:999px!important;font-size:15px!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:none!important}
-@P body .lt-wbal .lt-two .btn:first-child{background:#fff!important;color:#1B38B0!important}
-@P body .lt-wbal .lt-two .btn:first-child :is(svg,span){color:#1B38B0!important;stroke:#1B38B0!important}
+@P body .lt-wbal .lt-two .btn:first-child{background:#fff!important;color:#5E2BB0!important}
+@P body .lt-wbal .lt-two .btn:first-child :is(svg,span){color:#5E2BB0!important;stroke:#5E2BB0!important}
 @P body .lt-wbal .lt-two .btn:last-child{background:rgba(6,14,60,.34)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}
 @P body .lt-wbal .lt-two .btn:last-child :is(svg,span){color:#fff!important;stroke:#fff!important}
 @P body :is(.omx-list .omx-row,.omx-card .omx-row){padding:12px 18px!important;border-radius:0!important;border:0!important;border-bottom:1px solid var(--n-line)!important}
@@ -306,7 +309,7 @@
   --up:var(--n-up)!important;--down:var(--n-down)!important;--warn:var(--n-gold)!important;
   --accent:var(--n-ink)!important;--on-accent:#fff!important;
 }
-@D body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--on-accent:#071130!important}
+@D body :is(#login,#signup,#home,#exchange,#receipt,#mq-site) .mq{--on-accent:#0D0A14!important}
 @P body #exchange .mq #sw-out{--accent:var(--n-ink)!important}
 
 /* ---------- 18. Spot : achat = menthe, vente = corail ; puces de variation en pastilles tonales ---------- */
@@ -328,7 +331,7 @@
 
 /* diaporama du premier lancement : toujours nuit (jetons sombres posés sur l'élément) */
 @P body .wp{--n-bg:#070A13;--n-s1:#0E1426;--n-s2:#151D35;--n-line:rgba(255,255,255,.08);--n-line2:rgba(255,255,255,.15);--n-t1:#F4F7FF;--n-t2:#AAB6CF;--n-ink:#8FAAFF;color:#F4F7FF;
-  background:radial-gradient(110% 60% at 50% 0%,rgba(63,104,245,.40),transparent 62%),radial-gradient(90% 46% at 85% 100%,rgba(122,77,255,.28),transparent 62%),#070A13!important}
+  background:radial-gradient(110% 60% at 50% 0%,rgba(168,85,247,.40),transparent 62%),radial-gradient(90% 46% at 85% 100%,rgba(122,77,255,.28),transparent 62%),#070A13!important}
 @P body :is(.wp-wavelight,.wp-wave){display:none!important}
 @P body .wp-art :is(img.wp-card,img.wp-head){display:none!important}
 @P body .wp-art::before{content:none!important;display:none!important}

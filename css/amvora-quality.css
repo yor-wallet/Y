@@ -7,10 +7,10 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body #bottom-nav .nav-item[aria-current="page"]{color:#0F1A1F!important}
 /* puces de filtre (Favoris, Reçus…) : le texte non choisi était à 32 % */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body button.chip:not([aria-pressed="true"]){color:#4E5C65!important}
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body button.chip:not([aria-pressed="true"]){color:rgba(235,235,245,.78)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body button.chip:not([aria-pressed="true"]){color:var(--n-t2)!important}
 /* titres de section (Services : « Argent »…) et numéro de version */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body :is(#services h2,.px-ver){color:#5E6C75!important}
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(#services h2,.px-ver){color:rgba(235,235,245,.6)!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body :is(#services h2,.px-ver){color:var(--n-t3)!important}
 /* « Vérifié » en vert : un vert plus profond sur fond clair */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body :is(.px-chip.ok,.omx-tag.ok,.item-amount.credit,.omx-apc.up,small.up){color:#1B7A35!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] body .px-chip.ok{color:#14662B!important}

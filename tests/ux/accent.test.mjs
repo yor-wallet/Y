@@ -34,9 +34,10 @@ for (const theme of ['dark', 'light']){
       try { await go(page, scr); } catch (e) { continue; }
       const found = await page.evaluate(() => {
         const { rgb, hsl } = window.__A;
-        /* palette Amvora 26 : gris neutres, bleu cobalt (212–262°), menthe des gains (150–170°), corail des pertes (340–8°), or (36–52°) — le reste est un résidu de l'ancien thème */
+        /* palette Amvora 26 (20.1.1.33 : violet électrique, demande du propriétaire du 14/12/2026) : gris neutres,
+           violet (260–282°), menthe des gains (150–170°), corail des pertes (340–8°), or (36–52°) — le reste est un résidu de l'ancien thème */
         const kind = c => { const v = rgb(c); if (!v || v[3] < .15) return null; const [h, s, l] = hsl(v[0], v[1], v[2]); if (s < .2 || l < .08 || l > .95) return null;
-          if ((h >= 212 && h <= 262) || (h >= 150 && h <= 170) || h >= 340 || h <= 8 || (h >= 36 && h <= 52)) return null; return 'hors palette ' + Math.round(h) + '°'; };
+          if ((h >= 260 && h <= 282) || (h >= 150 && h <= 170) || h >= 340 || h <= 8 || (h >= 36 && h <= 52)) return null; return 'hors palette ' + Math.round(h) + '°'; };
         const out = [], root = document.querySelector('.screen.active') || document.body;
         for (const e of [...root.querySelectorAll('*'), document.getElementById('bottom-nav')].filter(Boolean)){
           const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;

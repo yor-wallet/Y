@@ -1,3 +1,9 @@
+# Amvora 20.1.1.33 (14/12/2026)
+
+- **Nouvelle identité « blanc iOS »** (demande du propriétaire) : accent unique violet électrique (`#9D4EDD → #7C3FDE`), jamais utilisé avant ; clair = fond gris iOS `#F6F6F9` + cartes blanches pures ; sombre = noir OLED `#000000` + cartes `#121214`. Tout l'ancien cobalt retiré (jetons `--n-*`, dégradés de l'accueil / du portefeuille, glisser pour confirmer, coffre, toucher, focus).
+- Contrastes AA vérifiés (étiquettes blanches ≥ 4,6:1 sur le dégradé violet) ; 2D à plat conservé (aucune ombre).
+- Tests : `accent.test.mjs` (bande de teinte violette 260–282°), `flat`, `touch`, `shell`, `smoke`, `omx`, `services` : tout passe.
+
 # Amvora 20.1.1.32 — APK Android (TWA), lien de téléchargement
 
 - **Demande du propriétaire (10/12)** : « fait une apk autonome et ultra complète et inclu un lien de téléchargement de lapplication sur android 12 13 14 plus ».
