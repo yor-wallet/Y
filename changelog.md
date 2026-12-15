@@ -1,3 +1,9 @@
+# Amvora 20.1.1.35 (15/12/2026)
+
+- **Écran final du transfert sur le modèle du reçu OMPay** (capture du propriétaire) : bouton Partager en haut (partage du téléphone, sinon copie), grand rond vert coché qui se dessine, « Transfert confirmé », « Envoyé à » (numéro + nom masqué + « Dans vos bénéficiaires »), carte des détails en lignes (montant envoyé, pays, service, référence, date), marque AMVORA, gros bouton « Terminé », liens Voir le reçu / Nouveau transfert / Voir les transferts. Sans barre d'onglets. Ar / en / fr.
+- Pas de lignes « Frais » ni « TVA » : ce transfert n'en a pas côté serveur (aucune valeur inventée). Pas de bouton « Enregistrer le bénéficiaire » : rien ne part sans bénéficiaire déjà enregistré.
+- Tests : `admin-transfer`, `accent`, `flat`, `touch`, `smoke`, `shell`, `threshold`, `services` : tout passe.
+
 # Amvora 20.1.1.34 (15/12/2026)
 
 - **Thème d'après OMPay** (demande du propriétaire : « Oman Pay ») : couleurs mesurées sur les 6 captures officielles de l'App Store (OMPAY by Omantel) — indigo électrique `#2D12EA` (dégradé `#4A33F5 → #2D12EA`), page `#F2F1F6`, cartes blanches ; sombre : texte indigo `#8F84FF`. Remplace le violet de 20.1.1.33. Rien n'est copié d'OMPay hors des couleurs et du principe du clavier : ni logo, ni texte, ni écran.

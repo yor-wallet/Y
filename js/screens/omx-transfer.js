@@ -53,16 +53,19 @@ Object.assign(TR.en, { 'at.clear':'Clear' });
 Object.assign(TR.en, { 'at.pickT':'Countries and banks','at.pickS':'Change' });
 Object.assign(TR.en, { 'at.next':'Next','at.change':'Change recipient','at.benef':'Beneficiaries','at.phoneH':'Enter the phone number' });
 Object.assign(TR.en, { 'at.when':'Date','at.receipt':'View receipt' });
+Object.assign(TR.en, { 'at.sentTo':'Sent to','at.saved':'In your beneficiaries','at.amtSent':'Amount sent','at.share':'Share','at.copied':'Copied' });
 Object.assign(TR.en, { 'tf.title':'Transfers','tf.link':'See transfers','tf.empty':'No transfer yet','tf.emptyD':'Credit and money transfers appear here, apart from the crypto operations.' });
 Object.assign(TR.fr, { 'at.clear':'Effacer' });
 Object.assign(TR.fr, { 'at.pickT':'Pays et banques','at.pickS':'Changer' });
 Object.assign(TR.fr, { 'at.next':'Suivant','at.change':'Changer de bénéficiaire','at.benef':'Bénéficiaires','at.phoneH':'Saisissez le numéro' });
 Object.assign(TR.fr, { 'at.when':'Date','at.receipt':'Voir le reçu' });
+Object.assign(TR.fr, { 'at.sentTo':'Envoyé à','at.saved':'Dans vos bénéficiaires','at.amtSent':'Montant envoyé','at.share':'Partager','at.copied':'Copié' });
 Object.assign(TR.fr, { 'tf.title':'Transferts','tf.link':'Voir les transferts','tf.empty':'Aucun transfert','tf.emptyD':'Les transferts de crédit et d’argent apparaissent ici, séparés des opérations crypto.' });
 Object.assign(TR.ar, { 'at.clear':'مسح' });
 Object.assign(TR.ar, { 'at.pickT':'الدول والبنوك','at.pickS':'تغيير' });
 Object.assign(TR.ar, { 'at.next':'التالي','at.change':'تغيير المستفيد','at.benef':'المستفيدون','at.phoneH':'أدخل رقم الهاتف' });
 Object.assign(TR.ar, { 'at.when':'التاريخ','at.receipt':'عرض الإيصال' });
+Object.assign(TR.ar, { 'at.sentTo':'تم الإرسال إلى','at.saved':'ضمن المستفيدين','at.amtSent':'المبلغ المرسل','at.share':'مشاركة','at.copied':'تم النسخ' });
 Object.assign(TR.ar, { 'tf.title':'التحويلات','tf.link':'عرض التحويلات','tf.empty':'لا توجد تحويلات','tf.emptyD':'تظهر تحويلات الرصيد والأموال هنا، منفصلة عن عمليات العملات الرقمية.' });
 
 const AdminTransfer = (() => {
@@ -245,24 +248,40 @@ const AdminTransfer = (() => {
     R.go('admin-transfer-done', { reset: true });
   }
 
+  /* 20.1.1.35 — écran final sur le modèle du reçu OMPay (capture du propriétaire, 15/12/2026) : partage en haut, grand rond vert coché,
+     « Envoyé à » (numéro + nom masqué), carte des détails en lignes, marque, gros bouton « Terminé ». Uniquement des valeurs réelles :
+     pas de ligne « frais » ni « TVA » (ce transfert n'en a pas côté serveur) ; pas de bouton « enregistrer le bénéficiaire »
+     (rien ne part sans bénéficiaire déjà enregistré) : à la place, la mention vraie « Dans vos bénéficiaires ». */
   function renderDone() {
     const d = S.done; if (!d) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const r = d.review || {}, ok = !d.error, bank = r.ch === 'BANK';
     const to = bank ? (r.account || '') : phoneShow(r.country, r.phone);
-    const g = ok ? '<circle class="a-face ok" cx="40" cy="40" r="30"/><path class="a-check" pathLength="1" d="M27 41l9 9 18-20"/>' : '<circle class="a-face ko" cx="40" cy="40" r="30"/><path class="a-x" pathLength="1" d="M29 29l22 22M51 29L29 51"/>';
+    const g = ok ? '<circle class="om-face" cx="40" cy="40" r="38"/><path class="om-mark" pathLength="1" d="M24 41l11 11 21-23"/>'
+                 : '<circle class="om-face" cx="40" cy="40" r="38"/><path class="om-mark" pathLength="1" d="M28 28l24 24M52 28L28 52"/>';
     const row = (k, v, cls) => '<div><dt>' + escapeHtml(k) + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + escapeHtml(v) + '</dd></div>';
     let when = ''; try { when = new Date(d.at || Date.now()).toLocaleString(lang() === 'ar' ? 'ar-OM' : lang() === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) {}
-    return top(t('at.title')) + '<div class="screen-body omx-page wd-track at-done"><section class="omx-card wd-hero at-hero s-' + (ok ? 'success' : 'failed') + '" aria-live="polite">' +
-      '<div class="wd-anim k-' + (ok ? 'done' : 'fail') + '" aria-hidden="true"><svg viewBox="0 0 80 80" width="88" height="88">' + g + '</svg></div>' +
-      '<b class="at-st">' + escapeHtml(ok ? t('at.ok') : t('at.ko')) + '</b><div class="wd-hamt ltr">' + escapeHtml(omr(r.amount)) + '</div>' +
-      (ok ? '<div class="rc-card rc-ok at-to"><span class="rc-av" aria-hidden="true">' + escapeHtml(Recipient.initials(r.name)) + '</span><span class="rc-tx"><b class="rc-name" dir="ltr">' + escapeHtml(maskName(r.name)) + '</b><span class="rc-num ltr" dir="ltr">' + escapeHtml(to) + '</span></span></div>'
-          : '<p class="wd-msg">' + escapeHtml(d.error) + '</p>') + '</section>' +
-      (ok ? '<section class="omx-card at-rc"><dl class="wd-sum">' + row(t('at.country'), r.countryName || '') + (r.svc ? row(t('at.service'), r.svc) : '') +
-        row(t('at.recipient'), maskName(r.name)) + row(bank ? t('at.account') : t('at.phone'), to, 'ltr') + (d.reference ? row(t('wd.ref'), d.reference, 'ltr') : '') + (when ? row(t('at.when'), when) : '') +
-        '</dl></section>' : '') +
-      (ok && d.id ? '<button type="button" class="btn btn-secondary btn-block" data-at="receipt">' + icon('doc', 18) + '<span>' + escapeHtml(t('at.receipt')) + '</span></button>' : '') +
-      '<div class="omx-btns"><button class="btn btn-secondary" data-at="again">' + escapeHtml(t('at.again')) + '</button><button class="btn btn-primary" data-at="home">' + escapeHtml(t('at.done')) + '</button></div>' +
-      '<button type="button" class="btn btn-secondary btn-block" data-nav="transfers">' + escapeHtml(t('tf.link')) + '</button></div>';
+    return '<div class="screen-body at-done at-om' + (ok ? ' ok' : ' ko') + '">' +
+      '<div class="at-om-bar">' + (ok ? '<button type="button" class="at-om-share" data-at="share" aria-label="' + escapeHtml(t('at.share')) + '">' + icon('share', 24) + '</button>' : '') + '</div>' +
+      '<div class="at-om-badge" aria-hidden="true"><svg viewBox="0 0 80 80" width="104" height="104">' + g + '</svg></div>' +
+      '<h2 class="at-st" aria-live="polite">' + escapeHtml(ok ? t('at.ok') : t('at.ko')) + '</h2>' +
+      '<div class="at-om-amt ltr">' + escapeHtml(omr(r.amount)) + '</div>' +
+      (ok ? '<p class="at-om-lbl">' + escapeHtml(t('at.sentTo')) + '</p>' +
+        '<section class="at-om-card at-om-to"><div class="at-om-who"><b class="ltr" dir="ltr">' + escapeHtml(to) + '</b><span class="at-om-name" dir="ltr">' + escapeHtml(maskName(r.name)) + '</span></div>' +
+          '<span class="at-om-saved">' + icon('check', 16) + '<span>' + escapeHtml(t('at.saved')) + '</span></span></section>' +
+        '<section class="at-om-card at-om-rows"><dl>' + row(t('at.amtSent'), omr(r.amount), 'ltr') + row(t('at.country'), r.countryName || '') + (r.svc ? row(t('at.service'), r.svc) : '') +
+          (d.reference ? row(t('wd.ref'), d.reference, 'ltr') : '') + (when ? row(t('at.when'), when) : '') + '</dl></section>'
+        : '<p class="wd-msg at-om-err">' + escapeHtml(d.error) + '</p>') +
+      '<div class="at-om-brand">' + amvLogo(30) + '<b>AMVORA</b></div>' +
+      '<button type="button" class="btn btn-primary btn-block at-om-done" data-at="home">' + escapeHtml(t('at.done')) + '</button>' +
+      '<div class="at-om-links">' + (ok && d.id ? '<button type="button" data-at="receipt">' + escapeHtml(t('at.receipt')) + '</button>' : '') +
+        '<button type="button" data-at="again">' + escapeHtml(t('at.again')) + '</button><button type="button" data-nav="transfers">' + escapeHtml(t('tf.link')) + '</button></div></div>';
+  }
+  async function shareDone() {
+    const d = S.done; if (!d || d.error) return; const r = d.review || {};
+    const to = r.ch === 'BANK' ? (r.account || '') : phoneShow(r.country, r.phone);
+    const txt = [t('at.ok'), omr(r.amount), maskName(r.name), to, d.reference ? t('wd.ref') + ' ' + d.reference : ''].filter(Boolean).join(' · ');
+    try { if (navigator.share) { await navigator.share({ title: 'Amvora', text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(txt); toast(t('at.copied'), 'success'); } catch (e) { toast(txt, 'info'); }
   }
 
   function next() {
@@ -319,6 +338,7 @@ const AdminTransfer = (() => {
     const cl = q('#admin-transfer [data-at-clr]');
     if (cl) { S.f.phone = ''; const i = document.getElementById('at-phone'); if (i) { i.value = ''; try { i.focus(); } catch (x) {} } paintWho(); return; }
     const b = q('#admin-transfer-done [data-at]'); if (!b) return;
+    if (b.getAttribute('data-at') === 'share') { shareDone(); return; }
     if (b.getAttribute('data-at') === 'receipt') { if (S.done && S.done.id && typeof openTxReceipt === 'function') openTxReceipt(S.done.id); return; }
     if (b.getAttribute('data-at') === 'again') { S.step = 'num'; R.go('admin-transfer', { replace: true }); }
     else if (b.getAttribute('data-at') === 'home') R.go('home', { reset: true });
