@@ -1,3 +1,9 @@
+# Amvora 20.1.1.34 (15/12/2026)
+
+- **Thème d'après OMPay** (demande du propriétaire : « Oman Pay ») : couleurs mesurées sur les 6 captures officielles de l'App Store (OMPAY by Omantel) — indigo électrique `#2D12EA` (dégradé `#4A33F5 → #2D12EA`), page `#F2F1F6`, cartes blanches ; sombre : texte indigo `#8F84FF`. Remplace le violet de 20.1.1.33. Rien n'est copié d'OMPay hors des couleurs et du principe du clavier : ni logo, ni texte, ni écran.
+- **Pavé du code façon clavier iOS** (comme l'écran d'envoi d'OMPay) : plateau gris `#D1D3D9` (sombre `#2B2B2E`), touches blanches rectangulaires (rayon 7 px), lettres sous les chiffres (ABC… WXYZ), à plat.
+- Tests : `accent` (bande indigo 236–262°), `flat`, `touch`, `smoke`, `omx`, `services`, `admin-transfer`, `threshold` (rayon 7 px) : tout passe.
+
 # Amvora 20.1.1.33 (14/12/2026)
 
 - **Nouvelle identité « blanc iOS »** (demande du propriétaire) : accent unique violet électrique (`#9D4EDD → #7C3FDE`), jamais utilisé avant ; clair = fond gris iOS `#F6F6F9` + cartes blanches pures ; sombre = noir OLED `#000000` + cartes `#121214`. Tout l'ancien cobalt retiré (jetons `--n-*`, dégradés de l'accueil / du portefeuille, glisser pour confirmer, coffre, toucher, focus).

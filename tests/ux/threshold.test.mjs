@@ -36,7 +36,7 @@ await ok('pavé du code (16.5.1) : chiffre pris dès le contact, une seule fois,
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await wait(60);
   assert.equal(await page.locator('#ps-dots i.on').count(), 1, 'typed on contact');
   assert.equal(await k.evaluate(e => getComputedStyle(e).transform), 'none');
-  assert.equal(await k.evaluate(e => getComputedStyle(e).borderRadius), '14px');
+  assert.equal(await k.evaluate(e => getComputedStyle(e).borderRadius), '7px');   /* 20.1.1.34 : touche rectangulaire du clavier iOS (modèle OMPay, demande du propriétaire du 15/12/2026) */
   await page.mouse.up(); await wait(200);
   assert.equal(await page.locator('#ps-dots i.on').count(), 1, 'not typed again on release');
   assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.fk-pad')).length), 0);
