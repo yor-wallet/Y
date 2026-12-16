@@ -51,7 +51,9 @@ Object.assign(TR.fr, { 'op.CREDIT_TOPUP':'Transfert de crédit' });
 Object.assign(TR.ar, { 'op.CREDIT_TOPUP':'تحويل رصيد' });
 
 const OMXTopup = (() => {
-  const OPS = [['OOREDOO', 'Ooredoo'], ['OMANTEL', 'Omantel'], ['VODAFONE', 'Vodafone']];     /* names only: no operator logo is copied */
+  const OPS = [['OOREDOO', 'Ooredoo'], ['OMANTEL', 'Omantel'], ['VODAFONE', 'Vodafone']];
+  /* 20.1.1.37 : logos OFFICIELS des opérateurs (les mêmes fichiers que les Factures, assets/logos/om-*, SVG puis PNG), sur plaque blanche */
+  const opLogo = id => { const f = 'om-' + id.toLowerCase(); return '<span class="tp-lg" aria-hidden="true"><img src="assets/logos/' + f + '.svg" alt="" decoding="async" onerror="this.onerror=null;this.src=\'assets/logos/' + f + '.png\'"></span>'; };
   const AMOUNTS = [1, 2, 5, 10];
   const S = { f: { op: 'OOREDOO' }, done: null, busy: false, idem: '', shown: '', fx: 0 };
   const top = title => refTop(title);
@@ -71,15 +73,15 @@ const OMXTopup = (() => {
   function renderForm(){
     if (!isAdmin()){ setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const f = S.f;
-    return top(t('tp.title')) + '<div class="screen-body omx-page wd-form"><p class="omx-lead">' + escapeHtml(t('tp.lead')) + '</p>' +
-      '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('tp.op')) + '</h2></div><div class="omx-grid" role="group" aria-label="' + escapeHtml(t('tp.op')) + '">' +
-        OPS.map(o => '<button type="button" class="omx-pick' + (o[0] === f.op ? ' on' : '') + '" data-tp-op="' + o[0] + '" aria-pressed="' + (o[0] === f.op) + '"><b>' + o[1] + '</b></button>').join('') + '</div></section>' +
+    /* 20.1.1.37 (phase 2) : style OMPay — tuiles à logos officiels, gros montant, puces ; plus de paragraphe d'explication (demande du propriétaire) */
+    return top(t('tp.title')) + '<div class="screen-body omx-page wd-form tp-om">' +
+      '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('tp.op')) + '</h2></div><div class="omx-grid tp-ops" role="group" aria-label="' + escapeHtml(t('tp.op')) + '">' +
+        OPS.map(o => '<button type="button" class="omx-pick tp-op' + (o[0] === f.op ? ' on' : '') + '" data-tp-op="' + o[0] + '" aria-pressed="' + (o[0] === f.op) + '">' + opLogo(o[0]) + '<b>' + o[1] + '</b><i class="tp-tick" aria-hidden="true">' + icon('check', 12) + '</i></button>').join('') + '</div></section>' +
       '<section class="omx-card wd-fields"><label for="tp-phone">' + escapeHtml(t('tp.phone')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true">+968</span><input id="tp-phone" class="input ltr" dir="ltr" type="tel" inputmode="tel" autocomplete="off" placeholder="' + escapeHtml(t('tp.phonePh')) + '" value="' + escapeHtml(f.phone || '') + '"></div>' +
         '<div id="tp-who" class="tp-who" aria-live="polite"></div><p class="wd-err" id="tp-e-phone" role="alert"></p></section>' +
       '<section class="omx-card wd-amt"><label for="tp-amt">' + escapeHtml(t('tp.amount')) + '</label><div class="wd-amt-in"><input id="tp-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"><span>OMR</span></div>' +
-        '<div class="tp-chips" role="group">' + AMOUNTS.map(a => '<button type="button" class="chip" data-tp-amt="' + a + '">' + a + '</button>').join('') + '</div><p class="wd-err" id="tp-e-amt" role="alert"></p>' +
-        '<label for="tp-tid">' + escapeHtml(t('tp.tid')) + '</label><input id="tp-tid" class="input ltr" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.tid || '') + '"><small class="omx-muted">' + escapeHtml(t('tp.tidHint')) + '</small><p class="wd-err" id="tp-e-tid" role="alert"></p></section>' +
-      '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('tp.rule')) + '</span></p>' +
+        '<div class="tp-chips" role="group" aria-label="' + escapeHtml(t('tp.amount')) + '">' + AMOUNTS.map(a => '<button type="button" class="chip tp-chip' + (String(f.amount || '') === String(a) ? ' on' : '') + '" data-tp-amt="' + a + '" aria-pressed="' + (String(f.amount || '') === String(a)) + '"><b class="ltr" dir="ltr">' + a + '</b><small>OMR</small></button>').join('') + '</div><p class="wd-err" id="tp-e-amt" role="alert"></p>' +
+        '<label for="tp-tid">' + escapeHtml(t('tp.tid')) + '</label><input id="tp-tid" class="input ltr" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.tid || '') + '"><p class="wd-err" id="tp-e-tid" role="alert"></p></section>' +
       SlideConfirm.html('tp-go', t('sc.send'), t('sc.run')) + '</div>';   /* 20.1.1.28 : glisser pour confirmer */
   }
   async function send(btn){
@@ -137,6 +139,8 @@ const OMXTopup = (() => {
     const e = el.querySelector('#tp-e-phone'); if (e && st !== 'empty') e.textContent = '';
     return st;
   }
+  /* la puce du montant saisi s'allume (et s'éteint dès qu'on tape un autre montant) */
+  function markChip(el){ const v = String(S.f.amount || '').trim(); el.querySelectorAll('[data-tp-amt]').forEach(b => { const on = b.getAttribute('data-tp-amt') === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
   function bind(info){
     const id = info.id, el = info.el;
     if (['topup', 'topup-done'].indexOf(id) === -1) return;
@@ -144,7 +148,7 @@ const OMXTopup = (() => {
       const f = S.f, ph = el.querySelector('#tp-phone'), a = el.querySelector('#tp-amt'), ti = el.querySelector('#tp-tid'), go = el.querySelector('#tp-go');
       if (ph) ph.oninput = () => { Recipient.groupInput(ph); f.phone = ph.value; paintWho(el); };
       paintWho(el);
-      if (a) a.oninput = () => { Recipient.amountInput(a); f.amount = a.value; };
+      if (a) a.oninput = () => { Recipient.amountInput(a); f.amount = a.value; markChip(el); };
       if (ti) ti.oninput = () => { f.tid = ti.value; };
       if (go) SlideConfirm.bind(go, send);
     }
@@ -153,7 +157,7 @@ const OMXTopup = (() => {
     el.addEventListener('click', e => {
       const q = sel => e.target.closest && e.target.closest(sel);
       const op = q('[data-tp-op]'); if (op){ S.f.op = op.getAttribute('data-tp-op'); el.querySelectorAll('[data-tp-op]').forEach(b => { const on = b === op; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); return; }
-      const am = q('[data-tp-amt]'); if (am){ S.f.amount = am.getAttribute('data-tp-amt'); const i = el.querySelector('#tp-amt'); if (i) i.value = S.f.amount; return; }
+      const am = q('[data-tp-amt]'); if (am){ S.f.amount = am.getAttribute('data-tp-amt'); const i = el.querySelector('#tp-amt'); if (i) i.value = S.f.amount; markChip(el); try { UIKit.haptic('tap'); } catch (x) {} return; }
       const b = q('[data-tp]'); if (!b) return;
       if (b.getAttribute('data-tp') === 'again') R.go('topup', { replace: true });
       else if (b.getAttribute('data-tp') === 'home') R.go('home', { reset: true });

@@ -172,7 +172,7 @@ const SvcHub = (() => {
   function paintList() { const el = document.getElementById('sv-list'); if (el) el.innerHTML = listHtml(); }
 
   function renderHub() {
-    return top(t('sv.title')) + '<div class="screen-body omx-page sv-page"><p class="sv-intro">' + E(t('sv.intro')) + '</p>' +
+    return top(t('sv.title')) + '<div class="screen-body omx-page sv-page">' +      /* 20.1.1.37 : plus de paragraphe d'explication en tête (demande du propriétaire) */
       '<div class="sv-grid">' + ORDER.map(tile).join('') + '</div>' +
       '<section class="omx-card omx-sec sv-mine"><div class="omx-sh"><h2>' + E(t('sv.mine')) + '</h2></div><ul class="sv-list" id="sv-list">' + listHtml() + '</ul></section></div>';
   }

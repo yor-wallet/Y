@@ -1,3 +1,14 @@
+# Amvora 20.1.1.37 (16/12/2026)
+
+- **Refonte « OMPay », phase 2** (demande du propriétaire : effets visuels, placements publicitaires, objectifs, actions, détails, informations, finances) :
+  - **« À la une » sur l'accueil** : bandeau de cartes qui défilent (points indicateurs, avance seul toutes les 5 s quand la bande est visible et que personne n'y touche ; jamais en mouvement réduit). Chaque carte ouvre une vraie fonction : administrateur = Factures (logos Omantel / Ooredoo / Awasr) et Transfert de crédit (Ooredoo / Omantel / Vodafone) ; tout le monde = Portefeuille crypto, Coffre, Sécurité (ouvre les réglages sur la section) ; personne ordinaire = Paiements (Orange Money / Wave / Ooredoo). Logos officiels seulement, aucun chiffre ni promesse inventés.
+  - **Barre compacte** : quand le solde sort de l'écran, une bande indigo garde le symbole, le solde (ou les points s'il est masqué) et la cloche ; elle disparaît en haut de l'écran.
+  - **Solde affiché / masqué** : une apparition courte au changement (pas à chaque rendu).
+  - **Activité : bilan du mois** : envoyé et reçu (vraies opérations confirmées en OMR, nombre d'opérations), barre par catégorie (transferts, factures, recharges, services, retraits) avec pourcentages, puces Ce mois-ci / deux mois précédents ; pluriels arabes (عملية واحدة, عمليتان…).
+  - **Transfert de crédit au style OMPay** : tuiles d'opérateur à logo officiel avec coche, champ +968 d'un seul tenant, gros montant, puces 1 / 2 / 5 / 10 OMR reliées au champ ; textes d'explication retirés. Paiements : paragraphe d'en-tête retiré.
+  - **Arabe** : les chiffres arabes-indiens restent partout où la police de la zone était imposée (bilan, accueil) ; les champs de saisie gardent les chiffres latins.
+- Test : `tests/ux/phase2.test.mjs` (8 vérifications ; toutes rouges sur 20.1.1.36, vertes ici).
+
 # Amvora 20.1.1.36 (16/12/2026)
 
 - **Refonte « OMPay », phase 1** (demande du propriétaire, quatre captures d'OMPay : accueil, Transferts, « nouveau transfert local », montant) :

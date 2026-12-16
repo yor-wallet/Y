@@ -50,10 +50,63 @@ Object.assign(TR.ar, { 'hx.q':'بحث', 'hx.all':'الكل', 'hx.in':'المست
    chronological list grouped by day, received amounts in the green of gains with a « + », sent ones in the page ink with a « − », and a status shown
    only when it needs attention (in progress, failed). Same data, same receipt on tap. */
 const HX_TABS = [['all', 'hx.all'], ['in', 'hx.in'], ['out', 'hx.out'], ['pending', 'filter.pending'], ['failed', 'filter.failed']];
+/* 20.1.1.37 (phase 2) — « Bilan du mois » en tête d'Activité : ce qui est sorti (Envoyé) et entré (Reçu) en OMR, opérations CONFIRMÉES seulement
+   (une opération en cours ou refusée ne compte pas), réparti par catégorie ; trois derniers mois. Tout vient de la liste affichée dessous :
+   rien d'estimé, rien d'inventé. Les opérations crypto ont leur zone à part et ne comptent pas ici. */
+Object.assign(TR.en, { 'hx.sum':'Monthly summary', 'hx.sent':'Sent', 'hx.recv':'Received', 'hx.ops':'{n} operations', 'hx.op1':'1 operation', 'hx.none':'No confirmed operation this month',
+  'hx.thisM':'This month', 'hx.c.tr':'Transfers', 'hx.c.bill':'Bills', 'hx.c.top':'Credit', 'hx.c.svc':'Services', 'hx.c.wd':'Withdrawals', 'hx.c.oth':'Other', 'hx.outBy':'Sent, by category' });
+Object.assign(TR.fr, { 'hx.sum':'Bilan du mois', 'hx.sent':'Envoyé', 'hx.recv':'Reçu', 'hx.ops':'{n} opérations', 'hx.op1':'1 opération', 'hx.none':'Aucune opération confirmée ce mois-ci',
+  'hx.thisM':'Ce mois-ci', 'hx.c.tr':'Transferts', 'hx.c.bill':'Factures', 'hx.c.top':'Crédit', 'hx.c.svc':'Services', 'hx.c.wd':'Retraits', 'hx.c.oth':'Autres', 'hx.outBy':'Envoyé, par catégorie' });
+Object.assign(TR.ar, { 'hx.sum':'ملخص الشهر', 'hx.sent':'المُرسَل', 'hx.recv':'المُستلَم', 'hx.ops':'{n} عمليات', 'hx.op1':'عملية واحدة', 'hx.none':'لا توجد عمليات مؤكدة هذا الشهر',
+  'hx.thisM':'هذا الشهر', 'hx.c.tr':'التحويلات', 'hx.c.bill':'الفواتير', 'hx.c.top':'الرصيد', 'hx.c.svc':'الخدمات', 'hx.c.wd':'السحوبات', 'hx.c.oth':'أخرى', 'hx.outBy':'المُرسَل حسب الفئة' });
+HIST.sumM = 0;                     /* 0 = ce mois-ci, 1 = le mois d'avant, 2 = deux mois avant */
+function hxMonth(off){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(1); d.setMonth(d.getMonth() - off); const e = new Date(d); e.setMonth(e.getMonth() + 1); return { from: d.getTime(), to: e.getTime(), d }; }
+function hxCat(x){
+  if (x.kind === 'CREDIT_TOPUP') return 'top';
+  if (x.flow === 'ADMIN_BILL' || x.billReference || (x.flow === 'SERVICE' && x.serviceKind === 'BILL')) return 'bill';
+  if (x.flow === 'SERVICE') return 'svc';
+  if (x.kind === 'BANK_WITHDRAWAL') return 'wd';
+  if (x.kind === 'FIAT_TRANSFER' || x.kind === 'FIAT_EXTERNAL') return 'tr';
+  return 'oth';
+}
+const HX_CATS = ['tr', 'bill', 'top', 'svc', 'wd', 'oth'];
+function hxSummary(off){
+  const m = hxMonth(off);
+  const l = visibleTransactions(Runtime.transactions || []).filter(x => !isCryptoTx(x) && String(x.currency || '').toUpperCase() === 'OMR' && x.status === 'SUCCESS' && (x.createdAt || 0) >= m.from && (x.createdAt || 0) < m.to);
+  const r = { sent: 0, recv: 0, nOut: 0, nIn: 0, cats: {} };
+  l.forEach(x => {
+    if (x.direction === 'IN'){ r.recv += Number(x.amount) || 0; r.nIn++; return; }
+    const v = Number(x.total) || Number(x.amount) || 0; r.sent += v; r.nOut++; const c = hxCat(x); r.cats[c] = (r.cats[c] || 0) + v;
+  });
+  r.sent = Math.round(r.sent * 1000) / 1000; r.recv = Math.round(r.recv * 1000) / 1000;
+  return r;
+}
+function hxSummaryHtml(){
+  if (!Runtime.ctx) return '';
+  const E = escapeHtml, off = HIST.sumM, r = hxSummary(off), money = v => moneyHtml(CurrencyEngine.format(v, 'OMR'));
+  const lbl = o => { if (!o) return t('hx.thisM'); try { return new Intl.DateTimeFormat(LANG === 'ar' ? 'ar' : LANG, { month: 'long' }).format(hxMonth(o).d); } catch (e) { return String(hxMonth(o).d.getMonth() + 1); } };
+  /* arabe : 1 = عملية واحدة, 2 = عمليتان, 3 à 10 = عمليات, 11 et plus = عملية */
+  const n = k => k === 1 ? t('hx.op1') : (LANG === 'ar' && k === 2) ? 'عمليتان' : (LANG === 'ar' && k > 10) ? k + ' عملية' : tf('hx.ops', { n: k });
+  const cats = HX_CATS.filter(c => r.cats[c] > 0).map(c => ({ c, v: r.cats[c], p: r.sent ? r.cats[c] / r.sent : 0 }));
+  const pct = p => (p >= .995 ? 100 : p < .01 ? '<1' : Math.round(p * 100)) + ' %';
+  return '<section class="hx-sum" id="hx-sum" aria-label="' + E(t('hx.sum')) + '">' +
+    '<div class="hx-sum-top"><h2>' + E(t('hx.sum')) + '</h2></div>' +
+    '<div class="hx-mc" role="group" aria-label="' + E(t('hist.period')) + '">' + [0, 1, 2].map(o => '<button type="button" class="hx-m' + (o === off ? ' on' : '') + '" data-hx-m="' + o + '" aria-pressed="' + (o === off) + '">' + E(lbl(o)) + '</button>').join('') + '</div>' +
+    '<div class="hx-io">' +
+      '<div class="hx-io-c out"><span class="hx-io-ic" aria-hidden="true">' + icon('arrowUpRight', 18) + '</span><small>' + E(t('hx.sent')) + '</small><b class="ltr" dir="ltr">' + money(r.sent) + '</b><em>' + E(n(r.nOut)) + '</em></div>' +
+      '<div class="hx-io-c in"><span class="hx-io-ic" aria-hidden="true">' + icon('arrowDownRight', 18) + '</span><small>' + E(t('hx.recv')) + '</small><b class="ltr" dir="ltr">' + money(r.recv) + '</b><em>' + E(n(r.nIn)) + '</em></div>' +
+    '</div>' +
+    (cats.length
+      ? '<div class="hx-bar" role="img" aria-label="' + E(t('hx.outBy') + ' : ' + cats.map(c => t('hx.c.' + c.c) + ' ' + pct(c.p).replace(' ', ' ')).join(', ')) + '">' +
+          cats.map((c, i) => '<i class="hx-seg s-' + c.c + '" style="flex-grow:' + Math.max(c.p, .02).toFixed(4) + ';--i:' + i + '"></i>').join('') + '</div>' +
+        '<ul class="hx-leg">' + cats.map(c => '<li><i class="hx-dot s-' + c.c + '" aria-hidden="true"></i><span>' + E(t('hx.c.' + c.c)) + '</span><b class="ltr" dir="ltr">' + money(c.v) + '</b><small class="ltr" dir="ltr">' + pct(c.p) + '</small></li>').join('') + '</ul>'
+      : (r.nIn ? '' : '<p class="hx-none">' + E(t('hx.none')) + '</p>')) +
+  '</section>';
+}
 function hxTabOn(k){ return k === 'in' || k === 'out' ? HIST.dir === k && HIST.st === 'all' : k === 'all' ? HIST.dir === 'all' && HIST.st === 'all' : HIST.st === k; }
 function renderHistory(){
-  return refTop(t('nav.history'), false) +
-    '<div class="screen-body ds-hist hx" style="padding-top:0">' +
+  return refTop(t('om.tActivity'), false) +       /* 20.1.1.37 : le titre suit l'onglet (« Activité ») */
+    '<div class="screen-body ds-hist hx" style="padding-top:0">' + hxSummaryHtml() +
       '<div class="field-box hist-search hx-search"><span class="hist-s-ic" aria-hidden="true">' + icon('search', 18) + '</span>' +
         '<input id="hist-q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="' + escapeHtml(t('hx.q')) + '" aria-label="' + escapeHtml(t('hist.q')) + '">' +
         '<button type="button" class="hx-period" data-hx-period aria-haspopup="dialog" aria-label="' + escapeHtml(t('hist.period')) + '"><span>' + escapeHtml(t('hist.p.' + HIST.period)) + '</span>' + '<i class="hx-caret" aria-hidden="true"></i></button></div>' +
@@ -79,5 +132,13 @@ function hxWire(root){
       pb.classList.toggle('on', HIST.period !== 'all'); try { close(); } catch(e){ /* rien */ } hxRedraw(); }; });
   };
   if (pb) pb.classList.toggle('on', HIST.period !== 'all');
+  hxWireSum(root);
+}
+function hxWireSum(root){
+  root.querySelectorAll('[data-hx-m]').forEach(b => { b.onclick = () => {
+    const o = Number(b.getAttribute('data-hx-m')) || 0; if (o === HIST.sumM) return; HIST.sumM = o;
+    const s = root.querySelector('#hx-sum'); if (!s) return; s.outerHTML = hxSummaryHtml(); hxWireSum(root);
+    try { UIKit.haptic('tap'); } catch (e) { /* rien */ }
+  }; });
 }
 if (typeof R !== 'undefined' && R.on) R.on(info => { if (info && info.id === 'history' && info.el) try { hxWire(info.el); } catch(e){ console.error('[history]', e); } });

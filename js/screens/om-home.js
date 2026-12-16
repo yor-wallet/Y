@@ -46,6 +46,34 @@ Object.assign(TR.ar, {
   'om.contacts':'اختر من جهات الاتصال', 'om.next':'التالي', 'om.pickBank':'اختر البنك', 'om.myWallet':'محفظتي',
   'om.sentT':'تم إرسال التحويل', 'om.now':'الآن', 'om.close':'إغلاق'
 });
+/* 20.1.1.37 (phase 2) — « À la une » : cartes vers de VRAIES fonctions de l'application, jamais d'offre, de chiffre ni de promesse inventés */
+Object.assign(TR.en, {
+  'om.feat':'Featured', 'om.open':'Open',
+  'om.p.bills':'Pay your bills', 'om.p.billsD':'Mobile, internet and landline', 'om.p.billsC':'Pay a bill',
+  'om.p.credit':'Credit transfer', 'om.p.creditD':'Top up an Oman number', 'om.p.creditC':'Top up',
+  'om.p.pay':'Payments', 'om.p.payD':'Bills, mobile money and gift cards', 'om.p.payC':'View',
+  'om.p.crypto':'Your crypto space', 'om.p.cryptoD':'Balances, deposit addresses and history, kept apart',
+  'om.p.vault':'Crypto vault', 'om.p.vaultD':'Set part of your crypto aside, take it back any time',
+  'om.p.sec':'Account security', 'om.p.secD':'PIN code, two-step verification, devices', 'om.p.secC':'Review'
+});
+Object.assign(TR.fr, {
+  'om.feat':'À la une', 'om.open':'Ouvrir',
+  'om.p.bills':'Payez vos factures', 'om.p.billsD':'Mobile, internet et ligne fixe', 'om.p.billsC':'Payer une facture',
+  'om.p.credit':'Transfert de crédit', 'om.p.creditD':'Rechargez un numéro d’Oman', 'om.p.creditC':'Recharger',
+  'om.p.pay':'Paiements', 'om.p.payD':'Factures, mobile money et cartes cadeaux', 'om.p.payC':'Voir',
+  'om.p.crypto':'Votre espace crypto', 'om.p.cryptoD':'Soldes, adresses de dépôt et historique, à part',
+  'om.p.vault':'Coffre crypto', 'om.p.vaultD':'Mettez de côté une partie de vos cryptos, reprenez-la quand vous voulez',
+  'om.p.sec':'Sécurité du compte', 'om.p.secD':'Code PIN, double vérification, appareils', 'om.p.secC':'Vérifier'
+});
+Object.assign(TR.ar, {
+  'om.feat':'أبرز الخدمات', 'om.open':'افتح',
+  'om.p.bills':'ادفع فواتيرك', 'om.p.billsD':'الهاتف والإنترنت والخط الثابت', 'om.p.billsC':'ادفع فاتورة',
+  'om.p.credit':'تحويل الرصيد', 'om.p.creditD':'اشحن رقمًا عُمانيًا', 'om.p.creditC':'اشحن',
+  'om.p.pay':'المدفوعات', 'om.p.payD':'الفواتير والمحافظ المتنقلة وبطاقات الهدايا', 'om.p.payC':'عرض',
+  'om.p.crypto':'مساحتك للعملات الرقمية', 'om.p.cryptoD':'الأرصدة وعناوين الإيداع والسجل، في مساحة مستقلة',
+  'om.p.vault':'خزنة العملات الرقمية', 'om.p.vaultD':'ضع جزءًا من عملاتك الرقمية جانبًا واسترجعه متى شئت',
+  'om.p.sec':'أمان الحساب', 'om.p.secD':'رمز PIN، التحقق بخطوتين، الأجهزة', 'om.p.secC':'راجع'
+});
 
 /* ---------- les deux zones : un écran crypto met le menu crypto, un écran principal le menu principal ; les autres (dépôt, retrait,
    activité, reçu, compte, réglages…) gardent la zone d'où l'on vient ---------- */
@@ -139,6 +167,41 @@ const OMHome = (() => {
       SvcHub.ORDER.map((id, i) => { const s = SvcHub.SV[id]; return '<button type="button" class="sv-chip om-nw k-' + E(s.kind) + '" data-svc-open="' + E(id) + '" style="--i:' + i + '">' + SvcHub.logoHtml(id) +
         '<small>' + E(t('sv.k.' + s.kind)) + '</small><span>' + E(s.name) + '</span></button>'; }).join('') + '</div>';
   }
+  /* ---------- « À la une » (20.1.1.37) : grandes cartes qui défilent, chacune ouvre une vraie fonction ; logos officiels seulement ---------- */
+  /* plaque blanche ronde + logo officiel ; une icône d'application carrée (Awasr, Wave) remplit le rond */
+  const opLogo = (f, ext, sq) => '<span class="om-pl' + (sq ? ' sq' : '') + '"><img src="assets/logos/' + f + '.' + (ext || 'svg') + '" alt="" decoding="async"' + (ext ? '' : ' onerror="this.onerror=null;this.src=\'assets/logos/' + f + '.png\'"') + '></span>';
+  function promoCards(admin) {
+    const coin = s => { try { return '<span class="om-pl om-pl-c">' + omxLogo(s, 30) + '</span>'; } catch (e) { return ''; } };
+    const svcLogos = () => { try { return ['ORANGE_MONEY', 'WAVE', 'OOREDOO'].map(id => SvcHub.SV[id]).filter(v => v && v.file).map(v => { const m = /^(.*)\.([a-z0-9]+)$/i.exec(v.file); return m ? opLogo(m[1], m[2], v.sq) : ''; }).join(''); } catch (e) { return ''; } };
+    const ic = n => '<span class="om-pr-ic" aria-hidden="true">' + icon(n, 30) + '</span>';
+    const l = [];
+    if (admin) {
+      l.push({ k: 'bills', th: 'indigo', go: 'admin-bills', vis: opLogo('om-omantel') + opLogo('om-ooredoo') + opLogo('om-awasr', 'png', true), cta: 'om.p.billsC' });
+      l.push({ k: 'credit', th: 'white', go: 'topup', vis: opLogo('om-ooredoo') + opLogo('om-omantel') + opLogo('om-vodafone'), cta: 'om.p.creditC' });
+    } else if (typeof SvcHub !== 'undefined') {
+      l.push({ k: 'pay', th: 'indigo', go: 'svc', vis: svcLogos(), cta: 'om.p.payC' });
+    }
+    l.push({ k: 'crypto', th: 'ink', go: 'crypto', vis: coin('BTC') + coin('ETH') + coin('USDT'), cta: 'om.open' });
+    l.push({ k: 'vault', th: 'lav', go: 'vault', vis: ic('lock'), cta: 'om.open' });
+    l.push({ k: 'sec', th: 'white', go: 'settings#sec', vis: ic('shield'), cta: 'om.p.secC' });
+    return l;
+  }
+  function promos(admin) {
+    const l = promoCards(admin);
+    return '<div class="om-sh"><h2>' + E(t('om.feat')) + '</h2></div>' +
+      '<div class="om-prs" role="list" aria-label="' + E(t('om.feat')) + '">' + l.map((c, i) =>
+        '<button type="button" role="listitem" class="om-pr t-' + c.th + '" data-om-go="' + E(c.go) + '" style="--i:' + i + '">' +
+          '<span class="om-pr-tx"><b>' + E(t('om.p.' + c.k)) + '</b><small>' + E(t('om.p.' + c.k + 'D')) + '</small>' +
+            '<span class="om-pr-cta">' + E(t(c.cta)) + '<span class="om-pr-ar" aria-hidden="true">' + icon('chev', 14) + '</span></span></span>' +
+          '<span class="om-pr-vis" aria-hidden="true">' + c.vis + '</span></button>').join('') + '</div>' +
+      '<div class="om-pc" aria-hidden="true">' + l.map((c, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>';
+  }
+  /* bande compacte : le bandeau se replie en une barre fine (solde + cloche) quand le solde passe sous le haut de l'écran */
+  function mini(hide, unread) {
+    return '<div class="om-mini"><div class="om-mini-bar"><span class="om-mini-sym" aria-hidden="true">' + appSymbol(20) + '</span>' +
+      '<span class="om-mini-v ltr" dir="ltr">' + (hide ? '<span class="rv-cur" data-cur="OMR">OMR</span><span class="om-dots">•••••</span>' : money(omrAvail())) + '</span>' +
+      '<button type="button" class="om-bell om-mini-bell" data-action="notifications" tabindex="-1" aria-label="' + E(t('px.notifs')) + '">' + icon('bell', 22) + (unread ? '<i class="mq-bell-dot om-dot" aria-hidden="true"></i>' : '') + '</button></div></div>';
+  }
   function renderHome() {
     const p = Runtime.profile || {}, hide = !!Runtime.hideBalance, admin = isAdmin();
     const name = p.firstName || p.displayName || t('hm.dear');
@@ -146,12 +209,14 @@ const OMHome = (() => {
     const usd = (() => { try { const tt = OMX.totals(); return hide ? '••••••' : (tt.missing && !OMXMarket.status().lastSync ? '—' : omxUsd(tt.usd, { dp: 2 })); } catch (e) { return '—'; } })();
     const act = (nav, ic, lbl) => '<button type="button" class="om-act" data-nav="' + nav + '"><span class="om-act-ic">' + icon(ic, 24) + '</span><span>' + E(lbl) + '</span></button>';
     const rc = admin ? recent() : [];
-    return '<div class="screen-body om-home">' +
+    /* l'œil vient d'être touché : le solde (ou ses points) apparaît en douceur, une seule fois */
+    const rv = Date.now() - (window.__omRevealAt || 0) < 900 ? ' om-rv' : '';
+    return '<div class="screen-body om-home">' + mini(hide, unread) +
       '<section class="om-hero">' +
         '<div class="om-top"><h1 class="om-hello">' + E(tf('om.hello', { n: name })) + '</h1>' +
           '<button type="button" class="om-bell" data-action="notifications" aria-label="' + E(t('px.notifs')) + '">' + icon('bell', 24) + (unread ? '<i class="mq-bell-dot om-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true"></i>' : '') + '</button></div>' +
         '<div class="om-bal"><span class="om-bal-l">' + E(t('om.balance')) + '</span>' +
-          '<div class="om-bal-r"><span class="om-bal-v ltr" dir="ltr" data-om-bal>' + (hide ? '<span class="rv-cur" data-cur="OMR">OMR</span><span class="om-dots">•••••</span>' : money(omrAvail())) + '</span>' +
+          '<div class="om-bal-r"><span class="om-bal-v ltr' + rv + '" dir="ltr" data-om-bal>' + (hide ? '<span class="rv-cur" data-cur="OMR">OMR</span><span class="om-dots">•••••</span>' : money(omrAvail())) + '</span>' +
             '<button type="button" class="om-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + E(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 22) + '</button></div></div>' +
         '<div class="om-acts">' + act(admin ? 'topup' : 'svc', 'plus', t('om.topup')) + '<i class="om-sep" aria-hidden="true"></i>' +
           act(admin ? 'transfers' : 'send-internal', 'arrowUpRight', t('om.send')) + '<i class="om-sep" aria-hidden="true"></i>' + act('deposit', 'arrowDownRight', t('om.receive')) + '</div>' +
@@ -161,6 +226,8 @@ const OMHome = (() => {
         '<span class="om-card-go dir-flip" aria-hidden="true">' + icon('chev', 20) + '</span></button>' +
       (rc.length ? '<section class="om-sec"><div class="om-sh"><h2>' + E(t('om.recent')) + '</h2></div>' + circles(rc) + '</section>' : '') +
       '<section class="om-sec">' + news() + '</section>' +
+      /* 20.1.1.37 : les services (des actions) passent avant « À la une » (des promotions) */
+      '<section class="om-sec om-feat">' + promos(admin) + '</section>' +
     '</div>';
   }
 
@@ -261,6 +328,60 @@ const OMHome = (() => {
   R.on(info => {
     if (!info || info.id !== 'transfers') return;
     const i = document.getElementById('om-q'); if (i) i.oninput = () => { S.q = i.value; repaintBens(); };
+  });
+
+  /* ---------- « À la une » : indicateur de page, avance seule (écran visible, cartes à l'écran, aucun toucher depuis 8 s, pas en mouvement
+     réduit), barre compacte. Aucun calcul pendant le défilement : des IntersectionObserver seulement. ---------- */
+  const reduced = () => { try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
+  const P = { ios: [], timer: 0, idx: 0, seen: false, touched: 0, stopped: false };
+  /* WCAG 2.2.2 : rien ne bouge sous un doigt qui vise autre chose. Tout toucher, molette ou touche sur la page = pause de 8 s ;
+     faire défiler soi-même les cartes = plus de défilement automatique pour cette session. */
+  ['pointerdown', 'wheel', 'keydown'].forEach(ev => document.addEventListener(ev, () => { P.touched = Date.now(); }, { passive: true, capture: true }));
+  function stopPromo() { P.ios.forEach(o => { try { o.disconnect(); } catch (e) {} }); P.ios = []; clearInterval(P.timer); P.timer = 0; }
+  function stepTo(strip, i) {
+    const cs = strip.querySelectorAll('.om-pr'); if (!cs.length) return;
+    const c = cs[(i + cs.length) % cs.length], sr = strip.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    const rtl = getComputedStyle(strip).direction === 'rtl', pad = parseFloat(getComputedStyle(strip).scrollPaddingInlineStart) || 16;
+    strip.scrollBy({ left: rtl ? cr.right - sr.right + pad : cr.left - sr.left - pad, behavior: reduced() ? 'auto' : 'smooth' });
+  }
+  function wirePromo(root) {
+    stopPromo();
+    const strip = root.querySelector('.om-prs'), pc = root.querySelector('.om-pc');
+    if (strip && pc && 'IntersectionObserver' in window) {
+      const cards = Array.from(strip.querySelectorAll('.om-pr')), dots = Array.from(pc.children);
+      P.idx = 0; P.seen = false;
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio >= .6) { P.idx = cards.indexOf(e.target); dots.forEach((d, k) => d.classList.toggle('on', k === P.idx)); } }), { root: strip, threshold: [.6] });
+      cards.forEach(c => io.observe(c));
+      const io2 = new IntersectionObserver(es => { P.seen = es[0].isIntersecting; }, { threshold: [.75] });
+      io2.observe(strip);
+      P.ios.push(io, io2);
+      const own = () => { P.stopped = true; P.touched = Date.now(); };
+      ['pointerdown', 'wheel', 'keydown', 'focusin'].forEach(ev => strip.addEventListener(ev, own, { passive: true }));
+      if (!reduced() && cards.length > 1 && !P.stopped) P.timer = setInterval(() => {
+        if (P.stopped || !P.seen || document.visibilityState !== 'visible' || R.current() !== 'home' || Date.now() - P.touched < 8000 || reduced()) return;
+        stepTo(strip, P.idx + 1);
+      }, 5200);
+    }
+    /* barre compacte : visible quand la ligne du solde est passée sous elle (l'accueil est court : le bandeau entier ne sort jamais) */
+    const mini = root.querySelector('.om-mini'), bal = root.querySelector('.om-bal-r');
+    if (mini && bal && 'IntersectionObserver' in window) {
+      const bar = mini.firstElementChild, h = Math.round(bar.getBoundingClientRect().height) || 60;
+      const io3 = new IntersectionObserver(es => { const e = es[0]; const on = !e.isIntersecting && e.boundingClientRect.top < h; mini.classList.toggle('on', on); const b = bar.querySelector('button'); if (b) b.tabIndex = on ? 0 : -1; },
+        { rootMargin: '-' + h + 'px 0px 0px 0px', threshold: [0] });
+      io3.observe(bal); P.ios.push(io3);
+    }
+  }
+  R.on(info => { if (info && info.id === 'home' && info.el) wirePromo(info.el); else if (P.timer || P.ios.length) stopPromo(); });
+  document.addEventListener('click', e => {
+    const g = e.target.closest && e.target.closest('#home [data-om-go]'); if (!g) return;
+    const to = g.getAttribute('data-om-go');
+    if (to === 'settings#sec') { P.anchor = 'set-a-sec'; R.go('settings'); return; }
+    R.go(to);
+  });
+  R.on(info => {
+    if (!info || info.id !== 'settings' || !P.anchor) return;
+    const id = P.anchor; P.anchor = '';
+    requestAnimationFrame(() => { const a = document.getElementById(id); if (a) try { a.scrollIntoView({ block: 'start' }); } catch (e) {} });
   });
   R.register({ home: renderHome, transfers: renderTransfers });
   return { renderHome, openSheet, startLocal, state: S };
