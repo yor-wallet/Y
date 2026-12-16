@@ -23,7 +23,10 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true });
   console.log('\n[administrateur — français]');
   await ok('l’accueil propose « Transfert » : page du numéro (Oman par défaut) ; les pays et banques ont leur propre page', async () => {
-    await page.click('#home .mq-actions > [data-nav="admin-transfer"]'); await form(page);
+    /* 20.1.1.36 (OMPay) : « Envoyer » de l'accueil ouvre la page Transferts ; la page du numéro reste l'écran admin-transfer */
+    await page.click('#home .om-acts [data-nav="transfers"]'); await wait(900); assert.equal(await cur(page), 'transfers');
+    assert.equal(await page.locator('#transfers [data-om-tile="local"]').count(), 1); assert.equal(await page.locator('#transfers [data-om-tile="intl"]').count(), 1);
+    await page.evaluate(() => R.go('admin-transfer', { force: true })); await form(page);
     assert.equal(await cur(page), 'admin-transfer');
     assert.equal(await page.locator('#admin-transfer .xp-chip').count(), 0, 'pas de pays sur la page du numéro');
     assert.equal(await page.locator('#admin-transfer .xp-tile').count(), 0, 'pas de banques sur la page du numéro');
@@ -80,7 +83,7 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     assert.equal((await page.locator('#at-who .tp-name').innerText()).trim(), 'Sal###Test');
     assert.equal(await page.locator('#at-next').isDisabled(), false);
     await next(page);
-    assert.match(await page.locator('#admin-transfer .at-hnum').innerText(), /\+968 9123 4567/);
+    assert.match(await page.locator('#admin-transfer .at-hnum').innerText(), /\+968 ?9123 ?4567/);   /* 20.1.1.36 : numéro d'un bloc, comme OMPay (+96898979485) */
     await page.click('#admin-transfer [data-at-amt="20"]'); assert.equal(await page.inputValue('#at-amt'), '20');
     await slide(page, '#at-go'); await done(page);
     const c = (await calls(page))[1];
@@ -167,6 +170,7 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
   console.log('\n[utilisateur ordinaire]');
   await ok('le service « Transfert » n’est pas proposé à un utilisateur ordinaire', async () => {
     await wait(300); assert.equal(await page.locator('#home [data-nav="admin-transfer"]').count(), 0);
+    assert.equal(await page.locator('#home [data-nav="transfers"], #bottom-nav [data-nav="transfers"]').count(), 0, 'ni bouton ni onglet Transferts');
   });
   await ok('pas d’erreur de page', async () => assert.deepEqual(logs, []));
   await ctx.close();

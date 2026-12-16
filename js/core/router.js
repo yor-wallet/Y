@@ -25,7 +25,7 @@ const R = (() => {
     'receive':'home', 'profile-edit':'profile', 'tx-result':'home',
     'devices':'settings', 'sessions':'settings', 'privacy':'settings', 'help':'account', 'about':'account', 'history':'home', 'dy-control':'account', 'admin-user':'dy-control', 'payouts':'dy-control',
     /* 14.0.0 — Amvora crypto + withdrawals */
-    'wallet':'home', 'markets':'home', 'networks':'home', 'asset':'markets', 'deposit':'home', 'exchange':'home',
+    'crypto':'home', 'wallet':'crypto', 'markets':'crypto', 'networks':'home', 'asset':'markets', 'deposit':'home', 'exchange':'crypto',
     /* 14.5 — Spot / Swap */
     'spot':'home', 'trade-review':'exchange', 'trade-done':'home',
     'send-internal':'wallet', 'send-internal-review':'send-internal', 'send-internal-done':'wallet',
@@ -48,7 +48,7 @@ const R = (() => {
     'crypto-review':'crypto','crypto-receive':'crypto','crypto-receive-address':'crypto',
     'crypto-to-bank':'crypto','crypto-to-bank-account':'crypto','crypto-to-bank-amount':'crypto','crypto-bank-review':'crypto',
     'wallet':'wallet','networks':'networks','asset':'wallet','deposit':'home','exchange':'exchange','spot':'spot','trade-review':'exchange','trade-done':'exchange','withdraw':'home','withdraw-bank':'home','withdraw-crypto':'home','withdraw-confirm':'home','withdraw-track':'home',
-    'markets':'markets','topup':'home','topup-done':'home','admin-transfer':'home','admin-transfer-pick':'home','admin-transfer-done':'home','transfers':'home','admin-bills':'home','svc':'home','vault':'wallet','svc-form':'home','receipt':'history','send-internal':'home','send-internal-review':'home','send-internal-done':'home'
+    'crypto':'crypto','markets':'markets','topup':'home','topup-done':'home','admin-transfer':'transfers','admin-transfer-pick':'transfers','admin-transfer-done':'transfers','transfers':'transfers','admin-bills':'transfers','svc':'svc','vault':'wallet','svc-form':'svc','receipt':'history','send-internal':'home','send-internal-review':'home','send-internal-done':'home'
   };
   function register(map){ Object.assign(SCREENS, map); }
   function onLeave(fn){ if (typeof fn === 'function') cleanups.push(fn); }
@@ -66,11 +66,15 @@ const R = (() => {
   function sync(id){ syncHash(id); curHash = location.hash; }
   function arm(){ try { if (!(history.state && history.state.yorTop)) history.pushState({ yorTop:true }, '', location.href); } catch(e){} }
   function chrome(id){
+    /* 20.1.1.36 — deux zones (principale / crypto) : le menu du bas suit la zone de l'écran (OMZone, js/screens/om-home.js ; V12.buildNav) */
+    let zone = 'main';
+    try { if (typeof OMZone !== 'undefined') zone = OMZone.set(id); if (typeof V12 !== 'undefined' && V12.buildNav) V12.buildNav(); } catch(e){}
     const nav = document.getElementById('bottom-nav');
     const hideNav = /^settings|^banks-add|^contact-add|^cards-add|^login|^signup|^reset|^devices|^sessions|^processing|^exchange$|^receipt$|^admin-transfer-done$/.test(id);   /* 12.12.0 + 19.1.0 (board 05/06 without tab bar): the send animation is full-screen, nothing else to tap */
     if (nav) nav.hidden = hideNav;
     const m = document.getElementById('main'); if (m) m.classList.toggle('no-nav', hideNav);
-    const key = NAV_KEYS[id];
+    let key = NAV_KEYS[id];
+    if (zone === 'crypto' && key === 'home') key = 'crypto';      /* dépôt, retrait, envoi crypto… vus depuis la zone crypto */
     document.querySelectorAll('.nav-item,.side-item').forEach(a => {
       const on = !!key && a.getAttribute('data-nav') === key;
       if (a.classList.contains('side-item')) a.classList.toggle('active', on);

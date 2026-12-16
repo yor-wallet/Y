@@ -10,7 +10,7 @@ let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 for (const lang of ['en', 'ar']){
-  const { ctx, page, logs } = await openApp(browser, url, { lang, settle: 500 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang, settle: 500 });
   console.log('\n[' + lang + ']');
   await ok('cartes virtuelles retirées : aucune entrée (accueil, services, compte, tiroir, recherche), le lien #/cards ne mène nulle part, plus de raccourci', async () => {
     for (const id of ['home', 'services', 'account', 'wallet', 'profile']){ await page.evaluate(i => R.go(i, { force: true }), id); await wait(450); assert.equal(await page.locator('#' + id + ' [data-nav="cards"], #' + id + ' [data-nav="cards-add"]').count(), 0, 'a card entry is still on ' + id); }
@@ -21,12 +21,12 @@ for (const lang of ['en', 'ar']){
     assert.ok(!(manifest.shortcuts || []).some(s => /cards/i.test(s.url + s.name)), 'the Cards shortcut must be gone');
   });
   await ok('solde masqué au démarrage ; le symbole du rial remplace le code (le texte OMR reste) : compte, historique', async () => {
-    await page.evaluate(() => R.go('home', { force: true })); await wait(700);
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(700);
     assert.equal(await page.evaluate(() => Runtime.hideBalance), true, 'a session starts with the balance hidden');
-    assert.match(await page.locator('#home [data-omx-total]').textContent(), /^[•\s]+$/);
-    await page.click('#home [data-action="toggle-balance"]'); await wait(900);                 /* the eye shows it */
-    assert.match(await page.locator('#home [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
-    assert.equal(await page.locator('#home .mq-balance .am-chip').count(), 1, '19.1.0 board 04: the change chip under the total');
+    assert.match(await page.locator('#crypto [data-omx-total]').textContent(), /^[•\s]+$/);
+    await page.click('#crypto [data-action="toggle-balance"]'); await wait(900);                 /* the eye shows it */
+    assert.match(await page.locator('#crypto [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
+    assert.equal(await page.locator('#crypto .mq-balance .am-chip').count(), 1, '19.1.0 board 04: the change chip under the total');
     /* 18.1.0: the Account tab is the 06_reglages-profil board (no wallet card any more) */
     await page.evaluate(() => R.go('history', { force: true })); await wait(800);
     assert.ok(await page.locator('#history .item-amount .rv-cur[data-cur="OMR"]').count() >= 3, 'history rows');
@@ -50,12 +50,15 @@ for (const lang of ['en', 'ar']){
   await ctx.close();
 }
 {
-  const { ctx, page, logs } = await openApp(browser, url, { settle: 500 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', settle: 500 });
   console.log('\n[14.0.0 — transferts retirés de l’interface]');
   await ok('aucun bouton de transfert : barre, accueil, services, recherche', async () => {
     for (const id of ['home', 'services', 'account', 'wallet']){ await page.evaluate(i => R.go(i, { force: true }), id); await wait(400);
       assert.equal(await page.locator('[data-nav="country-select"],[data-nav="receive"],[data-nav="tx-amount"]').count(), 0, id); }
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#bottom-nav .nav-item')].map(a => a.getAttribute('data-nav'))), ['home', 'markets', 'exchange', 'wallet', 'account']);   /* 14.7.0 (owner's reference image): Swap is the raised round button in the middle */   /* 14.5.0 main menu; Activity and Account are on the home header */
+    /* 20.1.1.36 (OMPay) : deux zones — « wallet » est dans la zone crypto ; la zone principale a Accueil · Crypto · Paiements · Activité · Plus */
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#bottom-nav .nav-item')].map(a => a.getAttribute('data-nav'))), ['home', 'crypto', 'markets', 'exchange', 'wallet']);
+    await page.evaluate(() => R.go('home', { force: true })); await wait(400);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#bottom-nav .nav-item')].map(a => a.getAttribute('data-nav'))), ['home', 'crypto', 'svc', 'history', 'account']);   /* 14.7.0 (owner's reference image): Swap is the raised round button in the middle */   /* 14.5.0 main menu; Activity and Account are on the home header */
   });
   await ok('un ancien lien vers un écran de transfert ramène à l’accueil (rien n’est envoyé)', async () => {
     for (const id of ['country-select', 'tx-amount', 'tx-review', 'receive', 'tx-result']){
@@ -70,7 +73,7 @@ for (const lang of ['en', 'ar']){
       assert.equal(await page.evaluate(() => R.current()), 'exchange', id);
     }
     assert.equal(await page.evaluate(() => (window.__rpcLog || []).filter(x => /^crypto_(buy|sell|swap)$/.test(x.name)).length), 0);
-    await page.evaluate(() => R.go('home', { force: true })); await wait(300);
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(300);
   });
   await ok('les anciens transferts restent dans l’historique', async () => {
     await page.evaluate(() => R.go('history', { force: true })); await wait(700);
@@ -85,13 +88,13 @@ for (const lang of ['en', 'ar']){
   await ctx.close();
 }
 {
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'ar', width: 360, height: 780, settle: 500 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'ar', width: 360, height: 780, settle: 500 });
   console.log('\n[solde sur un téléphone étroit (360 px)]');
   for (const bal of [48.067, 1284.5, 12345678.9]){
     await ok('le solde ' + bal + ' tient dans sa carte (jamais coupé), sans débordement horizontal', async () => {
-      await page.evaluate(b => { Runtime.hideBalance = false; const a = Runtime.accounts.find(x => x.type === 'MAIN'); a.balance = b; a.availableBalance = b; R.go('home', { force: true }); }, bal);
+      await page.evaluate(b => { Runtime.hideBalance = false; const a = Runtime.accounts.find(x => x.type === 'MAIN'); a.balance = b; a.availableBalance = b; R.go('crypto', { force: true }); }, bal);
       await wait(1500);
-      const m = await page.evaluate(() => { const e = document.querySelector('#home [data-omx-total]').closest('.mq-amt'), r = document.createRange(); r.selectNodeContents(e); return { w: r.getBoundingClientRect().width, cw: e.clientWidth, ov: document.documentElement.scrollWidth > window.innerWidth + 1 }; });
+      const m = await page.evaluate(() => { const e = document.querySelector('#crypto [data-omx-total]').closest('.mq-amt'), r = document.createRange(); r.selectNodeContents(e); return { w: r.getBoundingClientRect().width, cw: e.clientWidth, ov: document.documentElement.scrollWidth > window.innerWidth + 1 }; });
       assert.ok(m.w <= m.cw, JSON.stringify(m)); assert.equal(m.ov, false);
     });
   }

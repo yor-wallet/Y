@@ -193,9 +193,8 @@ const OMX = (() => {
           '<button type="button" class="am-eye mq-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + mqI(hide ? 'eyeOff' : 'eye') + '</button></div>' +
         (pct != null ? '<div class="am-row">' + ( '<span class="am-chip ' + (pct >= 0 ? 'up' : 'down') + '">' + mqI('trend', pct >= 0 ? '' : 'am-flipy') + '<span class="mq-num">' + escapeHtml(omxPct(pct)) + '</span></span>') +
           '<i class="am-sep" aria-hidden="true"></i><span class="am-hspark" id="am-home-spark" aria-hidden="true"></span></div>' : '') + '</section>' +
-      '<div class="am-actions mq-actions">' + act3('deposit', 'plus', mqT('deposit')) + act3('withdraw', 'up', mqT('withdraw')) + act3('send-internal', 'send', mqT('send'), true) + act3('exchange', 'swap', mqT('swap')) +
-        (Runtime.ctx && Runtime.ctx.role === 'admin' ? act3('topup', 'plus', t('tp.short')) + act3('admin-transfer', 'send', t('at.short')) : '') + '</div>' +
-      (typeof SvcHub !== 'undefined' ? SvcHub.strip() : '') +      /* 20.1.1.19 : Ooredoo / Omantel / Awasr / Orange Money / Wave / Likecard (js/screens/services.js) */
+      '<div class="am-actions mq-actions">' + act3('deposit', 'plus', mqT('deposit')) + act3('withdraw', 'up', mqT('withdraw')) + act3('send-internal', 'send', mqT('send'), true) + act3('exchange', 'swap', mqT('swap')) + '</div>' +
+      /* 20.1.1.36 : cet accueil est celui de la ZONE CRYPTO (écran « crypto ») ; transferts, recharges et services sont dans la zone principale (js/screens/om-home.js) */
       '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
       '<div class="am-list" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
       (recentTx.length ? '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(t('px.recent')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="history">' + escapeHtml(t('px.seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
@@ -395,7 +394,7 @@ const OMX = (() => {
     document.querySelectorAll('.omx-status').forEach(el => { if (!MOTION.patchStatus(el, statusLine())) el.outerHTML = statusLine(); });
     document.querySelectorAll('[data-omx-p]').forEach(el => { const k = OMXMarket.get(el.getAttribute('data-omx-p')); if (k){ MOTION.setText(el, omxPct(k.pct) + (el.classList.contains('omx-apc') ? ' · ' + h24Label() : '')); el.classList.toggle('up', k.pct >= 0); el.classList.toggle('down', k.pct < 0); } });   /* 20.1.1.2: written only when it changed (a running roll is not cut) */
     if (id === 'asset'){ const el = document.querySelector('.omx-ap'), k = OMXMarket.get(S.cur); if (el && k) MOTION.setText(el, omxUsd(k.price)); }
-    if (id === 'home' || id === 'wallet'){
+    if (id === 'crypto' || id === 'home' || id === 'wallet'){
       document.querySelectorAll('[data-omx-v]').forEach(el => {
         const s = el.getAttribute('data-omx-v'), k = OMXMarket.get(s); if (!k || el.hasAttribute('data-omx-mask')) return;
         const q = el.getAttribute('data-omx-q');
@@ -409,11 +408,11 @@ const OMX = (() => {
   /* ---------- wiring ---------- */
   function bind(info){
     const id = info.id, el = info.el;
-    if (['home', 'wallet', 'markets', 'asset', 'deposit'].indexOf(id) === -1) return;
+    if (['home', 'crypto', 'wallet', 'markets', 'asset', 'deposit'].indexOf(id) === -1) return;
     OMXMarket.start();
     fillSparks(el);
-    if (id === 'home'){ paintPortfolio(); paintHomeSpark(); }
-    if (id === 'home'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv.closest('.mq-amt') || tv); } catch(e){} }   /* 19.1.0: measure the board's full-width line, not the shrink-to-fit number */
+    if (id === 'crypto'){ paintPortfolio(); paintHomeSpark(); }
+    if (id === 'crypto'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv.closest('.mq-amt') || tv); } catch(e){} }   /* 19.1.0: measure the board's full-width line, not the shrink-to-fit number */
     if (id === 'asset'){ paintChart(); if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'asset') R.go('asset', { force: true }); }); }
     if (id === 'deposit'){ if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'deposit') R.go('deposit', { force: true }); }); depAddress(); }
     if (id === 'markets'){ const q = el.querySelector('#omx-q'); if (q) q.oninput = () => { S.q = q.value; const h = document.getElementById('omx-mk'); if (h){ h.innerHTML = marketRows(); fillSparks(h); } }; }
@@ -445,7 +444,7 @@ const OMX = (() => {
     });
   }
   function init(){
-    R.register({ home: renderHome, networks: renderNetworks, wallet: renderWallet, markets: renderMarkets, asset: renderAsset, deposit: renderDeposit, exchange: renderExchange });
+    R.register({ home: renderHome, crypto: renderHome, networks: renderNetworks, wallet: renderWallet, markets: renderMarkets, asset: renderAsset, deposit: renderDeposit, exchange: renderExchange });
     R.on(info => { try { bind(info); } catch(e){ console.error('[omx]', e); } });
     OMXMarket.on(() => { try { live(); } catch(e){ console.error('[omx] live', e); } });
   }

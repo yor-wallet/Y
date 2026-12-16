@@ -49,7 +49,7 @@ for (const theme of ['dark', 'light']){
       const r = await page.evaluate(s => { const e = document.querySelector('.screen.active ' + s), c = getComputedStyle(e); return { cls: e.className, scale: c.scale, bg: c.backgroundImage, sh: c.boxShadow }; }, sel);
       await touch('touchCancel'); await wait(500); return r;
     };
-    const chip = await probe('home', '.sv-chip'), row = await probe('account', 'button.kr'), ico = await probe('home', '.am-bell');
+    const chip = await probe('home', '.sv-chip'), row = await probe('account', 'button.kr'), ico = await probe('crypto', '.am-bell');   /* 20.1.1.36 : la cloche ronde est sur l'accueil de la zone crypto */
     assert.ok(parseFloat(chip.scale) < .99 && parseFloat(chip.scale) > .9, 'surface : ' + chip.scale);
     assert.match(row.cls, /n-row/); assert.match(row.bg, /gradient/, 'ligne : teinte'); assert.ok(parseFloat(row.scale) >= .98, 'ligne : à peine enfoncée ' + row.scale);
     assert.match(ico.cls, /n-ico/); assert.ok(parseFloat(ico.scale) < parseFloat(chip.scale), 'icône plus enfoncée que la surface : ' + ico.scale);

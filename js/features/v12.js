@@ -55,8 +55,12 @@ const V12 = (() => {
   const vt = k => (D[LANG] && D[LANG][k]) || D.en[k] || k;
   function buildNav(){
     const nav = document.getElementById('bottom-nav');
-    if (!nav || nav.getAttribute('data-v12') === LANG) return;
-    nav.setAttribute('data-v12', LANG);
+    /* 20.1.1.36 — deux menus : zone principale (Accueil · Crypto · Transferts | Paiements · Activité · Plus, comme OMPay) et zone crypto
+       (Accueil · Crypto · Marchés · Échanger · Actifs) ; le menu est refait quand la langue, la zone ou le rôle changent */
+    const zone = (typeof OMZone !== 'undefined') ? OMZone.get() : 'main', admin = !!(typeof Runtime !== 'undefined' && Runtime.ctx && Runtime.ctx.role === 'admin');
+    const sig = LANG + '|' + zone + '|' + (admin ? 'a' : 'u');
+    if (!nav || nav.getAttribute('data-v12') === sig) return;
+    nav.setAttribute('data-v12', sig); nav.setAttribute('data-zone', zone);
     /* 15.2.0: every menu entry is a real link (#/route: crawlable, openable in a new tab); the click below prevents the jump and the router navigates */
     const it = (nav2, ic, lbl, cta) => cta
       ? '<a class="nav-item nav-cta" href="#/' + nav2 + '" data-nav="' + nav2 + '"><span class="nav-cta-tile">' + icon(ic, 26) + '</span><span class="nav-lb">' + lbl + '</span></a>'
@@ -66,7 +70,12 @@ const V12 = (() => {
        otherwise no tab was highlighted after unlocking until the first navigation */
     const was = nav.querySelector('.nav-item[aria-current="page"]'), key = was && was.getAttribute('data-nav');
     /* 17.6.0 (owner, 28/11: kit §4.2): Home · Markets · Swap · Wallet · Profile in a floating glass bar. Spot, Networks and Tokens stay reachable (see the links in Markets, Settings and Wallet). */
-    nav.innerHTML = '<div class="nav-dock">' + it('home', 'home', t('dyt.tabHome')) + it('markets', 'chart', t('dyt.tabMarkets')) + it('exchange', 'swap', t('dyt.tabSwap')) + it('wallet', 'wallet', t('dyt.tabAssets')) + it('account', 'user', t('dyt.tabAccount')) + '<i class="nav-ind" aria-hidden="true"></i></div>';
+    const more = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.2" cy="12" r=".95" fill="currentColor"/><circle cx="12" cy="12" r=".95" fill="currentColor"/><circle cx="15.8" cy="12" r=".95" fill="currentColor"/></svg>';
+    const it2 = (nav2, svg, lbl) => '<a class="nav-item" href="#/' + nav2 + '" data-nav="' + nav2 + '"><span class="nav-ic">' + svg + '</span><span class="nav-lb">' + lbl + '</span></a>';
+    const items = zone === 'crypto'
+      ? it('home', 'home', t('om.tHome')) + it('crypto', 'crypto', t('om.cryptoTab')) + it('markets', 'chart', t('dyt.tabMarkets')) + it('exchange', 'swap', t('dyt.tabSwap')) + it('wallet', 'wallet', t('dyt.tabAssets'))
+      : it('home', 'home', t('om.tHome')) + it('crypto', 'crypto', t('om.cryptoTab')) + (admin ? it('transfers', 'swap', t('om.tTransfers')) : it('svc', 'doc', t('om.tPay'))) + it('history', 'chart', t('om.tActivity')) + it2('account', more, t('om.tMore'));
+    nav.innerHTML = '<div class="nav-dock">' + items + '<i class="nav-ind" aria-hidden="true"></i></div>';
     if (key){ const a = nav.querySelector('.nav-item[data-nav="' + key + '"]'); if (a) a.setAttribute('aria-current', 'page'); }
     requestAnimationFrame(placeInd);
   }

@@ -58,9 +58,10 @@ for (const theme of ['light', 'dark']){
   const { page } = await openApp(browser, url, { theme, lang: 'en' });
   console.log('\n[' + theme + ']');
   await ok('accueil : le logo à la place de l’ancien, entier, mêmes proportions, animé ; il ouvre toujours le compte', async () => {
-    const r = await check(page, 'home');
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(900);   /* 20.1.1.36 : l'ancien accueil est l'accueil de la zone crypto */
+    const r = await check(page, 'crypto');
     assert.ok(r[0].anim >= 1, 'the logo is not animated');
-    await page.click('#home .am-top .amv-logo'); await wait(900);
+    await page.click('#crypto .am-top .amv-logo'); await wait(900);
     assert.equal(await page.evaluate(() => R.current()), 'account');
   });
   await page.context().close();
@@ -77,7 +78,8 @@ for (const theme of ['light', 'dark']){
   const { page } = await openApp(browser, url, { lang: 'en', reduced: true });
   console.log('\n[mouvement réduit]');
   await ok('mouvement réduit : le logo est immobile', async () => {
-    const r = await check(page, 'home'); assert.equal(r[0].anim, 0);
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(900);
+    const r = await check(page, 'crypto'); assert.equal(r[0].anim, 0);
   });
   await page.context().close();
 }

@@ -1,3 +1,16 @@
+# Amvora 20.1.1.36 (16/12/2026)
+
+- **Refonte « OMPay », phase 1** (demande du propriétaire, quatre captures d'OMPay : accueil, Transferts, « nouveau transfert local », montant) :
+  - **Écran d'ouverture neuf** : fond indigo, symbole blanc qui monte au centre de deux anneaux, AMVORA lettre par lettre ; plus de tuile, plus de proverbe.
+  - **Accueil principal** (portefeuille numérique) : bandeau indigo à motif discret, « Bonjour … ! », cloche, solde réel en rials (œil pour masquer), trois actions Recharger · Envoyer · Recevoir séparées par des filets, carte « Portefeuille crypto » posée sur le bandeau, transferts récents en ronds (deux chiffres du numéro), « Nouveautés » = les vrais services (Ooredoo, Omantel, Awasr…).
+  - **Deux zones** : la zone principale (Accueil · Crypto · Transferts / Paiements · Activité · Plus) et la **zone crypto entièrement à part** (écran `crypto` : Accueil · Crypto · Marchés · Échanger · Actifs). L'ancien accueil crypto est devenu l'écran `crypto` ; le build double les règles `#home` en `#crypto` (`dupHome`, `tools/build.mjs`).
+  - **Transferts** (administrateur) : titre centré, recherche, tuiles « Transfert international » (indigo) / « Transfert local », bénéficiaires avec filtres Tous · Local · International, « Ajouter un bénéficiaire », Factures, historique.
+  - **Feuille « Nouveau transfert local »** : onglets Téléphone / Compte bancaire, champ +968 cerné d'indigo, nom du bénéficiaire reconnu tout de suite (sinon « Compte introuvable » + ajout sur place), Suivant grisé tant que le numéro n'est pas un bénéficiaire.
+  - **Écran du montant** : rond aux deux chiffres, numéro, nom masqué, grand montant avec le symbole du rial, pastille « Mon portefeuille » (solde réel), montants rapides, barre indigo à glisser.
+  - **Reçu final** : plus de fond vert ni d'animation ; marque sobre (coche / croix) et **bannière de confirmation** en haut de l'écran (montant · numéro · nom masqué), qui se ferme seule.
+- **Détails corrigés en route** : passer d'un onglet à l'autre de la zone crypto (Crypto → Marchés…) glissait comme une page poussée au lieu du fondu des onglets (les onglets Crypto, Transferts, Paiements manquaient à `ios-motion.js`) ; tirer pour actualiser marche aussi sur l'accueil crypto et Transferts ; l'œil du solde de l'accueil crypto ne renvoie plus à l'accueil principal ; la pulsation de la cloche vise la cloche visible ; la barre d'état du téléphone prend la couleur de la page (noir / gris iOS au lieu de l'ancien bleu nuit) ; un lien `#/crypto` ouvre directement la zone crypto ; le symbole Amvora animé de la carte « Portefeuille crypto » s'arrête quand l'accueil est caché (il tournait en arrière-plan).
+- Tests mis à jour pour la nouvelle structure (accueil, zone crypto, barre d'onglets) et les couleurs du thème OMPay (20.1.1.34).
+
 # Amvora 20.1.1.35 (15/12/2026)
 
 - **Écran final du transfert sur le modèle du reçu OMPay** (capture du propriétaire) : bouton Partager en haut (partage du téléphone, sinon copie), grand rond vert coché qui se dessine, « Transfert confirmé », « Envoyé à » (numéro + nom masqué + « Dans vos bénéficiaires »), carte des détails en lignes (montant envoyé, pays, service, référence, date), marque AMVORA, gros bouton « Terminé », liens Voir le reçu / Nouveau transfert / Voir les transferts. Sans barre d'onglets. Ar / en / fr.

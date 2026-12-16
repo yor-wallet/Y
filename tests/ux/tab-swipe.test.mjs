@@ -38,22 +38,23 @@ for (const lang of ['en', 'ar']){
     assert.ok(Math.abs(left - r0.left) > 40, 'la rangée n’a pas défilé (' + r0.left + ' → ' + left + ')');
     await page.evaluate(() => { document.querySelector('.sv-strip').scrollLeft = 0; });
   });
-  await ok('glisser vers la suite : Accueil → Marchés → Échange', async () => {
+  /* 20.1.1.36 (OMPay) : Accueil → Crypto (on entre dans la zone crypto, dont la barre est Accueil · Crypto · Marchés · Échanger · Actifs) → Marchés */
+  await ok('glisser vers la suite : Accueil → Crypto → Marchés', async () => {
+    await swipe(page, cdp, ...fwd); assert.equal(await page.evaluate(() => R.current()), 'crypto');
     await swipe(page, cdp, ...fwd); assert.equal(await page.evaluate(() => R.current()), 'markets');
-    await swipe(page, cdp, ...fwd); assert.equal(await page.evaluate(() => R.current()), 'exchange');
   });
-  await ok('glisser en sens inverse : retour à Marchés', async () => {
-    await swipe(page, cdp, ...bwd); assert.equal(await page.evaluate(() => R.current()), 'markets');
+  await ok('glisser en sens inverse : retour à Crypto', async () => {
+    await swipe(page, cdp, ...bwd); assert.equal(await page.evaluate(() => R.current()), 'crypto');
   });
   await ok('un glissement vertical ne change pas d’onglet', async () => {
-    await swipe(page, cdp, 200, 210, 600, 300); assert.equal(await page.evaluate(() => R.current()), 'markets');
+    await swipe(page, cdp, 200, 210, 600, 300); assert.equal(await page.evaluate(() => R.current()), 'crypto');
   });
   await ok('l’écran ne reste pas décalé', async () => {
-    const t = await page.evaluate(() => document.getElementById('markets').style.transform); assert.ok(!t || t === 'none', t);
+    const t = await page.evaluate(() => document.getElementById('crypto').style.transform); assert.ok(!t || t === 'none', t);
   });
-  if (lang === 'en') await ok('fond du mode sombre = bleu nuit uni (20.1.1.18, plus d’image derrière les cartes) ; onglet actif en dégradé', async () => {
+  if (lang === 'en') await ok('fond du mode sombre = noir uni (20.1.1.34, plus d’image derrière les cartes) ; onglet actif sans pastille (20.1.1.36)', async () => {
     const r = await page.evaluate(() => ({ bg: getComputedStyle(document.getElementById('aurora')).backgroundColor, logo: getComputedStyle(document.querySelector('.amv-logo .amv-sym-body')).backgroundImage, ind: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
-    assert.equal(r.bg, 'rgb(7, 10, 19)'); assert.match(r.logo, /rgb\(122, 102, 255\)/, 'symbole au dégradé clair du thème sombre : ' + r.logo);   /* 20.1.1.27 */ assert.match(r.ind, /gradient/);
+    assert.equal(r.bg, 'rgb(0, 0, 0)');   /* 20.1.1.34 : noir iOS (bleu nuit avant) */ assert.match(r.logo, /rgb\(122, 102, 255\)/, 'symbole au dégradé clair du thème sombre : ' + r.logo);   /* 20.1.1.27 */ assert.equal(r.ind, 'none', '20.1.1.36 (OMPay) : onglet actif sans pastille, seulement l’icône et le texte en indigo');
   });
   await page.context().close();
 }

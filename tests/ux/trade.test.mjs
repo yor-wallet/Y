@@ -16,15 +16,15 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 
 {
   console.log('\n[menu principal, Spot en direct, ordre au marché]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, ws: 'live' });
-  await ok('menu principal (14.7.0, image du propriétaire) : barre flottante : Accueil · Marchés · Swap · Portefeuille · Profil', async () => {
-    assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.getAttribute('data-nav'))), ['home', 'markets', 'exchange', 'wallet', 'account']);
-    assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.textContent.trim())), ['Accueil', 'Marchés', 'Échanger', 'Actifs', 'Compte']);
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'fr', settle: 900, ws: 'live' });
+  await ok('menu de la zone crypto (20.1.1.36) : barre flottante : Accueil · Crypto · Marchés · Échanger · Actifs', async () => {
+    assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.getAttribute('data-nav'))), ['home', 'crypto', 'markets', 'exchange', 'wallet']);
+    assert.deepEqual(await page.$$eval('#bottom-nav .nav-item', a => a.map(x => x.textContent.trim())), ['Accueil', 'Crypto', 'Marchés', 'Échanger', 'Actifs']);
     assert.equal(await page.locator('#bottom-nav .nav-cta').count(), 0);   /* 17.1.0: five equal entries in a floating bar */
   });
   await ok('Compte à un geste depuis l’accueil (avatar, maquette 04) ; Activité depuis « Actifs » (« Voir tout »), qui ouvre aussi les reçus', async () => {
-    await page.click('#home .am-top [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
-    await page.evaluate(() => R.go('home', { force: true })); await wait(500);
+    await page.click('#crypto .am-top [data-nav="account"]'); await wait(700); assert.equal(await cur(page), 'account');
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(500);
     await page.click('#bottom-nav [data-nav="wallet"]'); await wait(700); assert.equal(await cur(page), 'wallet');
     /* 19.3.7: « Actifs » lists the CRYPTO operations only (transfers have their own page): one is put in, a transfer must not show */
     await page.evaluate(() => { const mk = (id, kind, asset) => ({ id, reference: 'REF-' + id, kind, type: kind, direction: 'OUT', status: 'SUCCESS', currency: 'OMR', amount: 5, fee: 0, vat: 0, total: 5, asset, confirm: asset ? 'ADMIN' : undefined, createdAt: Date.now() - 1000, beneficiary: { name: 'X' } }); Runtime.transactions = [mk('c9', 'CRYPTO_SWAP', 'USDT'), mk('t9', 'CREDIT_TOPUP')]; R.go('wallet', { force: true }); }); await wait(900);
@@ -86,8 +86,8 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 }
 {
   console.log('\n[Swap]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900 });
-  await page.click('#home .mq-actions > [data-nav="exchange"]'); await wait(900);
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'fr', settle: 900 });
+  await page.click('#crypto .mq-actions > [data-nav="exchange"]'); await wait(900);
   await ok('Swap : De USDT, Vers BTC, Max = solde disponible, estimation en direct', async () => {
     assert.match(await page.locator('#exchange [data-tr="pick-from"]').innerText(), /USDT/);
     assert.match(await page.locator('#exchange [data-tr="pick-to"]').innerText(), /BTC/);
@@ -118,7 +118,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 }
 {
   console.log('\n[serveur pas encore activé · prix expiré]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, swapOff: true });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'fr', settle: 900, swapOff: true });
   await ok('échange non activé côté serveur : message clair, aucun faux succès', async () => {
     await page.evaluate(() => R.go('exchange', { force: true })); await wait(800);
     await page.fill('#sw-amt', '20'); await page.click('#sw-go'); await wait(800);
@@ -127,7 +127,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(await page.evaluate(() => (window.__rpcLog || []).filter(x => x.name === 'swap_execute').length), 0);
   });
   await ctx.close();
-  const b = await openApp(browser, url, { lang: 'fr', settle: 900, quoteTtl: 2 });
+  const b = await openApp(browser, url, { start: 'crypto', lang: 'fr', settle: 900, quoteTtl: 2 });
   await ok('prix expiré : plus de bouton Confirmer, un bouton « nouveau prix » qui en redemande un', async () => {
     await b.page.evaluate(() => R.go('exchange', { force: true })); await wait(800);
     await b.page.fill('#sw-amt', '20'); await b.page.click('#sw-go'); await wait(3200);
@@ -143,40 +143,40 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
 }
 {
   console.log('\n[verre, réduction des animations, arabe]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'ar', settle: 900, ws: 'live', reduced: true, theme: 'dark' });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'ar', settle: 900, ws: 'live', reduced: true, theme: 'dark' });
   await ok('apparence sombre « Amvora 26 » (20.1.1.18) : fond bleu nuit, texte clair, onglet courant sur une pastille cobalt en dégradé, boutons ronds de l’accueil en teinte cobalt', async () => {
-    await page.evaluate(() => R.go('home', { force: true })); await wait(700);
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(700);
     const r = await page.evaluate(() => {
-      const tile = document.querySelector('#bottom-nav .nav-item[aria-current="page"]'), act = document.querySelector('#home .am-actions > div:nth-child(2) .am-circ');
+      const tile = document.querySelector('#bottom-nav .nav-item[aria-current="page"]'), act = document.querySelector('#crypto .am-actions > div:nth-child(2) .am-circ');
       const px = el => el ? getComputedStyle(el) : null;
       return { theme: document.documentElement.getAttribute('data-theme'), bg: px(document.body).backgroundColor, col: px(document.body).color,
         tileBg: px(tile).backgroundImage, tileRadius: px(tile).borderTopLeftRadius, tileInk: px(tile).color, actBg: px(act).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') };
     });
     assert.equal(r.theme, 'dark');
-    assert.equal(r.bg, 'rgb(7, 10, 19)');          /* 20.1.1.18 : bleu nuit #070A13 (20.1.1.7 : noir Apple) */
-    assert.equal(r.col, 'rgb(244, 247, 255)');   /* 20.1.1.18 : texte #F4F7FF */
-    assert.equal(r.tileInk, 'rgb(255, 255, 255)');   /* 20.1.1.16 : onglet actif blanc sur pastille rouge (demande du propriétaire) */          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
-    assert.equal(r.actBg, 'rgba(96, 136, 255, 0.16)');                           /* 20.1.1.18 : boutons ronds en teinte cobalt (20.1.1.7 : gris système Apple) */
-    assert.match(r.tileBg, /gradient/);
-    assert.equal(r.meta, '#070A13');
+    assert.equal(r.bg, 'rgb(0, 0, 0)');          /* 20.1.1.34 (OMPay) : noir iOS (20.1.1.18 : bleu nuit #070A13) */
+    assert.equal(r.col, 'rgb(245, 245, 247)');   /* 20.1.1.34 : texte #F5F5F7 */
+    assert.equal(r.tileInk, 'rgb(143, 132, 255)');   /* 20.1.1.36 (OMPay) : onglet actif = texte indigo clair, sans pastille */   /* 20.1.1.16 : onglet actif blanc sur pastille rouge (demande du propriétaire) */          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
+    assert.equal(r.actBg, 'rgba(74, 51, 245, 0.17)');   /* 20.1.1.34 : teinte indigo */                           /* 20.1.1.18 : boutons ronds en teinte cobalt (20.1.1.7 : gris système Apple) */
+    assert.equal(r.tileBg, 'none');
+    assert.equal(r.meta, '#000000');   /* 20.1.1.36 : barre d'état = fond de page */
   });
   await ok('mode clair (réglage de la personne) : page blanc bleuté, texte bleu nuit, même cobalt', async () => {
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'light' }); applyTheme('light'); }); await wait(400);
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
       tile: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
-    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(242, 245, 251)');   /* 20.1.1.18 : #F2F5FB (20.1.1.11 : #EEF2F5) */ assert.equal(r.col, 'rgb(10, 18, 38)');   /* texte #0A1226 */
-    assert.match(r.tile, /gradient/);   /* 20.1.1.18 : pastille dégradée cobalt (20.1.1.16 : teal → lime) */
+    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(242, 241, 246)');   /* 20.1.1.34 (OMPay) : #F2F1F6 */ assert.equal(r.col, 'rgb(17, 17, 19)');   /* texte #111113 */
+    assert.equal(r.tile, 'none');   /* 20.1.1.36 : onglet actif sans pastille */
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });
   await ok('sans réglage enregistré, l’application s’ouvre en clair « verre Amvora » (clair par défaut, 20.1.1.11)', async () => {
     const o = await openApp(browser, url, { lang: 'fr', settle: 700, theme: 'none' });
     const th = await o.page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor }));
-    assert.equal(th.t, 'light'); assert.equal(th.bg, 'rgb(242, 245, 251)');
+    assert.equal(th.t, 'light'); assert.equal(th.bg, 'rgb(242, 241, 246)');
     await o.ctx.close();
   });
   await ok('le solde garde son texte exact, décimales plus légères', async () => {
-    await page.evaluate(() => R.go('home', { force: true })); await wait(700);
-    const r = await page.evaluate(() => { const b = document.querySelector('#home [data-omx-total]'); const d = b.querySelector('small'); return { txt: b.innerText, dec: d ? d.innerText : null, w: d ? getComputedStyle(d).fontWeight : null }; });
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(700);
+    const r = await page.evaluate(() => { const b = document.querySelector('#crypto [data-omx-total]'); const d = b.querySelector('small'); return { txt: b.innerText, dec: d ? d.innerText : null, w: d ? getComputedStyle(d).fontWeight : null }; });
     assert.match(r.txt, /^\$[\d,]+\.\d{2}$|^[•\s]+$/);
   });
   await ok('arabe : Spot s’affiche de droite à gauche, chiffres de gauche à droite', async () => {

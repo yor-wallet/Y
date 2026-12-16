@@ -67,7 +67,6 @@ for (const theme of ['dark', 'light']){
     ['wallet', '.lt-two .btn-primary', null, 'boutons Envoyer / Recevoir'],
     ['asset', '.omx-act.p', null, 'bouton principal de l’actif'],
     ['markets', '.chips .chip-pill', '.chips .chip[aria-pressed="true"]', 'puce active « Tous »'],
-    ['home', '#bottom-nav .nav-item[aria-current="page"]', '#bottom-nav .nav-item[aria-current="page"] .nav-lb', 'onglet actif de la barre'],
   ];
   for (const [scr, fillSel, labelSel, name] of FILLED) await ok('contraste AA (≥ 4,5) : ' + name, async () => {
     await go(page, scr);
@@ -82,10 +81,10 @@ for (const theme of ['dark', 'light']){
   });
 
   /* 3. liens et chiffres en couleur d'accent : lisibles sur le fond du thème */
-  const TXT = [['exchange', '.mq-top .mq-link', 'lien « Max »'], ['exchange', '#sw-out', 'montant reçu'], ['wallet', '.omx-sh button', 'lien « Voir tout »'], ['profile', '.px-chip.id .ltr', 'identifiant Amvora']];
+  const TXT = [['home', '#bottom-nav .nav-item[aria-current="page"] .nav-lb', 'onglet actif de la barre (20.1.1.36 : texte indigo sur la barre blanche, sans pastille)'], ['exchange', '.mq-top .mq-link', 'lien « Max »'], ['exchange', '#sw-out', 'montant reçu'], ['wallet', '.omx-sh button', 'lien « Voir tout »'], ['profile', '.px-chip.id .ltr', 'identifiant Amvora']];
   for (const [scr, sel, name] of TXT) await ok('texte d’accent lisible (≥ 4,5) : ' + name, async () => {
     await go(page, scr);
-    const r = await page.evaluate(([s, dark]) => { const { rgb, cr } = window.__A; const e = document.querySelector('.screen.active ' + s); if (!e) return { missing: true };
+    const r = await page.evaluate(([s, dark]) => { const { rgb, cr } = window.__A; const e = document.querySelector('.screen.active ' + s) || document.querySelector(s); if (!e) return { missing: true };
       const c = rgb(getComputedStyle(e).color); const bgs = dark ? [[30, 36, 50]] : [[255, 255, 255], [238, 243, 255]]; return { worst: Math.min(...bgs.map(b => cr(c, b))), c: getComputedStyle(e).color }; }, [sel, theme === 'dark']);
     assert.ok(!r.missing, 'introuvable : ' + sel); assert.ok(r.worst >= 4.5, 'contraste ' + r.worst.toFixed(2) + ' (' + r.c + ')');
   });
@@ -115,7 +114,7 @@ for (const theme of ['dark', 'light']){
     }, png);
   };
   const textOf = (sel) => page.evaluate(s => { const { rgb } = window.__A; const e = document.querySelector('.screen.active ' + s); return e ? rgb(getComputedStyle(e).color) : null; }, sel);
-  const ROWS = [['home', '.mq-asset', '.mq-n b', '.mq-n span', 'actif de l’accueil'], ['wallet', '.omx-row', '.omx-rn b', '.omx-rn small', 'ligne du portefeuille'], ['markets', '.omx-row', '.omx-rn b', '.omx-rn small', 'ligne des marchés']];
+  const ROWS = [['crypto', '.mq-asset', '.mq-n b', '.mq-n span', 'actif de l’accueil crypto (20.1.1.36 : zone crypto à part)'], ['wallet', '.omx-row', '.omx-rn b', '.omx-rn small', 'ligne du portefeuille'], ['markets', '.omx-row', '.omx-rn b', '.omx-rn small', 'ligne des marchés']];
   console.log('\n[sombre : lisibilité sur l’image]');
   for (const [scr, rowSel, t1, t2, name] of ROWS) await ok('texte lisible sur le pire fond : ' + name, async () => {
     await go(page, scr);

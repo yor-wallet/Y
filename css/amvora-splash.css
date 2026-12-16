@@ -1,31 +1,23 @@
-/* 20.1.1.25 — écran d'ouverture autour du SYMBOLE du logo officiel (20.1.1.27 : la tuile arrondie est réservée à l'icône ; les trois pièces du symbole s'assemblent, css/amvora-appicon.css) (demande du propriétaire : « rendre encore plus présentable mon app à l'ouverture »).
-   Fond nuit, halo aux deux couleurs du logo (violet #5B45D6 → turquoise #1EC6AE), la tuile arrive sur un ressort, le symbole s'y pose, un reflet la traverse,
-   deux ondes s'en échappent ; puis le nom, un filet et le proverbe (chiffres 0000 et barre retirés en 20.1.1.27 à la demande du propriétaire). 2D à plat : aucune ombre portée. Mouvement réduit : tout est immobile. */
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background:radial-gradient(110% 60% at 50% 4%,rgba(91,69,214,.40),transparent 64%),radial-gradient(90% 50% at 88% 98%,rgba(30,198,174,.20),transparent 70%),radial-gradient(80% 46% at 6% 92%,rgba(91,69,214,.22),transparent 70%),#070A13!important}
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash .amsp{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 24px;margin-top:-6vh}
-#splash .amsp-halo{position:absolute;left:50%;top:100px;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;background:conic-gradient(from 210deg,rgba(91,69,214,.34),rgba(30,198,174,.26),rgba(91,69,214,.34));-webkit-mask:radial-gradient(closest-side,#000,rgba(0,0,0,.35) 52%,transparent);mask:radial-gradient(closest-side,#000,rgba(0,0,0,.35) 52%,transparent);pointer-events:none}
-#splash .amsp-icon{position:relative;display:grid;place-items:center;width:200px;height:200px;margin-bottom:-6px}
-#splash .amsp-wave{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(64,190,200,.55);opacity:0;pointer-events:none}
-#splash .amsp-name{font:700 22px/1 'Sora','Inter',-apple-system,'Segoe UI',sans-serif;letter-spacing:.34em;margin-inline-end:-.34em;color:#F3F6FF;background:linear-gradient(90deg,#B9B1FF,#FFFFFF 45%,#8FF0E0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-#splash .amsp-quote{margin:0;font:600 22px/1.5 'Amvora Arabic','Tajawal','Noto Naskh Arabic','Geeza Pro',serif;color:#EAF1FF;letter-spacing:0;display:flex;align-items:flex-start;gap:6px}
+/* 20.1.1.36 — écran d'ouverture neuf (demande du propriétaire du 16/12/2026 : « change-moi totalement l'animation à l'ouverture »).
+   Plein écran indigo (couleur d'OMPay mesurée, #2D12EA ; aplat en dégradé diagonal 135°, 2D à plat), le symbole du logo en BLANC se lève dans
+   un anneau qui s'ouvre, puis le nom AMVORA arrive lettre par lettre. Plus de proverbe ni de filet (« tout commentaire dans les pages d'ouverture
+   est supprimé »). Aucune ombre. Mouvement réduit : tout est immobile, dans son état final. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background-color:#2D12EA!important;background-image:linear-gradient(135deg,#3B22F5 0%,#2D12EA 52%,#2410C4 100%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash .amsp{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px;padding:0 24px;margin-top:-4vh}
+#splash .amsp-stage{position:relative;display:grid;place-items:center;width:188px;height:188px}
+#splash .amsp-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.26);pointer-events:none}
+#splash .amsp-ring2{inset:-26px;border-color:rgba(255,255,255,.12)}
+@P #splash .amsp-sym .amv-sym-p{background:#FFFFFF!important;animation:none!important}
+@P #splash .amsp-sym .amv-sym-shine{display:none!important}
+#splash .amsp-name{display:flex;gap:.36em;font:700 21px/1 'Sora','Inter',-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:#FFFFFF}
+#splash .amsp-name b{display:inline-block;font:inherit}
 @media (prefers-reduced-motion:no-preference){
-  #splash .amsp-halo{animation:amspHalo 9s linear infinite}
-  #splash .amsp-wave{animation:amspWave 1.6s cubic-bezier(.2,.7,.2,1) .7s forwards}
-  #splash .amsp-wave2{animation-delay:1.05s}
-  #splash .amsp-name{opacity:0;letter-spacing:.9em;animation:amspName .9s cubic-bezier(.2,.9,.25,1) .7s forwards}
-  #splash .amsp-quote{opacity:0;transform:translateY(12px);animation:amspIn .6s cubic-bezier(.2,.9,.25,1) .95s forwards}
+  #splash .amsp-ring{animation:amspRing .9s cubic-bezier(.2,.9,.25,1) .05s both}
+  #splash .amsp-ring2{animation:amspRing 1.1s cubic-bezier(.2,.9,.25,1) .18s both,amspBreath 3.2s ease-in-out 1.3s infinite}
+  #splash .amsp-sym{animation:amspRise .8s cubic-bezier(.2,1.05,.3,1) .1s both}
+  #splash .amsp-name b{animation:amspLetter .55s cubic-bezier(.2,.9,.25,1) calc(.5s + var(--i) * .06s) both}
 }
-@keyframes amspIn{to{opacity:1;transform:none}}
-@keyframes amspName{to{opacity:1;letter-spacing:.34em}}
-@keyframes amspWave{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.75)}}
-@keyframes amspHalo{to{transform:rotate(1turn)}}
-
-/* 20.1.1.27 — filet en dégradé qui se trace entre le nom et le proverbe (ornement, pas une barre de chargement) */
-#splash .amsp-rule{display:block;width:56px;height:2px;border-radius:1px;background:linear-gradient(90deg,transparent,#7A66FF 30%,#2BE0C6 70%,transparent)}
-@P #splash .amsp-sym .amv-sym-p{background-image:linear-gradient(135deg,#8C7BFF 0%,#4C8CF5 25%,#2BE0C6 50%,#4C8CF5 75%,#8C7BFF 100%)!important}
-@media (prefers-reduced-motion:no-preference){
-  #splash .amsp-rule{transform:scaleX(0);animation:amspRule .8s cubic-bezier(.2,.9,.25,1) 1.05s forwards}
-  #splash .amsp-sym{animation:amspFloat 5s ease-in-out 1.6s infinite}
-}
-@keyframes amspRule{to{transform:scaleX(1)}}
-@keyframes amspFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes amspRing{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@keyframes amspBreath{0%,100%{transform:none;opacity:1}50%{transform:scale(1.05);opacity:.55}}
+@keyframes amspRise{from{opacity:0;transform:translateY(22px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes amspLetter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

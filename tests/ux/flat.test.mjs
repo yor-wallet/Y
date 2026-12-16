@@ -11,14 +11,14 @@ const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { fai
 const wait = ms => new Promise(r => setTimeout(r, ms));
 /* kind : 'line' = filet fin obligatoire ; 'fill' = aplat (dégradé en diagonale ou couleur pleine) */
 const SURFACES = [
-  ['home', '#home .mq-balance', 'fill'], ['home', '#home .mq-asset', 'line'], ['home', '#home .am-circ', 'line'], ['home', '#home .am-bell', 'line'],
-  ['home', '#bottom-nav .nav-dock', 'line'], ['home', '#bottom-nav .nav-item[aria-current="page"]', 'fill'],
+  ['crypto', '#crypto .mq-balance', 'fill'], ['crypto', '#crypto .mq-asset', 'line'], ['crypto', '#crypto .am-circ', 'line'], ['crypto', '#crypto .am-bell', 'line'],
+  ['home', '#bottom-nav .nav-dock', 'line'], ['home', '#home .om-card', 'line'], ['home', '#home .om-hero', 'fill'],   /* 20.1.1.36 : onglet actif sans pastille (OMPay) ; carte crypto à filet, bandeau indigo en aplat */
   ['markets', '#markets .omx-card', 'line'], ['markets', '#markets .mk-tile', 'line'],
   ['account', '#account .kg', 'line'], ['exchange', '#sw-go', 'fill'],
 ];
-const SWEEP = ['home', 'markets', 'exchange', 'wallet', 'account', 'spot', 'networks', 'history', 'notifications'];
+const SWEEP = ['home', 'crypto', 'transfers', 'markets', 'exchange', 'wallet', 'account', 'spot', 'networks', 'history', 'notifications'];
 for (const theme of ['light', 'dark']){
-  const { page } = await openApp(browser, url, { theme, lang: 'en' });
+  const { page } = await openApp(browser, url, { start: 'crypto', theme, lang: 'en' });
   console.log('\n[' + theme + ']');
   await ok('2D : aucune ombre ni biseau sur les surfaces, les boutons et la barre d’onglets ; un filet fin ou un aplat en diagonale à la place', async () => {
     for (const [scr, sel, kind] of SURFACES){
@@ -71,10 +71,10 @@ for (const theme of ['light', 'dark']){
     assert.equal(bad.length, 0, bad.slice(0, 4).join(' | '));
   });
   await ok('2D : rien ne s’incline au toucher', async () => {
-    await page.evaluate(() => R.go('home', { force: true })); await wait(700);
-    const b = await page.locator('#home .mq-asset').first().boundingBox();
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(700);
+    const b = await page.locator('#crypto .mq-asset').first().boundingBox();
     await page.mouse.move(b.x + 6, b.y + 6); await page.mouse.down(); await wait(400);
-    const m = await page.evaluate(() => { const t = getComputedStyle(document.querySelector('#home .mq-asset')).transform; return t === 'none' ? null : new DOMMatrix(t).is2D; });
+    const m = await page.evaluate(() => { const t = getComputedStyle(document.querySelector('#crypto .mq-asset')).transform; return t === 'none' ? null : new DOMMatrix(t).is2D; });
     await page.mouse.up();
     assert.ok(m === null || m === true, 'a 3D transform is applied');
   });

@@ -4,7 +4,7 @@
    CONFIG / CURRENCIES / COUNTRIES / CRYPTO / NETWORKS / BANKS
    ============================================================ */
 const CONFIG = Object.freeze({
-  APP:{ name:'Amvora', version:'20.1.1.35', schema:16, defaultLang:'en', defaultTheme:'light' },
+  APP:{ name:'Amvora', version:'20.1.1.36', schema:16, defaultLang:'en', defaultTheme:'light' },
   FEES:{ INTERNATIONAL:{ flatOMR:0 }, LOCAL:{ flat:0 },   /* 12.12.0 : AUCUN frais sur les transferts d'argent (le serveur débite le montant seul) */
     MOBILE_MONEY_PCT:0.01, CRYPTO_TRADE_PCT:0.005, CRYPTO_SWAP_PCT:0.003, CRYPTO_TO_BANK_PCT:0.015 },
   PUSH:{ vapidPublicKey:'BFRA_csXTUfSX06fZNTpqIlevcKO9jnrMOu5B6IJx-xTDj_78r-ZJXOfqfleGlK2OsLzkBRLnjAFjyVG3xg8yCs' },   /* 12.13.0 : clé PUBLIQUE VAPID des notifications push (la clé privée n'existe que sur le serveur) */
@@ -24,7 +24,7 @@ const FEATURES = Object.freeze({ crypto: false,
      (app_private 'orange_mali_manual'); for Côte d'Ivoire intl_send runs the demonstration engine, so a transfer would be debited and never paid. Turn on only once the
      server has the same manual payout mode for CI (see supabase/proposals/orange_money_ci_manual.md). */
   orangeMoneyCI: false });
-const CRYPTO_SCREEN_RE = /^(crypto(-|$)|chain$|banks(-|$))/;
+const CRYPTO_SCREEN_RE = /^(crypto-|chain$|banks(-|$))/;   /* 20.1.1.36 : « crypto » seul = accueil de la zone crypto (omx.js), toujours ouvert */
 
 const CURRENCY_DEF = Object.freeze({
   OMR:{ code:'OMR', name:'Omani Rial', decimals:3, scale:1000 },

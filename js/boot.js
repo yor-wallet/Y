@@ -20,7 +20,7 @@ function bootFails(delta){
 /* Raccourcis de l'icône (« Envoyer », « Cartes », « Historique ») : le lien d'ouverture est lu AVANT que le routeur ne réécrive l'adresse ;
    l'écran demandé s'ouvre une fois le compte ouvert (et le code saisi), par-dessus l'accueil. Liste blanche : jamais d'écran sensible ou d'étape au milieu d'un parcours. */
 const LAUNCH_HASH = (() => { try { return location.hash || ''; } catch(e){ return ''; } })();
-const DEEP_OK = ['wallet', 'markets', 'spot', 'deposit', 'withdraw', 'exchange', 'history', 'notifications', 'profile', 'settings', 'services', 'account'].concat(FEATURES.crypto ? ['crypto'] : []);
+const DEEP_OK = ['wallet', 'markets', 'spot', 'deposit', 'withdraw', 'exchange', 'history', 'notifications', 'profile', 'settings', 'services', 'account', 'crypto', 'svc'];   /* 20.1.1.36 : « crypto » = accueil de la zone crypto (plus lié à FEATURES.crypto), « svc » = Paiements */
 let _deepUsed = false;
 function openHome(){
   R.go('home', { reset:true, force:true });
@@ -56,7 +56,7 @@ function healServiceWorker(){
    20.9.9 se fiait à « le nouveau service worker vient de prendre la main » : à la première ouverture après une mise en ligne, la
    page, chargée du réseau donc déjà à jour, se rechargeait toute seule juste après la saisie du code (« il se recharge »). */
 const AppUpdate = (() => {
-  const SAFE = ['home', 'wallet', 'history', 'telecom', 'markets', 'notifications', 'profile', 'settings', 'account', 'services', 'crypto', 'login'];
+  const SAFE = ['home', 'wallet', 'history', 'telecom', 'markets', 'notifications', 'profile', 'settings', 'account', 'services', 'crypto', 'login', 'transfers', 'svc'];
   const KEY = 'fp.upd', GAP = 120000, LATE = 6000;
   let pending = false, reloading = false, armed = false, busy = false;
   function safe(){

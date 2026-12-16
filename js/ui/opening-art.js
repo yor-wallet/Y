@@ -25,13 +25,14 @@ const OpeningArt = (() => {
      20.1.1.25 — le logo OFFICIEL de l'icône (fourni par le propriétaire) ouvre l'application : la tuile au dégradé violet → turquoise arrive sur un ressort,
      le symbole blanc s'y pose, un reflet la traverse, une onde s'en échappe, puis le nom AMVORA. Tuile et symbole sont deux images
      (assets/brand/amvora-app-tile.webp, amvora-glyph.webp, générées par brand/make_app_icon.py depuis le logo du propriétaire). */
+  /* 20.1.1.36 — ouverture neuve (demande du propriétaire du 16/12/2026 : « change-moi totalement l'animation à l'ouverture » ; « tout commentaire
+     dans les pages d'ouverture est supprimé ») : plein écran indigo (OMPay #2D12EA), le symbole blanc se lève dans un anneau qui s'ouvre,
+     puis AMVORA lettre par lettre. Aucun texte d'accompagnement (le proverbe est retiré). css/amvora-splash.css ; mouvement réduit : immobile. */
   function splash(){
-    return '<div class="amsp" role="img" aria-label="Amvora">' +
-      '<div class="amsp-halo" aria-hidden="true"></div>' +
-      '<div class="amsp-icon" aria-hidden="true"><i class="amsp-wave"></i><i class="amsp-wave amsp-wave2"></i>' + appSymbol(150, 'amv-sym-play amsp-sym') + '</div>' +
-      '<div class="amsp-name" dir="ltr" aria-hidden="true">AMVORA</div>' +
-      '<i class="amsp-rule" aria-hidden="true"></i>' +
-      '<p class="amsp-quote" lang="ar" dir="rtl" aria-hidden="true">خيرُ البِرِّ عاجِلُه</p></div>';   /* 20.1.1.27 : plus de chiffres 0000 ni de barre (demande du propriétaire) */
+    const letters = 'AMVORA'.split('').map((c, i) => '<b style="--i:' + i + '">' + c + '</b>').join('');
+    return '<div class="amsp amsp-om" role="img" aria-label="Amvora">' +
+      '<div class="amsp-stage" aria-hidden="true"><i class="amsp-ring"></i><i class="amsp-ring amsp-ring2"></i>' + appSymbol(124, 'amsp-sym') + '</div>' +
+      '<div class="amsp-name" dir="ltr" aria-hidden="true">' + letters + '</div></div>';
   }
 
   /* ---------- the four illustrations (viewBox 320 x 260) ---------- */

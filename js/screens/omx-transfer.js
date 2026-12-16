@@ -193,17 +193,23 @@ const AdminTransfer = (() => {
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('at.country')) + '</h2></div><div class="xp-countries" role="group" aria-label="' + escapeHtml(t('at.country')) + '">' + chips + '</div></section>' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('at.service')) + '</h2></div><div class="xp-grid" role="group" aria-label="' + escapeHtml(t('at.service')) + '">' + tiles + '</div></section></div>';
   }
-  /* step 2 (screenshot « إرسال »): the number and the saved name on top, the amount in big, then « Transfer » */
+  /* step 2 — 20.1.1.36 : à l'identique de l'écran du montant d'OMPay (capture du propriétaire, 16/12/2026) : rond blanc aux deux premiers chiffres,
+     numéro en gras, nom masqué, grand montant avec le symbole du rial, « Mon portefeuille » = le vrai solde OMR disponible, puis la grande barre
+     indigo (glisser pour confirmer, demande du 09/12/2026, à la place du bouton « Envoyer »). Pas de « note » : le serveur n'en garde pas. */
   function renderAmt() {
     const f = S.f, svc = svcOf(), ch = kindOf(svc), c = countryOf(f.country), { key } = idOf();
-    const show = ch === 'NUMBER' ? phoneShow(c.iso, key) : key;
-    return top(t('at.title')) + '<div class="screen-body omx-page wd-form at-amtp">' +
-      '<section class="at-head" aria-live="polite"><span class="rc-av at-av" aria-hidden="true">' + escapeHtml(Recipient.initials(f.name)) + '</span><b class="at-hnum ltr" dir="ltr">' + escapeHtml(show) + '</b><span class="at-hname" dir="ltr">' + escapeHtml(maskName(f.name)) + '</span>' +
-        '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(svc && !svc.generic ? nm(svc) : nm(c)) + '</span></section>' +
-      '<section class="omx-card wd-amt at-amt"><label for="at-amt" class="sr-only">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in at-big ltr" dir="ltr"><span class="at-cur">OMR</span><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0.000" value="' + escapeHtml(f.amount || '') + '"></div>' +
+    const show = ch === 'NUMBER' ? '+' + key : key;
+    const loc = ch === 'NUMBER' ? (c.iso === 'OM' ? key.slice(3) : key.slice(String(c.dial).length)) : '';
+    const av = ch === 'NUMBER' && loc ? loc.slice(0, 2) : Recipient.initials(f.name);
+    const acc = (Runtime.accounts || []).find(a => String(a.currency || '').toUpperCase() === 'OMR'), avail = acc ? Number(acc.availableBalance != null ? acc.availableBalance : acc.balance) || 0 : null;
+    return top('') + '<div class="screen-body omx-page wd-form at-amtp at-om-amtp">' +
+      '<section class="at-head" aria-live="polite"><span class="at-om-av" aria-hidden="true">' + escapeHtml(av) + '</span><b class="at-hnum ltr" dir="ltr">' + escapeHtml(show) + '</b><span class="at-hname" dir="ltr">' + escapeHtml(maskName(f.name)) + '</span>' +
+        (svc && !svc.generic ? '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(nm(svc)) + '</span>' : (c.iso !== 'OM' ? '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(nm(c)) + '</span>' : '')) + '</section>' +
+      '<section class="wd-amt at-amt at-om-amt"><label for="at-amt" class="sr-only">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in at-big ltr" dir="ltr"><span class="rv-cur at-cur" data-cur="OMR">OMR</span><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0.000" value="' + escapeHtml(f.amount || '') + '"></div>' +
+        (avail != null ? '<span class="at-om-wal">' + icon('wallet', 16) + '<span>' + escapeHtml(t('om.myWallet')) + '</span><b class="ltr" dir="ltr">' + moneyHtml(omr(avail)) + '</b></span>' : '') +
         '<div class="tp-chips at-chips" role="group" aria-label="' + escapeHtml(t('at.amount')) + '">' + [5, 10, 20, 50, 100].map(a => '<button type="button" class="chip" data-at-amt="' + a + '">' + a + '</button>').join('') + '</div><p class="wd-err" id="at-e-amt" role="alert"></p><p class="wd-err" id="at-e-phone" role="alert"></p></section>' +
       SlideConfirm.html('at-go', t('sc.transfer'), t('sc.run')) +   /* 20.1.1.28 : glisser pour confirmer */
-      '<button type="button" class="btn btn-secondary btn-block" data-at-back>' + escapeHtml(t('at.change')) + '</button></div>';
+      '<button type="button" class="at-om-chg" data-at-back>' + escapeHtml(t('at.change')) + '</button></div>';
   }
 
   async function send(btn) {
@@ -242,13 +248,15 @@ const AdminTransfer = (() => {
       const d = res.data; S.idem = '';
       S.done = { review, id: d.transaction_id, reference: d.reference, at: Date.now() };
       try { UIKit.haptic('success'); } catch (x) {}
+      /* 20.1.1.36 — bannière façon iOS : montant + numéro, seulement après la réponse confirmée du serveur */
+      try { if (typeof OMBanner !== 'undefined') OMBanner.show({ title: t('om.sentT'), body: omr(review.amount) + ' · ' + (bank ? (acc || '') : '+' + p) + (name ? ' · ' + maskName(name) : '') }); } catch (x) {}
       S.f = { country: f.country, svc: S.f.svc }; S.step = 'num';
       Promise.resolve().then(() => AuthEngine.hydrateRuntime()).catch(() => {});      /* the receipt shows at once; the lists refresh behind it */
     }
     R.go('admin-transfer-done', { reset: true });
   }
 
-  /* 20.1.1.35 — écran final sur le modèle du reçu OMPay (capture du propriétaire, 15/12/2026) : partage en haut, grand rond vert coché,
+  /* 20.1.1.35 — écran final sur le modèle du reçu OMPay (capture du propriétaire, 15/12/2026) : partage en haut, coche (20.1.1.36 : sans rond vert ni animation),
      « Envoyé à » (numéro + nom masqué), carte des détails en lignes, marque, gros bouton « Terminé ». Uniquement des valeurs réelles :
      pas de ligne « frais » ni « TVA » (ce transfert n'en a pas côté serveur) ; pas de bouton « enregistrer le bénéficiaire »
      (rien ne part sans bénéficiaire déjà enregistré) : à la place, la mention vraie « Dans vos bénéficiaires ». */
@@ -256,13 +264,11 @@ const AdminTransfer = (() => {
     const d = S.done; if (!d) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const r = d.review || {}, ok = !d.error, bank = r.ch === 'BANK';
     const to = bank ? (r.account || '') : phoneShow(r.country, r.phone);
-    const g = ok ? '<circle class="om-face" cx="40" cy="40" r="38"/><path class="om-mark" pathLength="1" d="M24 41l11 11 21-23"/>'
-                 : '<circle class="om-face" cx="40" cy="40" r="38"/><path class="om-mark" pathLength="1" d="M28 28l24 24M52 28L28 52"/>';
     const row = (k, v, cls) => '<div><dt>' + escapeHtml(k) + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + escapeHtml(v) + '</dd></div>';
     let when = ''; try { when = new Date(d.at || Date.now()).toLocaleString(lang() === 'ar' ? 'ar-OM' : lang() === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) {}
     return '<div class="screen-body at-done at-om' + (ok ? ' ok' : ' ko') + '">' +
       '<div class="at-om-bar">' + (ok ? '<button type="button" class="at-om-share" data-at="share" aria-label="' + escapeHtml(t('at.share')) + '">' + icon('share', 24) + '</button>' : '') + '</div>' +
-      '<div class="at-om-badge" aria-hidden="true"><svg viewBox="0 0 80 80" width="104" height="104">' + g + '</svg></div>' +
+      '<div class="at-om-mark" aria-hidden="true">' + icon(ok ? 'check' : 'close', 30) + '</div>' +      /* 20.1.1.36 : plus de rond vert ni d'animation (demande du propriétaire) */
       '<h2 class="at-st" aria-live="polite">' + escapeHtml(ok ? t('at.ok') : t('at.ko')) + '</h2>' +
       '<div class="at-om-amt ltr">' + escapeHtml(omr(r.amount)) + '</div>' +
       (ok ? '<p class="at-om-lbl">' + escapeHtml(t('at.sentTo')) + '</p>' +
@@ -311,7 +317,9 @@ const AdminTransfer = (() => {
     const nx = document.getElementById('at-next'); if (nx) nx.onclick = () => next();
     const am = document.getElementById('at-amt');
     if (am) {
-      am.oninput = () => { Recipient.amountInput(am); S.f.amount = am.value; chipsOn(); const e = document.getElementById('at-e-amt'); if (e) e.textContent = ''; };
+      const fit = () => { if (am.closest('.at-om-amtp')) am.style.width = Math.max(4.2, String(am.value || am.placeholder || '').length + .6) + 'ch'; };   /* 20.1.1.36 : le montant reste centré avec le symbole */
+      am.oninput = () => { Recipient.amountInput(am); S.f.amount = am.value; chipsOn(); fit(); const e = document.getElementById('at-e-amt'); if (e) e.textContent = ''; };
+      fit();
       am.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (go) send(go); } };
       chipsOn();
       if (S.step === 'amt' && !am.value) { try { am.focus({ preventScroll: true }); } catch (e) {} }
@@ -334,7 +342,7 @@ const AdminTransfer = (() => {
     if (bn) { S.f.phone = bn.getAttribute('data-at-ben'); const i = document.getElementById('at-phone'); if (i) i.value = S.f.phone; paintWho(); return; }
     if (q('#admin-transfer [data-at-back]')) { S.step = 'num'; R.go('admin-transfer', { force: true }); return; }
     const am = q('#admin-transfer [data-at-amt]');
-    if (am) { S.f.amount = am.getAttribute('data-at-amt'); const i = document.getElementById('at-amt'); if (i) i.value = S.f.amount; const e = document.getElementById('at-e-amt'); if (e) e.textContent = ''; chipsOn(); try { UIKit.haptic('tap'); } catch (x) {} return; }
+    if (am) { S.f.amount = am.getAttribute('data-at-amt'); const i = document.getElementById('at-amt'); if (i) { i.value = S.f.amount; if (i.closest('.at-om-amtp')) i.style.width = Math.max(4.2, i.value.length + .6) + 'ch'; } const e = document.getElementById('at-e-amt'); if (e) e.textContent = ''; chipsOn(); try { UIKit.haptic('tap'); } catch (x) {} return; }
     const cl = q('#admin-transfer [data-at-clr]');
     if (cl) { S.f.phone = ''; const i = document.getElementById('at-phone'); if (i) { i.value = ''; try { i.focus(); } catch (x) {} } paintWho(); return; }
     const b = q('#admin-transfer-done [data-at]'); if (!b) return;
@@ -354,5 +362,5 @@ const AdminTransfer = (() => {
   }
   R.register({ 'admin-transfer': renderForm, 'admin-transfer-pick': renderPick, 'admin-transfer-done': renderDone, transfers: renderTransfers });
   R.on(info => { try { bind(info); } catch (e) { console.error('[admin-transfer]', e); } });
-  return { phoneOf, state: S, countries, servicesOf };
+  return { phoneOf, state: S, countries, servicesOf, logoHtml };
 })();

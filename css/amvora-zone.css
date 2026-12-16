@@ -1,0 +1,192 @@
+/* 20.1.1.36 — Refonte « OMPay » (demande du propriétaire du 16/12/2026 : « applique à l'identique ces images ») : accueil, Transferts,
+   feuille « Nouveau transfert local », écran du montant, menu du bas en barre blanche flottante, bannière de confirmation.
+   Jetons --n-* de css/amvora-26.css (indigo OMPay #2D12EA, page #F2F1F6, cartes blanches ; sombre noir / #121214).
+   2D à plat : aucune ombre portée, filets de 1 px, aplats ou dégradés diagonaux 135°. Mouvement réduit : aucune animation.
+   js/screens/om-home.js (accueil, Transferts, feuille, bannière), js/screens/omx-transfer.js (montant, écran final), js/features/v12.js (menus). */
+/* police : latin (SF / Inter) ; arabe = Readex Pro (« Amvora Arabic », 20.1.1.27) — une seule variable pour tout l'écran */
+@P{--om-f:var(--ap-sans,-apple-system,'Inter',sans-serif)}
+@P[dir="rtl"]{--om-f:var(--ap-sans-ar,'Amvora Arabic',sans-serif)}
+
+
+/* ---------- accueil ---------- */
+@P #home .screen-body.om-home{padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))!important;margin:0!important;max-width:none!important;background:var(--n-bg)!important}
+@P #home .om-hero{position:relative;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px 76px;
+  background-color:#2D12EA;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='330' viewBox='0 0 390 330'%3E%3Cg fill='%23fff'%3E%3Cpath opacity='.06' d='M250 -40 410 120 250 280 90 120z'/%3E%3Cpath opacity='.05' d='M330 70 460 200 330 330 200 200z'/%3E%3Cpath opacity='.045' d='M40 120 150 230 40 340 -70 230z'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%);
+  background-size:100% 100%,100% 100%;background-repeat:no-repeat}
+@P #home .om-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+@P #home .om-hello{margin:0!important;font:600 19px/1.25 var(--om-f)!important;color:#fff!important;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P[dir="rtl"] #home .om-hello{font-family:var(--om-f)!important}
+@P #home .om-bell{position:relative;display:grid;place-items:center;width:42px;height:42px;flex:none;margin:0;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:#fff!important}
+@P #home .om-bell svg{width:24px;height:24px}
+@P #home .om-bell .om-dot{position:absolute;top:8px;inset-inline-end:9px;width:9px;height:9px;border-radius:50%;background:#FF3B30;border:2px solid #2D12EA;box-sizing:content-box}
+@P #home .om-bal{margin-top:20px}
+@P #home .om-bal-l{display:block;font:500 13px/1.2 var(--om-f);color:rgba(255,255,255,.78)}
+@P #home .om-bal-r{display:flex;align-items:center;gap:10px;margin-top:6px}
+@P #home .om-bal-v{display:inline-flex;align-items:center;font:700 31px/1.1 var(--om-f)!important;color:#fff!important;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+@P #home .om-bal-v .rv-cur[data-cur="OMR"]{color:#fff!important;font-size:.7em!important;margin-inline-end:.3em}
+@P #home .om-dots{letter-spacing:.14em;font-size:.86em}
+@P #home .om-eye{display:grid;place-items:center;width:38px;height:38px;margin:0;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:rgba(255,255,255,.9)!important}
+@P #home .om-acts{display:flex;align-items:center;margin-top:26px}
+@P #home .om-act{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;padding:6px 0;border:0!important;background:transparent!important;color:#fff!important;
+  font:600 13px/1.2 var(--om-f)!important;min-width:0}
+@P[dir="rtl"] #home .om-act{font-family:var(--om-f)!important}
+@P #home .om-act-ic{display:grid;place-items:center;width:30px;height:30px}
+@P #home .om-act-ic svg{width:25px;height:25px}
+@P[dir="rtl"] #home .om-act-ic svg{scale:-1 1}
+@P #home .om-sep{flex:none;width:1px;height:34px;background:rgba(255,255,255,.24)}
+@P #home .om-card{position:relative;z-index:1;display:flex;align-items:center;gap:14px;width:auto;margin:-54px 16px 0;padding:16px;text-align:start;
+  border-radius:20px;border:1px solid var(--n-line)!important;background:var(--n-s1)!important;color:var(--n-t1)!important}
+@P #home .om-card-ic{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:var(--n-soft)}
+@P #home .om-card-tx{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-width:0}
+@P #home .om-card-tx b{font:600 15px/1.25 var(--om-f);color:var(--n-t1)}
+@P[dir="rtl"] #home .om-card-tx b{font-family:var(--om-f)}
+@P #home .om-card-v{font:700 21px/1.15 var(--om-f);color:var(--n-t1);font-variant-numeric:tabular-nums;text-align:start}
+@P[dir="rtl"] #home .om-card-v{text-align:end}
+@P #home .om-card-go{color:var(--n-t3);display:inline-flex}
+@P #home .om-sec{margin:24px 16px 0}
+
+/* ---------- titres de section, transferts récents ---------- */
+@P :is(#home,#transfers) .om-sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+@P :is(#home,#transfers) .om-sh h2{margin:0!important;font:700 17px/1.25 var(--om-f)!important;color:var(--n-t1)!important;letter-spacing:-.01em}
+@P[dir="rtl"] :is(#home,#transfers) .om-sh h2{font-family:var(--om-f)!important}
+@P #home .om-link{margin:0;padding:4px 0;border:0!important;background:none!important;color:var(--n-ink)!important;font:600 14px/1.2 var(--om-f)!important}
+@P :is(#home,#transfers) .om-rc{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity}
+@P :is(#home,#transfers) .om-rc::-webkit-scrollbar{display:none}
+@P :is(#home,#transfers) .om-rc-it{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:74px;margin:0;padding:0;border:0!important;background:none!important;scroll-snap-align:start}
+@P :is(#home,#transfers) .om-av{display:grid;place-items:center;width:62px;height:62px;flex:none;border-radius:50%;border:1px solid var(--n-line)!important;background:var(--n-s1)!important;
+  color:var(--n-ink)!important;font:700 19px/1 var(--om-f)!important;font-variant-numeric:tabular-nums}
+@P :is(#home,#transfers) .om-rc-it small{display:block;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1.2 var(--om-f);color:var(--n-t2)}
+
+/* ---------- « Nouveautés » : les vrais services, en cartes ---------- */
+@P #home .sv-strip.om-news{display:flex!important;gap:12px!important;overflow-x:auto!important;scrollbar-width:none;margin:0 -16px!important;padding:2px 16px 6px!important;scroll-snap-type:x proximity;scroll-padding-inline:16px}   /* sans cette marge, l'aimantation décale la rangée de 16 px au toucher (l'appui s'éteignait) */
+@P #home .sv-strip.om-news::-webkit-scrollbar{display:none}
+@P #home .om-news .sv-chip.om-nw{flex:none!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;gap:4px!important;
+  width:150px!important;min-height:136px!important;margin:0!important;padding:14px!important;border-radius:20px!important;border:1px solid var(--n-line)!important;background:var(--n-s1)!important;
+  color:var(--n-t1)!important;text-align:start!important;scroll-snap-align:start;box-shadow:none!important}
+@P #home .om-news .sv-chip.om-nw:first-child{background:linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%)!important;border-color:transparent!important;color:#fff!important}
+@P #home .om-news .sv-chip.om-nw .sv-logo{margin:0 0 auto!important;width:52px!important;height:52px!important;border-radius:14px!important}
+@P #home .om-news .sv-chip.om-nw small{font:500 12px/1.2 var(--om-f)!important;color:var(--n-t3)!important;margin-top:12px!important}
+@P #home .om-news .sv-chip.om-nw:first-child small{color:rgba(255,255,255,.78)!important}
+@P #home .om-news .sv-chip.om-nw > span:last-child{font:700 15px/1.2 var(--om-f)!important;color:inherit!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- Transferts ---------- */
+@P #transfers .om-ttl{display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 8px}
+@P #transfers .om-ttl h1{margin:0!important;font:600 17px/1.3 var(--om-f)!important;color:var(--n-t1)!important}
+@P[dir="rtl"] #transfers .om-ttl h1{font-family:var(--om-f)!important}
+@P #transfers .screen-body.om-tf{padding:8px 16px calc(118px + env(safe-area-inset-bottom,0px))!important;max-width:640px;margin:0 auto}
+@P #transfers .om-search{display:flex;align-items:center;gap:10px;height:48px;margin:0 0 22px;padding:0 14px;border-radius:14px;border:1px solid var(--n-line)!important;background:var(--n-s1)!important;color:var(--n-t3)}
+@P #transfers .om-search input{flex:1 1 auto;min-width:0;height:100%;margin:0;padding:0;border:0!important;outline:0;background:transparent!important;color:var(--n-t1)!important;font:400 15px/1.2 var(--om-f)!important}
+@P #transfers .om-search input::-webkit-search-cancel-button{-webkit-appearance:none}
+@P #transfers .om-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 26px}
+@P #transfers .om-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:122px;margin:0;padding:16px;text-align:start;border-radius:20px;font-family:inherit}
+@P #transfers .om-tile-i{border:0!important;background:linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%)!important;color:#fff!important}
+@P #transfers .om-tile-l{border:1px solid var(--n-line)!important;background:var(--n-s1)!important;color:var(--n-t1)!important}
+@P #transfers .om-tile-ic{display:grid;place-items:center;width:42px;height:42px;margin-bottom:auto;border-radius:12px}
+@P #transfers .om-tile-i .om-tile-ic{background:rgba(255,255,255,.16);color:#fff}
+@P #transfers .om-tile-l .om-tile-ic{background:var(--n-soft);color:var(--n-ink)}
+@P[dir="rtl"] #transfers .om-tile-l .om-tile-ic svg{scale:-1 1}
+@P #transfers .om-tile b{margin-top:14px;font:700 16px/1.2 var(--om-f)}
+@P #transfers .om-tile small{font:500 12px/1.3 var(--om-f);opacity:.78}
+@P[dir="rtl"] #transfers :is(.om-tile b,.om-tile small){font-family:var(--om-f)}
+@P #transfers .om-rc{margin-bottom:22px}
+@P #transfers .om-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+@P #transfers .om-chip{height:36px;margin:0;padding:0 16px;border-radius:18px;border:1px solid var(--n-line2)!important;background:var(--n-s1)!important;color:var(--n-t2)!important;
+  font:600 13px/1 var(--om-f)!important;font-variant-numeric:tabular-nums}
+@P #transfers .om-chip.on{border-color:transparent!important;background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important}
+@P #transfers .om-bens{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--n-s1);border:1px solid var(--n-line)}
+@P #transfers .om-bens:empty{display:none}
+@P #transfers :is(.om-ben,.om-add,.om-row){display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;text-align:start;border:0!important;border-radius:0;background:var(--n-s1)!important;color:var(--n-t1)!important;font-family:inherit}
+@P #transfers .om-ben + .om-ben{border-top:1px solid var(--n-line)!important}
+@P #transfers .om-ben .om-av{width:46px;height:46px;font-size:16px!important}
+@P #transfers .om-ben-tx{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-width:0}
+@P #transfers .om-ben-tx b{font:600 15px/1.25 var(--om-f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P #transfers .om-ben-tx small{font:500 13px/1.2 var(--om-f);color:var(--n-t2)}
+@P #transfers .om-ben-go{display:inline-flex;color:var(--n-t3)}
+@P #transfers .om-empty{margin:0;padding:16px;text-align:center;color:var(--n-t3);font-size:14px}
+@P #transfers :is(.om-add,.om-row){margin-top:12px;border:1px solid var(--n-line)!important;border-radius:20px;padding:14px}
+@P #transfers .om-add b{color:var(--n-ink);font:600 15px/1.2 var(--om-f)}
+@P #transfers .om-add-ic{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;border:1.5px dashed var(--n-ink);color:var(--n-ink)}
+@P #transfers .om-row b{flex:1 1 auto;font:600 15px/1.2 var(--om-f)}
+@P #transfers .om-row-ic{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;background:var(--n-soft);color:var(--n-ink)}
+@P #transfers .om-hist{margin-top:4px}
+@P #transfers .om-sh{margin-top:6px}
+@P #transfers .om-add + .om-row{margin-top:10px}
+@P #transfers .om-row + .om-sh{margin-top:26px}
+
+/* ---------- feuille « Nouveau transfert local » ---------- */
+@P .om-sheet{padding:8px 20px calc(22px + env(safe-area-inset-bottom,0px));color:var(--n-t1)}
+@P .om-sheet .om-sheet-t{margin:0 0 14px!important;text-align:center;font:700 17px/1.3 var(--om-f)!important;color:var(--n-t1)!important}
+@P .om-sheet .om-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--n-line)}
+@P .om-sheet .om-tab{position:relative;height:46px;margin:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;border:0!important;background:none!important;color:var(--n-t3)!important;font:600 15px/1 var(--om-f)!important}
+@P .om-sheet .om-tab.on{color:var(--n-t1)!important}
+@P .om-sheet .om-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:2px 2px 0 0;background:var(--n-fill-lo)}
+@P .om-sheet .om-fl{display:block;margin:20px 0 8px;font:600 14px/1.2 var(--om-f);color:var(--n-t2)}
+@P .om-sheet .om-field{display:flex;align-items:center;gap:10px;height:58px;padding:0 8px 0 14px;border-radius:14px;border:1.5px solid var(--n-fill-lo)!important;background:var(--n-s1)}
+@P .om-sheet .om-field b{font:700 17px/1 var(--om-f);color:var(--n-t1)}
+@P .om-sheet .om-field input{flex:1 1 auto;min-width:0;height:100%;margin:0;padding:0;border:0!important;outline:0;background:transparent!important;color:var(--n-t1)!important;font:500 17px/1 var(--om-f)!important;font-variant-numeric:tabular-nums}
+@P .om-sheet .om-ct{display:grid;place-items:center;width:42px;height:42px;flex:none;margin:0;padding:0;border:0!important;border-radius:12px;background:none!important;color:var(--n-ink)!important}
+@P .om-sheet .om-who{margin-top:10px}
+@P .om-sheet .om-next{display:block;width:100%;text-align:center!important;height:56px;margin:18px 0 0;padding:0;border:0!important;border-radius:16px;font:600 17px/1 var(--om-f)!important;
+  background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important}
+@P .om-sheet .om-next:disabled{background:var(--n-off)!important;color:var(--n-t3)!important}
+@P .om-sheet .om-banks{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:46vh;overflow:auto}
+@P .om-sheet .om-bank{display:flex;align-items:center;gap:10px;min-height:58px;margin:0;padding:10px;text-align:start;border-radius:14px;border:1px solid var(--n-line)!important;background:var(--n-s1)!important;color:var(--n-t1)!important;font-family:inherit}
+@P .om-sheet .om-bank b{font:600 13px/1.25 var(--om-f);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@P[dir="rtl"] .om-sheet :is(.om-tab,.om-sheet-t,.om-fl,.om-next,.om-bank b){font-family:var(--om-f)!important}
+
+/* ---------- écran du montant (OMPay) ---------- */
+@P #admin-transfer .at-om-amtp .at-head{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;margin:4px 0 20px!important;padding:0!important;border:0!important;background:none!important;text-align:center}
+@P #admin-transfer .at-om-av{display:grid;place-items:center;width:66px;height:66px;margin-bottom:6px;border-radius:50%;border:1px solid var(--n-line2);background:var(--n-s1);color:var(--n-ink);font:700 20px/1 var(--om-f);font-variant-numeric:tabular-nums}
+@P #admin-transfer .at-om-amtp .at-hnum{font:700 19px/1.2 var(--om-f)!important;color:var(--n-t1)!important;font-variant-numeric:tabular-nums}
+@P #admin-transfer .at-om-amtp .at-hname{font:500 13px/1.2 var(--om-f)!important;color:var(--n-t3)!important;letter-spacing:.02em}
+@P #admin-transfer .at-om-amtp .at-om-amt{display:flex!important;flex-direction:column!important;align-items:center!important;gap:14px!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+@P #admin-transfer .at-om-amtp .at-big{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:100%;margin:0!important;padding:0!important;border:0!important;background:none!important}
+@P #admin-transfer .at-om-amtp .at-big .rv-cur[data-cur="OMR"]{flex:none;font-size:30px!important;color:var(--n-ink)!important;margin:0!important}
+@P #admin-transfer .at-om-amtp #at-amt{flex:0 1 auto;width:5.2ch;min-width:3ch;max-width:72vw;margin:0!important;padding:0!important;border:0!important;outline:0;background:transparent!important;text-align:center;
+  font:700 46px/1.1 var(--om-f)!important;color:var(--n-t1)!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums;caret-color:var(--n-ink)}
+@P #admin-transfer .at-om-amtp #at-amt::placeholder{color:var(--n-t3)!important;opacity:1}
+@P #admin-transfer .at-om-wal{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;border:1px solid var(--n-line);background:var(--n-s1);color:var(--n-t2);font:500 14px/1 var(--om-f)}
+@P #admin-transfer .at-om-wal svg{color:var(--n-ink)}
+@P #admin-transfer .at-om-wal b{color:var(--n-t1);font-weight:600;font-variant-numeric:tabular-nums}
+@P #admin-transfer .at-om-wal .rv-cur[data-cur="OMR"]{color:var(--n-t1)!important}
+@P #admin-transfer .at-om-amtp .at-chips{justify-content:center!important}
+@P #admin-transfer .at-om-amtp .sc{height:58px!important;border-radius:16px!important;border:0!important;background:linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%)!important;margin:22px 0 8px!important}
+@P #admin-transfer .at-om-amtp .sc .sc-fill{border-radius:16px!important;background:rgba(255,255,255,.16)!important}
+@P #admin-transfer .at-om-amtp .sc .sc-label{color:#fff!important}
+@P #admin-transfer .at-om-amtp .sc .sc-txt{background:linear-gradient(90deg,#fff 0%,#fff 40%,rgba(255,255,255,.55) 50%,#fff 60%,#fff 100%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
+@P #admin-transfer .at-om-amtp .sc .sc-chev{color:rgba(255,255,255,.8)!important}
+@P #admin-transfer .at-om-amtp .sc .sc-thumb{top:4px!important;left:4px!important;width:50px!important;height:50px!important;border-radius:12px!important;background:#fff!important;color:#2D12EA!important}
+@P[dir="rtl"] #admin-transfer .at-om-amtp .sc .sc-thumb{left:auto!important;right:4px!important}
+@P #admin-transfer .at-om-amtp .sc .sc-spin{stroke:#2D12EA!important}
+@P #admin-transfer .at-om-amtp .sc .sc-prog{background:rgba(255,255,255,.7)!important}
+@P #admin-transfer .at-om-chg{display:block;margin:6px auto 0;padding:10px 12px;border:0!important;background:none!important;color:var(--n-ink)!important;font:600 14px/1.2 var(--om-f)!important}
+
+/* ---------- écran final : coche simple, sans rond vert ni animation (demande du propriétaire) ---------- */
+@P .at-om .at-om-mark{display:grid;place-items:center;width:74px;height:74px;margin:6px auto 14px;border-radius:50%;border:2px solid var(--n-ink);color:var(--n-ink)}
+@P .at-om .at-om-mark svg{width:32px;height:32px;stroke-width:2.4}
+@P .at-om.ko .at-om-mark{border-color:var(--n-down);color:var(--n-down)}
+
+/* ---------- menu du bas : barre blanche flottante, filets entre les onglets, onglet actif indigo (OMPay) ---------- */
+@P body #bottom-nav .nav-dock{background:var(--n-s1)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--n-line)!important;border-radius:24px!important;box-shadow:none!important}
+@P body #bottom-nav .nav-item{position:relative;border-radius:16px!important;color:var(--n-t3)!important}
+@P body #bottom-nav .nav-item + .nav-item::before{content:"";position:absolute;top:50%;inset-inline-start:0;width:1px;height:24px;margin-top:-12px;background:var(--n-line)}
+@P body #bottom-nav .nav-item[aria-current="page"]{background:none!important;color:var(--n-ink)!important}
+@P body #bottom-nav .nav-item[aria-current="page"] .nav-lb{font-weight:700!important}
+
+/* ---------- bannière façon iOS ---------- */
+.om-banner{position:fixed;z-index:2147483000;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border-radius:20px;border:1px solid var(--n-line2,rgba(0,0,0,.1));background:var(--n-s1,#fff);color:var(--n-t1,#111);transform:translateY(-140%);opacity:0;pointer-events:auto;cursor:pointer;
+  font-family:var(--om-f)}
+.om-banner.in{transform:none;opacity:1}
+@media (prefers-reduced-motion:no-preference){.om-banner{transition:transform .5s cubic-bezier(.2,1.1,.3,1),opacity .3s ease}}
+.om-banner .om-bn-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%)}
+@P .om-banner .om-bn-ic .amv-sym-p{background:#fff!important;animation:none!important}
+@P .om-banner .om-bn-ic .amv-sym-shine{display:none!important}
+.om-banner .om-bn-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.om-banner .om-bn-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--n-t3,#888)}
+.om-banner .om-bn-h b{font-weight:600;letter-spacing:.04em}
+.om-banner .om-bn-t{font-size:15px;font-weight:700;color:var(--n-t1,#111)}
+.om-banner .om-bn-b{font-size:14px;color:var(--n-t2,#555);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[dir="rtl"] .om-banner{font-family:var(--ap-sans-ar,inherit)}
+/* 20.1.1.36 — le symbole Amvora (carte « Portefeuille crypto » de l'accueil) ne tourne pas sur un écran caché : ses animations sans fin s'arrêtent tant que l'écran n'est pas affiché (batterie) */
+@P .screen:not(.active):not(.ios-leaving) .amv-sym :is(.amv-sym-p,.amv-sym-shine){animation-play-state:paused!important}

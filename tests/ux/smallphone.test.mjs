@@ -11,11 +11,16 @@ const go = async (page, id) => { await page.evaluate(i => R.go(i, { force: true 
 
 for (const [lang, w] of [['fr', 360], ['ar', 360], ['fr', 320]]) {
   console.log('\n[petit téléphone ' + w + ' px, ' + lang + ']');
-  const { ctx, page, logs } = await openApp(browser, url, { lang, theme: 'dark', scheme: 'dark', width: w, height: 700, touch: true, admin: true });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang, theme: 'dark', scheme: 'dark', width: w, height: 700, touch: true, admin: true });
   await ok('Accueil : les actions (dont Crédit et Transfert, pour l’administrateur) tiennent entre les bords', async () => {
+    /* 20.1.1.36 (OMPay) : accueil principal = Recharger · Envoyer · Recevoir ; zone crypto = Dépôt · Retrait · Envoyer · Échanger */
     await go(page, 'home');
-    const r = await page.evaluate(() => [...document.querySelectorAll('#home .mq-actions > [role="button"]')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));
-    assert.ok(r.length === 5 || r.length === 6, 'cinq actions (six pour l’administrateur, avec « Transfert » depuis 19.3.4) : ' + r.length);
+    const m = await page.evaluate(() => [...document.querySelectorAll('#home .om-acts .om-act')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));
+    assert.equal(m.length, 3, 'trois actions sur l’accueil : ' + m.length);
+    assert.ok(m.every(([a, b]) => a >= 0 && b <= w), 'actions hors écran : ' + JSON.stringify(m));
+    await go(page, 'crypto');
+    const r = await page.evaluate(() => [...document.querySelectorAll('#crypto .mq-actions > [role="button"]')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));
+    assert.equal(r.length, 4, 'quatre actions dans la zone crypto : ' + r.length);
     assert.ok(r.every(([a, b]) => a >= 0 && b <= w), 'actions hors écran : ' + JSON.stringify(r));
   });
   await ok('Historique : le nom a de la place, le statut « Terminée » tient sur une ligne, « en cours » / « échouée » sont visibles', async () => {

@@ -40,8 +40,8 @@ const watch = (page, ms) => page.evaluate(async ms => {
 
 {
   console.log('\n[prix en direct, chiffre par chiffre]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'ar', theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 500 });
-  await page.evaluate(() => { Runtime.hideBalance = false; R.go('home', { force: true }); }); await wait(1600);
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'ar', theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 500 });
+  await page.evaluate(() => { Runtime.hideBalance = false; R.go('crypto', { force: true }); }); await wait(1600);
   await ok('accueil : les valeurs des lignes et les pourcentages roulent chiffre par chiffre (plus seulement le solde)', async () => {
     const r = await watch(page, 3500);
     assert.ok(r.where.includes('v'), 'valeur de ligne : ' + JSON.stringify(r));
@@ -52,7 +52,7 @@ const watch = (page, ms) => page.evaluate(async ms => {
   });
   await ok('accueil : le texte réel reste dans l’élément et le calque est caché aux lecteurs d’écran', async () => {
     const r = await page.evaluate(async () => {
-      for (let i = 0; i < 80; i++){ const o = document.querySelector('#home [data-omx-v] > .m-odo'); if (o) return { aria: o.getAttribute('aria-hidden'), real: [...o.parentElement.childNodes].filter(x => x !== o).map(x => x.textContent).join('') }; await new Promise(r => setTimeout(r, 50)); }
+      for (let i = 0; i < 80; i++){ const o = document.querySelector('#crypto [data-omx-v] > .m-odo'); if (o) return { aria: o.getAttribute('aria-hidden'), real: [...o.parentElement.childNodes].filter(x => x !== o).map(x => x.textContent).join('') }; await new Promise(r => setTimeout(r, 50)); }
       return null;
     });
     assert.ok(r, 'aucun calque vu'); assert.equal(r.aria, 'true'); assert.match(r.real, /\$\d/);
@@ -142,8 +142,8 @@ async function probeMatches(page){
   }, [a, b]);
 }
 /* [data-omx-p="XRP"]: a figure exactly as wide as its box (seen in a full run: its « % » was drawn 1/64 px to the right) */
-for (const [lang, id, sel] of [['ar', 'home', '[data-omx-v]'], ['ar', 'home', '[data-omx-p]'], ['ar', 'home', '[data-omx-p="XRP"]'], ['ar', 'home', '[data-omx-total]'], ['ar', 'markets', '[data-omx-v]'], ['fr', 'wallet', '[data-omx-v]'], ['fr', 'home', '[data-omx-total]'], ['en', 'markets', '[data-omx-v]']]){
-  const { ctx, page } = await openApp(browser, url, { lang, theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 400, scale: 2 });
+for (const [lang, id, sel] of [['ar', 'crypto', '[data-omx-v]'], ['ar', 'crypto', '[data-omx-p]'], ['ar', 'crypto', '[data-omx-p="XRP"]'], ['ar', 'home', '[data-omx-total]'],   /* 20.1.1.36 : les lignes des cryptos vivent sur l'accueil de la zone crypto ; l'accueil principal garde le total (carte « Portefeuille crypto ») */ ['ar', 'markets', '[data-omx-v]'], ['fr', 'wallet', '[data-omx-v]'], ['fr', 'home', '[data-omx-total]'], ['en', 'markets', '[data-omx-v]']]){
+  const { ctx, page } = await openApp(browser, url, { start: 'crypto', lang, theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 400, scale: 2 });
   await page.evaluate(i => { Runtime.hideBalance = false; R.go(i, { force: true }); }, id); await wait(1500);
   await ok('le calque des chiffres se pose exactement sur la valeur (' + lang + ', ' + id + ', ' + sel + ')', async () => { assert.equal(await sameAsReal(page, sel), true); });
   await ctx.close();
@@ -152,8 +152,8 @@ for (const [lang, id, sel] of [['ar', 'home', '[data-omx-v]'], ['ar', 'home', '[
    own run does not, so what follows could be drawn 1/64 px aside. Fixed values, on a left-aligned figure (Arabic) and on right-aligned
    ones (French): one moving digit between fixed characters, two apart, all of them (the eye) */
 for (const [lang, from, to] of [['ar', '−4.11%', '−4.10%'], ['fr', '−4.11%', '−4.10%'], ['fr', '+7.11%', '+7.10%'], ['fr', '+3.19%', '+8.15%'], ['ar', '+0.00%', '−9.87%']]){
-  const { ctx, page } = await openApp(browser, url, { lang, theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 400, scale: 2 });
-  await page.evaluate(() => { Runtime.hideBalance = false; R.go('home', { force: true }); }); await wait(1500);
+  const { ctx, page } = await openApp(browser, url, { start: 'crypto', lang, theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 400, scale: 2 });
+  await page.evaluate(() => { Runtime.hideBalance = false; R.go('crypto', { force: true }); }); await wait(1500);
   await ok('chaque morceau du calque se pose sur le même caractère : « ' + from + ' » → « ' + to + ' » (' + lang + ', home, [data-omx-p])', async () => {
     const got = await page.evaluate(async ([from, to]) => {
       const st = MOTION.setText; MOTION.setText = () => false; MOTION.setHTML = () => false; MOTION.patchList = () => true;   /* the feed no longer writes */
@@ -173,7 +173,7 @@ for (const [lang, from, to] of [['ar', '−4.11%', '−4.10%'], ['fr', '−4.11%
 }
 {
   console.log('\n[échanger : anneau continu, inversion animée]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', theme: 'dark', settle: 1000, admin: true });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'fr', theme: 'dark', settle: 1000, admin: true });
   await page.evaluate(() => R.go('exchange', { force: true })); await wait(900);
   await ok('l’anneau des 30 secondes tourne en continu (pas par sauts d’une seconde)', async () => {
     const r = await page.evaluate(async () => {
@@ -199,13 +199,13 @@ for (const [lang, from, to] of [['ar', '−4.11%', '−4.10%'], ['fr', '−4.11%
 }
 {
   console.log('\n[réduire les animations]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'en', theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 500, reduced: true });
-  await page.evaluate(() => { Runtime.hideBalance = false; R.go('home', { force: true }); }); await wait(1600);
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'en', theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 500, reduced: true });
+  await page.evaluate(() => { Runtime.hideBalance = false; R.go('crypto', { force: true }); }); await wait(1600);
   await ok('aucun chiffre qui roule, les valeurs changent simplement', async () => {
-    const before = await page.locator('#home [data-omx-v]').first().innerText();
+    const before = await page.locator('#crypto [data-omx-v]').first().innerText();
     const r = await watch(page, 3000);
     assert.deepEqual(r.where, []);
-    const after = await page.locator('#home [data-omx-v]').first().innerText();
+    const after = await page.locator('#crypto [data-omx-v]').first().innerText();
     assert.notEqual(after, before, 'la valeur suit quand même le flux');
   });
   await ok('échanger : anneau sans animation (le nombre change chaque seconde), inversion immédiate', async () => {

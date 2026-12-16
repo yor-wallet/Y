@@ -1,0 +1,267 @@
+'use strict';
+/* ============================================================
+   20.1.1.36 — Refonte « OMPay » (demande du propriétaire du 16/12/2026, quatre captures d'OMPay : accueil, Transferts,
+   « nouveau transfert local », écran du montant) : « applique à l'identique ces images dans l'application ».
+   - Deux zones : la zone PRINCIPALE (portefeuille, transferts, recharges, factures) et la zone CRYPTO, entièrement à part
+     (« la partie portefeuille crypto sera une seconde zone entièrement dédiée »). L'ancien accueil crypto est l'écran « crypto »
+     (js/screens/omx.js) ; le menu du bas change avec la zone (js/features/v12.js, OMZone ci-dessous).
+   - Accueil : bandeau indigo (Bonjour, cloche, solde OMR réel avec l'œil, Recharger · Envoyer · Recevoir), carte blanche = entrée
+     de la zone crypto (total réel en USD), transferts récents (vrais numéros), « Nouveautés » = les vrais services (SvcHub).
+   - Transferts (administrateur) : recherche, International / Local, transferts récents, bénéficiaires (Tous · Local · International),
+     « Ajouter un bénéficiaire » ; Local ouvre la feuille « Nouveau transfert local » (Numéro / Compte bancaire).
+   - Bannière façon iOS à la confirmation d'un transfert (montant + numéro), seulement quand le serveur l'a confirmé.
+   Rien d'inventé : pas d'« Invitez et gagnez » (aucun parrainage), pas de bouton QR (aucun lecteur de QR dans l'application),
+   pas de « note » (le serveur n'en garde pas). css/amvora-zone.css.
+   ============================================================ */
+Object.assign(TR.en, {
+  'om.hello':'Hello {n}!', 'om.balance':'Balance', 'om.topup':'Top up', 'om.send':'Send', 'om.receive':'Receive', 'om.pay':'Pay',
+  'om.crypto':'Crypto wallet', 'om.cryptoTab':'Crypto', 'om.recent':'Recent transfers', 'om.news':'What’s new', 'om.viewAll':'View all',
+  'om.tTransfers':'Transfers', 'om.tActivity':'Activity', 'om.tMore':'More', 'om.tHome':'Home', 'om.tPay':'Payments',
+  'om.search':'Search by name or number', 'om.newT':'New transfer', 'om.intl':'International transfer', 'om.intlD':'Send money abroad',
+  'om.local':'Local transfer', 'om.localD':'Banks and wallets of Oman', 'om.benef':'Beneficiaries', 'om.all':'All', 'om.lc':'Local', 'om.it':'International',
+  'om.addBen':'Add new beneficiary', 'om.noMatch':'No beneficiary matches', 'om.history':'Transfer history', 'om.bills':'Bills',
+  'om.newLocal':'New local transfer', 'om.byPhone':'Phone number', 'om.byBank':'Bank account', 'om.phone':'Phone number', 'om.phoneH':'Enter the phone number',
+  'om.contacts':'Choose from contacts', 'om.next':'Next', 'om.pickBank':'Choose the bank', 'om.myWallet':'My wallet',
+  'om.sentT':'Transfer sent', 'om.now':'now', 'om.close':'Close'
+});
+Object.assign(TR.fr, {
+  'om.hello':'Bonjour {n} !', 'om.balance':'Solde', 'om.topup':'Recharger', 'om.send':'Envoyer', 'om.receive':'Recevoir', 'om.pay':'Payer',
+  'om.crypto':'Portefeuille crypto', 'om.cryptoTab':'Crypto', 'om.recent':'Transferts récents', 'om.news':'Nouveautés', 'om.viewAll':'Tout voir',
+  'om.tTransfers':'Transferts', 'om.tActivity':'Activité', 'om.tMore':'Plus', 'om.tHome':'Accueil', 'om.tPay':'Paiements',
+  'om.search':'Rechercher par nom ou numéro', 'om.newT':'Nouveau transfert', 'om.intl':'Transfert international', 'om.intlD':'Envoyer de l’argent à l’étranger',
+  'om.local':'Transfert local', 'om.localD':'Banques et portefeuilles d’Oman', 'om.benef':'Bénéficiaires', 'om.all':'Tous', 'om.lc':'Local', 'om.it':'International',
+  'om.addBen':'Ajouter un bénéficiaire', 'om.noMatch':'Aucun bénéficiaire ne correspond', 'om.history':'Historique des transferts', 'om.bills':'Factures',
+  'om.newLocal':'Nouveau transfert local', 'om.byPhone':'Téléphone', 'om.byBank':'Compte bancaire', 'om.phone':'Numéro de téléphone', 'om.phoneH':'Saisissez le numéro',
+  'om.contacts':'Choisir dans les contacts', 'om.next':'Suivant', 'om.pickBank':'Choisissez la banque', 'om.myWallet':'Mon portefeuille',
+  'om.sentT':'Transfert envoyé', 'om.now':'maintenant', 'om.close':'Fermer'
+});
+Object.assign(TR.ar, {
+  'om.hello':'مرحبا {n}!', 'om.balance':'الرصيد', 'om.topup':'شحن الرصيد', 'om.send':'إرسال', 'om.receive':'استلام', 'om.pay':'الدفع',
+  'om.crypto':'محفظة العملات الرقمية', 'om.cryptoTab':'الكريبتو', 'om.recent':'التحويلات الأخيرة', 'om.news':'جديدنا', 'om.viewAll':'عرض الكل',
+  'om.tTransfers':'التحويلات', 'om.tActivity':'النشاط', 'om.tMore':'المزيد', 'om.tHome':'الرئيسية', 'om.tPay':'المدفوعات',
+  'om.search':'ابحث بالاسم أو الرقم', 'om.newT':'تحويل جديد', 'om.intl':'تحويل دولي', 'om.intlD':'أرسل الأموال إلى الخارج',
+  'om.local':'تحويل محلي', 'om.localD':'بنوك ومحافظ عُمان', 'om.benef':'المستفيدون', 'om.all':'الكل', 'om.lc':'محلي', 'om.it':'دولي',
+  'om.addBen':'إضافة مستفيد جديد', 'om.noMatch':'لا يوجد مستفيد مطابق', 'om.history':'سجل التحويلات', 'om.bills':'الفواتير',
+  'om.newLocal':'تحويل محلي جديد', 'om.byPhone':'رقم الهاتف', 'om.byBank':'حساب بنكي', 'om.phone':'رقم الهاتف', 'om.phoneH':'أدخل رقم الهاتف',
+  'om.contacts':'اختر من جهات الاتصال', 'om.next':'التالي', 'om.pickBank':'اختر البنك', 'om.myWallet':'محفظتي',
+  'om.sentT':'تم إرسال التحويل', 'om.now':'الآن', 'om.close':'إغلاق'
+});
+
+/* ---------- les deux zones : un écran crypto met le menu crypto, un écran principal le menu principal ; les autres (dépôt, retrait,
+   activité, reçu, compte, réglages…) gardent la zone d'où l'on vient ---------- */
+const OMZone = (() => {
+  const CRYPTO_RE = /^(crypto|wallet|markets|exchange|asset|spot|networks|trade-review|trade-done|vault|send-internal(-review|-done)?)$/;
+  const MAIN_RE = /^(home|transfers|admin-transfer(-pick|-done)?|topup(-done)?|svc(-form)?|admin-bills)$/;
+  let zone = 'main';
+  const of = id => CRYPTO_RE.test(id) ? 'crypto' : (MAIN_RE.test(id) ? 'main' : zone);
+  return { of, set: id => (zone = of(id)), get: () => zone };
+})();
+
+/* ---------- bannière façon iOS (en haut, glisse, disparaît seule) : uniquement après une réponse confirmée du serveur ---------- */
+const OMBanner = (() => {
+  let el = null, timer = 0;
+  function hide() { clearTimeout(timer); if (!el) return; const e = el; el = null; e.classList.remove('in'); setTimeout(() => { if (e.parentNode) e.parentNode.removeChild(e); }, 380); }
+  function show(o) {
+    hide();
+    const e = document.createElement('div');
+    e.className = 'om-banner'; e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite');
+    e.innerHTML = '<span class="om-bn-ic" aria-hidden="true">' + appSymbol(26) + '</span><span class="om-bn-tx"><span class="om-bn-h"><b>AMVORA</b><small>' + escapeHtml(t('om.now')) + '</small></span>' +
+      '<b class="om-bn-t">' + escapeHtml(o.title || '') + '</b><span class="om-bn-b" dir="auto">' + escapeHtml(o.body || '') + '</span></span>';
+    document.body.appendChild(e); el = e;
+    let y0 = null;
+    e.addEventListener('pointerdown', ev => { y0 = ev.clientY; });
+    e.addEventListener('pointerup', ev => { if (y0 != null && y0 - ev.clientY > 18) hide(); y0 = null; });
+    e.addEventListener('click', hide);
+    try { void getComputedStyle(e).transform; } catch (x) {}
+    requestAnimationFrame(() => e.classList.add('in'));
+    timer = setTimeout(hide, 4600);
+    return e;
+  }
+  return { show, hide };
+})();
+
+const OMHome = (() => {
+  const E = s => escapeHtml(s);
+  const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch (e) { return false; } };
+  const S = { q: '', f: 'all', close: null, tab: 'phone', phone: '' };
+  const more = n => '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="8.2" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="15.8" cy="12" r=".9" fill="currentColor"/></svg>';
+  const contactsIc = n => '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="3.2"/><circle cx="12" cy="10.2" r="2.6"/><path d="M8 16.6c.8-1.7 2.2-2.5 4-2.5s3.2.8 4 2.5M2.6 8h2.2M2.6 12h2.2M2.6 16h2.2"/></svg>';
+
+  /* ---------- données réelles ---------- */
+  function omrAcc() { return (Runtime.accounts || []).find(a => String(a.currency || '').toUpperCase() === 'OMR') || null; }
+  function omrAvail() { const a = omrAcc(); if (!a) return 0; return Number(a.availableBalance != null ? a.availableBalance : a.balance) || 0; }
+  const money = v => moneyHtml(CurrencyEngine.format(v, 'OMR'));
+  const local8 = raw => { const p = (typeof AdminTransfer !== 'undefined') ? AdminTransfer.phoneOf(raw) : ''; return p ? p.slice(3) : ''; };
+  const showOM = d => d ? '+968' + d : '';
+  /* derniers numéros servis (transferts et factures de l'administrateur), du plus récent, sans doublon */
+  function recent() {
+    const seen = new Set(), out = [];
+    (Runtime.transactions || []).forEach(x => { if (out.length >= 10 || (typeof isCryptoTx === 'function' && isCryptoTx(x))) return;
+      const ph = x && x.beneficiary && x.beneficiary.phone, d = local8(ph); if (!d || seen.has(d)) return; seen.add(d); out.push(d); });
+    return out;
+  }
+  const digitsOf = v => String(v || '').replace(/\D/g, '');
+  const nameOf = c => String((c && (c.name || c.fullName)) || '').trim();
+  function benefs() {
+    let l = []; try { l = ContactsEngine.all(); } catch (e) {}
+    return l.filter(c => nameOf(c)).map(c => { const d = digitsOf(c.digits || c.number), lc = local8(d);
+      return { c, name: nameOf(c), d, lc, kind: lc ? 'local' : (/^[0-9]{9,15}$/.test(d) && !/[A-Za-z]/.test(String(c.number || '')) ? 'intl' : 'acct') }; })
+      .sort((p, q) => Number(q.c.createdAt || 0) - Number(p.c.createdAt || 0));
+  }
+  function savedName(lc) { try { const c = ContactsEngine.byExactNumber('968' + lc); return c ? nameOf(c) : ''; } catch (e) { return ''; } }
+
+  /* ---------- démarrer un transfert vers un numéro d'Oman : bénéficiaire enregistré → écran du montant, sinon la page du numéro ---------- */
+  function startLocal(lc) {
+    if (typeof AdminTransfer === 'undefined') return;
+    const S2 = AdminTransfer.state, nm = savedName(lc);
+    S2.f = { country: 'OM', svc: '', phone: lc, name: nm }; S2.idem = ''; S2.step = nm ? 'amt' : 'num';
+    R.go('admin-transfer', { force: true });
+  }
+  function startIntl(d) {
+    if (typeof AdminTransfer === 'undefined') return;
+    const cs = AdminTransfer.countries().filter(c => c.iso !== 'OM' && c.dial && d.startsWith(c.dial)).sort((p, q) => q.dial.length - p.dial.length), c = cs[0];
+    const S2 = AdminTransfer.state;
+    if (!c) { S2.step = 'num'; R.go('admin-transfer-pick'); return; }
+    const cnt = (() => { try { return ContactsEngine.all().find(x => digitsOf(x.digits || x.number) === d); } catch (e) { return null; } })();
+    S2.f = { country: c.iso, svc: '', phone: d.slice(c.dial.length), name: nameOf(cnt) }; S2.idem = ''; S2.step = nameOf(cnt) ? 'amt' : 'num';
+    R.go('admin-transfer', { force: true });
+  }
+
+  /* ---------- accueil ---------- */
+  function circles(list) {
+    return '<div class="om-rc" role="list">' + list.map(d => '<button type="button" class="om-rc-it" role="listitem" data-om-start="' + E(d) + '" aria-label="' + E(showOM(d)) + '">' +
+      '<span class="om-av">' + E(d.slice(0, 2)) + '</span><small class="ltr" dir="ltr">' + E(showOM(d)) + '</small></button>').join('') + '</div>';
+  }
+  function news() {
+    if (typeof SvcHub === 'undefined') return '';
+    return '<div class="om-sh"><h2>' + E(t('om.news')) + '</h2><button type="button" class="om-link" data-nav="svc">' + E(t('om.viewAll')) + '</button></div>' +
+      '<div class="sv-strip om-news" role="group" aria-label="' + E(t('om.news')) + '">' +
+      SvcHub.ORDER.map((id, i) => { const s = SvcHub.SV[id]; return '<button type="button" class="sv-chip om-nw k-' + E(s.kind) + '" data-svc-open="' + E(id) + '" style="--i:' + i + '">' + SvcHub.logoHtml(id) +
+        '<small>' + E(t('sv.k.' + s.kind)) + '</small><span>' + E(s.name) + '</span></button>'; }).join('') + '</div>';
+  }
+  function renderHome() {
+    const p = Runtime.profile || {}, hide = !!Runtime.hideBalance, admin = isAdmin();
+    const name = p.firstName || p.displayName || t('hm.dear');
+    const unread = (Runtime.notifications || []).filter(n => !n.read).length;
+    const usd = (() => { try { const tt = OMX.totals(); return hide ? '••••••' : (tt.missing && !OMXMarket.status().lastSync ? '—' : omxUsd(tt.usd, { dp: 2 })); } catch (e) { return '—'; } })();
+    const act = (nav, ic, lbl) => '<button type="button" class="om-act" data-nav="' + nav + '"><span class="om-act-ic">' + icon(ic, 24) + '</span><span>' + E(lbl) + '</span></button>';
+    const rc = admin ? recent() : [];
+    return '<div class="screen-body om-home">' +
+      '<section class="om-hero">' +
+        '<div class="om-top"><h1 class="om-hello">' + E(tf('om.hello', { n: name })) + '</h1>' +
+          '<button type="button" class="om-bell" data-action="notifications" aria-label="' + E(t('px.notifs')) + '">' + icon('bell', 24) + (unread ? '<i class="mq-bell-dot om-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true"></i>' : '') + '</button></div>' +
+        '<div class="om-bal"><span class="om-bal-l">' + E(t('om.balance')) + '</span>' +
+          '<div class="om-bal-r"><span class="om-bal-v ltr" dir="ltr" data-om-bal>' + (hide ? '<span class="rv-cur" data-cur="OMR">OMR</span><span class="om-dots">•••••</span>' : money(omrAvail())) + '</span>' +
+            '<button type="button" class="om-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + E(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 22) + '</button></div></div>' +
+        '<div class="om-acts">' + act(admin ? 'topup' : 'svc', 'plus', t('om.topup')) + '<i class="om-sep" aria-hidden="true"></i>' +
+          act(admin ? 'transfers' : 'send-internal', 'arrowUpRight', t('om.send')) + '<i class="om-sep" aria-hidden="true"></i>' + act('deposit', 'arrowDownRight', t('om.receive')) + '</div>' +
+      '</section>' +
+      '<button type="button" class="om-card" data-nav="crypto"><span class="om-card-ic">' + appSymbol(30) + '</span>' +
+        '<span class="om-card-tx"><b>' + E(t('om.crypto')) + '</b><span class="om-card-v ltr" dir="ltr" data-omx-total>' + E(usd) + '</span></span>' +
+        '<span class="om-card-go dir-flip" aria-hidden="true">' + icon('chev', 20) + '</span></button>' +
+      (rc.length ? '<section class="om-sec"><div class="om-sh"><h2>' + E(t('om.recent')) + '</h2></div>' + circles(rc) + '</section>' : '') +
+      '<section class="om-sec">' + news() + '</section>' +
+    '</div>';
+  }
+
+  /* ---------- Transferts (administrateur) ---------- */
+  function benefRows() {
+    const q = S.q.trim().toLowerCase(), qd = digitsOf(S.q);
+    const all = benefs(), l = all.filter(b => (S.f === 'all' || (S.f === 'local' ? b.kind === 'local' : b.kind === 'intl')) &&
+      (!q || b.name.toLowerCase().includes(q) || maskName(b.name).toLowerCase().includes(q) || (qd && b.d.includes(qd))));
+    const show = b => b.kind === 'local' ? showOM(b.lc) : (b.kind === 'intl' ? '+' + b.d : String(b.c.number || ''));
+    return { all, html: l.length ? l.slice(0, 60).map(b => '<button type="button" class="om-ben" data-om-ben="' + E(b.kind) + '" data-d="' + E(b.kind === 'local' ? b.lc : b.d) + '">' +
+      '<span class="om-av">' + E(b.kind === 'acct' ? Recipient.initials(b.name) : (b.kind === 'local' ? b.lc : b.d).slice(0, 2)) + '</span>' +
+      '<span class="om-ben-tx"><b dir="ltr">' + E(maskName(b.name)) + '</b><small class="ltr" dir="ltr">' + E(show(b)) + '</small></span>' +
+      '<span class="om-ben-go dir-flip" aria-hidden="true">' + icon('chev', 18) + '</span></button>').join('')
+      : (all.length ? '<p class="om-empty">' + E(t('om.noMatch')) + '</p>' : '') };
+  }
+  function chips(all) {
+    const n = k => k === 'all' ? all.length : all.filter(b => b.kind === (k === 'local' ? 'local' : 'intl')).length;
+    return [['all', 'om.all'], ['local', 'om.lc'], ['intl', 'om.it']].map(([k, lbl]) => '<button type="button" class="om-chip' + (S.f === k ? ' on' : '') + '" data-om-f="' + k + '" aria-pressed="' + (S.f === k) + '">' + E(t(lbl)) + ' · ' + n(k) + '</button>').join('');
+  }
+  function renderTransfers() {
+    if (!isAdmin()) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
+    const rc = recent(), br = benefRows(), list = (Runtime.transactions || []).filter(x => !(typeof isCryptoTx === 'function' && isCryptoTx(x)));
+    return '<div class="om-ttl"><h1>' + E(t('om.tTransfers')) + '</h1></div><div class="screen-body om-tf">' +
+      '<label class="om-search"><span aria-hidden="true">' + icon('search', 20) + '</span><input id="om-q" type="search" autocomplete="off" placeholder="' + E(t('om.search')) + '" value="' + E(S.q) + '"></label>' +
+      '<div class="om-sh"><h2>' + E(t('om.newT')) + '</h2></div>' +
+      '<div class="om-tiles"><button type="button" class="om-tile om-tile-i" data-om-tile="intl"><span class="om-tile-ic">' + icon('globe', 24) + '</span><b>' + E(t('om.intl')) + '</b><small>' + E(t('om.intlD')) + '</small></button>' +
+        '<button type="button" class="om-tile om-tile-l" data-om-tile="local"><span class="om-tile-ic">' + icon('arrowUpRight', 24) + '</span><b>' + E(t('om.local')) + '</b><small>' + E(t('om.localD')) + '</small></button></div>' +
+      (rc.length ? '<div class="om-sh"><h2>' + E(t('om.recent')) + '</h2></div>' + circles(rc) : '') +
+      '<div class="om-sh"><h2>' + E(t('om.benef')) + ' · ' + br.all.length + '</h2></div>' +
+      '<div class="om-chips" role="group" aria-label="' + E(t('om.benef')) + '">' + chips(br.all) + '</div>' +
+      '<div class="om-bens" id="om-bens">' + br.html + '</div>' +
+      '<button type="button" class="om-add" data-om-add><span class="om-add-ic" aria-hidden="true">' + icon('plus', 22) + '</span><b>' + E(t('om.addBen')) + '</b></button>' +
+      '<button type="button" class="om-row" data-nav="admin-bills"><span class="om-row-ic" aria-hidden="true">' + icon('doc', 20) + '</span><b>' + E(t('om.bills')) + '</b><span class="om-ben-go dir-flip" aria-hidden="true">' + icon('chev', 18) + '</span></button>' +
+      '<div class="om-sh"><h2>' + E(t('om.history')) + '</h2></div>' +
+      '<div class="lt-recent om-hist" id="tf-list">' + (list.length ? txGroupedHtml(list, !!Runtime.hideBalance) : '<div class="rv-list">' + emptyState('history', t('tf.empty'), t('tf.emptyD')) + '</div>') + '</div>' +
+    '</div>';
+  }
+  function repaintBens() {
+    const h = document.getElementById('om-bens'); if (!h) return; const br = benefRows(); h.innerHTML = br.html;
+    const c = document.querySelector('#transfers .om-chips'); if (c) c.innerHTML = chips(br.all);
+  }
+
+  /* ---------- feuille « Nouveau transfert local » ---------- */
+  const canPick = () => { try { return !!(navigator.contacts && typeof navigator.contacts.select === 'function'); } catch (e) { return false; } };
+  function sheetHtml() {
+    const banks = (typeof AdminTransfer !== 'undefined' ? AdminTransfer.servicesOf('OM') : []).filter(x => x.k === 'bank');
+    const phone = S.tab === 'phone';
+    return '<div class="om-sheet" data-om-sheet><h2 class="om-sheet-t">' + E(t('om.newLocal')) + '</h2>' +
+      '<div class="om-tabs" role="tablist"><button type="button" role="tab" class="om-tab' + (phone ? ' on' : '') + '" data-om-tab="phone" aria-selected="' + phone + '">' + E(t('om.byPhone')) + '</button>' +
+        '<button type="button" role="tab" class="om-tab' + (!phone ? ' on' : '') + '" data-om-tab="bank" aria-selected="' + !phone + '">' + E(t('om.byBank')) + '</button></div>' +
+      (phone
+        ? '<label class="om-fl" for="om-lt-phone">' + E(t('om.phone')) + '</label><div class="om-field ltr" dir="ltr"><b>+968</b><input id="om-lt-phone" type="tel" inputmode="tel" maxlength="12" autocomplete="off" placeholder="' + E(t('om.phoneH')) + '" value="' + E(S.phone) + '">' +
+            (canPick() ? '<button type="button" class="om-ct" data-om-ct aria-label="' + E(t('om.contacts')) + '">' + contactsIc(24) + '</button>' : '') + '</div>' +
+          '<div id="om-lt-who" class="tp-who om-who" aria-live="polite"></div>' +
+          '<button type="button" class="om-next" id="om-lt-next" disabled aria-disabled="true">' + E(t('om.next')) + '</button>'
+        : '<p class="om-fl">' + E(t('om.pickBank')) + '</p><div class="om-banks">' + banks.map(b => '<button type="button" class="om-bank" data-om-bank="' + E(b.id) + '">' + AdminTransfer.logoHtml(b) + '<b>' + E((b.n && (b.n[LANG] || b.n.en)) || '') + '</b></button>').join('') + '</div>') +
+      '</div>';
+  }
+  function paintSheet() {
+    const who = document.getElementById('om-lt-who'), nx = document.getElementById('om-lt-next'); if (!who || !nx) return;
+    const lc = local8(S.phone), key = lc ? '968' + lc : '';
+    const st = Recipient.paint(who, { key, show: lc ? '+968 ' + lc.slice(0, 4) + ' ' + lc.slice(4) : '', prefix: 'om', find: k => { try { return ContactsEngine.byExactNumber(k); } catch (e) { return null; } },
+      add: name => ContactsEngine.add({ number: key, name, fullName: name, country: 'OM' }), onChange: () => paintSheet() });
+    nx.disabled = st !== 'found'; nx.setAttribute('aria-disabled', String(st !== 'found'));
+  }
+  function openSheet() {
+    if (S.close) { try { S.close(); } catch (e) {} }
+    S.tab = 'phone'; S.phone = '';
+    S.close = R.overlay.open(sheetHtml(), { onClose: () => { S.close = null; } });
+    wireSheet();
+  }
+  function rerenderSheet() { const s = document.querySelector('[data-om-sheet]'); if (!s) return; s.outerHTML = sheetHtml(); wireSheet(); }
+  function wireSheet() {
+    const i = document.getElementById('om-lt-phone');
+    if (i) { i.oninput = () => { Recipient.groupInput(i); S.phone = i.value; paintSheet(); }; i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); goNext(); } }; paintSheet(); setTimeout(() => { try { i.focus({ preventScroll: true }); } catch (e) {} }, 60); }
+  }
+  function goNext() { const lc = local8(S.phone); if (!lc || !savedName(lc)) return; const c = S.close; S.close = null; if (c) c(); startLocal(lc); }
+
+  /* ---------- toucher ---------- */
+  document.addEventListener('click', async e => {
+    const q = sel => e.target.closest && e.target.closest(sel);
+    const st = q('[data-om-start]'); if (st) { startLocal(st.getAttribute('data-om-start')); return; }
+    const tl = q('#transfers [data-om-tile]');
+    if (tl) { if (tl.getAttribute('data-om-tile') === 'local') openSheet(); else { if (typeof AdminTransfer !== 'undefined') { const S2 = AdminTransfer.state; if (S2.f.country === 'OM') S2.f = { country: 'OM', svc: '' }; S2.step = 'num'; } R.go('admin-transfer-pick'); } return; }
+    const ch = q('#transfers [data-om-f]'); if (ch) { S.f = ch.getAttribute('data-om-f'); repaintBens(); try { UIKit.haptic('tap'); } catch (x) {} return; }
+    const bn = q('#transfers [data-om-ben]');
+    if (bn) { const k = bn.getAttribute('data-om-ben'), d = bn.getAttribute('data-d'); if (k === 'local') startLocal(d); else if (k === 'intl') startIntl(d); else R.go('admin-transfer-pick'); return; }
+    if (q('#transfers [data-om-add]')) { if (typeof AdminTransfer !== 'undefined') { const S2 = AdminTransfer.state; S2.f = { country: 'OM', svc: '' }; S2.step = 'num'; S2.idem = ''; } R.go('admin-transfer', { force: true }); return; }
+    const tb = q('[data-om-sheet] [data-om-tab]'); if (tb) { if (S.tab !== tb.getAttribute('data-om-tab')) { S.tab = tb.getAttribute('data-om-tab'); rerenderSheet(); } return; }
+    const bk = q('[data-om-sheet] [data-om-bank]');
+    if (bk) { const c = S.close; S.close = null; if (c) c(); const S2 = AdminTransfer.state; S2.f = { country: 'OM', svc: bk.getAttribute('data-om-bank'), account: '' }; S2.step = 'num'; S2.idem = ''; R.go('admin-transfer', { force: true }); return; }
+    if (q('[data-om-sheet] #om-lt-next')) { goNext(); return; }
+    if (q('[data-om-sheet] [data-om-ct]')) {
+      try { const r = await navigator.contacts.select(['tel'], { multiple: false }); const tel = r && r[0] && r[0].tel && r[0].tel[0]; const lc = local8(tel);
+        if (lc) { S.phone = lc; const i = document.getElementById('om-lt-phone'); if (i) { i.value = lc; Recipient.groupInput(i); S.phone = i.value; } paintSheet(); } } catch (x) {}
+    }
+  });
+  R.on(info => {
+    if (!info || info.id !== 'transfers') return;
+    const i = document.getElementById('om-q'); if (i) i.oninput = () => { S.q = i.value; repaintBens(); };
+  });
+  R.register({ home: renderHome, transfers: renderTransfers });
+  return { renderHome, openSheet, startLocal, state: S };
+})();

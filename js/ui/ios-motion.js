@@ -111,7 +111,7 @@ const IOS = (() => {
 
   /* ---------- screen transitions ---------- */
   const PRESENT = { processing:1, receipt:1, 'tx-result':1, 'cards-add':1, 'contact-add':1, 'banks-add':1, 'profile-edit':1 };
-  const TABS = { home:1, wallet:1, markets:1, history:1, account:1, services:1, exchange:1, spot:1 };   /* 16.0.0: Swap and Spot are tabs of the bar (14.7.0) */
+  const TABS = { home:1, wallet:1, markets:1, history:1, account:1, services:1, exchange:1, spot:1, crypto:1, transfers:1, svc:1 };   /* 16.0.0: Swap and Spot are tabs of the bar (14.7.0) ; 20.1.1.36 : onglets des deux zones (Crypto, Transferts, Paiements) — sans eux, passer de Crypto à Marchés glissait comme une page poussée */
   let running = [], skipNext = false, dimEl = null;
   function dim(){
     if (dimEl && dimEl.isConnected) return dimEl;
@@ -380,8 +380,8 @@ const IOS = (() => {
 
   /* ---------- pull to refresh: the Amvora arch fills as you pull, the coin flips while it loads (14.10.0; markets and wallet added) ---------- */
   function pullToRefresh(){
-    const OK = { home:1, history:1, notifications:1, wallet:1, markets:1, asset:1 };
-    const LIVE = { wallet:1, markets:1, asset:1, home:1 };          /* these also reload the live prices */
+    const OK = { home:1, history:1, notifications:1, wallet:1, markets:1, asset:1, crypto:1, transfers:1 };   /* 20.1.1.36 : accueil de la zone crypto + Transferts */
+    const LIVE = { wallet:1, markets:1, asset:1, home:1, crypto:1 };          /* these also reload the live prices */
     const ind = D.createElement('div'); ind.id = 'ios-ptr'; ind.setAttribute('aria-hidden', 'true');
     ind.innerHTML = '<svg viewBox="0 0 40 40" width="36" height="36"><path class="pt-track" d="M9 37V19a11 11 0 0 1 22 0V37"/><path class="pt-arch" pathLength="1" d="M9 37V19a11 11 0 0 1 22 0V37"/><circle class="pt-coin" cx="20" cy="28" r="5.4"/></svg>';
     D.body.appendChild(ind);

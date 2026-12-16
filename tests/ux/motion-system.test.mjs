@@ -31,12 +31,12 @@ const entrances = (page, id) => page.evaluate(id => {
 const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? +m[1] : 1; };
 
 {
-  const { ctx, page, logs } = await openApp(browser, url, { touch: true, settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', touch: true, settle: 900 });
   console.log('\n[touch, motion on]');
 
   await ok('after start-up the current tab is highlighted at once (the bar used to be rebuilt after the router marked it: no pill until the first navigation)', async () => {
     const v = await page.evaluate(() => { const a = document.querySelector('#bottom-nav .nav-item[aria-current="page"]'); return { tab: a && a.getAttribute('data-nav'), op: getComputedStyle(document.querySelector('#bottom-nav .nav-ind')).opacity }; });
-    assert.equal(v.tab, 'home'); assert.equal(v.op, '1');
+    assert.equal(v.tab, 'crypto'); assert.equal(v.op, '1');
   });
 
   await ok('a sheet travels up from the bottom when it opens (it used to appear at once) and glides down when it closes', async () => {
@@ -63,20 +63,20 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
 
   await ok('tab switch is a fade-through: the old tab leaves before the new one shows — never both visible at once', async () => {
     const v = await frames(page,
-      () => { const a = document.getElementById('home'); document.querySelector('#bottom-nav [data-nav="markets"]').click(); return { a, b: document.getElementById('markets') }; },
+      () => { const a = document.getElementById('crypto'); document.querySelector('#bottom-nav [data-nav="markets"]').click(); return { a, b: document.getElementById('markets') }; },
       c => [+getComputedStyle(c.a).opacity, +getComputedStyle(c.b).opacity, c.a.classList.contains('ios-leaving')], 30);
     assert.ok(v.some(x => x[2] && x[0] === 0), 'the old tab really fades while still shown: ' + v.map(x => x[0]).join(','));
     assert.ok(!v.some(x => x[0] > .35 && x[1] > .35), 'double exposure: ' + v.map(x => x[0] + '/' + x[1]).join(' '));
     assert.equal(v[v.length - 1][1], 1);
   });
 
-  await ok('tab bar (19.1.0, board 04): no pill; the tab tapped turns chartreuse at once', async () => {
+  await ok('tab bar (19.1.0, board 04): no pill; the tab tapped turns its accent colour at once', async () => {
     await wait(500);
     await page.evaluate(() => document.querySelector('#bottom-nav [data-nav="wallet"]').click()); await wait(400);
     const r = await page.evaluate(() => { const i = document.querySelector('#bottom-nav .nav-ind'), w = document.querySelector('#bottom-nav [data-nav="wallet"]');
       return { pill: i ? getComputedStyle(i).display : 'none', cur: w.getAttribute('aria-current'), color: getComputedStyle(w).color, theme: document.documentElement.getAttribute('data-theme') }; });
     /* 20.1.0: white theme = olive-dark label on the lime lens of the floating capsule ; dark theme = chartreuse label, as the board */
-    assert.equal(r.pill, 'none'); assert.equal(r.cur, 'page'); assert.equal(r.color, 'rgb(255, 255, 255)');   /* 20.1.1.16 : onglet actif blanc sur pastille dégradée (demande du propriétaire) */
+    assert.equal(r.pill, 'none'); assert.equal(r.cur, 'page'); assert.equal(r.color, r.theme === 'light' ? 'rgb(45, 18, 234)' : 'rgb(143, 132, 255)');   /* 20.1.1.36 (OMPay) : onglet actif indigo, sans pastille (blanc sur pastille dégradée en 20.1.1.16) */
   });
 
   await ok('Swap is a tab: no sideways slide when they open', async () => {
@@ -88,15 +88,15 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
 
   await ok('blocks rise the first time a tab is seen, not on the second visit, never when the screen is only redrawn with fresh data', async () => {
     await wait(600);
-    await page.evaluate(() => document.querySelector('#bottom-nav [data-nav="home"]').click()); await wait(700);
+    await page.evaluate(() => document.querySelector('#bottom-nav [data-nav="crypto"]').click()); await wait(700);   /* 20.1.1.36 : « Accueil » change de zone (la barre n'a plus Actifs) : on reste dans la zone crypto */
     await page.evaluate(() => document.querySelector('#bottom-nav [data-nav="wallet"]').click());
     assert.equal(await entrances(page, 'wallet'), 0, 'second visit of the wallet tab');
     await wait(600);
     await page.evaluate(() => R.go('wallet', { force: true }));
     assert.equal(await entrances(page, 'wallet'), 0, 'in-place redraw');
     await wait(300);
-    await page.evaluate(() => R.go('home', { reset: true }));
-    assert.ok(await entrances(page, 'home') > 0, 'sign-in / reset brings the entrance back');
+    await page.evaluate(() => R.go('crypto', { reset: true }));
+    assert.ok(await entrances(page, 'crypto') > 0, 'sign-in / reset brings the entrance back');
     await wait(900);
   });
 
@@ -128,8 +128,8 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
     return { held, after: await page.evaluate(read, sel) };
   };
   await ok('home quick actions: the round icon sinks (0.92), the label stays, no light square around it', async () => {
-    await page.evaluate(() => R.go('home', { reset: true })); await wait(1200);
-    const { held, after } = await hold('#home .mq-actions > [role="button"]');
+    await page.evaluate(() => R.go('crypto', { reset: true })); await wait(1200);
+    const { held, after } = await hold('#crypto .mq-actions > [role="button"]');
     assert.ok(/\bm-down\b/.test(held.cls), 'held class: ' + held.cls);
     assert.ok(Math.abs(scaleX(held.itf) - .92) < .02, 'circle ' + held.itf);
     assert.equal(held.tf, 'none', 'the button itself does not move');
@@ -151,7 +151,7 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
 }
 
 {
-  const { ctx, page, logs } = await openApp(browser, url, { touch: true, reduced: true, settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', touch: true, reduced: true, settle: 900 });
   console.log('\n[reduce motion]');
   await ok('tabs and sheets only fade: nothing moves', async () => {
     const t = await frames(page, () => { document.querySelector('#bottom-nav [data-nav="markets"]').click(); },

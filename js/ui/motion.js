@@ -270,10 +270,10 @@ const MOTION = (() => {
   /* ---------------------------------------------------------- 4. alerts: bell + badge, copy ---------------------------------------------------------- */
   let badgeN = null;
   function badgeCheck(){
-    const b = D.querySelector('.lt-badge, .mq-bell-dot'), n = b ? parseInt(b.getAttribute('data-n') || b.textContent, 10) || 0 : 0;   /* 19.1.0: board 04 bell = a dot carrying the count */
+    const b = D.querySelector('.screen.active .lt-badge, .screen.active .mq-bell-dot') || D.querySelector('.lt-badge, .mq-bell-dot'), n = b ?   /* 20.1.1.36 : deux accueils (principal, crypto) gardés dans la page : celui qu'on voit d'abord */ parseInt(b.getAttribute('data-n') || b.textContent, 10) || 0 : 0;   /* 19.1.0: board 04 bell = a dot carrying the count */
     if (badgeN != null && n > badgeN){
       if (b && !reduced()){ b.classList.remove('lv-pop'); void b.offsetWidth; b.classList.add('lv-pop'); }
-      const bell = D.querySelector('[data-action="notifications"]');
+      const bell = D.querySelector('.screen.active [data-action="notifications"]') || D.querySelector('[data-action="notifications"]');
       if (bell && !reduced()){ bell.classList.remove('lv-ring'); void bell.offsetWidth; bell.classList.add('lv-ring'); setTimeout(() => bell.classList.remove('lv-ring'), 1000); }
       haptic('success');
     }

@@ -39,8 +39,8 @@ await ok('menu latéral : chaque entrée est un lien #/route', async () => {
 });
 await ok('un clic sur le menu du bas navigue une fois, sans entrée d’historique en trop', async () => {
   const before = await a.page.evaluate(() => history.length);
-  await a.page.click('#bottom-nav a.nav-item[data-nav="markets"]'); await a.page.waitForTimeout(700);
-  assert.equal(await a.page.evaluate(() => R.current()), 'markets');
+  await a.page.click('#bottom-nav a.nav-item[data-nav="history"]'); await a.page.waitForTimeout(700);   /* 20.1.1.36 : zone principale = Accueil · Crypto · Paiements · Activité · Plus */
+  assert.equal(await a.page.evaluate(() => R.current()), 'history');
   const after = await a.page.evaluate(() => history.length);
   assert.ok(after - before <= 1, 'entrées d’historique ajoutées : ' + (after - before));
 });

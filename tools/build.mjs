@@ -30,7 +30,12 @@ const js = esbuild.transformSync(jsIn, { loader: 'js', minify: true, target: 'es
 fs.writeFileSync(path.join(ROOT, 'js/app.js'), js);
 /* CSS */
 const cssIn = cssFiles.map(f => '/* ' + f + ' */\n' + expand(read(f)).replace(/url\((\.\.\/assets\/)/g, 'url(../assets/')).join('\n');
-const css = transform({ filename: 'app.css', code: Buffer.from(cssIn), minify: true }).code.toString();
+/* 20.1.1.36 — zone crypto séparée (demande du propriétaire du 16/12/2026) : l'ancien accueil crypto est rendu par l'écran « crypto » ; toute règle
+   écrite pour #home vaut aussi pour #crypto (copie du sélecteur, #home → #crypto, y compris dans :is() / :where()). Le nouvel accueil (#home)
+   n'utilise aucune des classes de l'ancien (.mq, .am-*, .lt-*). */
+const dupHome = c => c.replace(/(^|[{}])([^{}@][^{}]*)\{/g, (m, open, sel) => /#home(?![-\w])/.test(sel) ? open + sel + ',' + sel.replace(/#home(?![-\w])/g, '#crypto') + '{' : m);
+const css0 = transform({ filename: 'app.css', code: Buffer.from(cssIn), minify: true }).code.toString();
+const css = transform({ filename: 'app.css', code: Buffer.from(dupHome(css0)), minify: true }).code.toString();
 fs.writeFileSync(path.join(ROOT, 'css/app.css'), css);
 /* page: the same head and body, the scripts / styles replaced by the two bundles */
 let html = src;

@@ -57,7 +57,7 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     await noHScroll(page);
   });
   await ok('« Voir tout » ouvre l’écran Services : quinze tuiles, légendes entières, liste vide, rien sur un administrateur', async () => {
-    await page.click('.sv-sh [data-nav="svc"]'); await page.waitForSelector('#svc.active .sv-tile', { state: 'attached', timeout: 8000 }); await wait(900);
+    await page.click('#home .om-sh [data-nav="svc"]');   /* 20.1.1.36 : « Tout voir » des Nouveautés (accueil OMPay) */ await page.waitForSelector('#svc.active .sv-tile', { state: 'attached', timeout: 8000 }); await wait(900);
     assert.equal(await cur(page), 'svc');
     const tiles = await page.$$eval('#svc .sv-tile', a => a.map(b => ({ n: b.querySelector('b').textContent.trim(), c: b.querySelector('small').textContent.trim(), nh: Math.round(b.querySelector('b').getBoundingClientRect().height), ch: Math.round(b.querySelector('small').getBoundingClientRect().height) })));
     assert.deepEqual(tiles.map(x => x.n), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);

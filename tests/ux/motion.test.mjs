@@ -9,7 +9,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 {
   console.log('\n[mouvement normal]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'en', settle: 500 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'en', settle: 500 });
   await ok('pastille : un contrôle segmenté reçoit sa pastille, qui se place sous l’option choisie', async () => {
     await page.evaluate(() => R.go('markets', { force: true })); await wait(900);
     const g = await page.evaluate(() => { const c = document.querySelector('#markets .chips'); const p = c.querySelector('.chip-pill'), on = c.querySelector('.chip[aria-pressed="true"]'); return { pill: !!p, flag: c.hasAttribute('data-pill'), w: Math.round(parseFloat(p.style.width)), cw: on.offsetWidth, x: p.style.transform, l: on.offsetLeft }; });
@@ -32,13 +32,18 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   await ok('chiffres en direct : un prix qui monte clignote en vert, qui baisse en rouge, puis revient à sa couleur', async () => {
     await page.evaluate(() => R.go('asset', { force: true })); await wait(3200);        /* the app's own first live tick has happened */
+    /* 20.1.1.36 : the app's own real price (written through MOTION.setText ~5 s after the screen opens) could land inside the 150 ms window
+       below and rightly flash green over the test's figure: the app's writes are held for this test only (the flash comes from the observer) */
+    await page.evaluate(() => { window.__mst = MOTION.setText; MOTION.setText = () => false; });
     const first = await page.evaluate(() => document.querySelector('#asset [data-omx-v]').textContent);
     await page.evaluate(() => { const el = document.querySelector('#asset .omx-ap'); el.textContent = '$99,500.00'; }); await wait(120);
     assert.ok(await page.locator('#asset .omx-ap.lv-up').count() || await page.locator('#asset .omx-ap.lv-dn').count(), 'a flash class is set (was ' + first + ')');
     await wait(1300);
     assert.equal(await page.locator('#asset .omx-ap.lv-up, #asset .omx-ap.lv-dn').count(), 0, 'the flash ends');
     await page.evaluate(() => { document.querySelector('#asset .omx-ap').textContent = '$80,000.00'; }); await wait(150);
-    assert.equal(await page.locator('#asset .omx-ap.lv-dn').count(), 1, 'a drop flashes red');
+    const red = await page.locator('#asset .omx-ap.lv-dn').count();
+    await page.evaluate(() => { MOTION.setText = window.__mst; });
+    assert.equal(red, 1, 'a drop flashes red');
   });
   await ok('chiffres en direct : le prix principal « défile » vers sa nouvelle valeur au lieu de sauter (et se pose exactement dessus)', async () => {
     /* the app keeps writing real prices too: try a few times so one of its ticks cannot hide the roll */
@@ -56,16 +61,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   /* 16.0.0: the balance changes digit by digit (Revolut / Stocks): the digits that changed slide out and in, over the text of the app,
      which is right at once (screen readers never hear a count) and stays underneath */
-  const odo = () => page.evaluate(() => { const el = document.querySelector('#home [data-omx-total]'), ov = el.querySelector('.m-odo');
+  const odo = () => page.evaluate(() => { const el = document.querySelector('#crypto [data-omx-total]'), ov = el.querySelector('.m-odo');
     return { cells: ov ? ov.querySelectorAll('.m-od').length : 0, olds: ov ? ov.querySelectorAll('.m-od-o').length : 0, aria: ov ? ov.getAttribute('aria-hidden') : null,
       own: [...el.childNodes].filter(n => !(n.classList && n.classList.contains('m-odo'))).map(n => n.textContent).join(''), color: getComputedStyle(el).color,
       /* 20.1.1.2: the real glyphs are hidden by their fill (-webkit-text-fill-color), the colour alone loses to dyt-mq's !important colours */
       fill: getComputedStyle(el).webkitTextFillColor }; });
   await ok('solde : il change chiffre par chiffre (les chiffres modifiés glissent), le texte est juste tout de suite, puis tout se pose', async () => {
-    await page.evaluate(() => { Runtime.hideBalance = false; R.go('home', { force: true }); }); await wait(1300);
-    const html0 = await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML);
+    await page.evaluate(() => { Runtime.hideBalance = false; R.go('crypto', { force: true }); }); await wait(1300);
+    const html0 = await page.evaluate(() => document.querySelector('#crypto [data-omx-total]').innerHTML);
     assert.match(html0, /<small>/, 'decimals are in their own element (board: « .68 » in <small>)');
-    await page.evaluate(() => { const el = document.querySelector('#home [data-omx-total]'); el.innerHTML = '$3,000<small>.50</small>'; });
+    await page.evaluate(() => { const el = document.querySelector('#crypto [data-omx-total]'); el.innerHTML = '$3,000<small>.50</small>'; });
     await wait(80);
     const mid = await odo();
     assert.ok(mid.cells >= 3, 'digits moving: ' + mid.cells); assert.ok(mid.olds >= 1, 'old digits leaving: ' + mid.olds);
@@ -74,8 +79,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await wait(900);
     const end = await odo();
     assert.equal(end.cells, 0, 'the overlay is gone'); assert.notEqual(end.color, 'rgba(0, 0, 0, 0)'); assert.equal(end.fill, end.color, 'the text of the app is visible again');
-    assert.equal(await page.evaluate(() => document.querySelector('#home [data-omx-total]').textContent), '$3,000.50');
-    assert.match(await page.evaluate(() => document.querySelector('#home [data-omx-total]').innerHTML), /<small>\.50<\/small>/, 'the light decimals are back');
+    assert.equal(await page.evaluate(() => document.querySelector('#crypto [data-omx-total]').textContent), '$3,000.50');
+    assert.match(await page.evaluate(() => document.querySelector('#crypto [data-omx-total]').innerHTML), /<small>\.50<\/small>/, 'the light decimals are back');
   });
   await ok('liste de marché : une nouvelle série de prix est appliquée sur place (mêmes éléments, pas de réaffichage)', async () => {
     await page.evaluate(() => R.go('markets', { force: true })); await wait(1000);
@@ -99,11 +104,11 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     if (!r.skip){ assert.equal(r.patched, true); assert.equal(r.same, true); }
   });
   await ok('cloche : une notification de plus fait sonner la cloche et sauter la pastille', async () => {
-    await page.evaluate(() => R.go('home', { force: true })); await wait(1200);
-    assert.ok(await page.locator('#home .mq-bell-dot').count(), 'there is an unread dot (board 04)');
-    await page.evaluate(() => { const b = document.querySelector('#home .mq-bell-dot'); b.setAttribute('data-n', String((parseInt(b.getAttribute('data-n'), 10) || 0) + 1)); }); await wait(200);
-    assert.equal(await page.locator('#home .mq-bell-dot.lv-pop').count(), 1, 'the dot pops');
-    assert.equal(await page.locator('#home [data-action="notifications"].lv-ring').count(), 1, 'the bell rings');
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(1200);
+    assert.ok(await page.locator('#crypto .mq-bell-dot').count(), 'there is an unread dot (board 04)');
+    await page.evaluate(() => { const b = document.querySelector('#crypto .mq-bell-dot'); b.setAttribute('data-n', String((parseInt(b.getAttribute('data-n'), 10) || 0) + 1)); }); await wait(200);
+    assert.equal(await page.locator('#crypto .mq-bell-dot.lv-pop').count(), 1, 'the dot pops');
+    assert.equal(await page.locator('#crypto [data-action="notifications"].lv-ring').count(), 1, 'the bell rings');
   });
   await ok('copier : le bouton « copier l’identifiant » confirme par un petit rebond', async () => {
     await page.evaluate(() => R.go('profile', { force: true })); await wait(900);
@@ -111,15 +116,15 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(await page.locator('#profile .px-chip.id.lv-copied').count(), 1);
   });
   await ok('solde : quand on découvre le solde (œil), ses chiffres montent en place un à un au lieu d’apparaître d’un coup', async () => {
-    await page.evaluate(() => { Runtime.hideBalance = true; R.go('home', { force: true }); }); await wait(1500);
-    assert.match(await page.locator('#home [data-omx-total]').textContent(), /^[•\s]+$/);
-    await page.click('#home [data-action="toggle-balance"]');
+    await page.evaluate(() => { Runtime.hideBalance = true; R.go('crypto', { force: true }); }); await wait(1500);
+    assert.match(await page.locator('#crypto [data-omx-total]').textContent(), /^[•\s]+$/);
+    await page.click('#crypto [data-action="toggle-balance"]');
     await wait(80);
     const mid = await odo();
     assert.ok(mid.cells >= 4, 'every digit rises: ' + mid.cells); assert.match(mid.own, /^\$[\d,]+\.\d{2}$/);
     await wait(900);
     assert.equal((await odo()).cells, 0);
-    assert.match(await page.locator('#home [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
+    assert.match(await page.locator('#crypto [data-omx-total]').textContent(), /^\$[\d,]+\.\d{2}$/);
   });
   /* 16.5.1 (owner, 27/11): no animation on the keypad — the digit is typed on contact (pointerdown), once, and nothing pulses */
   await ok('montant de l’échange (19.1.0, maquette 05 : clavier du téléphone) : « Vous recevez » suit la saisie tout de suite, sans pulsation', async () => {
@@ -136,7 +141,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 {
   console.log('\n[« réduire les animations »]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'en', settle: 500, reduced: true });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'en', settle: 500, reduced: true });
   await ok('réduit : la pastille se place sans transition et le prix ne défile pas (valeur immédiate)', async () => {
     await page.evaluate(() => R.go('markets', { force: true })); await wait(900);
     const tr = await page.evaluate(() => getComputedStyle(document.querySelector('#markets .chips .chip-pill')).transitionDuration);
@@ -153,9 +158,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.match(an, /lvFade(Up|Dn)/);
   });
   await ok('réduit : la cloche ne sonne pas', async () => {
-    await page.evaluate(() => R.go('home', { force: true })); await wait(1200);
-    await page.evaluate(() => { const b = document.querySelector('#home .lt-badge'); if (b) b.textContent = String((parseInt(b.textContent, 10) || 0) + 1); }); await wait(200);
-    assert.equal(await page.locator('#home [data-action="notifications"].lv-ring').count(), 0);
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(1200);
+    await page.evaluate(() => { const b = document.querySelector('#crypto .lt-badge'); if (b) b.textContent = String((parseInt(b.textContent, 10) || 0) + 1); }); await wait(200);
+    assert.equal(await page.locator('#crypto [data-action="notifications"].lv-ring').count(), 0);
   });
   await ok('aucune erreur de page', async () => assert.deepEqual(logs, []));
   await ctx.close();
@@ -164,7 +169,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 {
   console.log('\n[tirer pour rafraîchir]');
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'en', settle: 500, touch: true });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'en', settle: 500, touch: true });
   const drag = (page2, y0, y1) => page2.evaluate(([a, b]) => {
     const mk = y => new Touch({ identifier: 1, target: document.body, clientX: 195, clientY: y });
     const fire = (type, y) => document.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [mk(y)], changedTouches: [mk(y)], bubbles: true, cancelable: true }));

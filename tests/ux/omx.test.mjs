@@ -17,19 +17,19 @@ const calls = (page, n) => page.evaluate(n => (window.__rpcLog || []).filter(c =
 async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 8000 }); await wait(300); for (const k of '482913') await page.keyboard.press(k); }
 
 {
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'fr', settle: 900 });
   console.log('\n[accueil, marchés, actif, dépôt, échange]');
   await ok('accueil : solde masqué, puis total réel = 0.01 BTC + 250 USDT + 1 284,500 OMR (indexé)', async () => {
-    assert.match(await page.locator('#home [data-omx-total]').innerText(), /^[•\s]+$/);
-    await page.click('#home [data-action="toggle-balance"]'); await wait(900);
+    assert.match(await page.locator('#crypto [data-omx-total]').innerText(), /^[•\s]+$/);
+    await page.click('#crypto [data-action="toggle-balance"]'); await wait(900);
     const expect = 0.01 * 97000 + 250 * (1 / 1.0002) + 1284.5 * 2.6008;
-    const shown = Number((await page.locator('#home [data-omx-total]').innerText()).replace(/[$,]/g, ''));
+    const shown = Number((await page.locator('#crypto [data-omx-total]').innerText()).replace(/[$,]/g, ''));
     assert.ok(Math.abs(shown - expect) < 0.02, shown + ' vs ' + expect);
-    assert.deepEqual(await page.$$eval('#home .mq-actions > [role="button"]', b => b.map(x => x.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange']);   /* 17.7.0 maquette : Déposer, Retirer, Envoyer, Échanger ; 14.7.0: three round actions (reference image) */
+    assert.deepEqual(await page.$$eval('#crypto .mq-actions > [role="button"]', b => b.map(x => x.getAttribute('data-nav'))), ['deposit', 'withdraw', 'send-internal', 'exchange']);   /* 17.7.0 maquette : Déposer, Retirer, Envoyer, Échanger ; 14.7.0: three round actions (reference image) */
     /* 14.7.0: the holdings are on the Wallet tab (reference image « My Assets »), with the same real quantities */
     await page.evaluate(() => R.go('wallet', { force: true })); await wait(800);
     assert.match(await page.locator('#wallet').innerText(), /Bitcoin[\s\S]*0\.01 BTC/);
-    await page.evaluate(() => R.go('home', { force: true })); await wait(600);
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(600);
   });
   await ok('marchés : 13 actifs, état et heure de synchro, recherche, favori enregistré', async () => {
     await page.evaluate(() => R.go('markets')); await wait(700);
@@ -86,11 +86,11 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
   await ctx.close();
 }
 {
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'en', settle: 900, market: 'down' });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'en', settle: 900, market: 'down' });
   console.log('\n[données de marché indisponibles]');
   await ok('aucun cours inventé : « — », état « indisponible » et bouton Réessayer', async () => {
-    await page.click('#home [data-action="toggle-balance"]'); await wait(700);
-    assert.equal((await page.locator('#home [data-omx-total]').innerText()).trim(), '—');
+    await page.click('#crypto [data-action="toggle-balance"]'); await wait(700);
+    assert.equal((await page.locator('#crypto [data-omx-total]').innerText()).trim(), '—');
     await page.evaluate(() => R.go('markets')); await wait(600);
     assert.match(await page.locator('#markets .omx-status').innerText(), /Market data unavailable/);
     assert.equal(await page.locator('#markets [data-omx="retry"]').count(), 1);
@@ -100,7 +100,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
   await ctx.close();
 }
 {
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'fr', settle: 900 });
   console.log('\n[retraits]');
   await ok('retrait crypto : contrôles (réseau, adresse, solde) avant tout envoi', async () => {
     await page.evaluate(() => R.go('withdraw')); await wait(800);
@@ -174,7 +174,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
   await ctx.close();
 }
 {
-  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900 });
+  const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'fr', settle: 900 });
   console.log('\n[envoi interne — confirmé par l’administrateur]');
   await ok('envoi : destinataire trouvé par le serveur, contrôles, code PIN, enregistré EN ATTENTE (jamais « crédité »)', async () => {
     await page.evaluate(() => R.go('wallet')); await wait(700);

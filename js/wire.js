@@ -71,7 +71,7 @@ function wire(id){
           await UserDataEngine.writeDoc(uid, 'preferences', Object.assign({}, Runtime.settings, { hideBalances: next }));
           Runtime.settings.hideBalances = next;
         } catch(err){}
-        { const cur = R.current(); R.go(cur === 'wallet' ? 'wallet' : 'home', { force:true }); }      /* 19.1.3: the Assets tab has the button too */
+        { const cur = R.current(); R.go(cur === 'wallet' || cur === 'crypto' ? cur : 'home', { force:true }); }      /* 19.1.3: the Assets tab has the button too ; 20.1.1.36 : l'accueil de la zone crypto reste où il est */
       }
       else if (a === 'copy'){ const v = el.getAttribute('data-copy'); if (navigator.clipboard) navigator.clipboard.writeText(v).catch(() => {}); toast(t('action.copy')); }
       else if (a === 'share') toast(t('action.share'));
