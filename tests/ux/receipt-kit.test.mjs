@@ -32,15 +32,19 @@ async function diffPng(page, a, b){
   }, [a.toString('base64'), b.toString('base64')]);
 }
 /* the ORIGINAL kit files in a clean page (served by the same server so the very same fonts load) */
-async function refPage(theme){
+/* 20.1.1.50 — le propriétaire a demandé le reçu aux couleurs, à l'apparence et aux dimensions de l'application : la référence est le kit ORIGINAL
+   + la même couche css/amvora-receipt.css + les mêmes jetons (--n-*, --om-f) lus sur la page de l'application, et les mêmes polices. */
+const FONTS = (fs.readFileSync('css/app.css', 'utf8').match(/@font-face\{[^}]*\}/g) || []).join('');
+async function appVars(page){ return page.evaluate(() => { const cs = getComputedStyle(document.documentElement), o = {}; for (const k of ['--n-bg','--n-s1','--n-s2','--n-t1','--n-t2','--n-t3','--n-line','--n-line2','--n-ink','--n-ink2','--n-gain','--n-loss','--om-f']) o[k] = cs.getPropertyValue(k).trim(); return o; }); }
+async function refPage(theme, vars){
   const c = await browser.newContext({ viewport: { width: 390, height: 1500 }, deviceScaleFactor: 1 }), p = await c.newPage();
-  const body = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/css/dyt-fonts.css"><style>' + fs.readFileSync(KIT + 'dyt-receipt.css', 'utf8').replace(/@font-face\{[^}]*\}/g, '') +
-    '</style></head><body style="margin:0;background:' + BG[theme] + '"><div style="padding:16px"><div id="rc"></div></div></body></html>';
+  const body = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/css/dyt-fonts.css"><style>' + FONTS + fs.readFileSync(KIT + 'dyt-receipt.css', 'utf8').replace(/@font-face\{[^}]*\}/g, '') + fs.readFileSync('css/amvora-receipt.css', 'utf8') +
+    ':root{' + Object.entries(vars || {}).filter(([, v]) => v).map(([k, v]) => k + ':' + v).join(';') + '}' +
+    '</style></head><body style="margin:0;background:' + ((vars && vars['--n-bg']) || BG[theme]) + '"><div style="padding:16px"><div id="rc"></div></div></body></html>';
   await p.route(url + '__ref.html', r => r.fulfill({ contentType: 'text/html', body })); await p.goto(url + '__ref.html');
   await p.addScriptTag({ content: fs.readFileSync(KIT + 'vendor/qrcode.js', 'utf8') }); /* 20.1.1.1 — le nom devient AMVORA (propriétaire, 06/12/2026) : le fichier du kit reste intact ; la référence est renommée EN MÉMOIRE,
      comme l'application (les références de démonstration « DYT-XX-… » ne changent pas). */
   await p.addScriptTag({ content: fs.readFileSync(KIT + 'dyt-receipt.js', 'utf8').replace(/\bDYT\b(?!-[A-Z0-9]{2})/g, 'Amvora') });
-  await p.evaluate(t => document.documentElement.style.setProperty('--rc-page', t === 'light' ? '#EEF1E8' : '#090B09'), theme);
   return { c, p };
 }
 const MATRIX = {
@@ -53,8 +57,8 @@ const MATRIX = {
 console.log('\n[fidélité au kit — pixel par pixel]');
 for (const key of Object.keys(MATRIX)) {
   const [lang, theme] = key.split('/');
-  const { c: rc, p: rp } = await refPage(theme);
   const { ctx, page, logs } = await openApp(browser, url, { lang, theme, settle: 600, width: 390, height: 1500 });
+  const { c: rc, p: rp } = await refPage(theme, await appVars(page));
   for (const [type, status] of MATRIX[key]) {
     await ok(`${key} · ${type} · ${status}`, async () => {
       await rp.evaluate(([t, st, l, th]) => {
@@ -134,7 +138,7 @@ console.log('\n[données réelles — français]');
     const t = await txt(page);
     assert.match(t, /Crédit transféré/); assert.match(t, /Opérateur\s+Vodafone/); assert.match(t, /Numéro\s+\+968 7934 0117/); assert.ok(t.includes(NAME), 'the exact name'); assert.match(t, /TID\s+840322602199231001/);
     assert.equal(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.querySelectorAll('.rc-copy, .rc-chip, .rc-legal').length), 0, 'no copy button on the TID, no state pill, no note under the ticket (owner, 19.3.2)'); assert.doesNotMatch(t, /Référence/);
-    assert.match(t, /−10,000\s*OMR/); assert.match(t, /≈\s*26,01\s*\$/);
+    assert.match(t, /−10,000\s*OMR/); assert.doesNotMatch(t, /\$/, 'no dollar equivalent on a rial receipt (owner, 20.1.1.50)');
     assert.equal(await page.evaluate(() => { const r = document.querySelector('#rcx').shadowRoot.getElementById('rc-root'); return [...r.querySelectorAll('.rc-row')].every(d => d.scrollWidth <= d.clientWidth + 1); }), true, 'no row overflows');
   });
   await ok('fonds reçus (crédit de l’administrateur) : montant vert signé « + », source, aucune valeur inventée', async () => {

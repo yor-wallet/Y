@@ -1,3 +1,10 @@
+# 20.1.1.50 — Reçu aux couleurs de l'application (18/12/2026)
+
+- Demande du propriétaire : « le reçu, change le reçu » — il s'affichait encore avec le fond vert et l'accent lime du kit, et un équivalent en dollars.
+- `css/amvora-receipt.css` (posée dans le shadow root après `css/dyt-receipt.css`) : jetons `--n-*` de l'application (fond, cartes, textes, filets), police de l'application, accent violet → bleu en dégradé (pastille confirmée, bouton Télécharger), aucune ombre, vagues et reflet retirés. Écran du reçu : fond de l'application (`amvora-zone.css`).
+- Plus d'équivalent « ≈ $ » sur un reçu en rials (`fiat()` dans `receipt.js`). Image téléchargée : mêmes couleurs.
+- Tests : `receipt-theme.test.mjs` (nouveau) ; `receipt-kit.test.mjs` compare toujours pixel par pixel, la référence = kit original + la même couche de thème.
+
 # 20.1.1.47 — Entretien automatique et régulateur d'énergie (18/12/2026)
 
 - **Nettoyage automatique** (`js/features/housekeeper.js`) : au repos (jamais pendant une saisie, un glisser, une feuille ouverte), toutes les 4 minutes et à chaque passage en arrière-plan : contenu des écrans quittés vidé (45 s, onglets 3 min ; jamais l'écran actif ni la cible du retour, redessinés à l'ouverture), mesures du navigateur vidées, et le service worker supprime les anciennes versions, les doublons à adresse variable et plafonne les copies de passage à 160 (les plus anciennes partent ; la coquille jamais). **Aucune donnée de la personne n'est supprimée.**

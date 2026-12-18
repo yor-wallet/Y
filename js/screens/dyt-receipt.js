@@ -230,7 +230,7 @@
     return '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path fill="#090B09" d="' + p + '"/></svg>';
   }
 
-  var WAVES = '<svg class="rc-waves" viewBox="0 0 420 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rcw" x1="0" x2="1"><stop stop-color="#D0F51D" stop-opacity="0"/><stop offset=".6" stop-color="#D0F51D" stop-opacity=".35"/><stop offset="1" stop-color="#D0F51D" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#rcw)"><path d="M0 70C70 52 110 56 170 66s100 12 150-8 70-26 100-14" stroke-width="1.6"/><path d="M0 82c60-22 120-16 180-6s100 10 150-6 60-20 90-10" opacity=".6"/></g></svg>';
+  var WAVES = '<svg class="rc-waves" viewBox="0 0 420 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rcw" x1="0" x2="1"><stop stop-color="#7B61FF" stop-opacity="0"/><stop offset=".6" stop-color="#7B61FF" stop-opacity=".35"/><stop offset="1" stop-color="#7B61FF" stop-opacity="0"/></linearGradient></defs><g fill="none" stroke="url(#rcw)"><path d="M0 70C70 52 110 56 170 66s100 12 150-8 70-26 100-14" stroke-width="1.6"/><path d="M0 82c60-22 120-16 180-6s100 10 150-6 60-20 90-10" opacity=".6"/></g></svg>';
 
   /* ---------------- Rendu HTML ---------------- */
   function html(d, o) {
@@ -308,8 +308,9 @@
   function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function toPNG(d, o) {
     var T = I18N[o.lang], lang = o.lang, R = rows(d, T, lang), light = o.theme === 'light', rtl = lang === 'ar';
-    var col = light ? { bg: '#EEF1E8', s: '#FFFFFF', t: '#111507', m: '#4A5245', f: '#6E7569', l: 'rgba(17,21,7,.10)' } : { bg: '#090B09', s: '#151916', t: '#F5F7F1', m: '#B7BEB1', f: '#7E867A', l: 'rgba(245,247,241,.12)' };
-    var stc = { confirmed: '#D0F51D', pending: '#F5C451', submitted: '#8FB8FF', failed: '#FF6B6B' }[d.status];
+    /* 20.1.1.50 : image téléchargée aux couleurs de l'application (plus de vert citron) */
+    var col = light ? { bg: '#F2F5FB', s: '#FFFFFF', t: '#0B1226', m: '#4A5573', f: '#6B7794', l: 'rgba(11,18,38,.10)' } : { bg: '#070A13', s: '#0E1426', t: '#F4F7FF', m: '#AAB6CF', f: '#7D89A6', l: 'rgba(244,247,255,.12)' };
+    var stc = { confirmed: '#6F5CFF', pending: '#F5C451', submitted: '#8FB8FF', failed: '#FF6B6B' }[d.status];
     var W = 1080, pad = 70, rowH = 92, H = 760 + R.length * rowH + 260;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var c = cv.getContext('2d'), F = rtl ? "'IBM Plex Sans Arabic', sans-serif" : "Satoshi, system-ui, sans-serif";
@@ -337,7 +338,7 @@
     var y = 700, xs = rtl ? W - pad - 40 : pad + 40, xe = rtl ? pad + 40 : W - pad - 40;
     R.forEach(function (r, k) {
       c.textAlign = rtl ? 'right' : 'left'; c.fillStyle = col.f; c.font = '500 34px ' + F; c.fillText(r.k, xs, y);
-      c.textAlign = rtl ? 'left' : 'right'; c.fillStyle = r.cls === 'ok' ? (light ? '#1F9D55' : '#5BE38A') : (r.cls === 'hl' ? (light ? '#4D6600' : '#D0F51D') : col.t);
+      c.textAlign = rtl ? 'left' : 'right'; c.fillStyle = r.cls === 'ok' ? (light ? '#1F9D55' : '#5BE38A') : (r.cls === 'hl' ? (light ? '#4F3FE0' : '#9A8BFF') : col.t);
       var vf = (r.mono ? '600 30px ui-monospace, Menlo, monospace' : '700 34px ' + F), room = W - 2 * (pad + 40) - c.measureText(r.k).width - 36;
       c.font = vf; var vw = c.measureText(r.v).width;
       if (vw > room) { var px = Math.max(18, Math.floor((r.mono ? 30 : 34) * room / vw)); c.font = vf.replace(/\d+px/, px + 'px'); }

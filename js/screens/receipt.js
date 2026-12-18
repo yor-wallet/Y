@@ -236,7 +236,8 @@ function rcOperation(r, tx){
   const dir = r.direction === 'IN' ? 'in' : 'out';
   const amount = Number(r.amount);
   const base = { status, ref: dispId(String(r.reference || r.transactionId || r.id || '')), times: [created, created, r.confirmedAt || (status === 'confirmed' ? created : null)] };
-  const fiat = (v, a) => { const u = rcUsd(v, a, created); return u == null ? undefined : u; };
+  /* 20.1.1.50 (propriétaire, 18/12/2026) : plus d'équivalent en dollars sur un reçu en rial */
+  const fiat = (v, a) => { if (String(a || '').toUpperCase() === 'OMR') return undefined; const u = rcUsd(v, a, created); return u == null ? undefined : u; };
   const reason = status === 'failed' ? (r.reason || rcReason(r)) : '';
   let op;
   if (r.__op) op = Object.assign({}, r.__op);                                    /* built by the caller (withdrawals) */
@@ -328,7 +329,8 @@ async function rcDetail(id, ref){
 }
 /* the kit's stylesheet, read once and put in a SHADOW ROOT around the receipt: the (very specific) CSS of the application cannot reach inside, so the receipt looks exactly like the kit's demo */
 let _rcCss = null;
-const rcCss = () => _rcCss || (_rcCss = fetch('css/dyt-receipt.css').then(r => r.ok ? r.text() : '').catch(() => ''));
+/* 20.1.1.50 : css/amvora-receipt.css (couleurs de l'application) est posé après le kit */
+const rcCss = () => _rcCss || (_rcCss = Promise.all(['css/dyt-receipt.css', 'css/amvora-receipt.css'].map(u => fetch(u).then(r => r.ok ? r.text() : '').catch(() => ''))).then(a => a.join('\n')));
 function rcLoadQR(){
   if (typeof window.qrcode === 'function') return Promise.resolve();
   if (RCX.qr) return RCX.qr;
