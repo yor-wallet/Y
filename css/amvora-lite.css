@@ -1,0 +1,5 @@
+/* 20.1.1.47 — mode économie (html.w-lite : posé par l'appareil, js/ui/omw.js, ou par le régulateur, js/features/housekeeper.js, quand le
+   téléphone fatigue). Les boucles purement décoratives s'arrêtent : l'écran reste identique, il ne bouge plus tout seul, le processeur et la
+   batterie sont ménagés. Les indicateurs qui informent (chargement en cours, pastille « en direct ») continuent. */
+@P.w-lite :is(.amv-sym-p,.amv-sym-shine,.amv-sym-float,.amv-logo img,.amv-logo::after,.mk-tile::after,.mq-coin-logo,.w-wave,.w-glint,.wp-ring,.wp-icon,.w-auth-icon::before,.nav-cta-tile::after,.yl::before,.yl::after,.ring-halo,.omx-chart-load::after,.sc:not(.sc-run) .sc-txt,.sc-chev,.sk,.sk-act,.sp2::before,.sv-step i::after,.sv-dot::after){animation:none!important}
+@P.w-lite :is(.sk,.sk-act){background-size:100% 100%!important}

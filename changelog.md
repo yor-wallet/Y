@@ -1,3 +1,10 @@
+# 20.1.1.47 — Entretien automatique et régulateur d'énergie (18/12/2026)
+
+- **Nettoyage automatique** (`js/features/housekeeper.js`) : au repos (jamais pendant une saisie, un glisser, une feuille ouverte), toutes les 4 minutes et à chaque passage en arrière-plan : contenu des écrans quittés vidé (45 s, onglets 3 min ; jamais l'écran actif ni la cible du retour, redessinés à l'ouverture), mesures du navigateur vidées, et le service worker supprime les anciennes versions, les doublons à adresse variable et plafonne les copies de passage à 160 (les plus anciennes partent ; la coquille jamais). **Aucune donnée de la personne n'est supprimée.**
+- **Régulateur d'énergie** : économiseur de données, batterie ≤ 20 % sans chargeur, ou saccades mesurées (plus de 8 tâches longues sur 10 s, deux fois de suite) → mode économie `html.w-lite` (flous en direct et boucles décoratives arrêtés, `css/amvora-lite.css`) ; retiré seul après trois contrôles calmes ; la classe posée par l'appareil n'est jamais retirée. Les indicateurs qui informent (chargement, « en direct ») continuent.
+- **Chargement rapide** : images et polices servies tout de suite depuis la copie locale, mises à jour en arrière-plan (avant : attente du réseau jusqu'à 4,5 s par fichier) ; décodage des images hors du fil principal, chargement différé dans les longues listes.
+- Test `housekeeper.test.mjs` (vrai `sw.js` avec caches simulés + page) ; `user-access.test.mjs` attend 1 s après le message d'erreur (échouait aussi sur 20.1.1.46 : délai, pas un défaut).
+
 # 20.1.1.46 — Face ID sans toucher, symbole du rial, fluidité (18/12/2026)
 
 - **Face ID** : à l'ouverture et au retour dans l'application, la feuille lance elle-même la vérification (le visage est lu sans toucher l'écran) ; si le navigateur exige un geste, l'orbe attend le toucher sans message d'erreur, et un retour au premier plan relance l'essai. Limite : l'application est une PWA, donc c'est le Face ID du système via WebAuthn (clé du trousseau de l'appareil), pas l'API native d'une application installée depuis la boutique — il n'existe pas d'autre accès au Face ID depuis un navigateur.

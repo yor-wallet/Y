@@ -52,6 +52,7 @@ await ok('restreindre : motif exigé (aucun appel sans motif), puis un seul appe
   await page.click('[data-au-st="RESTRICTED"]'); await page.click('#au-apply'); await wait(400);
   assert.match(await page.locator('#au-err').innerText(), /motif/i);
   assert.equal(await page.evaluate(() => window.__statusCalls || 0), 0);
+  await wait(1000);   /* un toucher pendant le défilement qui suit le message d'erreur est ignoré (CLAUDE.md) */
   await page.fill('#au-reason', 'Activité suspecte'); await page.click('#au-apply');
   await page.waitForFunction(() => /Restreint/.test((document.querySelector('#admin-user .au-hero .au-chip') || {}).textContent || ''), null, { timeout: 8000 });
   assert.equal(await page.evaluate(() => window.__statusCalls), 1);

@@ -5,7 +5,7 @@
    - Hors ligne : l'application démarre depuis la copie locale ; si elle n'existe pas encore, « offline.html » explique la situation.
    - Il ne touche JAMAIS aux ressources d'autres sites (client Supabase sur le CDN, WalletConnect, chaîne) : le navigateur les charge lui-même.
      (12.11.0 interceptait le client Supabase : la CSP bloquait ce rechargement par le service worker et l'application ne démarrait plus dès la 2e ouverture.) */
-const CACHE = 'fp-shell-v20.1.1.46';
+const CACHE = 'fp-shell-v20.1.1.47';
 const SLOW_MS = 4500;      /* au-delà, on sert la copie locale si on en a une */
 
 const SHELL = [
@@ -77,6 +77,44 @@ async function networkFirst(req, { slowMs = SLOW_MS } = {}) {
   });
 }
 
+/* 20.1.1.47 — images et polices (jamais modifiées sous le même nom en cours de session) : copie locale tout de suite, mise à jour en
+   arrière-plan. Évite d'attendre le réseau (jusqu'à 4,5 s) pour chaque logo et économise processeur et batterie du téléphone. */
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
+  const net = fetch(req).then(res => { if (res && res.status === 200) { cache.put(req, res.clone()).catch(() => { /* rien */ }); } return res; }).catch(() => null);
+  if (hit) return hit;
+  const res = await net;
+  return res || Response.error();
+}
+
+/* 20.1.1.47 — ENTRETIEN AUTOMATIQUE (demandé par la page, js/features/housekeeper.js, hors des transactions) : supprime les copies d'anciennes versions
+   et les doublons à adresse variable, plafonne les copies de passage (hors coquille de l'application) en retirant les plus anciennes. Ne touche
+   JAMAIS aux données de la personne (compte, soldes, opérations, réglages, clés) : elles ne sont pas dans ces copies. */
+const MAX_EXTRA = 160;
+async function housekeep() {
+  let removed = 0, trimmed = 0;
+  const verOf = k => (k.match(/v([\d.]+)$/) || [, '0'])[1].split('.').map(Number);
+  const newer = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+  const keys = (await caches.keys()).filter(k => /^(yor|fp)-shell-/.test(k));
+  const keep = keys.reduce((m, k) => (!m || newer(verOf(k), verOf(m)) > 0) ? k : m, null) || CACHE;
+  for (const k of keys) if (k !== keep && k !== CACHE) { if (await caches.delete(k)) removed++; }
+  const cache = await caches.open(CACHE);
+  const core = new Set(SHELL.map(u => new URL(u, self.registration.scope).href));
+  const reqs = (await cache.keys()).filter(r => !core.has(r.url));
+  /* même fichier gardé avec des adresses variables (?t=…) : on ne garde que la plus récente */
+  const seen = new Map(), dup = [];
+  for (const r of reqs) { const u = new URL(r.url); const base = u.origin + u.pathname; if (u.search) { if (seen.has(base)) dup.push(seen.get(base)); seen.set(base, r); } }
+  for (const r of dup) { if (await cache.delete(r)) trimmed++; }
+  const left = (await cache.keys()).filter(r => !core.has(r.url));
+  for (const r of left.slice(0, Math.max(0, left.length - MAX_EXTRA))) { if (await cache.delete(r)) trimmed++; }
+  return { removed, trimmed };
+}
+self.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'housekeep') return;
+  e.waitUntil(housekeep().then(r => { if (e.source && e.source.postMessage) e.source.postMessage({ type: 'housekept', removed: r.removed, trimmed: r.trimmed }); }).catch(() => { /* rien */ }));
+});
+
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
@@ -84,6 +122,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname === '/admin-action' || url.pathname === '/admin-action.html') return;                   /* page de confirmation des liens e-mail : toujours le réseau, jamais la coquille de l'application */
   if (url.pathname.endsWith('/sw.js')) return;                                         /* le service worker se met à jour lui-même, sans copie intermédiaire */
   if (req.headers.has('range')) return;
+  if (/\/assets\/.+\.(png|jpe?g|webp|svg|woff2|gif|ico)$/i.test(url.pathname)) { e.respondWith(staleWhileRevalidate(req)); return; }
   e.respondWith(networkFirst(req));
 });
 
