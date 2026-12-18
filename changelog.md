@@ -593,6 +593,13 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.49 — Ouverture par le mot de passe, « Bon retour » (18/12/2026)
+
+- Demande du propriétaire : « je ne veux pas que ça demande le code à 6 chiffres, je veux le mot de passe ; un welcome back ; le nom du propriétaire du compte ».
+- À l'ouverture (session existante, retour après plus de 5 s) : « Bon retour », nom complet du compte, e-mail masqué, mot de passe vérifié par Supabase (`AuthEngine.signIn`), compatible avec le trousseau de l'appareil (identifiant + `current-password`) ; « Changer de compte » déconnecte. Le code à 6 chiffres reste celui des opérations.
+- Verre liquide (flou d'arrière-plan, formes de couleur qui ondulent lentement, aucun reflet) ; arabe RTL ; mouvement réduit respecté.
+- Test : `tests/ux/lock-pw.test.mjs` ; `harness.mjs` déverrouille avec le mot de passe.
+
 ## 20.1.1.48 — Bannière de notification façon iPhone (18/12/2026)
 
 - Demande du propriétaire : « la même chose, le même style d'apparence » que la bannière d'un message sur iPhone.

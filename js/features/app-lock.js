@@ -18,6 +18,13 @@ const AppLock = (() => {
     fr:{ unlockTitle:'Entrez votre code', unlockSub:'Saisissez votre code à 6 chiffres pour ouvrir Amvora', createTitle:'Créez votre code', createSub:'Choisissez un code à 6 chiffres. Il ouvre l’application et confirme les opérations au-delà de 500 USD et les envois de crypto.', confirmTitle:'Confirmez votre code', confirmSub:'Saisissez de nouveau le même code', mismatch:'Les codes ne correspondent pas. Réessayez.', weak:'Ce code est trop facile à deviner. Choisissez-en un autre.', logout:'Se déconnecter', error:'Une erreur est survenue. Réessayez.', del:'Effacer' },
     ar:{ unlockTitle:'أدخل رمز PIN', unlockSub:'أدخل رمزك المكوّن من 6 أرقام لفتح Amvora', createTitle:'أنشئ رمز PIN', createSub:'اختر رمزاً من 6 أرقام. يفتح التطبيق ويؤكد العمليات التي تتجاوز 500 دولار وإرسال العملات الرقمية.', confirmTitle:'أكّد رمز PIN', confirmSub:'أدخل الرمز نفسه مرة أخرى', mismatch:'الرمزان غير متطابقين. حاول مرة أخرى.', weak:'هذا الرمز سهل التخمين. اختر رمزاً آخر.', logout:'تسجيل الخروج', error:'حدث خطأ. حاول مرة أخرى.', del:'حذف' }
   };
+  /* 20.1.1.49 — ouverture par le mot de passe du compte (demande du propriétaire du 18/12/2026) */
+  const LP = {
+    en:{ hi:'Welcome back', pw:'Password', show:'Show password', hide:'Hide password', go:'Unlock', other:'Not you? Switch account', forgot:'Forgot password?', empty:'Enter your password.' },
+    fr:{ hi:'Bon retour', pw:'Mot de passe', show:'Afficher le mot de passe', hide:'Masquer le mot de passe', go:'Déverrouiller', other:'Ce n’est pas vous ? Changer de compte', forgot:'Mot de passe oublié ?', empty:'Saisissez votre mot de passe.' },
+    ar:{ hi:'مرحباً بعودتك', pw:'كلمة المرور', show:'إظهار كلمة المرور', hide:'إخفاء كلمة المرور', go:'فتح القفل', other:'لست أنت؟ تبديل الحساب', forgot:'نسيت كلمة المرور؟', empty:'أدخل كلمة المرور.' }
+  };
+  const tp = (k) => (LP[LANG] || LP.en)[k] || LP.en[k];
   const tx = (k) => (L[LANG] || L.en)[k] || L.en[k];
   let signedIn = false, pinKnown = false, hiddenAt = 0, ov = null, cover = null, keyHandler = null, faceBusy = false;
 
@@ -119,19 +126,88 @@ const AppLock = (() => {
     paint();
   }
 
+  function maskMail(m){
+    m = String(m || ''); const at = m.indexOf('@'); if (at < 1) return m;
+    const u = m.slice(0, at), d = m.slice(at);
+    return u.slice(0, Math.min(2, u.length)) + '•••' + (u.length > 4 ? u.slice(-1) : '') + d;
+  }
+  function who(){
+    let name = '', email = '';
+    try { const p = Runtime.profile || {}; name = ((p.firstName || '') + ' ' + (p.lastName || '')).trim(); } catch(e){}
+    try { const c = UserContext.get(); email = (c && c.email) || sessMail || ''; if (!name && c && c.name) name = c.name; } catch(e){ email = sessMail; }
+    return { name, email };
+  }
+  const EYE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="e-o" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle class="e-o" cx="12" cy="12" r="3"/><path class="e-x" d="M4 4l16 16"/></svg>';
+  /* Ouverture : « Bon retour », nom du compte, e-mail masqué, mot de passe vérifié par Supabase (signInWithPassword) */
+  function openPw(onDone){
+    css(); close(); setInert(true);
+    const w = who(), ini = (w.name || w.email || 'A').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+    ov = document.createElement('div'); ov.className = 'yl yl-lock'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'yl-name');
+    ov.innerHTML = '<i class="yl-liq l1" aria-hidden="true"></i><i class="yl-liq l2" aria-hidden="true"></i><i class="yl-liq l3" aria-hidden="true"></i>' +
+      '<div class="yl-top"><span class="yl-sym">' + appSymbol(30) + '</span><b>AMVORA</b></div>' +
+      '<form class="yl-glass" id="yl-form" novalidate autocomplete="on">' +
+        '<span class="yl-av" aria-hidden="true">' + escapeHtml(ini) + '</span>' +
+        '<p class="yl-hi">' + escapeHtml(tp('hi')) + '</p>' +
+        '<h1 class="yl-name" id="yl-name" dir="auto">' + escapeHtml(w.name || w.email) + '</h1>' +
+        '<p class="yl-mail" dir="ltr">' + escapeHtml(maskMail(w.email)) + '</p>' +
+        '<input type="email" name="username" autocomplete="username" value="' + escapeHtml(w.email) + '" tabindex="-1" aria-hidden="true" class="yl-user" readonly>' +
+        '<label class="yl-field"><span class="yl-lb">' + escapeHtml(tp('pw')) + '</span>' +
+          '<input type="password" id="yl-pw" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="off" dir="ltr" required>' +
+          '<button type="button" class="yl-eye" id="yl-eye" aria-label="' + escapeHtml(tp('show')) + '" aria-pressed="false">' + EYE + '</button></label>' +
+        '<div class="yl-err" id="yl-err" role="alert"></div>' +
+        '<button type="submit" class="yl-go" id="yl-go"><span>' + escapeHtml(tp('go')) + '</span><i class="yl-spin" aria-hidden="true"></i></button>' +
+      '</form>' +
+      '<button type="button" class="yl-out" id="yl-out">' + escapeHtml(tp('other')) + '</button>';
+    document.body.appendChild(ov);
+    const me = ov, $ = (id) => me.querySelector('#' + id), pw = $('yl-pw');
+    let busy = false;
+    $('yl-eye').onclick = () => { const on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; $('yl-eye').setAttribute('aria-pressed', on ? 'true' : 'false'); $('yl-eye').setAttribute('aria-label', tp(on ? 'hide' : 'show')); me.classList.toggle('yl-shown', on); try { pw.focus({ preventScroll: true }); } catch(e){} };
+    pw.addEventListener('input', () => { $('yl-err').textContent = ''; me.classList.remove('yl-bad'); });
+    $('yl-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault(); if (busy) return;
+      const v = pw.value;
+      if (!v){ $('yl-err').textContent = tp('empty'); return; }
+      busy = true; me.classList.add('yl-busy'); $('yl-go').disabled = true;
+      let r; try { r = await AuthEngine.signIn(w.email, v); } catch(e){ r = { ok:false, error:'auth.err.unavailable' }; }
+      busy = false; me.classList.remove('yl-busy'); $('yl-go').disabled = false;
+      if (r && r.ok){
+        pinKnown = true; try { UIKit.haptic('success'); } catch(e){}
+        me.classList.add('yl-done');
+        setTimeout(() => { if (ov === me) close(); if (onDone) onDone(); }, 380);
+        return;
+      }
+      $('yl-err').textContent = t((r && r.error) || 'auth.err.unavailable');
+      me.classList.remove('yl-bad'); void me.offsetWidth; me.classList.add('yl-bad');
+      try { UIKit.haptic('error'); } catch(e){}
+      pw.select();
+    });
+    $('yl-out').onclick = logout;
+    requestAnimationFrame(() => { me.classList.add('yl-in'); try { pw.focus({ preventScroll: true }); } catch(e){} });
+  }
+
   async function hasPin(){
     try { const r = await PinEngine.hasPin(); return r; } catch(e){ return null; }
   }
   /* 16.5.0 — no Face ID any more (owner, 27/11): the 6-digit code alone opens the app */
   function afterPin(purpose, next){ close(); if (next) next(); }
-  function unlockFlow(purpose, next){ css(); setInert(true); open('unlock', () => afterPin(purpose, next)); }
+  /* l'e-mail du compte vient de la session Supabase (UserContext ne le porte pas) */
+  let sessMail = '';
+  async function sessionMail(){
+    if (sessMail) return sessMail;
+    try { const r = await sb.auth.getSession(); const u = r && r.data && r.data.session && r.data.session.user; sessMail = (u && u.email) || ''; } catch(e){}
+    return sessMail;
+  }
+  async function unlockFlow(purpose, next){
+    css(); setInert(true);
+    const m = await sessionMail();
+    if (m) openPw(() => { if (next) next(); }); else open('unlock', () => afterPin(purpose, next));
+  }
   /* App start with an existing session: Face ID / the code is asked BEFORE anything is shown. */
   async function gate(next){
     if (!signedIn){ next(); return; }
     css(); showCover(); setInert(true);
-    const has = await hasPin();
-    pinKnown = has !== false;                 /* if the status cannot be read, fail closed: ask for the code */
-    if (has === false){ open('create', () => afterPin('unlock', next)); return; }
+    /* 20.1.1.49 : l'ouverture demande le mot de passe du compte ; le code à 6 chiffres reste celui des opérations (créé après une connexion) */
+    pinKnown = true;
     unlockFlow('unlock', next);
   }
   /* After a fresh sign-in / sign-up (password, and the TOTP code when it is on): the 6-digit code must exist */
@@ -141,7 +217,7 @@ const AppLock = (() => {
     if (has === false){ pinKnown = false; open('create', () => afterPin('login', null)); return; }
     if (has === true) pinKnown = true;
   }
-  function setSignedIn(v){ signedIn = !!v; if (!signedIn){ pinKnown = false; faceBusy = false; close(); } }
+  function setSignedIn(v){ signedIn = !!v; if (!signedIn){ sessMail = ''; pinKnown = false; faceBusy = false; close(); } }
   function onHide(){ hiddenAt = Date.now(); if (signedIn && pinKnown) showCover(); }
   function onShow(){
     if (!signedIn || !pinKnown){ removeCover(); return; }

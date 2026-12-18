@@ -453,7 +453,7 @@
       onAuthStateChange: function(cb){ listeners.push(cb); setTimeout(function(){ cb(session ? 'INITIAL_SESSION' : 'INITIAL_SESSION', session); }, 30); return { data: { subscription: { unsubscribe: function(){} } } }; },
       getSession: function(){ return Promise.resolve({ data: { session: session }, error: null }); },
       getUser: function(){ return Promise.resolve({ data: { user: session && session.user }, error: null }); },
-      signInWithPassword: function(){ session = { access_token: 'x', user: { id: uid, email: profile.email } }; listeners.forEach(function(l){ l('SIGNED_IN', session); }); return Promise.resolve({ data: { session: session }, error: null }); },
+      signInWithPassword: function(a){ (window.__pwTries = window.__pwTries || []).push(a && a.password); if (a && a.password === 'wrong') return Promise.resolve({ data: { session: null }, error: { message: 'Invalid login credentials' } }); session = { access_token: 'x', user: { id: uid, email: profile.email } }; listeners.forEach(function(l){ l('SIGNED_IN', session); }); return Promise.resolve({ data: { session: session }, error: null }); },
       signUp: function(a){ (window.__authLog = window.__authLog || []).push({ fn: 'signUp', args: a }); return Promise.resolve({ data: { session: null }, error: null }); },
       resend: function(a){ (window.__authLog = window.__authLog || []).push({ fn: 'resend', args: a }); return Promise.resolve({ data: {}, error: null }); },
       signOut: function(){ session = null; listeners.forEach(function(l){ l('SIGNED_OUT', null); }); return Promise.resolve({ error: null }); },

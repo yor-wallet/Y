@@ -127,7 +127,9 @@ export async function openApp(browser, base, opts = {}){
   if (opts.signedOut && !opts.firstRun){ await page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(300); }
   if (!opts.signedOut && opts.unlock !== false){
     await page.waitForSelector('.yl', { timeout: 15000 });
-    for (const k of (opts.pin || '482913')) await page.keyboard.press(k);
+    /* 20.1.1.49 : l'ouverture demande le mot de passe du compte (avant : code à 6 chiffres) */
+    if (await page.$('.yl #yl-pw')) { await page.fill('#yl-pw', opts.password || 'Bon-Mot-2026'); await page.keyboard.press('Enter'); }
+    else for (const k of (opts.pin || '482913')) await page.keyboard.press(k);
     await page.waitForSelector(opts.hash ? '.screen.active' : '#home.active', { timeout: 15000 });      /* a deep link opens its own screen after the home screen */
     await page.waitForTimeout(opts.settle || 1600);
     /* 20.1.1.36 : opts.start = écran de départ (ex. « crypto », l'accueil de la zone crypto, ancien accueil) ouvert comme au lancement */

@@ -71,8 +71,10 @@ async function open(ctx, { unlock = true } = {}) {
   await page.goto(base);
   if (deploy.signedOut) await page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 });
   else if (unlock) {
-    await page.waitForSelector('.yl', { timeout: 15000 });
-    for (const k of '482913') await page.keyboard.press(k);
+    await page.waitForSelector('.yl', { timeout: 15000 }); await wait(300);
+    /* 20.1.1.49 : l'ouverture demande le mot de passe du compte */
+    if (await page.$('.yl #yl-pw')) { await page.fill('#yl-pw', 'Bon-Mot-2026'); await page.keyboard.press('Enter'); }
+    else for (const k of '482913') await page.keyboard.press(k);
     await page.waitForSelector('#home.active', { timeout: 15000 });
   }
   return { page, seen };
