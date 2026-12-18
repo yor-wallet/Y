@@ -32,15 +32,15 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/bills-430.png' : '/tmp/bills-430.png' });
   });
   await ok('champs vides : messages clairs, rien n’est envoyé', async () => {
-    await page.click('#bl-add'); await wait(300);
+    await page.click('#bl-look'); await wait(300);
     assert.match(await page.locator('#bl-e-op').innerText(), /opérateur/);
-    assert.match(await page.locator('#bl-e-phone').innerText(), /numéro omanais/);
-    assert.match(await page.locator('#bl-e-amt').innerText(), /montant/);
+    assert.ok((await page.locator('#bl-e-target').innerText()).length > 3, 'message sur le numéro ou la référence');
     assert.equal((await calls(page)).length, 0);
     await wait(1200);
   });
   await ok('Ooredoo + numéro +968 avec espaces + montant : la facture est enregistrée payée tout de suite', async () => {
     await page.click('#admin-bills [data-bl-op="OOREDOO"]'); await wait(1300);
+    await page.fill('#bl-target', '+968 9123 4567'); await page.click('#bl-look'); await page.waitForSelector('#bl-add', { timeout: 8000 });   // pas de fournisseur : saisie manuelle du montant
     await page.fill('#bl-phone', '+968 9123 4567'); await page.fill('#bl-amt', '12,5');
     await page.click('#bl-add'); await wait(1500);
     const c = (await calls(page))[0];

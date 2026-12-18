@@ -467,6 +467,8 @@
         quotes[q.id] = q; (window.__quotes = window.__quotes || []).push(q);
         return Promise.resolve({ data: { ok: true, fee: 0, ttl_s: 30, quote: q }, error: null });
       }
+      /* 20.1.1.38 — bill-lookup: no provider configured yet, like the real function (503 service_unavailable) -> the screen falls back to the manual amount */
+      if (name === 'bill-lookup') return Promise.resolve({ data: null, error: { message: 'service_unavailable', context: { status: 503, json: function(){ return Promise.resolve({ ok: false, error: 'service_unavailable' }); } } } });
       return Promise.resolve({ data: { ok: true }, error: null }); } },
     channel: function(){ var c = { on: function(){ return c; }, subscribe: function(){ return c; } }; return c; },
     removeChannel: function(){}

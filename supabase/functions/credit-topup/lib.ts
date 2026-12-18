@@ -35,6 +35,14 @@ export function buildSmsText(amount: unknown, phone: string, tid: string): strin
   return `تمت عملية تحويل مبلغ ${formatAmount(amount)} ريال بنجاح إلى الرقم ${phone}. (TID: ${tid}).`;
 }
 
+/** The credited number's SMS (owner's Omantel model): « تم استقبال مبلغ 5.000 ريال بنجاح من الرقم 96890952664 (TID: …). »
+ *  The sender is the administrator's own number; without a valid one, the « from » part is left out. */
+export function buildRecipientSmsText(amount: unknown, sender: string | null, tid: string): string {
+  if (!/^[0-9A-Za-z._-]{4,40}$/.test(tid)) throw new Error("invalid_tid");
+  const from = sender && /^968[79][0-9]{7}$/.test(sender) ? ` من الرقم ${sender}` : "";
+  return `تم استقبال مبلغ ${formatAmount(amount)} ريال بنجاح${from} (TID: ${tid}).`;
+}
+
 /** An Omani mobile number as 968XXXXXXXX (00968, +968 or 8 digits starting 7/9 accepted); null when it is not one. */
 export function normalizeOmPhone(v: unknown): string | null {
   let d = String(v ?? "").replace(/[^0-9]/g, "");
@@ -134,3 +142,4 @@ export function infobipResult(ok: boolean, data: unknown): { status: "accepted" 
   if (!id || !["PENDING", "DELIVERED"].includes(g)) return { status: "processing", id };
   return { status: g === "DELIVERED" ? "delivered" : "accepted", id };
 }
+

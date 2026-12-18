@@ -1,8 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildBillSmsText, buildSmsText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, muscatDate, normalizeOmPhone, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
+import { buildBillSmsText, buildRecipientSmsText, buildSmsText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, muscatDate, normalizeOmPhone, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
 
 // ============================================================
-// credit-topup (15.0.0)
+// credit-topup (15.1.0 — SMS aussi au numéro crédité)
 //  A. MODE SMS (circuit retenu par le propriétaire) : seul l'administrateur fait le transfert de crédit ; dès qu'il valide, l'opération est
 //     CONFIRMÉE (admin_tx_confirm / admin_topup_confirm) et la base appelle cette fonction (x-webhook-secret + { tx_id }) : le SMS part UNE fois
 //     à l'expéditeur, avec le vrai montant, le vrai numéro et le TID de l'opération :
@@ -58,14 +58,18 @@ async function smsForConfirmed(req: Request): Promise<Response> {
   let text: string;
   try { text = buildSmsText(tx.amount, phone, tid); } catch { return json({ ok: false, skip: "invalid_event" }, 200); }
   const { data: prof } = await sb.from("profiles").select("phone").eq("id", tx.sender_id).maybeSingle();
-  const to = String(prof?.phone ?? "");
-  // the unique event_id of sms_log is the "already sent" guard: a second call for the same operation sends nothing
-  const { error: claimErr } = await sb.from("sms_log").insert({ event_id: `topup:${txId}`, to_masked: maskPhone(to), template: "topup_confirmed", lang: "ar", status: "processing", provider_response: {} });
-  if (claimErr) return json({ ok: true, duplicate: true }, 200);
-  const r = await deliverSms(to, text);
-  await sb.from("sms_log").update({ status: r.status, provider_message_id: r.id, provider_response: r.detail, updated_at: new Date().toISOString() }).eq("event_id", `topup:${txId}`);
-  await sb.rpc("topup_note_sms", { p_tx: txId, p_status: r.status });
-  return json({ ok: ["accepted", "delivered"].includes(r.status), status: r.status }, 200);
+  const to = String(prof?.phone ?? ""), adminPhone = normalizeOmPhone(prof?.phone);
+  // 15.1.0 — the two SMS leave together: the administrator's (unchanged) and the credited number's (owner's Omantel model).
+  // Each has its own sms_log event_id (« already sent » guard): a second call sends neither again; one failing never blocks the other.
+  const toRecipient = phone !== adminPhone;
+  const [mine, theirs] = await Promise.all([
+    sendOnce(`topup:${txId}`, to, text, "topup_confirmed"),
+    toRecipient ? sendOnce(`topup-to:${txId}`, phone, buildRecipientSmsText(tx.amount, adminPhone, tid), "topup_received") : Promise.resolve(null),
+  ]);
+  if (!mine && !theirs) return json({ ok: true, duplicate: true }, 200);
+  if (mine) await sb.rpc("topup_note_sms", { p_tx: txId, p_status: mine.status });
+  const okS = (r: { status: string } | null) => !!r && ["accepted", "delivered"].includes(r.status);
+  return json({ ok: okS(mine) || okS(theirs), status: mine?.status ?? "duplicate", recipient: toRecipient ? (theirs?.status ?? "duplicate") : "same_as_sender" }, 200);
 }
 
 /** A2. the administrator's transfer by number, or a bill he paid: SMS with amount, date, reference.
@@ -179,3 +183,4 @@ Deno.serve(async (req) => {
   await sb.rpc("topup_auto_mark_unknown", { p_tx: txId, p_note: out.reason });
   return json({ ok: true, status: "PENDING", transaction_id: txId, reference: tx.reference }, 202);
 });
+
