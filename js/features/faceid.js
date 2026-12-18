@@ -203,11 +203,14 @@ const FaceId = (() => {
       const $ = (id) => root.querySelector('#' + id);
       let busy = false, done = false, fails = 0;
       const finish = (v) => { if (done) return; done = true; root.classList.add('out'); setTimeout(() => { try { root.remove(); } catch (e) {} if (el === root) el = null; }, 260); resolve(v); };
-      async function run(){
+      async function run(auto){
         if (busy || done || root.classList.contains('ok')) return;     /* a second tap during the success animation must not create a second key */
         busy = true; root.classList.add('busy'); $('fid-err').textContent = ''; $('fid-go').disabled = true;
+        const t0 = Date.now();
         const r = mode === 'enroll' ? await enroll() : await assert(o.prfSalt || null);
         busy = false; root.classList.remove('busy'); $('fid-go').disabled = false;
+        /* lancement sans toucher refusé tout de suite par le navigateur (geste exigé) : on attend le toucher, sans message d'erreur */
+        if (auto === true && !r.ok && r.reason === 'cancelled' && Date.now() - t0 < 1500) return;
         if (r.ok){ root.classList.add('ok'); try { UIKit.haptic('success'); } catch (e) {} setTimeout(() => finish({ ok: true, prf: r.prf || null, cid: r.cid || null }), 700); return; }
         $('fid-err').textContent = tx(r.reason === 'cancelled' ? 'errCancelled' : r.reason === 'invalid' ? 'errInvalid' : 'errGeneric');
         $('fid-go').textContent = tx('retry');
@@ -220,12 +223,19 @@ const FaceId = (() => {
         }
         try { UIKit.haptic('error'); } catch (e) {}
       }
-      $('fid-orb').onclick = run; $('fid-go').onclick = run;
+      $('fid-orb').onclick = () => run(); $('fid-go').onclick = () => run();
       if ($('fid-rec')) $('fid-rec').onclick = () => finish({ ok: false, recover: true });
       if ($('fid-cancel')) $('fid-cancel').onclick = () => finish({ ok: false, cancelled: true });
       if ($('fid-out')) $('fid-out').onclick = () => { finish({ ok: false, loggedOut: true }); try { o.logout(); } catch (e) {} };
       /* un toucher vient d'avoir lieu (ex. « Confirmer » le transfert) : on lance tout de suite, sinon on attend le toucher sur l'orbe */
-      try { if (navigator.userActivation && navigator.userActivation.isActive) run(); } catch (e) {}
+      /* 20.1.1.46 : à l'ouverture, Face ID se lance tout seul (le visage est lu sans toucher l'écran) ; si le navigateur exige
+         un toucher, la feuille attend sur l'orbe. Retour au premier plan pendant l'attente : nouvel essai. */
+      let act = false; try { act = !!(navigator.userActivation && navigator.userActivation.isActive); } catch (e) {}
+      if (act) run(); else if (mode === 'verify') setTimeout(() => run(true), 120);
+      if (mode === 'verify'){
+        const vis = () => { if (done){ document.removeEventListener('visibilitychange', vis); return; } if (document.visibilityState === 'visible') setTimeout(() => run(true), 250); };
+        document.addEventListener('visibilitychange', vis);
+      }
     });
   }
 

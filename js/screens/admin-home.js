@@ -134,7 +134,7 @@ const AdminHome = (() => {
         '<div class="ah-bal-h"><span>' + E(t('ah.balance')) + '</span>' +
           '<button type="button" class="ah-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + E(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + ic(hide ? 'eyeoff' : 'eye', 18) + '</button></div>' +
         '<div class="ah-bal-v' + rv + '" data-om-bal>' + (hide ? '<span class="ah-amt ah-dots">••••••</span>' : '<span class="ah-amt">' + E(num3(omrAvail())) + '</span>') +
-          '<small>' + E(LANG === 'ar' ? 'ر.ع.' : 'OMR') + '</small></div>' +
+          '<span class="ah-omr" role="img" aria-label="' + E(LANG === 'ar' ? 'ريال عماني' : 'OMR') + '"></span></div>' +
       '</section>' +
       '<div class="ah-acts">' + tile('admin-bills', 'bill', 'bills', ['OMANTEL', 'OOREDOO', 'VODAFONE', 'AWASR']) + tile('topup', 'signal', 'credit', ['OMANTEL', 'OOREDOO', 'VODAFONE']) + '</div>' +
       '<div class="ah-sh"><h2>' + E(t('ah.recent')) + '</h2><button type="button" data-nav="history">' + E(t('ah.all')) + '</button></div>' +

@@ -66,6 +66,9 @@
 @P #home .ah-bal-v .ah-amt{font:inherit!important;letter-spacing:inherit;color:inherit!important}
 @P #home .ah-bal-v .ah-dots{letter-spacing:.12em}
 @P #home .ah-bal-v small{margin-inline-start:6px;font:700 15px/1 var(--ah-fd)!important;letter-spacing:0;color:rgba(255,255,255,.8)!important}
+/* 20.1.1.46 : symbole du rial omanais (tracé d'après les captures du propriétaire, assets/brand/omr-symbol.svg) à côté du solde */
+@P #home .ah-bal-v{display:flex;align-items:center;gap:10px}
+@P #home .ah-omr{flex:none;display:inline-block;width:.86em;height:.46em;background:rgba(255,255,255,.92);-webkit-mask:url("../assets/brand/omr-symbol.svg") center/contain no-repeat;mask:url("../assets/brand/omr-symbol.svg") center/contain no-repeat}
 /* l'œil vient d'être touché : le solde (ou ses points) monte et apparaît, une fois (même mouvement que l'accueil ordinaire) */
 @P #home .ah-bal-v.om-rv{animation:omRv .44s cubic-bezier(.32,.72,0,1) both}
 

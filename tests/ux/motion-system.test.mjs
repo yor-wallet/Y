@@ -141,7 +141,10 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
     await wait(800);
     const n = await page.evaluate(() => document.getAnimations().filter(a => {
       const t = a.effect && a.effect.target; if (a.playState !== 'running' || !t || !t.closest) return false;
-      return a.effect.getComputedTiming().iterations === Infinity && !!t.closest('.screen:not(.active)');
+      const sc = t.closest('.screen:not(.active)');
+      /* 20.1.1.46 : un écran quitté est en sommeil (content-visibility:hidden) — son contenu n'est ni recalculé ni peint, donc ses animations
+         ne coûtent rien ; seul un écran quitté mais encore rendu doit avoir ses animations en pause */
+      return a.effect.getComputedTiming().iterations === Infinity && !!sc && getComputedStyle(sc).contentVisibility !== 'hidden';
     }).length);
     assert.equal(n, 0);
   });

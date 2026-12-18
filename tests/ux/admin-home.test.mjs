@@ -60,12 +60,13 @@ await ok('carte du solde : masqué à l\'ouverture (règle 13.3.1), l\'œil mont
   const r = await page.evaluate(() => {
     const a = (Runtime.accounts || []).find(x => String(x.currency).toUpperCase() === 'OMR');
     return { lab: document.querySelector('#home .ah-bal-h span').innerText.trim(), v: document.querySelector('#home .ah-bal-v').innerText,
-      cur: (document.querySelector('#home .ah-bal-v small') || {}).innerText, real: Number(a.availableBalance != null ? a.availableBalance : a.balance),
+      cur: (document.querySelector('#home .ah-bal-v .ah-omr') || { getAttribute: () => null }).getAttribute('aria-label'), sym: (() => { const e = document.querySelector('#home .ah-bal-v .ah-omr'); if (!e) return ''; const c = getComputedStyle(e); return (c.maskImage || c.webkitMaskImage) + '|' + e.getBoundingClientRect().width; })(), real: Number(a.availableBalance != null ? a.availableBalance : a.balance),
       pills: [...document.querySelectorAll('#home .ah-pill')].map(p => p.innerText.trim()), wm: !!document.querySelector('#home .ah-bal .ah-wm') };
   });
   assert.equal(r.lab, 'Solde du compte');
   assert.equal(num(r.v), r.real, 'solde affiché ' + r.v + ' ≠ ' + r.real);
   assert.equal(r.cur, 'OMR');
+  assert.match(r.sym, /omr-symbol\.svg.*\|(1[0-9]|2[0-9]|3[0-9])/, 'symbole du rial à côté du solde : ' + r.sym);   /* 20.1.1.46 */
   assert.deepEqual(r.pills, [], 'les pastilles automatiques doivent être retirées');
   assert.equal(await page.$$eval('#home .ah-bal-f', l => l.length), 0);
   assert.ok(r.wm, 'pas de filigrane');

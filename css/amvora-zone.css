@@ -352,3 +352,8 @@
 @P #topup .tp-om .omx-card{border-radius:20px!important;border:1px solid var(--n-line)!important;background:var(--n-s1)!important;box-shadow:none!important}
 @P[dir="rtl"] #topup .tp-om :is(.tp-op b,.omx-sh h2,label,.tp-chip small,.wd-amt-in span){font-family:var(--om-f)!important}
 @media (prefers-reduced-motion:reduce){@P #topup .tp-om :is(.tp-op,.tp-tick,.tp-chip){transition:none!important}}
+
+/* 20.1.1.46 — fluidité : un écran quitté restait mis en page et peint en arrière-plan (visibility:hidden), avec ses animations
+   en boucle. Il est mis en sommeil (rien n'est recalculé ni peint) tant qu'il ne sert pas à une transition ou au glisser-retour ;
+   son contenu et sa position de défilement restent intacts. */
+#screens > .screen:not(.active):not(.ios-leaving):not(.ios-entering){content-visibility:hidden!important}

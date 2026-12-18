@@ -1,3 +1,9 @@
+# 20.1.1.46 — Face ID sans toucher, symbole du rial, fluidité (18/12/2026)
+
+- **Face ID** : à l'ouverture et au retour dans l'application, la feuille lance elle-même la vérification (le visage est lu sans toucher l'écran) ; si le navigateur exige un geste, l'orbe attend le toucher sans message d'erreur, et un retour au premier plan relance l'essai. Limite : l'application est une PWA, donc c'est le Face ID du système via WebAuthn (clé du trousseau de l'appareil), pas l'API native d'une application installée depuis la boutique — il n'existe pas d'autre accès au Face ID depuis un navigateur.
+- **Symbole du rial omanais** à côté du solde de l'accueil (le même tracé que le reste de l'application, `assets/brand/omr-symbol.svg`).
+- **Fluidité** : un écran quitté restait mis en page et peint en arrière-plan avec ses animations ; il est maintenant en sommeil (`content-visibility:hidden`). Mesure à processeur ralenti ×4 sur 8 ouvertures d'écran : 9 images sautées au lieu de 19 ; le défilement de l'accueil tient 60 images par seconde (0 saut).
+
 # 20.1.1.45 — Textes soignés, sans « administrateur » ni « automatiquement » (18/12/2026)
 
 - Arabe : statuts « مؤكَّدة » / « مؤكد » remplacés par « تم التأكيد » comme le reste de l'application ; onglets « المكتملة » ; « البلوكتشين » écrit de la même façon partout.
