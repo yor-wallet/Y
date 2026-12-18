@@ -175,5 +175,22 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
   await ok('pas d’erreur de page', async () => assert.deepEqual(logs, []));
   await ctx.close();
 }
+
+{
+  const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true });
+  console.log('\n[noms longs des bénéficiaires]');
+  await ok('un long nom masqué s\'affiche en entier dans la liste des bénéficiaires (rien n\'est coupé)', async () => {
+    const LONG = 'ABDU' + '#'.repeat(25) + 'SOUD';
+    await seed(page, 'CT-LONGNAME', LONG, '79933931');
+    await page.evaluate(() => R.go('admin-transfer', { force: true })); await form(page);
+    const r = await page.evaluate(() => { const b = [...document.querySelectorAll('#admin-transfer .at-bf-it b')].find(x => x.textContent.startsWith('ABDU')); if (!b) return null; const cs = getComputedStyle(b); return { txt: b.textContent, clipped: b.scrollWidth > b.clientWidth + 1 || cs.textOverflow === 'ellipsis' && b.scrollWidth > b.clientWidth, nowrap: cs.whiteSpace === 'nowrap' }; });
+    assert.ok(r, 'bénéficiaire affiché');
+    assert.equal(r.txt, LONG, 'le texte est complet');
+    assert.equal(r.nowrap, false, 'le nom peut passer à la ligne');
+    assert.equal(r.clipped, false, 'aucun morceau du nom n\'est coupé');
+  });
+  await ok('pas d’erreur de page', async () => assert.deepEqual(logs, []));
+  await ctx.close();
+}
 await browser.close(); srv.close();
 console.log(failed ? '\n' + failed + ' FAILED' : '\nall ok'); process.exit(failed ? 1 : 0);

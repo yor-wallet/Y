@@ -1,3 +1,7 @@
+# Amvora 20.1.1.39 (18/12/2026)
+
+- **Noms longs des bénéficiaires** : dans la liste des bénéficiaires du transfert, un long nom masqué (ex. 33 caractères) était coupé après quelques lettres (« ABDU… ») alors que le reçu l'affichait en entier. Le nom passe maintenant à la ligne et s'affiche en entier, comme sur la page de saisie et sur le reçu. Test : `admin-transfer.test.mjs` (nom de 33 caractères, rien de coupé).
+
 # Amvora 20.1.1.37 (16/12/2026)
 
 - **Refonte « OMPay », phase 2** (demande du propriétaire : effets visuels, placements publicitaires, objectifs, actions, détails, informations, finances) :
