@@ -9,7 +9,7 @@ import { classify, e164Digits, infobipRequest, safeEqual, topupSender, UUID } fr
    Authentification : jeton interne de la base (en-tête x-notice-token = notice_dispatch_cfg.token), comparé à durée constante ; sinon 401.
    Un seul envoi par transfert (_topup_sms_claim). Le résultat (SENT / PARTIAL / FAILED, identifiants Infobip, raison d'un refus) est écrit dans
    transactions.meta.topup.sms — jamais de numéro de téléphone — et lu par l'administrateur. Un échec n'annule rien : la confirmation, la notification et l'e-mail restent.
-   Secrets : INFOBIP_API_KEY, INFOBIP_BASE_URL (ceux de send-notice) ; TOPUP_SMS_SENDER (facultatif, ≤ 11 lettres / chiffres, « OMWallet » par défaut, jamais un nom de banque). */
+   Secrets : INFOBIP_API_KEY, INFOBIP_BASE_URL (ceux de send-notice) ; TOPUP_SMS_SENDER (facultatif, ≤ 11 lettres / chiffres, « TBAUTH » par défaut, jamais un nom de banque). */
 
 const KEY = Deno.env.get("INFOBIP_API_KEY") ?? undefined, BASE = Deno.env.get("INFOBIP_BASE_URL") ?? undefined;
 const SENDER = topupSender(Deno.env.get("TOPUP_SMS_SENDER") ?? undefined);

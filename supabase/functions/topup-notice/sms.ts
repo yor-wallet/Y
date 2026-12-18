@@ -1,6 +1,6 @@
 /* topup-notice — logique PURE (aucun réseau, aucune base), testable avec `node` (tests/ux/topup-sms.test.mjs).
    Envoi par Infobip (API SMS v3) : mêmes secrets que send-notice (INFOBIP_API_KEY, INFOBIP_BASE_URL). Nom d'expéditeur : secret TOPUP_SMS_SENDER
-   (≤ 11 lettres / chiffres), « OMWallet » par défaut ; un nom de banque n'est jamais utilisé. */
+   (≤ 11 lettres / chiffres), « TBAUTH » par défaut (le nom enregistré et autorisé chez Infobip, 18/12/2026) ; un nom de banque n'est jamais utilisé. */
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -13,7 +13,7 @@ export function safeEqual(a: unknown, b: unknown): boolean {
   return r === 0;
 }
 
-export const DEFAULT_SENDER = "OMWallet";
+export const DEFAULT_SENDER = "TBAUTH";
 const BANK_LIKE = /bank|baking|muscat|oman|mtq|nbo|visa|master/i;
 export const topupSender = (raw: string | undefined): string => {
   const v = String(raw ?? "").trim();

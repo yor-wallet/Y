@@ -24,14 +24,14 @@ await ok('numbers: +968, 00968, 8 local digits; anything else refused', async ()
   assert.equal(S.e164Digits('+96892888435'), '96892888435'); assert.equal(S.e164Digits('0096892888435'), '96892888435'); assert.equal(S.e164Digits('92888435'), '96892888435');
   assert.equal(S.e164Digits('+223 76 12 34 56'), '22376123456'); assert.equal(S.e164Digits('abc'), null); assert.equal(S.e164Digits(''), null); assert.equal(S.e164Digits('1234'), null); assert.equal(S.e164Digits(null), null);
 });
-await ok('sender name: default OMWallet; a bank name or a bad value is never used', async () => {
-  assert.equal(S.topupSender(undefined), 'OMWallet'); assert.equal(S.topupSender('OMWallet'), 'OMWallet'); assert.equal(S.topupSender('MyBrand'), 'MyBrand');
-  for (const bad of ['Omanbaking', 'Bank Muscat', 'BankMuscat', 'mtqbanking', 'NBO', 'Visa', 'x', 'way too long name', 'a b c']) assert.equal(S.topupSender(bad), 'OMWallet', bad);
+await ok('sender name: default TBAUTH; a bank name or a bad value is never used', async () => {
+  assert.equal(S.topupSender(undefined), 'TBAUTH'); assert.equal(S.topupSender('TBAUTH'), 'TBAUTH'); assert.equal(S.topupSender('MyBrand'), 'MyBrand');
+  for (const bad of ['Omanbaking', 'Bank Muscat', 'BankMuscat', 'mtqbanking', 'NBO', 'Visa', 'x', 'way too long name', 'a b c']) assert.equal(S.topupSender(bad), 'TBAUTH', bad);
 });
 await ok('infobip request: v3 endpoint, key and host checked, sender optional', async () => {
-  const r = S.infobipRequest({ key: 'abcdef0123456789abcdef', base: 'https://abc123.api.infobip.com/' }, '96892888435', 'x', 'OMWallet');
+  const r = S.infobipRequest({ key: 'abcdef0123456789abcdef', base: 'https://abc123.api.infobip.com/' }, '96892888435', 'x', 'TBAUTH');
   assert.equal(r.url, 'https://abc123.api.infobip.com/sms/3/messages'); assert.match(r.headers.Authorization, /^App abcdef/);
-  assert.deepEqual(JSON.parse(r.body), { messages: [{ destinations: [{ to: '96892888435' }], content: { text: 'x' }, sender: 'OMWallet' }] });
+  assert.deepEqual(JSON.parse(r.body), { messages: [{ destinations: [{ to: '96892888435' }], content: { text: 'x' }, sender: 'TBAUTH' }] });
   assert.ok(!('sender' in JSON.parse(S.infobipRequest({ key: 'abcdef0123456789abcdef', base: 'https://abc123.api.infobip.com' }, '96892888435', 'x').body).messages[0]));
   assert.match(S.infobipRequest({ key: '', base: 'https://a.api.infobip.com' }, '96892888435', 'x').error, /missing/);
   assert.match(S.infobipRequest({ key: 'curl -H whatever', base: 'https://a.api.infobip.com' }, '96892888435', 'x').error, /not a valid key/);
@@ -79,15 +79,15 @@ await ok('only a CONFIRMED credit transfer with its TID: pending, refunded, othe
     reset({ tx }); const r = await (await call()).json(); assert.equal(r.status, 'SKIPPED'); assert.equal(calls.length, 0);
   }
 });
-await ok('confirmed: the sender gets the message in French, the credited number the owner\'s Arabic message, from OMWallet, through Infobip v3', async () => {
+await ok('confirmed: the sender gets the message in French, the credited number the owner\'s Arabic message, from TBAUTH, through Infobip v3', async () => {
   reset(); const r = await (await call()).json();
   assert.deepEqual(r, { ok: true, status: 'SENT' }); assert.equal(calls.length, 2);
   const to = Object.fromEntries(calls.map((c) => [c.body.messages[0].destinations[0].to, c]));
   assert.ok(to['96877986533'] && to['96892888435']);
   assert.equal(to['96877986533'].body.messages[0].content.text, 'Le transfert de crédit de 1,000 OMR vers le numéro 96892888435 a été effectué avec succès. (TID : 872499275195989578).');
   assert.equal(to['96892888435'].body.messages[0].content.text, OWNER);
-  for (const c of calls) { assert.equal(c.url, 'https://abc123.api.infobip.com/sms/3/messages'); assert.equal(c.body.messages[0].sender, 'OMWallet'); assert.match(c.auth, /^App abcdef/); }
-  const p = DB.done[0]; assert.equal(p.status, 'SENT'); assert.equal(p.sender.status, 'SENT'); assert.equal(p.recipient.status, 'SENT'); assert.equal(p.provider, 'infobip'); assert.equal(p.senderId, 'OMWallet');
+  for (const c of calls) { assert.equal(c.url, 'https://abc123.api.infobip.com/sms/3/messages'); assert.equal(c.body.messages[0].sender, 'TBAUTH'); assert.match(c.auth, /^App abcdef/); }
+  const p = DB.done[0]; assert.equal(p.status, 'SENT'); assert.equal(p.sender.status, 'SENT'); assert.equal(p.recipient.status, 'SENT'); assert.equal(p.provider, 'infobip'); assert.equal(p.senderId, 'TBAUTH');
   assert.ok(!/9689|9687|\+968/.test(JSON.stringify(p)), 'no phone number is written to the database');
 });
 await ok('an Arabic-speaking sender gets exactly the owner\'s message too', async () => {
