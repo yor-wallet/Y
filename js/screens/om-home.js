@@ -87,25 +87,48 @@ const OMZone = (() => {
 
 /* ---------- bannière façon iOS (en haut, glisse, disparaît seule) : uniquement après une réponse confirmée du serveur ---------- */
 const OMBanner = (() => {
+  /* 20.1.1.48 — façon iPhone : descend du haut, reste ~5 s, remonte seule ; le doigt la retient, glisser vers le haut la ferme,
+     un toucher ouvre l'écran prévu (par défaut : Notifications). Une seule à la fois. */
+  const STAY = 5000;
   let el = null, timer = 0;
-  function hide() { clearTimeout(timer); if (!el) return; const e = el; el = null; e.classList.remove('in'); setTimeout(() => { if (e.parentNode) e.parentNode.removeChild(e); }, 380); }
+  function hide(e) {
+    e = e || el; if (!e) return; if (e === el) { clearTimeout(timer); el = null; }
+    e.classList.remove('in'); e.style.transform = '';
+    setTimeout(() => { if (e.parentNode) e.parentNode.removeChild(e); }, 420);
+  }
+  function arm() { clearTimeout(timer); timer = setTimeout(() => hide(), STAY); }
   function show(o) {
-    hide();
+    o = o || {};
+    if (el) { const old = el; el = null; clearTimeout(timer); if (old.parentNode) old.parentNode.removeChild(old); }
     const e = document.createElement('div');
     e.className = 'om-banner'; e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite');
-    e.innerHTML = '<span class="om-bn-ic" aria-hidden="true">' + appSymbol(26) + '</span><span class="om-bn-tx"><span class="om-bn-h"><b>AMVORA</b><small>' + escapeHtml(t('om.now')) + '</small></span>' +
-      '<b class="om-bn-t">' + escapeHtml(o.title || '') + '</b><span class="om-bn-b" dir="auto">' + escapeHtml(o.body || '') + '</span></span>';
+    e.innerHTML = '<span class="om-bn-ic" aria-hidden="true">' + appSymbol(24) + '</span><span class="om-bn-tx">' +
+      '<span class="om-bn-h"><b class="om-bn-t" dir="auto">' + escapeHtml(o.title || '') + '</b><small class="om-bn-time">' + escapeHtml(t('om.now')) + '</small></span>' +
+      (o.body ? '<span class="om-bn-b" dir="auto">' + escapeHtml(o.body) + '</span>' : '') + '</span>';
     document.body.appendChild(e); el = e;
-    let y0 = null;
-    e.addEventListener('pointerdown', ev => { y0 = ev.clientY; });
-    e.addEventListener('pointerup', ev => { if (y0 != null && y0 - ev.clientY > 18) hide(); y0 = null; });
-    e.addEventListener('click', hide);
+    let y0 = null, dy = 0, moved = false, pid = null;
+    e.addEventListener('pointerdown', ev => { y0 = ev.clientY; dy = 0; moved = false; pid = ev.pointerId; clearTimeout(timer); e.classList.add('drag'); try { e.setPointerCapture(ev.pointerId); } catch (x) {} });
+    e.addEventListener('pointermove', ev => {
+      if (y0 == null) return; const d = ev.clientY - y0; if (Math.abs(d) > 6) moved = true;
+      dy = d < 0 ? d : Math.sqrt(d) * 2; e.style.transform = 'translateY(' + dy + 'px)';
+    });
+    const up = () => {
+      if (y0 == null) return; y0 = null; e.classList.remove('drag'); try { e.releasePointerCapture(pid); } catch (x) {}
+      if (dy < -30) { hide(e); return; }
+      e.style.transform = ''; if (e === el) arm();
+    };
+    e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+    e.addEventListener('click', ev => {
+      ev.preventDefault(); if (moved) return; hide(e);
+      try { if (typeof o.onClick === 'function') o.onClick(); else if (o.go !== false) R.go(o.go || 'notifications'); } catch (x) {}
+    });
     try { void getComputedStyle(e).transform; } catch (x) {}
-    requestAnimationFrame(() => e.classList.add('in'));
-    timer = setTimeout(hide, 4600);
+    requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('in')));
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {}
+    arm();
     return e;
   }
-  return { show, hide };
+  return { show, hide: () => hide() };
 })();
 
 const OMHome = (() => {

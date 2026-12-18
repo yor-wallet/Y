@@ -177,20 +177,20 @@
 @P body #bottom-nav .nav-item[aria-current="page"]{background:none!important;color:var(--n-ink)!important}
 @P body #bottom-nav .nav-item[aria-current="page"] .nav-lb{font-weight:700!important}
 
-/* ---------- bannière façon iOS ---------- */
-.om-banner{position:fixed;z-index:2147483000;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;
-  border-radius:20px;border:1px solid var(--n-line2,rgba(0,0,0,.1));background:var(--n-s1,#fff);color:var(--n-t1,#111);transform:translateY(-140%);opacity:0;pointer-events:auto;cursor:pointer;
-  font-family:var(--om-f)}
-.om-banner.in{transform:none;opacity:1}
-@media (prefers-reduced-motion:no-preference){.om-banner{transition:transform .5s cubic-bezier(.2,1.1,.3,1),opacity .3s ease}}
-.om-banner .om-bn-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#2F7BFF 100%)}
+/* ---------- bannière façon iOS (20.1.1.48 : comme la bannière d'un message sur iPhone ; 2D à plat) ---------- */
+.om-banner{position:fixed;z-index:2147483000;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:520px;margin:0 auto;display:flex;align-items:center;gap:11px;padding:11px 14px 12px 11px;
+  border-radius:24px;border:1px solid var(--n-line2,rgba(0,0,0,.1));background:var(--n-s1,#fff);color:var(--n-t1,#111);transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 24px));opacity:1;pointer-events:auto;cursor:pointer;
+  font-family:var(--om-f);box-shadow:none!important;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+.om-banner.in{transform:none}
+@media (prefers-reduced-motion:no-preference){.om-banner{transition:transform .55s cubic-bezier(.2,1.12,.32,1)}.om-banner:not(.in){transition-duration:.38s;transition-timing-function:cubic-bezier(.4,0,.9,.6)}.om-banner.drag{transition:none}}
+.om-banner .om-bn-ic{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#2F7BFF 100%);align-self:center}
 @P .om-banner .om-bn-ic .amv-sym-p{background:#fff!important;animation:none!important}
 @P .om-banner .om-bn-ic .amv-sym-shine{display:none!important}
-.om-banner .om-bn-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
-.om-banner .om-bn-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--n-t3,#888)}
-.om-banner .om-bn-h b{font-weight:600;letter-spacing:.04em}
-.om-banner .om-bn-t{font-size:15px;font-weight:700;color:var(--n-t1,#111)}
-.om-banner .om-bn-b{font-size:14px;color:var(--n-t2,#555);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.om-banner .om-bn-tx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.om-banner .om-bn-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.om-banner .om-bn-t{font-size:15px;line-height:20px;font-weight:700;color:var(--n-t1,#111);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.om-banner .om-bn-time{flex:none;font-size:13px;line-height:18px;color:var(--n-t3,#888)}
+.om-banner .om-bn-b{font-size:14.5px;line-height:19px;color:var(--n-t2,#444);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow-wrap:anywhere}
 [dir="rtl"] .om-banner{font-family:var(--ap-sans-ar,inherit)}
 /* 20.1.1.36 — le symbole Amvora (carte « Portefeuille crypto » de l'accueil) ne tourne pas sur un écran caché : ses animations sans fin s'arrêtent tant que l'écran n'est pas affiché (batterie) */
 @P .screen:not(.active):not(.ios-leaving) .amv-sym :is(.amv-sym-p,.amv-sym-shine){animation-play-state:paused!important}

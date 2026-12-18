@@ -23,6 +23,8 @@ const NotificationEngine = (() => {
 
 const InAppNotif = Object.freeze({
   show({ icon='bell', title, message, amount, status='default', onClick, durationMs=5000 }){
+    /* 20.1.1.48 — même bannière façon iPhone partout */
+    if (typeof OMBanner !== 'undefined') { OMBanner.show({ title, body: [message, amount].filter(Boolean).join(' · '), onClick }); return; }
     const layer = document.getElementById('notif-layer');
     if (!layer) return;
     const el = document.createElement('div');
@@ -49,6 +51,7 @@ const InAppNotif = Object.freeze({
     try { if (navigator.vibrate) navigator.vibrate(15); } catch(e){}
   },
   showCall({ title, message, sub, amount, durationMs=5000, onClick }){
+    if (typeof OMBanner !== 'undefined') { OMBanner.show({ title, body: [message, sub, amount].filter(Boolean).join(' · '), onClick }); return; }
     const layer = document.getElementById('notif-layer');
     if (!layer) return;
     const el = document.createElement('div');

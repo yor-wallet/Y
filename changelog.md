@@ -593,6 +593,13 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.48 — Bannière de notification façon iPhone (18/12/2026)
+
+- Demande du propriétaire : « la même chose, le même style d'apparence » que la bannière d'un message sur iPhone.
+- Toutes les notifications dans l'application (`InAppNotif.show` / `showCall`, `OMBanner`) prennent la même bannière : en haut sous l'encoche, icône de l'application, titre en gras + « maintenant » à droite, message sur deux lignes au plus, 2D à plat.
+- Elle descend du haut, reste ~5 s, remonte seule ; le doigt la retient ; glisser vers le haut la ferme ; un toucher ouvre l'écran prévu (par défaut Notifications). Une seule à la fois ; arabe RTL ; mouvement réduit sans animation.
+- Test : `tests/ux/ios-banner.test.mjs`.
+
 ## Serveur : SMS d'un seul morceau (18/12/2026, fonction `credit-topup` v15)
 
 - Mesure : un SMS arabe en deux morceaux est déclaré « remis » par Infobip mais n'arrive pas sur le numéro principal (72636044) ; un SMS d'un morceau arrive en 7 s (français et arabe).
