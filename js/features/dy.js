@@ -15,7 +15,7 @@
 Object.assign(TR.en, {
   'errors.TRANSFER_UNAVAILABLE':'The money transfer service is currently unavailable. Please try again later.',
   'dy.nameFound':'Beneficiary found',
-  'dy.menu':'Transfer settings (DY)','dy.admin':'Administrator','dy.title':'Transfer Settings','dy.sub':'Admin Control',
+  'dy.menu':'Transfer settings (DY)','dy.admin':'Administrator','dy.title':'Transfer Settings','dy.sub':'Control panel',
   'dy.sw':'DY','dy.swSub':'Suspend the money transfer service',
   'dy.desc':'When DY is ON, no transfer can be made. The server refuses every transfer request: nothing is debited, no transfer receipt is created and the sender sees the notice below. When DY is OFF, transfers work normally with all the usual checks.',
   'dy.on':'DY is ON — transfers are suspended','dy.off':'DY is OFF — transfers are available',
@@ -31,7 +31,7 @@ Object.assign(TR.en, {
 Object.assign(TR.fr, {
   'errors.TRANSFER_UNAVAILABLE':'Le service de transfert d’argent est actuellement indisponible. Veuillez réessayer plus tard.',
   'dy.nameFound':'Bénéficiaire identifié',
-  'dy.menu':'Réglages des transferts (DY)','dy.admin':'Administrateur','dy.title':'Réglages des transferts','dy.sub':'Contrôle administrateur',
+  'dy.menu':'Réglages des transferts (DY)','dy.admin':'Administrateur','dy.title':'Réglages des transferts','dy.sub':'Console de contrôle',
   'dy.sw':'DY','dy.swSub':'Suspendre le service de transfert d’argent',
   'dy.desc':'Quand DY est activé, aucun transfert n’est possible. Le serveur refuse toute demande de transfert : rien n’est débité, aucun reçu de transfert n’est créé et l’expéditeur voit l’avis ci-dessous. Quand DY est désactivé, les transferts fonctionnent normalement avec toutes les vérifications habituelles.',
   'dy.on':'DY est activé — les transferts sont suspendus','dy.off':'DY est désactivé — les transferts sont disponibles',
@@ -47,7 +47,7 @@ Object.assign(TR.fr, {
 Object.assign(TR.ar, {
   'errors.TRANSFER_UNAVAILABLE':'خدمة تحويل الأموال غير متاحة حاليًا. يرجى المحاولة مرة أخرى لاحقًا.',
   'dy.nameFound':'تم التعرف على المستفيد',
-  'dy.menu':'إعدادات التحويل (DY)','dy.admin':'المسؤول','dy.title':'إعدادات التحويل','dy.sub':'لوحة تحكم المسؤول',
+  'dy.menu':'إعدادات التحويل (DY)','dy.admin':'المسؤول','dy.title':'إعدادات التحويل','dy.sub':'لوحة التحكم',
   'dy.sw':'DY','dy.swSub':'إيقاف خدمة تحويل الأموال',
   'dy.desc':'عند تفعيل DY لا يمكن إجراء أي تحويل. يرفض الخادم كل طلب تحويل: لا يُخصم أي مبلغ ولا يُنشأ أي إيصال تحويل، ويرى المرسل الإشعار أدناه. وعند إيقاف DY تعمل التحويلات بشكل طبيعي مع جميع عمليات التحقق المعتادة.',
   'dy.on':'DY مفعّل — التحويلات متوقفة','dy.off':'DY متوقف — التحويلات متاحة',

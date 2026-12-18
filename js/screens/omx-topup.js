@@ -19,7 +19,7 @@ Object.assign(TR.en, {
   'tp.msg':'Transfer of {a} OMR to {p} completed. (TID: {tid}).','tp.smsNote':'A confirmation SMS is sent to your phone number and to the credited number.',
   'tp.e.invalid_phone':'Enter a valid Omani mobile number (8 digits starting with 7 or 9).','tp.e.invalid_amount':'The amount is not valid.','tp.e.invalid_operator':'Choose an operator.',
   'tp.e.limit_per_transaction':'The amount is above the limit for one transfer.','tp.e.invalid_tid':'The TID is not valid (4 to 32 letters, digits, . _ -).','tp.e.tid_in_use':'This TID is already used by another transfer.',
-  'tp.e.forbidden':'This service is reserved for the administrator.','tp.e.unauthenticated':'Sign in again.',
+  'tp.e.forbidden':'This service is not available for this account.','tp.e.unauthenticated':'Sign in again.',
   'tp.e.unknown':'The transfer could not be recorded.','tp.e.uncertain':'No answer from the server. Check Activity before trying again: the same transfer is never counted twice.'
 });
 Object.assign(TR.fr, {
@@ -31,7 +31,7 @@ Object.assign(TR.fr, {
   'tp.msg':'Transfert de {a} OMR vers le {p} effectué. (TID : {tid}).','tp.smsNote':'Un SMS de confirmation est envoyé à votre numéro et au numéro crédité.',
   'tp.e.invalid_phone':'Saisissez un numéro mobile omanais valide (8 chiffres commençant par 7 ou 9).','tp.e.invalid_amount':'Le montant n’est pas valide.','tp.e.invalid_operator':'Choisissez un opérateur.',
   'tp.e.limit_per_transaction':'Le montant dépasse la limite d’un transfert.','tp.e.invalid_tid':'Le TID n’est pas valide (4 à 32 lettres, chiffres, . _ -).','tp.e.tid_in_use':'Ce TID est déjà utilisé par un autre transfert.',
-  'tp.e.forbidden':'Ce service est réservé à l’administrateur.','tp.e.unauthenticated':'Reconnectez-vous.',
+  'tp.e.forbidden':'Ce service n’est pas disponible pour ce compte.','tp.e.unauthenticated':'Reconnectez-vous.',
   'tp.e.unknown':'Le transfert n’a pas pu être enregistré.','tp.e.uncertain':'Aucune réponse du serveur. Vérifiez l’Activité avant de réessayer : le même transfert n’est jamais compté deux fois.'
 });
 Object.assign(TR.ar, {
@@ -43,16 +43,16 @@ Object.assign(TR.ar, {
   'tp.msg':'تمت عملية تحويل مبلغ {a} ريال بنجاح إلى الرقم {p}. (TID: {tid}).','tp.smsNote':'تُرسل رسالة SMS للتأكيد إلى رقم هاتفك وإلى الرقم المستفيد.',
   'tp.e.invalid_phone':'أدخل رقم هاتف عُماني صحيحاً (8 أرقام تبدأ بـ 7 أو 9).','tp.e.invalid_amount':'المبلغ غير صحيح.','tp.e.invalid_operator':'اختر مشغّلاً.',
   'tp.e.limit_per_transaction':'المبلغ أعلى من حد التحويل الواحد.','tp.e.invalid_tid':'رقم العملية غير صحيح (من 4 إلى 32 حرفاً أو رقماً أو . _ -).','tp.e.tid_in_use':'رقم العملية هذا مستخدم في تحويل آخر.',
-  'tp.e.forbidden':'هذه الخدمة مخصصة للمسؤول.','tp.e.unauthenticated':'سجّل الدخول من جديد.',
+  'tp.e.forbidden':'هذه الخدمة غير متاحة لهذا الحساب.','tp.e.unauthenticated':'سجّل الدخول من جديد.',
   'tp.e.unknown':'تعذّر تسجيل التحويل.','tp.e.uncertain':'لا يوجد رد من الخادم. تحقق من النشاط قبل إعادة المحاولة: لن يُحتسب التحويل نفسه مرتين أبداً.'
 });
 Object.assign(TR.en, { 'op.CREDIT_TOPUP':'Credit transfer' });
 Object.assign(TR.fr, { 'op.CREDIT_TOPUP':'Transfert de crédit' });
 Object.assign(TR.ar, { 'op.CREDIT_TOPUP':'تحويل رصيد' });
 
-Object.assign(TR.en, { 'tp.recent':'Recent contacts', 'tp.numL':'Number to credit', 'tp.amtL':'Amount', 'tp.sent':'Credit sent', 'tp.line':'Credited number', 'tp.recip':'Recipient', 'tp.now':'Immediate sending. No confirmation step: the TID is kept and the SMS leave automatically.' });
-Object.assign(TR.fr, { 'tp.recent':'Contacts récents', 'tp.numL':'Numéro à créditer', 'tp.amtL':'Montant', 'tp.sent':'Crédit envoyé', 'tp.line':'Numéro crédité', 'tp.recip':'Destinataire', 'tp.now':'Envoi immédiat. Pas de confirmation : le TID est enregistré et les SMS partent automatiquement.' });
-Object.assign(TR.ar, { 'tp.recent':'جهات الاتصال الأخيرة', 'tp.numL':'الرقم المراد شحنه', 'tp.amtL':'المبلغ', 'tp.sent':'تم إرسال الرصيد', 'tp.line':'الرقم المستفيد', 'tp.recip':'المستلم', 'tp.now':'إرسال فوري. بدون خطوة تأكيد: يُحفظ رقم العملية وتُرسل الرسائل تلقائيًا.' });
+Object.assign(TR.en, { 'tp.recent':'Recent contacts', 'tp.numL':'Number to credit', 'tp.amtL':'Amount', 'tp.sent':'Credit sent', 'tp.line':'Credited number', 'tp.recip':'Recipient', 'tp.now':'Sent instantly: the TID is saved and the SMS go out right away.' });
+Object.assign(TR.fr, { 'tp.recent':'Contacts récents', 'tp.numL':'Numéro à créditer', 'tp.amtL':'Montant', 'tp.sent':'Crédit envoyé', 'tp.line':'Numéro crédité', 'tp.recip':'Destinataire', 'tp.now':'Envoi immédiat : le TID est enregistré et les SMS partent aussitôt.' });
+Object.assign(TR.ar, { 'tp.recent':'جهات الاتصال الأخيرة', 'tp.numL':'الرقم المراد شحنه', 'tp.amtL':'المبلغ', 'tp.sent':'تم إرسال الرصيد', 'tp.line':'الرقم المستفيد', 'tp.recip':'المستلم', 'tp.now':'إرسال فوري: يُحفظ رقم العملية وتُرسل الرسائل في الحال.' });
 const OMXTopup = (() => {
   const OPS = [['OOREDOO', 'Ooredoo'], ['OMANTEL', 'Omantel'], ['VODAFONE', 'Vodafone']];
   /* 20.1.1.37 : logos OFFICIELS des opérateurs (les mêmes fichiers que les Factures, assets/logos/om-*, SVG puis PNG), sur plaque blanche */

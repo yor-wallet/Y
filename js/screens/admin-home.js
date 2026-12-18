@@ -29,7 +29,7 @@ Object.assign(TR.ar, {
   'ah.hello':'مرحبًا،', 'ah.balance':'رصيد الحساب',
   'ah.bills':'الفواتير', 'ah.credit':'الرصيد',
   'ah.recent':'آخر العمليات', 'ah.all':'عرض الكل', 'ah.billOf':'فاتورة {op}', 'ah.creditOf':'رصيد {op}', 'ah.lang':'اللغة',
-  'ah.st.success':'مؤكَّدة', 'ah.st.pending':'قيد التنفيذ', 'ah.st.failed':'مرفوضة', 'ah.empty':'لا توجد عمليات بعد',
+  'ah.st.success':'تم التأكيد', 'ah.st.pending':'قيد التنفيذ', 'ah.st.failed':'مرفوضة', 'ah.empty':'لا توجد عمليات بعد',
   'ah.op.OMANTEL':'عمانتل', 'ah.op.OOREDOO':'أوريدو', 'ah.op.VODAFONE':'فودافون', 'ah.op.AWASR':'أواصر', 'ah.me':'حسابي'
 });
 

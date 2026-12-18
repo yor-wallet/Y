@@ -66,7 +66,7 @@ Object.assign(TR.ar, {
   'px.rcvTitle':'استلام الأموال','px.rcvLead':'شارك بيانات حسابك. كل مبلغ يُضاف إلى رصيدك في Amvora يظهر هنا وفي السجل بحالته الحقيقية.',
   'px.rcvId':'معرّف محفظتك','px.rcvPhone':'رقم هاتفك','px.rcvShare':'مشاركة بياناتي','px.rcvCopy':'نسخ',
   'px.rcvNote':'التحويلات إلى رقم هاتف تخرج من Amvora (يُبلَّغ المستلم برسالة نصية)، ولا تُضاف إلى رصيد في Amvora.',
-  'px.rcvRecent':'الأموال المستلمة','px.rcvNone':'لم يصلك شيء بعد','px.rcvNoneD':'ستظهر هنا المبالغ المؤكدة.',
+  'px.rcvRecent':'الأموال المستلمة','px.rcvNone':'لم يصلك شيء بعد','px.rcvNoneD':'ستظهر هنا المبالغ التي تصلك.',
   'px.shareText':'بياناتي في Amvora — المعرّف: {id}',
   'px.edit':'تعديل الملف','px.personal':'المعلومات الشخصية','px.first':'الاسم الأول','px.last':'اسم العائلة','px.phone':'رقم الهاتف','px.email':'البريد الإلكتروني','px.country':'الدولة','px.accountId':'معرّف الحساب',
   'px.verif':'التحقق من الحساب','px.kyc.VERIFIED':'تم التحقق','px.kyc.PENDING':'التحقق جارٍ','px.kyc.REJECTED':'رُفض التحقق','px.kyc.UNVERIFIED':'لم يتم التحقق',
@@ -495,7 +495,7 @@ const Premium = (() => {
           '<div class="px-hero-body"><h1>' + escapeHtml(name) + '</h1>' +
             '<div class="px-hero-chips">' + (yid ? '<button class="px-chip id" data-action="copy" data-copy="' + escapeHtml(yid) + '" aria-label="' + escapeHtml(t('px.rcvCopy') + ' ' + yid) + '">' + icon('copy', 12) + '<span class="ltr">' + escapeHtml(yid) + '</span></button>' : '') +
               '<span class="px-chip ' + (kyc === 'VERIFIED' ? 'ok' : kyc === 'REJECTED' ? 'bad' : kyc === 'PENDING' ? 'warn' : 'muted') + '"><i></i>' + escapeHtml(t('px.kyc.' + kyc)) + '</span>' +
-              (ctx.role === 'admin' ? '<span class="px-chip muted">' + escapeHtml(t('badge.admin')) + '</span>' : '') + '</div></div>' +
+              '</div></div>' +
           '<button class="btn btn-secondary px-hero-edit" data-nav="profile-edit">' + icon('user', 16) + '<span>' + escapeHtml(t('px.edit')) + '</span></button>' +
         '</section>' +
         settingsSection(t('px.personal')) + '<div class="settings-group">' +

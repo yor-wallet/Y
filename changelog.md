@@ -1,3 +1,8 @@
+# 20.1.1.45 — Textes soignés, sans « administrateur » ni « automatiquement » (18/12/2026)
+
+- Arabe : statuts « مؤكَّدة » / « مؤكد » remplacés par « تم التأكيد » comme le reste de l'application ; onglets « المكتملة » ; « البلوكتشين » écrit de la même façon partout.
+- Retirés : « automatiquement » (Crédit, consultation de facture), « administrateur / المسؤول » (console : « Console de contrôle » / « لوحة التحكم », section « Gestion »), badges « ADMIN » du profil ; message d'accès refusé neutre.
+
 # 20.1.1.44 — Crédit à l'identique de la maquette (18/12/2026)
 
 - Écran Crédit refait d'après la maquette (fr/ar-07, 08) : contacts récents (vraies opérations), opérateurs à coche, numéro +968 avec effacement, grand montant + raccourcis 1 · 2 · 5 · 10 · 20, glisser pour envoyer.

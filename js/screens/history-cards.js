@@ -57,7 +57,7 @@ Object.assign(TR.en, { 'hx.sum':'Monthly summary', 'hx.sent':'Sent', 'hx.recv':'
   'hx.thisM':'This month', 'hx.c.tr':'Transfers', 'hx.c.bill':'Bills', 'hx.c.top':'Credit', 'hx.c.svc':'Services', 'hx.c.wd':'Withdrawals', 'hx.c.oth':'Other', 'hx.outBy':'Sent, by category' });
 Object.assign(TR.fr, { 'hx.sum':'Bilan du mois', 'hx.sent':'Envoyé', 'hx.recv':'Reçu', 'hx.ops':'{n} opérations', 'hx.op1':'1 opération', 'hx.none':'Aucune opération confirmée ce mois-ci',
   'hx.thisM':'Ce mois-ci', 'hx.c.tr':'Transferts', 'hx.c.bill':'Factures', 'hx.c.top':'Crédit', 'hx.c.svc':'Services', 'hx.c.wd':'Retraits', 'hx.c.oth':'Autres', 'hx.outBy':'Envoyé, par catégorie' });
-Object.assign(TR.ar, { 'hx.sum':'ملخص الشهر', 'hx.sent':'المُرسَل', 'hx.recv':'المُستلَم', 'hx.ops':'{n} عمليات', 'hx.op1':'عملية واحدة', 'hx.none':'لا توجد عمليات مؤكدة هذا الشهر',
+Object.assign(TR.ar, { 'hx.sum':'ملخص الشهر', 'hx.sent':'المُرسَل', 'hx.recv':'المُستلَم', 'hx.ops':'{n} عمليات', 'hx.op1':'عملية واحدة', 'hx.none':'لا توجد عمليات هذا الشهر',
   'hx.thisM':'هذا الشهر', 'hx.c.tr':'التحويلات', 'hx.c.bill':'الفواتير', 'hx.c.top':'الرصيد', 'hx.c.svc':'الخدمات', 'hx.c.wd':'السحوبات', 'hx.c.oth':'أخرى', 'hx.outBy':'المُرسَل حسب الفئة' });
 HIST.sumM = 0;                     /* 0 = ce mois-ci, 1 = le mois d'avant, 2 = deux mois avant */
 function hxMonth(off){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(1); d.setMonth(d.getMonth() - off); const e = new Date(d); e.setMonth(e.getMonth() + 1); return { from: d.getTime(), to: e.getTime(), d }; }

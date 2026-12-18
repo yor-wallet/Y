@@ -11,7 +11,7 @@
    written from here, nothing is computed here, and a non-administrator never sees the entry (and the server refuses the calls anyway).
    ============================================================ */
 Object.assign(TR.en, {
-  'po.title':'Payouts & SMS','po.menu':'Payouts & SMS','po.admin':'Administrator','po.f.open':'To pay','po.f.done':'Paid','po.f.all':'All',
+  'po.title':'Payouts & SMS','po.menu':'Payouts & SMS','po.admin':'Management','po.f.open':'To pay','po.f.done':'Paid','po.f.all':'All',
   'po.empty':'No payout here.','po.emptyD':'Orange Money Mali transfers appear here as soon as they are recorded.','po.load':'Loading…','po.err':'The list could not be loaded. Pull to refresh or try again.','po.retry':'Try again',
   'po.st.open':'To pay','po.st.done':'Paid','po.st.refunded':'Refunded','po.st.other':'Other',
   'po.from':'From','po.to':'To','po.paidRef':'Orange Money ref.','po.rate':'Rate',
@@ -24,7 +24,7 @@ Object.assign(TR.en, {
   'po.ok.pay':'Marked as paid. The SMS is being sent.','po.ok.resend':'SMS requested.','po.e.state':'This payout was already handled. The list has been refreshed.','po.e.forbidden':'Your account is not allowed to do this.','po.e.ref':'The reference is required (4 to 60 characters).','po.e.generic':'It did not work. Nothing was changed; try again.'
 });
 Object.assign(TR.fr, {
-  'po.title':'Versements et SMS','po.menu':'Versements et SMS','po.admin':'Administrateur','po.f.open':'À verser','po.f.done':'Versés','po.f.all':'Tous',
+  'po.title':'Versements et SMS','po.menu':'Versements et SMS','po.admin':'Gestion','po.f.open':'À verser','po.f.done':'Versés','po.f.all':'Tous',
   'po.empty':'Aucun versement ici.','po.emptyD':'Les transferts Orange Money Mali apparaissent ici dès qu’ils sont enregistrés.','po.load':'Chargement…','po.err':'La liste n’a pas pu être chargée. Réessayez.','po.retry':'Réessayer',
   'po.st.open':'À verser','po.st.done':'Versé','po.st.refunded':'Remboursé','po.st.other':'Autre',
   'po.from':'De','po.to':'À','po.paidRef':'Réf. Orange Money','po.rate':'Taux',
@@ -37,7 +37,7 @@ Object.assign(TR.fr, {
   'po.ok.pay':'Versement marqué. Le SMS part.','po.ok.resend':'SMS demandé.','po.e.state':'Ce versement a déjà été traité. La liste est actualisée.','po.e.forbidden':'Votre compte n’est pas autorisé à faire cela.','po.e.ref':'La référence est obligatoire (4 à 60 caractères).','po.e.generic':'Cela n’a pas fonctionné. Rien n’a été modifié ; réessayez.'
 });
 Object.assign(TR.ar, {
-  'po.title':'الدفعات والرسائل','po.menu':'الدفعات والرسائل','po.admin':'المسؤول','po.f.open':'بانتظار الدفع','po.f.done':'مدفوعة','po.f.all':'الكل',
+  'po.title':'الدفعات والرسائل','po.menu':'الدفعات والرسائل','po.admin':'الإدارة','po.f.open':'بانتظار الدفع','po.f.done':'مدفوعة','po.f.all':'الكل',
   'po.empty':'لا توجد دفعات هنا.','po.emptyD':'تظهر هنا تحويلات Orange Money مالي بمجرد تسجيلها.','po.load':'جارٍ التحميل…','po.err':'تعذّر تحميل القائمة. حاول مرة أخرى.','po.retry':'إعادة المحاولة',
   'po.st.open':'بانتظار الدفع','po.st.done':'مدفوعة','po.st.refunded':'مستردة','po.st.other':'أخرى',
   'po.from':'من','po.to':'إلى','po.paidRef':'مرجع Orange Money','po.rate':'السعر',

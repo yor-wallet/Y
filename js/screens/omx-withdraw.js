@@ -70,7 +70,7 @@ Object.assign(TR.ar, {
   'wd.e.unknown':'تعذّر إرسال طلب السحب.','wd.e.uncertain':'لا يوجد رد من الخادم. تحقق من عمليات السحب قبل إعادة المحاولة: لن يُحتسب الطلب نفسه مرتين أبداً.',
   'wd.st.prep':'تم الإرسال','wd.st.verif':'','wd.st.proc':'قيد التنفيذ','wd.st.wait':'قيد التنفيذ','wd.st.done':'مكتمل','wd.st.fail':'فشل','wd.st.cancel':'أُلغي',
   'wd.s.SUBMIT':'جارٍ تحضير طلبك…','wd.s.PENDING':'قيد التنفيذ','wd.s.APPROVED':'قيد التنفيذ','wd.s.PROCESSING':'قيد التنفيذ',
-  'wd.s.PAID':'تم الدفع إلى حسابك المصرفي','wd.s.COMPLETED':'مؤكد على البلوكشين','wd.s.REJECTED':'مرفوض — أُعيد المبلغ إلى رصيدك','wd.s.CANCELLED':'أُلغي — أُعيد المبلغ إلى رصيدك','wd.s.FAILED':'لم يُرسل','wd.s.UNKNOWN':'الحالة غير معروفة',
+  'wd.s.PAID':'تم الدفع إلى حسابك المصرفي','wd.s.COMPLETED':'تم التأكيد على البلوكتشين','wd.s.REJECTED':'مرفوض — أُعيد المبلغ إلى رصيدك','wd.s.CANCELLED':'أُلغي — أُعيد المبلغ إلى رصيدك','wd.s.FAILED':'لم يُرسل','wd.s.UNKNOWN':'الحالة غير معروفة',
   'wd.ref':'المرجع','wd.date':'التاريخ','wd.hash':'معرّف المعاملة على البلوكشين','wd.explorer':'عرض في المستكشف','wd.bankRef':'المرجع المصرفي','wd.note':'السبب','wd.cancel':'إلغاء السحب','wd.cancelQ':'إلغاء هذا السحب؟ يعود المبلغ إلى رصيدك المتاح.','wd.cancelled':'أُلغي السحب',
   'wd.receipt':'الإيصال','wd.share':'مشاركة','wd.back':'العودة إلى عمليات السحب','wd.again':'إعادة المحاولة','wd.title.bank':'سحب مصرفي','wd.title.crypto':'سحب رقمي','wd.yes':'نعم، إلغاء','wd.no':'الإبقاء عليه',
   'op.CRYPTO_WITHDRAWAL':'سحب رقمي','op.BANK_WITHDRAWAL':'سحب مصرفي',

@@ -69,7 +69,7 @@ Object.assign(TR.ar, {
   'tr.rule':'يُحجز المبلغ المدفوع حتى يؤكده Amvora. تستلم بالضبط المبلغ المعروض هنا.',
   'tr.pick':'اختر زوجاً','tr.pickA':'اختر عملة','tr.noBal':'لا يوجد رصيد متاح','tr.risk':'أسعار العملات الرقمية متقلبة.','tr.data':'بيانات السوق: عامة ومباشرة.',
   'tr.s.SUBMIT':'جارٍ تسجيل عملية التبديل…','tr.s.PENDING':'قيد التنفيذ','tr.s.CONFIRMED':'تم تأكيد التبديل','tr.s.REJECTED':'مرفوض — أُعيد المبلغ إلى رصيدك','tr.s.FAILED':'لم يُسجَّل',
-  'tr.st.rec':'أُرسل','tr.st.wait':'قيد التنفيذ','tr.st.done':'مؤكَّد','tr.again':'رجوع','tr.home':'العودة إلى التبديل',
+  'tr.st.rec':'أُرسل','tr.st.wait':'قيد التنفيذ','tr.st.done':'تم التأكيد','tr.again':'رجوع','tr.home':'العودة إلى التبديل',
   'tr.e.insufficient_balance':'الرصيد المتاح غير كافٍ.','tr.e.min_amount':'الحد الأدنى قيمة 1 دولار.','tr.e.price_unavailable':'السعر غير متاح حالياً. حاول مرة أخرى.',
   'tr.e.quote_expired':'انتهت صلاحية هذا السعر. احصل على سعر جديد.','tr.e.quote_used':'استُخدم هذا السعر من قبل.','tr.e.too_many_requests':'طلبات كثيرة. انتظر دقيقة.',
   'tr.e.unsupported_pair':'هذا الزوج غير متاح.','tr.e.unsupported_asset_network':'هذه العملة غير متاحة على هذه الشبكة.','tr.e.sender_inactive':'لا يمكن لحسابك إجراء التبديل.',
