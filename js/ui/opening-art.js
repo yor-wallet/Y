@@ -26,7 +26,7 @@ const OpeningArt = (() => {
      le symbole blanc s'y pose, un reflet la traverse, une onde s'en échappe, puis le nom AMVORA. Tuile et symbole sont deux images
      (assets/brand/amvora-app-tile.webp, amvora-glyph.webp, générées par brand/make_app_icon.py depuis le logo du propriétaire). */
   /* 20.1.1.36 — ouverture neuve (demande du propriétaire du 16/12/2026 : « change-moi totalement l'animation à l'ouverture » ; « tout commentaire
-     dans les pages d'ouverture est supprimé ») : plein écran indigo (OMPay #2D12EA), le symbole blanc se lève dans un anneau qui s'ouvre,
+     dans les pages d'ouverture est supprimé ») : plein écran indigo (OMPay #4F6BFF), le symbole blanc se lève dans un anneau qui s'ouvre,
      puis AMVORA lettre par lettre. Aucun texte d'accompagnement (le proverbe est retiré). css/amvora-splash.css ; mouvement réduit : immobile. */
   function splash(){
     const letters = 'AMVORA'.split('').map((c, i) => '<b style="--i:' + i + '">' + c + '</b>').join('');

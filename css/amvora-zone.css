@@ -1,6 +1,6 @@
 /* 20.1.1.36 — Refonte « OMPay » (demande du propriétaire du 16/12/2026 : « applique à l'identique ces images ») : accueil, Transferts,
    feuille « Nouveau transfert local », écran du montant, menu du bas en barre blanche flottante, bannière de confirmation.
-   Jetons --n-* de css/amvora-26.css (indigo OMPay #2D12EA, page #F2F1F6, cartes blanches ; sombre noir / #121214).
+   Jetons --n-* de css/amvora-26.css (indigo OMPay #4F6BFF, page #F2F1F6, cartes blanches ; sombre noir / #121214).
    2D à plat : aucune ombre portée, filets de 1 px, aplats ou dégradés diagonaux 135°. Mouvement réduit : aucune animation.
    js/screens/om-home.js (accueil, Transferts, feuille, bannière), js/screens/omx-transfer.js (montant, écran final), js/features/v12.js (menus). */
 /* police : latin (SF / Inter) ; arabe = Readex Pro (« Amvora Arabic », 20.1.1.27) — une seule variable pour tout l'écran */
@@ -15,14 +15,14 @@
 /* ---------- accueil ---------- */
 @P #home .screen-body.om-home{padding:0 0 calc(118px + env(safe-area-inset-bottom,0px))!important;margin:0!important;max-width:none!important;background:var(--n-bg)!important}
 @P #home .om-hero{position:relative;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px 76px;
-  background-color:#2D12EA;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='330' viewBox='0 0 390 330'%3E%3Cg fill='%23fff'%3E%3Cpath opacity='.06' d='M250 -40 410 120 250 280 90 120z'/%3E%3Cpath opacity='.05' d='M330 70 460 200 330 330 200 200z'/%3E%3Cpath opacity='.045' d='M40 120 150 230 40 340 -70 230z'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%);
+  background-color:#4F6BFF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='330' viewBox='0 0 390 330'%3E%3Cg fill='%23fff'%3E%3Cpath opacity='.06' d='M250 -40 410 120 250 280 90 120z'/%3E%3Cpath opacity='.05' d='M330 70 460 200 330 330 200 200z'/%3E%3Cpath opacity='.045' d='M40 120 150 230 40 340 -70 230z'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#2F7BFF 100%);
   background-size:100% 100%,100% 100%;background-repeat:no-repeat}
 @P #home .om-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 @P #home .om-hello{margin:0!important;font:600 19px/1.25 var(--om-f)!important;color:#fff!important;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @P[dir="rtl"] #home .om-hello{font-family:var(--om-f)!important}
 @P #home .om-bell{position:relative;display:grid;place-items:center;width:42px;height:42px;flex:none;margin:0;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:#fff!important}
 @P #home .om-bell svg{width:24px;height:24px}
-@P #home .om-bell .om-dot{position:absolute;top:8px;inset-inline-end:9px;width:9px;height:9px;border-radius:50%;background:#FF3B30;border:2px solid #2D12EA;box-sizing:content-box}
+@P #home .om-bell .om-dot{position:absolute;top:8px;inset-inline-end:9px;width:9px;height:9px;border-radius:50%;background:#FF3B30;border:2px solid #4F6BFF;box-sizing:content-box}
 @P #home .om-bal{margin-top:20px}
 @P #home .om-bal-l{display:block;font:500 13px/1.2 var(--om-f);color:rgba(255,255,255,.78)}
 @P #home .om-bal-r{display:flex;align-items:center;gap:10px;margin-top:6px}
@@ -67,7 +67,7 @@
 @P #home .om-news .sv-chip.om-nw{flex:none!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;gap:4px!important;
   width:150px!important;min-height:136px!important;margin:0!important;padding:14px!important;border-radius:20px!important;border:1px solid var(--n-line)!important;background:var(--n-s1)!important;
   color:var(--n-t1)!important;text-align:start!important;scroll-snap-align:start;box-shadow:none!important}
-@P #home .om-news .sv-chip.om-nw:first-child{background:linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%)!important;border-color:transparent!important;color:#fff!important}
+@P #home .om-news .sv-chip.om-nw:first-child{background:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#2F7BFF 100%)!important;border-color:transparent!important;color:#fff!important}
 @P #home .om-news .sv-chip.om-nw .sv-logo{margin:0 0 auto!important;width:52px!important;height:52px!important;border-radius:14px!important}
 @P #home .om-news .sv-chip.om-nw small{font:500 12px/1.2 var(--om-f)!important;color:var(--n-t3)!important;margin-top:12px!important}
 @P #home .om-news .sv-chip.om-nw:first-child small{color:rgba(255,255,255,.78)!important}
@@ -83,7 +83,7 @@
 @P #transfers .om-search input::-webkit-search-cancel-button{-webkit-appearance:none}
 @P #transfers .om-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 26px}
 @P #transfers .om-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:122px;margin:0;padding:16px;text-align:start;border-radius:20px;font-family:inherit}
-@P #transfers .om-tile-i{border:0!important;background:linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%)!important;color:#fff!important}
+@P #transfers .om-tile-i{border:0!important;background:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#2F7BFF 100%)!important;color:#fff!important}
 @P #transfers .om-tile-l{border:1px solid var(--n-line)!important;background:var(--n-s1)!important;color:var(--n-t1)!important}
 @P #transfers .om-tile-ic{display:grid;place-items:center;width:42px;height:42px;margin-bottom:auto;border-radius:12px}
 @P #transfers .om-tile-i .om-tile-ic{background:rgba(255,255,255,.16);color:#fff}
@@ -154,14 +154,14 @@
 @P #admin-transfer .at-om-wal b{color:var(--n-t1);font-weight:600;font-variant-numeric:tabular-nums}
 @P #admin-transfer .at-om-wal .rv-cur[data-cur="OMR"]{color:var(--n-t1)!important}
 @P #admin-transfer .at-om-amtp .at-chips{justify-content:center!important}
-@P #admin-transfer .at-om-amtp .sc{height:58px!important;border-radius:16px!important;border:0!important;background:linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%)!important;margin:22px 0 8px!important}
+@P #admin-transfer .at-om-amtp .sc{height:58px!important;border-radius:16px!important;border:0!important;background:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#2F7BFF 100%)!important;margin:22px 0 8px!important}
 @P #admin-transfer .at-om-amtp .sc .sc-fill{border-radius:16px!important;background:rgba(255,255,255,.16)!important}
 @P #admin-transfer .at-om-amtp .sc .sc-label{color:#fff!important}
 @P #admin-transfer .at-om-amtp .sc .sc-txt{background:linear-gradient(90deg,#fff 0%,#fff 40%,rgba(255,255,255,.55) 50%,#fff 60%,#fff 100%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
 @P #admin-transfer .at-om-amtp .sc .sc-chev{color:rgba(255,255,255,.8)!important}
-@P #admin-transfer .at-om-amtp .sc .sc-thumb{top:4px!important;left:4px!important;width:50px!important;height:50px!important;border-radius:12px!important;background:#fff!important;color:#2D12EA!important}
+@P #admin-transfer .at-om-amtp .sc .sc-thumb{top:4px!important;left:4px!important;width:50px!important;height:50px!important;border-radius:12px!important;background:#fff!important;color:#4F6BFF!important}
 @P[dir="rtl"] #admin-transfer .at-om-amtp .sc .sc-thumb{left:auto!important;right:4px!important}
-@P #admin-transfer .at-om-amtp .sc .sc-spin{stroke:#2D12EA!important}
+@P #admin-transfer .at-om-amtp .sc .sc-spin{stroke:#4F6BFF!important}
 @P #admin-transfer .at-om-amtp .sc .sc-prog{background:rgba(255,255,255,.7)!important}
 @P #admin-transfer .at-om-chg{display:block;margin:6px auto 0;padding:10px 12px;border:0!important;background:none!important;color:var(--n-ink)!important;font:600 14px/1.2 var(--om-f)!important}
 
@@ -183,7 +183,7 @@
   font-family:var(--om-f)}
 .om-banner.in{transform:none;opacity:1}
 @media (prefers-reduced-motion:no-preference){.om-banner{transition:transform .5s cubic-bezier(.2,1.1,.3,1),opacity .3s ease}}
-.om-banner .om-bn-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#3B22F5 0%,#2D12EA 55%,#2410C4 100%)}
+.om-banner .om-bn-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#2F7BFF 100%)}
 @P .om-banner .om-bn-ic .amv-sym-p{background:#fff!important;animation:none!important}
 @P .om-banner .om-bn-ic .amv-sym-shine{display:none!important}
 .om-banner .om-bn-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
@@ -223,7 +223,7 @@
   transition:scale .22s cubic-bezier(.32,.72,0,1)}
 /* décor plat : un anneau translucide dans le coin (aucune ombre, aucun relief) */
 @P #home .om-pr::before{content:"";position:absolute;top:-58px;inset-inline-end:-46px;width:190px;height:190px;border-radius:50%;border:30px solid currentColor;opacity:.06;pointer-events:none}
-@P #home .om-pr.t-indigo{background:linear-gradient(135deg,#4A33F5 0%,#2D12EA 58%,#2410C4 100%)!important;color:#fff!important}
+@P #home .om-pr.t-indigo{background:linear-gradient(135deg,#6C5CFF 0%,#4F6BFF 58%,#2F7BFF 100%)!important;color:#fff!important}
 @P #home .om-pr.t-ink{background:linear-gradient(135deg,#26262E 0%,#151519 100%)!important;color:#fff!important}
 @P #home .om-pr.t-white{background:var(--n-s1)!important;border-color:var(--n-line)!important;color:var(--n-t1)!important}
 @P #home .om-pr.t-lav{background:#ECE9FF!important;color:var(--n-t1)!important}
@@ -234,7 +234,7 @@
 @P #home .om-pr-tx b{font:700 18px/1.2 var(--om-f)!important;letter-spacing:-.012em;color:inherit!important}
 @P #home .om-pr-tx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 13px/1.35 var(--om-f)!important;color:inherit!important;opacity:.78}
 @P #home .om-pr-cta{display:inline-flex;align-items:center;gap:3px;margin-top:auto;height:32px;padding-inline:14px 10px;border-radius:16px;white-space:nowrap;
-  font:600 13px/1 var(--om-f)!important;background:#fff;color:#2D12EA}
+  font:600 13px/1 var(--om-f)!important;background:#fff;color:#4F6BFF}
 @P #home .om-pr.t-ink .om-pr-cta{color:#151519}
 @P #home :is(.om-pr.t-white,.om-pr.t-lav) .om-pr-cta{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo));color:#fff}
 @P #home .om-pr-cta svg{width:14px;height:14px}
@@ -250,7 +250,7 @@
 @P #home .om-pl-c{background:transparent;border:0}
 @P #home .om-pl-c .omx-logo,@P #home .om-pl-c .omx-logo img{width:100%!important;height:100%!important}
 @P #home .om-pl.sq > img{inset:0;width:100%;height:100%;object-fit:cover}
-@P #home .om-pr-ic{position:absolute;inset:8px;display:grid;place-items:center;border-radius:50%;background:rgba(45,18,234,.1);color:var(--n-ink)}
+@P #home .om-pr-ic{position:absolute;inset:8px;display:grid;place-items:center;border-radius:50%;background:rgba(79,107,255,.1);color:var(--n-ink)}
 @D #home .om-pr-ic{background:rgba(143,132,255,.16)}
 @P #home .om-pr-ic svg{width:38px;height:38px}
 /* appui : la carte entière s'enfonce un peu (la règle générale teinterait le dégradé) */
@@ -290,7 +290,7 @@
 @P #history .hx-bar{display:flex;gap:3px;height:10px;margin:16px 0 12px;border-radius:5px;overflow:hidden}
 @P #history .hx-seg{display:block;flex:1 1 0;min-width:4px;height:100%;border-radius:3px;transform-origin:0 50%}
 @P[dir="rtl"] #history .hx-seg{transform-origin:100% 50%}
-@P #history :is(.hx-seg,.hx-dot).s-tr{background:#2D12EA}
+@P #history :is(.hx-seg,.hx-dot).s-tr{background:#4F6BFF}
 @P #history :is(.hx-seg,.hx-dot).s-bill{background:#7B6CF6}
 @P #history :is(.hx-seg,.hx-dot).s-top{background:#B4ABFB}
 @P #history :is(.hx-seg,.hx-dot).s-svc{background:#8E8E93}

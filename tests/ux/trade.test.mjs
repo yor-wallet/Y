@@ -153,25 +153,25 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
         tileBg: px(tile).backgroundImage, tileRadius: px(tile).borderTopLeftRadius, tileInk: px(tile).color, actBg: px(act).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') };
     });
     assert.equal(r.theme, 'dark');
-    assert.equal(r.bg, 'rgb(0, 0, 0)');          /* 20.1.1.34 (OMPay) : noir iOS (20.1.1.18 : bleu nuit #070A13) */
-    assert.equal(r.col, 'rgb(245, 245, 247)');   /* 20.1.1.34 : texte #F5F5F7 */
-    assert.equal(r.tileInk, 'rgb(143, 132, 255)');   /* 20.1.1.36 (OMPay) : onglet actif = texte indigo clair, sans pastille */   /* 20.1.1.16 : onglet actif blanc sur pastille rouge (demande du propriétaire) */          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
-    assert.equal(r.actBg, 'rgba(74, 51, 245, 0.17)');   /* 20.1.1.34 : teinte indigo */                           /* 20.1.1.18 : boutons ronds en teinte cobalt (20.1.1.7 : gris système Apple) */
+    assert.equal(r.bg, 'rgb(6, 5, 26)');          /* 20.1.1.34 (OMPay) : noir iOS (20.1.1.18 : bleu nuit #070A13) */
+    assert.equal(r.col, 'rgb(245, 244, 255)');   /* 20.1.1.34 : texte #F5F5F7 */
+    assert.equal(r.tileInk, 'rgb(154, 139, 255)');   /* 20.1.1.36 (OMPay) : onglet actif = texte indigo clair, sans pastille */   /* 20.1.1.16 : onglet actif blanc sur pastille rouge (demande du propriétaire) */          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
+    assert.equal(r.actBg, 'rgba(108, 92, 255, 0.18)');   /* 20.1.1.40 : teinte violet-bleu de la maquette ; 20.1.1.34 : indigo */                           /* 20.1.1.18 : boutons ronds en teinte cobalt (20.1.1.7 : gris système Apple) */
     assert.equal(r.tileBg, 'none');
-    assert.equal(r.meta, '#000000');   /* 20.1.1.36 : barre d'état = fond de page */
+    assert.equal(r.meta, '#06051A');   /* 20.1.1.36 : barre d'état = fond de page */
   });
   await ok('mode clair (réglage de la personne) : page blanc bleuté, texte bleu nuit, même cobalt', async () => {
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'light' }); applyTheme('light'); }); await wait(400);
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
       tile: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
-    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(242, 241, 246)');   /* 20.1.1.34 (OMPay) : #F2F1F6 */ assert.equal(r.col, 'rgb(17, 17, 19)');   /* texte #111113 */
+    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(244, 243, 251)');   /* 20.1.1.34 (OMPay) : #F2F1F6 */ assert.equal(r.col, 'rgb(20, 17, 58)');   /* texte #111113 */
     assert.equal(r.tile, 'none');   /* 20.1.1.36 : onglet actif sans pastille */
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });
   await ok('sans réglage enregistré, l’application s’ouvre en clair « verre Amvora » (clair par défaut, 20.1.1.11)', async () => {
     const o = await openApp(browser, url, { lang: 'fr', settle: 700, theme: 'none' });
     const th = await o.page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor }));
-    assert.equal(th.t, 'light'); assert.equal(th.bg, 'rgb(242, 241, 246)');
+    assert.equal(th.t, 'light'); assert.equal(th.bg, 'rgb(244, 243, 251)');
     await o.ctx.close();
   });
   await ok('le solde garde son texte exact, décimales plus légères', async () => {

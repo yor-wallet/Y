@@ -208,6 +208,26 @@ await ok('arabe : chiffres arabes-indiens dans le bilan, chiffres latins dans le
   await ctx.close();
 });
 
+/* 20.1.1.40 — l'onglet courant de l'Activité (« Tout ») était blanc sur la page claire : invisible. Il doit se lire dans les deux thèmes. */
+const lum = c => { const v = (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+await ok('Activité : l\'onglet courant se lit en clair comme en sombre (contraste ≥ 4,5:1 sur le fond de la page)', async () => {
+  for (const theme of ['light', 'dark']){
+    const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true, theme });
+    await page.evaluate(() => R.go('history', { force: true })); await page.waitForSelector('#history .hx-tabs .chip[aria-pressed="true"]');
+    const r = await page.evaluate(() => {
+      const b = document.querySelector('#history .hx-tabs .chip[aria-pressed="true"]');
+      let el = b, bg = 'rgba(0, 0, 0, 0)';
+      while (el && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)){ bg = getComputedStyle(el).backgroundColor; el = el.parentElement; }
+      if (/rgba\(0, 0, 0, 0\)/.test(bg)) bg = getComputedStyle(document.body).backgroundColor;
+      return { fg: getComputedStyle(b).color, bg };
+    });
+    const c = ratio(r.fg, r.bg);
+    assert.ok(c >= 4.5, theme + ' : texte ' + r.fg + ' sur ' + r.bg + ' = ' + c.toFixed(2) + ':1');
+    await ctx.close();
+  }
+});
+
 await browser.close(); srv.close();
 if (failed){ console.log(failed + ' échec(s)'); process.exit(1); }
 console.log('phase2 : tout est vert');

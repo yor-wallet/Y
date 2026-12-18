@@ -69,7 +69,7 @@ function applyTheme(mode){
   document.documentElement.setAttribute('data-theme', eff);
   document.documentElement.setAttribute('data-tone', eff === 'dark' ? 'night' : 'day');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', eff === 'dark' ? '#000000' : '#F2F1F6');   /* 20.1.1.36 : barre d'état = fond de page (thème OMPay 20.1.1.34 : noir / gris iOS) */
+  if (meta) meta.setAttribute('content', eff === 'dark' ? '#06051A' : '#F4F3FB');   /* 20.1.1.36 : barre d'état = fond de page (thème OMPay 20.1.1.34 : noir / gris iOS) */
   /* « Système » suit le téléphone en direct (nuit / jour), sans recharger */
   if (!_themeMq && window.matchMedia){
     try {

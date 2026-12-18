@@ -1,3 +1,10 @@
+# Amvora 20.1.1.40 (18/12/2026)
+
+- **Nouvelle interface, étape 1 : palette de la maquette du propriétaire** (zip « AMVORA — nouvelle interface ») appliquée à toute l'application, par les jetons `--n-*` de `css/amvora-26.css` : sombre = fond bleu nuit `#06051A`, cartes `#121033` / `#191746`, texte `#F5F4FF` / `#A9A6D6` ; clair = `#F4F3FB`, cartes blanches, texte `#14113A`, lien `#4F3FE0` ; accent en dégradé violet → bleu (`#7B61FF` → `#4F6BFF` → `#2F7BFF`), menthe `#34D9A0` (gain), rose `#FF6B86` (perte), ambre `#FFB85C` (alerte). Couleurs écrites en dur remplacées dans `amvora-vault`, `-transfer`, `-touch`, `-zone`, `-splash` et `opening-art.js` ; couleur de la barre du navigateur (`theme-color`) `#06051A` / `#F4F3FB`.
+- **Écran d'ouverture** comme la maquette : fond bleu nuit avec halo violet au centre, symbole en dégradé violet → bleu, AMVORA plus grand ; toujours sans texte d'accompagnement (consigne précédente du propriétaire).
+- **Correctif** : en clair, l'onglet courant de l'Activité (« Tout ») était blanc sur la page claire, donc invisible ; il prend la couleur du texte (contraste mesuré ≥ 4,5:1 dans les deux thèmes, test ajouté à `phase2.test.mjs`).
+- Tests : attentes de couleur mises à jour (accent, ios26-light, ios-settings, trade, motion-system, splash, tab-swipe) ; teintes permises du contrôle d'accent = violet-bleu 215–262°.
+
 # Amvora 20.1.1.39 (18/12/2026)
 
 - **Noms longs des bénéficiaires** : dans la liste des bénéficiaires du transfert, un long nom masqué (ex. 33 caractères) était coupé après quelques lettres (« ABDU… ») alors que le reçu l'affichait en entier. Le nom passe maintenant à la ligne et s'affiche en entier, comme sur la page de saisie et sur le reçu. Test : `admin-transfer.test.mjs` (nom de 33 caractères, rien de coupé).

@@ -35,9 +35,9 @@ for (const theme of ['dark', 'light']){
       const found = await page.evaluate(() => {
         const { rgb, hsl } = window.__A;
         /* palette Amvora 26 (20.1.1.34 : indigo électrique d’OMPay, demande du propriétaire du 15/12/2026) : gris neutres,
-           indigo OMPay (236–262°), menthe des gains (150–170°), corail des pertes (340–8°), or (36–52°) — le reste est un résidu de l'ancien thème */
+           violet-bleu de la nouvelle interface (20.1.1.40, zip du 18/12/2026 : #7B61FF → #4F6BFF → #2F7BFF, 215–262°), menthe des gains (150–170°), rose des pertes (340–8°), ambre (30–52°) — le reste est un résidu de l'ancien thème */
         const kind = c => { const v = rgb(c); if (!v || v[3] < .15) return null; const [h, s, l] = hsl(v[0], v[1], v[2]); if (s < .2 || l < .08 || l > .95) return null;
-          if ((h >= 236 && h <= 262) || (h >= 150 && h <= 170) || h >= 340 || h <= 8 || (h >= 36 && h <= 52)) return null; return 'hors palette ' + Math.round(h) + '°'; };
+          if ((h >= 215 && h <= 262) || (h >= 150 && h <= 170) || h >= 340 || h <= 8 || (h >= 30 && h <= 52)) return null; return 'hors palette ' + Math.round(h) + '°'; };
         const out = [], root = document.querySelector('.screen.active') || document.body;
         for (const e of [...root.querySelectorAll('*'), document.getElementById('bottom-nav')].filter(Boolean)){
           const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
