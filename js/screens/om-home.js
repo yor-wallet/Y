@@ -204,6 +204,8 @@ const OMHome = (() => {
   }
   function renderHome() {
     const p = Runtime.profile || {}, hide = !!Runtime.hideBalance, admin = isAdmin();
+    /* 20.1.1.41 : l'administrateur a son propre accueil, à l'identique de la maquette du 18/12/2026 (js/screens/admin-home.js) */
+    if (admin && typeof AdminHome !== 'undefined') return AdminHome.render();
     const name = p.firstName || p.displayName || t('hm.dear');
     const unread = (Runtime.notifications || []).filter(n => !n.read).length;
     const usd = (() => { try { const tt = OMX.totals(); return hide ? '••••••' : (tt.missing && !OMXMarket.status().lastSync ? '—' : omxUsd(tt.usd, { dp: 2 })); } catch (e) { return '—'; } })();

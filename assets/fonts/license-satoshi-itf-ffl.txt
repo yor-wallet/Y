@@ -1,0 +1,15 @@
+Satoshi (Bold) — assets/fonts/satoshi-700.woff2
+
+Copyright 2017-2021 Indian Type Foundry. All rights reserved.
+Satoshi is a trademark of the Indian Type Foundry.
+Designer: Deni Anggara — https://indiantypefoundry.com
+
+Distributed by Fontshare (Indian Type Foundry) under the ITF Free Font License (FFL).
+Official terms: https://www.fontshare.com/terms
+
+As the font's own notice asks, the ITF fonts are identified by name and the ITF's ownership
+of the trademarks and copyrights is credited here and in the application's credits.
+
+Source of this copy: the owner's prototype « AMVORA — nouvelle interface » (18/12/2026,
+amvora-v2/assets/fonts/satoshi-700.woff2), unchanged.
+Used by css/amvora-admin-home.css (font-family 'Amvora Display'), Latin bold texts only.

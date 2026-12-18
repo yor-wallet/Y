@@ -19,8 +19,8 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true });
   await known(page);
   await ok('l’accueil propose « Crédit » à l’administrateur', async () => {
-    assert.deepEqual(await page.$$eval('#home .om-acts [data-nav]', a => a.map(b => b.getAttribute('data-nav'))), ['topup', 'transfers', 'deposit']);   /* 20.1.1.36 : accueil OMPay — Recharger · Envoyer · Recevoir */
-    await page.click('#home .om-acts [data-nav="topup"]'); await wait(800); assert.equal(await cur(page), 'topup');
+    assert.deepEqual(await page.$$eval('#home .ah-act[data-nav]', a => a.map(b => b.getAttribute('data-nav'))), ['admin-bills', 'topup']);   /* 20.1.1.41 : accueil de l'administrateur (maquette) — tuiles Factures · Crédit */
+    await page.click('#home .ah-act[data-nav="topup"]'); await wait(800); assert.equal(await cur(page), 'topup');
     assert.deepEqual(await page.$$eval('#topup [data-tp-op]', a => a.map(b => b.textContent.trim())), ['Ooredoo', 'Omantel', 'Vodafone']);
   });
   await ok('champs faux : messages clairs, rien n’est envoyé', async () => {

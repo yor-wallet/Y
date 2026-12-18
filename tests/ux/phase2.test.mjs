@@ -1,6 +1,8 @@
 /* Amvora 20.1.1.37 — PHASE 2 de la refonte OMPay (demande du propriétaire du 16/12/2026 : « god des effets visuels, des placements
    publicitaires, des objectifs, des actions, des détails, des informations, des finances »).
    Ce que la personne voit et touche, mesuré dans la vraie application (faux Supabase) :
+   - (20.1.1.41 : ces trois fonctions d'accueil sont mesurées sur l'accueil d'une personne ordinaire ; l'accueil de l'administrateur est
+     celui de la maquette, sans elles, voir admin-home.test.mjs)
    - « À la une » sur l'accueil : chaque carte ouvre un écran qui existe (rien de décoratif), les points suivent le défilement,
      le défilement automatique avance seul, mais jamais en mouvement réduit ;
    - la barre compacte (solde + cloche) n'apparaît qu'une fois le solde sorti de l'écran, la cloche n'est atteignable qu'à ce moment ;
@@ -31,8 +33,13 @@ async function home(opts){
 }
 const showStrip = page => page.evaluate(() => document.querySelector('#home .om-prs').scrollIntoView({ block: 'center' }));
 
-await ok('À la une : chaque carte ouvre un vrai écran (admin et personne ordinaire)', async () => {
-  for (const admin of [true, false]){
+await ok('À la une : chaque carte ouvre un vrai écran (personne ordinaire) ; l\'accueil de l\'administrateur (maquette) n\'en a pas', async () => {
+  { /* 20.1.1.41 : l'accueil de l'administrateur est celui de la maquette : ni « À la une », ni barre compacte */
+    const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, width: 390, height: 844, theme: 'light', admin: true });
+    await page.waitForSelector('#home .ah-bal');
+    assert.equal(await page.$$eval('#home .om-prs, #home .om-pr, #home .om-mini', l => l.length), 0, 'accueil administrateur : pas de cartes « À la une »');
+    await ctx.close(); }
+  for (const admin of [false]){
     const { ctx, page } = await home({ admin });
     const gos = await page.$$eval('#home .om-pr[data-om-go]', l => l.map(b => b.getAttribute('data-om-go')));
     assert.ok(gos.length >= 4, 'au moins 4 cartes, vu ' + gos.length);
@@ -54,7 +61,7 @@ await ok('À la une : chaque carte ouvre un vrai écran (admin et personne ordin
 });
 
 await ok('À la une : les points suivent la carte affichée', async () => {
-  const { ctx, page } = await home({ admin: true });
+  const { ctx, page } = await home({ admin: false });
   await showStrip(page); await wait(300);
   const st = () => page.$$eval('#home .om-pc i', l => l.findIndex(i => i.classList.contains('on')));
   assert.equal(await st(), 0, 'au départ, le premier point');
@@ -66,7 +73,7 @@ await ok('À la une : les points suivent la carte affichée', async () => {
 
 await ok('À la une : défilement automatique, mais jamais en mouvement réduit', async () => {
   for (const reduced of [false, true]){
-    const { ctx, page } = await home({ admin: true, reduced });
+    const { ctx, page } = await home({ admin: false, reduced });
     await showStrip(page); await wait(400);
     const x0 = await page.$eval('#home .om-prs', s => s.scrollLeft);
     /* 8 s de calme après le dernier toucher (le démarrage en fait), puis un tour de 5,2 s : 14 s au plus */
@@ -79,7 +86,7 @@ await ok('À la une : défilement automatique, mais jamais en mouvement réduit'
 await ok('À la une : un toucher ailleurs met en pause ; faire défiler les cartes soi-même arrête le défilement automatique', async () => {
   const cdp0 = async page => page.context().newCDPSession(page);
   /* toucher ailleurs (la cloche de l'en-tête) : pas d'avance pendant 7,6 s */
-  { const { ctx, page } = await home({ admin: true, touch: true });
+  { const { ctx, page } = await home({ admin: false, touch: true });
     await showStrip(page); await wait(400);
     const x0 = await page.$eval('#home .om-prs', s => s.scrollLeft);
     const cdp = await cdp0(page);
@@ -89,7 +96,7 @@ await ok('À la une : un toucher ailleurs met en pause ; faire défiler les cart
     assert.equal(moved, false, 'les cartes ont bougé moins de 8 s après un toucher');
     await ctx.close(); }
   /* faire défiler les cartes au doigt : plus jamais d'avance seule, même 8 s plus tard */
-  { const { ctx, page } = await home({ admin: true, touch: true });
+  { const { ctx, page } = await home({ admin: false, touch: true });
     await showStrip(page); await wait(400);
     const cdp = await cdp0(page);
     const r = await page.evaluate(() => { const b = document.querySelector('#home .om-prs').getBoundingClientRect(); return { y: b.top + b.height / 2 }; });
@@ -106,7 +113,7 @@ await ok('À la une : un toucher ailleurs met en pause ; faire défiler les cart
 });
 
 await ok('barre compacte : seulement quand le solde est sorti de l\'écran ; cloche atteignable à ce moment-là', async () => {
-  const { ctx, page } = await home({ admin: true });
+  const { ctx, page } = await home({ admin: false });
   const st = () => page.evaluate(() => { const m = document.querySelector('#home .om-mini'); const b = m && m.querySelector('.om-mini-bell'); return { on: !!m && m.classList.contains('on'), tab: b ? b.tabIndex : null, vis: m ? getComputedStyle(m.querySelector('.om-mini-bar')).visibility : '' }; });
   let s = await st(); assert.equal(s.on, false, 'visible alors que le solde est à l\'écran'); assert.equal(s.tab, -1); assert.equal(s.vis, 'hidden');
   await page.evaluate(() => { document.getElementById('home').scrollTop = 400; });
@@ -129,7 +136,7 @@ await ok('barre compacte : seulement quand le solde est sorti de l\'écran ; clo
 });
 
 await ok('solde affiché ou masqué : une seule apparition, pas à chaque rendu', async () => {
-  const { ctx, page } = await home({ admin: true });
+  const { ctx, page } = await home({ admin: false });
   assert.equal(await page.$$eval('#home .om-bal-v.om-rv', l => l.length), 0, 'animation sans raison au premier rendu');
   await page.evaluate(() => document.querySelector('#home [data-action="toggle-balance"]').click());
   await wait(700);

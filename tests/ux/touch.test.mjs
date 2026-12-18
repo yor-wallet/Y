@@ -49,7 +49,7 @@ for (const theme of ['dark', 'light']){
       const r = await page.evaluate(s => { const e = document.querySelector('.screen.active ' + s), c = getComputedStyle(e); return { cls: e.className, scale: c.scale, bg: c.backgroundImage, sh: c.boxShadow }; }, sel);
       await touch('touchCancel'); await wait(500); return r;
     };
-    const chip = await probe('home', '.sv-chip'), row = await probe('account', 'button.kr'), ico = await probe('crypto', '.am-bell');   /* 20.1.1.36 : la cloche ronde est sur l'accueil de la zone crypto */
+    const chip = await probe('home', '.ah-act'), row = await probe('account', 'button.kr'), ico = await probe('crypto', '.am-bell');   /* 20.1.1.36 : la cloche ronde est sur l'accueil de la zone crypto */
     assert.ok(parseFloat(chip.scale) < .99 && parseFloat(chip.scale) > .9, 'surface : ' + chip.scale);
     assert.match(row.cls, /n-row/); assert.match(row.bg, /gradient/, 'ligne : teinte'); assert.ok(parseFloat(row.scale) >= .98, 'ligne : à peine enfoncée ' + row.scale);
     assert.match(ico.cls, /n-ico/); assert.ok(parseFloat(ico.scale) < parseFloat(chip.scale), 'icône plus enfoncée que la surface : ' + ico.scale);
@@ -79,9 +79,9 @@ for (const theme of ['dark', 'light']){
   const cdp = await page.context().newCDPSession(page);
   await ok('mouvement réduit (arabe) : aucune échelle, l’appui se voit par l’opacité', async () => {
     await page.evaluate(() => R.go('home', { force: true })); await wait(800);
-    const p = await page.evaluate(() => { const r = document.querySelector('.sv-chip').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const p = await page.evaluate(() => { const r = document.querySelector('.ah-act').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 1 }] }); await wait(150);
-    const r = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.sv-chip')); return { scale: c.scale, op: c.opacity }; });
+    const r = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.ah-act')); return { scale: c.scale, op: c.opacity }; });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
     assert.ok(r.scale === 'none' || r.scale === '1', 'échelle : ' + r.scale); assert.ok(parseFloat(r.op) < .9, 'opacité : ' + r.op);
   });

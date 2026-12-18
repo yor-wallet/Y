@@ -143,7 +143,7 @@ async function probeMatches(page){
 }
 /* [data-omx-p="XRP"]: a figure exactly as wide as its box (seen in a full run: its « % » was drawn 1/64 px to the right) */
 for (const [lang, id, sel] of [['ar', 'crypto', '[data-omx-v]'], ['ar', 'crypto', '[data-omx-p]'], ['ar', 'crypto', '[data-omx-p="XRP"]'], ['ar', 'home', '[data-omx-total]'],   /* 20.1.1.36 : les lignes des cryptos vivent sur l'accueil de la zone crypto ; l'accueil principal garde le total (carte « Portefeuille crypto ») */ ['ar', 'markets', '[data-omx-v]'], ['fr', 'wallet', '[data-omx-v]'], ['fr', 'home', '[data-omx-total]'], ['en', 'markets', '[data-omx-v]']]){
-  const { ctx, page } = await openApp(browser, url, { start: 'crypto', lang, theme: 'dark', settle: 1200, admin: true, ticker: true, tickRate: 400, scale: 2 });
+  const { ctx, page } = await openApp(browser, url, { start: 'crypto', lang, theme: 'dark', settle: 1200, admin: id !== 'home', ticker: true, tickRate: 400, scale: 2 });   /* 20.1.1.41 : l'accueil principal de l'administrateur (maquette) n'a pas la carte « Portefeuille crypto » : son total se mesure chez une personne ordinaire */
   await page.evaluate(i => { Runtime.hideBalance = false; R.go(i, { force: true }); }, id); await wait(1500);
   await ok('le calque des chiffres se pose exactement sur la valeur (' + lang + ', ' + id + ', ' + sel + ')', async () => { assert.equal(await sameAsReal(page, sel), true); });
   await ctx.close();

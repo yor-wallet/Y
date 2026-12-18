@@ -1,0 +1,138 @@
+/* 20.1.1.41 — ACCUEIL DE L'ADMINISTRATEUR à l'identique de la maquette du propriétaire (zip « AMVORA — nouvelle interface », 18/12/2026 :
+   fr-02-accueil.png / ar-02-accueil.png). Valeurs reprises de la feuille du prototype (amvora-v2/styles.css : .hello, .avatar, .icon-btn,
+   .balance, .wm, .bal-*, .pill, .actions, .act, .soon, .sec-h, .list, .row, .op-logo), avec les jetons --n-* de css/amvora-26.css.
+   Écarts voulus : à plat (consigne du 09/12/2026 : aucune ombre portée, aucune lueur, aucun reflet animé ; tests/ux/flat.test.mjs) ;
+   rien ne bouge en permanence (la maquette fait dériver ses halos et clignoter la pastille : ici, halos fixes, pastille fixe) ;
+   cloche des notifications à côté du globe (l'administrateur doit voir les demandes). Préfixe ah- (le préfixe am- appartient à l'ancien
+   accueil crypto, recopié en #crypto par tools/build.mjs). Écran : js/screens/admin-home.js. Test : tests/ux/admin-home.test.mjs. */
+
+/* police d'affichage de la maquette (Satoshi Bold, Indian Type Foundry, licence ITF Free Font : assets/fonts/license-satoshi-itf-ffl.txt) :
+   seulement pour les textes en gras en écriture latine ; l'arabe garde Readex Pro (« Amvora Arabic ») et ses chiffres (« Amvora AR Digits ») */
+@font-face{font-family:'Amvora Display';font-style:normal;font-weight:600 900;font-display:swap;src:url('../assets/fonts/satoshi-700.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2212}
+
+@P #home .screen-body.ah-home{--ah-fd:'Amvora Display',var(--ap-sans,-apple-system,'Inter',sans-serif);--ah-f:var(--ap-sans,-apple-system,'Inter',sans-serif);
+  --ah-grad:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#2F8BFF 100%);--ah-card:var(--n-s1);--ah-raise:var(--n-s3);--ah-link:#9A7BFF;
+  position:relative;isolation:isolate;padding:0 18px calc(118px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden;color:var(--n-t1);
+  font-family:var(--ah-f)!important}
+@P[dir="rtl"] #home .screen-body.ah-home{--ah-fd:var(--om-f);--ah-f:var(--om-f)}
+/* le corps de l'écran est une colonne flexible (layout.css) : sans ceci, la carte du solde (overflow:hidden) est écrasée à 42 px */
+@P #home .screen-body.ah-home{gap:0!important;row-gap:0!important}
+@P #home .screen-body.ah-home > *{flex-shrink:0}
+/* tailles de la maquette (œil 32 px, globe 42 px) ; la zone de toucher reste de 44 px (layout.css) grâce à un calque invisible */
+@P #home :is(.ah-eye,.ah-ib){min-width:0!important;min-height:0!important}
+@P #home .ah-eye{position:relative}
+@P #home .ah-eye::after{content:"";position:absolute;inset:-6px}
+@P #home .ah-ib::after{content:"";position:absolute;inset:-1px}
+@P[data-theme="light"] #home .screen-body.ah-home{--ah-link:var(--n-ink)}
+
+/* halos de la page (maquette .amb : trois disques flous #4b3bff / #1f6dff / #a35bff) — dégradés fixes, sans filtre ni animation */
+@P #home .ah-amb{position:absolute;z-index:-1;top:0;inset-inline:0;height:720px;pointer-events:none;opacity:1;
+  background:radial-gradient(circle 230px at 80px 40px,rgba(75,59,255,.55),rgba(75,59,255,.30) 45%,rgba(75,59,255,0) 100%),
+    radial-gradient(circle 200px at calc(100% - 10px) 170px,rgba(31,109,255,.40),rgba(31,109,255,.20) 45%,rgba(31,109,255,0) 100%),
+    radial-gradient(circle 170px at 30% 360px,rgba(163,91,255,.18),rgba(163,91,255,0) 100%)}
+@P[dir="rtl"] #home .ah-amb{scale:-1 1}
+@P[data-theme="light"] #home .ah-amb{opacity:.4}
+
+/* ---------- en-tête ---------- */
+@P #home .ah-hello{display:flex;align-items:center;gap:12px;margin:0;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 6px}
+@P #home .ah-av{flex:none;display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border:0!important;border-radius:16px;
+  background:var(--ah-grad)!important;color:#fff!important;font:800 16px/1 var(--ah-fd)!important;letter-spacing:.01em;box-shadow:none!important}
+@P #home .ah-hello-t{flex:1;min-width:0}
+@P #home .ah-hello-t small{display:block;margin:0;font:400 13px/1.35 var(--ah-f)!important;color:var(--n-t2)!important}
+@P #home .ah-hello-t b{display:block;margin:0;font:700 18px/1.3 var(--ah-fd)!important;letter-spacing:-.01em;color:var(--n-t1)!important;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P #home .ah-ib{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;margin:0;padding:0;border-radius:14px;
+  border:1px solid var(--n-line)!important;background:color-mix(in srgb,var(--ah-card) 80%,transparent)!important;color:var(--n-t1)!important;box-shadow:none!important}
+@P #home .ah-ib svg{width:20px;height:20px}
+@P #home .ah-ib .ah-dot{position:absolute;top:9px;inset-inline-end:10px;width:8px;height:8px;border-radius:50%;background:var(--n-down);
+  border:2px solid var(--ah-card);box-sizing:content-box}
+
+/* ---------- carte du solde ---------- */
+@P #home .ah-bal{position:relative;isolation:isolate;margin:16px 0 0;padding:22px 22px 20px;border-radius:30px;overflow:hidden;color:#fff;
+  background:linear-gradient(140deg,#4a35ff 0%,#3a3fe0 40%,#1c5fe6 100%)!important;border:0!important;box-shadow:none!important}
+/* lumière fixe en haut à droite (maquette .balance::before, sans la dérive) */
+@P #home .ah-bal::before{content:"";position:absolute;z-index:-1;width:260px;height:260px;border-radius:50%;top:-120px;inset-inline-end:-80px;
+  background:radial-gradient(closest-side,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
+@P #home .ah-wm{position:absolute;z-index:-1;width:150px;height:190px;inset-inline-end:-26px;bottom:-40px;opacity:.14;background:#fff;pointer-events:none;
+  -webkit-mask:url('../assets/brand/amvora-symbol.webp') center/contain no-repeat;mask:url('../assets/brand/amvora-symbol.webp') center/contain no-repeat}
+@P #home .ah-bal-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 13px/1.3 var(--ah-f)}
+@P #home .ah-bal-h > span{color:rgba(255,255,255,.85)!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P #home .ah-eye{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:0;padding:0;border:0!important;border-radius:10px;
+  background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important}
+@P #home .ah-eye svg{width:18px;height:18px}
+@P #home .ah-bal-v{display:block;margin:8px 0 0;font:900 36px/1.1 var(--ah-fd)!important;letter-spacing:-.03em;color:#fff!important;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+@P #home .ah-bal-v .ah-amt{font:inherit!important;letter-spacing:inherit;color:inherit!important}
+@P #home .ah-bal-v .ah-dots{letter-spacing:.12em}
+@P #home .ah-bal-v small{margin-inline-start:6px;font:700 15px/1 var(--ah-fd)!important;letter-spacing:0;color:rgba(255,255,255,.8)!important}
+/* l'œil vient d'être touché : le solde (ou ses points) monte et apparaît, une fois (même mouvement que l'accueil ordinaire) */
+@P #home .ah-bal-v.om-rv{animation:omRv .44s cubic-bezier(.32,.72,0,1) both}
+
+/* ---------- tuiles Factures / Crédit ---------- */
+@P #home .ah-acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@P #home .ah-act{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:26px;min-width:0;margin:0;padding:16px;border-radius:24px;
+  background:var(--ah-card)!important;border:1px solid var(--n-line)!important;box-shadow:none!important;text-align:start;overflow:hidden;color:var(--n-t1)!important}
+@P #home .ah-act-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--ah-grad);color:#fff}
+@P #home .ah-act-ic svg{width:22px;height:22px}
+@P #home .ah-logos{position:absolute;top:16px;inset-inline-end:14px;display:flex}
+@P #home .ah-lg{position:relative;display:block;width:24px;height:24px;margin-inline-start:-8px;border-radius:8px;border:2px solid var(--ah-card);background:#fff;overflow:hidden;box-sizing:border-box}
+@P #home .ah-lg:first-child{margin-inline-start:0}
+@P #home .ah-lg img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
+@P #home .ah-lg.sq img{inset:0;width:100%;height:100%;object-fit:cover}
+/* clair : plaque blanche sur carte blanche — un filet la détache (la maquette n'existe qu'en sombre) */
+@P[data-theme="light"] #home .ah-lg{outline:1px solid var(--n-line2);outline-offset:-2px}
+@P #home .ah-act-t{display:block;min-width:0;width:100%}
+@P #home .ah-act-t b{display:block;font:700 16px/1.4 var(--ah-fd)!important;color:var(--n-t1)!important}
+@P #home .ah-act-t small{display:block;margin-top:2px;font:400 12.5px/1.3 var(--ah-f)!important;color:var(--n-t2)!important}
+
+/* ---------- « Bientôt » : une information, pas un bouton ---------- */
+
+/* ---------- Activité récente ---------- */
+@P #home .ah-sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 2px 10px}
+@P #home .ah-sh h2{margin:0!important;font:700 16px/1.3 var(--ah-fd)!important;color:var(--n-t1)!important;letter-spacing:0}
+@P #home .ah-sh button{position:relative;min-width:0!important;min-height:0!important;margin:0;padding:0;border:0!important;background:none!important;color:var(--ah-link)!important;font:600 13px/1.2 var(--ah-fd)!important}
+@P #home .ah-sh button::after{content:"";position:absolute;inset:-14px -10px}
+@P #home .ah-list{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:6px;border-radius:24px;background:var(--ah-card)!important;border:1px solid var(--n-line)!important;box-shadow:none!important}
+@P #home .ah-row{display:flex;align-items:center;gap:12px;width:100%;min-width:0;margin:0;padding:10px;border:0!important;border-radius:16px;background:transparent!important;
+  color:var(--n-t1)!important;text-align:start;transition:background-color .2s}
+@P #home .ah-row.n-down{background:var(--n-s2)!important}
+@P #home .ah-op{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#fff;border:1px solid var(--n-line);overflow:hidden;box-sizing:border-box}
+@P #home .ah-op img{width:76%;height:76%;object-fit:contain}
+@P #home .ah-op.sq img{width:100%;height:100%;object-fit:cover}
+@P #home .ah-op.ah-op-ic{background:var(--ah-raise);color:var(--n-t1)}
+@P #home .ah-op.ah-op-ic.st-success{color:var(--n-up)}
+@P #home .ah-op.ah-op-ic.st-pending{color:var(--n-gold)}
+@P #home .ah-op.ah-op-ic.st-failed{color:var(--n-down)}
+@P #home .ah-op.ah-op-ic svg{width:20px;height:20px}
+@P #home .ah-row-t{flex:1;min-width:0}
+@P #home .ah-row-t b{display:block;font:700 14.5px/1.3 var(--ah-fd)!important;color:var(--n-t1)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@P #home .ah-row-t small{display:block;margin-top:1px;font:400 12.5px/1.35 var(--ah-f)!important;color:var(--n-t2)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@P #home .ah-row-a{flex:none;text-align:end}
+@P #home .ah-row-a b{display:block;font:700 14.5px/1.3 var(--ah-fd)!important;color:var(--n-t1)!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+@P #home .ah-row-a small{display:block;margin-top:1px;font:600 11.5px/1.3 var(--ah-fd)!important}
+@P #home .ah-row-a small.st-success{color:var(--n-up)!important}
+@P #home .ah-row-a small.st-pending{color:var(--n-gold)!important}
+@P #home .ah-row-a small.st-failed{color:var(--n-down)!important}
+@P #home .ah-empty{margin:0;padding:18px 10px;text-align:center;color:var(--n-t2);font:400 13px/1.4 var(--ah-f)}
+
+/* ---------- arabe : chiffres arabes-indiens partout sauf les numéros de téléphone (lus de gauche à droite, chiffres latins comme sur la maquette) ---------- */
+@P[dir="rtl"] #home .ah-row-t small .ltr{font-family:var(--ap-sans,-apple-system,'Inter',sans-serif)!important}
+
+/* ---------- appui ---------- */
+@P #home :is(.ah-act,.ah-av,.ah-ib,.ah-eye).n-down{scale:.96!important}
+
+/* ---------- feuille « Langue » (globe) ---------- */
+@P .ah-langs{display:grid;gap:8px;padding:6px 4px 4px}
+@P .ah-langs h2{margin:0 4px 6px!important;font:700 17px/1.3 var(--om-f,var(--ap-sans))!important;color:var(--n-t1)!important}
+@P .ah-lang{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin:0;padding:0 16px;border-radius:16px;
+  border:1px solid var(--n-line)!important;background:var(--n-s1)!important;color:var(--n-t1)!important;font:600 16px/1.2 var(--ap-sans,-apple-system,'Inter',sans-serif)!important;text-align:start}
+@P .ah-lang[lang="ar"]{font-family:'Amvora Arabic',var(--ap-sans-ar,sans-serif)!important}
+@P .ah-lang.on{border-color:var(--n-ink)!important;background:var(--n-soft)!important}
+
+@media (prefers-reduced-motion:reduce){
+  @P #home .ah-bal-v.om-rv{animation:none}
+  @P #home .ah-row{transition:none}
+  /* l'appui ci-dessus a plus de poids que celui de amvora-touch.css : sans cette règle, « réduire les animations » n'enlevait pas l'échelle */
+  @P #home :is(.ah-act,.ah-av,.ah-ib,.ah-eye).n-down{scale:1!important;opacity:.72!important;transition:none!important}
+}

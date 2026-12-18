@@ -23,8 +23,9 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true });
   console.log('\n[administrateur — français]');
   await ok('l’accueil propose « Transfert » : page du numéro (Oman par défaut) ; les pays et banques ont leur propre page', async () => {
-    /* 20.1.1.36 (OMPay) : « Envoyer » de l'accueil ouvre la page Transferts ; la page du numéro reste l'écran admin-transfer */
-    await page.click('#home .om-acts [data-nav="transfers"]'); await wait(900); assert.equal(await cur(page), 'transfers');
+    /* 20.1.1.41 : l'accueil de l'administrateur (maquette) n'a plus de bouton « Envoyer » ; l'onglet « Transferts » du bas ouvre la page
+       Transferts ; la page du numéro reste l'écran admin-transfer */
+    await page.click('.nav-item[data-nav="transfers"]'); await wait(900); assert.equal(await cur(page), 'transfers');
     assert.equal(await page.locator('#transfers [data-om-tile="local"]').count(), 1); assert.equal(await page.locator('#transfers [data-om-tile="intl"]').count(), 1);
     await page.evaluate(() => R.go('admin-transfer', { force: true })); await form(page);
     assert.equal(await cur(page), 'admin-transfer');
