@@ -9,6 +9,8 @@ let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const cur = page => page.evaluate(() => R.current());
+const slide = async (page, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await wait(150); const t = await page.locator(sel + ' .sc-thumb').boundingBox(), w = await page.locator(sel).boundingBox(); const rtl = await page.evaluate(() => document.documentElement.dir === 'rtl');
+  const x0 = t.x + t.width / 2, y = t.y + t.height / 2, x1 = rtl ? w.x + 12 : w.x + w.width - 12; await page.mouse.move(x0, y); await page.mouse.down(); for (let i = 1; i <= 10; i++) await page.mouse.move(x0 + (x1 - x0) * i / 10, y); await page.mouse.up(); };
 const calls = page => page.evaluate(() => window.__billCalls || []);
 const open = async page => { await page.evaluate(() => { R.go('admin-bills', { force: true }); }); await page.waitForSelector('#admin-bills.active .xp-tile', { state: 'attached', timeout: 8000 }); await wait(1000); };
 
@@ -21,8 +23,8 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     const tiles = await page.$$eval('#admin-bills .xp-tile', a => a.map(b => b.getAttribute('data-bl-op') + ':' + (b.querySelector('img') || {}).getAttribute?.('src')));
     assert.deepEqual(tiles, ['OMANTEL:assets/logos/om-omantel.svg', 'OOREDOO:assets/logos/om-ooredoo.svg', 'VODAFONE:assets/logos/om-vodafone.svg', 'AWASR:assets/logos/om-awasr.png']);   /* Awasr : l'icône fournie par le propriétaire (PNG) */
     assert.match(await page.locator('#bl-delay').innerText(), /8 h/);
-    const note = await page.locator('#bl-note').innerText();   /* 20.1.0 : la note du propriétaire sur les délais de livraison */
-    assert.match(note, /délais de livraison peuvent varier/); assert.match(note, /fuseaux horaires/); assert.match(note, /l’opérateur confirmera la commande/); assert.match(note, /paiement est déjà effectué/); assert.match(note, /attendre la confirmation de l’opérateur/);
+    assert.match(await page.locator('#bl-delay').innerText(), /paiement est déjà effectué, il suffit d'attendre sa confirmation/);   /* 20.1.1.43 : texte de la maquette du propriétaire */
+    assert.match(await page.locator('#admin-bills.active').innerText(), /Payer une facture/, 'titre de la maquette');
     assert.ok(fs.existsSync('assets/logos/om-awasr.png'), 'om-awasr png');
     for (const f of ['om-omantel', 'om-ooredoo', 'om-vodafone']) { assert.ok(fs.existsSync('assets/logos/' + f + '.svg') && fs.existsSync('assets/logos/' + f + '.png'), f + ' svg + png'); }
   });
@@ -42,9 +44,13 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     await page.click('#admin-bills [data-bl-op="OOREDOO"]'); await wait(1300);
     await page.fill('#bl-target', '+968 9123 4567'); await page.click('#bl-look'); await page.waitForSelector('#bl-add', { timeout: 8000 });   // pas de fournisseur : saisie manuelle du montant
     await page.fill('#bl-phone', '+968 9123 4567'); await page.fill('#bl-amt', '12,5');
-    await page.click('#bl-add'); await wait(1500);
+    await slide(page, '#bl-add'); await page.waitForSelector('#admin-bills .bl-ok', { timeout: 9000 });   /* 20.1.1.43 : glisser pour payer, puis l'écran « Facture payée » */
     const c = (await calls(page))[0];
     assert.equal(c.p_operator, 'OOREDOO'); assert.equal(c.p_phone, '96891234567'); assert.equal(c.p_amount, 12.5); assert.ok(c.p_idempotency_key && c.p_idempotency_key.length >= 8);
+    const ok = await page.locator('#admin-bills .bl-ok').innerText();
+    assert.match(ok, /Facture payée/); assert.match(ok, /12,500/); assert.match(ok, /Ooredoo/); assert.match(ok, /\+968 9123 4567/); assert.match(ok, /Référence/);
+    assert.ok(await page.locator('#admin-bills #bl-sms').count(), 'section des SMS réels');
+    await page.click('#admin-bills [data-bl-act="done"]'); await page.waitForSelector('#bl-list .bl-row', { state: 'attached', timeout: 8000 });
     const row = await page.locator('#bl-list .bl-row').first().innerText();
     assert.match(row, /Ooredoo/); assert.match(row, /Payée/); assert.match(row, /12[,.]500/);
     assert.equal(await page.locator('#bl-list .bl-row button').count(), 0, 'plus de bouton de confirmation');
@@ -52,7 +58,7 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
   await ok('numéro invalide : refusé avant l’envoi', async () => {
     await page.click('#admin-bills [data-bl-op="OMANTEL"]'); await wait(1300);
     await page.fill('#bl-phone', '12345'); await page.fill('#bl-amt', '5');
-    await page.click('#bl-add'); await wait(400);
+    await slide(page, '#bl-add'); await wait(600);
     assert.match(await page.locator('#bl-e-phone').innerText(), /numéro omanais/);
     assert.equal((await calls(page)).length, 1);
   });
@@ -66,9 +72,9 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     const d = await page.evaluate(() => ({ dir: document.documentElement.dir, delay: document.getElementById('bl-delay').textContent, imgs: document.querySelectorAll('#admin-bills .xp-tile img').length, sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     assert.equal(d.dir, 'rtl'); assert.match(d.delay, /8 ساعات/); assert.equal(d.imgs, 4); assert.ok(d.sw <= d.iw, 'défilement horizontal');
   });
-  await ok('arabe : la note du propriétaire sur les délais (fuseaux horaires, confirmation de l\'opérateur, paiement déjà fait) est affichée', async () => {
-    const n = await page.evaluate(() => { const e = document.getElementById('bl-note'); return e ? e.textContent : ''; });
-    assert.match(n, /اختلاف المناطق الزمنية/); assert.match(n, /وقت تأكيد المشغّل للطلب/); assert.match(n, /تم الدفع بالفعل/); assert.match(n, /انتظار تأكيد المشغّل/);
+  await ok('arabe : le texte du délai de la maquette (8 ساعات, تم الدفع بالفعل) est affiché', async () => {
+    const n = await page.evaluate(() => document.getElementById('bl-delay').textContent);
+    assert.match(n, /تم الدفع بالفعل/); assert.match(n, /يكفي انتظار تأكيده/);
   });
   await ok('le reçu d’une facture (référence de compte) dit « dépôt de facture payée », pas « transfert » : type, opérateur, numéro', async () => {
     await page.evaluate(async () => {

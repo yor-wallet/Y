@@ -1,3 +1,11 @@
+# 20.1.1.43 — « Payer une facture » à l'identique de la maquette (18/12/2026)
+
+- Écran Factures de l'administrateur refait d'après le zip « AMVORA — nouvelle interface » (fr/ar-03, 05, 06) : quatre opérateurs sur une ligne avec coche, champ +968 avec bouton d'effacement et aide « 8 chiffres, commence par 9 ou 7 », bouton dégradé « Consulter le montant », lien « Saisir le montant à la main », encadré du délai (texte de la maquette).
+- Facture trouvée : carte « ticket » (opérateur, numéro, anneau du compte à rebours de la cotation, « Montant à payer », Client / Échéance / Frais Gratuit) et **glisser pour payer** (`SlideConfirm`), aussi pour la saisie à la main (le circuit réel tant que `bill-lookup` n'a pas de fournisseur).
+- Écran « Facture payée » après la réponse du serveur seulement : montant, opérateur · numéro, « Confirmé automatiquement », référence réelle, et les **SMS réels** de l'opération (nouvelle RPC `admin_sms_status`, lecture de `sms_log` : destinataire masqué, état du fournisseur — envoi en cours / accepté par le réseau / remis / non envoyé). Le texte du SMS n'est pas encore enregistré par `credit-topup` : il n'est pas affiché (rien d'inventé).
+- Fichiers : `js/screens/admin-bills.js`, `css/amvora-bills.css`, `supabase/migrations/20261218_admin_sms_status.sql` (+ `_rollback.sql`, appliquée). Test : `admin-bills.test.mjs` (glisser, écran de succès). 59 suites vertes.
+- Reste (maquette) : Crédit (07–08), Activité (09), reçu carte bleue (10), barre d'onglets Accueil · Factures · Crédit · Activité.
+
 # Serveur : SMS des transferts et du crédit (18/12/2026, fonction `credit-topup` v14 + nouvelle fonction `sms-dlr`, sans nouvelle version de l'application)
 
 - **Copie à l'expéditeur** (demande du propriétaire : « SMS pour les deux ») : un transfert par numéro envoie maintenant le SMS au destinataire (avec « من الرقم <expéditeur> ») ET le même texte, sans cette mention, au numéro principal de l'administrateur (`sms_log.template = transfer_sent_admin`, clé `transfer-admin:<opération>`). Si l'administrateur se transfère à lui-même : un seul SMS. Les factures gardaient déjà leur copie.
