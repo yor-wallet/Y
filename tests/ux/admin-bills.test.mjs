@@ -49,7 +49,7 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     assert.equal(c.p_operator, 'OOREDOO'); assert.equal(c.p_phone, '96891234567'); assert.equal(c.p_amount, 12.5); assert.ok(c.p_idempotency_key && c.p_idempotency_key.length >= 8);
     const ok = await page.locator('#admin-bills .bl-ok').innerText();
     assert.match(ok, /Facture payée/); assert.match(ok, /12,500/); assert.match(ok, /Ooredoo/); assert.match(ok, /\+968 9123 4567/); assert.match(ok, /Référence/);
-    assert.ok(await page.locator('#admin-bills #bl-sms').count(), 'section des SMS réels');
+    assert.ok(await page.locator('#admin-bills .bl-smsbox').count(), 'section des SMS réels');
     await page.click('#admin-bills [data-bl-act="done"]'); await page.waitForSelector('#bl-list .bl-row', { state: 'attached', timeout: 8000 });
     const row = await page.locator('#bl-list .bl-row').first().innerText();
     assert.match(row, /Ooredoo/); assert.match(row, /Payée/); assert.match(row, /12[,.]500/);

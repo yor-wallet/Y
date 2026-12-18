@@ -57,8 +57,10 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
   await ok('Envoyer : confirmé tout de suite, message exact, TID de l’opérateur, sans code ni deuxième étape', async () => {
     await wait(1300); await page.fill('#tp-phone', '9288 8435'); await page.click('[data-tp-amt="1"]'); await page.fill('#tp-tid', '872499275195989578'); await slide(page, '#tp-go'); await wait(4700);
     assert.equal(await cur(page), 'topup-done');
-    assert.match(await page.locator('.wd-hero').innerText(), /Transfert confirmé/);
-    assert.match(await page.locator('#tp-msg').innerText(), /^Transfert de 1\.000 OMR vers le 96892888435 effectué\. \(TID : 872499275195989578\)\.$/);
+    assert.match(await page.locator('#topup-done .bl-ok').innerText(), /Crédit envoyé/);   /* 20.1.1.44 : écran de la maquette (08) */
+    await page.waitForSelector('#tp-msg', { timeout: 8000 });   /* le texte exact du SMS, dans la carte du SMS réel (sms_log) */
+    assert.equal(await page.locator('#tp-msg').innerText(), 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح إلى الرقم 96892888435. (TID: 872499275195989578).');
+    assert.match(await page.locator('#topup-done .bl-ok').innerText(), /TID\s+872499275195989578/);
     const c = await page.evaluate(() => window.__topupCalls);
     assert.equal(c.length, 1);
     assert.deepEqual({ ...c[0], p_idempotency_key: !!c[0].p_idempotency_key }, { p_operator: 'OOREDOO', p_phone: '96892888435', p_amount: 1, p_tid: '872499275195989578', p_idempotency_key: true });
@@ -72,7 +74,7 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
     await page.fill('#tp-phone', '71234567'); await page.fill('#tp-amt', '2.5'); await page.click('[data-tp-op="VODAFONE"]'); await slide(page, '#tp-go'); await wait(4700);
     const c = await page.evaluate(() => window.__topupCalls);
     assert.equal(c.length, 2); assert.equal(c[1].p_tid, null); assert.equal(c[1].p_operator, 'VODAFONE'); assert.equal(c[1].p_phone, '96871234567');
-    assert.match(await page.locator('.wd-hero').innerText(), /Transfert confirmé/);
+    assert.match(await page.locator('#topup-done .bl-ok').innerText(), /Crédit envoyé/);   /* 20.1.1.44 : écran de la maquette (08) */
   });
   await ok('bénéficiaire enregistré (19.2.2) : le nom exact et le numéro sur l’écran de fin, le reçu et le PDF ; rien ne déborde', async () => {
     const NAME = 'RIYA' + '#'.repeat(32) + 'ARDI';                          /* the name as the operator shows it, 40 signs, no space */
@@ -85,7 +87,7 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
     await page.click('[data-tp-amt="10"]'); await slide(page, '#tp-go'); await wait(5000);
     assert.equal(await cur(page), 'topup-done');
     const done = await page.locator('#topup-done').innerText();
-    assert.match(done, new RegExp('Destinataire\\s+' + NAME)); assert.match(done, /Numéro\s+\+968 7934 0117/);
+    assert.match(done, new RegExp('Destinataire\\s+' + NAME)); assert.match(done, /\+968 7934 0117/);
     await page.evaluate(() => {
       const tx = { id: 'tx-top-7', reference: 'DYT-TOP-0007', kind: 'CREDIT_TOPUP', type: 'TRANSFER', direction: 'OUT', status: 'SUCCESS', currency: 'OMR', amount: 10, fee: 0, vat: 0, total: 10, createdAt: Date.now(), beneficiary: { name: 'Vodafone · 96879340117' }, topupPhone: '96879340117' };
       Runtime.transactions.unshift(tx);

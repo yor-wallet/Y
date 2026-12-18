@@ -1,162 +1,201 @@
 /* 20.1.1.43 — « PAYER UNE FACTURE » à l'identique de la maquette du propriétaire (zip « AMVORA — nouvelle interface », 18/12/2026 :
    fr/ar-03 saisie, 05 montant trouvé, 06 facture payée + SMS). Mesures relevées sur les captures (1170 px = 390 pt, ÷ 3), jetons --n-*
    de css/amvora-26.css. À plat (consigne du 09/12/2026 : aucune ombre, aucune lueur ; tests/ux/flat.test.mjs). Écran : js/screens/admin-bills.js. */
-@P #admin-bills{--bl-grad:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#3D9BFF 100%);--bl-card:var(--n-s1);--bl-raise:var(--n-s2);--bl-link:#9A7BFF;--bl-ok:#34D39A;
+@P :is(#admin-bills,#topup,#topup-done){--bl-grad:linear-gradient(135deg,#7B61FF 0%,#4F6BFF 55%,#3D9BFF 100%);--bl-card:var(--n-s1);--bl-raise:var(--n-s2);--bl-link:#9A7BFF;--bl-ok:#34D39A;
   --bl-f:'Amvora Display',var(--ap-sans,-apple-system,'Inter',sans-serif)}
-@P[dir="rtl"] #admin-bills{--bl-f:var(--om-f)}
-@P[data-theme="light"] #admin-bills{--bl-link:var(--n-ink);--bl-ok:#0E9F6E}
-@P #admin-bills .screen-body.bl-page{display:flex!important;flex-direction:column!important;gap:16px!important;padding:6px 18px calc(118px + env(safe-area-inset-bottom,0px))!important}
-@P #admin-bills .screen-body.bl-page > *{flex-shrink:0;margin:0!important}
-@P #admin-bills .bl-card{background:var(--bl-card)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;padding:17px!important;box-shadow:none!important;color:var(--n-t1)}
-@P #admin-bills .bl-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@P[dir="rtl"] :is(#admin-bills,#topup,#topup-done){--bl-f:var(--om-f)}
+@P[data-theme="light"] :is(#admin-bills,#topup,#topup-done){--bl-link:var(--n-ink);--bl-ok:#0E9F6E}
+@P :is(#admin-bills,#topup,#topup-done) .screen-body.bl-page{display:flex!important;flex-direction:column!important;gap:16px!important;padding:6px 18px calc(118px + env(safe-area-inset-bottom,0px))!important}
+@P :is(#admin-bills,#topup,#topup-done) .screen-body.bl-page > *{flex-shrink:0;margin:0!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-card{background:var(--bl-card)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;padding:17px!important;box-shadow:none!important;color:var(--n-t1)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* opérateurs : quatre tuiles sur une ligne, coche ronde sur la tuile choisie */
-@P #admin-bills .bl-lbl{font:600 15px/1.2 var(--bl-f)!important;color:var(--n-t2)!important;margin:0 0 12px!important;letter-spacing:0!important}
-@P #admin-bills .bl-ops{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
-@P #admin-bills .bl-op{position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+@P :is(#admin-bills,#topup,#topup-done) .bl-lbl{font:600 15px/1.2 var(--bl-f)!important;color:var(--n-t2)!important;margin:0 0 12px!important;letter-spacing:0!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ops{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-op{position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;
   min-height:93px!important;padding:12px 4px 10px!important;border-radius:22px!important;background:var(--bl-raise)!important;border:1.5px solid var(--n-line)!important;box-shadow:none!important;color:var(--n-t2)!important;cursor:pointer}
-@P #admin-bills .bl-op.on{border-color:#5B7BFF!important;background:color-mix(in srgb,#5B6BFF 16%,var(--bl-raise))!important;color:var(--n-t1)!important}
-@P #admin-bills .bl-op b{font:600 14.5px/1.1 var(--bl-f)!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-@P #admin-bills .bl-op .bl-logo{width:46px!important;height:46px!important;border-radius:14px!important;flex:none}
-@P #admin-bills .bl-chk{position:absolute;top:6px;inset-inline-end:6px;width:20px;height:20px;border-radius:50%;background:#5B7BFF;color:#fff;display:grid;place-items:center}
-@P #admin-bills .bl-chk svg{width:12px;height:12px;stroke-width:3}
+@P :is(#admin-bills,#topup,#topup-done) .bl-op.on{border-color:#5B7BFF!important;background:color-mix(in srgb,#5B6BFF 16%,var(--bl-raise))!important;color:var(--n-t1)!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-op b{font:600 14.5px/1.1 var(--bl-f)!important;color:inherit!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@P :is(#admin-bills,#topup,#topup-done) .bl-op .bl-logo{width:46px!important;height:46px!important;border-radius:14px!important;flex:none}
+@P :is(#admin-bills,#topup,#topup-done) .bl-chk{position:absolute;top:6px;inset-inline-end:6px;width:20px;height:20px;border-radius:50%;background:#5B7BFF;color:#fff;display:grid;place-items:center}
+@P :is(#admin-bills,#topup,#topup-done) .bl-chk svg{width:12px;height:12px;stroke-width:3}
 
 /* champ du numéro : +968, chiffres en gras, bouton rond d'effacement, aide en dessous */
-@P #admin-bills .bl-fld label{display:block;font:600 15px/1.2 var(--bl-f)!important;color:var(--n-t1)!important;margin:0 0 12px!important}
-@P #admin-bills .bl-in{display:flex!important;align-items:center!important;gap:10px!important;height:58px;padding:0 8px 0 17px!important;border-radius:20px!important;
+@P :is(#admin-bills,#topup,#topup-done) .bl-fld label{display:block;font:600 15px/1.2 var(--bl-f)!important;color:var(--n-t1)!important;margin:0 0 12px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-in{display:flex!important;align-items:center!important;gap:10px!important;height:58px;padding:0 8px 0 17px!important;border-radius:20px!important;
   background:color-mix(in srgb,#5B4BFF 9%,var(--n-bg))!important;border:2px solid color-mix(in srgb,#6F5BFF 70%,transparent)!important}
-@P #admin-bills .bl-cc{font:600 19px/1 var(--bl-f);color:var(--n-t2);flex:none}
-@P #admin-bills .bl-in input{flex:1;min-width:0;height:100%!important;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;padding:0!important;
+@P :is(#admin-bills,#topup,#topup-done) .bl-cc{font:600 19px/1 var(--bl-f);color:var(--n-t2);flex:none}
+@P :is(#admin-bills,#topup,#topup-done) .bl-in input{flex:1;min-width:0;height:100%!important;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;padding:0!important;
   font:700 24px/1 var(--bl-f)!important;color:var(--n-t1)!important;letter-spacing:.01em}
-@P #admin-bills .bl-in input::placeholder{color:var(--n-t3);font-weight:600}
-@P #admin-bills .bl-x{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;border-radius:50%!important;border:0!important;
+@P :is(#admin-bills,#topup,#topup-done) .bl-in input::placeholder{color:var(--n-t3);font-weight:600}
+@P :is(#admin-bills,#topup,#topup-done) .bl-x{flex:none;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;border-radius:50%!important;border:0!important;
   background:var(--n-s3)!important;color:var(--n-t1)!important;display:grid!important;place-items:center!important;padding:0!important;position:relative}
-@P #admin-bills .bl-x::after{content:"";position:absolute;inset:-7px}
-@P #admin-bills .bl-x[hidden]{display:none!important}
-@P #admin-bills .bl-hint{margin:10px 0 0!important;font:400 14px/1.35 var(--ap-sans,-apple-system,'Inter',sans-serif);color:var(--n-t3)!important}
-@P[dir="rtl"] #admin-bills .bl-hint{font-family:var(--om-f)}
-@P #admin-bills .bl-fld .wd-err:empty{display:none}
+@P :is(#admin-bills,#topup,#topup-done) .bl-x::after{content:"";position:absolute;inset:-7px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-x[hidden]{display:none!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-hint{margin:10px 0 0!important;font:400 14px/1.35 var(--ap-sans,-apple-system,'Inter',sans-serif);color:var(--n-t3)!important}
+@P[dir="rtl"] :is(#admin-bills,#topup,#topup-done) .bl-hint{font-family:var(--om-f)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-fld .wd-err:empty{display:none}
 
 /* montant saisi à la main */
-@P #admin-bills .bl-amt-in{display:flex!important;align-items:baseline!important;justify-content:center!important;gap:8px!important;padding:6px 0!important}
-@P #admin-bills .bl-amt-in input{width:100%;max-width:240px;text-align:center;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;padding:0!important;
+@P :is(#admin-bills,#topup,#topup-done) .bl-amt-in{display:flex!important;align-items:baseline!important;justify-content:center!important;gap:8px!important;padding:6px 0!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-amt-in input{width:100%;max-width:240px;text-align:center;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;padding:0!important;
   font:800 40px/1.1 var(--bl-f)!important;color:var(--n-t1)!important;letter-spacing:-.02em}
-@P #admin-bills .bl-amt-in small{font:800 18px/1 var(--bl-f);color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-amt-in small{font:800 18px/1 var(--bl-f);color:var(--n-t2)}
 
 /* bouton principal (dégradé violet → bleu) et lien violet avec crayon */
-@P #admin-bills .bl-cta{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:100%!important;height:57px!important;
+@P :is(#admin-bills,#topup,#topup-done) .bl-cta{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;width:100%!important;height:57px!important;
   border:0!important;border-radius:29px!important;background:var(--bl-grad)!important;color:#fff!important;font:700 19px/1 var(--bl-f)!important;box-shadow:none!important;cursor:pointer}
-@P #admin-bills .bl-cta svg{width:22px;height:22px}
-@P #admin-bills .bl-cta[disabled]{opacity:.8}
-@P #admin-bills .bl-link{display:inline-flex!important;align-items:center!important;gap:10px!important;align-self:flex-start;background:none!important;border:0!important;padding:2px 2px!important;
+@P :is(#admin-bills,#topup,#topup-done) .bl-cta svg{width:22px;height:22px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-cta[disabled]{opacity:.8}
+@P :is(#admin-bills,#topup,#topup-done) .bl-link{display:inline-flex!important;align-items:center!important;gap:10px!important;align-self:flex-start;background:none!important;border:0!important;padding:2px 2px!important;
   font:600 16.5px/1.2 var(--bl-f)!important;color:var(--bl-link)!important;text-decoration:none!important;cursor:pointer;box-shadow:none!important}
-@P #admin-bills .bl-link svg{width:21px;height:21px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-link svg{width:21px;height:21px}
 
 /* encadré du délai, icône d'horloge */
-@P #admin-bills .bl-info{display:flex!important;gap:12px!important;align-items:flex-start!important;padding:16px 17px!important}
-@P #admin-bills .bl-info > svg{color:var(--bl-link);width:22px;height:22px;flex:none;margin-top:1px}
-@P #admin-bills .bl-info p{margin:0!important;font:400 14.5px/1.55 var(--ap-sans,-apple-system,'Inter',sans-serif);color:var(--n-t2)!important}
-@P[dir="rtl"] #admin-bills .bl-info p{font-family:var(--om-f)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-info{display:flex!important;gap:12px!important;align-items:flex-start!important;padding:16px 17px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-info > svg{color:var(--bl-link);width:22px;height:22px;flex:none;margin-top:1px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-info p{margin:0!important;font:400 14.5px/1.55 var(--ap-sans,-apple-system,'Inter',sans-serif);color:var(--n-t2)!important}
+@P[dir="rtl"] :is(#admin-bills,#topup,#topup-done) .bl-info p{font-family:var(--om-f)}
 
 /* facture trouvée : carte « ticket » (encoches + pointillés), anneau du compte à rebours, gros montant */
-@P #admin-bills .blq-card{animation:bl-in .28s cubic-bezier(.2,.8,.2,1) both}
-@P #admin-bills .blq-head{display:flex!important;align-items:center!important;gap:12px!important;margin:0!important}
-@P #admin-bills .blq-head > span:not(.bl-ring):not(.bl-exp){flex:1;min-width:0}
-@P #admin-bills .blq-head b{display:block;font:700 17px/1.2 var(--bl-f)!important;color:var(--n-t1)}
-@P #admin-bills .blq-head small{display:block;font:500 15px/1.3 var(--bl-f);color:var(--n-t2);margin-top:4px}
-@P #admin-bills .blq-logo{width:42px!important;height:42px!important;border-radius:13px!important;flex:none}
-@P #admin-bills .bl-ring{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center}
-@P #admin-bills .bl-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-@P[dir="rtl"] #admin-bills .bl-ring svg{transform:rotate(-90deg) scaleY(-1)}
-@P #admin-bills .bl-ring circle{fill:none;stroke-width:4.5}
-@P #admin-bills .bl-ring-t{stroke:color-mix(in srgb,currentColor 12%,transparent)}
-@P #admin-bills .bl-ring-p{stroke:url(#bl-rg);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
-@P #admin-bills .bl-ring b{position:relative;font:700 12.5px/1 var(--bl-f);color:var(--n-t1);font-variant-numeric:tabular-nums}
-@P #admin-bills .bl-ring.low .bl-ring-p{stroke:#F5A524}
-@P #admin-bills .bl-exp{font:700 12.5px/1 var(--bl-f);padding:6px 10px;border-radius:12px;background:rgba(245,165,36,.14);color:#F5A524;flex:none}
-@P #admin-bills .bl-due{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;margin:22px 0 18px!important}
-@P #admin-bills .bl-due > span{font:600 15px/1.2 var(--bl-f);color:var(--n-t2)}
-@P #admin-bills .bl-num{display:inline-flex!important;align-items:baseline!important;gap:6px!important}
-@P #admin-bills .bl-num b{font:800 42px/1.05 var(--bl-f)!important;letter-spacing:-.03em;color:var(--n-t1);font-variant-numeric:tabular-nums}
-@P #admin-bills .bl-num small{font:800 17px/1 var(--bl-f);color:var(--n-t2)}
-@P #admin-bills .bl-ticket{position:relative;overflow:visible!important}
-@P #admin-bills .bl-cut{position:relative;height:0;border-top:1.5px dashed color-mix(in srgb,var(--n-t1) 22%,transparent);margin:0 0 16px!important}
-@P #admin-bills .bl-cut::before,@P #admin-bills .bl-cut::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--n-bg)}
-@P #admin-bills .bl-cut::before{left:-29px}
-@P #admin-bills .bl-cut::after{right:-29px}
-@P #admin-bills .blq-rows{display:grid!important;gap:14px!important;margin:0!important}
-@P #admin-bills .blq-rows div{display:flex!important;justify-content:space-between!important;gap:12px!important;font:400 15.5px/1.3 var(--ap-sans,-apple-system,'Inter',sans-serif)}
-@P #admin-bills .blq-rows span{color:var(--n-t2)}
-@P #admin-bills .blq-rows b{font:700 15.5px/1.3 var(--bl-f);color:var(--n-t1);text-align:end}
-@P #admin-bills .blq-rows b.bl-free{color:var(--bl-ok)}
-@P #admin-bills .blq-msg{display:flex!important;gap:12px!important;align-items:flex-start!important;font:400 14.5px/1.55 var(--ap-sans,-apple-system,'Inter',sans-serif);color:var(--n-t2)}
-@P #admin-bills .blq-msg > svg{color:var(--bl-link);flex:none}
-@P #admin-bills .blq-msg b{display:block;font:700 16px/1.3 var(--bl-f);color:var(--n-t1);margin-bottom:2px}
-@P #admin-bills .blq-card > .bl-cta,@P #admin-bills .blq-card > .bl-link{margin-top:14px!important}
-@P #admin-bills .blq-skel{height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 7%,transparent),color-mix(in srgb,currentColor 14%,transparent),color-mix(in srgb,currentColor 7%,transparent));background-size:200% 100%;animation:bl-sh 1.1s linear infinite;margin:12px 0}
-@P #admin-bills .blq-skel.w1{width:55%;height:34px;margin:22px auto 14px}
-@P #admin-bills .blq-skel.w2{width:85%}
-@P #admin-bills .blq-skel.w3{width:45%}
+@P :is(#admin-bills,#topup,#topup-done) .blq-card{animation:bl-in .28s cubic-bezier(.2,.8,.2,1) both}
+@P :is(#admin-bills,#topup,#topup-done) .blq-head{display:flex!important;align-items:center!important;gap:12px!important;margin:0!important}
+@P :is(#admin-bills,#topup,#topup-done) .blq-head > span:not(.bl-ring):not(.bl-exp){flex:1;min-width:0}
+@P :is(#admin-bills,#topup,#topup-done) .blq-head b{display:block;font:700 17px/1.2 var(--bl-f)!important;color:var(--n-t1)}
+@P :is(#admin-bills,#topup,#topup-done) .blq-head small{display:block;font:500 15px/1.3 var(--bl-f);color:var(--n-t2);margin-top:4px}
+@P :is(#admin-bills,#topup,#topup-done) .blq-logo{width:42px!important;height:42px!important;border-radius:13px!important;flex:none}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ring{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+@P[dir="rtl"] :is(#admin-bills,#topup,#topup-done) .bl-ring svg{transform:rotate(-90deg) scaleY(-1)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ring circle{fill:none;stroke-width:4.5}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ring-t{stroke:color-mix(in srgb,currentColor 12%,transparent)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ring-p{stroke:url(#bl-rg);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ring b{position:relative;font:700 12.5px/1 var(--bl-f);color:var(--n-t1);font-variant-numeric:tabular-nums}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ring.low .bl-ring-p{stroke:#F5A524}
+@P :is(#admin-bills,#topup,#topup-done) .bl-exp{font:700 12.5px/1 var(--bl-f);padding:6px 10px;border-radius:12px;background:rgba(245,165,36,.14);color:#F5A524;flex:none}
+@P :is(#admin-bills,#topup,#topup-done) .bl-due{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;margin:22px 0 18px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-due > span{font:600 15px/1.2 var(--bl-f);color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-num{display:inline-flex!important;align-items:baseline!important;gap:6px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-num b{font:800 42px/1.05 var(--bl-f)!important;letter-spacing:-.03em;color:var(--n-t1);font-variant-numeric:tabular-nums}
+@P :is(#admin-bills,#topup,#topup-done) .bl-num small{font:800 17px/1 var(--bl-f);color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ticket{position:relative;overflow:visible!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-cut{position:relative;height:0;border-top:1.5px dashed color-mix(in srgb,var(--n-t1) 22%,transparent);margin:0 0 16px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-cut::before,@P :is(#admin-bills,#topup,#topup-done) .bl-cut::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--n-bg)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-cut::before{left:-29px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-cut::after{right:-29px}
+@P :is(#admin-bills,#topup,#topup-done) .blq-rows{display:grid!important;gap:14px!important;margin:0!important}
+@P :is(#admin-bills,#topup,#topup-done) .blq-rows div{display:flex!important;justify-content:space-between!important;gap:12px!important;font:400 15.5px/1.3 var(--ap-sans,-apple-system,'Inter',sans-serif)}
+@P :is(#admin-bills,#topup,#topup-done) .blq-rows span{color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .blq-rows b{font:700 15.5px/1.3 var(--bl-f);color:var(--n-t1);text-align:end}
+@P :is(#admin-bills,#topup,#topup-done) .blq-rows b.bl-free{color:var(--bl-ok)}
+@P :is(#admin-bills,#topup,#topup-done) .blq-msg{display:flex!important;gap:12px!important;align-items:flex-start!important;font:400 14.5px/1.55 var(--ap-sans,-apple-system,'Inter',sans-serif);color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .blq-msg > svg{color:var(--bl-link);flex:none}
+@P :is(#admin-bills,#topup,#topup-done) .blq-msg b{display:block;font:700 16px/1.3 var(--bl-f);color:var(--n-t1);margin-bottom:2px}
+@P :is(#admin-bills,#topup,#topup-done) .blq-card > .bl-cta,@P :is(#admin-bills,#topup,#topup-done) .blq-card > .bl-link{margin-top:14px!important}
+@P :is(#admin-bills,#topup,#topup-done) .blq-skel{height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,currentColor 7%,transparent),color-mix(in srgb,currentColor 14%,transparent),color-mix(in srgb,currentColor 7%,transparent));background-size:200% 100%;animation:bl-sh 1.1s linear infinite;margin:12px 0}
+@P :is(#admin-bills,#topup,#topup-done) .blq-skel.w1{width:55%;height:34px;margin:22px auto 14px}
+@P :is(#admin-bills,#topup,#topup-done) .blq-skel.w2{width:85%}
+@P :is(#admin-bills,#topup,#topup-done) .blq-skel.w3{width:45%}
 
 /* glisser pour payer : grande piste sombre, pastille blanche à flèche violette (SlideConfirm) */
-@P #admin-bills .sc{height:63px!important;border-radius:32px!important;background:var(--bl-card)!important;border:1px solid var(--n-line)!important;box-shadow:none!important}
-@P #admin-bills .sc .sc-thumb{width:58px!important;height:55px!important;border-radius:22px!important;background:#fff!important;color:#6B4BFF!important;box-shadow:0 0 0 3px #5B6BFF!important;top:4px!important;inset-inline-start:4px!important}
-@P #admin-bills .sc .sc-txt{font:700 17px/1.2 var(--bl-f)!important;color:var(--n-t1)!important}
-@P #admin-bills .sc .sc-chev{display:none!important}
-@P #admin-bills .sc .sc-fill{background:var(--bl-grad)!important;opacity:.28}
+@P :is(#admin-bills,#topup,#topup-done) .sc{height:63px!important;border-radius:32px!important;background:var(--bl-card)!important;border:1px solid var(--n-line)!important;box-shadow:none!important}
+@P :is(#admin-bills,#topup,#topup-done) .sc .sc-thumb{width:58px!important;height:55px!important;border-radius:22px!important;background:#fff!important;color:#6B4BFF!important;box-shadow:0 0 0 3px #5B6BFF!important;top:4px!important;inset-inline-start:4px!important}
+@P :is(#admin-bills,#topup,#topup-done) .sc .sc-txt{font:700 17px/1.2 var(--bl-f)!important;color:var(--n-t1)!important}
+@P :is(#admin-bills,#topup,#topup-done) .sc .sc-chev{display:none!important}
+@P :is(#admin-bills,#topup,#topup-done) .sc .sc-fill{background:var(--bl-grad)!important;opacity:.28}
 
 /* liste des factures */
-@P #admin-bills .bl-sh{display:flex!important;align-items:center!important;gap:10px!important;font:600 16.5px/1.2 var(--bl-f)!important;color:var(--n-t1)!important;margin:6px 2px -4px!important}
-@P #admin-bills .bl-sh svg{color:var(--n-t2)}
-@P #admin-bills .bl-list{list-style:none;margin:0!important;padding:4px 14px!important;background:var(--bl-card);border:1px solid var(--n-line);border-radius:22px}
-@P #admin-bills .bl-list[hidden]{display:none!important}
-@P #admin-bills .bl-row{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 0!important;border-bottom:1px solid var(--n-line)}
-@P #admin-bills .bl-row:last-child{border-bottom:0}
-@P #admin-bills .bl-row .bl-logo{width:40px;height:40px;border-radius:12px;flex:none}
-@P #admin-bills .bl-rt{flex:1;min-width:0}
-@P #admin-bills .bl-rt b,@P #admin-bills .bl-re b{display:block;font:700 15px/1.25 var(--bl-f);color:var(--n-t1)}
-@P #admin-bills .bl-rt small{display:block;font:500 13px/1.3 var(--bl-f);color:var(--n-t2)}
-@P #admin-bills .bl-re{text-align:end}
-@P #admin-bills .bl-re em{display:block;font:600 12.5px/1.3 var(--bl-f);font-style:normal;color:var(--bl-ok)}
-@P #admin-bills .bl-row.s-pending .bl-re em{color:#F5A524}
-@P #admin-bills .bl-row.s-cancelled .bl-re em{color:var(--n-t3)}
-@P #admin-bills .bl-empty{padding:14px 0;color:var(--n-t2);font-size:14px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sh{display:flex!important;align-items:center!important;gap:10px!important;font:600 16.5px/1.2 var(--bl-f)!important;color:var(--n-t1)!important;margin:6px 2px -4px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sh svg{color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-list{list-style:none;margin:0!important;padding:4px 14px!important;background:var(--bl-card);border:1px solid var(--n-line);border-radius:22px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-list[hidden]{display:none!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-row{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 0!important;border-bottom:1px solid var(--n-line)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-row:last-child{border-bottom:0}
+@P :is(#admin-bills,#topup,#topup-done) .bl-row .bl-logo{width:40px;height:40px;border-radius:12px;flex:none}
+@P :is(#admin-bills,#topup,#topup-done) .bl-rt{flex:1;min-width:0}
+@P :is(#admin-bills,#topup,#topup-done) .bl-rt b,@P :is(#admin-bills,#topup,#topup-done) .bl-re b{display:block;font:700 15px/1.25 var(--bl-f);color:var(--n-t1)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-rt small{display:block;font:500 13px/1.3 var(--bl-f);color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-re{text-align:end}
+@P :is(#admin-bills,#topup,#topup-done) .bl-re em{display:block;font:600 12.5px/1.3 var(--bl-f);font-style:normal;color:var(--bl-ok)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-row.s-pending .bl-re em{color:#F5A524}
+@P :is(#admin-bills,#topup,#topup-done) .bl-row.s-cancelled .bl-re em{color:var(--n-t3)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-empty{padding:14px 0;color:var(--n-t2);font-size:14px}
 
 /* facture payée (maquette 06) : croix, symbole, rond vert, montant, opérateur · numéro, pastille, référence, SMS */
-@P #admin-bills .bl-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 0}
-@P #admin-bills .bl-close{width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;border-radius:14px!important;border:1px solid var(--n-line)!important;
+@P :is(#admin-bills,#topup,#topup-done) .bl-top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 0}
+@P :is(#admin-bills,#topup,#topup-done) .bl-close{width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;border-radius:14px!important;border:1px solid var(--n-line)!important;
   background:var(--bl-card)!important;color:var(--n-t1)!important;display:grid!important;place-items:center!important;padding:0!important;position:relative}
-@P #admin-bills .bl-close::after{content:"";position:absolute;inset:-2px}
-@P #admin-bills .bl-ok{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center;padding:26px 0 4px!important}
-@P #admin-bills .bl-mark{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#5EEAB8 0%,#2FC48C 100%);margin-bottom:28px;animation:bl-pop .5s cubic-bezier(.2,1.4,.4,1) both}
-@P #admin-bills .bl-mark svg{width:46px;height:46px;stroke-width:3}
-@P #admin-bills .bl-ok h1{font:800 26px/1.15 var(--bl-f)!important;color:var(--n-t1)!important;margin:0 0 12px!important;letter-spacing:-.01em}
-@P #admin-bills .bl-ok .bl-num b{font-size:46px!important}
-@P #admin-bills .bl-who{margin:10px 0 18px!important;font:400 17px/1.3 var(--ap-sans,-apple-system,'Inter',sans-serif);color:var(--n-t2)!important}
-@P #admin-bills .bl-pill{display:inline-flex;align-items:center;gap:9px;padding:9px 18px;border-radius:999px;background:color-mix(in srgb,var(--bl-ok) 13%,var(--n-bg));color:var(--bl-ok);font:700 16px/1 var(--bl-f)}
-@P #admin-bills .bl-pill svg{width:18px;height:18px}
-@P #admin-bills .bl-refl{margin:16px 0 0!important;font:600 15px/1.2 var(--bl-f);color:var(--n-t2)}
-@P #admin-bills .bl-refl b{color:var(--n-t1);font-weight:800;letter-spacing:.02em}
-@P #admin-bills #bl-sms{display:flex;flex-direction:column;gap:12px}
-@P #admin-bills .bl-sms{padding:14px 15px!important}
-@P #admin-bills .bl-sms header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-@P #admin-bills .bl-tag{padding:5px 8px;border-radius:9px;background:var(--bl-grad);color:#fff;font:800 12.5px/1 var(--bl-f);letter-spacing:.04em}
-@P #admin-bills .bl-sms header b{font:700 15px/1.2 var(--bl-f);color:var(--n-t1)}
-@P #admin-bills .bl-to{margin-inline-start:auto;font:500 13.5px/1 var(--bl-f);color:var(--n-t3)}
-@P #admin-bills .bl-sms-t{margin:12px 0 0!important;font:500 15.5px/1.6 var(--om-f,inherit);color:var(--n-t1);white-space:pre-line}
-@P #admin-bills .bl-sms footer{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;font:500 13.5px/1 var(--bl-f);color:var(--n-t3)}
-@P #admin-bills .bl-sms footer.ok svg{color:var(--bl-ok)}
-@P #admin-bills .bl-sms footer.bad{color:#F2617A}
-@P #admin-bills .bl-sms-wait{margin:0!important;padding:14px 4px;font:500 14px/1.4 var(--bl-f);color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-close::after{content:"";position:absolute;inset:-2px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ok{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center;padding:26px 0 4px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-mark{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#5EEAB8 0%,#2FC48C 100%);margin-bottom:28px;animation:bl-pop .5s cubic-bezier(.2,1.4,.4,1) both}
+@P :is(#admin-bills,#topup,#topup-done) .bl-mark svg{width:46px;height:46px;stroke-width:3}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ok h1{font:800 26px/1.15 var(--bl-f)!important;color:var(--n-t1)!important;margin:0 0 12px!important;letter-spacing:-.01em}
+@P :is(#admin-bills,#topup,#topup-done) .bl-ok .bl-num b{font-size:46px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-who{margin:10px 0 18px!important;font:400 17px/1.3 var(--ap-sans,-apple-system,'Inter',sans-serif);color:var(--n-t2)!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-pill{display:inline-flex;align-items:center;gap:9px;padding:9px 18px;border-radius:999px;background:color-mix(in srgb,var(--bl-ok) 13%,var(--n-bg));color:var(--bl-ok);font:700 16px/1 var(--bl-f)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-pill svg{width:18px;height:18px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-refl{margin:16px 0 0!important;font:600 15px/1.2 var(--bl-f);color:var(--n-t2)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-refl b{color:var(--n-t1);font-weight:800;letter-spacing:.02em}
+@P :is(#admin-bills,#topup,#topup-done) #bl-sms{display:flex;flex-direction:column;gap:12px}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms{padding:14px 15px!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@P :is(#admin-bills,#topup,#topup-done) .bl-tag{padding:5px 8px;border-radius:9px;background:var(--bl-grad);color:#fff;font:800 12.5px/1 var(--bl-f);letter-spacing:.04em}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms header b{font:700 15px/1.2 var(--bl-f);color:var(--n-t1)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-to{margin-inline-start:auto;font:500 13.5px/1 var(--bl-f);color:var(--n-t3)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms-t{margin:12px 0 0!important;font:500 15.5px/1.6 var(--om-f,inherit);color:var(--n-t1);white-space:pre-line}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms footer{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;font:500 13.5px/1 var(--bl-f);color:var(--n-t3)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms footer.ok svg{color:var(--bl-ok)}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms footer.bad{color:#F2617A}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms-wait{margin:0!important;padding:14px 4px;font:500 14px/1.4 var(--bl-f);color:var(--n-t2)}
 
 @keyframes bl-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes bl-sh{to{background-position:-200% 0}}
 @keyframes bl-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){@P #admin-bills :is(.blq-card,.blq-skel,.bl-mark){animation:none!important}@P #admin-bills .bl-ring-p{transition:none}}
-@P #admin-bills #bl-res:empty{display:none!important}
-@P #admin-bills .bl-op b{font-size:13.5px!important}
-@P #admin-bills .blq-head .xp-logo.blq-logo{width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;flex:0 0 42px!important;padding:0!important}
-@P #admin-bills .bl-sms header{flex-wrap:nowrap}
-@P #admin-bills .bl-sms header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@P #admin-bills .bl-to{flex:none}
-@P[dir="rtl"] #admin-bills .bl-op b{font-size:12.5px!important}
+@media (prefers-reduced-motion:reduce){@P :is(#admin-bills,#topup,#topup-done) :is(.blq-card,.blq-skel,.bl-mark){animation:none!important}@P :is(#admin-bills,#topup,#topup-done) .bl-ring-p{transition:none}}
+@P :is(#admin-bills,#topup,#topup-done) #bl-res:empty{display:none!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-op b{font-size:13.5px!important}
+@P :is(#admin-bills,#topup,#topup-done) .blq-head .xp-logo.blq-logo{width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;flex:0 0 42px!important;padding:0!important}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms header{flex-wrap:nowrap}
+@P :is(#admin-bills,#topup,#topup-done) .bl-sms header b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P :is(#admin-bills,#topup,#topup-done) .bl-to{flex:none}
+@P[dir="rtl"] :is(#admin-bills,#topup,#topup-done) .bl-op b{font-size:12.5px!important}
+
+/* 20.1.1.44 — TRANSFERT DE CRÉDIT (maquette fr/ar-07, 08) : contacts récents, trois opérateurs, numéro à créditer, gros montant + puces */
+@P #topup .tp-rc{display:flex!important;gap:14px!important;overflow-x:auto;scrollbar-width:none;margin:0 -17px!important;padding:2px 17px 2px!important}
+@P #topup .tp-rc::-webkit-scrollbar{display:none}
+@P #topup .tp-rcb{flex:none;display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;width:62px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important;color:var(--n-t2)!important;cursor:pointer}
+@P #topup .tp-rcb b{font:600 14px/1.15 var(--bl-f)!important;color:inherit;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@P #topup .tp-rcb.on{color:var(--n-t1)!important}
+@P #topup .tp-av{position:relative;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:#fff;font:800 18px/1 var(--bl-f)}
+@P #topup .tp-rcb.on .tp-av{outline:2.5px solid #6F5BFF;outline-offset:2px}
+@P #topup .tp-av.g0{background:linear-gradient(135deg,#FF7A59,#FF4F7B)}
+@P #topup .tp-av.g1{background:linear-gradient(135deg,#2FD6A0,#2B8CF5)}
+@P #topup .tp-av.g2{background:linear-gradient(135deg,#FFB45C,#FF6F61)}
+@P #topup .tp-av.g3{background:linear-gradient(135deg,#9A7BFF,#5B6BFF)}
+@P #topup .tp-av.g4{background:linear-gradient(135deg,#5BC8FF,#4F6BFF)}
+@P #topup .tp-av .tp-lg{position:absolute;right:-5px;bottom:-5px;width:22px!important;height:22px!important;border-radius:8px!important;background:#fff!important;border:2px solid var(--bl-card);padding:2px!important;display:grid;place-items:center}
+@P #topup .tp-av .tp-lg img{width:100%!important;height:100%!important;object-fit:contain}
+@P #topup .tp-ops3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+@P #topup .tp-ops3 .tp-op .tp-lg{width:46px!important;height:46px!important;border-radius:14px!important;background:#fff!important;display:grid!important;place-items:center!important;padding:5px!important;flex:none}
+@P #topup .tp-ops3 .tp-op .tp-lg img{width:100%!important;height:100%!important;object-fit:contain}
+@P #topup .tp-ops3 .tp-op:not(.on) .tp-tick{display:none!important}
+@P #topup .tp-l2{display:block;font:600 15px/1.2 var(--bl-f)!important;color:var(--n-t2)!important;margin:18px 0 12px!important}
+@P #topup .tp-amth{display:flex;justify-content:space-between;align-items:center}
+@P #topup .tp-amth label,@P #topup .tp-amth span{font:600 15px/1.2 var(--bl-f)!important;color:var(--n-t2)!important;margin:0!important}
+@P #topup .tp-amtin{display:flex;justify-content:center;padding:18px 0 16px}
+@P #topup .tp-amtin input{width:100%;text-align:center;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;padding:0!important;font:800 54px/1.1 'Amvora Display',var(--ap-sans,-apple-system,'Inter',sans-serif)!important;color:var(--n-t1)!important;letter-spacing:-.02em}
+@P #topup .tp-amtin input::placeholder{color:var(--n-t3)}
+@P #topup .tp-chips5{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
+@P #topup .tp-chip{height:42px!important;min-height:0!important;border-radius:15px!important;border:1px solid var(--n-line)!important;background:var(--bl-raise)!important;color:var(--n-t1)!important;box-shadow:none!important;padding:0!important;display:grid!important;place-items:center!important}
+@P #topup .tp-chip b{font:700 17px/1 var(--bl-f)!important}
+@P #topup .tp-chip.on{background:var(--bl-grad)!important;border-color:transparent!important;color:#fff!important}
+@P #topup .tp-now{border-color:color-mix(in srgb,var(--bl-ok) 35%,transparent)!important;background:color-mix(in srgb,var(--bl-ok) 7%,var(--bl-card))!important}
+@P #topup .tp-now > svg{color:var(--bl-ok)!important}
+@P #topup .tp-who:empty{display:none}
+@P #topup .tp-who{margin-top:10px}
+@P #topup-done .tp-dn{display:inline-block;margin-top:6px;font-size:15px}
+@P #topup-done .tp-dn b{color:var(--n-t1);font-weight:700}
+@P #topup-done .tp-btns{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:4px!important}
+@P #topup-done .tp-btns .btn{height:52px!important;border-radius:26px!important;box-shadow:none!important}
+@P #topup-done .tp-btns .btn-primary{background:var(--bl-grad)!important;border:0!important;color:#fff!important}

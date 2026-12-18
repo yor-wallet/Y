@@ -45,29 +45,48 @@ Object.assign(TR.ar,{"bl.q.target":"رقم الهاتف أو رقم الحساب
    réponse du serveur ; les SMS affichés sont les lignes réelles de sms_log (admin_sms_status), avec l'état que le fournisseur a répondu. */
 Object.assign(TR.en,{"bl.title":"Pay a bill","bl.hint":"8 digits, starting with 9 or 7","bl.hintAcc":"Account reference","bl.clear":"Clear",
   "bl.delay2":"Delay: up to 8 h after validation by the local operator. The payment is already made, you only need to wait for its confirmation.",
-  "bl.slide":"Slide to pay {a}","bl.run":"Paying…","bl.free":"Free","bl.done":"Bill paid","bl.auto":"Confirmed automatically","bl.ref":"Reference",
-  "bl.sms":"SMS sent automatically","bl.smsYou":"You (administrator)","bl.smsLine":"Line holder","bl.smsWait":"Waiting for the SMS server…",
+  "bl.slide":"Slide to pay {a}","bl.run":"Paying…","bl.free":"Free","bl.done":"Bill paid","bl.auto":"Confirmed","bl.ref":"Reference",
+  "bl.sms":"SMS sent","bl.smsYou":"You","bl.smsLine":"Line holder","bl.smsWait":"Waiting for the SMS server…",
   "bl.smsNone":"No SMS recorded for this payment.","bl.s.processing":"Sending","bl.s.requested":"Sending","bl.s.accepted":"Accepted by the network","bl.s.delivered":"Delivered","bl.s.failed":"Not sent","bl.s.cancelled":"Cancelled",
   "bl.close":"Close","bl.amtPay":"Amount to pay"});
 Object.assign(TR.fr,{"bl.title":"Payer une facture","bl.hint":"8 chiffres, commence par 9 ou 7","bl.hintAcc":"Référence du compte","bl.clear":"Effacer",
   "bl.delay2":"Délai : jusqu'à 8 h après la validation de l'opérateur local. Le paiement est déjà effectué, il suffit d'attendre sa confirmation.",
-  "bl.slide":"Glisser pour payer {a}","bl.run":"Paiement en cours…","bl.free":"Gratuit","bl.done":"Facture payée","bl.auto":"Confirmé automatiquement","bl.ref":"Référence",
-  "bl.sms":"SMS envoyés automatiquement","bl.smsYou":"Vous (administrateur)","bl.smsLine":"Titulaire de la ligne","bl.smsWait":"En attente du serveur SMS…",
+  "bl.slide":"Glisser pour payer {a}","bl.run":"Paiement en cours…","bl.free":"Gratuit","bl.done":"Facture payée","bl.auto":"Confirmé","bl.ref":"Référence",
+  "bl.sms":"SMS envoyés","bl.smsYou":"Vous","bl.smsLine":"Titulaire de la ligne","bl.smsWait":"En attente du serveur SMS…",
   "bl.smsNone":"Aucun SMS enregistré pour ce paiement.","bl.s.processing":"Envoi en cours","bl.s.requested":"Envoi en cours","bl.s.accepted":"Accepté par le réseau","bl.s.delivered":"Remis","bl.s.failed":"Non envoyé","bl.s.cancelled":"Annulé",
   "bl.close":"Fermer","bl.amtPay":"Montant à payer"});
 Object.assign(TR.ar,{"bl.title":"دفع فاتورة","bl.hint":"8 أرقام، يبدأ بـ 9 أو 7","bl.hintAcc":"رقم الحساب","bl.clear":"مسح",
   "bl.delay2":"المدة: حتى 8 ساعات بعد اعتماد المشغّل المحلي. تم الدفع بالفعل، يكفي انتظار تأكيده.",
-  "bl.slide":"اسحب لدفع {a}","bl.run":"جارٍ الدفع…","bl.free":"مجانًا","bl.done":"تم دفع الفاتورة","bl.auto":"تأكيد تلقائي","bl.ref":"المرجع",
-  "bl.sms":"رسائل SMS أُرسلت تلقائيًا","bl.smsYou":"أنت (المسؤول)","bl.smsLine":"صاحب الخط","bl.smsWait":"بانتظار خادم الرسائل…",
+  "bl.slide":"اسحب لدفع {a}","bl.run":"جارٍ الدفع…","bl.free":"مجانًا","bl.done":"تم دفع الفاتورة","bl.auto":"تم التأكيد","bl.ref":"المرجع",
+  "bl.sms":"الرسائل المرسلة","bl.smsYou":"أنت","bl.smsLine":"صاحب الخط","bl.smsWait":"بانتظار خادم الرسائل…",
   "bl.smsNone":"لا توجد رسالة مسجّلة لهذا الدفع.","bl.s.processing":"جارٍ الإرسال","bl.s.requested":"جارٍ الإرسال","bl.s.accepted":"قبلتها الشبكة","bl.s.delivered":"تم التسليم","bl.s.failed":"لم تُرسل","bl.s.cancelled":"ملغاة",
   "bl.close":"إغلاق","bl.amtPay":"المبلغ المطلوب"});
+/* 20.1.1.44 — écran de succès partagé (Factures, Crédit) : rond vert, titre, montant, « opérateur · numéro », pastille, identifiant
+   (référence ou TID), puis les SMS RÉELS de l'opération (admin_sms_status : destinataire masqué, état du fournisseur). Le texte d'un SMS
+   n'est affiché que s'il est connu exactement (fourni par l'écran appelant, construit comme credit-topup/lib.ts). */
+const AmvOk=(()=>{const E=escapeHtml,st={};
+const MSG='<svg class="bl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19.5l1.5-4.3A7.5 7.5 0 1 1 20 11.5Z"/></svg>';
+const num=C=>{const v=(Math.round(Number(C)*1e3)/1e3).toFixed(3);return LANG==="fr"?v.replace(".",","):v};
+const big=C=>'<span class="bl-num ltr" dir="ltr"><b>'+E(num(C))+"</b><small>OMR</small></span>";
+const hm=C=>{const N=new Date(C);if(isNaN(N.getTime()))return"";return String(N.getHours()).padStart(2,"0")+":"+String(N.getMinutes()).padStart(2,"0")};
+function rows(k){const x=st[k]||{};if(x.sms==null)return'<p class="bl-sms-wait" role="status">'+E(t("bl.smsWait"))+"</p>";if(!x.sms.length)return'<p class="bl-sms-wait">'+E(t(x.n>=20?"bl.smsNone":"bl.smsWait"))+"</p>";
+return x.sms.map(s=>{const ok=s.status==="delivered",bad=s.status==="failed"||s.status==="cancelled",txt=s.text||(x.texts||{})[s.role]||"";return'<article class="bl-card bl-sms" data-role="'+E(s.role)+'"><header><span class="bl-tag">AMVORA</span><b>'+E(s.role==="admin"?t("bl.smsYou"):x.line||t("bl.smsLine"))+'</b><span class="bl-to ltr" dir="ltr">'+E(String(s.to||""))+"</span></header>"+(txt?'<p class="bl-sms-t" dir="rtl" lang="ar"'+(s.role==="admin"&&x.msgId?' id="'+E(x.msgId)+'"':"")+">"+E(txt)+"</p>":"")+'<footer class="'+(ok?"ok":bad?"bad":"")+'">'+(ok?icon("check",16):bad?icon("warn",16):"")+"<span>"+E(t("bl.s."+(TR.en["bl.s."+s.status]?s.status:"processing")))+(ok&&s.done_at?" · "+E(hm(s.done_at)):s.at?" · "+E(hm(s.at)):"")+"</span></footer></article>"}).join("")}
+/* o : {key, act (data-*-act de fermeture), attr (nom de l'attribut), title, amount, who, idLabel, idValue, line, texts, msgId} */
+function html(o){const k=o.key;st[k]=Object.assign(st[k]||{},{line:o.line,texts:o.texts,msgId:o.msgId});
+return'<div class="bl-top"><button type="button" class="bl-close" '+o.attr+'="'+E(o.act)+'" aria-label="'+E(t("bl.close"))+'">'+icon("close",22)+"</button>"+(typeof appSymbol==="function"?appSymbol(34,"bl-sym"):"")+'</div><div class="screen-body omx-page bl-page bl-ok-page"><div class="bl-ok" role="status"><span class="bl-mark" aria-hidden="true">'+icon("check",46)+"</span><h1>"+E(o.title)+"</h1>"+big(o.amount)+'<p class="bl-who">'+o.who+'</p><span class="bl-pill">'+icon("shield",18)+"<span>"+E(t("bl.auto"))+"</span></span>"+(o.idValue?'<p class="bl-refl">'+E(o.idLabel)+' <b class="ltr" dir="ltr">'+E(o.idValue)+"</b></p>":"")+'</div><h2 class="bl-sh">'+MSG+"<span>"+E(t("bl.sms"))+'</span></h2><div class="bl-smsbox" data-ok="'+E(k)+'">'+rows(k)+"</div>"+(o.extra||"")+"</div>"}
+/* relit l'état toutes les 3 s pendant une minute ; s'arrête quand chaque SMS a un état final */
+function poll(k,tx,screen){const x=st[k]=st[k]||{};clearTimeout(x.t);x.sms=null;x.n=0;if(!tx){x.sms=[];x.n=20;return}
+const go=async()=>{if(R.current()!==screen)return;x.n++;try{const{data:C,error:N}=await sb.rpc("admin_sms_status",{p_tx:tx});if(N)throw N;x.sms=Array.isArray(C)&&C.length?C:x.n>=20?[]:null}catch{x.n>=20&&(x.sms=x.sms||[])}
+document.querySelectorAll('.bl-smsbox[data-ok="'+k+'"]').forEach(b=>{b.innerHTML=rows(k)});
+const fin=Array.isArray(x.sms)&&x.sms.length&&x.sms.every(s=>["delivered","failed","cancelled"].includes(s.status));if(!fin&&x.n<20)x.t=setTimeout(go,3e3)};go()}
+const stop=k=>{st[k]&&clearTimeout(st[k].t)};
+return{html,poll,stop,big,num,state:st}})();
 const AdminBills=(()=>{
 const OPS=[{id:"OMANTEL",name:"Omantel",logo:"om-omantel",color:"#1B2E8F"},{id:"OOREDOO",name:"Ooredoo",logo:"om-ooredoo",color:"#E4002B"},{id:"VODAFONE",name:"Vodafone",logo:"om-vodafone",color:"#E60000"},{id:"AWASR",name:"Awasr",logo:"om-awasr",ext:"png",color:"#4B5563"}];
 const opOf=id=>OPS.find(o=>o.id===id)||{id,name:String(id||""),logo:"",color:"#4B5563"};
 const E=escapeHtml;
 const logo=(o,cls)=>'<span class="xp-logo bl-logo'+(cls?" "+cls:"")+'" style="--xp:'+E(o.color)+'"><i class="xp-mono" aria-hidden="true">'+E(o.name.slice(0,2).toUpperCase())+"</i>"+(o.logo?'<img src="assets/logos/'+E(o.logo)+"."+(o.ext||"svg")+'" alt="" loading="lazy" decoding="async"'+(o.ext?"":` onerror="this.onerror=null;this.src='assets/logos/`+E(o.logo)+`.png'"`)+">":"")+"</span>";
 const PEN='<svg class="bl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>';
-const MSG='<svg class="bl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19.5l1.5-4.3A7.5 7.5 0 1 1 20 11.5Z"/></svg>';
 /* phase : idle | looking | found | expired | no_due | not_found | limited | unavailable ; done = paiement fait (écran de succès) */
 const a={op:"",target:"",phone:"",amount:"",busy:!1,idem:"",list:null,phase:"idle",quote:null,payKey:"",manual:!1,down:!1,timer:0,done:null,sms:null,smsT:0,smsN:0};
 const isAdmin=()=>{try{return!!(Runtime&&Runtime.ctx&&Runtime.ctx.role==="admin")}catch{return!1}};
@@ -75,7 +94,7 @@ const netErr=C=>{const N=String(C&&C.message||C||"");return/Failed to fetch|Netw
 const errText=C=>{const N=String(C||"");return t(TR.en["bl.e."+N]?"bl.e."+N:"bl.e.unknown")};
 const omr=C=>CurrencyEngine.format(Number(C),"OMR");
 const num=C=>{const v=(Math.round(Number(C)*1e3)/1e3).toFixed(3);return LANG==="fr"?v.replace(".",","):v};
-const big=C=>'<span class="bl-num ltr" dir="ltr"><b>'+E(num(C))+"</b><small>OMR</small></span>";
+const big=AmvOk.big;
 const phoneOf=C=>{let N=String(C||"").replace(/[^0-9]/g,"");return/^00968[79][0-9]{7}$/.test(N)&&(N=N.slice(2)),/^[79][0-9]{7}$/.test(N)&&(N="968"+N),/^968[79][0-9]{7}$/.test(N)?N:""};
 const fmtPh=C=>C?"+"+C.slice(0,3)+" "+C.slice(3,7)+" "+C.slice(7):"";
 const local=C=>{const N=String(C||"").replace(/[^0-9]/g,"");return N.length>8&&N.startsWith("968")?N.slice(3):N};
@@ -110,8 +129,7 @@ function field(id,val,label,acct){const pre=!acct;return'<section class="bl-card
 const info=()=>'<div class="bl-card bl-info" id="bl-delay" role="note">'+icon("clock",22)+"<p>"+E(t("bl.delay2"))+"</p></div>";
 /* écran de succès (maquette 06) : uniquement après la réponse du serveur */
 function done(){const d=a.done,o=opOf(d.operator),tg=d.phone?fmtPh(d.phone):String(d.account_ref||"");
-const rows=a.sms===null?'<p class="bl-sms-wait" role="status">'+E(t("bl.smsWait"))+"</p>":a.sms.length?a.sms.map(s=>{const ok=s.status==="delivered",bad=s.status==="failed"||s.status==="cancelled";return'<article class="bl-card bl-sms"><header><span class="bl-tag">AMVORA</span><b>'+E(t(s.role==="admin"?"bl.smsYou":"bl.smsLine"))+'</b><span class="bl-to ltr" dir="ltr">'+E(String(s.to||""))+"</span></header>"+(s.text?'<p class="bl-sms-t" dir="auto">'+E(s.text)+"</p>":"")+'<footer class="'+(ok?"ok":bad?"bad":"")+'">'+(ok?icon("check",16):bad?icon("warn",16):"")+"<span>"+E(t("bl.s."+(TR.en["bl.s."+s.status]?s.status:"processing")))+(ok&&s.done_at?" · "+E(hm(s.done_at)):s.at?" · "+E(hm(s.at)):"")+"</span></footer></article>"}).join(""):'<p class="bl-sms-wait">'+E(t(a.smsN>=20?"bl.smsNone":"bl.smsWait"))+"</p>";
-return'<div class="bl-top"><button type="button" class="bl-close" data-bl-act="done" aria-label="'+E(t("bl.close"))+'">'+icon("close",22)+"</button>"+(typeof appSymbol==="function"?appSymbol(34,"bl-sym"):"")+'</div><div class="screen-body omx-page bl-page bl-ok-page"><div class="bl-ok" role="status"><span class="bl-mark" aria-hidden="true">'+icon("check",46)+"</span><h1>"+E(t("bl.done"))+"</h1>"+big(d.amount)+'<p class="bl-who">'+E(o.name)+' · <span class="ltr" dir="ltr">'+E(tg)+'</span></p><span class="bl-pill">'+icon("shield",18)+"<span>"+E(t("bl.auto"))+"</span></span>"+(d.reference?'<p class="bl-refl">'+E(t("bl.ref"))+' <b class="ltr" dir="ltr">'+E(d.reference)+"</b></p>":"")+'</div><h2 class="bl-sh">'+MSG+"<span>"+E(t("bl.sms"))+'</span></h2><div id="bl-sms">'+rows+"</div></div>"}
+return AmvOk.html({key:"bill",attr:"data-bl-act",act:"done",title:t("bl.done"),amount:d.amount,who:E(o.name)+' · <span class="ltr" dir="ltr">'+E(tg)+"</span>",idLabel:t("bl.ref"),idValue:d.reference||""})}
 function view(){if(!isAdmin())return setTimeout(()=>R.go("home",{replace:!0}),0),"";
 if(a.done)return done();
 const acct=a.op==="AWASR",tiles=OPS.map(w=>'<button type="button" class="bl-op xp-tile'+(a.op===w.id?" on":"")+'" data-bl-op="'+w.id+'" aria-pressed="'+(a.op===w.id)+'">'+logo(w)+(a.op===w.id?'<i class="bl-chk" aria-hidden="true">'+icon("check",14)+"</i>":"")+"<b>"+E(w.name)+"</b></button>").join(""),
@@ -126,10 +144,7 @@ async function loadList(){try{const{data:C,error:N}=await sb.rpc("admin_bill_lis
 function tick(){clearInterval(a.timer),a.timer=0;if(a.phase!=="found")return;a.timer=setInterval(()=>{if(R.current()!=="admin-bills"||a.phase!=="found"){clearInterval(a.timer),a.timer=0;return}const C=left();if(C<=0){clearInterval(a.timer),a.timer=0,a.phase="expired",a.busy||draw();return}const N=document.getElementById("blq-left"),G=document.getElementById("blq-ring");N&&(N.textContent=mmss(C));if(G){G.classList.toggle("low",C<=60);const P=G.querySelector(".bl-ring-p");P&&P.setAttribute("stroke-dashoffset",(R_*(1-Math.max(0,Math.min(1,C/total())))).toFixed(2))}},1e3)}
 function clear(){clearInterval(a.timer),a.timer=0,a.phase="idle",a.quote=null,a.payKey=""}
 /* état réel des SMS (sms_log) : relu toutes les 3 s pendant une minute ; s'arrête quand chaque SMS a un état final */
-function smsPoll(){clearTimeout(a.smsT);if(!a.done||!a.done.transaction_id){a.sms=[],a.smsN=20;return}
-const go=async()=>{if(!a.done||R.current()!=="admin-bills")return;a.smsN++;try{const{data:C,error:N}=await sb.rpc("admin_sms_status",{p_tx:a.done.transaction_id});if(N)throw N;a.sms=Array.isArray(C)&&C.length?C:a.smsN>=20?[]:null}catch{a.smsN>=20&&(a.sms=a.sms||[])}
-const box=document.getElementById("bl-sms");if(box){const h=document.createElement("div");h.innerHTML=done();const n=h.querySelector("#bl-sms");n&&(box.innerHTML=n.innerHTML)}
-const fin=Array.isArray(a.sms)&&a.sms.length&&a.sms.every(s=>["delivered","failed","cancelled"].includes(s.status));if(!fin&&a.smsN<20)a.smsT=setTimeout(go,3e3)};go()}
+function smsPoll(){a.sms=0;AmvOk.poll("bill",a.done&&a.done.transaction_id,"admin-bills")}
 function paid(w,extra){clear();a.done=Object.assign({},extra||{},w||{});a.sms=null;a.smsN=0;a.target="";a.phone="";a.amount="";a.idem="";a.list=null;try{navigator.vibrate&&navigator.vibrate([10,40,18])}catch{}draw();smsPoll();try{window.scrollTo(0,0)}catch{}}
 /* 1. consultation */
 async function look(){if(a.busy)return;const C=document.getElementById("bl-target");C&&(a.target=C.value);const N=phoneOf(a.target),w=N||acc(a.target),q=a.op?"":t("bl.e.invalid_operator"),o=w?"":t("bl.q.e.target");
@@ -160,8 +175,8 @@ a.idem||(a.idem=uuid()),a.busy=!0;const anim=SlideConfirm.start(el);let B;try{B=
 await anim;a.busy=!1;
 if(B.error){SlideConfirm.reset(el);if(netErr(B.error)){toast(t("bl.e.uncertain"),"error");return}toast(errText(code(B.error)),"error");return}
 try{AuthEngine.hydrateRuntime()}catch{}paid(B.data,{operator:a.op,amount:Math.round(k*1e3)/1e3,phone:q})}
-function wire(C){if(!C||C.id!=="admin-bills"){clearInterval(a.timer),a.timer=0,clearTimeout(a.smsT);return}
-if(a.done){a.sms===null&&!a.smsT&&smsPoll();return}
+function wire(C){if(!C||C.id!=="admin-bills"){clearInterval(a.timer),a.timer=0,AmvOk.stop("bill");return}
+if(a.done){a.sms===null&&smsPoll();return}
 const xs=id=>{const F=document.getElementById(id),X=document.querySelector('#admin-bills .bl-x[data-for="'+id+'"]');X&&(X.hidden=!(F&&F.value))};
 const N=document.getElementById("bl-phone");N&&(N.oninput=()=>{a.phone=N.value,a.idem="",xs("bl-phone")});
 const w=document.getElementById("bl-amt");w&&(w.oninput=()=>{a.amount=w.value,a.idem="";const L=document.querySelector("#bl-add .sc-txt"),G=document.getElementById("bl-add"),v=Number(String(w.value).replace(",","."));if(G&&!G.classList.contains("sc-lock")){const s=v>0?tf("bl.slide",{a:omr(v)}):t("bl.create");G.setAttribute("aria-label",s);L&&(L.textContent=s)}});
@@ -176,6 +191,6 @@ if(o==="reset"){clear(),draw();const k=document.getElementById("bl-target");k&&k
 if(o==="clear"){const id=q.getAttribute("data-for"),F=document.getElementById(id);if(F){F.value="";F.dispatchEvent(new Event("input"));F.focus()}q.hidden=!0;return}
 if(o==="manual"){clear(),a.manual=!0;const k=phoneOf(a.target);k&&(a.phone=k.slice(3)),draw();return}
 if(o==="auto"){a.manual=!1,clear(),draw();return}
-if(o==="done"){clearTimeout(a.smsT),a.smsT=0,a.done=null,a.sms=null,draw();return}});
+if(o==="done"){AmvOk.stop("bill"),a.done=null,a.sms=null,draw();return}});
 R.register({"admin-bills":view});R.on(C=>{try{wire(C)}catch(N){console.error("[admin-bills]",N)}});
 return{phoneOf,state:a}})();

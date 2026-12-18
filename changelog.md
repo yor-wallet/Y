@@ -1,3 +1,9 @@
+# 20.1.1.44 — Crédit à l'identique de la maquette (18/12/2026)
+
+- Écran Crédit refait d'après la maquette (fr/ar-07, 08) : contacts récents (vraies opérations), opérateurs à coche, numéro +968 avec effacement, grand montant + raccourcis 1 · 2 · 5 · 10 · 20, glisser pour envoyer.
+- « Crédit envoyé » : même écran que « Facture payée » (montant, opérateur · numéro, destinataire masqué, TID réel) avec les SMS réels de l'opération (`admin_sms_status`) et le texte exact du SMS envoyé.
+- Textes retirés à la demande du propriétaire : « automatiquement » (« Confirmé », « SMS envoyés ») et « (administrateur) » (« Vous »).
+
 # 20.1.1.43 — « Payer une facture » à l'identique de la maquette (18/12/2026)
 
 - Écran Factures de l'administrateur refait d'après le zip « AMVORA — nouvelle interface » (fr/ar-03, 05, 06) : quatre opérateurs sur une ligne avec coche, champ +968 avec bouton d'effacement et aide « 8 chiffres, commence par 9 ou 7 », bouton dégradé « Consulter le montant », lien « Saisir le montant à la main », encadré du délai (texte de la maquette).

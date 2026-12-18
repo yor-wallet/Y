@@ -50,11 +50,14 @@ Object.assign(TR.en, { 'op.CREDIT_TOPUP':'Credit transfer' });
 Object.assign(TR.fr, { 'op.CREDIT_TOPUP':'Transfert de crédit' });
 Object.assign(TR.ar, { 'op.CREDIT_TOPUP':'تحويل رصيد' });
 
+Object.assign(TR.en, { 'tp.recent':'Recent contacts', 'tp.numL':'Number to credit', 'tp.amtL':'Amount', 'tp.sent':'Credit sent', 'tp.line':'Credited number', 'tp.recip':'Recipient', 'tp.now':'Immediate sending. No confirmation step: the TID is kept and the SMS leave automatically.' });
+Object.assign(TR.fr, { 'tp.recent':'Contacts récents', 'tp.numL':'Numéro à créditer', 'tp.amtL':'Montant', 'tp.sent':'Crédit envoyé', 'tp.line':'Numéro crédité', 'tp.recip':'Destinataire', 'tp.now':'Envoi immédiat. Pas de confirmation : le TID est enregistré et les SMS partent automatiquement.' });
+Object.assign(TR.ar, { 'tp.recent':'جهات الاتصال الأخيرة', 'tp.numL':'الرقم المراد شحنه', 'tp.amtL':'المبلغ', 'tp.sent':'تم إرسال الرصيد', 'tp.line':'الرقم المستفيد', 'tp.recip':'المستلم', 'tp.now':'إرسال فوري. بدون خطوة تأكيد: يُحفظ رقم العملية وتُرسل الرسائل تلقائيًا.' });
 const OMXTopup = (() => {
   const OPS = [['OOREDOO', 'Ooredoo'], ['OMANTEL', 'Omantel'], ['VODAFONE', 'Vodafone']];
   /* 20.1.1.37 : logos OFFICIELS des opérateurs (les mêmes fichiers que les Factures, assets/logos/om-*, SVG puis PNG), sur plaque blanche */
   const opLogo = id => { const f = 'om-' + id.toLowerCase(); return '<span class="tp-lg" aria-hidden="true"><img src="assets/logos/' + f + '.svg" alt="" decoding="async" onerror="this.onerror=null;this.src=\'assets/logos/' + f + '.png\'"></span>'; };
-  const AMOUNTS = [1, 2, 5, 10];
+  const AMOUNTS = [1, 2, 5, 10, 20];
   const S = { f: { op: 'OOREDOO' }, done: null, busy: false, idem: '', shown: '', fx: 0 };
   const top = title => refTop(title);
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch(e){ return false; } };
@@ -70,18 +73,34 @@ const OMXTopup = (() => {
   }
   const phoneShow = p => p ? '+' + p.slice(0, 3) + ' ' + p.slice(3, 7) + ' ' + p.slice(7) : '';
 
+  const PEN = '';
+  /* contacts récents = numéros réellement crédités (opérations CREDIT_TOPUP), nom pris dans les bénéficiaires (masqué à l'affichage) */
+  function recents(){
+    const seen = {}, out = [];
+    (Runtime.transactions || []).forEach(x => {
+      if (!x || (x.kind !== 'CREDIT_TOPUP' && x.type !== 'CREDIT_TOPUP')) return;
+      const p = phoneOf(x.topupPhone || (x.topup && x.topup.phone) || ''); if (!p || seen[p]) return; seen[p] = 1;
+      const c = ContactsEngine.byExactNumber(p), nm = c ? String(c.name || c.fullName || '').trim() : '';
+      out.push({ p, nm, op: String((x.topup && x.topup.operator) || '').toUpperCase() });
+    });
+    return out.slice(0, 8);
+  }
+  const ini = n => { const w = String(n || '').replace(/#/g, '').trim().split(/\s+/).filter(Boolean); return ((w[0] || '')[0] || '') + ((w[1] || w[0] || '')[w[1] ? 0 : 1] || ''); };
   function renderForm(){
     if (!isAdmin()){ setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
-    const f = S.f;
-    /* 20.1.1.37 (phase 2) : style OMPay — tuiles à logos officiels, gros montant, puces ; plus de paragraphe d'explication (demande du propriétaire) */
-    return top(t('tp.title')) + '<div class="screen-body omx-page wd-form tp-om">' +
-      '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('tp.op')) + '</h2></div><div class="omx-grid tp-ops" role="group" aria-label="' + escapeHtml(t('tp.op')) + '">' +
-        OPS.map(o => '<button type="button" class="omx-pick tp-op' + (o[0] === f.op ? ' on' : '') + '" data-tp-op="' + o[0] + '" aria-pressed="' + (o[0] === f.op) + '">' + opLogo(o[0]) + '<b>' + o[1] + '</b><i class="tp-tick" aria-hidden="true">' + icon('check', 12) + '</i></button>').join('') + '</div></section>' +
-      '<section class="omx-card wd-fields"><label for="tp-phone">' + escapeHtml(t('tp.phone')) + '</label><div class="tp-ph ltr" dir="ltr"><span aria-hidden="true">+968</span><input id="tp-phone" class="input ltr" dir="ltr" type="tel" inputmode="tel" autocomplete="off" placeholder="' + escapeHtml(t('tp.phonePh')) + '" value="' + escapeHtml(f.phone || '') + '"></div>' +
+    const f = S.f, rc = recents(), cur = phoneOf(f.phone);
+    /* 20.1.1.44 : maquette du propriétaire (fr/ar-07-credit-saisie) — contacts récents, opérateurs, numéro à créditer, gros montant + puces */
+    return top(t('tp.title')) + '<div class="screen-body omx-page bl-page tp-om tp-mq">' +
+      (rc.length ? '<section class="bl-card tp-rc-c"><h2 class="bl-lbl">' + escapeHtml(t('tp.recent')) + '</h2><div class="tp-rc" role="list">' + rc.map((c, i) =>
+        '<button type="button" role="listitem" class="tp-rcb' + (c.p === cur ? ' on' : '') + '" data-tp-rc="' + c.p + '" data-op="' + escapeHtml(c.op) + '"><span class="tp-av g' + (i % 5) + '">' + (c.nm ? escapeHtml(ini(c.nm).toUpperCase()) : icon('user', 22)) + (c.op ? opLogo(c.op) : '') + '</span><b>' + escapeHtml(c.nm ? maskName(c.nm) : c.p.slice(-4)) + '</b></button>').join('') + '</div></section>' : '') +
+      '<section class="bl-card"><h2 class="bl-lbl">' + escapeHtml(t('tp.op')) + '</h2><div class="tp-ops3" role="group" aria-label="' + escapeHtml(t('tp.op')) + '">' +
+        OPS.map(o => '<button type="button" class="bl-op tp-op' + (o[0] === f.op ? ' on' : '') + '" data-tp-op="' + o[0] + '" aria-pressed="' + (o[0] === f.op) + '">' + opLogo(o[0]) + '<b>' + o[1] + '</b><i class="bl-chk tp-tick" aria-hidden="true">' + icon('check', 14) + '</i></button>').join('') + '</div>' +
+        '<label class="tp-l2" for="tp-phone">' + escapeHtml(t('tp.numL')) + '</label><div class="bl-in ltr" dir="ltr"><span class="bl-cc" aria-hidden="true">+968</span><input id="tp-phone" class="ltr" dir="ltr" type="tel" inputmode="tel" autocomplete="off" placeholder="9XXX XXXX" value="' + escapeHtml(f.phone || '') + '"><button type="button" class="bl-x" data-tp-clr aria-label="' + escapeHtml(t('bl.clear')) + '"' + (f.phone ? '' : ' hidden') + '>' + icon('close', 18) + '</button></div>' +
         '<div id="tp-who" class="tp-who" aria-live="polite"></div><p class="wd-err" id="tp-e-phone" role="alert"></p></section>' +
-      '<section class="omx-card wd-amt"><label for="tp-amt">' + escapeHtml(t('tp.amount')) + '</label><div class="wd-amt-in"><input id="tp-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"><span>OMR</span></div>' +
-        '<div class="tp-chips" role="group" aria-label="' + escapeHtml(t('tp.amount')) + '">' + AMOUNTS.map(a => '<button type="button" class="chip tp-chip' + (String(f.amount || '') === String(a) ? ' on' : '') + '" data-tp-amt="' + a + '" aria-pressed="' + (String(f.amount || '') === String(a)) + '"><b class="ltr" dir="ltr">' + a + '</b><small>OMR</small></button>').join('') + '</div><p class="wd-err" id="tp-e-amt" role="alert"></p>' +
-        '<label for="tp-tid">' + escapeHtml(t('tp.tid')) + '</label><input id="tp-tid" class="input ltr" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.tid || '') + '"><p class="wd-err" id="tp-e-tid" role="alert"></p></section>' +
+      '<section class="bl-card tp-amtc"><div class="tp-amth"><label for="tp-amt">' + escapeHtml(t('tp.amtL')) + '</label><span>OMR</span></div><div class="tp-amtin ltr" dir="ltr"><input id="tp-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"></div>' +
+        '<div class="tp-chips5" role="group" aria-label="' + escapeHtml(t('tp.amount')) + '">' + AMOUNTS.map(a => '<button type="button" class="tp-chip' + (String(f.amount || '') === String(a) ? ' on' : '') + '" data-tp-amt="' + a + '" aria-pressed="' + (String(f.amount || '') === String(a)) + '"><b class="ltr" dir="ltr">' + a + '</b></button>').join('') + '</div><p class="wd-err" id="tp-e-amt" role="alert"></p></section>' +
+      '<section class="bl-card bl-fld"><label for="tp-tid">' + escapeHtml(t('tp.tid')) + '</label><div class="bl-in ltr" dir="ltr"><input id="tp-tid" class="ltr" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="' + escapeHtml(f.tid || '') + '"></div><p class="bl-hint">' + escapeHtml(t('tp.tidHint')) + '</p><p class="wd-err" id="tp-e-tid" role="alert"></p></section>' +
+      '<div class="bl-card bl-info tp-now" role="note">' + icon('sparkle', 22) + '<p>' + escapeHtml(t('tp.now')) + '</p></div>' +
       SlideConfirm.html('tp-go', t('sc.send'), t('sc.run')) + '</div>';   /* 20.1.1.28 : glisser pour confirmer */
   }
   async function send(btn){
@@ -115,19 +134,26 @@ const OMXTopup = (() => {
     }
     R.go('topup-done', { reset: true });
   }
+  /* le texte exact des deux SMS, construit comme credit-topup/lib.ts (buildSmsText / buildRecipientSmsText) */
+  const smsAdmin = (a, p, tid) => 'تمت عملية تحويل مبلغ ' + Number(a).toFixed(3) + ' ريال بنجاح إلى الرقم ' + p + '. (TID: ' + tid + ').';
+  const smsLine = (a, from, tid) => 'تم استقبال مبلغ ' + Number(a).toFixed(3) + ' ريال بنجاح' + (from ? ' من الرقم ' + from : '') + ' (TID: ' + tid + ').';
+  const myPhone = () => { try { return phoneOf(Runtime.profile && Runtime.profile.phone || ''); } catch (e) { return ''; } };
   function renderDone(){
     const d = S.done; if (!d){ setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const r = d.review || {}, ok = !d.error;
-    const saved = ok && r.phone ? ContactsEngine.byExactNumber(r.phone) : null, savedName = saved ? String(saved.name || saved.fullName || '').trim() : '';
-    const g = ok ? '<circle class="a-face ok" cx="40" cy="40" r="30"/><path class="a-check" pathLength="1" d="M27 41l9 9 18-20"/>' : '<circle class="a-face ko" cx="40" cy="40" r="30"/><path class="a-x" pathLength="1" d="M29 29l22 22M51 29L29 51"/>';
-    const msg = ok ? t('tp.msg').replace('{a}', Number(r.amount).toFixed(3)).replace('{p}', r.phone).replace('{tid}', d.tid) : '';
-    return top(t('tp.title')) + '<div class="screen-body omx-page wd-track"><section class="omx-card wd-hero s-' + (ok ? 'success' : 'failed') + '" aria-live="polite">' +
-        '<div class="wd-anim k-' + (ok ? 'done' : 'fail') + '" aria-hidden="true"><svg viewBox="0 0 80 80" width="96" height="96">' + g + '</svg></div><div class="wd-hamt ltr">' + escapeHtml(omr(r.amount)) + '</div><b>' + escapeHtml(t(ok ? 'tp.s.CONFIRMED' : 'tp.s.FAILED')) + '</b>' +
-        (ok ? '<p class="wd-msg" dir="auto" id="tp-msg">' + escapeHtml(msg) + '</p><small class="omx-muted">' + escapeHtml(t('tp.smsNote')) + '</small>' : '<p class="wd-msg">' + escapeHtml(d.error) + '</p>') + '</section>' +
-      '<section class="omx-card"><dl class="wd-sum"><div><dt>' + escapeHtml(t('tp.opL')) + '</dt><dd>' + escapeHtml(r.opName || '') + '</dd></div>' +
-        (savedName ? '<div><dt>' + escapeHtml(t('dyt.to')) + '</dt><dd class="ltr tp-sn" id="tp-done-name">' + escapeHtml(maskName(savedName)) + '</dd></div>' : '') + '<div><dt>' + escapeHtml(t(savedName ? 'dyt.number' : 'tp.to')) + '</dt><dd class="ltr">' + escapeHtml(phoneShow(r.phone)) + '</dd></div>' +
-        (d.tid ? '<div><dt>TID</dt><dd class="ltr">' + escapeHtml(d.tid) + '</dd></div>' : '') + (d.reference ? '<div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(d.reference) + '</dd></div>' : '') + '</dl></section>' +
-      '<div class="omx-btns"><button class="btn btn-secondary" data-tp="again">' + escapeHtml(t('tp.again')) + '</button><button class="btn btn-primary" data-tp="home">' + escapeHtml(t('tp.done')) + '</button></div></div>';
+    if (!ok){
+      const g = '<circle class="a-face ko" cx="40" cy="40" r="30"/><path class="a-x" pathLength="1" d="M29 29l22 22M51 29L29 51"/>';
+      return top(t('tp.title')) + '<div class="screen-body omx-page wd-track"><section class="omx-card wd-hero s-failed" aria-live="polite"><div class="wd-anim k-fail" aria-hidden="true"><svg viewBox="0 0 80 80" width="96" height="96">' + g + '</svg></div><div class="wd-hamt ltr">' + escapeHtml(omr(r.amount)) + '</div><b>' + escapeHtml(t('tp.s.FAILED')) + '</b><p class="wd-msg">' + escapeHtml(d.error) + '</p></section>' +
+        '<div class="omx-btns"><button class="btn btn-secondary" data-tp="again">' + escapeHtml(t('tp.again')) + '</button><button class="btn btn-primary" data-tp="home">' + escapeHtml(t('tp.done')) + '</button></div></div>';
+    }
+    const saved = r.phone ? ContactsEngine.byExactNumber(r.phone) : null, savedName = saved ? String(saved.name || saved.fullName || '').trim() : '';
+    const mine = myPhone();
+    /* 20.1.1.44 : maquette fr/ar-08-credit-envoye-sms — succès, TID réel, SMS réels (sms_log) */
+    return AmvOk.html({ key: 'topup', attr: 'data-tp', act: 'home', title: t('tp.sent'), amount: r.amount,
+      who: escapeHtml(r.opName || '') + ' · <span class="ltr" dir="ltr">' + escapeHtml(phoneShow(r.phone)) + '</span>' + (savedName ? '<br><span class="tp-dn">' + escapeHtml(t('tp.recip')) + ' <b class="ltr tp-sn" id="tp-done-name">' + escapeHtml(maskName(savedName)) + '</b></span>' : ''),
+      idLabel: 'TID', idValue: d.tid || '', line: t('tp.line'), msgId: 'tp-msg',
+      texts: d.tid ? { admin: smsAdmin(r.amount, r.phone, d.tid), line: smsLine(r.amount, mine && mine !== r.phone ? mine : '', d.tid) } : {},
+      extra: '<div class="omx-btns tp-btns"><button class="btn btn-secondary" data-tp="again">' + escapeHtml(t('tp.again')) + '</button><button class="btn btn-primary" data-tp="home">' + escapeHtml(t('tp.done')) + '</button></div>' });
   }
   /* 20.1.1.21 — the field only takes the number: a saved beneficiary shows its exact name at once; a complete number without a name
      shows « Account not found » and can be added on the spot (no saved name, no sending) */
@@ -143,10 +169,12 @@ const OMXTopup = (() => {
   function markChip(el){ const v = String(S.f.amount || '').trim(); el.querySelectorAll('[data-tp-amt]').forEach(b => { const on = b.getAttribute('data-tp-amt') === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
   function bind(info){
     const id = info.id, el = info.el;
-    if (['topup', 'topup-done'].indexOf(id) === -1) return;
+    if (['topup', 'topup-done'].indexOf(id) === -1){ AmvOk.stop('topup'); return; }
+    if (id === 'topup-done' && S.done && !S.done.error && !S.done.polled){ S.done.polled = true; AmvOk.poll('topup', S.done.id, 'topup-done'); }
     if (id === 'topup'){
       const f = S.f, ph = el.querySelector('#tp-phone'), a = el.querySelector('#tp-amt'), ti = el.querySelector('#tp-tid'), go = el.querySelector('#tp-go');
-      if (ph) ph.oninput = () => { Recipient.groupInput(ph); f.phone = ph.value; paintWho(el); };
+      const clr = el.querySelector('[data-tp-clr]');
+      if (ph) ph.oninput = () => { Recipient.groupInput(ph); f.phone = ph.value; paintWho(el); if (clr) clr.hidden = !ph.value; };
       paintWho(el);
       if (a) a.oninput = () => { Recipient.amountInput(a); f.amount = a.value; markChip(el); };
       if (ti) ti.oninput = () => { f.tid = ti.value; };
@@ -156,6 +184,8 @@ const OMXTopup = (() => {
     el.__tp = true;
     el.addEventListener('click', e => {
       const q = sel => e.target.closest && e.target.closest(sel);
+      const rc = q('[data-tp-rc]'); if (rc){ S.f.phone = rc.getAttribute('data-tp-rc').slice(3); const o = rc.getAttribute('data-op'); if (OPS.some(x => x[0] === o)) S.f.op = o; R.go('topup', { force: true }); return; }
+      const cl = q('[data-tp-clr]'); if (cl){ const i = el.querySelector('#tp-phone'); if (i){ i.value = ''; i.dispatchEvent(new Event('input')); i.focus(); } return; }
       const op = q('[data-tp-op]'); if (op){ S.f.op = op.getAttribute('data-tp-op'); el.querySelectorAll('[data-tp-op]').forEach(b => { const on = b === op; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); return; }
       const am = q('[data-tp-amt]'); if (am){ S.f.amount = am.getAttribute('data-tp-amt'); const i = el.querySelector('#tp-amt'); if (i) i.value = S.f.amount; markChip(el); try { UIKit.haptic('tap'); } catch (x) {} return; }
       const b = q('[data-tp]'); if (!b) return;

@@ -165,6 +165,13 @@
       return { ok: true, transaction_id: 'tx-tp' + n, reference: ref, status: 'CONFIRMED', operator: a.p_operator, phone: a.p_phone, amount: amt, tid: tid };
     },
     /* 19.5.0 / 20.0.0 — bill payment for the administrator: paid at once (debit, confirmed transaction, e-mail and SMS happen on the server) */
+    /* 20.1.1.43 — real SMS state of an operation (sms_log): by default the provider « accepted » both; FX-free tests read window.__smsRows when set */
+    admin_sms_status: function(a){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      if (window.__smsRows) return window.__smsRows;
+      var at = new Date().toISOString();
+      return String(a.p_tx || '').indexOf('tx-tp') === 0 ? [{ role: 'admin', template: 'topup_confirmed', to: '+968****044', status: 'accepted', at: at }, { role: 'line', template: 'topup_received', to: '9689****435', status: 'accepted', at: at }] : [];
+    },
     admin_bill_list: function(){
       if (!FX.admin) throw { message: 'forbidden', code: '42501' };
       return (window.__bills = window.__bills || []).slice().reverse();
