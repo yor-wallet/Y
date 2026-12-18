@@ -30,7 +30,7 @@
       { id: 'acc-xof', type: 'WEST_AFRICA', name: 'West Africa XOF', currency: 'XOF', balance: 850000, available_balance: 850000, reserved_balance: 0, status: 'ACTIVE', country: 'ML', created_at: new Date(NOW - 90 * D).toISOString() }],
     crypto_wallets: FX.emptyTx ? [] : [
       { id: 'w-btc', user_id: uid, asset: 'BTC', network: 'bitcoin', address: 'bc1qinternaltestaddress0000000000000000', balance: 0.01, available_balance: 0.01, locked_balance: 0 },
-      { id: 'w-usdt', user_id: uid, asset: 'USDT', network: 'tron', address: 'TInternalTestAddress00000000000000', balance: 250, available_balance: 250, locked_balance: 0 }
+      { id: 'w-usdt', user_id: uid, asset: 'USDT', network: 'tron', address: 'TInternalTestAddress00000000000000', balance: FX.usdtBal || 250, available_balance: FX.usdtBal || 250, locked_balance: 0 }
     ],
     notifications: FX.emptyTx ? [] : [
       { id: 'n-1', type: 'TRANSFER_RECEIVED', title: 'Money received', message: 'You received OMR 120.000 from Khalid Al Rawahi', read: false, transaction_id: 'tx-4', data: { amount: 120, currency: 'OMR', from: 'Khalid Al Rawahi' }, created_at: new Date(NOW - 2 * H).toISOString() },
@@ -47,6 +47,8 @@
       { user_id: uid, collection: 'contacts', item_id: 'ct2', data: { fullName: 'Maryam Al Balushi', number: '+96898445566', digits: '98445566' } }
     ]
   };
+  /* 20.1.1.42 — second portefeuille USDT (Ethereum) sur option, pour la conversion en OMR de plusieurs réseaux */
+  if (FX.usdtEth && !FX.emptyTx) tables.crypto_wallets.push({ id: 'w-usdt-eth', user_id: uid, asset: 'USDT', network: 'ethereum', address: '0xInternalTestAddress000000000000000000', balance: FX.usdtEth, available_balance: FX.usdtEth, locked_balance: 0 });
   function Q(table){
     var rows = (tables[table] || []).slice(), single = false, mode = 'select';
     var api = {
@@ -292,6 +294,28 @@
       var u = Math.round(omr * 2.6008 * 1e8) / 1e8, w = tables.crypto_wallets.filter(function(x){ return x.asset === 'USDT'; })[0];
       acc().balance -= omr; acc().available_balance -= omr; if (w){ w.balance += u; w.available_balance += u; }
       return { ok: true, transaction_id: 'tx-ou1', reference: 'OMT0377001', status: 'CONFIRMED', omr: omr, usdt: u, rate: 2.6008, network: 'tron' };
+    },
+    /* 20.1.1.42 — l'administrateur convertit ses USDT (tous réseaux) en OMR : mêmes règles que le serveur (20261218_admin_crypto_to_omr.sql) :
+       clé obligatoire, parité 1 OMR = 2,6008 USD, arrondi vers le bas au baisa, code PIN au-dessus de 500 USD, une transaction CRYPTO_SWAP par réseau, rien à convertir → nothing_to_convert */
+    admin_crypto_to_omr: function(a){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      (window.__c2oCalls = window.__c2oCalls || []).push(a);
+      if (!a.p_idempotency_key || String(a.p_idempotency_key).length < 8) throw { message: 'idempotency_key_required', code: '22023' };
+      if (FX.c2oFail) throw { message: FX.c2oFail, code: 'P0001' };
+      var RATE = 2.6008, lines = tables.crypto_wallets.filter(function(x){ return x.asset === 'USDT' && Math.floor(Number(x.available_balance) / RATE * 1000) >= 1; })
+        .sort(function(x, y){ return y.available_balance - x.available_balance; }).map(function(w){ var omr = Math.floor(Number(w.available_balance) / RATE * 1000) / 1000; return { w: w, omr: omr, usdt: Math.round(omr * RATE * 1e8) / 1e8 }; });
+      if (!lines.length) throw { message: 'nothing_to_convert', code: '22023' };
+      var usd = lines.reduce(function(n, l){ return n + l.usdt; }, 0);
+      if ((usd > 500 || FX.c2oNeedPin) && !a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
+      var totO = 0, totU = 0;
+      lines.forEach(function(l, i){
+        l.w.balance -= l.usdt; l.w.available_balance -= l.usdt; acc().balance += l.omr; acc().available_balance += l.omr; totO += l.omr; totU += l.usdt;
+        txs.unshift(tx(900 + i, { kind: 'CRYPTO_SWAP', direction: 'OUT', asset: 'USDT', network: l.w.network, amount: l.usdt, fee: 0, total: l.usdt, note: 'USDT → OMR', counterparty_name: null, counterparty_yor_id: null, created_at: new Date().toISOString(),
+          meta: { confirm: 'DIRECT', flow: 'ADMIN_DIRECT', from: 'USDT', fromNetwork: l.w.network, to: 'OMR', rate: RATE, toAmount: l.omr,
+            swap: { from_asset: 'USDT', from_network: l.w.network, from_amount: l.usdt, to_asset: 'OMR', to_network: null, to_amount: l.omr, price: 0.3844970778, px_from_usdt: 1, px_to_usdt: RATE, usd_value: l.usdt, source: 'official_peg' } } }));
+      });
+      return { ok: true, status: 'CONFIRMED', omr: totO, usdt: totU, rate: RATE, confirmed_at: new Date().toISOString(),
+        lines: lines.map(function(l, i){ return { transaction_id: 'tx-' + (900 + i), reference: 'YOR-TX' + (100900 + i), network: l.w.network, usdt: l.usdt, omr: l.omr }; }) };
     },
     /* 14.2 — internal crypto send: recorded PENDING (amount reserved), credited only when the administrator confirms */
     transfer_crypto: function(a){

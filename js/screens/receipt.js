@@ -215,13 +215,22 @@ function rcReason(r){
   } catch(e){ return ''; }
 }
 
+/* 20.1.1.42 — swaps made before meta.swap existed (admin_omr_to_usdt, 06/12/2026): the database kept only from / to / toAmount / toNetwork, which readTransactions
+   spreads onto the operation. Used only when the row has no meta.swap; nothing else is invented (price = received / paid, as below). */
+function rcLegacySwap(r){
+  if (!r) return null;
+  const from = String(r.from || '').toUpperCase(), to = String(r.to || '').toUpperCase(), toAmt = Number(r.toAmount);
+  return from && to && toAmt > 0 ? { from_asset: from, from_amount: Number(r.amount), to_asset: to, to_amount: toAmt, to_network: r.toNetwork || null } : null;
+}
+
 /* a receipt (snapshot + live transaction row) → the data of the kit's component ; null when there is nothing to show */
 function rcOperation(r, tx){
   if (!r) return null;
   const kind = String(r.kind || r.type || '').toUpperCase();
   const status = r.__status || rcStatusOf(r.status);
   const created = Number(r.createdAt) || Date.now();
-  const sw = (tx && tx.swap) || r.swap || null;
+  /* a receipt opened from the list or by link merges only a fixed set of fields of the row (rcResolve), so from / to / toAmount live on the row itself (tx), not on r */
+  const sw = (tx && tx.swap) || r.swap || (kind === 'CRYPTO_SWAP' ? (rcLegacySwap(r) || rcLegacySwap(tx)) : null);
   const bn = r.beneficiary || {};
   const asset = String(r.asset || r.currency || 'OMR').toUpperCase();
   const dir = r.direction === 'IN' ? 'in' : 'out';
@@ -231,7 +240,7 @@ function rcOperation(r, tx){
   const reason = status === 'failed' ? (r.reason || rcReason(r)) : '';
   let op;
   if (r.__op) op = Object.assign({}, r.__op);                                    /* built by the caller (withdrawals) */
-  else if (kind === 'CRYPTO_SWAP' || (sw && sw.to_asset)){
+  else if ((kind === 'CRYPTO_SWAP' && sw) || (sw && sw.to_asset)){            /* a swap row with no detail at all (very old, empty meta) falls through to the plain receipts below instead of throwing */
     const fromA = String(sw.from_asset || asset).toUpperCase(), toA = String(sw.to_asset).toUpperCase();
     const fromAmt = Number(sw.from_amount != null ? sw.from_amount : amount), toAmt = Number(sw.to_amount);
     const p = Number(sw.price) > 0 ? Number(sw.price) : (fromAmt > 0 && toAmt > 0 ? toAmt / fromAmt : 0);

@@ -194,6 +194,7 @@ const OMX = (() => {
         (pct != null ? '<div class="am-row">' + ( '<span class="am-chip ' + (pct >= 0 ? 'up' : 'down') + '">' + mqI('trend', pct >= 0 ? '' : 'am-flipy') + '<span class="mq-num">' + escapeHtml(omxPct(pct)) + '</span></span>') +
           '<i class="am-sep" aria-hidden="true"></i><span class="am-hspark" id="am-home-spark" aria-hidden="true"></span></div>' : '') + '</section>' +
       '<div class="am-actions mq-actions">' + act3('deposit', 'plus', mqT('deposit')) + act3('withdraw', 'up', mqT('withdraw')) + act3('send-internal', 'send', mqT('send'), true) + act3('exchange', 'swap', mqT('swap')) + '</div>' +
+      (typeof AdminConvert !== 'undefined' ? AdminConvert.html() : '') +     /* 20.1.1.42 : administrateur seulement — « Transférer vers le compte OMR » (js/features/admin-convert.js) ; la rangée ci-dessus reste à 4 boutons */
       /* 20.1.1.36 : cet accueil est celui de la ZONE CRYPTO (écran « crypto ») ; transferts, recharges et services sont dans la zone principale (js/screens/om-home.js) */
       '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
       '<div class="am-list" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +

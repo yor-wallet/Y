@@ -387,7 +387,7 @@ const OMXTrade = (() => {
         '<div><span>' + escapeHtml(mqT('fees')) + '</span><span class="mq-num up">0.00 ' + escapeHtml(s.from) + '</span></div>' +
         '<div><span>' + escapeHtml(mqT('min')) + '</span><span class="mq-num">1 USD</span></div></div>' +
       '<span class="mq-sp"></span>' +
-      '<button type="button" class="mq-btn mq-btn-primary mq-btn-block" id="sw-go" style="margin-bottom:12px' + I + '">' + escapeHtml(mqT('review')) + '</button>' + omrBtn() +
+      '<button type="button" class="mq-btn mq-btn-primary mq-btn-block" id="sw-go" style="margin-bottom:12px' + I + '">' + escapeHtml(mqT('review')) + '</button>' + omrBtn() + (typeof AdminConvert !== 'undefined' ? AdminConvert.html() : '') +   /* 20.1.1.42 : sens inverse du bouton ci-dessus, tous les USDT vers le compte OMR */
     '</div></div>';
   }
   /* 20.9.12 — administrateur : le crédit OMR du compte principal en USDT (admin_omr_to_usdt, parité 1 OMR = 2,6008 USD, confirmé tout de suite) */
