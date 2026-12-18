@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildBillSmsText, buildRecipientSmsText, buildSmsText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, muscatDate, normalizeOmPhone, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
 
 // ============================================================
-// credit-topup (15.1.0 — SMS aussi au numéro crédité)
+// credit-topup (15.1.0 — SMS aussi au numéro crédité ; 20.1.1.43 — accusés de livraison Infobip + copie à l'expéditeur des transferts par numéro)
 //  A. MODE SMS (circuit retenu par le propriétaire) : seul l'administrateur fait le transfert de crédit ; dès qu'il valide, l'opération est
 //     CONFIRMÉE (admin_tx_confirm / admin_topup_confirm) et la base appelle cette fonction (x-webhook-secret + { tx_id }) : le SMS part UNE fois
 //     à l'expéditeur, avec le vrai montant, le vrai numéro et le TID de l'opération :
@@ -22,18 +22,34 @@ function safeEqual(a: string, b: string): boolean {
   return r === 0;
 }
 
+/** where Infobip reports what really happened to each SMS (function sms-dlr). The address carries an HMAC of the database webhook secret, never the secret itself ;
+ *  without it the SMS still leaves (the report is a bonus, never a condition). */
+async function dlrUrl(): Promise<string | null> {
+  try {
+    const { data: secret } = await sb.rpc("get_webhook_secret");
+    const base = Deno.env.get("SUPABASE_URL");
+    if (!secret || !base) return null;
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(secret)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("sms-dlr")));
+    return `${base}/functions/v1/sms-dlr?t=${Array.from(sig).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40)}`;
+  } catch { return null; }
+}
+
 /** one SMS through Infobip -> { status, id, detail } (nothing is thrown: a failure is a status) */
-async function deliverSms(to: string, text: string): Promise<{ status: string; id: string | null; detail: Record<string, unknown> }> {
+async function deliverSms(to: string, text: string, messageId: string = crypto.randomUUID()): Promise<{ status: string; id: string | null; detail: Record<string, unknown> }> {
   const key = Deno.env.get("INFOBIP_API_KEY"), url = infobipUrl(Deno.env.get("INFOBIP_BASE_URL")), from = senderName(Deno.env.get("TOPUP_SMS_SENDER"));
   const digits = String(to ?? "").replace(/[^0-9]/g, "");
   if (!key || !url || !from) return { status: "failed", id: null, detail: { error: "sms_not_configured" } };
   if (!/^[1-9][0-9]{7,14}$/.test(digits)) return { status: "failed", id: null, detail: { error: "sender_phone_missing" } };
   try {
+    const notify = await dlrUrl();
     const res = await fetch(url, { method: "POST", redirect: "error", signal: AbortSignal.timeout(12000),
       headers: { Authorization: `App ${key}`, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ messages: [{ from, destinations: [{ to: digits, messageId: crypto.randomUUID() }], text }] }) });
-    const r = infobipResult(res.ok, await res.json().catch(() => null));
-    return { status: r.status, id: r.id, detail: { http: res.status } };
+      body: JSON.stringify({ messages: [{ from, destinations: [{ to: digits, messageId }], text, ...(notify ? { notifyUrl: notify, notifyContentType: "application/json", intermediateReport: true } : {}) }] }) });
+    const j = await res.json().catch(() => null);
+    const r = infobipResult(res.ok, j);
+    const st = (j as { messages?: Array<{ status?: { groupName?: string; name?: string } }> } | null)?.messages?.[0]?.status;
+    return { status: r.status, id: r.id, detail: { http: res.status, group: st?.groupName ?? null, name: st?.name ?? null } };
   } catch {
     return { status: "processing", id: null, detail: { error: "delivery_unknown" } };   // the platform may have accepted it: never sent twice
   }
@@ -73,15 +89,21 @@ async function smsForConfirmed(req: Request): Promise<Response> {
 }
 
 /** A2. the administrator's transfer by number, or a bill he paid: SMS with amount, date, reference.
- *  A transfer: ONE SMS to the receiving number (with the sender's number). A BILL (« bill paid », not a transfer): the same text plus the explanation of the delivery time,
+ *  A transfer: one SMS to the receiving number (with the sender's number) AND a copy to the administrator's own number (20.1.1.43). A BILL (« bill paid », not a transfer): the same text plus the explanation of the delivery time,
  *  to the number of the bill when there is one AND to the administrator's own number (his main number in his profile); a bill by account reference goes to the administrator only.
  *  The recorded status is what the provider said (accepted / delivered / failed / processing); never « sent » without its acknowledgement. */
 async function sendOnce(key: string, to: string, text: string, template: string): Promise<{ status: string; id: string | null; detail: Record<string, unknown> } | null> {
-  // the unique event_id of sms_log is the « already sent » guard: a second call for the same operation sends nothing
-  const { error: claimErr } = await sb.from("sms_log").insert({ event_id: key, to_masked: maskPhone(to), template, lang: "ar", status: "processing", provider_response: {} });
+  // the unique event_id of sms_log is the « already sent » guard: a second call for the same operation sends nothing.
+  // The message id is written BEFORE the send, so a fast delivery report (sms-dlr) always finds its row.
+  const mid = crypto.randomUUID();
+  const { error: claimErr } = await sb.from("sms_log").insert({ event_id: key, to_masked: maskPhone(to), template, lang: "ar", status: "processing", provider_message_id: mid, provider_response: {} });
   if (claimErr) return null;
-  const r = await deliverSms(to, text);
-  await sb.from("sms_log").update({ status: r.status, provider_message_id: r.id, provider_response: r.detail, updated_at: new Date().toISOString() }).eq("event_id", key);
+  const r = await deliverSms(to, text, mid);
+  // a delivery report that already arrived (delivered / failed) is never overwritten by the acknowledgement of the submission
+  const { data: cur } = await sb.from("sms_log").select("status, provider_response").eq("event_id", key).maybeSingle();
+  const final = cur?.status === "delivered" || cur?.status === "failed";
+  await sb.from("sms_log").update({ ...(final && r.status !== "failed" ? {} : { status: r.status }), provider_message_id: r.id ?? (r.status === "processing" ? mid : null),
+    provider_response: { ...((cur?.provider_response as Record<string, unknown> | null) ?? {}), ...r.detail }, updated_at: new Date().toISOString() }).eq("event_id", key);
   return r;
 }
 async function smsForTransfer(txId: string): Promise<Response> {
@@ -96,7 +118,12 @@ async function smsForTransfer(txId: string): Promise<Response> {
   let main: { status: string; id: string | null; detail: Record<string, unknown> } | null = null, adminCopy: typeof main = null, target = to ?? adminPhone ?? "";
   if (!isBill) {
     if (!to) return json({ ok: false, skip: "invalid_recipient" }, 200);
-    main = await sendOnce(`transfer:${txId}`, to, buildTransferSmsText({ amount: tx.amount, recipient: to, reference, date, sender: adminPhone }), "transfer_sent");
+    // « SMS pour les deux » (demande du propriétaire) : le destinataire (avec le numéro de l'expéditeur) ET l'expéditeur lui-même, sur son numéro principal (même texte, sans la mention « de »)
+    const [toMain, toAdmin] = await Promise.all([
+      sendOnce(`transfer:${txId}`, to, buildTransferSmsText({ amount: tx.amount, recipient: to, reference, date, sender: adminPhone }), "transfer_sent"),
+      adminPhone && adminPhone !== to ? sendOnce(`transfer-admin:${txId}`, adminPhone, buildTransferSmsText({ amount: tx.amount, recipient: to, reference, date, sender: null }), "transfer_sent_admin") : Promise.resolve(null),
+    ]);
+    main = toMain; adminCopy = toAdmin;
   } else {
     const op = String(m.operator ?? ""), account = String(m.accountRef ?? "");
     if (to) main = await sendOnce(`transfer:${txId}`, to, buildBillSmsText({ operator: op, amount: tx.amount, target: { phone: to }, reference, date, sender: adminPhone }), "bill_paid");
