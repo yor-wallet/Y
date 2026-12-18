@@ -1,13 +1,30 @@
 /* Crédit téléphonique (service Edge credit-topup) — règles pures : message exact du propriétaire, lecture de la réponse du fournisseur,
    nom d'expéditeur, erreurs, adresse Infobip. Aucune réponse inconnue ne doit jamais valoir « réussi ». */
 import assert from 'node:assert/strict';
-import { buildBillSmsText, buildSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, normalizeOperator, parseProvider, senderName } from '../../supabase/functions/credit-topup/lib.ts';
+import { buildBillSmsText, buildRecipientSmsText, buildSmsText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, normalizeOperator, parseProvider, senderName } from '../../supabase/functions/credit-topup/lib.ts';
 let failed = 0;
 const ok = (n, f) => { try { f(); console.log('  ok  ', n); } catch (e) { failed++; console.log('  FAIL', n, '\n      ', String(e.message).split('\n').slice(0, 3).join(' | ')); } };
 
-ok('le message du propriétaire, mot pour mot', () => {
-  assert.equal(buildSmsText(1, '96892888435', '872499275195989578'), 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح إلى الرقم 96892888435. (TID: 872499275195989578).');
-  assert.equal(buildSmsText('2.5', '96871234567', 'AB-1234'), 'تمت عملية تحويل مبلغ 2.500 ريال بنجاح إلى الرقم 96871234567. (TID: AB-1234).');
+ok('confirmation : un seul SMS de 70 caractères au plus (un SMS en deux morceaux n\'arrive pas sur les numéros en 7, mesuré le 18/12/2026)', () => {
+  assert.equal(buildSmsText(1, '96892888435', '872499275195989578'), 'تم تحويل 1.000 ر.ع بنجاح إلى 96892888435 (TID: 872499275195989578)');
+  assert.equal(buildSmsText('2.5', '96871234567', 'AB-1234'), 'تم تحويل 2.500 ر.ع بنجاح إلى 96871234567 (TID: AB-1234)');
+});
+ok('tous les SMS tiennent en un seul morceau, même avec les plus longues valeurs', () => {
+  const tid = '123456789012345678901234', ref = 'OMT123456789012345678901';
+  const all = [
+    buildSmsText(99999.999, '96892888435', tid), buildSmsText(1, '96892888435', '872499275195989578'),
+    buildRecipientSmsText(99999.999, '96872636044', tid), buildRecipientSmsText(5, '96872636044', '872499275195989578'),
+    buildTransferSmsText({ amount: 99999.999, recipient: '96892888435', reference: ref, date: '30/11/2026 12:24', sender: '96872636044' }),
+    buildBillSmsText({ operator: 'VODAFONE', amount: 99999.999, target: { account: '400000030384400000030384' }, reference: ref, date: '01/12/2026', sender: '96872636044' }),
+  ];
+  for (const s of all) assert.ok(s.length <= 70, s.length + ' : ' + s);
+  assert.ok(buildSmsText(99999.999, '96892888435', tid).includes(tid), 'le TID reste entier');
+});
+ok('le SMS du destinataire et du transfert gardent l\'essentiel', () => {
+  assert.equal(buildRecipientSmsText(5, '96872636044', '872499275195989578'), 'تم استقبال 5.000 ر.ع بنجاح من 96872636044 (TID: 872499275195989578)');
+  assert.equal(buildRecipientSmsText(5, null, 'AB-1234'), 'تم استقبال 5.000 ر.ع بنجاح (TID: AB-1234)');
+  const t = buildTransferSmsText({ amount: 5, recipient: '96892888435', reference: 'OMT06196005', date: '18/12/2026 01:02', sender: '96872636044' });
+  for (const w of ['5.000', '96892888435', 'OMT06196005']) assert.ok(t.includes(w), w + ' : ' + t);
 });
 ok('pas de message sur un numéro ou un TID invalide', () => {
   assert.throws(() => buildSmsText(1, '12345', '872499275195989578'));
@@ -47,11 +64,10 @@ ok('erreurs de la base : codes connus seulement, jamais le message brut', () => 
 });
 ok('SMS d\'une facture (20.1.0) : montant, destination, date, référence, délai de 8 h et la note du propriétaire, en arabe, sans « تحويل »', () => {
   const t = buildBillSmsText({ operator: 'AWASR', amount: 152, target: { account: '400000030384' }, reference: 'OMT03203203', date: '01/12/2026', sender: '96872629411' });
-  assert.ok(t.startsWith('تم دفع فاتورة أواصر بمبلغ 152.000 ريال للحساب 400000030384 بتاريخ 01/12/2026. المرجع: OMT03203203.'), t);
-  for (const w of ['من الرقم 96872629411', 'مدة التنفيذ: حتى 8 ساعات بعد اعتماد المشغّل المحلي', 'اختلاف المناطق الزمنية', 'وقت تأكيد المشغّل للطلب', 'تم الدفع بالفعل', 'يُرجى انتظار تأكيد المشغّل']) assert.ok(t.includes(w), w);
+  for (const w of ['فاتورة أواصر', '152.000', 'للحساب 400000030384', 'OMT03203203']) assert.ok(t.includes(w), w + ' : ' + t);
   assert.ok(!/تحويل/.test(t), 'une facture n\'est pas un transfert');
   const n = buildBillSmsText({ operator: 'OMANTEL', amount: '12.5', target: { phone: '96891234567' }, reference: 'OMT0188700', date: '01/12/2026', sender: null });
-  assert.ok(n.includes('للرقم 96891234567') && n.includes('عُمانتل') && !n.includes('من الرقم') && n.includes('انتظار تأكيد المشغّل'), n);
+  assert.ok(n.includes('96891234567') && n.includes('عُمانتل') && n.includes('8 ساعات'), n);
   assert.throws(() => buildBillSmsText({ operator: 'AWASR', amount: 1, target: { account: 'x' }, reference: 'OMT1234', date: 'd', sender: null }));
 });
 ok('Infobip : seulement https://<compte>.api.infobip.com', () => {

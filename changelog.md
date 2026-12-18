@@ -593,6 +593,12 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## Serveur : SMS d'un seul morceau (18/12/2026, fonction `credit-topup` v15)
+
+- Mesure : un SMS arabe en deux morceaux est déclaré « remis » par Infobip mais n'arrive pas sur le numéro principal (72636044) ; un SMS d'un morceau arrive en 7 s (français et arabe).
+- Tous les SMS (transfert de crédit, réception, transfert par numéro, facture) tiennent désormais en 70 caractères : « تم تحويل 5.000 ر.ع بنجاح إلى 96872636481 (TID: …) ». La date et la longue note des factures sont retirées du SMS (elles restent dans l'application et l'e-mail) ; « خلال 8 ساعات » reste quand la place le permet.
+- Test : `tests/ux/topup-lib.test.mjs` (longueur ≤ 70 avec les valeurs les plus longues).
+
 ## 20.1.1.38 — Consultation du montant d'une facture, SMS aux deux numéros
 
 - **Factures** : l'écran de l'administrateur sait consulter le montant d'une facture (Omantel, Ooredoo, Vodafone, Awasr) par numéro ou par référence de compte, avant le paiement. Fonction Edge `bill-lookup`, table `bill_quotes` (cotation valable 5 minutes, montant lu côté serveur), `admin_bill_pay_quote`, `service_request_create_quote`. Sans fournisseur configuré (`BILL_PROVIDER_URL` / `BILL_PROVIDER_KEY`), la saisie manuelle du montant reste en place. `admin_bill_confirm` accepte aussi une facture par référence de compte (ancienne version sauvegardée, tag `20261218_bill_quotes`).

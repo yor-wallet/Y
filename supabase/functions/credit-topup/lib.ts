@@ -28,19 +28,39 @@ export function formatAmount(n: unknown): string {
   return x.toFixed(3);
 }
 
-/** The sender's confirmation, in the owner's exact wording, with the REAL amount, number and TID. */
+/** One SMS = one part: 70 characters at most for an Arabic (UCS-2) text. A message in two parts is accepted and even
+ *  reported delivered by Infobip, but never reaches the numbers starting with 7 (measured 18/12/2026). Each builder lists
+ *  its wordings from the fullest to the shortest; the first one that fits is sent (the last one if none fits). */
+export const SMS_ONE_PART = 70;
+export function fitOnePart(variants: string[]): string {
+  return variants.find((v) => v.length <= SMS_ONE_PART) ?? variants[variants.length - 1];
+}
+const RIAL = "ر.ع";
+
+/** The sender's confirmation (owner's wording, shortened to one part), with the REAL amount, number and TID. */
 export function buildSmsText(amount: unknown, phone: string, tid: string): string {
   if (!/^968[79][0-9]{7}$/.test(phone)) throw new Error("invalid_phone");
   if (!/^[0-9A-Za-z._-]{4,40}$/.test(tid)) throw new Error("invalid_tid");
-  return `تمت عملية تحويل مبلغ ${formatAmount(amount)} ريال بنجاح إلى الرقم ${phone}. (TID: ${tid}).`;
+  const a = formatAmount(amount);
+  return fitOnePart([
+    `تم تحويل ${a} ${RIAL} بنجاح إلى ${phone} (TID: ${tid})`,
+    `تم تحويل ${a} ${RIAL} إلى ${phone} (TID: ${tid})`,
+    `تحويل ${a} ${RIAL} إلى ${phone} TID:${tid}`,
+  ]);
 }
 
 /** The credited number's SMS (owner's Omantel model): « تم استقبال مبلغ 5.000 ريال بنجاح من الرقم 96890952664 (TID: …). »
  *  The sender is the administrator's own number; without a valid one, the « from » part is left out. */
 export function buildRecipientSmsText(amount: unknown, sender: string | null, tid: string): string {
   if (!/^[0-9A-Za-z._-]{4,40}$/.test(tid)) throw new Error("invalid_tid");
-  const from = sender && /^968[79][0-9]{7}$/.test(sender) ? ` من الرقم ${sender}` : "";
-  return `تم استقبال مبلغ ${formatAmount(amount)} ريال بنجاح${from} (TID: ${tid}).`;
+  const a = formatAmount(amount);
+  const from = sender && /^968[79][0-9]{7}$/.test(sender) ? ` من ${sender}` : "";
+  return fitOnePart([
+    `تم استقبال ${a} ${RIAL} بنجاح${from} (TID: ${tid})`,
+    `تم استقبال ${a} ${RIAL}${from} (TID: ${tid})`,
+    `استقبال ${a} ${RIAL}${from} TID:${tid}`,
+    `استقبال ${a} ${RIAL} TID:${tid}`,
+  ]);
 }
 
 /** An Omani mobile number as 968XXXXXXXX (00968, +968 or 8 digits starting 7/9 accepted); null when it is not one. */
@@ -64,8 +84,13 @@ export function muscatDate(iso: unknown): string {
 export function buildTransferSmsText(a: { amount: unknown; recipient: string; reference: string; date: string; sender: string | null }): string {
   if (!/^968[79][0-9]{7}$/.test(a.recipient)) throw new Error("invalid_phone");
   if (!/^[0-9A-Za-z-]{4,40}$/.test(a.reference)) throw new Error("invalid_reference");
-  const from = a.sender ? ` من الرقم ${a.sender}.` : "";
-  return `تم تحويل مبلغ ${formatAmount(a.amount)} ريال بنجاح إلى الرقم ${a.recipient} بتاريخ ${a.date}. المرجع: ${a.reference}.${from}`;
+  const m = formatAmount(a.amount), from = a.sender ? ` من ${a.sender}` : "";
+  return fitOnePart([
+    `تم تحويل ${m} ${RIAL} إلى ${a.recipient}${from} بتاريخ ${a.date}. المرجع ${a.reference}`,
+    `تم تحويل ${m} ${RIAL} إلى ${a.recipient}${from}. المرجع ${a.reference}`,
+    `تحويل ${m} ${RIAL} إلى ${a.recipient}${from} مرجع ${a.reference}`,
+    `تحويل ${m} ${RIAL} إلى ${a.recipient} مرجع ${a.reference}`,
+  ]);
 }
 
 /** Bill payment (Omantel / Ooredoo / Vodafone / Awasr): « bill paid » (not a transfer), amount, target (a number or an account reference), date, reference, sender number if any,
@@ -73,12 +98,17 @@ export function buildTransferSmsText(a: { amount: unknown; recipient: string; re
 export const BILL_OPERATORS: Record<string, string> = { OMANTEL: "عُمانتل", OOREDOO: "أوريدو", VODAFONE: "فودافون", AWASR: "أواصر" };
 export function buildBillSmsText(a: { operator: string; amount: unknown; target: { phone?: string | null; account?: string | null }; reference: string; date: string; sender: string | null }): string {
   if (!/^[0-9A-Za-z-]{4,40}$/.test(a.reference)) throw new Error("invalid_reference");
-  let target = "";
-  if (a.target.phone) { if (!/^968[79][0-9]{7}$/.test(a.target.phone)) throw new Error("invalid_phone"); target = ` للرقم ${a.target.phone}`; }
-  else if (a.target.account) { if (!/^[0-9A-Za-z-]{4,40}$/.test(a.target.account)) throw new Error("invalid_account"); target = ` للحساب ${a.target.account}`; }
-  const op = BILL_OPERATORS[String(a.operator || "").toUpperCase()] ?? "";
-  const from = a.sender ? ` من الرقم ${a.sender}.` : "";
-  return `تم دفع فاتورة${op ? " " + op : ""} بمبلغ ${formatAmount(a.amount)} ريال${target} بتاريخ ${a.date}. المرجع: ${a.reference}.${from} مدة التنفيذ: حتى 8 ساعات بعد اعتماد المشغّل المحلي، وقد تختلف بسبب اختلاف المناطق الزمنية ووقت تأكيد المشغّل للطلب. تم الدفع بالفعل، يُرجى انتظار تأكيد المشغّل.`;
+  let target = "", short = "";
+  if (a.target.phone) { if (!/^968[79][0-9]{7}$/.test(a.target.phone)) throw new Error("invalid_phone"); target = ` للرقم ${a.target.phone}`; short = ` لـ${a.target.phone}`; }
+  else if (a.target.account) { if (!/^[0-9A-Za-z-]{4,40}$/.test(a.target.account)) throw new Error("invalid_account"); target = ` للحساب ${a.target.account}`; short = ` حساب ${a.target.account}`; }
+  const op = BILL_OPERATORS[String(a.operator || "").toUpperCase()] ?? "", o = op ? " " + op : "", m = formatAmount(a.amount);
+  return fitOnePart([
+    `تم دفع فاتورة${o} ${m} ${RIAL}${target} مرجع ${a.reference}. التنفيذ خلال 8 ساعات`,
+    `دفع فاتورة${o} ${m} ${RIAL}${target} مرجع ${a.reference} خلال 8 ساعات`,
+    `فاتورة${o} ${m} ${RIAL}${short} مرجع ${a.reference} خلال 8 ساعات`,
+    `فاتورة${o} ${m} ${RIAL}${target} مرجع ${a.reference}`,
+    `فاتورة${o} ${m} ${RIAL} مرجع ${a.reference}`,
+  ]);
 }
 
 /** SMS sender name: the owner chooses it (Infobip registration). Default « TBAUTH » = the name the owner saw displayed on the phone (25/11/2026).
