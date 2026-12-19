@@ -1,3 +1,8 @@
+# 20.1.1.54 — Icônes manquantes de la maquette « Amvora Pay » (19/12/2026)
+
+- 11 icônes ajoutées à la bibliothèque (`icon()`) : éclair, facture, clé, puce, wifi, image, soleil, lune, lecture, flèche haut, flèche bas. Même tracé 24 × 24 au trait que les autres.
+- Les autres icônes de la maquette existent déjà sous un autre nom (Face ID, effacer, contacts, grille, réglages, téléphone…). Aucune n'est affichée sur un écran qui n'en a pas besoin (pas de bouton factice).
+
 # 20.1.1.53 — Barre du bas à la forme de la maquette « Telco Wallet » (19/12/2026)
 
 - Capsule entièrement ronde et lentille translucide (en sombre : blanc 16 % avec filet, libellé actif blanc ; en clair : teinte indigo), comme la barre de la maquette fournie. Pas d'ombre ni de reflet (consigne du propriétaire). Le reste de la maquette « Amvora Pay » n'est pas repris : en attente de ses instructions.
