@@ -1,3 +1,9 @@
+# 20.1.1.51 — Logos officiels Awasr, Omantel et Orange (19/12/2026)
+
+- Logos fournis par le propriétaire : Awasr (PNG large 360 × 88, remplace l'ancienne icône carrée), Omantel (SVG, PNG régénéré à partir du SVG), Orange (SVG blanc sur carré orange, `assets/logos/om-orange.svg` + `.png`), utilisés par les services (Orange Money), les factures et l'accueil. Fichiers copiés tels quels, jamais redessinés.
+- Awasr n'est plus traité comme un logo carré (`sq`) : il est entier, sur plaque blanche, dans les tuiles de services, les puces de l'accueil administrateur et la carte « Factures ». Orange Money passe en logo carré plein.
+- Le catalogue des transferts internationaux garde ses logos Wikipédia (`wiki/*-orange.png`).
+
 # 20.1.1.50 — Reçu aux couleurs de l'application (18/12/2026)
 
 - Demande du propriétaire : « le reçu, change le reçu » — il s'affichait encore avec le fond vert et l'accent lime du kit, et un équivalent en dollars.

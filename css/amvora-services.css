@@ -153,3 +153,7 @@
 @media (prefers-reduced-motion:no-preference){
   @P body .sv-step.now i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--n-fill-hi);opacity:0;animation:svPing 1.8s ease-out infinite}
 }
+
+/* Awasr : le fichier fourni fait 360 px de large ; l'image est dessinée à 88 points au plus (4 pixels par point, jamais agrandie) */
+@P body .sv-logo.sv-wd img{inset:0 auto 0 50%;width:88px;max-width:calc(100% - 12px);padding:10px 0;translate:-50% 0}
+@P body .sv-logo.sv-wd.sv-sm img,@P body .sv-logo.sv-wd.sv-xs img{padding:6px 0}

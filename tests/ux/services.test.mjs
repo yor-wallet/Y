@@ -42,7 +42,7 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     assert.deepEqual(chips.map(c => c.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM']);
     assert.deepEqual(chips.map(c => c.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
     assert.equal(chips[0].src, 'assets/logos/om-ooredoo.svg'); assert.equal(chips[1].src, 'assets/logos/om-omantel.svg'); assert.equal(chips[2].src, 'assets/logos/om-awasr.png');
-    assert.match(chips[3].src, /ci-orange/); assert.match(chips[4].src, /ci-wave/);
+    assert.match(chips[3].src, /om-orange/); assert.match(chips[4].src, /ci-wave/);
     assert.equal(chips[5].src, null, 'Likecard : aucun fichier de logo'); assert.equal(chips[5].nm, true, 'Likecard : pastille au nom');
     for (const i of [6, 7, 8, 9, 10, 11]) { assert.equal(chips[i].src, null, chips[i].id + ' : aucun logo officiel, aucun logo inventé'); assert.equal(chips[i].nm, true, chips[i].id + ' : pastille au nom'); }
     assert.match(chips[12].src, /ng-airtel/); assert.match(chips[13].src, /us-zelle/); assert.match(chips[14].src, /mg-moneygram/);

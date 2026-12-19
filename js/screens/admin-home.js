@@ -105,7 +105,7 @@ const AdminHome = (() => {
   function row(x) {
     const st = txState(x.status), d = describe(x), credit = x.direction === 'IN';
     const amt = x.asset ? CurrencyEngine.formatCrypto(x.amount, x.asset) : num3(x.amount);
-    const vis = d.logo ? '<span class="ah-op' + (d.logo === 'AWASR' ? ' sq' : '') + '">' + opImg(d.logo) + '</span>'
+    const vis = d.logo ? '<span class="ah-op">' + opImg(d.logo) + '</span>'
       : '<span class="ah-op ah-op-ic st-' + st + '">' + ic(st === 'failed' ? 'x' : credit ? 'in' : 'out', 20, 2.2) + '</span>';
     return '<button type="button" class="ah-row" data-action="view-tx" data-tx="' + E(x.id) + '">' + vis +
       '<span class="ah-row-t"><b>' + E(d.title) + '</b><small>' + (d.sub ? '<span class="ltr" dir="ltr">' + E(d.sub) + '</span> · ' : '') + E(when(x.createdAt)) + '</small></span>' +
@@ -120,7 +120,7 @@ const AdminHome = (() => {
     const txs = (typeof visibleTransactions === 'function' ? visibleTransactions(Runtime.transactions || []) : (Runtime.transactions || [])).slice(0, 4);
     const rv = Date.now() - (window.__omRevealAt || 0) < 900 ? ' om-rv' : '';
     const tile = (nav, ico, k, ops) => '<button type="button" class="ah-act" data-nav="' + nav + '"><span class="ah-act-ic">' + ic(ico, 22) + '</span>' +
-      '<span class="ah-logos" aria-hidden="true">' + ops.map(o => '<span class="ah-lg' + (o === 'AWASR' ? ' sq' : '') + '">' + opImg(o) + '</span>').join('') + '</span>' +
+      '<span class="ah-logos" aria-hidden="true">' + ops.map(o => '<span class="ah-lg">' + opImg(o) + '</span>').join('') + '</span>' +
       '<span class="ah-act-t"><b>' + E(t('ah.' + k)) + '</b><small>' + E(ops.map(opName).join(LANG === 'ar' ? '، ' : ', ')) + '</small></span></button>';
     return '<div class="screen-body om-home ah-home">' +
       '<div class="ah-amb" aria-hidden="true"></div>' +

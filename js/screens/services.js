@@ -88,8 +88,8 @@ const SvcHub = (() => {
   const SV = {
     OOREDOO: { kind: 'BILL', name: 'Ooredoo', file: 'om-ooredoo.svg', alt: 'om-ooredoo.png' },
     OMANTEL: { kind: 'BILL', name: 'Omantel', file: 'om-omantel.svg', alt: 'om-omantel.png' },
-    AWASR: { kind: 'BILL', name: 'Awasr', file: 'om-awasr.png', sq: 1 },
-    ORANGE_MONEY: { kind: 'MOBILE_MONEY', name: 'Orange Money', file: bl('ci-orange') || 'wiki/ci-orange.png' },
+    AWASR: { kind: 'BILL', name: 'Awasr', file: 'om-awasr.png', wd: 1 },
+    ORANGE_MONEY: { kind: 'MOBILE_MONEY', name: 'Orange Money', file: 'om-orange.svg', alt: 'om-orange.png', sq: 1 },
     WAVE: { kind: 'MOBILE_MONEY', name: 'Wave', file: bl('ci-wave') || 'ci-wave.png', sq: 1 },
     LIKECARD: { kind: 'GIFT_CARD', name: 'Likecard', file: '' },
     /* Nigeria + transferts internationaux (20.1.1.30) : logos officiels fournis par le propriétaire (Zelle, MoneyGram, Airtel) ; sans fichier = pastille au nom */
@@ -131,7 +131,7 @@ const SvcHub = (() => {
   function logoHtml(id, cls) {
     const s = SV[id] || { name: String(id || ''), file: '' };
     if (!s.file) return '<span class="sv-logo sv-nm ' + (cls || '') + '" aria-hidden="true"><b>' + E(s.name) + '</b></span>';
-    return '<span class="sv-logo' + (s.sq ? ' sv-sq' : '') + ' ' + (cls || '') + '" aria-hidden="true"><img src="assets/logos/' + E(s.file) + '" alt="" decoding="async"' +
+    return '<span class="sv-logo' + (s.sq ? ' sv-sq' : '') + (s.wd ? ' sv-wd' : '') + ' ' + (cls || '') + '" aria-hidden="true"><img src="assets/logos/' + E(s.file) + '" alt="" decoding="async"' +
       (s.alt ? ' onerror="this.onerror=null;this.src=\'assets/logos/' + E(s.alt) + '\'"' : '') + '></span>';
   }
   const kindIc = (k, n) => '<span class="sv-ki" aria-hidden="true">' + icon(KIND_IC[k] || 'doc', n || 16) + '</span>';

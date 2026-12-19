@@ -408,3 +408,7 @@
 /* Fond de l'écran du reçu = fond de l'application (plus de vert du kit) */
 @P body #receipt.screen{background:var(--n-bg,#070A13)!important}
 @L body #receipt.screen{background:var(--n-bg,#F2F5FB)!important}
+
+/* logo large (Awasr) : pastille arrondie plutôt que ronde, le mot entier lisible */
+@P #home .om-pl.wd{width:64px!important;height:34px!important;border-radius:12px}
+@P #home .om-pl.wd > img{inset:7px 8px;width:calc(100% - 16px);height:calc(100% - 14px)}
