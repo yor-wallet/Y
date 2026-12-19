@@ -171,9 +171,9 @@
 @P .at-om.ko .at-om-mark{border-color:var(--n-down);color:var(--n-down)}
 
 /* ---------- menu du bas : barre blanche flottante, filets entre les onglets, onglet actif indigo (OMPay) ---------- */
-@P body #bottom-nav .nav-dock{background:var(--n-s1)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--n-line)!important;border-radius:24px!important;box-shadow:none!important}
-@P body #bottom-nav .nav-item{position:relative;border-radius:16px!important;color:var(--n-t3)!important}
-@P body #bottom-nav .nav-item + .nav-item::before{content:"";position:absolute;top:50%;inset-inline-start:0;width:1px;height:24px;margin-top:-12px;background:var(--n-line)}
+@P body #bottom-nav .nav-dock{background:var(--n-dock)!important;-webkit-backdrop-filter:blur(28px) saturate(1.6)!important;backdrop-filter:blur(28px) saturate(1.6)!important;border:1px solid var(--n-line)!important;border-radius:34px!important;box-shadow:none!important}
+@P body #bottom-nav .nav-item{position:relative;border-radius:28px!important;color:var(--n-t3)!important}
+@P body #bottom-nav .nav-item::before{content:none!important;display:none!important}
 @P body #bottom-nav .nav-item[aria-current="page"]{background:none!important;color:var(--n-ink)!important}
 @P body #bottom-nav .nav-item[aria-current="page"] .nav-lb{font-weight:700!important}
 
@@ -412,3 +412,14 @@
 /* logo large (Awasr) : pastille arrondie plutôt que ronde, le mot entier lisible */
 @P #home .om-pl.wd{width:64px!important;height:34px!important;border-radius:12px}
 @P #home .om-pl.wd > img{inset:7px 8px;width:calc(100% - 16px);height:calc(100% - 14px)}
+
+/* ---------- barre d'onglets façon iPhone (20.1.1.52) : capsule à plat, une pastille teintée glisse sous l'onglet actif ---------- */
+@P body #bottom-nav .nav-ind{display:block!important;top:6px!important;bottom:6px!important;height:auto!important;border-radius:28px!important;border:0!important;box-shadow:none!important;background:var(--n-soft2)!important;background-image:none!important;z-index:0}
+@P body #bottom-nav .nav-ind.ready{transition:transform .55s cubic-bezier(.34,1.35,.5,1),width .4s cubic-bezier(.2,.9,.2,1),opacity .25s!important}
+@P body #bottom-nav .nav-item{z-index:1}
+@P body #bottom-nav .nav-item .nav-ic{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+@P body #bottom-nav .nav-item[aria-current="page"] .nav-ic{transform:translateY(-1px) scale(1.08)}
+@media (prefers-reduced-motion:reduce){
+  @P body #bottom-nav .nav-ind.ready{transition:none!important}
+  @P body #bottom-nav .nav-item .nav-ic{transition:none!important}
+}

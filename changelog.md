@@ -1,3 +1,7 @@
+# 20.1.1.52 — Barre d'onglets du bas refaite (19/12/2026)
+
+- Mêmes onglets, nouvelle apparence façon iPhone : capsule arrondie (rayon 34) en verre flou, sans séparateurs, une pastille teintée qui glisse sous l'onglet actif (ressort ; mouvement réduit : elle saute), icône active légèrement agrandie. À plat, sans ombre ni reflet. Test : `nav-ios.test.mjs`.
+
 # 20.1.1.51 — Logos officiels Awasr, Omantel et Orange (19/12/2026)
 
 - Logos fournis par le propriétaire : Awasr (PNG large 360 × 88, remplace l'ancienne icône carrée), Omantel (SVG, PNG régénéré à partir du SVG), Orange (SVG blanc sur carré orange, `assets/logos/om-orange.svg` + `.png`), utilisés par les services (Orange Money), les factures et l'accueil. Fichiers copiés tels quels, jamais redessinés.
