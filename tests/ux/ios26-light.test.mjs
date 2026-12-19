@@ -86,7 +86,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, nav: getComputedStyle(document.querySelector('#bottom-nav')).backgroundColor,
       dock: getComputedStyle(document.querySelector('#bottom-nav .nav-dock')).borderRadius, act: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).color,
       d: [...document.querySelectorAll('#crypto .mq-coin-logo img.mq-kl-d')].map(i => getComputedStyle(i).display), l: [...document.querySelectorAll('#crypto .mq-coin-logo img.mq-kl-l')].map(i => getComputedStyle(i).display) }));
-    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(6, 5, 26)'); assert.equal(r.nav, 'rgba(0, 0, 0, 0)');   /* 20.1.1.34 : noir iOS #000 (bleu nuit #070A13 en 20.1.1.18) ; barre d'onglets flottante */ assert.ok(parseFloat(r.dock) >= 24, 'arrondi ' + r.dock); assert.equal(r.act, 'rgb(154, 139, 255)');   /* 20.1.1.36 : indigo clair #8F84FF, sans pastille */
+    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(6, 5, 26)'); assert.equal(r.nav, 'rgba(0, 0, 0, 0)');   /* 20.1.1.34 : noir iOS #000 (bleu nuit #070A13 en 20.1.1.18) ; barre d'onglets flottante */ assert.ok(parseFloat(r.dock) >= 24, 'arrondi ' + r.dock); assert.equal(r.act, 'rgb(255, 255, 255)');   /* 20.1.1.36 : indigo clair #8F84FF, sans pastille */
     assert.ok(r.d.length >= 3 && r.d.every(x => x === 'block') && r.l.every(x => x === 'none'));
   });
   await ctx.close();

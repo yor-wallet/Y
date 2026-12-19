@@ -1,3 +1,7 @@
+# 20.1.1.53 — Barre du bas à la forme de la maquette « Telco Wallet » (19/12/2026)
+
+- Capsule entièrement ronde et lentille translucide (en sombre : blanc 16 % avec filet, libellé actif blanc ; en clair : teinte indigo), comme la barre de la maquette fournie. Pas d'ombre ni de reflet (consigne du propriétaire). Le reste de la maquette « Amvora Pay » n'est pas repris : en attente de ses instructions.
+
 # 20.1.1.52 — Barre d'onglets du bas refaite (19/12/2026)
 
 - Mêmes onglets, nouvelle apparence façon iPhone : capsule arrondie (rayon 34) en verre flou, sans séparateurs, une pastille teintée qui glisse sous l'onglet actif (ressort ; mouvement réduit : elle saute), icône active légèrement agrandie. À plat, sans ombre ni reflet. Test : `nav-ios.test.mjs`.

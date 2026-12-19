@@ -423,3 +423,8 @@
   @P body #bottom-nav .nav-ind.ready{transition:none!important}
   @P body #bottom-nav .nav-item .nav-ic{transition:none!important}
 }
+
+/* ---------- barre du bas, forme de la maquette « Telco Wallet » (20.1.1.53) : capsule entièrement ronde, lentille translucide ---------- */
+@P body #bottom-nav .nav-dock,@P body #bottom-nav .nav-ind,@P body #bottom-nav .nav-item{border-radius:99px!important}
+@D body #bottom-nav .nav-ind{box-sizing:border-box;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.24)!important}
+@D body #bottom-nav .nav-item[aria-current="page"]{color:#fff!important}

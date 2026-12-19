@@ -155,7 +155,7 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     assert.equal(r.theme, 'dark');
     assert.equal(r.bg, 'rgb(6, 5, 26)');          /* 20.1.1.34 (OMPay) : noir iOS (20.1.1.18 : bleu nuit #070A13) */
     assert.equal(r.col, 'rgb(245, 244, 255)');   /* 20.1.1.34 : texte #F5F5F7 */
-    assert.equal(r.tileInk, 'rgb(154, 139, 255)');   /* 20.1.1.36 (OMPay) : onglet actif = texte indigo clair, sans pastille */   /* 20.1.1.16 : onglet actif blanc sur pastille rouge (demande du propriétaire) */          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
+    assert.equal(r.tileInk, 'rgb(255, 255, 255)');   /* 20.1.1.36 (OMPay) : onglet actif = texte indigo clair, sans pastille */   /* 20.1.1.16 : onglet actif blanc sur pastille rouge (demande du propriétaire) */          /* 19.1.0 board 04: the current tab is chartreuse, no pill under it */
     assert.equal(r.actBg, 'rgba(108, 92, 255, 0.18)');   /* 20.1.1.40 : teinte violet-bleu de la maquette ; 20.1.1.34 : indigo */                           /* 20.1.1.18 : boutons ronds en teinte cobalt (20.1.1.7 : gris système Apple) */
     assert.equal(r.tileBg, 'none');
     assert.equal(r.meta, '#06051A');   /* 20.1.1.36 : barre d'état = fond de page */
