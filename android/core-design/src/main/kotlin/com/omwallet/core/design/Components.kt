@@ -384,6 +384,7 @@ object OmIcons {
     val Shield = R.drawable.ic_om_shield; val Share = R.drawable.ic_om_share; val Refresh = R.drawable.ic_om_refresh; val Close = R.drawable.ic_om_close
     val Menu = R.drawable.ic_om_menu
     val Logout = R.drawable.ic_om_logout; val Mail = R.drawable.ic_om_mail; val Lock = R.drawable.ic_om_lock; val Globe = R.drawable.ic_om_globe
+    val Bell = R.drawable.ic_om_bell
 }
 
 @Composable

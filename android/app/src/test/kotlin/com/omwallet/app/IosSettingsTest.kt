@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
@@ -35,13 +36,13 @@ class IosSettingsFrTest : ScreenTestBase() {
         waitText("Admin Control"); waitText("Masquer les soldes"); waitText("Langue"); waitText("Devise d’affichage")
         shot("ios_account")
         val hidden0 = runBlocking { g.prefs.prefs.first().hideBalance }
-        val sw = compose.onNode(switchRow)
+        val sw = compose.onAllNodes(switchRow).onFirst()
         if (hidden0) sw.assertIsOn() else sw.assertIsOff()
         sw.performClick()
         compose.waitUntil(10_000) { runBlocking { g.prefs.prefs.first().hideBalance } == !hidden0 }      /* the preference is written asynchronously (DataStore) */
         idle(300)
         assertEquals("the whole row toggles the setting", !hidden0, runBlocking { g.prefs.prefs.first().hideBalance })
-        if (!hidden0) compose.onNode(switchRow).assertIsOn() else compose.onNode(switchRow).assertIsOff()
+        if (!hidden0) compose.onAllNodes(switchRow).onFirst().assertIsOn() else compose.onAllNodes(switchRow).onFirst().assertIsOff()
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).onLast().performScrollToNode(hasText("Se déconnecter"))
         waitText("Se déconnecter"); shot("ios_account_bottom")
         click("Langue"); waitText("Français"); waitText("✓"); shot("ios_account_language")

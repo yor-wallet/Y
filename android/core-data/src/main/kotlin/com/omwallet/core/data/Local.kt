@@ -21,6 +21,7 @@ import com.omwallet.core.network.OmJson
 import com.omwallet.core.network.Session
 import com.omwallet.core.security.SecretStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /* ============================================================
@@ -73,6 +74,10 @@ class PrefsStore(private val store: DataStore<Preferences>) {
     }
     suspend fun setHidden(v: Boolean) { store.edit { it[HIDE] = v } }
     suspend fun setCurrency(c: DisplayCurrency) { store.edit { it[CUR] = c.name } }
+    /* last status seen per transaction ("id|status"), kept so a status change is told once: the worker compares the server's list with this */
+    private val SEEN = stringSetPreferencesKey("seen_tx")
+    suspend fun seenTx(): Map<String, String> = store.data.map { p -> (p[SEEN] ?: emptySet()).mapNotNull { e -> e.split('|', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap() }.first()
+    suspend fun setSeenTx(m: Map<String, String>) { store.edit { it[SEEN] = m.entries.take(300).map { e -> e.key + "|" + e.value }.toSet() } }
     suspend fun toggleFavorite(sym: String) { store.edit { val cur = it[FAV] ?: setOf("BTC", "ETH", "USDT"); it[FAV] = if (sym in cur) cur - sym else cur + sym } }
 }
 

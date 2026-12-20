@@ -122,6 +122,11 @@ fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: Padding
                 }
                 IosRow(stringResource(R.string.acc_hide), icon = OmIcons.Eye, tile = IosColors.Red, divider = true,
                     checked = prefs.hideBalance, onCheckedChange = { v -> scope.launch { g.prefs.setHidden(v) } })
+                var lockOn by remember { mutableStateOf(AppPrefs.lockOn(ctx)) }
+                IosRow(stringResource(R.string.lock_row), icon = OmIcons.Lock, tile = IosColors.Green, divider = true, checked = lockOn, onCheckedChange = { v ->
+                    if (v && !AppLock.available(ctx)) android.widget.Toast.makeText(ctx, ctx.getString(R.string.lock_none), android.widget.Toast.LENGTH_LONG).show()
+                    else { AppPrefs.setLock(ctx, v); lockOn = v }
+                })
                 if (isAdmin) IosRow(stringResource(R.string.acc_admin), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, divider = true, onClick = onAdmin)
             }
         }

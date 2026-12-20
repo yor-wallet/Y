@@ -1,6 +1,6 @@
 # OM Wallet — application Android native
 
-Kotlin 2.1 · Jetpack Compose (Material 3, design « Noir & Jaune » (Liv X, Binance)) · min SDK 26, cible SDK 35 · version 15.3.0 (code 150300).
+Kotlin 2.1 · Jetpack Compose (Material 3, design « Noir & Jaune » (Liv X, Binance)) · min SDK 26, cible SDK 35 · version 15.4.0 (code 150400).
 Même serveur que l'application web (Supabase `gebjmguoauvutiqvoswl`) : le serveur reste la seule autorité pour les soldes, les statuts
 et les rôles. L'application n'invente aucune donnée : sans réponse, elle affiche « — » et l'état de la connexion.
 
@@ -48,6 +48,24 @@ UI Compose ──► ViewModel (UiState en StateFlow) ──► Repositories ─
   Jamais les données financières, jamais le serveur.
 - **Arabe :** mise en page de droite à gauche ; montants, signes et prix restent de gauche à droite (isolats Unicode), icônes
   directionnelles en miroir.
+
+## 15.4.0 — l'application autonome sur le téléphone
+
+Même serveur, mêmes règles ; ce qui s'ajoute sur l'appareil :
+
+- **Qui voit quoi.** Un utilisateur ordinaire ne voit que le portefeuille crypto, les Marchés, le Spot, l'échange, le dépôt / retrait / envoi crypto et son activité.
+  Le **transfert de crédit Oman** n'existe que dans l'écran administrateur (onglet « Crédit »), lui-même absent pour tout compte que le serveur ne confirme pas
+  administrateur (`is_admin()`), et le serveur refuse `admin_topup_send` à tout autre compte. Aucune confirmation n'est affichée sans réponse du serveur ; la clé
+  d'idempotence est conservée quand la réponse est perdue : un second appui ne peut pas envoyer deux fois.
+- **Connexion Google** (Credential Manager). L'application donne un jeton Google au serveur (Supabase `grant_type=id_token`), qui seul ouvre le compte.
+  Le bouton n'apparaît que si l'identifiant client OAuth « Application Web » est fourni au build (`-PgoogleWebClientId=…` ou la variable `GOOGLE_WEB_CLIENT_ID`)
+  **et** si le fournisseur Google est activé dans Supabase (Authentication → Providers → Google, même identifiant). Sans cela : pas de bouton, pas de faux bouton.
+- **Notifications de résultat** (Android 13+ : permission demandée une seule fois, en contexte, après la première connexion). Un contrôle périodique (WorkManager,
+  ~15 min, réseau requis) compare les transactions de la personne avec le dernier état vu et annonce « confirmée » / « refusée ». **Ce n'est pas une notification
+  push** (il faudrait un projet Firebase) : le résultat peut arriver jusqu'à ~15 min plus tard, et aussitôt quand l'application est ouverte. Les montants sont masqués sur l'écran verrouillé.
+- **Localisation approximative** : demandée seulement quand la personne touche « Utiliser ma position » à l'inscription ; sert à choisir le pays sur ce téléphone ; jamais envoyée.
+- **Verrouillage par empreinte ou visage** (réglage du compte, facultatif) : boîte de dialogue du système (l'application ne voit jamais une empreinte ni un visage) ; se referme après 30 s en arrière-plan.
+- Nouveau en base locale : dernier état vu par transaction (préférences de l'appareil), jamais envoyé.
 
 ## Construire
 

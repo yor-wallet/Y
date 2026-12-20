@@ -122,6 +122,22 @@ fun LoginScreen(onSignUp: () -> Unit = {}) {
             )
             Spacer(Modifier.height(14.dp))
             OmPrimaryButton(stringResource(R.string.login_btn), loading = busy) { submit() }
+            if (GoogleSignIn.available) {
+                Text(stringResource(R.string.or_sep), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp))
+                com.omwallet.core.design.OmSecondaryButton(stringResource(R.string.google_btn), enabled = !busy) {
+                    error = null; busy = true
+                    scope.launch {
+                        try {
+                            val t = GoogleSignIn.token(ctx)
+                            if (t != null) { g.auth.signInWithGoogle(t.idToken, t.rawNonce); haptics.confirm() }
+                        }
+                        catch (e: ApiException) { error = e.code; haptics.warn() }
+                        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                        catch (e: Exception) { error = "google"; haptics.warn() }          /* closed sheet, no Google account, no network */
+                        finally { busy = false }
+                    }
+                }
+            }
         }
         Spacer(Modifier.height(20.dp))
         Text(

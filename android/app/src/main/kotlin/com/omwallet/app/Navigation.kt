@@ -99,6 +99,7 @@ fun OmRoot() {
             AuthState.SignedOut -> {
                 /* the opening presentation is shown once, before the first sign-in */
                 val ctx = androidx.compose.ui.platform.LocalContext.current
+                LaunchedEffect(Unit) { TxWatchWorker.cancel(ctx) }          /* nobody is signed in: nothing to watch */
                 var showIntro by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(!OnboardingPrefs.seen(ctx)) }
                 androidx.compose.animation.AnimatedContent(showIntro, transitionSpec = {
                     (fadeIn(OmSprings.fade(320)) + androidx.compose.animation.scaleIn(initialScale = 0.94f)) togetherWith (fadeOut(OmSprings.fade(220)) + androidx.compose.animation.scaleOut(targetScale = 1.04f))
@@ -110,7 +111,7 @@ fun OmRoot() {
             }
             is AuthState.SignedIn -> {
                 LaunchedEffect(a.profile.uid) { g.wallet.loadMirror(a.profile.uid); g.wallet.refresh(a.profile.uid) }
-                MainNav(a.isAdmin)
+                LockGate { NotifyGate { MainNav(a.isAdmin) } }
             }
         }
     }

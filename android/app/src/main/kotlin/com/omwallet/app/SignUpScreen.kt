@@ -88,6 +88,18 @@ fun SignUpScreen(onBack: () -> Unit) {
     var sentTo by rememberSaveable { mutableStateOf<String?>(null) }
     var pickCountry by rememberSaveable { mutableStateOf(false) }
     val country = Countries.of(iso)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var locating by rememberSaveable { mutableStateOf(false) }
+    var locFailed by rememberSaveable { mutableStateOf(false) }
+    fun locate() {
+        locating = true; locFailed = false
+        scope.launch {
+            val found = LocationCountry.iso(ctx)
+            if (found != null && Countries.all.any { it.iso == found }) iso = found else locFailed = true
+            locating = false
+        }
+    }
+    val locPermission = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok -> if (ok) locate() else locFailed = true }
     val fullPhone = Validation.signupPhone(country.dial, phone)
     val emailErr = if (tried && !Validation.emailOk(email)) stringResource(R.string.login_e_email) else null
     val phoneErr = if (tried && fullPhone == null) stringResource(R.string.signup_e_phone) else null
@@ -163,6 +175,9 @@ fun SignUpScreen(onBack: () -> Unit) {
                 }
             }
             FieldError(phoneErr)
+            Text(stringResource(R.string.loc_use), style = MaterialTheme.typography.titleSmall, color = OmColors.Blue600,
+                modifier = Modifier.padding(top = 6.dp).pressable { if (!locating) { if (LocationCountry.granted(ctx)) locate() else locPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) } }.padding(vertical = 6.dp).testTag("signup_locate"))
+            Text(if (locFailed) stringResource(R.string.loc_fail) else stringResource(R.string.loc_hint), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
             if (phoneErr == null) Text(stringResource(R.string.signup_phone_hint), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(

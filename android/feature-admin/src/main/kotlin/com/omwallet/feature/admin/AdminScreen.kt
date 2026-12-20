@@ -155,8 +155,9 @@ fun AdminScreen(onBack: () -> Unit) {
         if (!vm.isAdmin) { item { EmptyState(stringResource(R.string.adm_forbidden), "", Modifier.padding(16.dp)) }; return@LazyColumn }
         item {
             Tabs(listOf(stringResource(R.string.adm_tab_internal) + count(s.internal.count { it.id !in s.processed }), stringResource(R.string.adm_tab_crypto) + count(s.crypto.size),
-                stringResource(R.string.adm_tab_bank) + count(s.bank.size), stringResource(R.string.adm_tab_trust)), tab) { tab = it }
+                stringResource(R.string.adm_tab_bank) + count(s.bank.size), stringResource(R.string.adm_tab_trust), stringResource(R.string.adm_tab_topup)), tab) { tab = it }
         }
+        if (tab == 4) { item { TopupPanel() }; return@LazyColumn }          /* the credit transfer does not wait for the list of transactions */
         if (s.loading) { item { SkeletonRows(4, Modifier.padding(horizontal = 20.dp)) }; return@LazyColumn }
         s.error?.let { e -> item { ErrorState(errorText(e), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } }; return@LazyColumn }
         when (tab) {

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -76,6 +78,7 @@ import java.util.Date
 fun errorRes(code: String?): Int = when (code) {
     null, "" -> R.string.e_unknown
     "network" -> R.string.e_uncertain
+    "google" -> R.string.google_fail
     "invalid_credentials", "invalid_grant" -> R.string.e_invalid_credentials
     "email_not_confirmed" -> R.string.e_email_not_confirmed
     "insufficient_balance", "insufficient_funds" -> R.string.e_insufficient_balance
@@ -255,18 +258,22 @@ fun ltr(s: String) = "\u2066$s\u2069"
 @Composable
 fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(50)).background(OmColors.Sky100).padding(4.dp)) {
-        val w = maxWidth / labels.size
+        /* up to four tabs share the width; with more (the administrator's five), each keeps a readable width and the row slides sideways */
+        val w = maxOf(maxWidth / labels.size, if (labels.size > 4) 96.dp else 0.dp)
         val x by animateDpAsState(w * selected, OmSprings.standard(), label = "tab")
-        Box(Modifier.offset(x = x).width(w).height(36.dp).clip(RoundedCornerShape(50)).background(OmColors.SurfaceBright))
-        Row(Modifier.fillMaxWidth().height(36.dp)) {
-            labels.forEachIndexed { i, l ->
-                Box(Modifier.weight(1f).fillMaxHeight().pressable(role = Role.Tab) { onSelect(i) }, contentAlignment = Alignment.Center) {
-                    Text(l, style = MaterialTheme.typography.labelLarge, color = if (i == selected) OmColors.Blue600 else OmColors.InkSecondary)
+        Box(Modifier.fillMaxWidth().androidx_hscroll()) {
+            Box(Modifier.offset(x = x).width(w).height(36.dp).clip(RoundedCornerShape(50)).background(OmColors.SurfaceBright))
+            Row(Modifier.width(w * labels.size).height(36.dp)) {
+                labels.forEachIndexed { i, l ->
+                    Box(Modifier.weight(1f).fillMaxHeight().pressable(role = Role.Tab) { onSelect(i) }, contentAlignment = Alignment.Center) {
+                        Text(l, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, color = if (i == selected) OmColors.Blue600 else OmColors.InkSecondary)
+                    }
                 }
             }
         }
     }
 }
+private fun Modifier.androidx_hscroll(): Modifier = composed { this.horizontalScroll(androidx.compose.foundation.rememberScrollState()) }
 
 /* The real last-24 h curve of an asset (Binance, 15 min candles), loaded once per asset; nothing is drawn until it arrives. */
 @androidx.compose.runtime.Composable

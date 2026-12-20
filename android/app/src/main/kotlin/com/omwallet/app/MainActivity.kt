@@ -43,6 +43,7 @@ class MainActivity : AppCompatActivity() {
                 try {
                     while (true) {
                         if (g.auth.state.value is AuthState.SignedIn) g.auth.userId?.let { g.wallet.refresh(it) }
+                        if (g.auth.state.value is AuthState.SignedIn && !g.wallet.state.value.offline) g.prefs.setSeenTx(com.omwallet.core.data.TxChanges.snapshot(g.wallet.state.value.transactions))
                         /* near real time: every 5 s while a sending or withdrawal is in progress, every 20 s otherwise */
                         val busy = g.wallet.state.value.transactions.any { com.omwallet.core.data.Status.tx(it).let { s -> s == com.omwallet.core.data.Stage.Pending || s == com.omwallet.core.data.Stage.Approved } }
                         delay(if (busy) 5_000 else 20_000)

@@ -113,3 +113,13 @@ object Countries {
     )
     fun of(iso: String) = all.firstOrNull { it.iso == iso } ?: all.first()
 }
+
+/* Which transactions changed to a final state since the last look? Only a final state (Done / Failed / Cancelled), whether the operation was already known as pending or appears new (a credit posted by the administrator).
+   The very first look (nothing seen yet) tells nothing — it only records — so installing the app never floods the phone with old operations. */
+object TxChanges {
+    fun finished(seen: Map<String, String>, now: List<Tx>): List<Tx> {
+        if (seen.isEmpty()) return emptyList()
+        return now.filter { t -> seen[t.id] != t.status && Status.tx(t).let { it == Stage.Done || it == Stage.Failed || it == Stage.Cancelled } }
+    }
+    fun snapshot(now: List<Tx>): Map<String, String> = now.take(300).associate { it.id to it.status }
+}

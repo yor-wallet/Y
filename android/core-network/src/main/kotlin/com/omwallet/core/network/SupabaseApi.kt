@@ -76,6 +76,8 @@ class SupabaseApi(
     /* ---------- auth (GoTrue) ---------- */
     suspend fun signIn(email: String, password: String): Session = auth("password", buildJsonObject { put("email", email); put("password", password) })
     suspend fun refresh(refreshToken: String): Session = auth("refresh_token", buildJsonObject { put("refresh_token", refreshToken) })
+    /* Google sign-in: the ID token comes from the phone (Credential Manager); the server checks it and opens the account. [nonce] is the raw value whose SHA-256 was given to Google. */
+    suspend fun signInWithGoogle(idToken: String, nonce: String?): Session = auth("id_token", buildJsonObject { put("provider", "google"); put("id_token", idToken); if (nonce != null) put("nonce", nonce) })
 
     /* Account creation (GoTrue /signup), same data as the web app. The server trigger handle_new_user creates the profile, the OMR
        account and the crypto wallets, and refuses a sign-up without a valid phone. Returns the session when the project signs the

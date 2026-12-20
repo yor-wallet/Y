@@ -79,6 +79,7 @@ abstract class ScreenTestBase {
         val prefs = PrefsStore(PreferenceDataStoreFactory.create { File(ctx.filesDir, "prefs-${UUID.randomUUID()}.preferences_pb") })
         g = OmGraph(ctx, api, MarketApi(api.http, "$base/api/v3", "ws://127.0.0.1:9/none?streams="), secrets, OmDatabase.inMemory(ctx), prefs)
         OmGraph.install(g)
+        AppPrefs.markNotifyAsked(ctx)                       /* the one-time notification prompt has its own test (PhoneFlowTest) */
         runBlocking { g.auth.restore(); if (signedIn) g.wallet.refresh("u-1") }
     }
     @After fun tearDown() { g.market.stop(); marketScope.cancel(); server.shutdown() }
@@ -401,6 +402,27 @@ class ScreensFrTest : ScreenTestBase() {
         waitText("Trust Wallet (WalletConnect v2)")
         assertTrue(!has("Connecter"))
         shot("14_admin_trust")
+    }
+
+    @Test fun admin_credit_transfer_checks_then_sends_once_and_shows_only_what_the_server_answers() {
+        inApp { AdminScreen {} }
+        waitText("Amina Al Balushi → Sara Khalid")
+        compose.onAllNodesWithText("Crédit").onLast().performScrollTo().performClick()           /* the fifth tab is reached by sliding the tab row */
+        waitText("Transfert de crédit Oman")
+        click("Vérifier")                                                  /* empty form: nothing is sent, the fields say what is wrong */
+        waitText("Entrez un numéro omanais valide.")
+        assertEquals(0, backend.called("admin_topup_send"))
+        type("Numéro de téléphone (8 chiffres)", "99887766")
+        type("Montant (OMR)", "5")
+        click("Vérifier")
+        waitText("5.000 OMR", substring = true)
+        shot("15_admin_topup_review")
+        assertEquals(0, backend.called("admin_topup_send"))                /* the review is not a sending */
+        click("Envoyer maintenant")
+        waitText("Crédit envoyé")
+        assertEquals(1, backend.called("admin_topup_send"))
+        assertTrue(has("TID TID778899") && has("Référence OMT0001"))        /* only what the server answered */
+        shot("16_admin_topup_done")
     }
 }
 

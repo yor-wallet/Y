@@ -1,0 +1,54 @@
+package com.omwallet.app
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import com.omwallet.core.design.OmTheme
+
+/* The one-time notification prompt after the first sign-in (Android 13+), the lock row and the hidden Google button. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [33], qualifiers = "fr-rFR-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
+class PhoneFlowTest : ScreenTestBase() {
+    private val ctx get() = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test fun the_notification_prompt_comes_once_in_context_and_later_leaves_the_app_usable() {
+        ctx.getSharedPreferences("om_app", Context.MODE_PRIVATE).edit().clear().commit()
+        compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
+        waitText("Restez informé")
+        assertTrue(has("Activer les notifications") && has("Plus tard"))
+        shot("40_notify_prompt")
+        click("Plus tard")
+        waitText("SOLDE TOTAL")                                      /* the app opens, nothing was forced */
+        assertTrue(AppPrefs.notifyAsked(ctx))
+    }
+
+    @Test fun without_a_google_client_id_the_sign_in_has_no_google_button() {
+        runBlocking { g.auth.signOut() }
+        OnboardingPrefs.markSeen(ctx)
+        compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
+        waitText("Bon retour parmi nous")
+        assertFalse(has("Continuer avec Google"))
+    }
+
+    @Test fun the_account_has_the_fingerprint_lock_row_and_it_follows_what_the_phone_can_do() {
+        compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
+        waitText("SOLDE TOTAL")
+        compose.onNodeWithTag("home_account").performClick()
+        waitText("Verrouiller par empreinte ou visage")
+        click("Verrouiller par empreinte ou visage")
+        idle(600)
+        /* the switch turns the lock on only when the phone really has a fingerprint / face / screen lock to ask */
+        org.junit.Assert.assertEquals(AppLock.available(ctx), AppPrefs.lockOn(ctx))
+    }
+}
