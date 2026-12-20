@@ -380,7 +380,3 @@ html:root body .rv-auth .rv-lang button[aria-pressed="true"]{background:transpar
 
 /* 20.9.8 : icônes dessinées à la place des symboles texte (✓ ↗ ↘) */
 .omx-tag .ic,.lt-chg .ic{vertical-align:-.15em}
-.wd-bn{margin:12px 2px 0;font:500 13px/19px var(--font);color:var(--om-text)}
-.wd-bn>b{display:block;margin:0 0 6px;font:700 14px/19px var(--font)}
-.wd-bn ol{margin:0 0 8px;padding-inline-start:20px}
-.wd-bn li{margin:0 0 4px}

@@ -1,3 +1,9 @@
+# 20.1.1.56 — Retrait « Binance » : un simple bouton, sans explications (20/12/2026)
+
+- Page des retraits : un bouton « Binance » (son nom seulement) ouvre le retrait crypto ; l'écran porte le titre « Binance » et la vérification indique « Binance » comme destination.
+- Retirés : le choix « Autre portefeuille / Binance » dans le formulaire, le guide en trois étapes et l'avertissement ajoutés en 20.1.1.55 (textes et styles).
+- Test : `withdraw-binance.test.mjs` (fr, en, ar) réécrit ; vérifié rouge quand le titre ne change pas.
+
 # 20.1.1.55 — Retrait crypto vers Binance ; application Android native au lien de téléchargement (20/12/2026)
 
 - Retrait > Crypto : choix de la destination « Autre portefeuille » / « Binance ». Avec Binance : guide en trois étapes (Portefeuille > Dépôt dans Binance, même crypto, MÊME réseau, adresse et tag à copier) et avertissement ; la vérification affiche « Destination : Binance ». Aucun lien avec Binance : l'adresse n'est pas vérifiée auprès d'eux et la demande suit le circuit habituel (code, mise de côté, confirmation par l'administrateur). Même option dans l'application Android 15.4.1.
