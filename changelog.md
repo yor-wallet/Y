@@ -1,3 +1,9 @@
+# 20.1.1.55 — Retrait crypto vers Binance ; application Android native au lien de téléchargement (20/12/2026)
+
+- Retrait > Crypto : choix de la destination « Autre portefeuille » / « Binance ». Avec Binance : guide en trois étapes (Portefeuille > Dépôt dans Binance, même crypto, MÊME réseau, adresse et tag à copier) et avertissement ; la vérification affiche « Destination : Binance ». Aucun lien avec Binance : l'adresse n'est pas vérifiée auprès d'eux et la demande suit le circuit habituel (code, mise de côté, confirmation par l'administrateur). Même option dans l'application Android 15.4.1.
+- `downloads/amvora.apk` = application Android native 15.4.1 (`com.omwallet.android`, signée avec la clé de publication, schéma v2). L'ancien habillage du site (`app.amvora.wallet`) est conservé sous `downloads/amvora-web.apk`.
+- Test : `withdraw-binance.test.mjs` (fr, en, ar).
+
 # 20.1.1.54 — Icônes manquantes de la maquette « Amvora Pay » (19/12/2026)
 
 - 11 icônes ajoutées à la bibliothèque (`icon()`) : éclair, facture, clé, puce, wifi, image, soleil, lune, lecture, flèche haut, flèche bas. Même tracé 24 × 24 au trait que les autres.

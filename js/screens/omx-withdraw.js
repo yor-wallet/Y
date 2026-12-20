@@ -78,8 +78,11 @@ Object.assign(TR.ar, {
 });
 
 /* 19.2.0 — first crypto withdrawal of a new account: held, identity check first (the person is always told, here and by e-mail) */
+Object.assign(TR.en, { 'wd.dest':'Destination','wd.dest.ext':'Other wallet','wd.dest.bn':'Binance','wd.bn.t':'Withdraw to your Binance account','wd.bn.1':'In Binance: Wallet, then Deposit. Pick the same coin as here.','wd.bn.2':'Pick the SAME network as the one chosen below.','wd.bn.3':'Copy the deposit address (and the tag or memo if Binance shows one) and paste them here.','wd.bn.warn':'A different network can lose the funds for good. The address is not checked with Binance.' });
 Object.assign(TR.en, { 'wd.hold.t':'Confirm your identity first','wd.hold.d':'For your security, withdrawing crypto to another platform requires your identity to be confirmed. Your balance is intact and nothing was withdrawn. The verification opens on {t}. We also sent you an e-mail.','wd.hold.go':'Go to verification','wd.hold.banner':'Verification opens on {t}' });
+Object.assign(TR.fr, { 'wd.dest':'Destination','wd.dest.ext':'Autre portefeuille','wd.dest.bn':'Binance','wd.bn.t':'Retirer vers votre compte Binance','wd.bn.1':'Dans Binance : Portefeuille, puis Dépôt. Choisissez la même crypto qu’ici.','wd.bn.2':'Choisissez le MÊME réseau que celui sélectionné ci-dessous.','wd.bn.3':'Copiez l’adresse de dépôt (et le tag ou mémo si Binance en affiche un), puis collez-les ici.','wd.bn.warn':'Un autre réseau peut faire perdre les fonds définitivement. L’adresse n’est pas vérifiée auprès de Binance.' });
 Object.assign(TR.fr, { 'wd.hold.t':'Confirmez d’abord votre identité','wd.hold.d':'Pour votre sécurité, un retrait de crypto vers une autre plateforme exige la confirmation de votre identité. Votre solde est intact et rien n’a été retiré. La vérification s’ouvre le {t}. Nous vous avons aussi envoyé un e-mail.','wd.hold.go':'Aller à la vérification','wd.hold.banner':'La vérification s’ouvre le {t}' });
+Object.assign(TR.ar, { 'wd.dest':'الوجهة','wd.dest.ext':'محفظة أخرى','wd.dest.bn':'Binance','wd.bn.t':'السحب إلى حسابك في Binance','wd.bn.1':'في Binance: المحفظة ثم إيداع. اختر العملة نفسها المختارة هنا.','wd.bn.2':'اختر الشبكة نفسها المختارة أدناه.','wd.bn.3':'انسخ عنوان الإيداع (والوسم أو الملاحظة إن عرضها Binance) والصقهما هنا.','wd.bn.warn':'اختلاف الشبكة قد يؤدي إلى فقدان الأموال نهائياً. لا يتم التحقق من العنوان لدى Binance.' });
 Object.assign(TR.ar, { 'wd.hold.t':'أكّد هويتك أولاً','wd.hold.d':'لأمانك، يتطلب سحب العملات الرقمية إلى منصة أخرى تأكيد هويتك. رصيدك سليم ولم يُسحب شيء. يُفتح التحقق في {t}. أرسلنا لك أيضاً رسالة بريد إلكتروني.','wd.hold.go':'الانتقال إلى التحقق','wd.hold.banner':'يُفتح التحقق في {t}' });
 
 const OMXWithdraw = (() => {
@@ -213,6 +216,9 @@ const OMXWithdraw = (() => {
         : S.crypto.kyc_required ? '<p class="omx-warn">' + icon('shield', 18) + escapeHtml(t('wd.e.kyc_required')) + ' <button type="button" class="omx-retry" data-nav="verify">' + escapeHtml(t('wd.hold.go')) + '</button></p>' : '') +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('wd.pickAsset')) + '</h2></div><div class="omx-grid">' +
         list.map(a => '<button type="button" class="omx-pick' + (a.sym === f.asset ? ' on' : '') + '" data-wd-asset="' + a.sym + '" aria-pressed="' + (a.sym === f.asset) + '">' + omxLogo(a.sym, 34) + '<b>' + a.sym + '</b><small class="ltr">' + escapeHtml(omxQty(a.avail, a.sym)) + '</small></button>').join('') + '</div></section>' +
+      '<section class="omx-card omx-sec wd-dest"><div class="omx-sh"><h2>' + escapeHtml(t('wd.dest')) + '</h2></div><div class="omx-grid">' +
+        ['ext', 'bn'].map(k => '<button type="button" class="omx-pick' + ((f.dest === 'bn') === (k === 'bn') ? ' on' : '') + '" data-wd-dest="' + k + '" aria-pressed="' + ((f.dest === 'bn') === (k === 'bn')) + '"><b>' + escapeHtml(t('wd.dest.' + k)) + '</b></button>').join('') + '</div>' +
+        (f.dest === 'bn' ? '<div class="wd-bn" id="wd-bn"><b>' + escapeHtml(t('wd.bn.t')) + '</b><ol class="wd-hint"><li>' + escapeHtml(t('wd.bn.1')) + '</li><li>' + escapeHtml(t('wd.bn.2')) + '</li><li>' + escapeHtml(t('wd.bn.3')) + '</li></ol><p class="omx-warn sm">' + icon('warn', 16) + escapeHtml(t('wd.bn.warn')) + '</p></div>' : '') + '</section>' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('wd.network')) + '</h2></div>' +
         (n ? '<button type="button" class="omx-net pick sel" data-wd="net">' + omxNetLogo(f.net, 34) + '<span class="omx-nt"><b>' + escapeHtml(n.name) + ' <small>' + escapeHtml(n.std) + '</small></b><small>' + escapeHtml(t('wd.netFee')) + ' ' + escapeHtml(fee > 0 ? omxQty(fee, f.asset) : '0') + '</small></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>'
           : '<button type="button" class="btn btn-secondary btn-block" data-wd="net">' + escapeHtml(t('omx.netPick')) + '</button>') + '<p class="wd-err" id="wc-e-net" role="alert"></p></section>' +
@@ -239,7 +245,7 @@ const OMXWithdraw = (() => {
     if (!(amt > 0) || !/^\d+(\.\d{0,8})?$/.test(raw)) e.amt = t('wd.err.amount');
     else if (!cur || amt + fee > cur.avail + 1e-12) e.amt = t('wd.err.funds');
     if (show) ['net', 'addr', 'memo', 'amt'].forEach(k => { const el = document.getElementById('wc-e-' + k); if (el) el.textContent = e[k] || ''; });
-    return Object.keys(e).length ? null : { asset: f.asset, net: f.net, addr, memo: n && n.memo && memo ? memo : null, amount: amt, fee, total: amt + fee };
+    return Object.keys(e).length ? null : { asset: f.asset, net: f.net, addr, memo: n && n.memo && memo ? memo : null, amount: amt, fee, total: amt + fee, dest: f.dest === 'bn' ? 'bn' : null };
   }
 
   /* ---------- REVIEW (both kinds) ---------- */
@@ -254,7 +260,7 @@ const OMXWithdraw = (() => {
     } else {
       const n = OMX_NETWORKS[r.d.net], k = OMXMarket.get(r.d.asset);
       body = '<div class="wd-rv-amt ltr">' + omxLogo(r.d.asset, 34) + escapeHtml(omxQty(r.d.amount, r.d.asset)) + '</div>' + (k ? '<p class="wd-rv-usd ltr">≈ ' + escapeHtml(omxUsd(r.d.amount * k.price)) + '</p>' : '') +
-        '<dl class="wd-sum">' + line(t('wd.network'), omxNetLogo(r.d.net, 20) + ' ' + escapeHtml(n.name + ' (' + n.std + ')')) + line(t('wd.address'), '<span class="wd-addr-v">' + escapeHtml(r.d.addr) + '</span>') +
+        '<dl class="wd-sum">' + line(t('wd.network'), omxNetLogo(r.d.net, 20) + ' ' + escapeHtml(n.name + ' (' + n.std + ')')) + line(t('wd.address'), '<span class="wd-addr-v">' + escapeHtml(r.d.addr) + '</span>') + (r.d.dest === 'bn' ? line(t('wd.dest'), 'Binance') : '') +
         (r.d.memo ? line(t('wd.memo'), escapeHtml(r.d.memo)) : '') + line(t('wd.netFee'), escapeHtml(r.d.fee > 0 ? omxQty(r.d.fee, r.d.asset) : '0 ' + r.d.asset)) +
         line(t('wd.final'), escapeHtml(omxQty(r.d.amount, r.d.asset))) + line(t('wd.total'), escapeHtml(omxQty(r.d.total, r.d.asset)), 'tot') + '</dl>';
     }
@@ -448,6 +454,8 @@ const OMXWithdraw = (() => {
       if (o){ const p = o.getAttribute('data-wd-open').split(':'); S.track = { kind: p[0], id: p[1] }; R.go('withdraw-track'); return; }
       const as = e.target.closest && e.target.closest('[data-wd-asset]');
       if (as){ const f = S.form.c; if (f.asset !== as.getAttribute('data-wd-asset')){ S.form.c = { asset: as.getAttribute('data-wd-asset') }; R.go('withdraw-crypto', { force: true }); } return; }
+      const de = e.target.closest && e.target.closest('[data-wd-dest]');
+      if (de){ const f = S.form.c, v = de.getAttribute('data-wd-dest') === 'bn' ? 'bn' : ''; if ((f.dest || '') !== v){ const i = el.querySelector('#wc-addr'), m = el.querySelector('#wc-memo'), am = el.querySelector('#wc-amt'); if (i) f.addr = i.value; if (m) f.memo = m.value; if (am) f.amount = am.value; f.dest = v; R.go('withdraw-crypto', { force: true }); } return; }
       const b = e.target.closest && e.target.closest('[data-wd]'); if (!b) return;
       const a = b.getAttribute('data-wd');
       if (a === 'reload'){ await load(true); R.go(R.current(), { force: true }); }
