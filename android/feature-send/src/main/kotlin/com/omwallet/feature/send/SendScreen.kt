@@ -171,7 +171,7 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
                     /* the check draws itself ONLY when the transfer is really done (confirmed by the administrator) */
                     if ((s.sentStage ?: Stage.Pending) == Stage.Done) Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) { com.omwallet.core.design.SuccessMark(size = 64.dp) }
                     Text(stringResource(R.string.send_done_t), style = MaterialTheme.typography.titleLarge, color = OmColors.Ink)
-                    Text(sent.amount + " → " + sent.to, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink)
+                    com.omwallet.core.design.FromTo(sent.amount, sent.to, MaterialTheme.typography.headlineSmall)
                     sent.reference?.let { Text(stringResource(R.string.detail_reference) + " " + it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary) }
                     StatusSteps(internalSteps(s.sentStage ?: Stage.Pending))
                     if (com.omwallet.core.ui.isInProgress(s.sentStage ?: Stage.Pending)) com.omwallet.core.design.StatusChip(stringResource(R.string.st_internal_pending), com.omwallet.core.design.ChipTone.Pending, animated = true)
@@ -249,7 +249,6 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
                 }
             }
         }
-        item { Text(stringResource(R.string.send_rule), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(horizontal = 20.dp)) }
     }
 
     if (review && found != null && h != null) {

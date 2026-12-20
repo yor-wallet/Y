@@ -7,6 +7,9 @@ import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmPrimaryButton
 import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.GlassCard
+import com.omwallet.core.design.LogoMark
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.Color
@@ -87,24 +90,22 @@ fun LoginScreen(onSignUp: () -> Unit = {}) {
         }
     }
 
-    /* Sign-in from the owner's reference: the glass app icon, the word mark, « Welcome back », one glass card (e-mail and password with
-       their icons, « Forgot your password? », the gradient button), then the sign-up link. */
+    /* 15.5.0 — the site's sign-in: the gradient symbol, the title and its line, the two fields on the page itself (no card), the link to the right,
+       the gradient button, « or » and Google, then the sign-up link. */
     Column(
         Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BrandHero(Modifier.size(300.dp).riseIn(0))
-        Text("OM Wallet", style = MaterialTheme.typography.displaySmall.copy(brush = Brush.verticalGradient(listOf(OmColors.Ink, OmColors.Blue600))), modifier = Modifier.riseIn(1))
-        Spacer(Modifier.height(18.dp))
-        Text(stringResource(R.string.login_title), style = MaterialTheme.typography.headlineMedium, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.riseIn(2))
+        LogoMark(Modifier.align(Alignment.CenterHorizontally).riseIn(0), size = 76.dp)
+        Spacer(Modifier.height(30.dp))
+        Text(stringResource(R.string.login_title), style = MaterialTheme.typography.displaySmall, color = OmColors.Ink, modifier = Modifier.riseIn(1))
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.login_sub), style = MaterialTheme.typography.bodyLarge, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.riseIn(2))
-        Spacer(Modifier.height(24.dp))
-        GlassCard(Modifier.fillMaxWidth(), strong = true, padding = 18.dp, rise = 3) {
+        Text(stringResource(R.string.login_sub), style = MaterialTheme.typography.bodyLarge, color = OmColors.InkSecondary, modifier = Modifier.riseIn(1))
+        Spacer(Modifier.height(26.dp))
+        Column(Modifier.fillMaxWidth().riseIn(2)) {
             OutlinedTextField(
                 email, { email = it.trim(); error = null }, placeholder = { Text(stringResource(R.string.email)) }, singleLine = true, isError = emailErr != null, modifier = Modifier.fillMaxWidth(),
                 leadingIcon = { OmIcon(com.omwallet.core.design.OmIcons.Mail, null, tint = OmColors.InkSecondary) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), shape = RoundedCornerShape(18.dp), colors = colors,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
             )
             FieldError(emailErr)
@@ -113,17 +114,21 @@ fun LoginScreen(onSignUp: () -> Unit = {}) {
                 password, { password = it; error = null }, placeholder = { Text(stringResource(R.string.password)) }, singleLine = true, isError = passErr != null, modifier = Modifier.fillMaxWidth(),
                 leadingIcon = { OmIcon(com.omwallet.core.design.OmIcons.Lock, null, tint = OmColors.InkSecondary) },
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }), shape = RoundedCornerShape(18.dp), colors = colors,
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }), shape = RoundedCornerShape(16.dp), colors = colors,
             )
             FieldError(passErr ?: error?.let { errorText(it) })
             Text(
-                stringResource(R.string.login_forgot), style = MaterialTheme.typography.titleMedium, color = OmColors.Blue600,
-                modifier = Modifier.padding(top = 10.dp).pressable { openUrl(ctx, "https://y.amvora.workers.dev/") }.padding(vertical = 6.dp),
+                stringResource(R.string.login_forgot), style = MaterialTheme.typography.titleSmall, color = OmColors.Blue600,
+                modifier = Modifier.align(Alignment.End).padding(top = 6.dp).pressable { openUrl(ctx, "https://y.amvora.workers.dev/") }.padding(vertical = 8.dp),
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
             OmPrimaryButton(stringResource(R.string.login_btn), loading = busy) { submit() }
             if (GoogleSignIn.available) {
-                Text(stringResource(R.string.or_sep), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp))
+                Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.weight(1f).height(1.dp).background(OmColors.Edge))
+                    Text(stringResource(R.string.or_sep), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
+                    Box(Modifier.weight(1f).height(1.dp).background(OmColors.Edge))
+                }
                 com.omwallet.core.design.OmSecondaryButton(stringResource(R.string.google_btn), enabled = !busy) {
                     error = null; busy = true
                     scope.launch {

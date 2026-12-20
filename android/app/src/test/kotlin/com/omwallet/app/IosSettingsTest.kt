@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onLast
 import com.omwallet.core.design.OmTheme
 import kotlinx.coroutines.flow.first
@@ -31,7 +32,7 @@ class IosSettingsFrTest : ScreenTestBase() {
 
     @Test fun the_account_screen_is_an_ios_settings_list_and_the_row_toggles_its_switch() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
-        waitText("SOLDE TOTAL")
+        waitText("Solde total")
         compose.onNodeWithTag("home_account").performClick()
         waitText("Admin Control"); waitText("Masquer les soldes"); waitText("Langue"); waitText("Devise d’affichage")
         shot("ios_account")
@@ -45,7 +46,9 @@ class IosSettingsFrTest : ScreenTestBase() {
         if (!hidden0) compose.onAllNodes(switchRow).onFirst().assertIsOn() else compose.onAllNodes(switchRow).onFirst().assertIsOff()
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).onLast().performScrollToNode(hasText("Se déconnecter"))
         waitText("Se déconnecter"); shot("ios_account_bottom")
-        click("Langue"); waitText("Français"); waitText("✓"); shot("ios_account_language")
+        click("Langue"); waitText("Français")
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Sélectionné", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }   /* the check mark is an icon with a description */
+        shot("ios_account_language")
     }
 }
 

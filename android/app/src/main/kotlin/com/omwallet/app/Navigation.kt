@@ -143,7 +143,7 @@ fun MainNav(isAdmin: Boolean) {
                 HomeScreen(HomeActions(
                     deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
                     markets = { nav.tab(Tab.Markets.route) }, send = { nav.navigate("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
-                    account = { nav.tab(ACCOUNT) },
+                    account = { nav.tab(ACCOUNT) }, swap = { nav.tab(Tab.Swap.route) },
                 ), pad)
             }
             composable(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, contentPadding = pad) }
@@ -173,63 +173,56 @@ fun MainNav(isAdmin: Boolean) {
     }
 }
 
-/* Bottom bar — 14.8.0 (Noir & Jaune): a near-black bar with a hairline top edge and rounded top corners; Home · Markets ·
-   [Swap: a raised YELLOW circle in the middle, dark glyph on it] · Wallet · Spot. The active tab is yellow (icon + label), the others grey;
-   the touched item springs. Same destinations, same test tags and the same navigation as before: appearance only. */
+/* Bottom bar — 15.5.0, same as the site: a floating capsule dock (flat, 1 dp hairline, no shadow) with the five destinations
+   Home · Markets · Swap · Wallet · Spot; a translucent lens glides (spring) under the active item, whose icon lifts and whose label turns bold.
+   Same destinations, same test tags and the same navigation as before: appearance only. */
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.BottomBar(current: Tab?, onTab: (Tab) -> Unit) {
     val haptics = rememberOmHaptics()
     val reduced = com.omwallet.core.design.LocalOmMotion.current.reduced
-    val top = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
-    val swapLabel = stringResource(Tab.Swap.label)
-    /* 15.1.0 — a small yellow tab hangs from the top edge of the bar over the active destination and glides (spring) to the next one;
-       it fades out on Activity / Account. Drawn only (no layout); it jumps instead of gliding under « remove animations ». */
+    val dock = RoundedCornerShape(50)
     val slot = Tab.entries.indexOf(current).coerceAtLeast(0)
     val glide by androidx.compose.animation.core.animateFloatAsState(slot.toFloat(), if (reduced) androidx.compose.animation.core.snap() else OmSprings.standard(), label = "indicator")
-    val shown by androidx.compose.animation.core.animateFloatAsState(if (current != null && current != Tab.Swap) 1f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "indicator-a")
-    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+    val shown by androidx.compose.animation.core.animateFloatAsState(if (current != null) 1f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "indicator-a")
+    val dark = OmColors.IsDark
+    val lens = if (dark) Color(0x29FFFFFF) else OmColors.AccentSoft2
+    val lensEdge = if (dark) Color(0x3DFFFFFF) else Color.Transparent
+    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(top = 24.dp)
-                .androidx_shadow(top).clip(top).background(OmColors.Nav).border(1.dp, OmColors.Edge, top)
-                .navigationBarsPadding().padding(horizontal = 6.dp).height(64.dp)
-                .androidx_drawIndicator(glide, shown, Tab.entries.size),
+            Modifier.fillMaxWidth().height(66.dp).clip(dock).background(OmColors.Nav).border(1.dp, OmColors.Edge, dock)
+                .padding(horizontal = 6.dp).drawLens(glide, shown, Tab.entries.size, lens, lensEdge),
             horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
         ) {
             Tab.entries.forEach { t ->
-                if (t == Tab.Swap) { Box(Modifier.weight(1f)) ; return@forEach }       /* the raised circle sits above this slot */
                 val on = t == current
-                val pop by androidx.compose.animation.core.animateFloatAsState(if (on && !reduced) 1.08f else 1f, OmSprings.expressive(), label = "pop")
+                val lift by androidx.compose.animation.core.animateFloatAsState(if (on && !reduced) 1f else 0f, OmSprings.expressive(), label = "lift")
+                val color = when { !on -> OmColors.InkTertiary; dark -> OmColors.Ink; else -> OmColors.Blue600 }
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(16.dp)).testTag("tab_" + t.route).semantics { selected = on }
+                    Modifier.weight(1f).fillMaxHeight().clip(dock).testTag("tab_" + t.route).semantics { selected = on }
                         .pressable(role = Role.Tab) { if (!on) haptics.tap(); onTab(t) },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
-                    Box(Modifier.graphicsLayer { scaleX = pop; scaleY = pop }) { OmIcon(t.icon, null, tint = if (on) OmColors.Blue600 else OmColors.InkSecondary, size = 24.dp) }
-                    Text(stringResource(t.label), style = MaterialTheme.typography.labelSmall, color = if (on) OmColors.Blue600 else OmColors.InkSecondary, maxLines = 1)
+                    Box(Modifier.graphicsLayer { val k = 1f + 0.08f * lift; scaleX = k; scaleY = k; translationY = -1.dp.toPx() * lift }) { OmIcon(t.icon, null, tint = color, size = 24.dp) }
+                    Text(stringResource(t.label), style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium)
                 }
             }
         }
-        /* Swap: the raised yellow circle in the middle of the bar, ringed with the bar colour */
-        val onSwap = current == Tab.Swap
-        Box(
-            Modifier.align(Alignment.TopCenter).size(66.dp).shadow(16.dp, CircleShape, ambientColor = Color(0x66FFC800), spotColor = Color(0x99FFC800))
-                .clip(CircleShape).background(OmColors.Nav).padding(5.dp).clip(CircleShape)
-                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(OmColors.GradTop, OmColors.GradMid, OmColors.GradBottom)))
-                .testTag("tab_" + Tab.Swap.route).semantics { selected = onSwap; contentDescription = swapLabel }
-                .pressable(role = Role.Tab) { if (!onSwap) haptics.tap(); onTab(Tab.Swap) },
-            contentAlignment = Alignment.Center,
-        ) { OmIcon(Tab.Swap.icon, null, tint = OmColors.OnAccent, size = 26.dp) }
     }
 }
 
 /** Horizontal centre of the indicator for a (possibly fractional) tab [slot] among [count] tabs in a bar [width] px wide; in a right-to-left layout the tabs are mirrored, so is the indicator. */
 internal fun indicatorX(slot: Float, count: Int, width: Float, rtl: Boolean): Float = (slot + 0.5f) / count * width.let { w -> if (rtl) -w else w } + (if (rtl) width else 0f)
 
-private fun Modifier.androidx_drawIndicator(slot: Float, alpha: Float, count: Int) = this.then(Modifier.androidx_drawBehind {
-    if (alpha <= 0.01f) return@androidx_drawBehind
-    val cx = indicatorX(slot, count, size.width, layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl)
-    drawRoundRect(OmColors.Blue600.copy(alpha = alpha), androidx.compose.ui.geometry.Offset(cx - 14.dp.toPx(), -1.dp.toPx()), androidx.compose.ui.geometry.Size(28.dp.toPx(), 3.5.dp.toPx()), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+/** The gliding lens: a rounded capsule under the active item, drawn only (no layout), so it never moves the items. */
+private fun Modifier.drawLens(slot: Float, alpha: Float, count: Int, fill: Color, edge: Color) = this.then(Modifier.drawBehind {
+    if (alpha <= 0.01f) return@drawBehind
+    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val cx = indicatorX(slot, count, size.width, rtl)
+    val w = size.width / count - 4.dp.toPx()
+    val h = size.height - 12.dp.toPx()
+    val topLeft = androidx.compose.ui.geometry.Offset(cx - w / 2f, (size.height - h) / 2f)
+    val box = androidx.compose.ui.geometry.Size(w, h)
+    val corner = androidx.compose.ui.geometry.CornerRadius(h / 2f)
+    drawRoundRect(fill.copy(alpha = fill.alpha * alpha), topLeft, box, corner)
+    if (edge.alpha > 0f) drawRoundRect(edge.copy(alpha = edge.alpha * alpha), topLeft, box, corner, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
 })
-private fun Modifier.androidx_drawBehind(block: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) = this.then(Modifier.drawBehind(block))
-
-private fun Modifier.androidx_shadow(shape: androidx.compose.ui.graphics.Shape) = this.then(Modifier.shadow(24.dp, shape, ambientColor = Color(0x66000000), spotColor = Color(0x99000000)))

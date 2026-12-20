@@ -76,6 +76,7 @@ import com.omwallet.core.data.UserPrefs
 import com.omwallet.core.design.AssetLogo
 import com.omwallet.core.design.EmptyState
 import com.omwallet.core.design.GlassCard
+import com.omwallet.core.design.OmBrush
 import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
@@ -156,7 +157,7 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
 }
 
 data class HomeActions(val deposit: () -> Unit, val withdraw: () -> Unit, val crypto: () -> Unit, val markets: () -> Unit, val send: () -> Unit,
-                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {})
+                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {})
 
 @Composable
 fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
@@ -174,52 +175,34 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
     OmPullRefresh(refreshing, { scope.launch { refreshing = true; try { holdRefresh { vm.reload() } } finally { refreshing = false } } }) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
-            /* 14.8.0 — Liv X / Binance: header buttons, a small-caps label, the big balance with light decimals, the 24 h change, then
-               round dark actions with yellow icons; a soft yellow light sits behind the balance */
+            /* 15.5.0 — the site's crypto home: the logo between two round buttons, the balance card (gradient, white text), four round
+               actions, then « My assets ». Every figure comes from the server (balances) or the live market (prices, 24 h changes). */
             Column(
-                Modifier.fillMaxWidth()
-                    .drawBehind {
-                        drawRect(Brush.radialGradient(listOf(OmColors.Glow.copy(alpha = 0.26f), OmColors.Glow.copy(alpha = 0.07f), Color.Transparent),
-                            center = androidx.compose.ui.geometry.Offset(size.width / 2f, -size.height * 0.08f), radius = size.width * 0.95f))
-                    }
-                    .statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     HeaderButton(OmIcons.Menu, stringResource(R.string.nav_account), Modifier.testTag("home_account"), actions.account)
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogoMark(size = 34.dp) }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogoMark(size = 40.dp) }
                     HeaderButton(OmIcons.Activity, stringResource(R.string.nav_activity), Modifier.testTag("home_activity"), actions.activity)
                 }
-                Row(Modifier.padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.home_total).uppercase(), style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.4.sp), color = OmColors.InkSecondary)
-                    val eyeDesc = stringResource(if (s.prefs.hideBalance) R.string.home_show else R.string.home_hide)
-                    Box(
-                        Modifier.size(32.dp).clip(RoundedCornerShape(50)).pressable(role = Role.Switch) { vm.toggleHidden() }
-                            .semantics { contentDescription = eyeDesc },
-                        contentAlignment = Alignment.Center,
-                    ) { OmIcon(if (s.prefs.hideBalance) OmIcons.EyeOff else OmIcons.Eye, null, tint = OmColors.InkSecondary, size = 18.dp) }
-                }
-                if (s.loading) Box(Modifier.padding(vertical = 8.dp).width(180.dp).height(34.dp).clip(RoundedCornerShape(10.dp)).background(OmColors.Track).shimmer())
-                else BalanceText(s.totalUsd, s.prefs.currency, s.prefs.hideBalance)
-                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    s.change24h?.let { c ->
-                        val d = stringResource(R.string.home_change_24h)
-                        val tick = rememberLiveTick(c, Fmt.pct(c))
-                        LiveText(Fmt.pct(c), tick, style = MaterialTheme.typography.labelMedium, base = if (c >= 0) OmColors.Success else OmColors.Error,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (c >= 0) OmColors.ChipUp else OmColors.ChipDown)
-                                .padding(horizontal = 10.dp, vertical = 3.dp).semantics { contentDescription = d + " " + Fmt.pct(c) })
-                    }
-                    CurrencyPill(s.prefs.currency) { haptics.tap(); vm.toggleCurrency() }
-                }
-                if (s.unpriced > 0) Text(stringResource(R.string.home_incomplete), style = MaterialTheme.typography.bodySmall, color = OmColors.Warning, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-                if (s.prefs.currency == DisplayCurrency.OMR) Text(stringResource(R.string.peg_note), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-                if (s.offline && s.syncedAt > 0) Text(stringResource(R.string.offline_since, relative(s.syncedAt)), style = MaterialTheme.typography.bodySmall, color = OmColors.Warning, modifier = Modifier.padding(top = 4.dp))
-                /* three round actions (Liv X: Top up / Send / Request) */
-                Row(Modifier.fillMaxWidth().padding(top = 18.dp, start = 24.dp, end = 24.dp).riseIn(1), horizontalArrangement = Arrangement.SpaceEvenly) {
+                BalanceCard(s, { vm.toggleHidden() }, { haptics.tap(); vm.toggleCurrency() }, Modifier.padding(top = 14.dp).riseIn(0))
+                Row(Modifier.fillMaxWidth().padding(top = 20.dp).riseIn(1), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ActionTile(OmIcons.Deposit, stringResource(R.string.action_deposit), Modifier.weight(1f), onClick = actions.deposit)
                     ActionTile(OmIcons.Withdraw, stringResource(R.string.action_withdraw), Modifier.weight(1f), onClick = actions.withdraw)
                     ActionTile(OmIcons.Send, stringResource(R.string.action_send), Modifier.weight(1f), onClick = actions.send)
+                    ActionTile(OmIcons.Swap, stringResource(R.string.action_swap), Modifier.weight(1f), onClick = actions.swap)
                 }
+            }
+        }
+        /* « My assets »: what the person holds, biggest first */
+        item {
+            val held = s.lines.filter { it.position.balance > 0 }.take(6)
+            Column(Modifier.padding(horizontal = 16.dp).riseIn(2)) {
+                SectionTitle(stringResource(R.string.assets_title), Modifier, stringResource(R.string.see_all), actions.crypto)
+                if (held.isNotEmpty()) AssetsCard(held, s.prefs.currency, s.prefs.hideBalance, actions.asset)
+                else if (!s.loading) EmptyState(stringResource(R.string.home_no_holdings_t), stringResource(R.string.home_no_holdings_b), Modifier)
+                else SkeletonRows(2, Modifier.padding(vertical = 8.dp))
             }
         }
         /* biggest moves of the last 24 h (live market) */
@@ -260,34 +243,121 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
     detail?.let { TxDetailSheet(it, s.prefs.hideBalance) { detail = null } }
 }
 
+/* The balance card of the site: deep-violet gradient with faint rings, white text only (the same in dark and light). « Total balance », the balance
+   (counts up, rolls to every new value, flashes for a live move), the 24 h change and the USD / OMR switch, the eye at the end. */
+@Composable
+private fun BalanceCard(s: HomeUiState, onEye: () -> Unit, onCurrency: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(28.dp)
+    val amber = Color(0xFFFFD9A0)
+    val eyeDesc = stringResource(if (s.prefs.hideBalance) R.string.home_show else R.string.home_hide)
+    Column(
+        modifier.fillMaxWidth().clip(shape).background(OmBrush.Hero)
+            .drawBehind {
+                val c = androidx.compose.ui.geometry.Offset(size.width * 0.92f, size.height * 0.04f)
+                listOf(70.dp to 0.11f, 112.dp to 0.08f, 154.dp to 0.058f, 196.dp to 0.042f).forEach { (r, a) ->
+                    drawCircle(Color.White.copy(alpha = a), r.toPx(), c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+                }
+            }
+            .padding(start = 20.dp, top = 18.dp, end = 16.dp, bottom = 18.dp),
+    ) {
+        Text(stringResource(R.string.home_total), style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Color(0xE6FFFFFF))
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                if (s.loading) Box(Modifier.padding(vertical = 4.dp).width(170.dp).height(34.dp).clip(RoundedCornerShape(10.dp)).background(Color(0x33FFFFFF)).shimmer())
+                else BalanceText(s.totalUsd, s.prefs.currency, s.prefs.hideBalance)
+            }
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color(0x29FFFFFF)).pressable(role = Role.Switch, onClick = onEye)
+                    .semantics { contentDescription = eyeDesc },
+                contentAlignment = Alignment.Center,
+            ) { OmIcon(if (s.prefs.hideBalance) OmIcons.EyeOff else OmIcons.Eye, null, tint = Color.White, size = 20.dp) }
+        }
+        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            s.change24h?.let { c ->
+                val d = stringResource(R.string.home_change_24h)
+                val tick = rememberLiveTick(c, Fmt.pct(c))
+                LiveText(Fmt.pct(c), tick, style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                    base = if (c >= 0) Color(0xFF8DF5CF) else Color(0xFFFFB3C2),
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x29FFFFFF)).padding(horizontal = 10.dp, vertical = 4.dp)
+                        .semantics { contentDescription = d + " " + Fmt.pct(c) })
+            }
+            CurrencyPill(s.prefs.currency, onCurrency)
+        }
+        if (s.unpriced > 0) Text(stringResource(R.string.home_incomplete), style = MaterialTheme.typography.bodySmall, color = amber, modifier = Modifier.padding(top = 8.dp))
+        if (s.prefs.currency == DisplayCurrency.OMR) Text(stringResource(R.string.peg_note), style = MaterialTheme.typography.bodySmall, color = Color(0xB3FFFFFF), modifier = Modifier.padding(top = 6.dp))
+        if (s.offline && s.syncedAt > 0) Text(stringResource(R.string.offline_since, relative(s.syncedAt)), style = MaterialTheme.typography.bodySmall, color = amber, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
 /* The balance (15.1.0): it counts up from zero when it first appears (and each time the eye is opened), rolls to every new value instead of jumping,
-   and flashes green / red for the direction of a live move. Only this Text is recomposed while it counts. TalkBack reads the final figure. */
+   and flashes green / red for the direction of a live move. Only this Text is recomposed while it counts. TalkBack reads the final figure.
+   15.5.0: white on the card; the size steps down for long figures so that nothing is ever cut. */
 @Composable
 private fun BalanceText(totalUsd: Double?, cur: DisplayCurrency, hidden: Boolean) {
     val shown = rememberCountedValue(totalUsd, resetKey = cur, restartKey = hidden)
     val final = money(totalUsd, cur, hidden)
     val tick = rememberLiveTick(totalUsd, final)
-    LiveText(lightDecimals(money(shown, cur, hidden)), tick, style = MaterialTheme.typography.displayLarge, modifier = Modifier.padding(top = 2.dp).semantics { contentDescription = final })
+    val size = when { final.length <= 10 -> 34.sp; final.length <= 12 -> 30.sp; final.length <= 14 -> 26.sp; else -> 22.sp }
+    LiveText(lightDecimals(money(shown, cur, hidden)), tick, style = MaterialTheme.typography.displayLarge.copy(fontSize = size, lineHeight = size * 1.15f), base = Color.White,
+        modifier = Modifier.semantics { contentDescription = final })
 }
 
-/* The balance with its decimals in a lighter weight (Liv X / Binance); the characters are exactly those of the figure. */
+/* The balance with its decimals in a lighter weight; the characters are exactly those of the figure. */
 private fun lightDecimals(v: String): androidx.compose.ui.text.AnnotatedString {
     val i = v.lastIndexOf('.')
     if (i < 0 || i == v.length - 1 || v.substring(i + 1).any { !it.isDigit() }) return androidx.compose.ui.text.AnnotatedString(v)
     return androidx.compose.ui.text.buildAnnotatedString {
         append(v.substring(0, i))
-        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal, color = OmColors.InkSecondary))
+        pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal, color = Color(0xB3FFFFFF)))
         append(v.substring(i)); pop()
     }
 }
 
-/* Round header button: dark grey circle, light line icon. */
+/* Round header button: the card colour with a 1 px edge, the line icon in the ink colour (the site's bell). */
 @Composable
 private fun HeaderButton(icon: Int, description: String, modifier: Modifier, onClick: () -> Unit) {
+    val round = RoundedCornerShape(50)
     Box(
-        modifier.size(44.dp).clip(RoundedCornerShape(50)).background(OmColors.Track).pressable(onClick = onClick).semantics { contentDescription = description },
+        modifier.size(44.dp).clip(round).background(OmColors.Card).border(1.dp, OmColors.Edge, round).pressable(onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { OmIcon(icon, null, tint = OmColors.Ink, size = 22.dp) }
+}
+
+/* « My assets » (the site's list card): flat card, 1 px lines between the rows. */
+@Composable
+private fun AssetsCard(lines: List<Line>, cur: DisplayCurrency, hidden: Boolean, onAsset: (String) -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(OmColors.Card).border(1.dp, OmColors.Edge, shape)) {
+        lines.forEachIndexed { i, l ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(OmColors.Edge))
+            AssetRow(l, cur, hidden) { onAsset(l.position.asset) }
+        }
+    }
+}
+
+/* One holding: logo, ticker and name; the value (hidden under the eye), the real 24 h curve and the 24 h change. */
+@Composable
+private fun AssetRow(l: Line, cur: DisplayCurrency, hidden: Boolean, onClick: () -> Unit) {
+    val sym = l.position.asset
+    val q = l.quote
+    val up = (q?.changePct ?: 0.0) >= 0
+    Row(Modifier.fillMaxWidth().pressable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        AssetLogo(sym, 42.dp)
+        Column(Modifier.weight(1f)) {
+            Text(sym, style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = OmColors.Ink, maxLines = 1)
+            Text(Catalog.asset(sym)?.name ?: sym, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, maxLines = 1)
+        }
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(money(l.usd, cur, hidden), style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = OmColors.Ink, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (q != null) MiniSpark(sym, up, Modifier.size(width = 52.dp, height = 22.dp))
+                q?.changePct?.let { c ->
+                    LiveText(Fmt.pct(c), rememberLiveTick(c, Fmt.pct(c)), style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), base = if (up) OmColors.Success else OmColors.Error,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (up) OmColors.ChipUp else OmColors.ChipDown).padding(horizontal = 8.dp, vertical = 2.dp))
+                }
+            }
+        }
+    }
 }
 
 /* Market mover card (reference image): logo and name, symbol and live price, the 24 h change in large type, the real 24 h curve. */
@@ -329,13 +399,14 @@ fun QuoteRow(q: Quote, onClick: () -> Unit) {
 }
 
 
-/* USD / OMR selector: a two-option switch; the yellow pill glides (spring) to the active option. Any tap toggles, as before. */
+/* USD / OMR selector on the balance card: a translucent track, a white pill that glides (spring) to the active option. Any tap toggles, as before. */
 @Composable
 private fun CurrencyPill(cur: DisplayCurrency, onClick: () -> Unit) {
     val desc = stringResource(R.string.acc_currency)
     SlidingSegments(
         listOf(DisplayCurrency.USD.name, DisplayCurrency.OMR.name), if (cur == DisplayCurrency.USD) 0 else 1, { onClick() },
-        Modifier.semantics { contentDescription = desc + " " + cur.name }, pill = Brush.verticalGradient(listOf(OmColors.Blue600, OmColors.Blue600)),
+        Modifier.semantics { contentDescription = desc + " " + cur.name },
+        track = Color(0x29FFFFFF), pill = androidx.compose.ui.graphics.SolidColor(Color.White), onPill = Color(0xFF2B17C9), off = Color(0xE6FFFFFF),
         style = MaterialTheme.typography.labelMedium, hPad = 10.dp, vPad = 4.dp,
     )
 }

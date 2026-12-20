@@ -99,7 +99,8 @@ abstract class ScreenTestBase {
        app/build/screenshots/api<sdk>-<lang>/<name>.png. Rendered with View.draw on a real Skia canvas (Robolectric native graphics). */
     protected fun shot(name: String) {
         val bmp = capture()
-        val dir = File("build/screenshots/api${Build.VERSION.SDK_INT}-${Locale.getDefault().language}").apply { mkdirs() }
+        val night = (compose.activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val dir = File("build/screenshots/api${Build.VERSION.SDK_INT}-${Locale.getDefault().language}${if (night) "-night" else ""}").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
     /* reads the QR code really drawn on screen (pixels of the node tagged [tag]), as a phone camera would */
@@ -135,12 +136,12 @@ abstract class ScreenTestBase {
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [31, 33], qualifiers = "fr-rFR-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
-class ScreensFrTest : ScreenTestBase() {
+open class ScreensFrTest : ScreenTestBase() {
 
     @Test fun home_counts_only_real_values_and_has_no_transfer_or_cfa() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
         startMarket()
-        waitText("SOLDE TOTAL")
+        waitText("Solde total")
         waitText("$", substring = true)
         /* 0.0123 BTC × 91 234.50 + 150.25 USDT ÷ 0.9998 + 0.5 ETH × 3 050.10 + 20.500 OMR × 2.6008 */
         val expected = 0.0123 * 91234.5 + 150.25 / 0.9998 + 0.5 * 3050.1 + 20.5 * 2.6008
@@ -149,7 +150,7 @@ class ScreensFrTest : ScreenTestBase() {
         assertTrue(!has("Transfert") && !has("Transférer") && !has("Envoyer de l’argent"))
         assertTrue(!has("XOF", substring = true) && !has("CFA", substring = true))
         /* 14.7.0 (owner's reference image): three round actions on the home, Markets in the menu */
-        listOf("Dépôt", "Retrait", "Envoyer", "Marchés").forEach { assertTrue(it, has(it)) }
+        listOf("Déposer", "Retirer", "Envoyer", "Échanger", "Marchés").forEach { assertTrue(it, has(it)) }
         shot("01_home")
         click("Marchés")
         waitText("+1.37%"); waitText("−2.24%")
@@ -167,7 +168,7 @@ class ScreensFrTest : ScreenTestBase() {
     @Test fun spot_live_market_and_swap_stays_in_progress_until_the_admin() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
         startMarket()
-        waitText("SOLDE TOTAL")
+        waitText("Solde total")
         listOf("tab_home", "tab_markets", "tab_spot", "tab_swap", "tab_assets").forEach { compose.onNodeWithTag(it).assertExists() }
         compose.onNodeWithTag("tab_spot").performClick()
         waitText("BTC/USDT"); waitText("Carnet d’ordres")
@@ -198,7 +199,7 @@ class ScreensFrTest : ScreenTestBase() {
     @Test fun swap_not_activated_on_the_server_says_so_and_records_nothing() {
         backend.swapOff = true
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
-        waitText("SOLDE TOTAL")
+        waitText("Solde total")
         compose.onNodeWithTag("tab_swap").performClick()
         waitText("Vous payez", substring = true)
         listOf("key_1", "key_0").forEach { compose.onNodeWithTag("swap").performScrollToNode(hasTestTag(it)); compose.onNodeWithTag(it).performClick() }
@@ -220,7 +221,7 @@ class ScreensFrTest : ScreenTestBase() {
         compose.onNodeWithTag("onb_cta_1").performClick(); idle(700)
         waitText("Protégé par votre code"); assertTrue(!has("Passer")); shot("00c_promo_3")
         compose.onNodeWithTag("onb_cta_2").performClick()
-        waitText("Bon retour parmi nous")
+        waitText("Bon retour")
         assertTrue(OnboardingPrefs.seen(ctx))
     }
     @Test fun opening_presentation_skip_goes_to_sign_in() {
@@ -230,14 +231,14 @@ class ScreensFrTest : ScreenTestBase() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
         waitText("Passer")
         compose.onNodeWithTag("onb_skip").performClick()
-        waitText("Bon retour parmi nous")
+        waitText("Bon retour")
         assertTrue(OnboardingPrefs.seen(ctx))
     }
     @Test fun login_errors_under_the_fields_then_home() {
         runBlocking { g.auth.signOut() }
         OnboardingPrefs.markSeen(ApplicationProvider.getApplicationContext())
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
-        waitText("Bon retour parmi nous")
+        waitText("Bon retour")
         click("Se connecter")
         waitText("Saisissez une adresse e-mail valide.")
         type("E-mail", "amina@example.com"); type("Mot de passe", "wrong-pass")
@@ -249,7 +250,7 @@ class ScreensFrTest : ScreenTestBase() {
         runBlocking { g.auth.signOut() }
         OnboardingPrefs.markSeen(ApplicationProvider.getApplicationContext())
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
-        waitText("Bon retour parmi nous")
+        waitText("Bon retour")
         click("Pas encore de compte ? Créer un compte")
         waitText("Créer un compte")
         click("Créer mon compte")                                      /* nothing is sent while a field is wrong */
@@ -268,14 +269,14 @@ class ScreensFrTest : ScreenTestBase() {
         assertEquals(1, backend.snapshot().count { it.first.startsWith("/auth/v1/signup") })
         shot("00e_signup_check_inbox")
         click("Se connecter")
-        waitText("Bon retour parmi nous")
+        waitText("Bon retour")
     }
     @Test fun sign_up_another_country_server_error_then_signed_in_at_once() {
         runBlocking { g.auth.signOut() }
         OnboardingPrefs.markSeen(ApplicationProvider.getApplicationContext())
         backend.signup = "exists"
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
-        waitText("Bon retour parmi nous")
+        waitText("Bon retour")
         click("Pas encore de compte ? Créer un compte")
         waitText("Créer un compte")
         compose.onNodeWithTag("signup_country").performClick()
@@ -287,7 +288,7 @@ class ScreensFrTest : ScreenTestBase() {
         assertTrue(body, body.contains("\"phone\":\"+225708091011\"") && body.contains("\"country\":\"CI\""))
         backend.signup = "session"                                          /* a project that signs the person in at once */
         click("Créer mon compte")
-        waitText("SOLDE TOTAL")
+        waitText("Solde total")
     }
 
     @Test fun asset_detail_with_real_chart_tabs_and_networks() {
@@ -354,13 +355,11 @@ class ScreensFrTest : ScreenTestBase() {
         shot("08_withdraw_errors")
     }
 
-    @Test fun withdrawal_to_binance_shows_the_guide_and_names_the_destination_in_the_review() {
+    @Test fun withdrawal_to_binance_is_a_plain_button_and_names_the_destination_in_the_review() {
         inApp { WithdrawScreen("USDT") {} }
         waitText("Adresse de destination")
-        assertTrue(!has("Retirer vers votre compte Binance"))
         click("Binance")
-        waitText("Retirer vers votre compte Binance")
-        assertTrue(has("MÊME réseau", substring = true) && has("n’est pas vérifiée auprès de Binance", substring = true))
+        assertTrue(!has("Retirer vers votre compte Binance") && !has("MÊME réseau", substring = true))   /* no guide, no explanation */
         click("TRC20")
         type("Adresse de destination", "TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY")
         type("Montant (USDT)", "1")
@@ -398,7 +397,7 @@ class ScreensFrTest : ScreenTestBase() {
     @Test fun admin_one_confirm_one_credit_and_the_row_stays_in_place() {
         assertTrue((g.auth.state.value as AuthState.SignedIn).isAdmin)
         inApp { AdminScreen {} }
-        waitText("Amina Al Balushi → Sara Khalid")
+        waitText("Amina Al Balushi"); waitText("Sara Khalid")
         shot("11_admin_internal")
         click("Mettre en pause")                                       /* not final: stays pending, still confirmable and refusable */
         waitText("En pause")
@@ -411,7 +410,7 @@ class ScreensFrTest : ScreenTestBase() {
         click("Confirmer")
         waitText("Confirmé")
         assertEquals(1, backend.called("admin_tx_confirm"))
-        assertTrue(has("Amina Al Balushi → Sara Khalid"))                 /* still in place, no button under the finger */
+        assertTrue(has("Amina Al Balushi") && has("Sara Khalid"))                 /* still in place, no button under the finger */
         assertTrue(!has("Refuser"))
         shot("13_admin_confirmed")
         click("Trust Wallet")
@@ -422,7 +421,7 @@ class ScreensFrTest : ScreenTestBase() {
 
     @Test fun admin_credit_transfer_checks_then_sends_once_and_shows_only_what_the_server_answers() {
         inApp { AdminScreen {} }
-        waitText("Amina Al Balushi → Sara Khalid")
+        waitText("Amina Al Balushi"); waitText("Sara Khalid")
         compose.onAllNodesWithText("Crédit").onLast().performScrollTo().performClick()           /* the fifth tab is reached by sliding the tab row */
         waitText("Transfert de crédit Oman")
         click("Vérifier")                                                  /* empty form: nothing is sent, the fields say what is wrong */
@@ -442,6 +441,12 @@ class ScreensFrTest : ScreenTestBase() {
     }
 }
 
+/* the same screens on a phone set to its dark theme (the app follows the phone): screenshots in build/screenshots/api33-fr-night */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [33], qualifiers = "fr-rFR-w411dp-h891dp-night-xxhdpi", application = android.app.Application::class)
+class ScreensFrNightTest : ScreensFrTest()
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "fr-rFR-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
@@ -450,7 +455,7 @@ class NonAdminTest : ScreenTestBase() {
     @Test fun the_admin_entry_only_exists_for_a_server_confirmed_admin() {
         assertTrue(!(g.auth.state.value as AuthState.SignedIn).isAdmin)
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
-        waitText("SOLDE TOTAL")
+        waitText("Solde total")
         compose.onNodeWithTag("home_account").performClick()
         idle(900); shot("99_nonadmin_account")
         /* the taller glass layout puts « Se déconnecter » below the fold of the lazy list: scroll to it */

@@ -307,13 +307,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.cryptoSection(c: Cryp
                 item { Chip(!toBinance, { }, stringResource(R.string.wd_dest_ext)) { toBinance = false } }
                 item { Chip(toBinance, { }, stringResource(R.string.wd_dest_bn)) { toBinance = true } }
             }
-            if (toBinance) GlassCard(Modifier.padding(horizontal = 16.dp).semantics { contentDescription = "binance_guide" }) {
-                Text(stringResource(R.string.wd_bn_t), style = MaterialTheme.typography.titleMedium, color = OmColors.Ink)
-                Text(stringResource(R.string.wd_bn_1), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
-                Text(stringResource(R.string.wd_bn_2), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
-                Text(stringResource(R.string.wd_bn_3), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
-                Text(stringResource(R.string.wd_bn_warn), style = MaterialTheme.typography.bodySmall, color = OmColors.Warning)
-            }
             Text(stringResource(R.string.wd_available, ltr(Fmt.qty(avail, asset ?: ""))), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, modifier = Modifier.padding(horizontal = 20.dp))
             Field(address, { address = it.trim() }, stringResource(R.string.wd_address), if ((tried || address.length > 6) && !addrOk && network != null) stringResource(R.string.e_address, n?.name ?: "") else null, ltr = true)
             if (n?.memo == true) Field(memo, { memo = it.filter(Char::isDigit) }, stringResource(R.string.wd_memo), null, KeyboardType.Number, ltr = true)

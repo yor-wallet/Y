@@ -6,6 +6,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -13,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -22,49 +29,107 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /* ============================================================
-   OM GLASS — design tokens (cahier OM Wallet Android).
-   Material 3 surfaces as the technical base; 14.8.0: black page, dark grey cards, yellow accent (Liv X / Binance).
+   AMVORA — design tokens. 15.5.0: the website's own palette (css/amvora-26.css), dark and light, followed from the phone's setting.
+   Material 3 surfaces as the technical base. The token NAMES are those of the earlier themes, so every screen follows without being rewritten:
+   Blue600 is the accent used for TEXT, icons and outlines (the site's --n-ink); fills use OmBrush.Primary (violet to blue, 135°) with OnAccent (white).
    ============================================================ */
-object OmColors {
-    /* 14.8.0 « Noir & Jaune » — the owner (24/11): yellow and black like Liv X (Emirates NBD) and Binance. A warm near-black page, dark grey
-       cards, ONE vivid yellow for the most important thing on a screen (primary button, active tab, active segment, centre button) with dark
-       text ON the yellow, green / red for gains / losses. Token NAMES are unchanged, so every screen follows without being rewritten. */
-    val Surface = Color(0xFF0B0A07)            // page
-    val SurfaceBright = Color(0xFF1B1A16)      // card fill
-    val GlassWhite = Color(0xFF1B1A16)         // soft card
-    val GlassStrong = Color(0xFF25231E)        // stronger card
-    val Sky100 = Color(0xFF25231E)             // chips, tracks
-    val Sky300 = Color(0xFF3A372D)             // edges, disabled fill
-    val Sky500 = Color(0xFFFFD84A)             // light accent
-    val Blue600 = Color(0xFFFFC800)            // THE accent (links, icons, selected states, fills)
-    val Blue700 = Color(0xFFF5B800)            // pressed accent
-    val SkyGlow = Color(0xFFFFD84A)
-    val Ink = Color(0xFFF5F3EE)                // text
-    val InkSecondary = Color(0xFFB0AC9F)       // secondary text (≥ 4.5:1 on every dark surface)
-    val Success = Color(0xFF0ECB81)
-    val Warning = Color(0xFFFFB020)
-    val Error = Color(0xFFFF5A6E)               // loss / error (≥ 4.5:1 on the loss chip)
-    val Hairline = Color(0xFF2F2D26)
-    val Sheet = Color(0xFF1B1A16)
-    val PageMid = Color(0xFF0B0A07)
-    val PageBottom = Color(0xFF0B0A07)
-    val GradTop = Color(0xFFFFD84A)            // primary button: yellow
-    val GradMid = Color(0xFFFFC800)
-    val GradBottom = Color(0xFFF5B800)
-    val Edge = Color(0xFF2F2D26)               // 1 dp edge of cards
-    val Card = Color(0xFF1B1A16)               // dark grey card on the black page
-    val Track = Color(0xFF25231E)              // field / segmented track / round buttons
-    val AccentSoft = Color(0xFF2B2410)         // yellow-tinted dark fill (secondary buttons, selected chips)
-    val Header = Color(0xFF0B0A07)
-    val OnHeader = Color(0xFFF5F3EE)
-    val OnAccent = Color(0xFF14110A)           // text and icons ON the yellow
-    val Nav = Color(0xFF12110D)                // bottom bar
-    val ChipUp = Color(0xFF0E2E23)             // gain chip fill
-    val ChipDown = Color(0xFF35151B)           // loss chip fill
-    val Glow = Color(0xFFFFC800)               // the soft yellow light behind the balance
+@Immutable
+class OmPalette(
+    val dark: Boolean,
+    val surface: Color, val surfaceLow: Color, val card: Color, val track: Color, val high: Color, val off: Color,
+    val accent: Color, val accentPressed: Color, val accentLight: Color, val fillHi: Color, val fillLo: Color,
+    val ink: Color, val inkSecondary: Color, val inkTertiary: Color,
+    val success: Color, val warning: Color, val error: Color,
+    val edge: Color, val edge2: Color, val accentSoft: Color, val accentSoft2: Color,
+    val nav: Color, val chipUp: Color, val chipDown: Color, val chipWarn: Color,
+    val glow: Color, val glowB: Color, val scrim: Color,
+)
+
+object OmPalettes {
+    /* the site's dark tokens (--n-bg #06051A, cards #121033, ink #9A8BFF, gain #34D9A0, loss #FF6B86) */
+    val Dark = OmPalette(
+        dark = true,
+        surface = Color(0xFF06051A), surfaceLow = Color(0xFF0C0A26), card = Color(0xFF121033), track = Color(0xFF191746), high = Color(0xFF211F55), off = Color(0xFF2A2858),
+        accent = Color(0xFF9A8BFF), accentPressed = Color(0xFFC1B8FF), accentLight = Color(0xFFC1B8FF), fillHi = Color(0xFF6C5CFF), fillLo = Color(0xFF3F5BFF),
+        ink = Color(0xFFF5F4FF), inkSecondary = Color(0xFFA9A6D6), inkTertiary = Color(0xFF8A87BC),
+        success = Color(0xFF34D9A0), warning = Color(0xFFFFB85C), error = Color(0xFFFF6B86),
+        edge = Color(0x14FFFFFF), edge2 = Color(0x24FFFFFF), accentSoft = Color(0x2E6C5CFF), accentSoft2 = Color(0x476C5CFF),
+        nav = Color(0xFF0D0B29), chipUp = Color(0x2634D9A0), chipDown = Color(0x26FF6B86), chipWarn = Color(0x26FFB85C),
+        glow = Color(0x5C6C5CFF), glowB = Color(0x382F7BFF), scrim = Color(0x99000000),
+    )
+    /* the site's light tokens (--n-bg #F4F3FB, white cards, ink #4F3FE0, gain #04785A, loss #C7243B) */
+    val Light = OmPalette(
+        dark = false,
+        surface = Color(0xFFF4F3FB), surfaceLow = Color(0xFFECEAF8), card = Color(0xFFFFFFFF), track = Color(0xFFEEECFB), high = Color(0xFFE6E3F8), off = Color(0xFFD9D6F0),
+        accent = Color(0xFF4F3FE0), accentPressed = Color(0xFF3A2DC4), accentLight = Color(0xFF3A2DC4), fillHi = Color(0xFF6C5CFF), fillLo = Color(0xFF3F5BFF),
+        ink = Color(0xFF14113A), inkSecondary = Color(0xFF5F5B8C), inkTertiary = Color(0xFF6F6B9E),
+        success = Color(0xFF04785A), warning = Color(0xFFB07A00), error = Color(0xFFC7243B),
+        edge = Color(0x14141046), edge2 = Color(0x24141046), accentSoft = Color(0x1A4F3FE0), accentSoft2 = Color(0x2B4F3FE0),
+        nav = Color(0xFFFFFFFF), chipUp = Color(0x1A04785A), chipDown = Color(0x1AC7243B), chipWarn = Color(0x1AB07A00),
+        glow = Color(0x296C5CFF), glowB = Color(0x1A2F7BFF), scrim = Color(0x66100C3C),
+    )
 }
 
-object OmRadius { val S = 14.dp; val M = 20.dp; val L = 28.dp; val XL = 34.dp }
+object OmColors {
+    /* the palette in force: a snapshot state, so every composable that reads a colour is redrawn when the phone switches between dark and light.
+       OmTheme sets it before anything is drawn. */
+    private var palette by mutableStateOf(OmPalettes.Dark)
+    fun apply(dark: Boolean) { val p = if (dark) OmPalettes.Dark else OmPalettes.Light; if (palette !== p) palette = p }
+    val IsDark: Boolean get() = palette.dark
+
+    val Surface: Color get() = palette.surface                // page
+    val SurfaceBright: Color get() = palette.card             // card fill
+    val GlassWhite: Color get() = palette.card                // soft card
+    val GlassStrong: Color get() = palette.track              // stronger card
+    val Sky100: Color get() = palette.track                   // chips, tracks, placeholders
+    val Sky300: Color get() = palette.off                     // outlines, disabled fill
+    val Sky500: Color get() = palette.accentLight             // light accent
+    val Blue600: Color get() = palette.accent                 // THE accent for text, icons, outlines and selected states (the site's --n-ink)
+    val Blue700: Color get() = palette.accentPressed          // pressed accent
+    val SkyGlow: Color get() = palette.accentLight
+    val Ink: Color get() = palette.ink                        // text
+    val InkSecondary: Color get() = palette.inkSecondary      // secondary text
+    val InkTertiary: Color get() = palette.inkTertiary        // placeholders, chevrons
+    val Success: Color get() = palette.success
+    val Warning: Color get() = palette.warning
+    val Error: Color get() = palette.error                    // loss / error
+    val Hairline: Color get() = palette.edge
+    val Sheet: Color get() = palette.card
+    val PageMid: Color get() = palette.surface
+    val PageBottom: Color get() = palette.surface
+    val FillHi: Color get() = palette.fillHi                  // start of the primary gradient (#6C5CFF)
+    val FillLo: Color get() = palette.fillLo                  // end of the primary gradient (#3F5BFF)
+    val Fill: Color get() = palette.fillHi                    // a solid fill where a gradient is too much (dots, small marks)
+    val GradTop: Color get() = palette.fillHi
+    val GradMid: Color get() = lerp(palette.fillHi, palette.fillLo, 0.5f)
+    val GradBottom: Color get() = palette.fillLo
+    val Edge: Color get() = palette.edge                      // 1 dp edge of cards (the site's --n-line)
+    val Edge2: Color get() = palette.edge2                    // stronger edge (--n-line2)
+    val Card: Color get() = palette.card
+    val Track: Color get() = palette.track                    // field / segmented track / round buttons
+    val High: Color get() = palette.high
+    val AccentSoft: Color get() = palette.accentSoft          // violet-tinted fill (secondary buttons, selected chips, icon tiles)
+    val AccentSoft2: Color get() = palette.accentSoft2        // stronger tint (the dock's active pill)
+    val Header: Color get() = palette.surface
+    val OnHeader: Color get() = palette.ink
+    val OnAccent: Color get() = Color.White                   // text and icons ON the violet-blue gradient (≥ 4.5:1 on both ends)
+    val Nav: Color get() = palette.nav                        // the floating dock
+    val ChipUp: Color get() = palette.chipUp                  // gain chip fill
+    val ChipDown: Color get() = palette.chipDown              // loss chip fill
+    val ChipWarn: Color get() = palette.chipWarn              // pending chip fill
+    val Glow: Color get() = palette.glow                      // the soft violet light behind the page top
+    val GlowB: Color get() = palette.glowB
+    val Scrim: Color get() = palette.scrim
+}
+
+/** The site's primary fill: violet (#6C5CFF) to blue (#3F5BFF) at 135° — buttons, the balance card, the active segment. Read at draw time, so it follows dark / light. */
+object OmBrush {
+    val Primary: Brush get() = Brush.linearGradient(listOf(OmColors.FillHi, OmColors.FillLo))
+    /* the balance card of the site (same in dark and light): deep indigo at the top left, brighter violet at the bottom right; white text on it */
+    val Hero: Brush get() = Brush.linearGradient(listOf(Color(0xFF2B17C9), Color(0xFF4636DB), Color(0xFF5B49F0)))
+}
+
+object OmRadius { val S = 14.dp; val M = 22.dp; val L = 28.dp; val XL = 34.dp }
 object OmSpace { val Base = 4.dp; val S = 8.dp; val M = 12.dp; val L = 16.dp; val XL = 24.dp; val XXL = 32.dp }
 
 /* 15.3.0 — the iPhone's type (owner: « surtout les polices »). Inter for Latin text and figures, IBM Plex Sans Arabic for Arabic — both OFL,
@@ -80,17 +145,18 @@ val OmArabicFont = FontFamily(
 )
 val OmFont = OmLatinFont
 
-private val OmColorScheme: ColorScheme = darkColorScheme(
-    primary = OmColors.Blue600, onPrimary = OmColors.OnAccent,
-    primaryContainer = OmColors.AccentSoft, onPrimaryContainer = OmColors.Blue600,
-    secondary = OmColors.Sky500, onSecondary = OmColors.OnAccent,
-    background = OmColors.Surface, onBackground = OmColors.Ink,
-    surface = OmColors.Surface, onSurface = OmColors.Ink,
-    surfaceVariant = OmColors.Card, onSurfaceVariant = OmColors.InkSecondary,
-    surfaceContainerLowest = OmColors.Surface, surfaceContainerLow = Color(0xFF14130F),
-    surfaceContainer = OmColors.Card, surfaceContainerHigh = OmColors.Track, surfaceContainerHighest = Color(0xFF2F2D26),
-    outline = OmColors.Sky300, outlineVariant = OmColors.Hairline,
-    error = OmColors.Error, onError = Color.White,
+private fun schemeOf(p: OmPalette): ColorScheme = if (p.dark) darkColorScheme(
+    primary = p.fillHi, onPrimary = Color.White, primaryContainer = p.accentSoft2, onPrimaryContainer = p.accent,
+    secondary = p.accentLight, onSecondary = p.surface, background = p.surface, onBackground = p.ink, surface = p.surface, onSurface = p.ink,
+    surfaceVariant = p.card, onSurfaceVariant = p.inkSecondary, surfaceContainerLowest = p.surface, surfaceContainerLow = p.surfaceLow,
+    surfaceContainer = p.card, surfaceContainerHigh = p.track, surfaceContainerHighest = p.high, outline = p.edge2, outlineVariant = p.edge,
+    error = p.error, onError = Color.White,
+) else lightColorScheme(
+    primary = p.fillHi, onPrimary = Color.White, primaryContainer = p.accentSoft2, onPrimaryContainer = p.accent,
+    secondary = p.accentLight, onSecondary = Color.White, background = p.surface, onBackground = p.ink, surface = p.surface, onSurface = p.ink,
+    surfaceVariant = p.card, onSurfaceVariant = p.inkSecondary, surfaceContainerLowest = p.surface, surfaceContainerLow = p.surfaceLow,
+    surfaceContainer = p.card, surfaceContainerHigh = p.track, surfaceContainerHighest = p.high, outline = p.edge2, outlineVariant = p.edge,
+    error = p.error, onError = Color.White,
 )
 
 /** Inter's own tracking for a size in sp — its "dynamic metrics" (rsms.me/inter/dynmetrics): em = −0.0223 + 0.185·e^(−0.1745·size).
@@ -138,13 +204,17 @@ val OmShapes = Shapes(
 val LocalOmMotion = staticCompositionLocalOf { OmMotion(reduced = false) }
 
 @Composable
-fun OmTheme(reducedMotion: Boolean? = null, content: @Composable () -> Unit) {
+fun OmTheme(reducedMotion: Boolean? = null, darkTheme: Boolean? = null, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val reduced = reducedMotion ?: remember {
         runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
     }
+    /* dark or light: the phone's setting unless a screen forces one (tests, previews). The palette is set BEFORE any child reads a colour. */
+    val dark = darkTheme ?: isSystemInDarkTheme()
+    remember(dark) { OmColors.apply(dark); dark }
+    val scheme = remember(dark) { schemeOf(if (dark) OmPalettes.Dark else OmPalettes.Light) }
     CompositionLocalProvider(LocalOmMotion provides OmMotion(reduced)) {
         val arabic = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ar"
-        MaterialTheme(colorScheme = OmColorScheme, typography = if (arabic) omTypography(OmArabicFont) else OmTypography, shapes = OmShapes, content = content)
+        MaterialTheme(colorScheme = scheme, typography = if (arabic) omTypography(OmArabicFont) else OmTypography, shapes = OmShapes, content = content)
     }
 }

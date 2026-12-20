@@ -50,8 +50,7 @@ fun NotifyGate(content: @Composable () -> Unit) {
     if (!show) { content(); return }
     Column(Modifier.fillMaxSize().background(OmColors.Nav).statusBarsPadding().navigationBarsPadding().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         OmIcon(OmIcons.Bell, null, tint = OmColors.Blue600, size = 52.dp)
-        Text(stringResource(R.string.notif_prompt_title), style = MaterialTheme.typography.headlineMedium, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 20.dp))
-        Text(stringResource(R.string.notif_prompt_body), style = MaterialTheme.typography.bodyLarge, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp, bottom = 28.dp))
+        Text(stringResource(R.string.notif_prompt_title), style = MaterialTheme.typography.headlineMedium, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 20.dp, bottom = 28.dp))
         OmPrimaryButton(stringResource(R.string.notif_enable), Modifier.fillMaxWidth()) { launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }
         OmSecondaryButton(stringResource(R.string.notif_later), Modifier.fillMaxWidth().padding(top = 10.dp)) { AppPrefs.markNotifyAsked(ctx); show = false }
     }

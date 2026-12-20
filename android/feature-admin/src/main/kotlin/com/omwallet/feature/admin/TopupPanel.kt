@@ -94,7 +94,7 @@ fun TopupPanel() {
                         TopupRules.operators.forEach { (code, name) ->
                             val on = code == op
                             Text(name, style = MaterialTheme.typography.titleSmall, color = if (on) OmColors.OnAccent else OmColors.Ink,
-                                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) OmColors.Blue600 else OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(14.dp))
+                                modifier = Modifier.clip(RoundedCornerShape(14.dp)).then(if (on) Modifier.background(com.omwallet.core.design.OmBrush.Primary) else Modifier.background(OmColors.Card)).border(1.dp, OmColors.Edge, RoundedCornerShape(14.dp))
                                     .pressable { op = code }.heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 12.dp).testTag("topup_op_$code"))
                         }
                     }

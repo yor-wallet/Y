@@ -19,7 +19,7 @@ class SmallPhoneFrTest : ScreenTestBase() {
     @Test fun the_main_screens_open_on_a_320_dp_phone() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
         startMarket()
-        waitText("SOLDE TOTAL")
+        waitText("Solde total")
         shot("sm_home")
         compose.onNodeWithTag("tab_markets").performClick(); waitText("Bitcoin"); shot("sm_markets")
         compose.onNodeWithTag("tab_assets").performClick(); waitText("Mes actifs"); shot("sm_assets")

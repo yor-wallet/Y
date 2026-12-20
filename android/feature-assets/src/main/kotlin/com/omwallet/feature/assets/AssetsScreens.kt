@@ -141,8 +141,9 @@ fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () ->
                 }
                 if (pct != null) {
                     val diff = now - before
-                    Text((if (diff >= 0) "↗ " else "↘ ") + stringResource(R.string.wallet_change_24h, com.omwallet.core.ui.ltr(money(kotlin.math.abs(diff), s.currency, s.hidden).let { if (diff >= 0) "+$it" else "−$it" })),
-                        style = MaterialTheme.typography.bodyMedium, color = if (diff >= 0) OmColors.Success else OmColors.Error)
+                    com.omwallet.core.design.IconLabel(if (diff >= 0) OmIcons.Withdraw else OmIcons.Deposit,
+                        stringResource(R.string.wallet_change_24h, com.omwallet.core.ui.ltr(money(kotlin.math.abs(diff), s.currency, s.hidden).let { if (diff >= 0) "+$it" else "−$it" })),
+                        MaterialTheme.typography.bodyMedium, if (diff >= 0) OmColors.Success else OmColors.Error)
                 }
             }
         }
@@ -177,7 +178,7 @@ fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () ->
                     Modifier.size(32.dp).clip(RoundedCornerShape(50)).border(1.5.dp, OmColors.Blue600, RoundedCornerShape(50)).pressable(onClick = onDeposit)
                         .semantics { contentDescription = add },
                     contentAlignment = Alignment.Center,
-                ) { Text("+", style = MaterialTheme.typography.titleMedium, color = OmColors.Blue600) }
+                ) { OmIcon(OmIcons.Plus, null, tint = OmColors.Blue600, size = 18.dp) }
             }
         }
         if (s.loading) item { SkeletonRows(4, Modifier.padding(horizontal = 20.dp)) }

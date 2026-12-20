@@ -174,7 +174,7 @@ fun AdminScreen(onBack: () -> Unit) {
                             StatusChip(stringResource(if (done == "CONFIRMED") R.string.st_confirmed else if (done == "REJECTED") R.string.st_failed else if (t.paused) R.string.adm_paused else R.string.adm_to_decide),
                                 if (done == "CONFIRMED") ChipTone.Success else if (done == "REJECTED") ChipTone.Failed else ChipTone.Pending)
                         }
-                        Text(stringResource(R.string.adm_from_to, t.senderName ?: t.senderId ?: "—", t.receiverName ?: t.receiverId ?: "—"), style = MaterialTheme.typography.bodyMedium, color = OmColors.Ink)
+                        com.omwallet.core.design.FromTo(t.senderName ?: t.senderId ?: "—", t.receiverName ?: t.receiverId ?: "—", MaterialTheme.typography.bodyMedium)
                         Text(listOfNotNull(t.reference, Catalog.network(t.network)?.name, dateTime(t.createdAt)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
                         t.note?.let { Text("“$it”", style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary) }
                         if (!t.receiverHasEmail) Text(stringResource(R.string.adm_no_email), style = MaterialTheme.typography.bodySmall, color = OmColors.Warning)

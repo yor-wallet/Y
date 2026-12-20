@@ -392,7 +392,7 @@ fun SwapScreen(contentPadding: PaddingValues) {
         }
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Text("↑  " + stringResource(R.string.convert_pay), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary)
+                com.omwallet.core.design.IconLabel(OmIcons.Withdraw, stringResource(R.string.convert_pay), MaterialTheme.typography.labelMedium, OmColors.InkSecondary)
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     AssetPick(f, Modifier.testTag("swap_from")) { pick = "from" }
                     Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.headlineMedium, color = if (amount.isEmpty()) OmColors.InkSecondary else OmColors.Ink,
@@ -408,16 +408,16 @@ fun SwapScreen(contentPadding: PaddingValues) {
         item {
             Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(1.dp).background(OmColors.Hairline))
-                Box(Modifier.size(48.dp).graphicsLayer { rotationZ = turn }.clip(CircleShape).background(Brush.verticalGradient(listOf(OmColors.GradTop, OmColors.GradMid, OmColors.GradBottom)))
+                Box(Modifier.size(48.dp).graphicsLayer { rotationZ = turn }.clip(CircleShape).background(com.omwallet.core.design.OmBrush.Primary)
                     .pressable(role = Role.Button) { val x = fromSym; fromSym = toSym; toSym = x; amount = ""; spin = !spin }
                     .semantics { contentDescription = "flip" }.testTag("swap_flip"), contentAlignment = Alignment.Center) {
-                    Text("⇅", color = OmColors.OnAccent, style = MaterialTheme.typography.titleLarge)
+                    OmIcon(OmIcons.Swap, null, tint = OmColors.OnAccent, size = 24.dp)
                 }
             }
         }
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
-                Text("↓  " + stringResource(R.string.convert_get), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary)
+                com.omwallet.core.design.IconLabel(OmIcons.Deposit, stringResource(R.string.convert_get), MaterialTheme.typography.labelMedium, OmColors.InkSecondary)
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     AssetPick(t, Modifier.testTag("swap_to")) { pick = "to" }
                     val a = amount.replace(',', '.').toDoubleOrNull()
@@ -530,7 +530,7 @@ private fun TradeFlow(tvm: TradeViewModel, step: TradeStep, contentPadding: Padd
                     GlassCard(Modifier.padding(horizontal = 16.dp), padding = 18.dp) {
                         /* the check draws itself ONLY when the administrator really confirmed; « in progress » keeps its pulsing dots */
                         if (confirmed) Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) { com.omwallet.core.design.SuccessMark(size = 64.dp) }
-                        Text(Trade.qty(step.q.fromAmount) + " " + step.q.fromAsset + " → " + Trade.qty(step.q.toAmount) + " " + step.q.toAsset, style = MaterialTheme.typography.titleLarge, color = OmColors.Ink)
+                        com.omwallet.core.design.FromTo(Trade.qty(step.q.fromAmount) + " " + step.q.fromAsset, Trade.qty(step.q.toAmount) + " " + step.q.toAsset, MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(10.dp))
                         StatusChip(stringResource(if (confirmed) R.string.tr_s_confirmed else if (refused) R.string.tr_s_rejected else R.string.tr_s_pending),
                             if (confirmed) ChipTone.Success else if (refused) ChipTone.Failed else ChipTone.Pending, Modifier.testTag("trade_status"), animated = !confirmed && !refused)
@@ -576,15 +576,18 @@ fun errorTextTr(code: String): String = when (code) {
     Text(a, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary); Spacer(Modifier.width(12.dp))
     Text(b, style = MaterialTheme.typography.bodyMedium, color = OmColors.Ink, textAlign = TextAlign.End, modifier = Modifier.weight(1f, fill = false))
 }
+/* Spot buy / sell fills: flat diagonal fills in the site's gain and loss hues, both ≥ 4.5 : 1 under white text. */
+private val BuyFill get() = Brush.linearGradient(listOf(Color(0xFF12A878), Color(0xFF04785A)))
+private val SellFill get() = Brush.linearGradient(listOf(Color(0xFFEF5D70), Color(0xFFC7243B)))
 @Composable private fun Seg(text: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) = Box(
-    modifier.clip(RoundedCornerShape(14.dp)).background(if (on) Brush.verticalGradient(listOf(OmColors.GradTop, OmColors.GradMid, OmColors.GradBottom)) else androidx.compose.ui.graphics.SolidColor(Color.Transparent))
+    modifier.clip(RoundedCornerShape(14.dp)).background(if (on) com.omwallet.core.design.OmBrush.Primary else androidx.compose.ui.graphics.SolidColor(Color.Transparent))
         .pressable(role = Role.Tab, onClick = onClick).padding(vertical = 9.dp), contentAlignment = Alignment.Center) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) OmColors.OnAccent else OmColors.InkSecondary) }
 @Composable private fun SideSeg(text: String, on: Boolean, buy: Boolean, modifier: Modifier, onClick: () -> Unit) = Box(
-    modifier.clip(RoundedCornerShape(11.dp)).background(if (!on) androidx.compose.ui.graphics.SolidColor(Color.Transparent) else Brush.verticalGradient(if (buy) listOf(Color(0xFF5BEAA6), Color(0xFF1FB673)) else listOf(Color(0xFFFF98A2), Color(0xFFE8505E))))
-        .pressable(role = Role.Tab, onClick = onClick).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) Color(if (buy) 0xFF04301C else 0xFF3A0610) else OmColors.InkSecondary) }
+    modifier.clip(RoundedCornerShape(11.dp)).background(if (!on) androidx.compose.ui.graphics.SolidColor(Color.Transparent) else if (buy) BuyFill else SellFill)
+        .pressable(role = Role.Tab, onClick = onClick).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) OmColors.OnAccent else OmColors.InkSecondary) }
 @Composable private fun TradeButton(text: String, buy: Boolean, busy: Boolean, modifier: Modifier, onClick: () -> Unit) = Box(
     modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(16.dp))
-        .background(Brush.verticalGradient(if (buy) listOf(Color(0xFF5BEAA6), Color(0xFF22C07B), Color(0xFF14995E)) else listOf(Color(0xFFFF98A2), Color(0xFFEF5E6B), Color(0xFFC93A49))))
+        .background(if (buy) BuyFill else SellFill)
         .border(1.dp, Color.Transparent, RoundedCornerShape(16.dp)).pressable(enabled = !busy, role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
     if (busy) com.omwallet.core.design.LoadingDots(Color.White) else Text(text, style = MaterialTheme.typography.labelLarge, color = Color.White)
 }
@@ -613,7 +616,7 @@ private fun FlashPrice(p: Double?, dir: Int) {
     val reduced = LocalOmMotion.current.reduced
     var flash by remember { mutableStateOf(0) }
     LaunchedEffect(p) { if (!reduced && dir != 0) { flash = dir; delay(650); flash = 0 } }
-    val bg by animateColorAsState(when (flash) { 1 -> Color(0x5245E39A); -1 -> Color(0x52FF7D89); else -> Color.Transparent }, OmSprings.fade(260), label = "pxbg")
+    val bg by animateColorAsState(when (flash) { 1 -> Color(0x5234D9A0); -1 -> Color(0x52FF6B86); else -> Color.Transparent }, OmSprings.fade(260), label = "pxbg")
     Text(Trade.price(p), style = MaterialTheme.typography.displaySmall, color = when (dir) { 1 -> OmColors.Success; -1 -> OmColors.Error; else -> OmColors.Ink },
         modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(bg).padding(horizontal = 4.dp).testTag("spot_price"))
 }
@@ -626,7 +629,7 @@ private fun OrderBook(b: Book, last: Double?, dir: Int) = Column(Modifier.testTa
     @Composable fun row(r: Pair<Double, Double>, ask: Boolean) {
         Box(Modifier.fillMaxWidth().height(19.dp)) {
             val frac by animateFloatAsState((r.second / mx).toFloat().coerceIn(0f, 1f), OmSprings.standard(), label = "depth")
-            Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(frac).background(if (ask) Color(0x29FF7D89) else Color(0x2945E39A)))
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(frac).background(if (ask) Color(0x29FF6B86) else Color(0x2934D9A0)))
             Row(Modifier.fillMaxSize().padding(horizontal = 2.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(Trade.price(r.first), style = MaterialTheme.typography.labelSmall, color = if (ask) OmColors.Error else OmColors.Success)
                 Text(Trade.qty(r.second), style = MaterialTheme.typography.labelSmall, color = OmColors.Ink)

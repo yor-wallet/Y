@@ -7,6 +7,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -60,12 +61,13 @@ import androidx.compose.ui.unit.sp
    · section headers / footers, a red destructive row. Colours: black and yellow (no blue); tile colours from iOS minus its blues.
    ========================================================================================================================== */
 object IosColors {
-    val Group = OmColors.Card
-    val Separator = Color(0x94545046)          // rgba(84,80,70,.58)
-    val Press = Color(0x12FFFFFF)              // the highlight of a touched row
-    val Fill = Color(0x52787880)               // switch track off, round buttons
-    val Chevron = Color(0x4DEBEBF5)            // tertiary label
-    val Yellow = OmColors.Blue600              // the brand yellow (token name kept)
+    /* 15.5.0: read at use (getters), so the rows follow dark / light with the palette */
+    val Group: Color get() = OmColors.Card
+    val Separator: Color get() = OmColors.Edge2         // the site's 1 px line
+    val Press: Color get() = OmColors.AccentSoft        // the highlight of a touched row
+    val Fill: Color get() = OmColors.Sky300             // switch track off, round buttons
+    val Chevron: Color get() = OmColors.InkTertiary     // tertiary label
+    val Yellow: Color get() = OmColors.Fill             // the accent fill (the name is from the yellow theme)
     val Green = Color(0xFF30D158)
     val Orange = Color(0xFFFF9F0A)
     val Red = Color(0xFFFF453A)
@@ -74,13 +76,13 @@ object IosColors {
 }
 
 private val GroupShape = RoundedCornerShape(22.dp)
-private val TileShape = RoundedCornerShape(8.dp)
-internal val RowTextStart = 58.dp           // 16 padding + 30 tile + 12 gap: where the hairline starts
+private val TileShape = RoundedCornerShape(10.dp)
+internal val RowTextStart = 60.dp           // 16 padding + 32 tile + 12 gap: where the hairline starts
 
 /** An inset grouped section: the rows sit on one rounded card. */
 @Composable
 fun IosGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(GroupShape).background(IosColors.Group), content = content)
+    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(GroupShape).background(IosColors.Group).border(1.dp, OmColors.Edge, GroupShape), content = content)
 }
 
 /** Section header (iOS: footnote, secondary, uppercase except in Arabic) — 32 dp from the screen edge, aligned with the rows' text. */
@@ -97,11 +99,13 @@ fun IosFooter(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 7.dp))
 }
 
-/** The 30 dp rounded-square icon tile; a white glyph, a dark one on yellow. */
+/** The 32 dp rounded-square icon tile of the site: soft violet with an accent line icon (a destructive row: soft red with a red icon). */
 @Composable
 fun IosTile(@DrawableRes icon: Int, color: Color, modifier: Modifier = Modifier) {
-    val glyph = if (color == IosColors.Yellow) OmColors.OnAccent else Color.White
-    Box(modifier.size(30.dp).clip(TileShape).background(color), contentAlignment = Alignment.Center) { OmIcon(icon, null, tint = glyph, size = 18.dp) }
+    val red = color == IosColors.Red
+    Box(modifier.size(32.dp).clip(TileShape).background(if (red) OmColors.ChipDown else OmColors.AccentSoft), contentAlignment = Alignment.Center) {
+        OmIcon(icon, null, tint = if (red) OmColors.Error else OmColors.Blue600, size = 18.dp)
+    }
 }
 
 /** The disclosure chevron of a row (thin, tertiary). */
@@ -175,7 +179,7 @@ fun IosSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier:
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val pos by animateFloatAsState(if (checked) 1f else 0f, if (reduced) snap() else spring(dampingRatio = 0.78f, stiffness = 520f), label = "knob")
     val stretch by animateFloatAsState(if (pressed && !reduced && enabled) 1f else 0f, if (reduced) snap() else tween(160), label = "stretch")
-    val track by animateColorAsState(if (checked) IosColors.Yellow else IosColors.Fill, if (reduced) snap() else tween(250), label = "track")
+    val track by animateColorAsState(if (checked) OmColors.Fill else IosColors.Fill, if (reduced) snap() else tween(250), label = "track")
     val toggle = if (onCheckedChange != null) Modifier.minimumInteractiveComponentSize()
         .toggleable(value = checked, enabled = enabled, interactionSource = own, indication = null, role = Role.Switch) { haptics.tap(); onCheckedChange(it) } else Modifier
     Box(
@@ -186,14 +190,8 @@ fun IosSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier:
             val travel = size.width - 2 * inset - kw
             var x = inset + travel * pos
             if (rtl) x = size.width - x - kw
-            drawIntoCanvas { c ->
-                val p = Paint().asFrameworkPaint().apply {
-                    isAntiAlias = true; color = Color.White.toArgb()
-                    setShadowLayer(3.dp.toPx(), 0f, 1.5.dp.toPx(), Color(0x33000000).toArgb())
-                }
-                c.nativeCanvas.drawRoundRect(x, inset, x + kw, inset + kh, kh / 2f, kh / 2f, p)
-            }
-            if (!enabled) drawRoundRect(Color(0x66000000), cornerRadius = CornerRadius(r, r))
+            drawRoundRect(Color.White, topLeft = Offset(x, inset), size = androidx.compose.ui.geometry.Size(kw, kh), cornerRadius = CornerRadius(kh / 2f, kh / 2f))   // flat white knob, no shadow
+            if (!enabled) drawRoundRect(OmColors.Scrim, cornerRadius = CornerRadius(r, r))
         },
     )
 }

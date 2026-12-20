@@ -1,6 +1,6 @@
 # OM Wallet — application Android native
 
-Kotlin 2.1 · Jetpack Compose (Material 3, design « Noir & Jaune » (Liv X, Binance)) · min SDK 26, cible SDK 35 · version 15.4.1 (code 150401).
+Kotlin 2.1 · Jetpack Compose (Material 3, design « Amvora 26 » : violet-bleu, clair et sombre comme le site) · min SDK 26, cible SDK 35 · version 15.5.0 (code 150500).
 Même serveur que l'application web (Supabase `gebjmguoauvutiqvoswl`) : le serveur reste la seule autorité pour les soldes, les statuts
 et les rôles. L'application n'invente aucune donnée : sans réponse, elle affiche « — » et l'état de la connexion.
 
@@ -49,9 +49,18 @@ UI Compose ──► ViewModel (UiState en StateFlow) ──► Repositories ─
 - **Arabe :** mise en page de droite à gauche ; montants, signes et prix restent de gauche à droite (isolats Unicode), icônes
   directionnelles en miroir.
 
-## 15.4.1 — retrait vers Binance
+## 15.5.0 — le même aspect que le site
 
-Dans Retrait > Crypto, le choix « Binance » affiche un guide (Portefeuille > Dépôt dans Binance, même crypto, MÊME réseau, adresse et tag à copier) et inscrit « Destination : Binance » dans la vérification. Aucun lien avec Binance : l'adresse n'est pas vérifiée auprès d'eux, et la demande suit le circuit habituel (mise de côté, confirmation par l'administrateur).
+L'application suit le site (`css/amvora-26.css`) : mêmes jetons de couleur, sombre ou clair selon le réglage du téléphone, dégradé violet-bleu `#6C5CFF → #3F5BFF` pour les boutons et l'onglet actif,
+cartes plates de 22 dp avec un filet de 1 dp, aucune ombre.
+
+- **Barre du bas** : la capsule flottante du site (verre dépoli, pastille qui glisse sous l'onglet actif, icône qui se soulève d'un point).
+- **Accueil** : en-tête (symbole au centre, rond du compte et rond de l'activité), carte du solde en dégradé avec anneaux, quatre actions rondes (Déposer, Retirer, Envoyer, Échanger), « Mes actifs ».
+- **Profil** : grand titre, carte du profil (initiales, e-mail, Amvora ID avec bouton Copier), groupes Préférences / Sécurité / À propos.
+- **Ouverture, connexion, inscription** : le symbole Amvora en dégradé à la place des anciens visuels ; la carte sombre aux deux anneaux (le symbole, trois pièces sur l'anneau, le cadenas).
+- **Retrait vers Binance** : un simple bouton « Binance » à côté de « Autre portefeuille » ; la vérification porte « Destination : Binance ». Ni guide ni avertissement.
+- Plus aucune flèche ni symbole en texte (↗ ↘ → ⇅ ✓ +) : des icônes. Les textes d'explication ajoutés en 15.4.0 sont retirés (invite de notifications, position, règle d'envoi, taille du cache).
+- Retirés du dépôt : les images de l'ancienne identité (`om_hero*`, `om_mark`, `om_logo_lockup`, `om_empty`, `promo_*_nj`, `om_logo_horizontal_white`).
 
 ## 15.4.0 — l'application autonome sur le téléphone
 

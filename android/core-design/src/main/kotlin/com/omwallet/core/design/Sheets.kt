@@ -49,7 +49,7 @@ fun OmSheet(title: String, onDismiss: () -> Unit, dismissible: Boolean = true, c
         onDismissRequest = { if (dismissible) onDismiss() },
         sheetState = state,
         containerColor = OmColors.Sheet,
-        scrimColor = Color(0xA6050402),
+        scrimColor = OmColors.Scrim,
         shape = RoundedCornerShape(topStart = OmRadius.XL, topEnd = OmRadius.XL),
         dragHandle = { BottomSheetDefaults.DragHandle(color = OmColors.Sky300) },
     ) {
@@ -95,7 +95,7 @@ fun PinPad(title: String, subtitle: String, error: String?, busy: Boolean, onCom
         /* 15.2.0 — the code dots fill from the left and the digits keep their order (1 2 3 left to right) in Arabic too: a PIN pad is never mirrored */
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.semantics { contentDescription = "${code.length} / 6" }) {
-                repeat(6) { i -> Box(Modifier.size(14.dp).clip(CircleShape).background(if (i < code.length) OmColors.Blue600 else OmColors.Sky100)) }
+                repeat(6) { i -> Box(Modifier.size(14.dp).clip(CircleShape).background(if (i < code.length) OmColors.Fill else OmColors.Sky100)) }
             }
         }
         FieldError(error)

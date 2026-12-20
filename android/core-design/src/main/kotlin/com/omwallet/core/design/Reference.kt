@@ -44,28 +44,33 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /* Building blocks taken from the owner's reference screens (home, settings, « my assets »). Appearance only: every block calls the
    action it is given; nothing here knows what an action does. Ambient motion (the floating emblem) never runs under « remove animations ». */
 
-/* The OM Wallet in-app mark heading a page: the original « Arche » artwork (an arch with a coin). It is a free-standing glyph: no tile, no clipping.
-   (The owner's logo is used for the launcher icon only.) */
+/* The Amvora symbol heading a page: the site's own artwork, with its violet-to-blue gradient already in the picture (res/drawable-nodpi/amvora_symbol.webp),
+   so nothing is composited at run time. A free-standing glyph: no tile, no clipping. The rounded tile stays reserved for the launcher icon. */
 @Composable
 fun LogoMark(modifier: Modifier = Modifier, size: Dp = 34.dp) {
-    Image(painterResource(R.drawable.om_mark), "OM Wallet", modifier.size(size), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+    Image(painterResource(R.drawable.amvora_symbol), "Amvora", modifier.size(size), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
 }
 
+/* The symbol and the name AMVORA side by side. */
 @Composable
 fun BrandLockup(modifier: Modifier = Modifier, height: Dp = 40.dp) {
-    Image(painterResource(R.drawable.om_logo_lockup), "OM Wallet", modifier.height(height))
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        LogoMark(size = height)
+        Text("AMVORA", style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 3.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = OmColors.Ink)
+    }
 }
 
-/* Round header control (back, menu, avatar) — 14.8.0: a dark grey circle with a light line icon. */
+/* Round header control (back, menu, bell): a card-coloured circle with a 1 px edge and a line icon, as on the site. */
 @Composable
 fun GlassSquare(@DrawableRes icon: Int, description: String, modifier: Modifier = Modifier, round: Boolean = false, onClick: () -> Unit) {
     val shape = CircleShape
     Box(
-        modifier.size(46.dp).clip(shape).background(OmColors.Track)
+        modifier.size(46.dp).clip(shape).background(OmColors.Card).border(1.dp, OmColors.Edge, shape)
             .pressable(onClick = onClick).semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { OmIcon(icon, null, tint = OmColors.Ink, size = 22.dp) }
@@ -81,16 +86,14 @@ fun ReferenceTitle(title: String, modifier: Modifier = Modifier, start: (@Compos
     }
 }
 
-/* Round action (14.8.0, Liv X style): a dark circle with a yellow line icon and a hairline edge, the label under it.
-   `primary` fills the circle with the yellow (dark icon on it). */
+/* Round action (15.5.0, the site's crypto home): a soft-violet circle with an accent line icon and a 1 px edge, the bold label under it. */
 @Composable
 fun ActionTile(@DrawableRes icon: Int, label: String, modifier: Modifier = Modifier, primary: Boolean = false, onClick: () -> Unit) {
     Column(modifier.clip(RoundedCornerShape(18.dp)).pressable(onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(60.dp).clip(CircleShape).background(if (primary) OmColors.Blue600 else OmColors.Track)
-                .border(1.dp, if (primary) Color.Transparent else OmColors.Edge, CircleShape),
+            Modifier.size(62.dp).clip(CircleShape).background(OmColors.AccentSoft).border(1.dp, OmColors.Edge2, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { OmIcon(icon, null, tint = if (primary) OmColors.OnAccent else OmColors.Blue600, size = 24.dp) }
+        ) { OmIcon(icon, null, tint = OmColors.Blue600, size = 24.dp) }
         Spacer(Modifier.height(8.dp))
         Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = OmColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

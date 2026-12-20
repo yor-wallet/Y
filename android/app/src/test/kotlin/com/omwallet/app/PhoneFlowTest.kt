@@ -29,7 +29,7 @@ class PhoneFlowTest : ScreenTestBase() {
         assertTrue(has("Activer les notifications") && has("Plus tard"))
         shot("40_notify_prompt")
         click("Plus tard")
-        waitText("SOLDE TOTAL")                                      /* the app opens, nothing was forced */
+        waitText("Solde total")                                      /* the app opens, nothing was forced */
         assertTrue(AppPrefs.notifyAsked(ctx))
     }
 
@@ -37,13 +37,13 @@ class PhoneFlowTest : ScreenTestBase() {
         runBlocking { g.auth.signOut() }
         OnboardingPrefs.markSeen(ctx)
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
-        waitText("Bon retour parmi nous")
+        waitText("Bon retour")
         assertFalse(has("Continuer avec Google"))
     }
 
     @Test fun the_account_has_the_fingerprint_lock_row_and_it_follows_what_the_phone_can_do() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
-        waitText("SOLDE TOTAL")
+        waitText("Solde total")
         compose.onNodeWithTag("home_account").performClick()
         waitText("Verrouiller par empreinte ou visage")
         click("Verrouiller par empreinte ou visage")

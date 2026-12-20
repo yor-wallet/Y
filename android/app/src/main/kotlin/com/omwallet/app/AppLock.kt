@@ -87,7 +87,7 @@ fun LockGate(content: @Composable () -> Unit) {
             BackHandler { }
             Box(Modifier.fillMaxSize().background(OmColors.Nav).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}, contentAlignment = Alignment.Center) {
                 Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                    OmIcon(OmIcons.Lock, null, tint = OmColors.Blue600, size = 44.dp)
+                    com.omwallet.core.design.LogoMark(size = 64.dp)
                     Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink, textAlign = TextAlign.Center)
                     OmPrimaryButton(stringResource(R.string.lock_unlock)) { ask() }
                 }

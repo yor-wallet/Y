@@ -211,7 +211,7 @@ fun Modifier.pillTrack(s: PillState, brush: Brush): Modifier = drawBehind {
 fun SlidingSegments(
     labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier,
     track: Color = OmColors.Sky100,
-    pill: Brush = Brush.verticalGradient(listOf(OmColors.GradTop, OmColors.GradMid, OmColors.GradBottom)),
+    pill: Brush = OmBrush.Primary,
     onPill: Color = OmColors.OnAccent, off: Color = OmColors.InkSecondary, spread: Boolean = false,
     style: TextStyle = MaterialTheme.typography.labelLarge, hPad: Dp = 14.dp, vPad: Dp = 7.dp,
 ) {
@@ -247,7 +247,7 @@ fun Modifier.shimmerWith(phase: State<Float>): Modifier = drawWithContent {
     if (p < 0f) return@drawWithContent
     val band = size.width * 0.55f
     val x = -band + (size.width + band * 2f) * p
-    drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.075f), Color.Transparent), start = Offset(x, 0f), end = Offset(x + band, size.height * 0.35f)))
+    drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (OmColors.IsDark) 0.075f else 0.6f), Color.Transparent), start = Offset(x, 0f), end = Offset(x + band, size.height * 0.35f)))
 }
 
 @Composable

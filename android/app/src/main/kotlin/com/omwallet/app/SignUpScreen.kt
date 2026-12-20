@@ -50,6 +50,7 @@ import com.omwallet.core.data.Countries
 import com.omwallet.core.data.Validation
 import com.omwallet.core.design.FieldError
 import com.omwallet.core.design.GlassCard
+import com.omwallet.core.design.LogoMark
 import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
@@ -123,14 +124,13 @@ fun SignUpScreen(onBack: () -> Unit) {
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BrandHero(Modifier.size(200.dp).riseIn(0))
-        Spacer(Modifier.height(10.dp))
-        Text(stringResource(R.string.signup_title), style = MaterialTheme.typography.headlineMedium, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.riseIn(1))
+        LogoMark(Modifier.align(Alignment.CenterHorizontally).riseIn(0), size = 60.dp)
+        Spacer(Modifier.height(22.dp))
+        Text(stringResource(R.string.signup_title), style = MaterialTheme.typography.displaySmall, color = OmColors.Ink, modifier = Modifier.riseIn(1))
         Spacer(Modifier.height(4.dp))
-        Text(stringResource(R.string.signup_sub), style = MaterialTheme.typography.bodyLarge, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.riseIn(1))
-        Spacer(Modifier.height(18.dp))
+        Text(stringResource(R.string.signup_sub), style = MaterialTheme.typography.bodyLarge, color = OmColors.InkSecondary, modifier = Modifier.riseIn(1))
+        Spacer(Modifier.height(20.dp))
 
         val done = sentTo
         if (done != null) {
@@ -144,18 +144,18 @@ fun SignUpScreen(onBack: () -> Unit) {
             return@Column
         }
 
-        GlassCard(Modifier.fillMaxWidth(), strong = true, padding = 18.dp, rise = 2) {
+        Column(Modifier.fillMaxWidth().riseIn(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(first, { first = it; error = null }, placeholder = { Text(stringResource(R.string.signup_first)) }, singleLine = true,
-                    modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), shape = RoundedCornerShape(18.dp), colors = colors)
+                    modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors)
                 OutlinedTextField(last, { last = it; error = null }, placeholder = { Text(stringResource(R.string.signup_last)) }, singleLine = true,
-                    modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), shape = RoundedCornerShape(18.dp), colors = colors)
+                    modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors)
             }
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 email, { email = it.trim(); error = null }, placeholder = { Text(stringResource(R.string.email)) }, singleLine = true, isError = emailErr != null, modifier = Modifier.fillMaxWidth(),
                 leadingIcon = { OmIcon(OmIcons.Mail, null, tint = OmColors.InkSecondary) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), shape = RoundedCornerShape(18.dp), colors = colors,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
             )
             FieldError(emailErr)
@@ -165,26 +165,25 @@ fun SignUpScreen(onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val pickLabel = stringResource(R.string.signup_country)
                     Text("${country.iso} ${country.dial}", style = MaterialTheme.typography.titleMedium, color = OmColors.Ink,
-                        modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(18.dp))
+                        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(16.dp))
                             .pressable { pickCountry = true }.heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 16.dp)
                             .semantics { contentDescription = "$pickLabel: ${country.name(lang)} ${country.dial}" }.testTag("signup_country"))
                     OutlinedTextField(
                         phone, { phone = it; error = null }, placeholder = { Text(stringResource(R.string.signup_phone)) }, singleLine = true, isError = phoneErr != null, modifier = Modifier.weight(1f),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next), shape = RoundedCornerShape(18.dp), colors = colors,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors,
                     )
                 }
             }
             FieldError(phoneErr)
             Text(stringResource(R.string.loc_use), style = MaterialTheme.typography.titleSmall, color = OmColors.Blue600,
                 modifier = Modifier.padding(top = 6.dp).pressable { if (!locating) { if (LocationCountry.granted(ctx)) locate() else locPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) } }.padding(vertical = 6.dp).testTag("signup_locate"))
-            Text(if (locFailed) stringResource(R.string.loc_fail) else stringResource(R.string.loc_hint), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
-            if (phoneErr == null) Text(stringResource(R.string.signup_phone_hint), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 4.dp))
+            if (locFailed) Text(stringResource(R.string.loc_fail), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 password, { password = it; error = null }, placeholder = { Text(stringResource(R.string.password)) }, singleLine = true, isError = passErr != null, modifier = Modifier.fillMaxWidth(),
                 leadingIcon = { OmIcon(OmIcons.Lock, null, tint = OmColors.InkSecondary) },
                 visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { submit() }), shape = RoundedCornerShape(18.dp), colors = colors,
+                keyboardActions = KeyboardActions(onDone = { submit() }), shape = RoundedCornerShape(16.dp), colors = colors,
             )
             FieldError(passErr ?: error?.let { errorText(it) })
             if (passErr == null && error == null) Text(stringResource(R.string.signup_password_hint), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 4.dp))

@@ -25,10 +25,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
-        /* 14.8.0: black pages — light status / navigation bar icons whatever the phone's own theme */
+        /* 15.5.0: the pages draw under transparent system bars; the icon colour follows the app theme (set below, so a change of the phone's theme applies without restarting) */
         enableEdgeToEdge(
-            statusBarStyle = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = androidx.activity.SystemBarStyle.dark(0xFF12110D.toInt()),
+            statusBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = androidx.activity.SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         /* balances and addresses are not captured in screenshots / the recent-apps preview */
         if (!BuildConfig.DEBUG) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
@@ -51,7 +51,17 @@ class MainActivity : AppCompatActivity() {
                 } finally { g.market.stop() }
             }
         }
-        setContent { OmTheme { OmRoot() } }
+        setContent {
+            OmTheme {
+                val dark = com.omwallet.core.design.OmColors.IsDark
+                androidx.compose.runtime.SideEffect {
+                    val bars = androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
+                    bars.isAppearanceLightStatusBars = !dark
+                    bars.isAppearanceLightNavigationBars = !dark
+                }
+                OmRoot()
+            }
+        }
 
         /* JankStats: counts frames over budget on the real device refresh rate (debug log only). */
         jank = JankStats.createAndTrack(window) { f -> frames++; if (f.isJank) janky++ }

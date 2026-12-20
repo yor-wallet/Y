@@ -1,3 +1,11 @@
+# 20.1.1.57 — Application Android 15.5.0 : le même aspect que le site (20/12/2026)
+
+- `downloads/amvora.apk` = application Android native 15.5.0 (`com.omwallet.android`, versionCode 150500), signée avec la clé de publication. L'ancien habillage du site reste sous `downloads/amvora-web.apk`.
+- Même identité que le site : jetons de couleur d'`amvora-26.css` (sombre ou clair selon le réglage du téléphone), dégradé violet-bleu des boutons et de l'onglet actif, cartes plates sans ombre, symbole Amvora en dégradé, barre du bas flottante avec pastille qui glisse.
+- Ouverture, connexion, inscription, accueil, profil refaits comme sur le site ; flèches et symboles en texte remplacés par des icônes ; « Binance » = un simple bouton, sans guide ni avertissement ; textes d'explication retirés (invite de notifications, position, règle d'envoi, cache).
+- Retirées de l'application : les images de l'ancienne identité (`om_hero*`, `om_mark`, `om_logo_lockup`, `om_empty`, `promo_*_nj`).
+- Tests Android : 102 (français, arabe, sombre, petit écran, hors administrateur), tous verts.
+
 # 20.1.1.56 — Retrait « Binance » : un simple bouton, sans explications (20/12/2026)
 
 - Page des retraits : un bouton « Binance » (son nom seulement) ouvre le retrait crypto ; l'écran porte le titre « Binance » et la vérification indique « Binance » comme destination.

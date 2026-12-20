@@ -63,6 +63,12 @@ import com.omwallet.core.design.IosLargeTitle
 import com.omwallet.core.design.IosColors
 import com.omwallet.core.design.IosRow
 import com.omwallet.core.design.IosGroup
+import com.omwallet.core.design.OmBrush
+import com.omwallet.core.design.IosSectionHeader
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
@@ -87,32 +93,44 @@ fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: Padding
     LaunchedEffect(cleared) { cache = g.cache.sizeBytes() }
     val lang = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-')
 
-    /* 15.3.0 — like the iPhone's Settings: the app mark, a large title at the start, the profile cell, then inset grouped lists of 52 dp rows
-       (a coloured rounded-square tile per kind of setting, a thin chevron, a hairline between rows), an iOS switch, and « Log out » as a red row.
+    /* 15.5.0 — the site's profile page: a large title, the profile card (avatar, name, e-mail, the Amvora ID with its copy button), then grouped
+       lists under small-caps headings (a soft-violet tile per row, a thin chevron, a hairline between rows, an iOS switch) and « Log out » as a red row.
        Every row keeps its existing action. */
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
-        item {
-            Column(Modifier.statusBarsPadding().padding(top = 6.dp)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) { com.omwallet.core.design.LogoMark(size = 30.dp) }
-                IosLargeTitle(stringResource(R.string.account_title), Modifier.padding(top = 4.dp, bottom = 14.dp))
-            }
-        }
+        item { IosLargeTitle(stringResource(R.string.account_title), Modifier.statusBarsPadding().padding(top = 10.dp, bottom = 14.dp)) }
         item {
             IosGroup {
-                Row(Modifier.fillMaxWidth().heightIn(min = 80.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     val initials = (profile?.displayName ?: "").split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }
-                    Box(Modifier.size(60.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(OmColors.GradTop, OmColors.GradBottom))), contentAlignment = Alignment.Center) {
-                        Text(initials.ifBlank { "OM" }, style = MaterialTheme.typography.titleLarge, color = OmColors.OnAccent)
+                    Box(Modifier.size(64.dp).clip(CircleShape).background(OmBrush.Primary), contentAlignment = Alignment.Center) {
+                        Text(initials.ifBlank { "A" }, style = MaterialTheme.typography.titleLarge, color = OmColors.OnAccent)
                     }
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(profile?.displayName ?: "—", style = MaterialTheme.typography.titleLarge, color = OmColors.Ink)
-                        profile?.email?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary) }
-                        profile?.yorId?.let { Text(stringResource(R.string.acc_id) + " · " + it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary) }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(profile?.displayName ?: "—", style = MaterialTheme.typography.titleLarge, color = OmColors.Ink, maxLines = 1)
+                        profile?.email?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, maxLines = 1) }
+                        profile?.yorId?.let { id ->
+                            val label = stringResource(R.string.acc_id) + " · " + id
+                            val copyDesc = stringResource(R.string.acc_copy_id)
+                            Row(
+                                Modifier.padding(top = 4.dp).clip(RoundedCornerShape(50)).background(OmColors.Track).border(1.dp, OmColors.Edge, RoundedCornerShape(50))
+                                    .pressable(role = Role.Button) { clipboard.setText(androidx.compose.ui.text.AnnotatedString(id)) }
+                                    .semantics { contentDescription = copyDesc + " " + label }.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(label, style = MaterialTheme.typography.labelMedium, color = OmColors.Ink, maxLines = 1)
+                                OmIcon(OmIcons.Copy, null, tint = OmColors.InkSecondary, size = 14.dp)
+                            }
+                        }
                     }
                 }
             }
         }
-        item { IosGap() }
+        if (isAdmin) {
+            item { IosGap() }
+            item { IosGroup { IosRow(stringResource(R.string.acc_admin), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, onClick = onAdmin) } }
+        }
+        item { IosSectionHeader(stringResource(R.string.acc_sec_prefs)) }
         item {
             IosGroup {
                 IosRow(stringResource(R.string.acc_language), icon = OmIcons.Globe, tile = IosColors.Gray, chevron = true,
@@ -122,26 +140,24 @@ fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: Padding
                 }
                 IosRow(stringResource(R.string.acc_hide), icon = OmIcons.Eye, tile = IosColors.Red, divider = true,
                     checked = prefs.hideBalance, onCheckedChange = { v -> scope.launch { g.prefs.setHidden(v) } })
+            }
+        }
+        item { IosSectionHeader(stringResource(R.string.acc_sec_security)) }
+        item {
+            IosGroup {
                 var lockOn by remember { mutableStateOf(AppPrefs.lockOn(ctx)) }
-                IosRow(stringResource(R.string.lock_row), icon = OmIcons.Lock, tile = IosColors.Green, divider = true, checked = lockOn, onCheckedChange = { v ->
+                IosRow(stringResource(R.string.lock_row), icon = OmIcons.Lock, tile = IosColors.Green, checked = lockOn, onCheckedChange = { v ->
                     if (v && !AppLock.available(ctx)) android.widget.Toast.makeText(ctx, ctx.getString(R.string.lock_none), android.widget.Toast.LENGTH_LONG).show()
                     else { AppPrefs.setLock(ctx, v); lockOn = v }
                 })
-                if (isAdmin) IosRow(stringResource(R.string.acc_admin), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, divider = true, onClick = onAdmin)
             }
         }
-        item { IosGap() }
+        item { IosSectionHeader(stringResource(R.string.acc_sec_about)) }
         item {
             IosGroup {
-                IosRow(stringResource(R.string.acc_cache), icon = OmIcons.Refresh, tile = IosColors.Orange,
-                    subtitle = if (cleared) stringResource(R.string.acc_cache_cleared) else stringResource(R.string.acc_cache_size, if (cache < 0) "—" else Formatter.formatShortFileSize(ctx, cache)))
+                IosRow(stringResource(R.string.acc_cache), icon = OmIcons.Refresh, tile = IosColors.Orange, value = if (cache < 0) "—" else Formatter.formatShortFileSize(ctx, cache))
                 IosRow(stringResource(R.string.acc_cache_clear), titleColor = IosColors.Yellow, divider = true) { scope.launch { g.cache.purge(maxBytes = 0); cleared = true } }
-            }
-        }
-        item { IosGap() }
-        item {
-            IosGroup {
-                IosRow(stringResource(R.string.acc_licenses), subtitle = stringResource(R.string.acc_licenses_b))
+                IosRow(stringResource(R.string.acc_licenses), subtitle = stringResource(R.string.acc_licenses_b), divider = true)
                 IosRow(stringResource(R.string.acc_version, BuildConfig.VERSION_NAME), titleColor = OmColors.InkSecondary, divider = true)
             }
         }
@@ -153,11 +169,12 @@ fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: Padding
     }
 
     if (languages) OmSheet(stringResource(R.string.acc_language), { languages = false }) {
+        val selectedLabel = stringResource(R.string.acc_selected)
         val options = listOf("" to stringResource(R.string.lang_system), "en" to "English", "fr" to "Français", "ar" to "العربية")
         Column(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).background(IosColors.Group)) {
             options.forEachIndexed { i, (tag, label) ->
                 val on = tag == lang || (tag.isEmpty() && lang.isEmpty())
-                IosRow(label, divider = i > 0, trailing = { if (on) Text("✓", style = MaterialTheme.typography.titleMedium, color = IosColors.Yellow) }) {
+                IosRow(label, divider = i > 0, trailing = { if (on) OmIcon(OmIcons.Check, selectedLabel, tint = OmColors.Blue600, size = 20.dp) }) {
                     languages = false
                     AppCompatDelegate.setApplicationLocales(if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag))
                 }

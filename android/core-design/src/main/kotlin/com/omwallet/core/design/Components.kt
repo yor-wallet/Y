@@ -91,11 +91,13 @@ fun GlassCard(modifier: Modifier = Modifier, strong: Boolean = false, padding: D
     )
 }
 
-/* Sky background with two very diffuse halos (login / dashboard). */
+/* The page: the site's background colour with one very soft violet light at the top (dark and light). */
 @Composable
 fun SkyBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    /* 14.8.0: a plain black page (the 14.5 blue gradient and glass waves are gone) */
-    Box(modifier.background(OmColors.Surface)) { content() }
+    Box(modifier.background(OmColors.Surface).drawBehind {
+        val g = OmColors.Glow
+        drawRect(Brush.radialGradient(listOf(g.copy(alpha = g.alpha * 0.55f), Color.Transparent), center = Offset(size.width * 0.5f, 0f), radius = size.width * 0.95f))
+    }) { content() }
 }
 
 /* Press feedback (14.4.0): the control springs to 0.96 and a soft light blooms from the exact point the finger touched, then fades.
@@ -140,7 +142,7 @@ fun LoadingDots(color: Color = Color.White) {
 
 @Composable
 fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, loading: Boolean = false, successText: String? = null, onClick: () -> Unit) {
-    /* 14.8.0: a yellow pill, a soft yellow glow, dark text ON the yellow (Binance / Liv X).
+    /* 15.5.0: the site's primary button — a violet-to-blue gradient capsule with white text.
        14.10.0: [successText] morphs the pill — it turns green and a check is written before the words (a copy, a saved choice…). */
     val shape = RoundedCornerShape(50)
     val ok by animateFloatAsState(if (successText != null) 1f else 0f, tween(260), label = "btn-ok")
@@ -149,7 +151,7 @@ fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolea
             .heightIn(min = 50.dp)
             .fillMaxWidth()
             .clip(shape)
-            .background(if (enabled) OmColors.Blue600 else OmColors.Track)   /* 15.3.0: a flat filled capsule, like an iOS prominent button */
+            .background(if (enabled) OmBrush.Primary else androidx.compose.ui.graphics.SolidColor(OmColors.Track))   /* flat: no shadow, no relief */
             .drawBehind { if (ok > 0f) drawRect(OmColors.Success.copy(alpha = ok)) }
             .pressable(enabled = enabled && !loading, onClick = onClick)
             .semantics { if (loading) contentDescription = text },
@@ -166,7 +168,7 @@ fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolea
 
 @Composable
 fun OmSecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    /* 14.8.0: a yellow-tinted pill with yellow text (secondary action next to the yellow primary pill) */
+    /* a violet-tinted pill with accent text (secondary action next to the primary pill) */
     val shape = RoundedCornerShape(50)
     Box(
         modifier.heightIn(min = 50.dp).fillMaxWidth().clip(shape)
@@ -175,11 +177,10 @@ fun OmSecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Bool
     ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) OmColors.Blue600 else OmColors.InkSecondary) }
 }
 
-/* Icon tile (14.7.0): light violet circle with a violet line icon. */
+/* Icon tile (15.5.0): the site's soft-violet rounded square with an accent line icon. */
 @Composable
 fun GlassTile(@DrawableRes icon: Int, modifier: Modifier = Modifier, size: Dp = 52.dp, tint: Color = OmColors.Blue600) {
-    /* 14.8.0: a yellow-tinted circle with a yellow line icon */
-    val shape = CircleShape
+    val shape = RoundedCornerShape(size * 0.3f)
     Box(
         modifier.size(size).clip(shape).background(OmColors.AccentSoft),
         contentAlignment = Alignment.Center,
@@ -223,7 +224,7 @@ enum class ChipTone { Success, Pending, Failed, Neutral }
 fun StatusChip(text: String, tone: ChipTone, modifier: Modifier = Modifier, animated: Boolean = false) {
     val (bg, fg) = when (tone) {
         ChipTone.Success -> OmColors.ChipUp to OmColors.Success
-        ChipTone.Pending -> Color(0xFF3A2D0A) to OmColors.Warning
+        ChipTone.Pending -> OmColors.ChipWarn to OmColors.Warning
         ChipTone.Failed -> OmColors.ChipDown to OmColors.Error
         ChipTone.Neutral -> OmColors.Track to OmColors.InkSecondary
     }
@@ -258,15 +259,21 @@ fun ProgressDots(color: Color, modifier: Modifier = Modifier) {
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
     Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = MaterialTheme.typography.titleLarge, color = OmColors.Ink, modifier = Modifier.weight(1f))
-        if (action != null && onAction != null) Text(action, style = MaterialTheme.typography.labelLarge, color = OmColors.Blue600, modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable(onClick = onAction).padding(8.dp))
+        if (action != null && onAction != null) Row(
+            Modifier.clip(RoundedCornerShape(10.dp)).pressable(onClick = onAction).padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(action, style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = OmColors.Blue600)
+            OmIcon(OmIcons.Chevron, null, tint = OmColors.Blue600, size = 16.dp)
+        }
     }
 }
 
 @Composable
 fun EmptyState(title: String, body: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null, art: Boolean = true) {
     Column(modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        /* « nothing here yet »: the original Arche illustration (an arch, the coin still to come); not for errors */
-        if (art) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.om_empty), contentDescription = null, modifier = Modifier.size(width = 112.dp, height = 92.dp))
+        /* « nothing here yet »: the Amvora symbol in a soft tile; not for errors */
+        if (art) Box(Modifier.size(84.dp).clip(RoundedCornerShape(26.dp)).background(OmColors.AccentSoft), contentAlignment = Alignment.Center) { LogoMark(size = 46.dp) }
         Text(title, style = MaterialTheme.typography.titleMedium, color = OmColors.Ink, textAlign = TextAlign.Center)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, textAlign = TextAlign.Center)
         if (action != null && onAction != null) { Spacer(Modifier.height(4.dp)); OmSecondaryButton(action, Modifier.width(220.dp), onClick = onAction) }
@@ -381,13 +388,33 @@ object OmIcons {
     val Eye = R.drawable.ic_om_eye; val EyeOff = R.drawable.ic_om_eye_off; val Star = R.drawable.ic_om_star; val StarFilled = R.drawable.ic_om_star_filled
     val Swap = R.drawable.ic_om_swap; val Trend = R.drawable.ic_om_trend
     val Send = R.drawable.ic_om_send; val Copy = R.drawable.ic_om_copy; val Back = R.drawable.ic_om_back; val Chevron = R.drawable.ic_om_chevron
-    val Shield = R.drawable.ic_om_shield; val Share = R.drawable.ic_om_share; val Refresh = R.drawable.ic_om_refresh; val Close = R.drawable.ic_om_close
+    val Shield = R.drawable.ic_om_shield; val Share = R.drawable.ic_om_share; val Refresh = R.drawable.ic_om_refresh; val Close = R.drawable.ic_om_close; val Check = R.drawable.ic_om_check
     val Menu = R.drawable.ic_om_menu
     val Logout = R.drawable.ic_om_logout; val Mail = R.drawable.ic_om_mail; val Lock = R.drawable.ic_om_lock; val Globe = R.drawable.ic_om_globe
-    val Bell = R.drawable.ic_om_bell
+    val Bell = R.drawable.ic_om_bell; val Plus = R.drawable.ic_om_plus
 }
 
 @Composable
 fun OmIcon(@DrawableRes res: Int, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = OmColors.Ink, size: Dp = 22.dp) {
     androidx.compose.material3.Icon(painterResource(res), contentDescription, modifier.size(size), tint = tint)
+}
+
+
+/** « A › B » with a real chevron icon (it mirrors in Arabic) instead of a text arrow. */
+@Composable
+fun FromTo(from: String, to: String, style: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier, color: Color = OmColors.Ink) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(from, style = style, color = color, modifier = Modifier.weight(1f, fill = false))
+        OmIcon(OmIcons.Chevron, null, tint = OmColors.InkSecondary, size = 16.dp)
+        Text(to, style = style, color = color, modifier = Modifier.weight(1f, fill = false))
+    }
+}
+
+/** A small label with a line icon in front of it (« you pay », « you get », a rise or a fall) — never a text arrow. */
+@Composable
+fun IconLabel(@DrawableRes icon: Int, text: String, style: androidx.compose.ui.text.TextStyle, color: Color, modifier: Modifier = Modifier, iconTint: Color = color) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        OmIcon(icon, null, tint = iconTint, size = 14.dp)
+        Text(text, style = style, color = color)
+    }
 }
