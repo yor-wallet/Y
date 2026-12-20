@@ -283,6 +283,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.cryptoSection(c: Cryp
         var memo by rememberSaveable { mutableStateOf("") }
         var amount by rememberSaveable { mutableStateOf("") }
         var tried by rememberSaveable { mutableStateOf(false) }
+        var toBinance by rememberSaveable { mutableStateOf(false) }
         val a = Catalog.asset(asset)
         val dp = a?.dp ?: 6
         val fee = nets.firstOrNull { it.network == network }?.fee ?: 0.0
@@ -302,6 +303,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.cryptoSection(c: Cryp
                 }
             }
             FieldError(if (tried && network == null) stringResource(R.string.wd_network) else null)
+            androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { Chip(!toBinance, { }, stringResource(R.string.wd_dest_ext)) { toBinance = false } }
+                item { Chip(toBinance, { }, stringResource(R.string.wd_dest_bn)) { toBinance = true } }
+            }
+            if (toBinance) GlassCard(Modifier.padding(horizontal = 16.dp).semantics { contentDescription = "binance_guide" }) {
+                Text(stringResource(R.string.wd_bn_t), style = MaterialTheme.typography.titleMedium, color = OmColors.Ink)
+                Text(stringResource(R.string.wd_bn_1), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
+                Text(stringResource(R.string.wd_bn_2), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
+                Text(stringResource(R.string.wd_bn_3), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
+                Text(stringResource(R.string.wd_bn_warn), style = MaterialTheme.typography.bodySmall, color = OmColors.Warning)
+            }
             Text(stringResource(R.string.wd_available, ltr(Fmt.qty(avail, asset ?: ""))), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, modifier = Modifier.padding(horizontal = 20.dp))
             Field(address, { address = it.trim() }, stringResource(R.string.wd_address), if ((tried || address.length > 6) && !addrOk && network != null) stringResource(R.string.e_address, n?.name ?: "") else null, ltr = true)
             if (n?.memo == true) Field(memo, { memo = it.filter(Char::isDigit) }, stringResource(R.string.wd_memo), null, KeyboardType.Number, ltr = true)
@@ -314,7 +326,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.cryptoSection(c: Cryp
                     if (asset != null && network != null && addrOk && aErr == null && v != null)
                         vm.review(Review(false, vm.newKey(), v, Fmt.qty(v.toDouble(), asset!!), listOf(
                             R.string.wd_network to (n?.name ?: network!!), R.string.wd_address to address, R.string.wd_fee to Fmt.qty(fee, asset!!),
-                        ) + (if (memo.isNotBlank()) listOf(R.string.wd_memo to memo) else emptyList()), asset = asset!!, network = network!!, address = address, memo = memo.ifBlank { null }))
+                        ) + (if (toBinance) listOf(R.string.wd_dest to "Binance") else emptyList()) + (if (memo.isNotBlank()) listOf(R.string.wd_memo to memo) else emptyList()), asset = asset!!, network = network!!, address = address, memo = memo.ifBlank { null }))
                 }
             }
         }

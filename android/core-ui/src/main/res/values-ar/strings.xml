@@ -150,6 +150,14 @@
     <string name="wd_network">الشبكة</string>
     <string name="wd_address">عنوان الوجهة</string>
     <string name="wd_memo">وسم الوجهة</string>
+    <string name="wd_dest_ext">محفظة أخرى</string>
+    <string name="wd_dest_bn">Binance</string>
+    <string name="wd_dest">الوجهة</string>
+    <string name="wd_bn_t">السحب إلى حسابك في Binance</string>
+    <string name="wd_bn_1">١. في Binance: المحفظة ثم إيداع. اختر العملة نفسها المختارة هنا.</string>
+    <string name="wd_bn_2">٢. اختر الشبكة نفسها المختارة أعلاه.</string>
+    <string name="wd_bn_3">٣. انسخ عنوان الإيداع (والوسم أو الملاحظة إن عرضها Binance) والصقهما أدناه.</string>
+    <string name="wd_bn_warn">اختلاف الشبكة قد يؤدي إلى فقدان الأموال نهائيًا. لا يتم التحقق من العنوان لدى Binance.</string>
     <string name="wd_fee">رسوم الشبكة</string>
     <string name="wd_review">مراجعة</string>
     <string name="wd_review_title">تأكيد السحب</string>

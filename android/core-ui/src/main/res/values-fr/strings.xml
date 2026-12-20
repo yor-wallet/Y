@@ -150,6 +150,14 @@
     <string name="wd_network">Réseau</string>
     <string name="wd_address">Adresse de destination</string>
     <string name="wd_memo">Tag de destination</string>
+    <string name="wd_dest_ext">Autre portefeuille</string>
+    <string name="wd_dest_bn">Binance</string>
+    <string name="wd_dest">Destination</string>
+    <string name="wd_bn_t">Retirer vers votre compte Binance</string>
+    <string name="wd_bn_1">1. Dans Binance : Portefeuille, puis Dépôt. Choisissez la même crypto qu’ici.</string>
+    <string name="wd_bn_2">2. Choisissez le MÊME réseau que celui sélectionné ci-dessus.</string>
+    <string name="wd_bn_3">3. Copiez l’adresse de dépôt (et le tag ou mémo si Binance en affiche un), puis collez-les ci-dessous.</string>
+    <string name="wd_bn_warn">Un autre réseau peut faire perdre les fonds définitivement. L’adresse n’est pas vérifiée auprès de Binance.</string>
     <string name="wd_fee">Frais de réseau</string>
     <string name="wd_review">Vérifier</string>
     <string name="wd_review_title">Confirmer le retrait</string>

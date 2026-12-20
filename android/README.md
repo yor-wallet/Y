@@ -1,6 +1,6 @@
 # OM Wallet — application Android native
 
-Kotlin 2.1 · Jetpack Compose (Material 3, design « Noir & Jaune » (Liv X, Binance)) · min SDK 26, cible SDK 35 · version 15.4.0 (code 150400).
+Kotlin 2.1 · Jetpack Compose (Material 3, design « Noir & Jaune » (Liv X, Binance)) · min SDK 26, cible SDK 35 · version 15.4.1 (code 150401).
 Même serveur que l'application web (Supabase `gebjmguoauvutiqvoswl`) : le serveur reste la seule autorité pour les soldes, les statuts
 et les rôles. L'application n'invente aucune donnée : sans réponse, elle affiche « — » et l'état de la connexion.
 
@@ -48,6 +48,10 @@ UI Compose ──► ViewModel (UiState en StateFlow) ──► Repositories ─
   Jamais les données financières, jamais le serveur.
 - **Arabe :** mise en page de droite à gauche ; montants, signes et prix restent de gauche à droite (isolats Unicode), icônes
   directionnelles en miroir.
+
+## 15.4.1 — retrait vers Binance
+
+Dans Retrait > Crypto, le choix « Binance » affiche un guide (Portefeuille > Dépôt dans Binance, même crypto, MÊME réseau, adresse et tag à copier) et inscrit « Destination : Binance » dans la vérification. Aucun lien avec Binance : l'adresse n'est pas vérifiée auprès d'eux, et la demande suit le circuit habituel (mise de côté, confirmation par l'administrateur).
 
 ## 15.4.0 — l'application autonome sur le téléphone
 

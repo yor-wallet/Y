@@ -151,6 +151,14 @@
     <string name="wd_network">Network</string>
     <string name="wd_address">Destination address</string>
     <string name="wd_memo">Destination tag</string>
+    <string name="wd_dest_ext">Other wallet</string>
+    <string name="wd_dest_bn">Binance</string>
+    <string name="wd_dest">Destination</string>
+    <string name="wd_bn_t">Withdraw to your Binance account</string>
+    <string name="wd_bn_1">1. In Binance: Wallet, then Deposit. Pick the same coin as here.</string>
+    <string name="wd_bn_2">2. Pick the SAME network as the one chosen above.</string>
+    <string name="wd_bn_3">3. Copy the deposit address (and the tag or memo if Binance shows one) and paste them below.</string>
+    <string name="wd_bn_warn">A different network can lose the funds for good. The address is not checked with Binance.</string>
     <string name="wd_fee">Network fee</string>
     <string name="wd_review">Review</string>
     <string name="wd_review_title">Confirm the withdrawal</string>

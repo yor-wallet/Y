@@ -354,6 +354,22 @@ class ScreensFrTest : ScreenTestBase() {
         shot("08_withdraw_errors")
     }
 
+    @Test fun withdrawal_to_binance_shows_the_guide_and_names_the_destination_in_the_review() {
+        inApp { WithdrawScreen("USDT") {} }
+        waitText("Adresse de destination")
+        assertTrue(!has("Retirer vers votre compte Binance"))
+        click("Binance")
+        waitText("Retirer vers votre compte Binance")
+        assertTrue(has("MÊME réseau", substring = true) && has("n’est pas vérifiée auprès de Binance", substring = true))
+        click("TRC20")
+        type("Adresse de destination", "TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY")
+        type("Montant (USDT)", "1")
+        click("Vérifier")
+        waitText("Confirmer le retrait")
+        assertTrue(has("Destination") && has("Binance"))
+        shot("08b_withdraw_binance_review")
+    }
+
     @Test fun internal_send_by_email_stays_pending_until_the_admin_confirms() {
         inApp { SendScreen(null, {}, {}) }
         waitText("E-mail du destinataire")
