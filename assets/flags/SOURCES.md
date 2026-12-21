@@ -20,3 +20,15 @@ Fichiers « Flag of … » de Wikimedia Commons (domaine public), rendus en PNG 
 | BD | Flag of Bangladesh.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Bangladesh.svg |
 | NG | Flag of Nigeria.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Nigeria.svg |
 | US | Flag of the United States.svg | https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States.svg |
+| ZA | Flag of South Africa.svg | https://commons.wikimedia.org/wiki/File:Flag_of_South_Africa.svg |
+| DZ | Flag of Algeria.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Algeria.svg |
+| KE | Flag of Kenya.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Kenya.svg |
+| ZW | Flag of Zimbabwe.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Zimbabwe.svg |
+| TZ | Flag of Tanzania.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Tanzania.svg |
+| FR | Flag of France.svg | https://commons.wikimedia.org/wiki/File:Flag_of_France.svg |
+| DE | Flag of Germany.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Germany.svg |
+| GB | Flag of the United Kingdom.svg | https://commons.wikimedia.org/wiki/File:Flag_of_the_United_Kingdom.svg |
+| ES | Flag of Spain.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Spain.svg |
+| IT | Flag of Italy.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Italy.svg |
+| NL | Flag of the Netherlands.svg | https://commons.wikimedia.org/wiki/File:Flag_of_the_Netherlands.svg |
+| BE | Flag of Belgium.svg | https://commons.wikimedia.org/wiki/File:Flag_of_Belgium.svg |

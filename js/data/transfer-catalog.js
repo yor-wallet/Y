@@ -155,6 +155,160 @@ const TransferCatalog = Object.freeze({
     "fr": "Bangladesh",
     "ar": "بنغلاديش"
    }
+  },
+  {
+   "iso": "NG",
+   "dial": "234",
+   "cur": "NGN",
+   "flag": "ng.png",
+   "n": {
+    "en": "Nigeria",
+    "fr": "Nigeria",
+    "ar": "نيجيريا"
+   }
+  },
+  {
+   "iso": "ZA",
+   "dial": "27",
+   "cur": "ZAR",
+   "flag": "za.png",
+   "n": {
+    "en": "South Africa",
+    "fr": "Afrique du Sud",
+    "ar": "جنوب أفريقيا"
+   }
+  },
+  {
+   "iso": "DZ",
+   "dial": "213",
+   "cur": "DZD",
+   "flag": "dz.png",
+   "n": {
+    "en": "Algeria",
+    "fr": "Algérie",
+    "ar": "الجزائر"
+   }
+  },
+  {
+   "iso": "KE",
+   "dial": "254",
+   "cur": "KES",
+   "flag": "ke.png",
+   "n": {
+    "en": "Kenya",
+    "fr": "Kenya",
+    "ar": "كينيا"
+   }
+  },
+  {
+   "iso": "ZW",
+   "dial": "263",
+   "cur": "ZWG",
+   "flag": "zw.png",
+   "n": {
+    "en": "Zimbabwe",
+    "fr": "Zimbabwe",
+    "ar": "زيمبابوي"
+   }
+  },
+  {
+   "iso": "TZ",
+   "dial": "255",
+   "cur": "TZS",
+   "flag": "tz.png",
+   "n": {
+    "en": "Tanzania",
+    "fr": "Tanzanie",
+    "ar": "تنزانيا"
+   }
+  },
+  {
+   "iso": "FR",
+   "dial": "33",
+   "cur": "EUR",
+   "flag": "fr.png",
+   "n": {
+    "en": "France",
+    "fr": "France",
+    "ar": "فرنسا"
+   }
+  },
+  {
+   "iso": "DE",
+   "dial": "49",
+   "cur": "EUR",
+   "flag": "de.png",
+   "n": {
+    "en": "Germany",
+    "fr": "Allemagne",
+    "ar": "ألمانيا"
+   }
+  },
+  {
+   "iso": "GB",
+   "dial": "44",
+   "cur": "GBP",
+   "flag": "gb.png",
+   "n": {
+    "en": "United Kingdom",
+    "fr": "Royaume-Uni",
+    "ar": "المملكة المتحدة"
+   }
+  },
+  {
+   "iso": "ES",
+   "dial": "34",
+   "cur": "EUR",
+   "flag": "es.png",
+   "n": {
+    "en": "Spain",
+    "fr": "Espagne",
+    "ar": "إسبانيا"
+   }
+  },
+  {
+   "iso": "IT",
+   "dial": "39",
+   "cur": "EUR",
+   "flag": "it.png",
+   "n": {
+    "en": "Italy",
+    "fr": "Italie",
+    "ar": "إيطاليا"
+   }
+  },
+  {
+   "iso": "NL",
+   "dial": "31",
+   "cur": "EUR",
+   "flag": "nl.png",
+   "n": {
+    "en": "Netherlands",
+    "fr": "Pays-Bas",
+    "ar": "هولندا"
+   }
+  },
+  {
+   "iso": "BE",
+   "dial": "32",
+   "cur": "EUR",
+   "flag": "be.png",
+   "n": {
+    "en": "Belgium",
+    "fr": "Belgique",
+    "ar": "بلجيكا"
+   }
+  },
+  {
+   "iso": "US",
+   "dial": "1",
+   "cur": "USD",
+   "flag": "us.png",
+   "n": {
+    "en": "United States",
+    "fr": "États-Unis",
+    "ar": "الولايات المتحدة"
+   }
   }
  ],
  "services": [
@@ -1129,6 +1283,498 @@ const TransferCatalog = Object.freeze({
    },
    "logo": "bd-sonali.png",
    "color": "#E7C473"
+  },
+  {
+   "c": "AE",
+   "k": "wallet",
+   "id": "ae-du",
+   "n": {
+    "en": "du / e& wallet",
+    "fr": "du / e& wallet",
+    "ar": "دو / إي آند"
+   },
+   "logo": "kit/ae-du.png",
+   "color": "#E30512"
+  },
+  {
+   "c": "AE",
+   "k": "wallet",
+   "id": "ae-careem",
+   "n": {
+    "en": "Careem Pay",
+    "fr": "Careem Pay",
+    "ar": "كريم باي"
+   },
+   "logo": "kit/ae-careem.png",
+   "color": "#00A569"
+  },
+  {
+   "c": "SA",
+   "k": "wallet",
+   "id": "sa-stcpay",
+   "n": {
+    "en": "stc pay",
+    "fr": "stc pay",
+    "ar": "إس تي سي باي"
+   },
+   "logo": "kit/sa-stcpay.png",
+   "color": "#4E008C"
+  },
+  {
+   "c": "SA",
+   "k": "wallet",
+   "id": "sa-mada",
+   "n": {
+    "en": "mada",
+    "fr": "mada",
+    "ar": "مدى"
+   },
+   "logo": "kit/sa-mada.png",
+   "color": "#00694D"
+  },
+  {
+   "c": "BH",
+   "k": "wallet",
+   "id": "bh-benefit",
+   "n": {
+    "en": "Benefit",
+    "fr": "Benefit",
+    "ar": "بنفت"
+   },
+   "logo": "kit/bh-benefit.png",
+   "color": "#EF4D22"
+  },
+  {
+   "c": "KW",
+   "k": "wallet",
+   "id": "kw-knet",
+   "n": {
+    "en": "KNET",
+    "fr": "KNET",
+    "ar": "كي نت"
+   },
+   "logo": "kit/kw-knet.png",
+   "color": "#005AA9"
+  },
+  {
+   "c": "EG",
+   "k": "wallet",
+   "id": "eg-fawry",
+   "n": {
+    "en": "Fawry",
+    "fr": "Fawry",
+    "ar": "فوري"
+   },
+   "logo": "kit/eg-fawry.png",
+   "color": "#0D7DC2"
+  },
+  {
+   "c": "EG",
+   "k": "wallet",
+   "id": "eg-vodafone",
+   "n": {
+    "en": "Vodafone Cash",
+    "fr": "Vodafone Cash",
+    "ar": "فودافون كاش"
+   },
+   "logo": "kit/eg-vodafone.png",
+   "color": "#E60000"
+  },
+  {
+   "c": "NG",
+   "k": "bank",
+   "id": "ng-gtbank",
+   "n": {
+    "en": "GTBank",
+    "fr": "GTBank",
+    "ar": "جي تي بنك"
+   },
+   "logo": "kit/ng-gtbank.png",
+   "color": "#E36B09"
+  },
+  {
+   "c": "NG",
+   "k": "bank",
+   "id": "ng-uba",
+   "n": {
+    "en": "UBA",
+    "fr": "UBA",
+    "ar": "يو بي إيه"
+   },
+   "logo": "kit/ng-uba.png",
+   "color": "#D2272D"
+  },
+  {
+   "c": "NG",
+   "k": "bank",
+   "id": "ng-zenith",
+   "n": {
+    "en": "Zenith Bank",
+    "fr": "Zenith Bank",
+    "ar": "بنك زينيث"
+   },
+   "logo": "kit/ng-zenith.png",
+   "color": "#FF0000"
+  },
+  {
+   "c": "ZA",
+   "k": "bank",
+   "id": "za-absa",
+   "n": {
+    "en": "Absa",
+    "fr": "Absa",
+    "ar": "أبسا"
+   },
+   "logo": "kit/za-absa.png",
+   "color": "#E60000"
+  },
+  {
+   "c": "ZA",
+   "k": "bank",
+   "id": "za-standard",
+   "n": {
+    "en": "Standard Bank",
+    "fr": "Standard Bank",
+    "ar": "ستاندرد بنك"
+   },
+   "logo": "kit/za-standard.png",
+   "color": "#003366"
+  },
+  {
+   "c": "DZ",
+   "k": "bank",
+   "id": "dz-bna",
+   "n": {
+    "en": "BNA (Algeria)",
+    "fr": "BNA (Algérie)",
+    "ar": "البنك الوطني الجزائري"
+   },
+   "logo": "kit/dz-bna.png",
+   "color": "#0D7B39"
+  },
+  {
+   "c": "KE",
+   "k": "wallet",
+   "id": "ke-mpesa",
+   "n": {
+    "en": "M-Pesa",
+    "fr": "M-Pesa",
+    "ar": "إم بيسا"
+   },
+   "logo": "kit/ke-mpesa.png",
+   "color": "#43B02A"
+  },
+  {
+   "c": "KE",
+   "k": "wallet",
+   "id": "ke-airtel",
+   "n": {
+    "en": "Airtel Money",
+    "fr": "Airtel Money",
+    "ar": "إيرتل موني"
+   },
+   "logo": "kit/ke-airtel.png",
+   "color": "#E40000"
+  },
+  {
+   "c": "ZW",
+   "k": "wallet",
+   "id": "zw-ecocash",
+   "n": {
+    "en": "EcoCash",
+    "fr": "EcoCash",
+    "ar": "إيكوكاش"
+   },
+   "logo": "kit/zw-ecocash.png",
+   "color": "#00A550"
+  },
+  {
+   "c": "TZ",
+   "k": "wallet",
+   "id": "tz-tigo",
+   "n": {
+    "en": "Tigo Cash / Mixx",
+    "fr": "Tigo Cash / Mixx",
+    "ar": "تيغو كاش / ميكس"
+   },
+   "logo": "kit/tz-tigo.png",
+   "color": "#003399"
+  },
+  {
+   "c": "TZ",
+   "k": "wallet",
+   "id": "tz-yas",
+   "n": {
+    "en": "Yas",
+    "fr": "Yas",
+    "ar": "ياس"
+   },
+   "logo": "kit/tz-yas.png",
+   "color": "#FF6A00"
+  },
+  {
+   "c": "FR",
+   "k": "bank",
+   "id": "fr-bnp",
+   "n": {
+    "en": "BNP Paribas",
+    "fr": "BNP Paribas",
+    "ar": "بي إن بي باريبا"
+   },
+   "logo": "kit/fr-bnp.png",
+   "color": "#00915A"
+  },
+  {
+   "c": "FR",
+   "k": "bank",
+   "id": "fr-sg",
+   "n": {
+    "en": "Société Générale",
+    "fr": "Société Générale",
+    "ar": "سوسيتيه جنرال"
+   },
+   "logo": "kit/fr-sg.png",
+   "color": "#E60028"
+  },
+  {
+   "c": "FR",
+   "k": "bank",
+   "id": "fr-cm",
+   "n": {
+    "en": "Crédit Mutuel",
+    "fr": "Crédit Mutuel",
+    "ar": "كريدي موتويل"
+   },
+   "logo": "kit/fr-cm.png",
+   "color": "#E30512"
+  },
+  {
+   "c": "FR",
+   "k": "bank",
+   "id": "fr-ca",
+   "n": {
+    "en": "Crédit Agricole",
+    "fr": "Crédit Agricole",
+    "ar": "كريدي أغريكول"
+   },
+   "logo": "kit/fr-ca.png",
+   "color": "#00584F"
+  },
+  {
+   "c": "FR",
+   "k": "bank",
+   "id": "fr-bpce",
+   "n": {
+    "en": "BPCE",
+    "fr": "BPCE",
+    "ar": "بي بي سي إي"
+   },
+   "logo": "kit/fr-bpce.png",
+   "color": "#005AAA"
+  },
+  {
+   "c": "FR",
+   "k": "wallet",
+   "id": "fr-lydia",
+   "n": {
+    "en": "Lydia",
+    "fr": "Lydia",
+    "ar": "ليديا"
+   },
+   "logo": "kit/fr-lydia.png",
+   "color": "#0180FF"
+  },
+  {
+   "c": "DE",
+   "k": "bank",
+   "id": "de-deutsche",
+   "n": {
+    "en": "Deutsche Bank",
+    "fr": "Deutsche Bank",
+    "ar": "دويتشه بنك"
+   },
+   "logo": "kit/de-deutsche.png",
+   "color": "#0018A8"
+  },
+  {
+   "c": "DE",
+   "k": "bank",
+   "id": "de-n26",
+   "n": {
+    "en": "N26",
+    "fr": "N26",
+    "ar": "إن 26"
+   },
+   "logo": "kit/de-n26.png",
+   "color": "#2B6777"
+  },
+  {
+   "c": "DE",
+   "k": "wallet",
+   "id": "de-giropay",
+   "n": {
+    "en": "giropay",
+    "fr": "giropay",
+    "ar": "جيروباي"
+   },
+   "logo": "kit/de-giropay.png",
+   "color": "#00396F"
+  },
+  {
+   "c": "GB",
+   "k": "bank",
+   "id": "gb-hsbc",
+   "n": {
+    "en": "HSBC",
+    "fr": "HSBC",
+    "ar": "إتش إس بي سي"
+   },
+   "logo": "kit/gb-hsbc.png",
+   "color": "#DA0010"
+  },
+  {
+   "c": "GB",
+   "k": "bank",
+   "id": "gb-barclays",
+   "n": {
+    "en": "Barclays",
+    "fr": "Barclays",
+    "ar": "باركليز"
+   },
+   "logo": "kit/gb-barclays.png",
+   "color": "#00ADEE"
+  },
+  {
+   "c": "GB",
+   "k": "bank",
+   "id": "gb-lloyds",
+   "n": {
+    "en": "Lloyds Bank",
+    "fr": "Lloyds Bank",
+    "ar": "لويدز بنك"
+   },
+   "logo": "kit/gb-lloyds.png",
+   "color": "#00694C"
+  },
+  {
+   "c": "GB",
+   "k": "wallet",
+   "id": "gb-revolut",
+   "n": {
+    "en": "Revolut",
+    "fr": "Revolut",
+    "ar": "ريفولوت"
+   },
+   "logo": "kit/gb-revolut.png",
+   "color": "#181B31"
+  },
+  {
+   "c": "GB",
+   "k": "wallet",
+   "id": "gb-wise",
+   "n": {
+    "en": "Wise",
+    "fr": "Wise",
+    "ar": "وايز"
+   },
+   "logo": "kit/gb-wise.png",
+   "color": "#9EE76F"
+  },
+  {
+   "c": "GB",
+   "k": "wallet",
+   "id": "gb-skrill",
+   "n": {
+    "en": "Skrill",
+    "fr": "Skrill",
+    "ar": "سكريل"
+   },
+   "logo": "kit/gb-skrill.png",
+   "color": "#811453"
+  },
+  {
+   "c": "GB",
+   "k": "wallet",
+   "id": "gb-neteller",
+   "n": {
+    "en": "Neteller",
+    "fr": "Neteller",
+    "ar": "نيتيلر"
+   },
+   "logo": "kit/gb-neteller.png",
+   "color": "#82BA27"
+  },
+  {
+   "c": "ES",
+   "k": "bank",
+   "id": "es-santander",
+   "n": {
+    "en": "Santander",
+    "fr": "Santander",
+    "ar": "سانتاندير"
+   },
+   "logo": "kit/es-santander.png",
+   "color": "#EC0000"
+  },
+  {
+   "c": "IT",
+   "k": "bank",
+   "id": "it-unicredit",
+   "n": {
+    "en": "UniCredit",
+    "fr": "UniCredit",
+    "ar": "يونيكريديت"
+   },
+   "logo": "kit/it-unicredit.png",
+   "color": "#E20019"
+  },
+  {
+   "c": "NL",
+   "k": "bank",
+   "id": "nl-ing",
+   "n": {
+    "en": "ING",
+    "fr": "ING",
+    "ar": "آي إن جي"
+   },
+   "logo": "kit/nl-ing.png",
+   "color": "#FF6200"
+  },
+  {
+   "c": "NL",
+   "k": "wallet",
+   "id": "nl-ideal",
+   "n": {
+    "en": "iDEAL",
+    "fr": "iDEAL",
+    "ar": "آيديل"
+   },
+   "logo": "kit/nl-ideal.png",
+   "color": "#CC0066"
+  },
+  {
+   "c": "BE",
+   "k": "wallet",
+   "id": "be-bancontact",
+   "n": {
+    "en": "Bancontact",
+    "fr": "Bancontact",
+    "ar": "بانكونتاكت"
+   },
+   "logo": "kit/be-bancontact.png",
+   "color": "#005497"
+  },
+  {
+   "c": "US",
+   "k": "wallet",
+   "id": "us-paypal",
+   "n": {
+    "en": "PayPal",
+    "fr": "PayPal",
+    "ar": "باي بال"
+   },
+   "logo": "kit/us-paypal.png",
+   "color": "#003087"
   }
  ]
 });

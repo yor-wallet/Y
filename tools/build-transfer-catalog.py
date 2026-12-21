@@ -28,6 +28,21 @@ COUNTRIES = [
   ('IN', '91', 'INR', '🇮🇳', 'India', 'Inde', 'الهند'),
   ('PK', '92', 'PKR', '🇵🇰', 'Pakistan', 'Pakistan', 'باكستان'),
   ('BD', '880', 'BDT', '🇧🇩', 'Bangladesh', 'Bangladesh', 'بنغلاديش'),
+  # 21/12/2026 : pays du kit de logos du propriétaire (Afrique, Europe, États-Unis)
+  ('NG', '234', 'NGN', '🇳🇬', 'Nigeria', 'Nigeria', 'نيجيريا'),
+  ('ZA', '27', 'ZAR', '🇿🇦', 'South Africa', 'Afrique du Sud', 'جنوب أفريقيا'),
+  ('DZ', '213', 'DZD', '🇩🇿', 'Algeria', 'Algérie', 'الجزائر'),
+  ('KE', '254', 'KES', '🇰🇪', 'Kenya', 'Kenya', 'كينيا'),
+  ('ZW', '263', 'ZWG', '🇿🇼', 'Zimbabwe', 'Zimbabwe', 'زيمبابوي'),
+  ('TZ', '255', 'TZS', '🇹🇿', 'Tanzania', 'Tanzanie', 'تنزانيا'),
+  ('FR', '33', 'EUR', '🇫🇷', 'France', 'France', 'فرنسا'),
+  ('DE', '49', 'EUR', '🇩🇪', 'Germany', 'Allemagne', 'ألمانيا'),
+  ('GB', '44', 'GBP', '🇬🇧', 'United Kingdom', 'Royaume-Uni', 'المملكة المتحدة'),
+  ('ES', '34', 'EUR', '🇪🇸', 'Spain', 'Espagne', 'إسبانيا'),
+  ('IT', '39', 'EUR', '🇮🇹', 'Italy', 'Italie', 'إيطاليا'),
+  ('NL', '31', 'EUR', '🇳🇱', 'Netherlands', 'Pays-Bas', 'هولندا'),
+  ('BE', '32', 'EUR', '🇧🇪', 'Belgium', 'Belgique', 'بلجيكا'),
+  ('US', '1', 'USD', '🇺🇸', 'United States', 'États-Unis', 'الولايات المتحدة'),
 ]
 # (pays, genre, identifiant, recherche Wikidata)   genre : bank | wallet
 SERVICES = [
@@ -59,6 +74,20 @@ SERVICES = [
  ('PK','bank','pk-meezan','Meezan Bank'),('PK','wallet','pk-jazzcash','JazzCash'),('PK','wallet','pk-easypaisa','Easypaisa'),
  ('BD','wallet','bd-bkash','bKash'),('BD','wallet','bd-nagad','Nagad'),('BD','bank','bd-dbbl','Dutch-Bangla Bank'),
  ('BD','bank','bd-ibbl','Islami Bank Bangladesh'),('BD','bank','bd-sonali','Sonali Bank'),
+ # 21/12/2026 — services du kit du propriétaire qui manquaient (logo : tuile du kit en dernier recours, voir tools/add-kit-logos.py)
+ ('AE','wallet','ae-du','du e& wallet'),('AE','wallet','ae-careem','Careem Pay'),('SA','wallet','sa-stcpay','stc pay'),('SA','wallet','sa-mada','mada'),
+ ('BH','wallet','bh-benefit','BenefitPay'),('KW','wallet','kw-knet','KNET'),('EG','wallet','eg-fawry','Fawry'),('EG','wallet','eg-vodafone','Vodafone Cash'),
+ ('NG','bank','ng-gtbank','Guaranty Trust Bank'),('NG','bank','ng-uba','United Bank for Africa'),('NG','bank','ng-zenith','Zenith Bank'),
+ ('ZA','bank','za-absa','Absa Group'),('ZA','bank','za-standard','Standard Bank'),('DZ','bank','dz-bna','Banque nationale d\'Algérie'),
+ ('KE','wallet','ke-mpesa','M-Pesa'),('KE','wallet','ke-airtel','Airtel Money'),('ZW','wallet','zw-ecocash','EcoCash'),
+ ('TZ','wallet','tz-tigo','Tigo Pesa'),('TZ','wallet','tz-yas','Yas'),
+ ('FR','bank','fr-bnp','BNP Paribas'),('FR','bank','fr-sg','Société Générale'),('FR','bank','fr-cm','Crédit Mutuel'),('FR','bank','fr-ca','Crédit Agricole'),
+ ('FR','bank','fr-bpce','Groupe BPCE'),('FR','wallet','fr-lydia','Lydia'),
+ ('DE','bank','de-deutsche','Deutsche Bank'),('DE','bank','de-n26','N26'),('DE','wallet','de-giropay','Giropay'),
+ ('GB','bank','gb-hsbc','HSBC UK'),('GB','bank','gb-barclays','Barclays'),('GB','bank','gb-lloyds','Lloyds Bank'),
+ ('GB','wallet','gb-revolut','Revolut'),('GB','wallet','gb-wise','Wise'),('GB','wallet','gb-skrill','Skrill'),('GB','wallet','gb-neteller','Neteller'),
+ ('ES','bank','es-santander','Banco Santander'),('IT','bank','it-unicredit','UniCredit'),('NL','bank','nl-ing','ING Group'),('NL','wallet','nl-ideal','iDEAL'),
+ ('BE','wallet','be-bancontact','Bancontact'),('US','wallet','us-paypal','PayPal'),
 ]
 
 # Noms affichés (écrits ici, pas repris de Wikidata) : id -> (anglais, français, arabe). Wikidata ne sert qu'à trouver le LOGO.
@@ -83,6 +112,21 @@ NAMES = {
  'in-sbi':('State Bank of India','State Bank of India','بنك الدولة الهندي'),'in-hdfc':('HDFC Bank','HDFC Bank','إتش دي إف سي بنك'),'in-icici':('ICICI Bank','ICICI Bank','آي سي آي سي آي بنك'),'in-axis':('Axis Bank','Axis Bank','أكسيس بنك'),'in-pnb':('Punjab National Bank','Punjab National Bank','بنك البنجاب الوطني'),
  'pk-hbl':('HBL','HBL','بنك حبيب'),'pk-ubl':('UBL','UBL','البنك المتحد'),'pk-mcb':('MCB Bank','MCB Bank','إم سي بي بنك'),'pk-meezan':('Meezan Bank','Meezan Bank','بنك الميزان'),'pk-jazzcash':('JazzCash','JazzCash','جاز كاش'),'pk-easypaisa':('Easypaisa','Easypaisa','إيزي بيسا'),
  'bd-bkash':('bKash','bKash','بي كاش'),'bd-nagad':('Nagad','Nagad','ناجاد'),'bd-dbbl':('Dutch-Bangla Bank','Dutch-Bangla Bank','بنك دتش بنغلا'),'bd-ibbl':('Islami Bank Bangladesh','Islami Bank Bangladesh','بنك إسلامي بنغلاديش'),'bd-sonali':('Sonali Bank','Sonali Bank','بنك سونالي'),
+ # 21/12/2026 — services du kit
+ 'ae-du':('du / e& wallet','du / e& wallet','دو / إي آند'),'ae-careem':('Careem Pay','Careem Pay','كريم باي'),'sa-stcpay':('stc pay','stc pay','إس تي سي باي'),
+ 'sa-mada':('mada','mada','مدى'),'bh-benefit':('Benefit','Benefit','بنفت'),'kw-knet':('KNET','KNET','كي نت'),'eg-fawry':('Fawry','Fawry','فوري'),
+ 'eg-vodafone':('Vodafone Cash','Vodafone Cash','فودافون كاش'),
+ 'ng-gtbank':('GTBank','GTBank','جي تي بنك'),'ng-uba':('UBA','UBA','يو بي إيه'),'ng-zenith':('Zenith Bank','Zenith Bank','بنك زينيث'),
+ 'za-absa':('Absa','Absa','أبسا'),'za-standard':('Standard Bank','Standard Bank','ستاندرد بنك'),'dz-bna':('BNA (Algeria)','BNA (Algérie)','البنك الوطني الجزائري'),
+ 'ke-mpesa':('M-Pesa','M-Pesa','إم بيسا'),'ke-airtel':('Airtel Money','Airtel Money','إيرتل موني'),'zw-ecocash':('EcoCash','EcoCash','إيكوكاش'),
+ 'tz-tigo':('Tigo Cash / Mixx','Tigo Cash / Mixx','تيغو كاش / ميكس'),'tz-yas':('Yas','Yas','ياس'),
+ 'fr-bnp':('BNP Paribas','BNP Paribas','بي إن بي باريبا'),'fr-sg':('Société Générale','Société Générale','سوسيتيه جنرال'),'fr-cm':('Crédit Mutuel','Crédit Mutuel','كريدي موتويل'),
+ 'fr-ca':('Crédit Agricole','Crédit Agricole','كريدي أغريكول'),'fr-bpce':('BPCE','BPCE','بي بي سي إي'),'fr-lydia':('Lydia','Lydia','ليديا'),
+ 'de-deutsche':('Deutsche Bank','Deutsche Bank','دويتشه بنك'),'de-n26':('N26','N26','إن 26'),'de-giropay':('giropay','giropay','جيروباي'),
+ 'gb-hsbc':('HSBC','HSBC','إتش إس بي سي'),'gb-barclays':('Barclays','Barclays','باركليز'),'gb-lloyds':('Lloyds Bank','Lloyds Bank','لويدز بنك'),
+ 'gb-revolut':('Revolut','Revolut','ريفولوت'),'gb-wise':('Wise','Wise','وايز'),'gb-skrill':('Skrill','Skrill','سكريل'),'gb-neteller':('Neteller','Neteller','نيتيلر'),
+ 'es-santander':('Santander','Santander','سانتاندير'),'it-unicredit':('UniCredit','UniCredit','يونيكريديت'),'nl-ing':('ING','ING','آي إن جي'),'nl-ideal':('iDEAL','iDEAL','آيديل'),
+ 'be-bancontact':('Bancontact','Bancontact','بانكونتاكت'),'us-paypal':('PayPal','PayPal','باي بال'),
 }
 KIND_RE = re.compile(r'bank|financ|mobile|money|payment|wallet|company|brand|service|credit|operator|network|lender', re.I)
 
@@ -139,6 +183,11 @@ def dominant(path):
     r = sum(p[0] for p in px) // len(px); g = sum(p[1] for p in px) // len(px); b = sum(p[2] for p in px) // len(px)
     return '#%02X%02X%02X' % (r, g, b)
 
+def kit_color(path):
+    """Couleur EXACTE d'une tuile du kit : le pixel du bord gauche, au milieu (hors texte, hors coins arrondis). La plaque de l'application la prend en entier."""
+    im = Image.open(path).convert('RGBA'); r, g, b, a = im.getpixel((6, im.height // 2))
+    return '#%02X%02X%02X' % (r, g, b)
+
 def write_outputs():
     countries = [{'iso': c[0], 'dial': c[1], 'cur': c[2], 'flag': c[0].lower() + '.png', 'n': {'en': c[4], 'fr': c[5], 'ar': c[6]}} for c in COUNTRIES]
     js = "'use strict';\n/* Généré par tools/build-transfer-catalog.py (19.4.0) — noms et logos : Wikidata / Wikimedia Commons (voir assets/logos/SOURCES.md). Ne pas éditer à la main. */\nconst TransferCatalog = Object.freeze(" + json.dumps({'countries': countries, 'services': out_services}, ensure_ascii=False, indent=1) + ");\n"
@@ -159,10 +208,13 @@ for iso, kind, sid, q in SERVICES:
         if info: cache[key] = info; json.dump(cache, open(cache_path, 'w'), ensure_ascii=False, indent=1)
     info = cache.get(key) or {}
     path = f'{LOGO_DIR}/{sid}.png'; has = os.path.exists(path)
+    logo_name = sid + '.png'
     if info.get('logo') and not has and not os.environ.get('NONET'):
         has = fetch_logo(info['logo'], path); time.sleep(0.5)
+    kit = f'{LOGO_DIR}/kit/{sid}.png'                                   # tuile SIMPLIFIÉE du kit du propriétaire : dernier recours, jamais devant un logo officiel
+    if not has and os.path.exists(kit): path, has, logo_name = kit, True, 'kit/' + sid + '.png'
     en, fr, ar = NAMES[sid]; nm = {'en': en, 'fr': fr, 'ar': ar}
-    out_services.append({'c': iso, 'k': kind, 'id': sid, 'n': nm, 'logo': (sid + '.png') if has else None, 'color': dominant(path) if has else None})
+    out_services.append({'c': iso, 'k': kind, 'id': sid, 'n': nm, 'logo': logo_name if has else None, 'color': (kit_color(path) if logo_name.startswith('kit/') else dominant(path)) if has else None})
     sources.append(f"| {sid} | {q} | {info.get('qid','—')} | {(info.get('label') or '—')} — {(info.get('desc') or '')} | {info.get('logo') or ('(icône publiée par le site du service : voir SOURCES-SITES.md)' if has else '(aucun logo trouvé)')} |")
     print(sid, '→', info.get('label'), '|', 'logo' if has else 'SANS LOGO', flush=True)
     if len(out_services) % 4 == 0: write_outputs()

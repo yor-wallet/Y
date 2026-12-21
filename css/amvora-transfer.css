@@ -60,6 +60,9 @@
 /* barre du service choisi (ouvre la page « Pays et banques ») */
 @P .at-svc{display:flex!important;align-items:center;gap:12px;width:100%;padding:12px 14px!important;border-radius:18px!important;border:1px solid var(--n-line2)!important;background:var(--n-s1)!important;color:var(--n-t1);text-align:start}
 @P .at-svc .xp-logo{flex:0 0 44px;width:44px;height:44px}
+/* tuile du kit (nom du service sur sa couleur) : remplit presque toute la plaque pour que le nom reste lisible */
+@P .xp-logo.is-kit{background:var(--xp)!important}
+@P .xp-logo.is-kit img{padding:0!important;background:transparent!important;border-radius:0}
 @P .at-svc-tx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 @P .at-svc-tx b{font-size:15px;font-weight:800}
 @P .at-svc-tx small{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--n-t2)}

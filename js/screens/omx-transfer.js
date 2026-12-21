@@ -150,7 +150,7 @@ const AdminTransfer = (() => {
     const name = (svc.n && svc.n.en) || nm(svc), ini = svc.generic ? '+' : (name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '·');
     const col = svc.color || '#4B5563', BL = typeof BankLogos !== 'undefined' ? BankLogos : null, file = (BL && BL.files[svc.id]) || svc.logo;
     const dark = !!(file && BL && BL.dark.includes(svc.id));  /* logo publié pour fond sombre (texte blanc) : plaque sombre */
-    return '<span class="xp-logo' + (file ? ' has-img' : '') + (dark ? ' on-dark' : '') + '" style="--xp:' + escapeHtml(col) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(ini) + '</i>' +
+    return '<span class="xp-logo' + (file ? ' has-img' : '') + (dark ? ' on-dark' : '') + (file && /^kit\//.test(file) ? ' is-kit' : '') + '" style="--xp:' + escapeHtml(col) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(ini) + '</i>' +
       (file ? '<img src="assets/logos/' + escapeHtml(file) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</span>';
   }
   /* beneficiaries of this country (saved names only), as round initials — a tap writes the number (screenshot of the owner, 09/12/2026) */
@@ -303,6 +303,10 @@ const AdminTransfer = (() => {
     document.querySelectorAll('#admin-transfer [data-at-amt]').forEach(b => { const on = Number(b.getAttribute('data-at-amt')) === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   }
   function bind(info) {
+    if (info && info.id === 'admin-transfer-pick') {          /* 28 pays : la bande défile, le pays choisi doit s'y trouver à l'ouverture et après chaque choix */
+      const on = document.querySelector('#admin-transfer-pick .xp-chip.on'); if (on) { try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+      return;
+    }
     if (!info || info.id !== 'admin-transfer') return;
     const ids = { 'at-acc': 'account', 'at-amt': 'amount' };
     Object.keys(ids).forEach(k => { const i = document.getElementById(k); if (i) i.oninput = () => { S.f[ids[k]] = i.value; }; });

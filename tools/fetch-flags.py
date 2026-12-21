@@ -14,6 +14,9 @@ FILES = {
  'KW': 'Flag of Kuwait.svg', 'BH': 'Flag of Bahrain.svg', 'ML': 'Flag of Mali.svg', 'CI': "Flag of Côte d'Ivoire.svg",
  'SN': 'Flag of Senegal.svg', 'MA': 'Flag of Morocco.svg', 'EG': 'Flag of Egypt.svg', 'IN': 'Flag of India.svg',
  'PK': 'Flag of Pakistan.svg', 'BD': 'Flag of Bangladesh.svg', 'NG': 'Flag of Nigeria.svg', 'US': 'Flag of the United States.svg',
+ 'ZA': 'Flag of South Africa.svg', 'DZ': 'Flag of Algeria.svg', 'KE': 'Flag of Kenya.svg', 'ZW': 'Flag of Zimbabwe.svg', 'TZ': 'Flag of Tanzania.svg',
+ 'FR': 'Flag of France.svg', 'DE': 'Flag of Germany.svg', 'GB': 'Flag of the United Kingdom.svg', 'ES': 'Flag of Spain.svg', 'IT': 'Flag of Italy.svg',
+ 'NL': 'Flag of the Netherlands.svg', 'BE': 'Flag of Belgium.svg',
 }
 
 import hashlib

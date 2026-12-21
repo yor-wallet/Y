@@ -1,3 +1,10 @@
+# 20.1.1.59 — Kit de logos : 14 pays et 41 services de plus pour les transferts (21/12/2026)
+
+- Le kit fourni par le propriétaire sert pour tout ce qui manquait : 14 pays (Nigeria, Afrique du Sud, Algérie, Kenya, Zimbabwe, Tanzanie, France, Allemagne, Royaume-Uni, Espagne, Italie, Pays-Bas, Belgique, États-Unis) et 41 banques / portefeuilles, avec drapeaux. Là où un logo officiel existait déjà, il est gardé.
+- Les tuiles du kit (nom du service sur sa couleur, pas des logos officiels) remplissent toute la plaque de leur couleur dominante, sans fond blanc.
+- Le pays choisi reste visible dans la rangée des pays.
+- Serveur : `admin_transfer_send` accepte les 14 nouveaux pays (migration `20261221_transfer_more_countries.sql` + retour arrière).
+
 # 20.1.1.58 — Application Android 15.6.0 : le mouvement et les graphismes (21/12/2026)
 
 - `downloads/amvora.apk` = application Android native 15.6.0 (`com.omwallet.android`, versionCode 150600), signée avec la clé de publication (même empreinte qu'en 15.5.0).
