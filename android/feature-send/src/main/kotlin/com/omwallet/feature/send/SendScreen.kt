@@ -63,6 +63,8 @@ import com.omwallet.core.design.OmRadius
 import com.omwallet.core.design.OmSecondaryButton
 import com.omwallet.core.design.OmSheet
 import com.omwallet.core.design.StatusSteps
+import androidx.compose.ui.text.style.TextAlign
+import com.omwallet.core.design.cascade
 import com.omwallet.core.design.pressable
 import com.omwallet.core.network.ApiException
 import com.omwallet.core.ui.PinSheet
@@ -167,17 +169,19 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
         val sent = f.sent
         if (sent != null) {
             item {
-                GlassCard(Modifier.padding(horizontal = 16.dp), strong = true) {
-                    /* the check draws itself ONLY when the transfer is really done (confirmed by the administrator) */
-                    if ((s.sentStage ?: Stage.Pending) == Stage.Done) Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) { com.omwallet.core.design.SuccessMark(size = 64.dp) }
-                    Text(stringResource(R.string.send_done_t), style = MaterialTheme.typography.titleLarge, color = OmColors.Ink)
-                    com.omwallet.core.design.FromTo(sent.amount, sent.to, MaterialTheme.typography.headlineSmall)
-                    sent.reference?.let { Text(stringResource(R.string.detail_reference) + " " + it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary) }
-                    StatusSteps(internalSteps(s.sentStage ?: Stage.Pending))
-                    if (com.omwallet.core.ui.isInProgress(s.sentStage ?: Stage.Pending)) com.omwallet.core.design.StatusChip(stringResource(R.string.st_internal_pending), com.omwallet.core.design.ChipTone.Pending, animated = true)
-                    if ((s.sentStage ?: Stage.Pending) == Stage.Pending) Text(stringResource(R.string.send_done_b), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
-                    OmPrimaryButton(stringResource(R.string.nav_activity), onClick = onActivity)
-                    OmSecondaryButton(stringResource(R.string.send_another)) { vm.reset(); amount = ""; note = ""; tried = false }
+                GlassCard(Modifier.padding(horizontal = 16.dp), strong = true, spacing = 12.dp) {
+                    /* 15.6.0 — a large mark that tells the truth: an orbit while the transfer is on its way, the check ONLY when the transfer is really done
+                       (confirmed by the administrator), a cross if it was refused; then the lines of the result come out one after the other, spaced 12 dp */
+                    val stage = s.sentStage ?: Stage.Pending
+                    Box(Modifier.fillMaxWidth().padding(bottom = 4.dp), contentAlignment = Alignment.Center) { com.omwallet.core.design.OutcomeMark(com.omwallet.core.ui.stageOutcome(stage), size = 84.dp) }
+                    Text(stringResource(R.string.send_done_t), style = MaterialTheme.typography.titleLarge, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(0))
+                    Box(Modifier.fillMaxWidth().cascade(1), contentAlignment = Alignment.Center) { com.omwallet.core.design.FromTo(sent.amount, sent.to, MaterialTheme.typography.headlineSmall) }
+                    sent.reference?.let { Text(stringResource(R.string.detail_reference) + " " + it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(2)) }
+                    StatusSteps(internalSteps(stage), Modifier.fillMaxWidth().cascade(3))
+                    if (com.omwallet.core.ui.isInProgress(stage)) Box(Modifier.fillMaxWidth().cascade(4), contentAlignment = Alignment.Center) { com.omwallet.core.design.StatusChip(stringResource(R.string.st_internal_pending), com.omwallet.core.design.ChipTone.Pending, animated = true) }
+                    if (stage == Stage.Pending) Text(stringResource(R.string.send_done_b), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(4))
+                    OmPrimaryButton(stringResource(R.string.nav_activity), Modifier.cascade(5), onClick = onActivity)
+                    OmSecondaryButton(stringResource(R.string.send_another), Modifier.cascade(6)) { vm.reset(); amount = ""; note = ""; tried = false }
                 }
             }
             return@LazyColumn

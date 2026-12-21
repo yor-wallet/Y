@@ -34,6 +34,16 @@ class MainActivity : AppCompatActivity() {
         if (!BuildConfig.DEBUG) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         val g = OmGraph.get(this)
         splash.setKeepOnScreenCondition { g.auth.state.value is AuthState.Loading }
+        /* 15.6.0 — the start screen hands over to the app instead of cutting: the mark swells a little and dissolves while the screen fades behind it
+           (ViewPropertyAnimator follows the system « animator duration scale », so under « remove animations » it ends at once). */
+        splash.setOnExitAnimationListener { p ->
+            try {
+                p.iconView.animate().scaleX(1.16f).scaleY(1.16f).alpha(0f).setDuration(320L)
+                    .setInterpolator(android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)).start()
+                p.view.animate().alpha(0f).setStartDelay(70L).setDuration(300L)
+                    .setInterpolator(android.view.animation.PathInterpolator(0.4f, 0f, 1f, 1f)).withEndAction { p.remove() }.start()
+            } catch (_: Throwable) { p.remove() }
+        }
         lifecycleScope.launch { g.auth.restore() }
 
         /* Live data only while the app is visible: market stream + a 20 s refresh of balances and activity. */

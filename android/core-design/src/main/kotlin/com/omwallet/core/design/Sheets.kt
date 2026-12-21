@@ -1,6 +1,13 @@
 package com.omwallet.core.design
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +32,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
@@ -126,11 +140,47 @@ fun PinPad(title: String, subtitle: String, error: String?, busy: Boolean, onCom
     }
 }
 
-/* Real-status steps: done / current / to do / failed. The check is written when a step becomes done; the current step breathes (only when motion is allowed). */
+/* Real-status steps: done / current / to do / failed. The check is written when a step becomes done; the current step breathes (only when motion is allowed).
+   15.6.0: the steps are one line — a thin track joins the badges and draws itself up to the step being handled (success colour; the error colour when the
+   next step failed); while a step is current, a short light travels on the stretch that follows it, so « in progress » is seen to be alive. [animate] = false
+   (rows of a list that scrolls in and out) shows the track already drawn. Still under « remove animations ». */
 enum class StepState { Done, Current, Todo, Failed }
 @Composable
-fun StatusSteps(steps: List<Pair<String, StepState>>, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+fun StatusSteps(steps: List<Pair<String, StepState>>, modifier: Modifier = Modifier, animate: Boolean = true) {
+    val reduced = LocalOmMotion.current.reduced
+    val n = steps.size
+    var k = 0
+    while (k < n - 1 && steps[k].second == StepState.Done && steps[k + 1].second != StepState.Todo) k++
+    val still = reduced || !animate
+    val fill = remember { Animatable(if (still) k.toFloat() else 0f) }
+    LaunchedEffect(k, still) { if (still) fill.snapTo(k.toFloat()) else fill.animateTo(k.toFloat(), tween(480 + 140 * k, delayMillis = 160, easing = FastOutSlowInEasing)) }
+    val current = steps.indexOfFirst { it.second == StepState.Current }
+    val travel = if (!still && current in 0 until n - 1) rememberInfiniteTransition(label = "steps").animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "travel") else null
+    val track = OmColors.Edge2; val ok = OmColors.Success; val bad = OmColors.Error; val live = OmColors.Blue600
+    Row(
+        modifier.fillMaxWidth().drawBehind {
+            if (n < 2) return@drawBehind
+            val rtl = layoutDirection == LayoutDirection.Rtl
+            val col = size.width / n; val y = 11.dp.toPx(); val inset = 14.dp.toPx(); val sw = 2.dp.toPx()
+            val dir = if (rtl) -1f else 1f
+            fun x(i: Int): Float { val v = (i + 0.5f) * col; return if (rtl) size.width - v else v }
+            for (i in 0 until n - 1) {
+                val x0 = x(i) + dir * inset; val x1 = x(i + 1) - dir * inset
+                drawLine(track, Offset(x0, y), Offset(x1, y), sw, StrokeCap.Round)
+                val f = (fill.value - i).coerceIn(0f, 1f)
+                if (f > 0f) drawLine(if (steps[i + 1].second == StepState.Failed) bad else ok, Offset(x0, y), Offset(x0 + (x1 - x0) * f, y), sw, StrokeCap.Round)
+            }
+            travel?.let { tv ->
+                val x0 = x(current) + dir * inset; val x1 = x(current + 1) - dir * inset
+                val half = kotlin.math.abs(x1 - x0) * 0.16f
+                val cx = x0 + (x1 - x0) * tv.value
+                clipRect(left = minOf(x0, x1), top = 0f, right = maxOf(x0, x1), bottom = size.height) {
+                    drawLine(Brush.horizontalGradient(listOf(Color.Transparent, live, Color.Transparent), startX = cx - half, endX = cx + half), Offset(cx - half, y), Offset(cx + half, y), sw, StrokeCap.Round)
+                }
+            }
+        },
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
         steps.forEach { (label, st) ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StepBadge(st)

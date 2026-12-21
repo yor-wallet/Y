@@ -12,6 +12,9 @@ import com.omwallet.core.design.LogoMark
 import androidx.compose.animation.core.animateFloat
 import kotlinx.coroutines.delay
 import com.omwallet.core.design.riseIn
+import com.omwallet.core.design.heroRings
+import com.omwallet.core.design.touchRings
+import com.omwallet.core.design.TileMotion
 import com.omwallet.core.design.GlassSquare
 import com.omwallet.core.design.BrandLockup
 import com.omwallet.core.design.ActionTile
@@ -43,6 +46,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -188,10 +192,10 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
                 }
                 BalanceCard(s, { vm.toggleHidden() }, { haptics.tap(); vm.toggleCurrency() }, Modifier.padding(top = 14.dp).riseIn(0))
                 Row(Modifier.fillMaxWidth().padding(top = 20.dp).riseIn(1), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    ActionTile(OmIcons.Deposit, stringResource(R.string.action_deposit), Modifier.weight(1f), onClick = actions.deposit)
-                    ActionTile(OmIcons.Withdraw, stringResource(R.string.action_withdraw), Modifier.weight(1f), onClick = actions.withdraw)
-                    ActionTile(OmIcons.Send, stringResource(R.string.action_send), Modifier.weight(1f), onClick = actions.send)
-                    ActionTile(OmIcons.Swap, stringResource(R.string.action_swap), Modifier.weight(1f), onClick = actions.swap)
+                    ActionTile(OmIcons.Deposit, stringResource(R.string.action_deposit), Modifier.weight(1f), motion = TileMotion.Down, onClick = actions.deposit)
+                    ActionTile(OmIcons.Withdraw, stringResource(R.string.action_withdraw), Modifier.weight(1f), motion = TileMotion.Up, onClick = actions.withdraw)
+                    ActionTile(OmIcons.Send, stringResource(R.string.action_send), Modifier.weight(1f), motion = TileMotion.Fly, onClick = actions.send)
+                    ActionTile(OmIcons.Swap, stringResource(R.string.action_swap), Modifier.weight(1f), motion = TileMotion.Spin, onClick = actions.swap)
                 }
             }
         }
@@ -212,7 +216,7 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
                 Box(Modifier.padding(horizontal = 16.dp)) { FeedBadge(s.feed, s.lastSync) }
                 if (s.movers.isEmpty()) SkeletonRows(1, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 else LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(s.movers, key = { it.sym }) { q -> MoverCard(q, s.prefs.hideBalance) { actions.asset(q.sym) } }
+                    itemsIndexed(s.movers, key = { _, q -> q.sym }) { i, q -> MoverCard(q, s.prefs.hideBalance, i) { actions.asset(q.sym) } }
                 }
             }
         }
@@ -221,7 +225,7 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
             Column(Modifier.padding(horizontal = 16.dp).riseIn(3)) {
                 SectionTitle(stringResource(R.string.home_watchlist), Modifier, stringResource(R.string.see_all), actions.markets)
                 if (s.watch.isEmpty()) Text(stringResource(R.string.markets_fav_empty_b), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(4.dp))
-                s.watch.forEach { q -> QuoteRow(q) { actions.asset(q.sym) } }
+                s.watch.forEachIndexed { i, q -> QuoteRow(q, i) { actions.asset(q.sym) } }
             }
         }
         item {
@@ -252,12 +256,8 @@ private fun BalanceCard(s: HomeUiState, onEye: () -> Unit, onCurrency: () -> Uni
     val eyeDesc = stringResource(if (s.prefs.hideBalance) R.string.home_show else R.string.home_hide)
     Column(
         modifier.fillMaxWidth().clip(shape).background(OmBrush.Hero)
-            .drawBehind {
-                val c = androidx.compose.ui.geometry.Offset(size.width * 0.92f, size.height * 0.04f)
-                listOf(70.dp to 0.11f, 112.dp to 0.08f, 154.dp to 0.058f, 196.dp to 0.042f).forEach { (r, a) ->
-                    drawCircle(Color.White.copy(alpha = a), r.toPx(), c, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
-                }
-            }
+            .heroRings(money(s.totalUsd, s.prefs.currency, s.prefs.hideBalance))
+            .touchRings()
             .padding(start = 20.dp, top = 18.dp, end = 16.dp, bottom = 18.dp),
     ) {
         Text(stringResource(R.string.home_total), style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Color(0xE6FFFFFF))
@@ -330,14 +330,14 @@ private fun AssetsCard(lines: List<Line>, cur: DisplayCurrency, hidden: Boolean,
     Column(Modifier.fillMaxWidth().clip(shape).background(OmColors.Card).border(1.dp, OmColors.Edge, shape)) {
         lines.forEachIndexed { i, l ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(OmColors.Edge))
-            AssetRow(l, cur, hidden) { onAsset(l.position.asset) }
+            AssetRow(l, cur, hidden, i) { onAsset(l.position.asset) }
         }
     }
 }
 
 /* One holding: logo, ticker and name; the value (hidden under the eye), the real 24 h curve and the 24 h change. */
 @Composable
-private fun AssetRow(l: Line, cur: DisplayCurrency, hidden: Boolean, onClick: () -> Unit) {
+private fun AssetRow(l: Line, cur: DisplayCurrency, hidden: Boolean, index: Int, onClick: () -> Unit) {
     val sym = l.position.asset
     val q = l.quote
     val up = (q?.changePct ?: 0.0) >= 0
@@ -350,7 +350,7 @@ private fun AssetRow(l: Line, cur: DisplayCurrency, hidden: Boolean, onClick: ()
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(money(l.usd, cur, hidden), style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = OmColors.Ink, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (q != null) MiniSpark(sym, up, Modifier.size(width = 52.dp, height = 22.dp))
+                if (q != null) MiniSpark(sym, up, Modifier.size(width = 52.dp, height = 22.dp), delayMs = 350 + index * 90)
                 q?.changePct?.let { c ->
                     LiveText(Fmt.pct(c), rememberLiveTick(c, Fmt.pct(c)), style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), base = if (up) OmColors.Success else OmColors.Error,
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(if (up) OmColors.ChipUp else OmColors.ChipDown).padding(horizontal = 8.dp, vertical = 2.dp))
@@ -362,7 +362,7 @@ private fun AssetRow(l: Line, cur: DisplayCurrency, hidden: Boolean, onClick: ()
 
 /* Market mover card (reference image): logo and name, symbol and live price, the 24 h change in large type, the real 24 h curve. */
 @Composable
-private fun MoverCard(q: Quote, hidden: Boolean, onClick: () -> Unit) {
+private fun MoverCard(q: Quote, hidden: Boolean, index: Int, onClick: () -> Unit) {
     val up = (q.changePct ?: 0.0) >= 0
     Column(
         Modifier.width(168.dp).clip(RoundedCornerShape(18.dp)).background(OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(18.dp))
@@ -378,14 +378,14 @@ private fun MoverCard(q: Quote, hidden: Boolean, onClick: () -> Unit) {
         LiveText(q.sym + "  " + Fmt.money(q.price), priceTick, style = MaterialTheme.typography.bodySmall, base = OmColors.InkSecondary)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             LiveText(Fmt.pct(q.changePct), pctTick, style = MaterialTheme.typography.titleLarge, base = if (up) OmColors.Success else OmColors.Error, modifier = Modifier.weight(1f))
-            MiniSpark(q.sym, up)
+            MiniSpark(q.sym, up, delayMs = 700 + index * 90)
         }
     }
 }
 
 /* Favourite row (reference image « My Assets » / « Watchlist »): logo, name, 24 h change, the real 24 h curve, live price. */
 @Composable
-fun QuoteRow(q: Quote, onClick: () -> Unit) {
+fun QuoteRow(q: Quote, index: Int = 0, onClick: () -> Unit) {
     val up = (q.changePct ?: 0.0) >= 0
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).pressable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         AssetLogo(q.sym, 42.dp)
@@ -393,7 +393,7 @@ fun QuoteRow(q: Quote, onClick: () -> Unit) {
             Text(Catalog.asset(q.sym)?.name ?: q.sym, style = MaterialTheme.typography.titleSmall, color = OmColors.Ink, maxLines = 1)
             LiveText(Fmt.pct(q.changePct) + " (24 h)", rememberLiveTick(q.changePct, Fmt.pct(q.changePct)), style = MaterialTheme.typography.bodySmall, base = if (up) OmColors.Success else OmColors.Error)
         }
-        MiniSpark(q.sym, up)
+        MiniSpark(q.sym, up, delayMs = 900 + index * 90)
         LiveText(Fmt.money(q.price), rememberLiveTick(q.price, Fmt.money(q.price)), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.End, modifier = Modifier.width(96.dp))
     }
 }

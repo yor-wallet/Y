@@ -28,6 +28,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,14 +91,37 @@ fun ReferenceTitle(title: String, modifier: Modifier = Modifier, start: (@Compos
     }
 }
 
-/* Round action (15.5.0, the site's crypto home): a soft-violet circle with an accent line icon and a 1 px edge, the bold label under it. */
+/* Round action (15.5.0, the site's crypto home): a soft-violet circle with an accent line icon and a 1 px edge, the bold label under it.
+   15.6.0 — the icon answers the press in the direction of its own action (a spring with a little overshoot, back to rest on release):
+   Deposit drops in, Withdraw lifts out, Send flies off to the corner, Swap turns half a circle. Nothing moves under « remove animations ». */
+enum class TileMotion { None, Down, Up, Fly, Spin }
+
 @Composable
-fun ActionTile(@DrawableRes icon: Int, label: String, modifier: Modifier = Modifier, primary: Boolean = false, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(18.dp)).pressable(onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+fun ActionTile(@DrawableRes icon: Int, label: String, modifier: Modifier = Modifier, primary: Boolean = false, motion: TileMotion = TileMotion.None, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val reduced = LocalOmMotion.current.reduced
+    val lean by animateFloatAsState(if (pressed && !reduced && motion != TileMotion.None) 1f else 0f, spring(dampingRatio = 0.42f, stiffness = 360f), label = "tile")
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    Column(modifier.clip(RoundedCornerShape(18.dp)).pressable(interactionSource = source, onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.size(62.dp).clip(CircleShape).background(OmColors.AccentSoft).border(1.dp, OmColors.Edge2, CircleShape),
             contentAlignment = Alignment.Center,
-        ) { OmIcon(icon, null, tint = OmColors.Blue600, size = 24.dp) }
+        ) {
+            OmIcon(
+                icon, null, tint = OmColors.Blue600, size = 24.dp,
+                modifier = Modifier.graphicsLayer {
+                    val k = lean
+                    when (motion) {
+                        TileMotion.Down -> translationY = 6.dp.toPx() * k
+                        TileMotion.Up -> translationY = -6.dp.toPx() * k
+                        TileMotion.Fly -> { translationX = 7.dp.toPx() * k * (if (rtl) -1f else 1f); translationY = -7.dp.toPx() * k }
+                        TileMotion.Spin -> rotationZ = 180f * k
+                        TileMotion.None -> Unit
+                    }
+                },
+            )
+        }
         Spacer(Modifier.height(8.dp))
         Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = OmColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

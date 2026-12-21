@@ -171,7 +171,7 @@ fun WithdrawScreen(initialAsset: String?, onBack: () -> Unit) {
 
 @Composable
 private fun OutcomeCard(o: Outcome, onClose: () -> Unit) {
-    GlassCard(Modifier.padding(horizontal = 16.dp), strong = true) {
+    GlassCard(Modifier.padding(horizontal = 16.dp), strong = true, spacing = 12.dp) {
         if (o.ok) {
             Text(stringResource(R.string.wd_sent_t), style = MaterialTheme.typography.titleMedium, color = OmColors.Success)
             Text(stringResource(R.string.wd_sent_b, ltr(o.reference ?: "—")), style = MaterialTheme.typography.bodyMedium, color = OmColors.Ink)
@@ -261,7 +261,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bankSection(b: BankOv
                     animated = com.omwallet.core.ui.isInProgress(st))
             }
             Text(listOfNotNull(w.reference, w.bankName, dateTime(w.createdAt)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
-            StatusSteps(withdrawalSteps(st, bank = true))
+            StatusSteps(withdrawalSteps(st, bank = true), animate = false)
             w.adminNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary) }
             if (w.status == "PENDING") OmSecondaryButton(stringResource(R.string.wd_cancel), enabled = busyId == null) { vm.cancel(w.id, bank = true) }
         }
@@ -336,7 +336,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.cryptoSection(c: Cryp
             }
             Text(listOfNotNull(w.reference, dateTime(w.createdAt)).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
             Text(w.address, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
-            StatusSteps(withdrawalSteps(st, bank = false))
+            StatusSteps(withdrawalSteps(st, bank = false), animate = false)
             w.adminNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary) }
             Catalog.explorerUrl(w.network, w.txHash)?.let { url ->
                 Text(stringResource(R.string.explain_wd_sent), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)

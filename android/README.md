@@ -1,6 +1,6 @@
 # OM Wallet — application Android native
 
-Kotlin 2.1 · Jetpack Compose (Material 3, design « Amvora 26 » : violet-bleu, clair et sombre comme le site) · min SDK 26, cible SDK 35 · version 15.5.0 (code 150500).
+Kotlin 2.1 · Jetpack Compose (Material 3, design « Amvora 26 » : violet-bleu, clair et sombre comme le site) · min SDK 26, cible SDK 35 · version 15.6.0 (code 150600).
 Même serveur que l'application web (Supabase `gebjmguoauvutiqvoswl`) : le serveur reste la seule autorité pour les soldes, les statuts
 et les rôles. L'application n'invente aucune donnée : sans réponse, elle affiche « — » et l'état de la connexion.
 
@@ -48,6 +48,22 @@ UI Compose ──► ViewModel (UiState en StateFlow) ──► Repositories ─
   Jamais les données financières, jamais le serveur.
 - **Arabe :** mise en page de droite à gauche ; montants, signes et prix restent de gauche à droite (isolats Unicode), icônes
   directionnelles en miroir.
+
+## 15.6.0 — le mouvement et les graphismes
+
+Le mouvement répond à un geste ou dit l'état réel d'une opération ; au repos, rien ne dessine en continu. Tout est dessiné dans la phase de dessin (`graphicsLayer`, `drawBehind`) et
+rien ne bouge sous « Supprimer les animations ».
+
+- **Résultats** (`Outcome.kt`, `StatusSteps`) : une grande marque qui dit vrai — orbite tant que l'opération est en cours (jamais de coche), coche écrite seulement quand le serveur a
+  confirmé, croix en cas de refus, aucune marque si la connexion est perdue (l'issue est inconnue). La frise des étapes est reliée par un trait qui se dessine jusqu'à l'étape en cours ;
+  les lignes du résultat sortent en cascade (`cascade`) avec 12 dp entre elles (`GlassCard(spacing)`).
+- **Accueil** (`Backdrop.kt`, `ActionTile`, `Sparkline`) : les anneaux de la carte du solde sortent du coin (un de plus quand le total change, au plus un toutes les 2,5 s) ; sous le doigt, un
+  disque et deux anneaux suivent le doigt sans rien lui voler ; chaque icône d'action penche dans sa direction (`TileMotion`) ; chaque courbe de 24 h s'écrit de gauche à droite une seule fois.
+- **Navigation** : entre deux onglets, la page glisse d'un dixième dans le sens où la barre a bougé ; une page ouverte par-dessus entre par la fin pendant que celle du dessous recule
+  d'un quart ; l'écran de démarrage s'efface en douceur.
+- **Chiffre en direct sur une surface sombre en thème clair** (carte du solde) : le clignotement prend le vert / rouge pâles de la pastille de la carte (plus de 3 : 1) au lieu du vert /
+  rouge sombres de la palette claire (1,7 : 1).
+- `MotionPackTest` : 25 tests lus sur les pixels réellement dessinés, horloge de test arrêtée. Non vérifié : le ressenti sur un téléphone (ressorts, vibrations, 60 Hz).
 
 ## 15.5.0 — le même aspect que le site
 
@@ -97,7 +113,7 @@ Les tests d'écran enregistrent leurs rendus dans `app/build/screenshots/api31-f
 
 ## Ce qui est vérifié — et ce qui ne l'est pas
 
-Vérifié ici : compilation de tous les modules, APK debug, APK et AAB release avec R8, 38 tests verts. Les tests d'écran tournent sur
+Vérifié ici : compilation de tous les modules, APK debug, APK et AAB release avec R8, 127 tests verts. Les tests d'écran tournent sur
 les frameworks Android 12 (API 31) et 13 (API 33) **dans la JVM (Robolectric)** avec un faux serveur local — ce n'est ni un émulateur
 ni un téléphone.
 

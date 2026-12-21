@@ -387,6 +387,11 @@ open class ScreensFrTest : ScreenTestBase() {
         "123456".forEach { d -> compose.onAllNodesWithContentDescription(d.toString()).onLast().performClick() }
         waitText("Envoi enregistré")
         assertTrue(has("En cours") && has("Votre envoi est en cours."))
+        /* 15.6.0: the lines of the result breathe (the two buttons were 2 px apart and the text touched the first one) */
+        val d = compose.activity.resources.displayMetrics.density
+        fun box(t: String) = compose.onAllNodesWithText(t).onFirst().fetchSemanticsNode().boundsInWindow
+        assertTrue("the two buttons touch", box("Nouvel envoi").top - box("Activité").bottom >= 8 * d)
+        assertTrue("the text touches the button", box("Activité").top - box("Votre envoi est en cours.").bottom >= 8 * d)
         assertTrue(!has("À confirmer") && !has("administrateur", substring = true) && !has("OM Wallet confirme", substring = true) && !has("Confirmé par admin"))
         val body = backend.bodyOf("transfer_crypto")!!
         assertTrue(body, body.contains("\"p_to_yor_id\":\"OM2210\"") && body.contains("\"p_idempotency_key\":\"and-") && body.contains("\"p_pin_grant\":\"7d0e0c1e"))

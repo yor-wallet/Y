@@ -180,6 +180,13 @@ fun internalSteps(stage: Stage): List<Pair<String, StepState>> = when (stage) {
     else -> listOf(stringResource(R.string.st_submitted) to StepState.Done, stringResource(R.string.st_internal_pending) to StepState.Current, stringResource(R.string.st_confirmed) to StepState.Todo)
 }
 
+/* 15.6.0 — the mark of a result: « Done » only when the server confirmed; refused, cancelled or failed shows the cross; everything else is still on its way. */
+fun stageOutcome(stage: Stage): com.omwallet.core.design.Outcome = when (stage) {
+    Stage.Done -> com.omwallet.core.design.Outcome.Done
+    Stage.Failed, Stage.Cancelled -> com.omwallet.core.design.Outcome.Failed
+    else -> com.omwallet.core.design.Outcome.Pending
+}
+
 @Composable
 fun withdrawalSteps(stage: Stage, bank: Boolean): List<Pair<String, StepState>> {
     val last = stringResource(if (bank) R.string.st_bank_paid else R.string.st_done_generic)
@@ -277,9 +284,10 @@ private fun Modifier.androidx_hscroll(): Modifier = composed { this.horizontalSc
 
 /* The real last-24 h curve of an asset (Binance, 15 min candles), loaded once per asset; nothing is drawn until it arrives. */
 @androidx.compose.runtime.Composable
-fun MiniSpark(sym: String, up: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier.size(width = 64.dp, height = 28.dp)) {
+fun MiniSpark(sym: String, up: Boolean, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier.size(width = 64.dp, height = 28.dp), delayMs: Int = 0) {
     val g = omGraph()
     var values by androidx.compose.runtime.remember(sym) { androidx.compose.runtime.mutableStateOf<List<Double>>(emptyList()) }
     androidx.compose.runtime.LaunchedEffect(sym) { values = runCatching { g.market.history(sym, com.omwallet.core.data.Period.D1).map { it.close } }.getOrDefault(emptyList()) }
-    com.omwallet.core.design.Sparkline(values, up, modifier)
+    /* 15.6.0: the curve is written from left to right the first time it is shown (in a cascade from the first row), never again when a list scrolls it back */
+    com.omwallet.core.design.Sparkline(values, up, modifier, drawKey = sym, delayMs = delayMs)
 }

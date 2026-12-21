@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
@@ -109,6 +110,14 @@ fun rememberLiveTick(value: Double?, shown: String? = null): LiveTick {
     return tick
 }
 
+/* 15.6.0 — the colour a figure flashes to. LIGHT text means a DARK surface under it, in either theme (the balance card is the same deep indigo in both). The light
+   theme's own green / red are dark ones, made for white pages: on that indigo they were about 1.7 : 1, a figure that almost vanished at every price move. On a dark
+   surface in the light theme the flash therefore uses the pale green / red the card's own change pill already wears; the dark theme keeps its palette colours. */
+private val FlashUpOnDark = Color(0xFF8DF5CF)
+private val FlashDownOnDark = Color(0xFFFFB3C2)
+private fun flashColor(tick: LiveTick, base: Color): Color =
+    if (base.luminance() > 0.5f && !OmColors.IsDark) (if (tick.dir >= 0) FlashUpOnDark else FlashDownOnDark) else tick.color
+
 /** Text that flashes with the tick: colour towards green / red, a soft halo behind, a 2 dp nudge in the direction of the move. */
 @Composable
 fun LiveText(
@@ -121,10 +130,10 @@ fun LiveText(
         modifier
             .drawBehind {
                 val g = tick.glow.value
-                if (!reduced && g > 0.01f) drawRect(Brush.radialGradient(listOf(tick.color.copy(alpha = 0.22f * g), Color.Transparent), center = center, radius = size.maxDimension * 0.75f))
+                if (!reduced && g > 0.01f) drawRect(Brush.radialGradient(listOf(flashColor(tick, base).copy(alpha = 0.22f * g), Color.Transparent), center = center, radius = size.maxDimension * 0.75f))
             }
             .graphicsLayer { if (!reduced) translationY = -tick.dir * 2.dp.toPx() * tick.glow.value },
-        color = lerp(base, tick.color, tick.level), style = style, maxLines = maxLines, textAlign = textAlign,
+        color = lerp(base, flashColor(tick, base), tick.level), style = style, maxLines = maxLines, textAlign = textAlign,
     )
 }
 
@@ -306,7 +315,7 @@ private fun ArcheIndicator(state: PullToRefreshState, refreshing: Boolean, modif
 
 /* ---------- success ---------- */
 
-private fun seg(p: Float, a: Float, b: Float) = FastOutSlowInEasing.transform(((p - a) / (b - a)).coerceIn(0f, 1f))
+internal fun seg(p: Float, a: Float, b: Float) = FastOutSlowInEasing.transform(((p - a) / (b - a)).coerceIn(0f, 1f))
 
 /** A success that draws itself: the ring closes, the disc fills, the check is written, the mark pops and a ring spreads out. A light haptic confirm
  *  lands with the check. Still (already complete) under « remove animations ». */

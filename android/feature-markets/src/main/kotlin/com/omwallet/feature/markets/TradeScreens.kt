@@ -78,6 +78,7 @@ import com.omwallet.core.design.OmSprings
 import com.omwallet.core.design.RefHeader
 import com.omwallet.core.design.StatusChip
 import com.omwallet.core.design.StatusSteps
+import com.omwallet.core.design.cascade
 import com.omwallet.core.design.StepState
 import com.omwallet.core.design.pressable
 import com.omwallet.core.design.rememberOmHaptics
@@ -528,22 +529,31 @@ private fun TradeFlow(tvm: TradeViewModel, step: TradeStep, contentPadding: Padd
                     val st = tvm.status(step.id)
                     val confirmed = st == "CONFIRMED" || st == "SUCCESS"; val refused = st == "REJECTED" || st == "REFUNDED"
                     GlassCard(Modifier.padding(horizontal = 16.dp), padding = 18.dp) {
-                        /* the check draws itself ONLY when the administrator really confirmed; « in progress » keeps its pulsing dots */
-                        if (confirmed) Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) { com.omwallet.core.design.SuccessMark(size = 64.dp) }
-                        com.omwallet.core.design.FromTo(Trade.qty(step.q.fromAmount) + " " + step.q.fromAsset, Trade.qty(step.q.toAmount) + " " + step.q.toAsset, MaterialTheme.typography.titleLarge)
+                        /* 15.6.0 — the large mark tells the truth: an orbit while it is in progress, the check ONLY when the administrator really confirmed, a cross if refused;
+                           the lines of the result come out one after the other */
+                        Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+                            com.omwallet.core.design.OutcomeMark(if (confirmed) com.omwallet.core.design.Outcome.Done else if (refused) com.omwallet.core.design.Outcome.Failed else com.omwallet.core.design.Outcome.Pending, size = 84.dp)
+                        }
+                        Box(Modifier.fillMaxWidth().cascade(0), contentAlignment = Alignment.Center) {
+                            com.omwallet.core.design.FromTo(Trade.qty(step.q.fromAmount) + " " + step.q.fromAsset, Trade.qty(step.q.toAmount) + " " + step.q.toAsset, MaterialTheme.typography.titleLarge)
+                        }
                         Spacer(Modifier.height(10.dp))
-                        StatusChip(stringResource(if (confirmed) R.string.tr_s_confirmed else if (refused) R.string.tr_s_rejected else R.string.tr_s_pending),
-                            if (confirmed) ChipTone.Success else if (refused) ChipTone.Failed else ChipTone.Pending, Modifier.testTag("trade_status"), animated = !confirmed && !refused)
-                        step.reference?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 8.dp)) }
+                        Box(Modifier.fillMaxWidth().cascade(1), contentAlignment = Alignment.Center) {
+                            StatusChip(stringResource(if (confirmed) R.string.tr_s_confirmed else if (refused) R.string.tr_s_rejected else R.string.tr_s_pending),
+                                if (confirmed) ChipTone.Success else if (refused) ChipTone.Failed else ChipTone.Pending, Modifier.testTag("trade_status"), animated = !confirmed && !refused)
+                        }
+                        step.reference?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).cascade(2)) }
                     }
                     StatusSteps(listOf(stringResource(R.string.tr_st_rec) to StepState.Done, stringResource(R.string.tr_st_wait) to (if (confirmed || refused) StepState.Done else StepState.Current),
-                        stringResource(R.string.tr_st_done) to (if (confirmed) StepState.Done else if (refused) StepState.Failed else StepState.Todo)), Modifier.padding(20.dp))
-                    Box(Modifier.padding(horizontal = 16.dp)) { OmPrimaryButton(stringResource(R.string.tr_home), Modifier.testTag("trade_done")) { onDone() } }
+                        stringResource(R.string.tr_st_done) to (if (confirmed) StepState.Done else if (refused) StepState.Failed else StepState.Todo)), Modifier.padding(20.dp).cascade(3))
+                    Box(Modifier.padding(horizontal = 16.dp).cascade(4)) { OmPrimaryButton(stringResource(R.string.tr_home), Modifier.testTag("trade_done")) { onDone() } }
                 }
             }
             is TradeStep.Failed -> item {
                 RefHeader(stringResource(R.string.tr_swap))
                 GlassCard(Modifier.padding(16.dp), padding = 18.dp) {
+                    /* a refused swap shows the cross; when the connection was lost the outcome is UNKNOWN, so no mark claims either way */
+                    if (!step.uncertain) Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) { com.omwallet.core.design.OutcomeMark(com.omwallet.core.design.Outcome.Failed, size = 76.dp) }
                     Text(stringResource(R.string.tr_s_failed), style = MaterialTheme.typography.titleLarge, color = OmColors.Ink)
                     Text(errorTextTr(step.code), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 8.dp))
                     Spacer(Modifier.height(12.dp)); OmPrimaryButton(stringResource(R.string.tr_again)) { onDone() }

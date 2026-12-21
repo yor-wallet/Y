@@ -75,7 +75,7 @@ import androidx.compose.ui.unit.dp
 /* Glass surface: translucent white over the sky background, hairline light border, very soft shadow.
    Used on the dashboard, sheets and wallet cards; financial input screens use the stronger, calmer variant (strong = true). */
 @Composable
-fun GlassCard(modifier: Modifier = Modifier, strong: Boolean = false, padding: Dp = OmSpace.L, fill: Boolean = true, rise: Int = 0, content: @Composable ColumnScope.() -> Unit) {
+fun GlassCard(modifier: Modifier = Modifier, strong: Boolean = false, padding: Dp = OmSpace.L, fill: Boolean = true, rise: Int = 0, spacing: Dp = 0.dp, content: @Composable ColumnScope.() -> Unit) {
     /* 14.8.0: a dark grey card on the black page with a hairline edge; the stronger variant (financial input screens) is one step lighter.
        The card still rises into place when it first appears. */
     val shape = RoundedCornerShape(OmRadius.M)
@@ -87,6 +87,7 @@ fun GlassCard(modifier: Modifier = Modifier, strong: Boolean = false, padding: D
             .background(if (strong) OmColors.Track else OmColors.Card)
             .border(BorderStroke(1.dp, OmColors.Edge), shape)
             .padding(padding),
+        verticalArrangement = if (spacing > 0.dp) Arrangement.spacedBy(spacing) else Arrangement.Top,      /* 15.6.0: a card of result lines spaces them; the others keep their own gaps */
         content = content,
     )
 }
@@ -103,8 +104,8 @@ fun SkyBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit
 /* Press feedback (14.4.0): the control springs to 0.96 and a soft light blooms from the exact point the finger touched, then fades.
    Draw-phase only (graphicsLayer / drawWithContent); skipped under « remove animations ». Haptic tap on click. */
 @Composable
-fun Modifier.pressable(enabled: Boolean = true, role: Role = Role.Button, onClick: () -> Unit): Modifier {
-    val source = remember { MutableInteractionSource() }
+fun Modifier.pressable(enabled: Boolean = true, role: Role = Role.Button, interactionSource: MutableInteractionSource? = null, onClick: () -> Unit): Modifier {
+    val source = interactionSource ?: remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val reduced = LocalOmMotion.current.reduced
     val scale by animateFloatAsState(if (pressed && !reduced) 0.97f else 1f, OmSprings.press(), label = "press")
@@ -121,12 +122,16 @@ fun Modifier.pressable(enabled: Boolean = true, role: Role = Role.Button, onClic
 
 /* Cards and rows rise into place one after the other when a screen opens (index × 55 ms); nothing moves under « remove animations ». */
 @Composable
-fun Modifier.riseIn(index: Int): Modifier {
+fun Modifier.riseIn(index: Int, stepMs: Long = 55L, offset: Dp = 16.dp, durationMs: Int = 560, baseMs: Long = 0L): Modifier {
     if (LocalOmMotion.current.reduced) return this
     val a = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { delay(index * 55L); a.animateTo(1f, tween(560, easing = FastOutSlowInEasing)) }
-    return graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 16.dp.toPx() }
+    LaunchedEffect(Unit) { delay(baseMs + index * stepMs); a.animateTo(1f, tween(durationMs, easing = FastOutSlowInEasing)) }
+    return graphicsLayer { alpha = a.value; translationY = (1f - a.value) * offset.toPx() }
 }
+
+/* 15.6.0 — the lines of a result are written one after the other, like a receipt coming out: a short rise, 70 ms apart, after the mark has started. */
+@Composable
+fun Modifier.cascade(index: Int): Modifier = riseIn(index, stepMs = 70L, offset = 10.dp, durationMs = 380, baseMs = 240L)
 
 /* Loading inside a button: three dots that hop one after the other (replaces the spinner). */
 @Composable
@@ -304,18 +309,33 @@ fun SkeletonRows(count: Int = 3, modifier: Modifier = Modifier) {
 }
 
 /* Small inline chart and a full area chart, drawn on Canvas from REAL closes (no generated data). */
+
+/* 15.6.0 — which small curves have already drawn themselves in this run of the app: a curve is written from left to right the first time it is shown,
+   and never again when a list scrolls it back into view. */
+internal object DrawnCurves {
+    private val seen = java.util.Collections.synchronizedSet(HashSet<String>())
+    fun firstTime(key: String): Boolean = seen.add(key)
+    fun forgetAll() = seen.clear()
+}
+
 @Composable
-fun Sparkline(values: List<Double>, up: Boolean, modifier: Modifier = Modifier.width(72.dp).height(28.dp)) {
+fun Sparkline(values: List<Double>, up: Boolean, modifier: Modifier = Modifier.width(72.dp).height(28.dp), drawKey: String? = null, delayMs: Int = 0) {
+    val reduced = LocalOmMotion.current.reduced
+    val animate = remember(drawKey) { drawKey != null && !reduced && DrawnCurves.firstTime(drawKey) }
+    val reveal = remember(drawKey) { Animatable(if (animate) 0f else 1f) }
+    val ready = values.size >= 2
+    LaunchedEffect(animate, ready) { if (animate && ready) { delay(delayMs.toLong()); reveal.animateTo(1f, tween(720, easing = FastOutSlowInEasing)) } }
+    val color = if (up) OmColors.Success else OmColors.Error
     Canvas(modifier) {
-        if (values.size < 2) return@Canvas
+        if (!ready) return@Canvas
         val min = values.min(); val max = values.max(); val span = (max - min).takeIf { it > 0 } ?: 1.0
-        val path = Path()
-        values.forEachIndexed { i, v ->
-            val x = i / (values.size - 1f) * size.width
-            val y = (1 - ((v - min) / span)).toFloat() * (size.height - 4f) + 2f
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        drawPath(path, if (up) OmColors.Success else OmColors.Error, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        val pad = 3.dp.toPx(); val w = size.width - 2 * pad
+        val pts = values.mapIndexed { i, v -> Offset(pad + i / (values.size - 1f) * w, (1 - ((v - min) / span)).toFloat() * (size.height - 4f) + 2f) }
+        val path = Path().apply { pts.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) } }
+        val head = reveal.value
+        clipRect(right = pad + w * head + 1.dp.toPx()) { drawPath(path, color, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)) }
+        val dot = seg(head, 0.86f, 1f)                                          // the last close lands as a dot
+        if (dot > 0f) drawCircle(color.copy(alpha = dot), 2.6.dp.toPx() * dot, pts.last())
     }
 }
 

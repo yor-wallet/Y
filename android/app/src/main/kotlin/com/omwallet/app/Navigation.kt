@@ -16,6 +16,10 @@ import androidx.compose.ui.draw.shadow
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavGraphBuilder
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -89,6 +93,18 @@ enum class Tab(val route: String, val label: Int, val icon: Int) {
 private const val ACTIVITY = "activity"
 private const val ACCOUNT = "account"
 
+/* 15.6.0 — which way the main menu moves: +1 when the new tab sits after the old one in the bar, -1 before it, 0 when either is not a tab
+   (Activity, Account, a detail page) or when nothing changes. The tab screens slide a little that way, so the bar and the page tell the same story. */
+internal fun tabDirection(from: String?, to: String?): Int {
+    val a = Tab.entries.indexOfFirst { it.route == from }
+    val b = Tab.entries.indexOfFirst { it.route == to }
+    return if (a < 0 || b < 0 || a == b) 0 else if (b > a) 1 else -1
+}
+
+/* a page that is opened ON TOP of the tab it came from (asset, deposit, withdrawal, send, admin): it slides in from the end and the page below recedes */
+internal fun isDetail(route: String?): Boolean =
+    route != null && (route.startsWith("asset/") || route.startsWith("deposit") || route.startsWith("withdraw") || route.startsWith("send") || route == "admin")
+
 @Composable
 fun OmRoot() {
     val g = omGraph()
@@ -122,6 +138,10 @@ private fun NavHostController.tab(route: String) = navigate(route) {
     launchSingleTop = true; restoreState = true
 }
 
+/* every destination paints its own opaque background (15.6.0): a page that slides over another one hides it instead of showing it through */
+private fun NavGraphBuilder.page(route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable (NavBackStackEntry) -> Unit) =
+    composable(route, arguments) { e -> SkyBackground(Modifier.fillMaxSize()) { content(e) } }
+
 @Composable
 fun MainNav(isAdmin: Boolean) {
     val nav = rememberNavController()
@@ -129,44 +149,75 @@ fun MainNav(isAdmin: Boolean) {
     val route = entry?.destination?.route
     val current = Tab.entries.firstOrNull { it.route == route }
     val pad = PaddingValues(bottom = 112.dp)
+    /* the side a page enters from: the end of the reading direction */
+    val end = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
     Box(Modifier.fillMaxSize()) {
         NavHost(
             nav, startDestination = Tab.Home.route, modifier = Modifier.fillMaxSize(),
             /* 14.4.0 « glass depth »: a new screen comes forward (from slightly behind and low), the old one recedes; back reverses it.
+               15.6.0: the transition follows what the person did —
+               · a tab → tab move slides a tenth of the width the way the bar moved (the page that leaves fades first, the new one follows: nothing is seen twice),
+               · a page opened on top (asset, deposit, withdrawal, send) slides in from the end while the page below recedes by a quarter (parallax); back, or the back
+                 gesture, scrubs it the other way,
+               · everything else keeps the glass depth.
                Under « remove animations » Android scales every duration to zero, so nothing moves. */
-            enterTransition = { fadeIn(OmSprings.fade(260)) + androidx.compose.animation.scaleIn(OmSprings.spatial(), initialScale = 0.92f) + androidx.compose.animation.slideInVertically(OmSprings.spatial()) { it / 28 } },
-            exitTransition = { fadeOut(OmSprings.fade(180)) + androidx.compose.animation.scaleOut(OmSprings.standard(), targetScale = 1.04f) },
-            popEnterTransition = { fadeIn(OmSprings.fade(260)) + androidx.compose.animation.scaleIn(OmSprings.spatial(), initialScale = 1.04f) },
-            popExitTransition = { fadeOut(OmSprings.fade(180)) + androidx.compose.animation.scaleOut(OmSprings.standard(), targetScale = 0.9f) + androidx.compose.animation.slideOutVertically(OmSprings.standard()) { it / 28 } },
+            enterTransition = {
+                val from = initialState.destination.route; val to = targetState.destination.route
+                val dir = tabDirection(from, to)
+                when {
+                    isDetail(to) && !isDetail(from) -> slideInHorizontally(OmSprings.spatial()) { it * end } + fadeIn(OmSprings.fade(140))
+                    dir != 0 -> slideInHorizontally(OmSprings.spatial()) { (it * 0.10f * dir * end).toInt() } + fadeIn(tween(210, delayMillis = 70))
+                    else -> fadeIn(OmSprings.fade(260)) + androidx.compose.animation.scaleIn(OmSprings.spatial(), initialScale = 0.92f) + androidx.compose.animation.slideInVertically(OmSprings.spatial()) { it / 28 }
+                }
+            },
+            exitTransition = {
+                val from = initialState.destination.route; val to = targetState.destination.route
+                val dir = tabDirection(from, to)
+                when {
+                    isDetail(to) && !isDetail(from) -> slideOutHorizontally(OmSprings.spatial()) { -(it * 0.26f).toInt() * end }
+                    dir != 0 -> slideOutHorizontally(OmSprings.spatial()) { (-it * 0.10f * dir * end).toInt() } + fadeOut(tween(110))
+                    else -> fadeOut(OmSprings.fade(180)) + androidx.compose.animation.scaleOut(OmSprings.standard(), targetScale = 1.04f)
+                }
+            },
+            popEnterTransition = {
+                val from = initialState.destination.route
+                if (isDetail(from)) slideInHorizontally(OmSprings.spatial()) { -(it * 0.26f).toInt() * end }
+                else fadeIn(OmSprings.fade(260)) + androidx.compose.animation.scaleIn(OmSprings.spatial(), initialScale = 1.04f)
+            },
+            popExitTransition = {
+                val from = initialState.destination.route
+                if (isDetail(from)) slideOutHorizontally(OmSprings.spatial()) { it * end } + fadeOut(OmSprings.fade(200))
+                else fadeOut(OmSprings.fade(180)) + androidx.compose.animation.scaleOut(OmSprings.standard(), targetScale = 0.9f) + androidx.compose.animation.slideOutVertically(OmSprings.standard()) { it / 28 }
+            },
         ) {
-            composable(Tab.Home.route) {
+            page(Tab.Home.route) {
                 HomeScreen(HomeActions(
                     deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
                     markets = { nav.tab(Tab.Markets.route) }, send = { nav.navigate("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
                     account = { nav.tab(ACCOUNT) }, swap = { nav.tab(Tab.Swap.route) },
                 ), pad)
             }
-            composable(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, contentPadding = pad) }
-            composable(Tab.Markets.route) { MarketsScreen(onAsset = { nav.navigate("asset/$it") }, contentPadding = pad) }
-            composable(Tab.Spot.route) { com.omwallet.feature.markets.SpotScreen(pad) }
-            composable(Tab.Swap.route) { com.omwallet.feature.markets.SwapScreen(pad) }
-            composable(ACTIVITY) { ActivityScreen(pad) }
-            composable(ACCOUNT) { AccountScreen(isAdmin, onAdmin = { nav.navigate("admin") }, contentPadding = pad) }
-            composable("asset/{sym}", listOf(navArgument("sym") { type = NavType.StringType })) { e ->
+            page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, contentPadding = pad) }
+            page(Tab.Markets.route) { MarketsScreen(onAsset = { nav.navigate("asset/$it") }, contentPadding = pad) }
+            page(Tab.Spot.route) { com.omwallet.feature.markets.SpotScreen(pad) }
+            page(Tab.Swap.route) { com.omwallet.feature.markets.SwapScreen(pad) }
+            page(ACTIVITY) { ActivityScreen(pad) }
+            page(ACCOUNT) { AccountScreen(isAdmin, onAdmin = { nav.navigate("admin") }, contentPadding = pad) }
+            page("asset/{sym}", listOf(navArgument("sym") { type = NavType.StringType })) { e ->
                 val sym = e.arguments?.getString("sym").orEmpty()
                 AssetDetailScreen(sym, onBack = { nav.popBackStack() }, onDeposit = { nav.navigate("deposit?asset=$it") }, onWithdraw = { nav.navigate("withdraw?asset=$it") }, onSend = { nav.navigate("send?asset=$it") })
             }
-            composable("deposit?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
+            page("deposit?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
                 DepositScreen(e.arguments?.getString("asset"), onBack = { nav.popBackStack() })
             }
-            composable("withdraw?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
+            page("withdraw?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
                 WithdrawScreen(e.arguments?.getString("asset"), onBack = { nav.popBackStack() })
             }
-            composable("send?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
+            page("send?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
                 SendScreen(e.arguments?.getString("asset"), onBack = { nav.popBackStack() }, onActivity = { nav.popBackStack(); nav.tab(ACTIVITY) })
             }
             /* the admin destination exists only for a server-confirmed administrator */
-            if (isAdmin) composable("admin") { AdminScreen(onBack = { nav.popBackStack() }) }
+            if (isAdmin) page("admin") { AdminScreen(onBack = { nav.popBackStack() }) }
         }
         /* the bar stays on Activity and Account too (no tab highlighted there), so the main menu is always one tap away */
         if (current != null || route == ACTIVITY || route == ACCOUNT) BottomBar(current) { nav.tab(it.route) }
