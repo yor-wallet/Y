@@ -76,7 +76,7 @@ const scaleX = tf => { const m = /^matrix\(([^,]+),/.exec(tf || ''); return m ? 
     const r = await page.evaluate(() => { const i = document.querySelector('#bottom-nav .nav-ind'), w = document.querySelector('#bottom-nav [data-nav="wallet"]');
       return { pill: i ? getComputedStyle(i).display : 'none', cur: w.getAttribute('aria-current'), color: getComputedStyle(w).color, theme: document.documentElement.getAttribute('data-theme') }; });
     /* 20.1.0: white theme = olive-dark label on the lime lens of the floating capsule ; dark theme = chartreuse label, as the board */
-    assert.equal(r.pill, 'block' /* 20.1.1.52 : pastille teintée qui glisse sous l'onglet actif */); assert.equal(r.cur, 'page'); assert.equal(r.color, r.theme === 'light' ? 'rgb(79, 63, 224)' : 'rgb(154, 139, 255)');   /* 20.1.1.40 (nouvelle interface, violet-bleu) ; 20.1.1.36 (OMPay) : onglet actif indigo, sans pastille (blanc sur pastille dégradée en 20.1.1.16) */
+    assert.equal(r.pill, 'block' /* 20.1.1.52 : pastille teintée qui glisse sous l'onglet actif */); assert.equal(r.cur, 'page'); assert.equal(r.color, r.theme === 'light' ? 'rgb(20, 86, 214)' : 'rgb(154, 139, 255)');   /* 20.1.1.40 (nouvelle interface, violet-bleu) ; 20.1.1.36 (OMPay) : onglet actif indigo, sans pastille (blanc sur pastille dégradée en 20.1.1.16) */
   });
 
   await ok('Swap is a tab: no sideways slide when they open', async () => {

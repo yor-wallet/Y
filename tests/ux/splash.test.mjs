@@ -20,7 +20,7 @@ for (const reduced of [false, true]){
      dans les pages d'ouverture est supprimé ») : plein écran indigo OMPay, symbole blanc qui se lève, nom lettre par lettre ; plus de proverbe */
   await ok('fond indigo, symbole blanc en trois pièces, nom AMVORA lettre par lettre', async () => {
     assert.ok(r.loaded, 'symbole absent'); assert.equal(r.glyph, 'amvora-sym-body amvora-sym-wl amvora-sym-wr amvora-symbol'); assert.ok(!r.tile, 'la tuile arrondie est réservée à l’icône');
-    assert.equal(r.bg, 'rgb(6, 5, 26)'); assert.match(r.ink, /linear-gradient\(.*rgb\(123, 97, 255\)/);   /* 20.1.1.40 : fond bleu nuit, symbole en dégradé violet → bleu (maquette du 18/12/2026) */ assert.equal(r.name, 'AMVORA'); assert.equal(r.letters, 6);
+    assert.equal(r.bg, 'rgb(5, 6, 8)'); assert.match(r.ink, /linear-gradient\(.*rgb\(42, 106, 240\)/);   /* 20.1.1.40 : fond bleu nuit, symbole en dégradé violet → bleu (maquette du 18/12/2026) */ assert.equal(r.name, 'AMVORA'); assert.equal(r.letters, 6);
   });
   await ok('aucun texte d’accompagnement (proverbe retiré), plus aucune trace de DYT', async () => { assert.ok(!r.quote, 'proverbe encore là'); assert.equal(r.text.trim(), 'AMVORA'); assert.ok(!/DYT/.test(r.text)); });
   await ok(reduced ? 'mouvement réduit : aucune animation' : 'le symbole se lève, les lettres arrivent', async () => {

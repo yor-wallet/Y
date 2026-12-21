@@ -16,7 +16,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   console.log('\n[clair — français, 430 × 932]');
   await ok('fond gris clair iOS (OMPay, 20.1.1.34) : la page n\'est plus ivoire, aucun halo vert ni lime', async () => {
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') }));
-    assert.equal(r.th, 'light'); assert.equal(r.bg, 'rgb(244, 243, 251)');   /* 20.1.1.34 : fond iOS #F2F1F6 (#F2F5FB en 20.1.1.18) */ assert.equal(r.meta, '#F4F3FB');   /* 20.1.1.36 : barre d'état = fond de page */
+    assert.equal(r.th, 'light'); assert.equal(r.bg, 'rgb(228, 234, 246)');   /* 20.1.1.34 : fond iOS #F2F1F6 (#F2F5FB en 20.1.1.18) */ assert.equal(r.meta, '#E4EAF6');   /* 20.1.1.36 : barre d'état = fond de page */
   });
   await ok('barre d\'onglets : carte blanche flottante à plat (2D), onglet actif = texte indigo sans pastille (OMPay, 20.1.1.36)', async () => {
     const nav = await css(page, '#bottom-nav', ['background-color', 'border-top-width', 'pointer-events']);
@@ -24,7 +24,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const dock = await css(page, '#bottom-nav .nav-dock', ['border-radius', 'backdrop-filter', 'background-color']);
     assert.ok(parseFloat(dock['border-radius']) >= 24, 'arrondi ' + dock['border-radius']); assert.equal(dock['background-color'], 'rgba(255, 255, 255, 0.9)'); assert.ok(parseFloat(dock['border-radius']) >= 30);   /* 20.1.1.52 : capsule en verre flou (rayon 34) ;    /* 20.1.1.36 : blanc plein, à plat (2D, sans flou) ; arrondi 24 px (verre #FFFFFFE0 / 28 px en 20.1.1.18) */
     const act = await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['background-color', 'color']);
-    assert.equal(act.color, 'rgb(79, 63, 224)');   /* 20.1.1.36 : onglet actif indigo #2D12EA, sans pastille (blanc sur pastille dégradée en 20.1.1.16) */ assert.equal((await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['background-image']))['background-image'], 'none'); if (0)   /* 20.1.1.11 : onglet actif = encre + liseré dessous, plus de pastille */ assert.equal((await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['border-bottom-color']))['border-bottom-color'], 'rgb(15, 26, 31)');
+    assert.equal(act.color, 'rgb(20, 86, 214)');   /* 20.1.1.36 : onglet actif indigo #2D12EA, sans pastille (blanc sur pastille dégradée en 20.1.1.16) */ assert.equal((await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['background-image']))['background-image'], 'none'); if (0)   /* 20.1.1.11 : onglet actif = encre + liseré dessous, plus de pastille */ assert.equal((await css(page, '#bottom-nav .nav-item[aria-current="page"]', ['border-bottom-color']))['border-bottom-color'], 'rgb(15, 26, 31)');
     const box = await page.evaluate(() => { const r = document.querySelector('#bottom-nav .nav-dock').getBoundingClientRect(); return { l: r.left, r: innerWidth - r.right, b: innerHeight - r.bottom }; });
     assert.ok(box.l >= 12 && box.r >= 12 && box.b >= 8, 'flottante : marges ' + JSON.stringify(box));
   });
@@ -33,8 +33,8 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
       link: getComputedStyle(document.querySelector('#crypto .mq-link')).color, bal: getComputedStyle(document.querySelector('#crypto .mq-balance')).backgroundImage, card: getComputedStyle(document.querySelector('#omx-home-cr')).backgroundColor,
       sw: document.documentElement.scrollWidth, iw: innerWidth }; });
     const hex = x => String(x).toLowerCase().replace(/^#fff$/, '#ffffff');   /* the bundle is minified: #FFFFFF is written #fff */
-    assert.equal(hex(v.bg), '#f4f3fb'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text), '#14113a');   /* 20.1.1.34 : jetons OMPay (fond #F2F1F6, texte #111113 ; « Amvora 26 » #F2F5FB / #0A1226 en 20.1.1.18) */ assert.equal(hex(v.accent), '#4f3fe0');
-    assert.equal(v.link, 'rgb(79, 63, 224)', 'lien « Tout voir » de la maquette : indigo #2D12EA (contraste AA sur blanc)'); assert.equal(v.card, 'rgb(255, 255, 255)');   /* 20.1.1.18 : la liste de l'accueil est une carte blanche à filet */
+    assert.equal(hex(v.bg), '#e4eaf6'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text), '#0f1a33');   /* 20.1.1.34 : jetons OMPay (fond #F2F1F6, texte #111113 ; « Amvora 26 » #F2F5FB / #0A1226 en 20.1.1.18) */ assert.equal(hex(v.accent), '#1456d6');
+    assert.equal(v.link, 'rgb(20, 86, 214)', 'lien « Tout voir » de la maquette : indigo #2D12EA (contraste AA sur blanc)'); assert.equal(v.card, 'rgb(255, 255, 255)');   /* 20.1.1.18 : la liste de l'accueil est une carte blanche à filet */
     assert.match(v.bal, /radial-gradient|linear-gradient\(135deg/, 'solde : carte cobalt en dégradé');
     assert.ok(v.sw <= v.iw, 'défilement horizontal');
   });
@@ -45,7 +45,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   });
   await ok('échange : « Vous recevez » en indigo (pas de lime ni d’olive sur blanc)', async () => {
     await page.evaluate(() => { R.go('exchange', { force: true }); }); await page.waitForSelector('#exchange.active #sw-out', { timeout: 8000 }); await wait(600);
-    assert.equal((await css(page, '#exchange #sw-out', ['color'])).color, 'rgb(79, 63, 224)');   /* 20.1.1.34 : #2D12EA (cobalt #2447D8 en 20.1.1.18, olive/teal avant) */
+    assert.equal((await css(page, '#exchange #sw-out', ['color'])).color, 'rgb(20, 86, 214)');   /* 20.1.1.34 : #2D12EA (cobalt #2447D8 en 20.1.1.18, olive/teal avant) */
   });
   await ok('cartes blanches arrondies à filet (Paramètres, Historique) et bouton rond de retour à plat cerné d’un filet', async () => {
     await page.evaluate(() => { R.go('settings', { force: true }); }); await wait(1300);
@@ -86,7 +86,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, nav: getComputedStyle(document.querySelector('#bottom-nav')).backgroundColor,
       dock: getComputedStyle(document.querySelector('#bottom-nav .nav-dock')).borderRadius, act: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).color,
       d: [...document.querySelectorAll('#crypto .mq-coin-logo img.mq-kl-d')].map(i => getComputedStyle(i).display), l: [...document.querySelectorAll('#crypto .mq-coin-logo img.mq-kl-l')].map(i => getComputedStyle(i).display) }));
-    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(6, 5, 26)'); assert.equal(r.nav, 'rgba(0, 0, 0, 0)');   /* 20.1.1.34 : noir iOS #000 (bleu nuit #070A13 en 20.1.1.18) ; barre d'onglets flottante */ assert.ok(parseFloat(r.dock) >= 24, 'arrondi ' + r.dock); assert.equal(r.act, 'rgb(255, 255, 255)');   /* 20.1.1.36 : indigo clair #8F84FF, sans pastille */
+    assert.equal(r.th, 'dark'); assert.equal(r.bg, 'rgb(5, 6, 8)'); assert.equal(r.nav, 'rgba(0, 0, 0, 0)');   /* 20.1.1.34 : noir iOS #000 (bleu nuit #070A13 en 20.1.1.18) ; barre d'onglets flottante */ assert.ok(parseFloat(r.dock) >= 24, 'arrondi ' + r.dock); assert.equal(r.act, 'rgb(255, 255, 255)');   /* 20.1.1.36 : indigo clair #8F84FF, sans pastille */
     assert.ok(r.d.length >= 3 && r.d.every(x => x === 'block') && r.l.every(x => x === 'none'));
   });
   await ctx.close();

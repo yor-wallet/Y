@@ -35,7 +35,7 @@ for (const lang of ['en', 'ar']) {
       return { w: Math.round(b.width), h: Math.round(b.height), kw: k.width, bg: getComputedStyle(sw).backgroundColor, tf: k.transform };
     });
     assert.equal(r.w, 51); assert.equal(r.h, 31); assert.equal(r.kw, '27px');
-    assert.equal(r.bg, 'rgb(63, 91, 255)');   /* 20.1.1.40 : #3F5BFF, fin du dégradé violet-bleu de la nouvelle interface : contraste du bouton blanc */
+    assert.equal(r.bg, 'rgb(11, 85, 224)');   /* 20.1.1.40 : #0B55E0, fin du dégradé violet-bleu de la nouvelle interface : contraste du bouton blanc */
     assert.match(r.tf, lang === 'ar' ? /matrix\(1, 0, 0, 1, -20, 0\)/ : /matrix\(1, 0, 0, 1, 20, 0\)/);
     await page.keyboard.press('Escape'); await page.waitForTimeout(500);
   });

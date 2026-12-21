@@ -54,7 +54,7 @@ for (const lang of ['en', 'ar']){
   });
   if (lang === 'en') await ok('fond du mode sombre = noir uni (20.1.1.34, plus d’image derrière les cartes) ; onglet actif sans pastille (20.1.1.36)', async () => {
     const r = await page.evaluate(() => ({ bg: getComputedStyle(document.getElementById('aurora')).backgroundColor, logo: getComputedStyle(document.querySelector('.amv-logo .amv-sym-body')).backgroundImage, ind: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
-    assert.equal(r.bg, 'rgb(6, 5, 26)');   /* 20.1.1.40 : bleu nuit de la nouvelle interface (noir iOS en 20.1.1.34) */ assert.match(r.logo, /rgb\(122, 102, 255\)/, 'symbole au dégradé clair du thème sombre : ' + r.logo);   /* 20.1.1.27 */ assert.equal(r.ind, 'none', '20.1.1.36 (OMPay) : onglet actif sans pastille, seulement l’icône et le texte en indigo');
+    assert.equal(r.bg, 'rgb(5, 6, 8)');   /* 20.1.1.40 : bleu nuit de la nouvelle interface (noir iOS en 20.1.1.34) */ assert.match(r.logo, /rgb\(122, 102, 255\)/, 'symbole au dégradé clair du thème sombre : ' + r.logo);   /* 20.1.1.27 */ assert.equal(r.ind, 'none', '20.1.1.36 (OMPay) : onglet actif sans pastille, seulement l’icône et le texte en indigo');
   });
   await page.context().close();
 }

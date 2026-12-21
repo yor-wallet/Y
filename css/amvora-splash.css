@@ -1,15 +1,15 @@
 /* 20.1.1.36 — écran d'ouverture neuf (demande du propriétaire du 16/12/2026 : « change-moi totalement l'animation à l'ouverture »).
-   20.1.1.40 (maquette « nouvelle interface » du 18/12/2026) : fond bleu nuit #06051A avec un halo violet au centre, symbole en dégradé violet → bleu (#7B61FF → #3F7BFF), AMVORA en grandes lettres espacées, sans anneau. Avant : plein écran indigo, le symbole du logo en BLANC se lève dans
+   20.1.1.40 (maquette « nouvelle interface » du 18/12/2026) : fond bleu nuit #050608 avec un halo violet au centre, symbole en dégradé violet → bleu (#2A6AF0 → #3F7BFF), AMVORA en grandes lettres espacées, sans anneau. Avant : plein écran indigo, le symbole du logo en BLANC se lève dans
    un anneau qui s'ouvre, puis le nom AMVORA arrive lettre par lettre. Plus de proverbe ni de filet (« tout commentaire dans les pages d'ouverture
    est supprimé »). Aucune ombre. Mouvement réduit : tout est immobile, dans son état final. */
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background-color:#06051A!important;background-image:radial-gradient(62% 40% at 50% 44%,rgba(40,30,140,.62) 0%,rgba(20,16,80,.35) 45%,transparent 75%),linear-gradient(180deg,#07061C 0%,#0E0B33 48%,#05041A 100%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background-color:#050608!important;background-image:radial-gradient(62% 40% at 50% 44%,rgba(40,30,140,.62) 0%,rgba(20,16,80,.35) 45%,transparent 75%),linear-gradient(180deg,#07061C 0%,#0E0B33 48%,#05041A 100%)!important;color:#fff!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash .amsp{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px;padding:0 24px;margin-top:-4vh}
 #splash .amsp-stage{position:relative;display:grid;place-items:center;width:188px;height:188px}
 #splash .amsp-ring{display:none!important}
 #splash .amsp-ring2{inset:-26px;border-color:rgba(255,255,255,.12)}
-@P #splash .amsp-sym .amv-sym-p{background:linear-gradient(165deg,#7B61FF 0%,#5A6BFF 55%,#3F7BFF 100%)!important;animation:none!important}
+@P #splash .amsp-sym .amv-sym-p{background:linear-gradient(165deg,#2A6AF0 0%,#3A78F5 55%,#4D8CFF 100%)!important;animation:none!important}
 @P #splash .amsp-sym .amv-sym-shine{display:none!important}
-#splash .amsp-name{display:flex;gap:.42em;font:800 30px/1 'Sora','Inter',-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:#F5F4FF}
+#splash .amsp-name{display:flex;gap:.42em;font:800 30px/1 'Sora','Inter',-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:#F3F6FC}
 #splash .amsp-name b{display:inline-block;font:inherit}
 @media (prefers-reduced-motion:no-preference){
   #splash .amsp-ring{animation:amspRing .9s cubic-bezier(.2,.9,.25,1) .05s both}
