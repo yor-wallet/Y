@@ -16,7 +16,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
   console.log('\n[clair — français, 430 × 932]');
   await ok('fond gris clair iOS (OMPay, 20.1.1.34) : la page n\'est plus ivoire, aucun halo vert ni lime', async () => {
     const r = await page.evaluate(() => ({ th: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') }));
-    assert.equal(r.th, 'light'); assert.equal(r.bg, 'rgb(228, 234, 246)');   /* 20.1.1.34 : fond iOS #F2F1F6 (#F2F5FB en 20.1.1.18) */ assert.equal(r.meta, '#E4EAF6');   /* 20.1.1.36 : barre d'état = fond de page */
+    assert.equal(r.th, 'light'); assert.equal(r.bg, 'rgb(237, 242, 252)');   /* 20.1.1.34 : fond iOS #F2F1F6 (#F2F5FB en 20.1.1.18) */ assert.equal(r.meta, '#EDF2FC');   /* 20.1.1.36 : barre d'état = fond de page */
   });
   await ok('barre d\'onglets : carte blanche flottante à plat (2D), onglet actif = texte indigo sans pastille (OMPay, 20.1.1.36)', async () => {
     const nav = await css(page, '#bottom-nav', ['background-color', 'border-top-width', 'pointer-events']);
@@ -33,7 +33,7 @@ const css = (page, sel, props) => page.evaluate(([s, p]) => { const e = document
       link: getComputedStyle(document.querySelector('#crypto .mq-link')).color, bal: getComputedStyle(document.querySelector('#crypto .mq-balance')).backgroundImage, card: getComputedStyle(document.querySelector('#omx-home-cr')).backgroundColor,
       sw: document.documentElement.scrollWidth, iw: innerWidth }; });
     const hex = x => String(x).toLowerCase().replace(/^#fff$/, '#ffffff');   /* the bundle is minified: #FFFFFF is written #fff */
-    assert.equal(hex(v.bg), '#e4eaf6'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text), '#0f1a33');   /* 20.1.1.34 : jetons OMPay (fond #F2F1F6, texte #111113 ; « Amvora 26 » #F2F5FB / #0A1226 en 20.1.1.18) */ assert.equal(hex(v.accent), '#1456d6');
+    assert.equal(hex(v.bg), '#edf2fc'); assert.equal(hex(v.surface), '#ffffff'); assert.equal(hex(v.text), '#0f1a33');   /* 20.1.1.34 : jetons OMPay (fond #F2F1F6, texte #111113 ; « Amvora 26 » #F2F5FB / #0A1226 en 20.1.1.18) */ assert.equal(hex(v.accent), '#1456d6');
     assert.equal(v.link, 'rgb(20, 86, 214)', 'lien « Tout voir » de la maquette : indigo #2D12EA (contraste AA sur blanc)'); assert.equal(v.card, 'rgb(255, 255, 255)');   /* 20.1.1.18 : la liste de l'accueil est une carte blanche à filet */
     assert.match(v.bal, /radial-gradient|linear-gradient\(135deg/, 'solde : carte cobalt en dégradé');
     assert.ok(v.sw <= v.iw, 'défilement horizontal');

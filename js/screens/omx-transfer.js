@@ -150,7 +150,7 @@ const AdminTransfer = (() => {
     const name = (svc.n && svc.n.en) || nm(svc), ini = svc.generic ? '+' : (name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '·');
     const col = svc.color || '#4B5563', BL = typeof BankLogos !== 'undefined' ? BankLogos : null, file = (BL && BL.files[svc.id]) || svc.logo;
     const dark = !!(file && BL && BL.dark.includes(svc.id));  /* logo publié pour fond sombre (texte blanc) : plaque sombre */
-    return '<span class="xp-logo' + (file ? ' has-img' : '') + (dark ? ' on-dark' : '') + (file && /^kit\//.test(file) ? ' is-kit' : '') + '" style="--xp:' + escapeHtml(col) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(ini) + '</i>' +
+    return '<span class="xp-logo' + (file ? ' has-img' : '') + (dark ? ' on-dark' : '') + (file && /^(kit|mark)\//.test(file) ? ' is-kit' : '') + '" style="--xp:' + escapeHtml(col) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(ini) + '</i>' +
       (file ? '<img src="assets/logos/' + escapeHtml(file) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</span>';
   }
   /* beneficiaries of this country (saved names only), as round initials — a tap writes the number (screenshot of the owner, 09/12/2026) */

@@ -152,7 +152,7 @@ const OMXWithdraw = (() => {
     return top(t('wd.t')) + '<div class="screen-body omx-page wd-page"><p class="omx-lead">' + escapeHtml(t('wd.sub')) + '</p>' +
       '<button type="button" class="omx-card wd-method" data-nav="withdraw-bank"><span class="wd-mi">' + icon('bank', 28) + '</span><span class="wd-mt"><b>' + escapeHtml(t('wd.bank')) + '</b><small>' + escapeHtml(t('wd.bankD')) + '</small><small class="ltr">' + escapeHtml(t('wd.avail')) + ' ' + avail + '</small></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>' +
       '<button type="button" class="omx-card wd-method" data-wd="crypto"><span class="wd-mi">' + icon('crypto', 28) + '</span><span class="wd-mt"><b>' + escapeHtml(t('wd.crypto')) + '</b><small>' + escapeHtml(t('wd.cryptoD')) + '</small></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>' +
-      '<button type="button" class="omx-card wd-method" data-wd="binance"><span class="wd-mi">' + icon('send', 28) + '</span><span class="wd-mt"><b>' + escapeHtml(t('wd.dest.bn')) + '</b></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>' +
+      '<button type="button" class="omx-card wd-method" data-wd="binance"><span class="wd-mi wd-bn"><img src="assets/crypto/binance.svg" alt="" width="52" height="52" decoding="async"></span><span class="wd-mt"><b>' + escapeHtml(t('wd.dest.bn')) + '</b></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('wd.mine')) + '</h2></div>' + list + '</section></div>';
   }
 

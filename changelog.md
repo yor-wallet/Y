@@ -657,6 +657,11 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.63 — Détails fins, maquette « Liquid Glass Blanc », marques vectorielles (21/12/2026)
+- `css/amvora-fine.css` (nouvelle feuille, après `amvora-type.css`) : textes blancs lisibles sur les cartes bleues (décimales, variation 24 h), pastilles qui contiennent leur texte, plus de bande vide au-dessus de l'accueil, écarts réguliers, cartes qui ne se touchent plus, bouton d'inversion centré, flèches de retour centrées, filtre de l'Activité à la largeur des cartes. Fond clair `#EDF2FC`, quatre actions crypto en tuiles. Reflets et ombres de la maquette non repris (2D à plat).
+- `tools/brand-marks.py` → `assets/logos/mark/` : 11 marques vectorielles à la place des tuiles simplifiées (Revolut, Wise, PayPal, HSBC, Barclays, Deutsche Bank, N26, Lydia, Fawry, Vodafone Cash, Airtel Money). Logo Binance officiel sur le bouton de retrait.
+- Test `fine.test.mjs` : clair / sombre, français / arabe.
+
 ## 20.1.1.62
 
 - E-mails d'alerte oubliés : un dépôt crypto crédité par l'administrateur envoie « Fonds reçus » au destinataire, et un échange crypto direct (achat ou vente d'USDT) envoie « Échange confirmé » au propriétaire. Les e-mails sont mis en file après le crédit, une seule fois par opération (migration `20261222_crypto_alert_emails`, retour arrière fourni). Les anciennes opérations ne sont pas renvoyées.

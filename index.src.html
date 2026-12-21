@@ -71,7 +71,7 @@
   /* 14.8.0 « Noir & Jaune »: dark by default, light only when the saved setting says so (« system » follows the phone) */
   var dk=t==='dark'?true:t==='system'?!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):false;
   d.setAttribute('data-theme',dk?'dark':'light');d.setAttribute('data-tone',dk?'night':'day');
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#050608':'#E4EAF6');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#050608':'#EDF2FC');
 }catch(e){}})();
 </script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -173,6 +173,7 @@
 <link rel="stylesheet" href="css/amvora-bills.css">
 <link rel="stylesheet" href="css/amvora-convert.css">
 <link rel="stylesheet" href="css/amvora-type.css">
+<link rel="stylesheet" href="css/amvora-fine.css">
 <link rel="stylesheet" href="css/amvora-lite.css">
 </head>
 <body>

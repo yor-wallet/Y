@@ -164,14 +164,14 @@ const pin = async page => { await wait(700); for (const k of '482913') await pag
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'light' }); applyTheme('light'); }); await wait(400);
     const r = await page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor, col: getComputedStyle(document.body).color,
       tile: getComputedStyle(document.querySelector('#bottom-nav .nav-item[aria-current="page"]')).backgroundImage }));
-    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(228, 234, 246)');   /* 20.1.1.34 (OMPay) : #F2F1F6 */ assert.equal(r.col, 'rgb(15, 26, 51)');   /* texte #111113 */
+    assert.equal(r.theme, 'light'); assert.equal(r.bg, 'rgb(237, 242, 252)');   /* 20.1.1.34 (OMPay) : #F2F1F6 */ assert.equal(r.col, 'rgb(15, 26, 51)');   /* texte #111113 */
     assert.equal(r.tile, 'none');   /* 20.1.1.36 : onglet actif sans pastille */
     await page.evaluate(() => { Runtime.settings = Object.assign({}, Runtime.settings, { theme: 'dark' }); applyTheme('dark'); }); await wait(300);
   });
   await ok('sans réglage enregistré, l’application s’ouvre en clair « verre Amvora » (clair par défaut, 20.1.1.11)', async () => {
     const o = await openApp(browser, url, { lang: 'fr', settle: 700, theme: 'none' });
     const th = await o.page.evaluate(() => ({ t: document.documentElement.getAttribute('data-theme'), bg: getComputedStyle(document.body).backgroundColor }));
-    assert.equal(th.t, 'light'); assert.equal(th.bg, 'rgb(228, 234, 246)');
+    assert.equal(th.t, 'light'); assert.equal(th.bg, 'rgb(237, 242, 252)');
     await o.ctx.close();
   });
   await ok('le solde garde son texte exact, décimales plus légères', async () => {

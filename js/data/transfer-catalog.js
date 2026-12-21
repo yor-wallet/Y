@@ -1365,7 +1365,7 @@ const TransferCatalog = Object.freeze({
     "fr": "Fawry",
     "ar": "فوري"
    },
-   "logo": "kit/eg-fawry.png",
+   "logo": "mark/eg-fawry.svg",
    "color": "#0D7DC2"
   },
   {
@@ -1377,7 +1377,7 @@ const TransferCatalog = Object.freeze({
     "fr": "Vodafone Cash",
     "ar": "فودافون كاش"
    },
-   "logo": "kit/eg-vodafone.png",
+   "logo": "mark/eg-vodafone.svg",
    "color": "#E60000"
   },
   {
@@ -1473,7 +1473,7 @@ const TransferCatalog = Object.freeze({
     "fr": "Airtel Money",
     "ar": "إيرتل موني"
    },
-   "logo": "kit/ke-airtel.png",
+   "logo": "mark/ke-airtel.svg",
    "color": "#E40000"
   },
   {
@@ -1581,7 +1581,7 @@ const TransferCatalog = Object.freeze({
     "fr": "Lydia",
     "ar": "ليديا"
    },
-   "logo": "kit/fr-lydia.png",
+   "logo": "mark/fr-lydia.svg",
    "color": "#0180FF"
   },
   {
@@ -1593,7 +1593,7 @@ const TransferCatalog = Object.freeze({
     "fr": "Deutsche Bank",
     "ar": "دويتشه بنك"
    },
-   "logo": "kit/de-deutsche.png",
+   "logo": "mark/de-deutsche.svg",
    "color": "#0018A8"
   },
   {
@@ -1605,7 +1605,7 @@ const TransferCatalog = Object.freeze({
     "fr": "N26",
     "ar": "إن 26"
    },
-   "logo": "kit/de-n26.png",
+   "logo": "mark/de-n26.svg",
    "color": "#2B6777"
   },
   {
@@ -1629,7 +1629,7 @@ const TransferCatalog = Object.freeze({
     "fr": "HSBC",
     "ar": "إتش إس بي سي"
    },
-   "logo": "kit/gb-hsbc.png",
+   "logo": "mark/gb-hsbc.svg",
    "color": "#DA0010"
   },
   {
@@ -1641,7 +1641,7 @@ const TransferCatalog = Object.freeze({
     "fr": "Barclays",
     "ar": "باركليز"
    },
-   "logo": "kit/gb-barclays.png",
+   "logo": "mark/gb-barclays.svg",
    "color": "#00ADEE"
   },
   {
@@ -1665,7 +1665,7 @@ const TransferCatalog = Object.freeze({
     "fr": "Revolut",
     "ar": "ريفولوت"
    },
-   "logo": "kit/gb-revolut.png",
+   "logo": "mark/gb-revolut.svg",
    "color": "#181B31"
   },
   {
@@ -1677,7 +1677,7 @@ const TransferCatalog = Object.freeze({
     "fr": "Wise",
     "ar": "وايز"
    },
-   "logo": "kit/gb-wise.png",
+   "logo": "mark/gb-wise.svg",
    "color": "#9EE76F"
   },
   {
@@ -1773,7 +1773,7 @@ const TransferCatalog = Object.freeze({
     "fr": "PayPal",
     "ar": "باي بال"
    },
-   "logo": "kit/us-paypal.png",
+   "logo": "mark/us-paypal.svg",
    "color": "#003087"
   }
  ]

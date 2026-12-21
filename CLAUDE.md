@@ -57,6 +57,7 @@ Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et ser
 - **Barre d'onglets (20.1.1.52)** : fin de `css/amvora-zone.css` ; la pastille `.nav-ind` est positionnée par `placeInd` (`v12.js`), le CSS la teinte (`--n-soft2`) et règle le ressort ; pas de séparateurs. Test : `nav-ios.test.mjs`.
 - **Reçu aux couleurs de l'application (20.1.1.50)** : `css/amvora-receipt.css` est lue avec `dyt-receipt.css` et posée dans le shadow root (jetons `--n-*`, dégradé violet → bleu, sans ombre ni reflet) ; plus de « ≈ $ » sur un reçu OMR ; fond de l'écran dans `amvora-zone.css`. La référence de `receipt-kit.test.mjs` = kit original + cette couche. Test : `receipt-theme.test.mjs`.
 - **Bannière de notification (20.1.1.48)** : toutes les notifications passent par `OMBanner` (`InAppNotif.show/showCall` délèguent) ; test `ios-banner.test.mjs`.
+- **Détails fins (20.1.1.63)** : `css/amvora-fine.css` (après `amvora-type.css`) corrige des défauts MESURÉS par `tests/ux/fine.test.mjs` (contraste sur les cartes bleues, marge des pastilles, écarts, icônes centrées) ; une valeur animée (`[data-omx-p]`…) prend sa hauteur par `line-height`, jamais par un remplissage vertical (le calque des chiffres se décale). Fond clair `#EDF2FC`. Marques vectorielles : `tools/brand-marks.py` → `assets/logos/mark/` (devant les tuiles du kit, derrière les logos officiels).
 
 ## Consignes permanentes du propriétaire (30/11/2026)
 

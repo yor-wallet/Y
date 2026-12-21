@@ -213,8 +213,10 @@ for iso, kind, sid, q in SERVICES:
         has = fetch_logo(info['logo'], path); time.sleep(0.5)
     kit = f'{LOGO_DIR}/kit/{sid}.png'                                   # tuile SIMPLIFIÉE du kit du propriétaire : dernier recours, jamais devant un logo officiel
     if not has and os.path.exists(kit): path, has, logo_name = kit, True, 'kit/' + sid + '.png'
+    mark = f'{LOGO_DIR}/mark/{sid}.svg'                                 # marque vectorielle (tools/brand-marks.py) : devant la tuile du kit, jamais devant un logo officiel
+    if logo_name.startswith('kit/') and os.path.exists(mark): logo_name = 'mark/' + sid + '.svg'
     en, fr, ar = NAMES[sid]; nm = {'en': en, 'fr': fr, 'ar': ar}
-    out_services.append({'c': iso, 'k': kind, 'id': sid, 'n': nm, 'logo': logo_name if has else None, 'color': (kit_color(path) if logo_name.startswith('kit/') else dominant(path)) if has else None})
+    out_services.append({'c': iso, 'k': kind, 'id': sid, 'n': nm, 'logo': logo_name if has else None, 'color': (kit_color(path) if logo_name.startswith(('kit/', 'mark/')) else dominant(path)) if has else None})
     sources.append(f"| {sid} | {q} | {info.get('qid','—')} | {(info.get('label') or '—')} — {(info.get('desc') or '')} | {info.get('logo') or ('(icône publiée par le site du service : voir SOURCES-SITES.md)' if has else '(aucun logo trouvé)')} |")
     print(sid, '→', info.get('label'), '|', 'logo' if has else 'SANS LOGO', flush=True)
     if len(out_services) % 4 == 0: write_outputs()

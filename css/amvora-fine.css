@@ -1,0 +1,65 @@
+/* 20.1.1.63 : détails fins (demande du propriétaire du 21/12/2026, maquette « Liquid Glass Blanc »). Chaque règle répond à un défaut mesuré par tests/ux/fine.test.mjs.
+   La maquette donne le fond clair, les tuiles d'action et les pastilles ; ses reflets et ses ombres ne sont pas repris (2D à plat, consigne du propriétaire). */
+
+/* cartes bleues : tout ce qui y est écrit est blanc, le sens se lit au signe et à la flèche */
+@P body :is(#home,#crypto) .am-home .am-bal #omx-total-v small{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:.82!important}
+@P body :is(#home,#crypto) .am-home .am-bal .am-row{display:flex!important;align-items:center;justify-content:space-between;gap:14px}
+@P body :is(#home,#crypto) .am-home .am-bal .am-chip{display:inline-flex!important;align-items:center;gap:6px;width:auto!important;padding:4px 11px 4px 9px!important;border-radius:999px;background:rgba(4,18,60,.34)!important;color:#fff!important}
+@P body :is(#home,#crypto) .am-home .am-bal .am-chip .mq-num{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;padding:0!important;font-size:14px!important;font-weight:700!important;line-height:1.4}
+@P body :is(#home,#crypto) .am-home .am-bal .am-chip svg{width:16px!important;height:16px!important;flex:none;stroke:#fff!important;color:#fff!important}
+@P body :is(#home,#crypto) .am-home .am-bal .am-row svg :is(path,polyline){stroke:#fff!important}
+@P body #wallet .lt-wbal .omx-chip{color:#fff!important;-webkit-text-fill-color:#fff!important;background:rgba(4,18,60,.34)!important}
+@P body #wallet .lt-wbal .lt-chg{display:flex!important;align-items:center;gap:6px;margin:0 0 14px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:600}
+@P body #wallet .lt-wbal .lt-chg svg{flex:none;stroke:#fff!important;color:#fff!important}
+@P body #wallet .lt-wbal .lt-two .btn:first-child{background:#fff!important;color:#0A3FA8!important;-webkit-text-fill-color:#0A3FA8!important;border:0!important}
+@P body #wallet .lt-wbal .lt-two .btn:first-child :is(svg,span){color:#0A3FA8!important;-webkit-text-fill-color:#0A3FA8!important;stroke:#0A3FA8!important}
+@P body #wallet .lt-wbal .lt-two .btn:last-child{background:rgba(4,18,60,.34)!important;color:#fff!important;border:0!important}
+@P body #wallet .lt-wbal .lt-two .btn:last-child :is(svg,span){color:#fff!important;stroke:#fff!important}
+@P body #wallet .lt-wbal .lt-two .btn::before{display:none!important}
+
+/* pastilles de variation : le texte ne touche jamais le bord */
+@P body :is(#home,#crypto) .am-home .am-vs{gap:7px}
+@P body :is(#home,#crypto) .am-home .am-vs .mq-num{flex:none;padding:0 8px!important;font-size:12px!important;font-weight:700!important;line-height:22px!important;border-radius:999px} /* hauteur par l'interligne : le calque des chiffres animés se pose sur la boîte sans marge verticale */
+@P body :is(#home,#crypto) .am-home .am-vs .am-rs{flex:0 1 44px;width:44px;min-width:0;overflow:hidden}
+@P body #exchange .mq-quote .mq-num.up{background:none!important}
+@P body .k-badge{display:inline-block;vertical-align:.12em;margin-inline-start:4px;padding:2px 9px!important;border-radius:999px!important;font-size:12px!important;font-weight:600!important;line-height:1.5!important;letter-spacing:0}
+
+/* rythme vertical : une seule source d'écart, jamais la marge plus l'espacement de la colonne */
+@P #home .om-home{gap:0!important}
+@P #home .om-home .om-sec{margin-top:26px}
+@P :is(#settings,#account) .kit-set{gap:0!important}
+@P :is(#settings,#account) .kit-set .kg-h{margin:26px 16px 9px!important}
+@P :is(#settings,#account) .kit-set .k-me{margin-bottom:0!important}
+@P #account .kit-set .k-me{margin-top:16px!important}
+@P #wallet .cv-entry{margin-top:14px!important}
+
+/* échange : deux cartes séparées, bouton d'inversion exactement sur la jonction */
+@P body #exchange .mq .mq-swapmid{height:8px!important;align-content:center!important}
+@P body #exchange .mq .mq-swapmid span{box-sizing:border-box}
+
+/* boutons ronds : icône au centre */
+@P body :is(.topbar-back,.w-sq){display:inline-grid!important;place-items:center!important;place-content:center!important;padding:0!important}
+@P #wallet .lt-title>.lt-mark{width:44px!important;min-width:0!important;justify-self:end!important;grid-column:3!important;grid-row:1!important}
+
+/* filtre de l'Activité : largeur des cartes, onglet courant en lentille */
+@P #history .hx .hx-tabs{margin-inline:0!important;padding:4px!important;gap:2px!important;justify-content:space-between;scroll-padding-inline:4px}
+@P #history .hx .hx-tabs .chip{flex:1 0 auto;min-height:44px;padding:0 9px!important;border-radius:999px!important;font-size:13px!important}
+@P #history .hx .hx-tabs .chip::after{display:none!important}
+@P #history .hx .hx-tabs .chip[aria-pressed="true"]{background:var(--n-s1)!important}
+@L #history .hx .hx-tabs .chip[aria-pressed="true"]{background:#fff!important;outline:1px solid var(--n-line);outline-offset:-1px}
+@D #history .hx .hx-tabs .chip[aria-pressed="true"]{background:var(--n-s3)!important}
+@P #history :is(.hx-seg,.hx-dot).s-bill{background:#E0A014}
+@P #history :is(.hx-seg,.hx-dot).s-top{background:#6FA8FF}
+@D #history :is(.hx-seg,.hx-dot).s-tr{background:#3F7DF5}
+
+/* les quatre actions de la zone crypto en tuiles (maquette) */
+@P body :is(#home,#crypto) .am-home .am-actions{gap:10px!important}
+@P body :is(#home,#crypto) .am-home .am-actions>div{gap:8px!important;padding:12px 2px 11px!important;border-radius:22px;background:var(--n-s1)!important;border:1px solid var(--n-line)!important;font-size:12.5px!important}
+@P body :is(#home,#crypto) .am-home .am-actions .am-circ{width:46px!important;height:46px!important;border:1px solid var(--n-line)!important}
+@P body :is(#home,#crypto) .am-home .am-actions .am-circ svg{width:22px!important;height:22px!important}
+
+/* logos : Binance officiel (web3icons) plein cadre ; rond « Orange » entier, posé sur son orange */
+@P body .wd-mi.wd-bn{overflow:hidden;padding:0!important;background:#000!important}
+@P body .wd-mi.wd-bn img{display:block;width:100%;height:100%}
+@P #home .om-pl.sq:has(img[src*="orange"]){background:#FF7900;border-color:transparent}
+@P #home .om-pl.sq > img[src*="orange"]{inset:14%;width:72%;height:72%;object-fit:contain}
