@@ -63,3 +63,10 @@
 @P body .wd-mi.wd-bn img{display:block;width:100%;height:100%}
 @P #home .om-pl.sq:has(img[src*="orange"]){background:#FF7900;border-color:transparent}
 @P #home .om-pl.sq > img[src*="orange"]{inset:14%;width:72%;height:72%;object-fit:contain}
+/* 20.1.1.64 — nom entier sur une seule ligne au reçu (écran final et ticket) */
+@P .at-om .at-om-to{flex-direction:column!important;align-items:flex-start!important;gap:10px!important}
+@P .at-om .at-om-who{width:100%}
+@P .at-om .at-om-name{white-space:nowrap;word-break:normal;letter-spacing:0;font-size:min(15px,calc((100vw - 76px) / (var(--nl,20) * .68)))!important}
+@P .at-om .at-om-saved{max-width:100%;text-align:start}
+@P .rc-card .rc-name{white-space:nowrap;overflow-wrap:normal;font-size:min(16px,calc((100vw - 190px) / (var(--nl,12) * .7)))!important}
+@P .at-head .at-hname{white-space:nowrap;font-size:min(15px,calc((100vw - 48px) / (var(--nl,12) * .66)))!important}

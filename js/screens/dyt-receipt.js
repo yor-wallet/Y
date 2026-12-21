@@ -258,7 +258,8 @@
     h += '<div class="rc-perf" aria-hidden="true"><i></i></div>';
     h += '<div class="rc-body"><p class="rc-section" style="--i:' + (i++) + '">' + T.k.details + '</p><dl style="margin:0">';
     R.forEach(function (r) {
-      h += '<div class="rc-row" style="--i:' + (i++) + '"><dt>' + esc(r.k) + '</dt><dd><span><span class="' + (r.mono ? 'mono ' : '') + (r.wrap ? 'rc-wrap ' : '') + (r.cls || '') + '"><bdi>' + esc(r.v) + '</bdi></span>'
+      var lg = !r.mono && /#{5,}/.test(String(r.v));   /* 20.1.1.64 : un nom long tient sur une ligne, sous son libellé */
+      h += '<div class="rc-row' + (lg ? ' rc-long' : '') + '" style="--i:' + (i++) + ';--nl:' + String(r.v).length + '"><dt>' + esc(r.k) + '</dt><dd><span><span class="' + (r.mono ? 'mono ' : '') + (r.wrap ? 'rc-wrap ' : '') + (r.cls || '') + '"><bdi>' + esc(r.v) + '</bdi></span>'
         + (r.sub ? '<small><bdi>' + esc(r.sub) + '</bdi></small>' : '') + '</span>'
         + (r.copy ? '<button class="rc-copy" type="button" data-copy="' + esc(r.copy) + '" aria-label="' + esc(r.k) + '">' + svg('copy', 'i-cp') + svg('ok', 'i-ok') + '</button>' : '') + '</dd></div>';
     });

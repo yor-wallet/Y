@@ -190,3 +190,8 @@
 /* un nom masqué (« RIYA####…ARDI ») est un seul mot de 40 signes : il passe à la ligne dans sa case, il n'est jamais coupé ni poussé hors du ticket */
 .dyt-rc .rc-row dd .rc-wrap{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-all;line-height:1.35;text-align:end}
 .dyt-rc .rc-row dd>span{min-width:0}
+/* 20.1.1.64 — un nom long tient sur une seule ligne, sous son libellé */
+.dyt-rc .rc-row.rc-long{flex-direction:column;align-items:stretch;gap:4px}
+.dyt-rc .rc-row.rc-long dt{text-align:start}
+.dyt-rc .rc-row.rc-long dd{font-size:min(14px,calc((100vw - 76px) / (var(--nl) * .68)))}
+.dyt-rc .rc-row.rc-long dd :is(span,bdi){white-space:nowrap}

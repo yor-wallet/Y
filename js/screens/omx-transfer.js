@@ -150,7 +150,7 @@ const AdminTransfer = (() => {
     const name = (svc.n && svc.n.en) || nm(svc), ini = svc.generic ? '+' : (name.replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '·');
     const col = svc.color || '#4B5563', BL = typeof BankLogos !== 'undefined' ? BankLogos : null, file = (BL && BL.files[svc.id]) || svc.logo;
     const dark = !!(file && BL && BL.dark.includes(svc.id));  /* logo publié pour fond sombre (texte blanc) : plaque sombre */
-    return '<span class="xp-logo' + (file ? ' has-img' : '') + (dark ? ' on-dark' : '') + (file && /^(kit|mark)\//.test(file) ? ' is-kit' : '') + '" style="--xp:' + escapeHtml(col) + '"><i class="xp-mono" aria-hidden="true">' + escapeHtml(ini) + '</i>' +
+    return '<span class="xp-logo' + (file ? ' has-img' : '') + (dark ? ' on-dark' : '') + (file && /^(kit|mark)\//.test(file) ? ' is-kit' : '') + '" style="--xp:' + escapeHtml(col) + '"><i class="xp-mono" aria-hidden="true">' + (svc.generic ? icon('mobile', 20) : escapeHtml(ini)) + '</i>' +
       (file ? '<img src="assets/logos/' + escapeHtml(file) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '</span>';
   }
   /* beneficiaries of this country (saved names only), as round initials — a tap writes the number (screenshot of the owner, 09/12/2026) */
@@ -184,11 +184,24 @@ const AdminTransfer = (() => {
       '<button type="button" class="btn btn-secondary btn-block" data-nav="transfers">' + escapeHtml(t('tf.link')) + '</button></div>';
   }
   /* separate page: countries, then the services (mobile wallets, then banks) of the chosen country; a tap goes back to the number page */
+  function tilesHtml() {
+    const svc = svcOf(), c = countryOf(S.f.country);
+    return servicesOf(c.iso).map(x => '<button type="button" class="omx-pick xp-tile' + (svc && x.id === svc.id ? ' on' : '') + '" data-xp-s="' + escapeHtml(x.id) + '" data-xp-k="' + (x.k === 'bank' ? 'bank' : 'wallet') + '" aria-pressed="' + !!(svc && x.id === svc.id) + '">' + logoHtml(x) + '<b>' + escapeHtml(nm(x)) + '</b></button>').join('');
+  }
+  /* 20.1.1.64 : un pays choisi ne reconstruit plus la page (la bande garde sa position, rien ne clignote) */
+  function paintPick() {
+    const grid = document.querySelector('#admin-transfer-pick .xp-grid'); if (!grid) return;
+    const iso = countryOf(S.f.country).iso;
+    document.querySelectorAll('#admin-transfer-pick [data-xp-c]').forEach(b => { const on = b.getAttribute('data-xp-c') === iso; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    grid.innerHTML = tilesHtml();
+    if (grid.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) grid.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    const on = document.querySelector('#admin-transfer-pick .xp-chip.on'); if (on) { try { on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+  }
   function renderPick() {
     if (!isAdmin()) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
-    const f = S.f, svc = svcOf(), c = countryOf(f.country);
+    const c = countryOf(S.f.country);
     const chips = countries().map(x => '<button type="button" class="omx-pick xp-chip' + (x.iso === c.iso ? ' on' : '') + '" data-xp-c="' + x.iso + '" aria-pressed="' + (x.iso === c.iso) + '">' + flagImg(x.iso) + '<b>' + escapeHtml(nm(x)) + '</b></button>').join('');
-    const tiles = servicesOf(c.iso).map(x => '<button type="button" class="omx-pick xp-tile' + (svc && x.id === svc.id ? ' on' : '') + '" data-xp-s="' + escapeHtml(x.id) + '" data-xp-k="' + (x.k === 'bank' ? 'bank' : 'wallet') + '" aria-pressed="' + !!(svc && x.id === svc.id) + '">' + logoHtml(x) + '<b>' + escapeHtml(nm(x)) + '</b></button>').join('');
+    const tiles = tilesHtml();
     return top(t('at.pickT')) + '<div class="screen-body omx-page wd-form">' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('at.country')) + '</h2></div><div class="xp-countries" role="group" aria-label="' + escapeHtml(t('at.country')) + '">' + chips + '</div></section>' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('at.service')) + '</h2></div><div class="xp-grid" role="group" aria-label="' + escapeHtml(t('at.service')) + '">' + tiles + '</div></section></div>';
@@ -203,7 +216,7 @@ const AdminTransfer = (() => {
     const av = ch === 'NUMBER' && loc ? loc.slice(0, 2) : Recipient.initials(f.name);
     const acc = (Runtime.accounts || []).find(a => String(a.currency || '').toUpperCase() === 'OMR'), avail = acc ? Number(acc.availableBalance != null ? acc.availableBalance : acc.balance) || 0 : null;
     return top('') + '<div class="screen-body omx-page wd-form at-amtp at-om-amtp">' +
-      '<section class="at-head" aria-live="polite"><span class="at-om-av" aria-hidden="true">' + escapeHtml(av) + '</span><b class="at-hnum ltr" dir="ltr">' + escapeHtml(show) + '</b><span class="at-hname" dir="ltr">' + escapeHtml(maskName(f.name)) + '</span>' +
+      '<section class="at-head" aria-live="polite"><span class="at-om-av" aria-hidden="true">' + escapeHtml(av) + '</span><b class="at-hnum ltr" dir="ltr">' + escapeHtml(show) + '</b><span class="at-hname" dir="ltr" style="--nl:' + maskName(f.name).length + '">' + escapeHtml(maskName(f.name)) + '</span>' +
         (svc && !svc.generic ? '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(nm(svc)) + '</span>' : (c.iso !== 'OM' ? '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(nm(c)) + '</span>' : '')) + '</section>' +
       '<section class="wd-amt at-amt at-om-amt"><label for="at-amt" class="sr-only">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in at-big ltr" dir="ltr"><span class="rv-cur at-cur" data-cur="OMR">OMR</span><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0.000" value="' + escapeHtml(f.amount || '') + '"></div>' +
         (avail != null ? '<span class="at-om-wal">' + icon('wallet', 16) + '<span>' + escapeHtml(t('om.myWallet')) + '</span><b class="ltr" dir="ltr">' + moneyHtml(omr(avail)) + '</b></span>' : '') +
@@ -265,14 +278,14 @@ const AdminTransfer = (() => {
     const r = d.review || {}, ok = !d.error, bank = r.ch === 'BANK';
     const to = bank ? (r.account || '') : phoneShow(r.country, r.phone);
     const row = (k, v, cls) => '<div><dt>' + escapeHtml(k) + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + escapeHtml(v) + '</dd></div>';
-    let when = ''; try { when = new Date(d.at || Date.now()).toLocaleString(lang() === 'ar' ? 'ar-OM' : lang() === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) {}
+    let when = ''; try { when = new Date(d.at || Date.now()).toLocaleString(lang() === 'ar' ? 'ar-OM' : lang() === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Muscat' }); } catch (e) {}
     return '<div class="screen-body at-done at-om' + (ok ? ' ok' : ' ko') + '">' +
       '<div class="at-om-bar">' + (ok ? '<button type="button" class="at-om-share" data-at="share" aria-label="' + escapeHtml(t('at.share')) + '">' + icon('share', 24) + '</button>' : '') + '</div>' +
       '<div class="at-om-mark" aria-hidden="true">' + icon(ok ? 'check' : 'close', 30) + '</div>' +      /* 20.1.1.36 : plus de rond vert ni d'animation (demande du propriétaire) */
       '<h2 class="at-st" aria-live="polite">' + escapeHtml(ok ? t('at.ok') : t('at.ko')) + '</h2>' +
       '<div class="at-om-amt ltr">' + escapeHtml(omr(r.amount)) + '</div>' +
       (ok ? '<p class="at-om-lbl">' + escapeHtml(t('at.sentTo')) + '</p>' +
-        '<section class="at-om-card at-om-to"><div class="at-om-who"><b class="ltr" dir="ltr">' + escapeHtml(to) + '</b><span class="at-om-name" dir="ltr">' + escapeHtml(maskName(r.name)) + '</span></div>' +
+        '<section class="at-om-card at-om-to"><div class="at-om-who"><b class="ltr" dir="ltr">' + escapeHtml(to) + '</b><span class="at-om-name" dir="ltr" style="--nl:' + maskName(r.name).length + '">' + escapeHtml(maskName(r.name)) + '</span></div>' +
           '<span class="at-om-saved">' + icon('check', 16) + '<span>' + escapeHtml(t('at.saved')) + '</span></span></section>' +
         '<section class="at-om-card at-om-rows"><dl>' + row(t('at.amtSent'), omr(r.amount), 'ltr') + row(t('at.country'), r.countryName || '') + (r.svc ? row(t('at.service'), r.svc) : '') +
           (d.reference ? row(t('wd.ref'), d.reference, 'ltr') : '') + (when ? row(t('at.when'), when) : '') + '</dl></section>'
@@ -339,7 +352,7 @@ const AdminTransfer = (() => {
   document.addEventListener('click', e => {
     const q = sel => e.target.closest && e.target.closest(sel);
     const cn = q('#admin-transfer-pick [data-xp-c]');
-    if (cn) { if (S.f.country !== cn.getAttribute('data-xp-c')) { S.f.country = cn.getAttribute('data-xp-c'); S.f.svc = ''; S.f.phone = ''; S.f.account = ''; S.f.name = ''; } R.go('admin-transfer-pick', { force: true }); return; }
+    if (cn) { if (S.f.country !== cn.getAttribute('data-xp-c')) { S.f.country = cn.getAttribute('data-xp-c'); S.f.svc = ''; S.f.phone = ''; S.f.account = ''; S.f.name = ''; paintPick(); } return; }
     const sv = q('#admin-transfer-pick [data-xp-s]');
     if (sv) { if (S.f.svc !== sv.getAttribute('data-xp-s')) { S.f.svc = sv.getAttribute('data-xp-s'); S.f.account = ''; } S.step = 'num'; R.go('admin-transfer', { replace: true }); return; }
     const bn = q('#admin-transfer [data-at-ben]');
