@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="light" data-tone="day">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Amvora — Simple and safe crypto wallet</title>
-<meta name="description" content="Amvora: your crypto wallet in Arabic, English and French. A personal deposit address with its QR code, swaps at a server-fixed price, live markets, withdrawals to a bank or in crypto.">
-<meta name="theme-color" content="#F2F5FB">
+<meta name="description" content="Amvora: pay Ooredoo, Omantel and Awasr bills, send to Orange Money or Wave, and follow your crypto live, in Arabic, English and French. On Android, iPhone and computer.">
+<meta name="theme-color" content="#F4F3FB">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://y.amvora.workers.dev/welcome">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/icons/favicon-16.png">
@@ -16,7 +17,7 @@
 <meta property="og:site_name" content="Amvora">
 <meta property="og:url" content="https://y.amvora.workers.dev/welcome">
 <meta property="og:title" content="Amvora — Simple and safe crypto wallet">
-<meta property="og:description" content="Deposit, swap and track your crypto in Arabic, English and French.">
+<meta property="og:description" content="Bills, mobile money and crypto in one app, in Arabic, English and French.">
 <meta property="og:image" content="https://y.amvora.workers.dev/assets/share/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -26,91 +27,127 @@
 <link rel="alternate" hreflang="fr" href="https://y.amvora.workers.dev/welcome?lang=fr">
 <link rel="alternate" hreflang="en" href="https://y.amvora.workers.dev/welcome?lang=en">
 <link rel="alternate" hreflang="ar" href="https://y.amvora.workers.dev/welcome?lang=ar">
-<link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin media="(min-width:641px)">
-<link rel="preload" href="/assets/fonts/satoshi-900.woff2" as="font" type="font/woff2" crossorigin media="(max-width:640px)">
+<link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/welcome/img/p-hero-928.webp" imagesrcset="/welcome/img/p-hero-480.webp 480w, /welcome/img/p-hero-928.webp 928w" imagesizes="(min-width:1024px) 480px, 100vw" fetchpriority="high">
 <script>(function(){var d=document.documentElement,l=(new URLSearchParams(location.search).get("lang")||"").slice(0,2);if(!/^(en|fr|ar)$/.test(l)){try{l=localStorage.getItem("omw.site.lang")||""}catch(e){l=""}}if(l==="ar"){d.lang="ar";d.dir="rtl"}else if(l==="fr"){d.lang="fr"}})()</script>
-<script>(function(){var d=document.documentElement,m=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(!m){try{m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){m="light"}}d.setAttribute("data-theme",m);var c=document.querySelector('meta[name="theme-color"]');if(c)c.content=m==="dark"?"#070A13":"#F2F5FB"})()</script>
-<link rel="stylesheet" href="/css/dyt-fonts.css">
-<link rel="stylesheet" href="/css/dyt-mq.css">
+<script>(function(){var d=document.documentElement,m=(location.search.match(/[?&]theme=(dark|light)/)||[])[1];if(!m){try{m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){m="light"}}d.setAttribute("data-theme",m);var c=document.querySelector('meta[name="theme-color"]');if(c)c.content=m==="dark"?"#06051A":"#F4F3FB"})()</script>
 <link rel="stylesheet" href="/welcome/site.css">
 <script>(function(){try{var d=document.documentElement,s=sessionStorage;if(matchMedia("(prefers-reduced-motion: reduce)").matches||matchMedia("(max-width:640px)").matches||/[?&]intro=0/.test(location.search))return;if(!/[?&]intro=1/.test(location.search)){if(s.getItem("dyt_intro2")==="1")return;s.setItem("dyt_intro2","1")}d.className+=" hx-intro"}catch(e){}})()</script>
 </head>
 <body>
 <a class="skip" href="#main" data-i="skip">Skip to content</a>
 
-<!-- 19.1.0 — phones (≤ 640 px): the DYT board, screen 01, pixel for pixel (/css/dyt-mq.css, measured against the board).
-     The two buttons stay at the top while scrolling (board: « collants au défilement »). Wider screens keep the header and the hero below. -->
-<div id="mq-site">
-  <div class="mq mq-nobar mq-site">
-    <img class="mq-waves" src="/assets/brand/dyt-vagues.svg" alt="" aria-hidden="true">
-    <div class="mq-body">
-      <div class="mq-row mq-between">
-        <a class="vt-brand" href="/welcome" aria-label="Amvora"><span class="amv-sym" aria-hidden="true" style="width:28px;height:36px"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i><i class="amv-sym-shine"></i></span><span class="vt-name" aria-hidden="true">AMVORA</span></a>
-      </div>
-      <div class="mq-cta2" id="mq-cta"><a class="mq-btn mq-btn-primary" href="/#/signup"><svg class="mq-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span data-i="cta.signup">Create account</span></a><a class="mq-btn mq-btn-ghost" href="/#/login"><svg class="mq-i flip" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span data-i="cta.login">Sign in</span></a></div>
-      <p class="mq-eyebrow" style="margin-top:22px!important"><span class="mq-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Your account in minutes</span></p>
-      <h1 class="mq-h1" style="margin-top:8px!important" data-i="hero.title" data-html>Your crypto wallet, <em>simple and safe.</em></h1>
-      <p class="mq-lead" style="margin-top:8px!important" data-i="hero.lead">Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.</p>
-      <div class="mq-mascot" aria-hidden="true">
-        <div class="mq-art"><span class="vt-art" aria-hidden="true"><i class="vt-ring r2"></i><i class="vt-ring r1"></i><span class="amv-sym amv-sym-play amv-sym-float"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i><i class="amv-sym-shine"></i></span></span></div>
-      </div>
-      <div class="mq-stats3" role="list"><div role="listitem"><strong>3</strong><span data-i="st.2">languages</span></div><div role="listitem"><strong>24/7</strong><span data-i="st.3">live markets</span></div></div>
-    </div>
-  </div>
-  <div class="mq mq-fixbar" id="mq-cta-fix" hidden><div class="mq-cta2"><a class="mq-btn mq-btn-primary" href="/#/signup"><svg class="mq-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span data-i="cta.signup">Create account</span></a><a class="mq-btn mq-btn-ghost" href="/#/login"><svg class="mq-i flip" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span data-i="cta.login">Sign in</span></a></div></div>
-</div>
-
-
 <header class="top" id="top">
   <div class="wrap top-in">
-    <a class="brand vt-brand" href="/welcome" aria-label="Amvora"><span class="amv-sym" aria-hidden="true" style="width:31px;height:40px"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i><i class="amv-sym-shine"></i></span><span class="vt-name" aria-hidden="true">AMVORA</span></a>
-    <nav class="nav" aria-label="Menu">
+    <a class="brand vt-brand" href="/welcome" aria-label="Amvora"><span class="amv-sym" aria-hidden="true" style="width:28px;height:36px"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i></span><span class="vt-name" aria-hidden="true">AMVORA</span></a>
+    <nav class="nav" aria-label="Menu" data-aria="menu">
       <a href="#services" data-i="nav.services">Services</a>
       <a href="#markets" data-i="nav.markets">Markets</a>
-      <a href="#security" data-i="nav.security">Security</a>
-      <a href="#faq" data-i="nav.faq">Questions</a>
+      <a href="#app" data-i="nav.install">Install</a>
+      <a href="/welcome/aide/" data-i="nav.help">Help</a>
     </nav>
     <div class="top-end">
-      <div class="langs" role="group" aria-label="Langue">
-        <button type="button" data-lang="fr" aria-pressed="true">FR</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="ar" aria-pressed="false" lang="ar" aria-label="العربية"><span class="l-full">العربية</span><span class="l-short" aria-hidden="true">ع</span></button>
+      <div class="langs" role="group" aria-label="Language" data-aria="lang">
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
       </div>
       <a class="btn btn-quiet btn-sm" href="/#/login" data-i="cta.login">Sign in</a>
-      <a class="btn btn-primary btn-sm" href="/#/signup" data-i="cta.signup">Create account</a>
+      <a class="btn btn-primary btn-sm top-signup" href="/#/signup" data-i="cta.signup">Create account</a>
       <details class="menu"><summary aria-label="Menu" data-aria="menu"><span></span></summary>
-        <div class="menu-p"><a href="#services" data-i="nav.services">Services</a><a href="#markets" data-i="nav.markets">Markets</a><a href="#security" data-i="nav.security">Security</a><a href="#faq" data-i="nav.faq">Questions</a><a href="#support" data-i="nav.support">Support</a></div>
+        <div class="menu-p"><a href="#services" data-i="nav.services">Services</a><a href="#markets" data-i="nav.markets">Markets</a><a href="#app" data-i="nav.install">Install</a><a href="/welcome/aide/" data-i="nav.help">Help</a><a href="#faq" data-i="nav.faq">Questions</a><a href="#support" data-i="nav.support">Support</a></div>
       </details>
     </div>
   </div>
-  <div class="wrap top-cta"><a class="btn btn-primary" href="/#/signup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="cta.signup">Create account</span></a><a class="btn btn-ghost" href="/#/login"><svg class="flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg><span data-i="cta.login">Sign in</span></a></div>
 </header>
 
 <main id="main">
-  <!-- HERO (cahier des charges Amvora : deux actions, mascotte en premier plan, un seul aperçu du wallet, vagues décoratives) -->
-  <section class="hero" id="hero">
+  <!-- HERO — one photograph, one real preview of the app, one live price (Binance public data, hidden while it is not available) -->
+  <section class="hero" id="hero" aria-labelledby="hx-t">
     <div class="wrap hx-in">
       <div class="hx-copy">
-        <p class="eyebrow"><span class="hx-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Your account in minutes</span></p>
-        <h1 data-i="hero.title" data-html>Your crypto wallet, <em>simple and safe.</em></h1>
+        <p class="hx-eyebrow"><span class="hx-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Your account in minutes</span></p>
+        <h1 id="hx-t" data-i="hero.title" data-html>Your crypto wallet, <em>simple and safe.</em></h1>
         <p class="lead" data-i="hero.lead">Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.</p>
-        <div class="ctas">
+        <div class="ctas hx-ctas">
           <a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Create account</a>
           <a class="btn btn-ghost" href="/#/login" data-i="cta.login">Sign in</a>
         </div>
-        <div class="ctas hx-android">
-          <a class="btn hx-apk" href="/downloads/amvora.apk" download data-i="cta.android">Télécharger pour Android</a>
-        </div>
-        <a class="btn btn-link hx-more" href="#services" data-i="cta.discover">Explore services</a>
-        <div class="hx-stats" role="list"><div role="listitem"><strong>3</strong><span data-i="st.2">languages</span></div><div role="listitem"><strong>24/7</strong><span data-i="st.3">live markets</span></div></div>
+        <p class="hx-links">
+          <a class="hx-install" href="#app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i="cta.install">Install the app</span></a>
+          <a class="hx-more" href="#services" data-i="cta.discover">Explore services</a>
+        </p>
       </div>
       <div class="hx-art">
-        <div class="hx-halo" aria-hidden="true"></div>
-        <svg class="hx-orbit" aria-hidden="true" focusable="false" viewBox="0 0 400 300"><path d="M36 214C-6 170 70 96 190 54s214-34 200 14" fill="none" stroke="#6D8DFF" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/><path d="M382 64c2 10 8 15 18 16-10 2-16 7-18 18-2-11-8-16-18-18 10-1 16-6 18-16z" fill="#BBCBFF" transform="translate(-8 -4)"/></svg>
-        <figure class="hx-wallet"><img data-shot="home" src="/welcome/img/home-fr.webp" alt="" width="300" height="650" loading="lazy" decoding="async"><figcaption data-i="hero.sample">Preview · Sample data</figcaption></figure>
-        <figure class="hx-mascot"><span class="vt-art" aria-hidden="true"><i class="vt-ring r2"></i><i class="vt-ring r1"></i><span class="amv-sym amv-sym-play amv-sym-float"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i><i class="amv-sym-shine"></i></span></span></figure>
-        
+        <figure class="hx-photo">
+          <img src="/welcome/img/p-hero-928.webp" srcset="/welcome/img/p-hero-480.webp 480w, /welcome/img/p-hero-928.webp 928w" sizes="(min-width:1024px) 480px, 100vw" width="928" height="1152" alt="" data-alt="alt.hero" fetchpriority="high" decoding="async">
+        </figure>
+        <figure class="hx-wallet"><span class="phone"><img data-shot="home" src="/welcome/img/home-en.webp" alt="" data-alt="alt.shot" width="300" height="650" decoding="async"></span><figcaption data-i="hero.sample">Preview · Sample data</figcaption></figure>
+        <div class="hx-live" id="hx-live" hidden>
+          <img src="/assets/crypto/kit/dark/BTC.svg" alt="" width="34" height="34">
+          <span class="hx-live-n"><b>Bitcoin</b><small id="hx-live-s" data-i="live.now">Live</small></span>
+          <span class="hx-live-v"><b class="hx-live-p" id="hx-live-p"></b><small class="hx-live-c" id="hx-live-c"></small></span>
+        </div>
         <button type="button" class="hx-skip" hidden data-i="hero.skip">Skip intro</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FACTS — only what is true today -->
+  <section class="facts" aria-label="Amvora" data-aria="facts">
+    <div class="wrap"><ul class="facts-in">
+      <li><span class="fx-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span><span><b data-i="fx.1.t">Arabic, French, English</b><small data-i="fx.1.p">The app and its e-mails in your language</small></span></li>
+      <li><span class="fx-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8M15 8h5v5"/></svg></span><span><b data-i="fx.2.t">Live prices, 24/7</b><small data-i="fx.2.p">Public market data, updated in real time</small></span></li>
+      <li><span class="fx-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.1-8 9-4.6-.9-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg></span><span><b data-i="fx.3.t">Checked before credit</b><small data-i="fx.3.p">“In progress” until it is really confirmed</small></span></li>
+      <li><span class="fx-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3M12 14v2"/></svg></span><span><b data-i="fx.4.t">A 6-digit code</b><small data-i="fx.4.p">Asked for sensitive operations</small></span></li>
+    </ul></div>
+  </section>
+
+  <!-- SERVICES — four photographs, one per everyday use, each leading to its guide -->
+  <section class="services" id="services" aria-labelledby="sv-t">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="sv-t" data-i="sv.title">What you can do with Amvora</h2>
+        <p class="lead" data-i="sv.lead">Every service below exists in the app today.</p>
+      </div>
+      <div class="stories" role="list">
+        <article class="story" role="listitem" id="st-bills">
+          <figure class="story-ph"><img src="/welcome/img/p-bills-480.webp" srcset="/welcome/img/p-bills-480.webp 480w, /welcome/img/p-bills-928.webp 928w" sizes="(min-width:1024px) 280px, (min-width:641px) 45vw, 80vw" width="928" height="1152" alt="" data-alt="alt.bills" loading="lazy" decoding="async"></figure>
+          <h3 data-i="st.bills.t">Pay your bills</h3>
+          <p data-i="st.bills.p">Ooredoo, Omantel and Awasr, straight from your balance in rials. You follow each payment until it is confirmed.</p>
+          <div class="st-logos" aria-hidden="true"><span><img src="/assets/logos/om-ooredoo.svg" alt="" loading="lazy"></span><span><img src="/assets/logos/om-omantel.svg" alt="" loading="lazy"></span><span><img src="/assets/logos/om-awasr.png" alt="" loading="lazy"></span></div>
+          <a class="st-a" href="/welcome/aide/#bills" data-i="st.bills.a">How to pay a bill</a>
+        </article>
+        <article class="story" role="listitem" id="st-mm">
+          <h3 data-i="st.mm.t">Send to mobile money</h3>
+          <p data-i="st.mm.p">Orange Money and Wave in Côte d’Ivoire, Senegal and Mali, OPay, Kuda and more in Nigeria, Zelle in the United States.</p>
+          <div class="st-logos" aria-hidden="true"><span><img src="/assets/logos/wiki/ci-orange.png" alt="" loading="lazy"></span><span><img src="/assets/logos/ci-wave.png" alt="" loading="lazy"></span><span><img src="/assets/logos/us-zelle.png" alt="" loading="lazy"></span></div>
+          <a class="st-a" href="/welcome/aide/#mobile-money" data-i="st.mm.a">How to send mobile money</a>
+        </article>
+        <article class="story" role="listitem" id="st-crypto">
+          <figure class="story-ph"><img src="/welcome/img/p-markets-480.webp" srcset="/welcome/img/p-markets-480.webp 480w, /welcome/img/p-markets-928.webp 928w" sizes="(min-width:1024px) 280px, (min-width:641px) 45vw, 80vw" width="928" height="1152" alt="" data-alt="alt.markets" loading="lazy" decoding="async"></figure>
+          <h3 data-i="st.cr.t">Follow your crypto live</h3>
+          <p data-i="st.cr.p">Bitcoin, Ethereum, USDT and more: your own deposit address, live prices, Spot, and swaps at a price fixed by our server.</p>
+          <div class="st-logos round" aria-hidden="true"><span><img src="/assets/crypto/kit/dark/BTC.svg" alt="" loading="lazy"></span><span><img src="/assets/crypto/kit/dark/ETH.svg" alt="" loading="lazy"></span><span><img src="/assets/crypto/kit/dark/USDT.svg" alt="" loading="lazy"></span></div>
+          <a class="st-a" href="/welcome/aide/#deposit" data-i="st.cr.a">How to deposit and swap</a>
+        </article>
+        <article class="story" role="listitem" id="st-gift">
+          <figure class="story-ph"><img src="/welcome/img/p-gift-480.webp" srcset="/welcome/img/p-gift-480.webp 480w, /welcome/img/p-gift-928.webp 928w" sizes="(min-width:1024px) 280px, (min-width:641px) 45vw, 80vw" width="928" height="1152" alt="" data-alt="alt.gift" loading="lazy" decoding="async"></figure>
+          <h3 data-i="st.gf.t">Give a gift card</h3>
+          <p data-i="st.gf.p">Order a Likecard gift card in a few taps, paid from your balance in rials.</p>
+          <div class="st-logos" aria-hidden="true"><span class="nm"><b>Likecard</b></span></div>
+          <a class="st-a" href="/welcome/aide/#gift-cards" data-i="st.gf.a">How to order a gift card</a>
+        </article>
+      </div>
+
+      <div class="svc-pay" id="svc-pay">
+        <div class="pay-head">
+          <h3 data-i="sv.pay.t">All payment services</h3>
+          <p data-i="sv.pay.p">Choose the service, enter the number and the amount, then check the summary. The request shows “In progress”, then “Confirmed” or “Declined”; the amount is set aside meanwhile and comes back if it is declined.</p>
+        </div>
+        <ul class="pay-grid"><li><a class="pay-btn" href="/#/signup" data-pay="OOREDOO"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/om-ooredoo.svg" alt="" loading="lazy" decoding="async"></span><b>Ooredoo</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="OMANTEL"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/om-omantel.svg" alt="" loading="lazy" decoding="async"></span><b>Omantel</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="AWASR"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/om-awasr.png" alt="" loading="lazy" decoding="async"></span><b>Awasr</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="ORANGE_MONEY"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/wiki/ci-orange.png" alt="" loading="lazy" decoding="async"></span><b>Orange Money</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="WAVE"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/ci-wave.png" alt="" loading="lazy" decoding="async"></span><b>Wave</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="LIKECARD"><span class="pay-logo pay-nm" aria-hidden="true"><b>Likecard</b></span><b>Likecard</b><small data-i="sv.pay.gift">Gift card</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="OPAY"><span class="pay-logo pay-nm" aria-hidden="true"><b>OPay</b></span><b>OPay</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="PALMPAY"><span class="pay-logo pay-nm" aria-hidden="true"><b>PalmPay</b></span><b>PalmPay</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="PAGA"><span class="pay-logo pay-nm" aria-hidden="true"><b>Paga</b></span><b>Paga</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MONIEPOINT"><span class="pay-logo pay-nm" aria-hidden="true"><b>Moniepoint</b></span><b>Moniepoint</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="KUDA"><span class="pay-logo pay-nm" aria-hidden="true"><b>Kuda</b></span><b>Kuda</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MTN_MOMO"><span class="pay-logo pay-nm" aria-hidden="true"><b>MTN MoMo</b></span><b>MTN MoMo</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="AIRTEL_MONEY"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/ng-airtel.svg" alt="" loading="lazy" decoding="async"></span><b>Airtel Money</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="ZELLE"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/us-zelle.png" alt="" loading="lazy" decoding="async"></span><b>Zelle</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MONEYGRAM"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/mg-moneygram.png" alt="" loading="lazy" decoding="async"></span><b>MoneyGram</b><small data-i="sv.pay.mm">Mobile money</small></a></li></ul>
+        <p class="pay-k" data-i="sv.pay.k">Names and logos belong to their owners and only name the service.</p>
       </div>
     </div>
   </section>
@@ -127,94 +164,120 @@
     </div>
   </section>
 
-  <!-- SERVICES -->
-  <section class="services" id="services" aria-labelledby="sv-t">
-    <div class="wrap">
-      <div class="sec-head"><p class="eyebrow" data-i="sv.eyebrow">Services</p><h2 id="sv-t" data-i="sv.title">Everything Amvora offers</h2>
-        <p class="lead" data-i="sv.lead">Every service below exists in the app today. You can explore it here without creating an account.</p></div>
-      <nav class="svc-index" aria-label="Prestations"><a href="#svc-pay" data-i="sv.pay.n">Bills and cards</a><a href="#svc-dep" data-i="sv.dep.t">Deposit crypto</a><a href="#svc-swp" data-i="sv.swp.t">Swap</a><a href="#svc-mkt" data-i="sv.mkt.t">Markets and Spot</a><a href="#svc-snd" data-i="sv.snd.t">Send to a user</a><a href="#svc-wd" data-i="sv.wd.t">Withdraw</a><a href="#svc-hst" data-i="sv.hst.t">Tracking and history</a><a href="#svc-acc" data-i="sv.acc.t">Account and devices</a></nav>
-      <article class="svc svc-wide" id="svc-pay"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span><h3 data-i="sv.pay.t">Bills, mobile money and gift cards</h3><p class="svc-p" data-i="sv.pay.p">Pay an Ooredoo, Omantel or Awasr bill, send mobile money with Orange Money or Wave, or order a Likecard gift card, straight from your balance in OMR.</p><ul class="pay-grid"><li><a class="pay-btn" href="/#/signup" data-pay="OOREDOO"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/om-ooredoo.svg" alt="" loading="lazy" decoding="async"></span><b>Ooredoo</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="OMANTEL"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/om-omantel.svg" alt="" loading="lazy" decoding="async"></span><b>Omantel</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="AWASR"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/om-awasr.png" alt="" loading="lazy" decoding="async"></span><b>Awasr</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="ORANGE_MONEY"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/wiki/ci-orange.png" alt="" loading="lazy" decoding="async"></span><b>Orange Money</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="WAVE"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/ci-wave.png" alt="" loading="lazy" decoding="async"></span><b>Wave</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="LIKECARD"><span class="pay-logo pay-nm" aria-hidden="true"><b>Likecard</b></span><b>Likecard</b><small data-i="sv.pay.gift">Gift card</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="OPAY"><span class="pay-logo pay-nm" aria-hidden="true"><b>OPay</b></span><b>OPay</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="PALMPAY"><span class="pay-logo pay-nm" aria-hidden="true"><b>PalmPay</b></span><b>PalmPay</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="PAGA"><span class="pay-logo pay-nm" aria-hidden="true"><b>Paga</b></span><b>Paga</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MONIEPOINT"><span class="pay-logo pay-nm" aria-hidden="true"><b>Moniepoint</b></span><b>Moniepoint</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="KUDA"><span class="pay-logo pay-nm" aria-hidden="true"><b>Kuda</b></span><b>Kuda</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MTN_MOMO"><span class="pay-logo pay-nm" aria-hidden="true"><b>MTN MoMo</b></span><b>MTN MoMo</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="AIRTEL_MONEY"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/ng-airtel.svg" alt="" loading="lazy" decoding="async"></span><b>Airtel Money</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="ZELLE"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/us-zelle.png" alt="" loading="lazy" decoding="async"></span><b>Zelle</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MONEYGRAM"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/mg-moneygram.png" alt="" loading="lazy" decoding="async"></span><b>MoneyGram</b><small data-i="sv.pay.mm">Mobile money</small></a></li></ul><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.pay.s1">Open Services on the home screen and choose the provider.</span></li><li><span data-i="sv.pay.s2">Enter the number (or the card name) and the amount, then check the summary.</span></li><li><span data-i="sv.pay.s3">Send the request: it shows “In progress”, then “Confirmed” or “Declined”. The amount is set aside on your balance meanwhile and comes back if the request is declined or cancelled.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.pay.k">Names and logos belong to their owners and only name the service. A request is never shown as confirmed until it really is.</span></p></article>
-      <div class="svc-grid">
-<article class="svc" id="svc-dep"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z"/></svg></span><h3 data-i="sv.dep.t">Deposit crypto</h3><p class="svc-p" data-i="sv.dep.p">Receive Bitcoin, Ethereum, USDT or XRP on your personal address, created by our server for your account.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.dep.s1">Open Deposit and choose the asset and the network.</span></li><li><span data-i="sv.dep.s2">Copy your address or scan its QR code.</span></li><li><span data-i="sv.dep.s3">Send from your other wallet or platform; the amount is credited once the operation is checked.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.dep.k">Only send the chosen asset on the chosen network. If an address is not available, the app says so: it never makes one up.</span></p></article>
-<article class="svc" id="svc-swp"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><h3 data-i="sv.swp.t">Swap</h3><p class="svc-p" data-i="sv.swp.p">Convert one asset into another at a price fixed by the server, valid for 30 seconds, with no swap fee.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.swp.s1">Choose the asset to pay, the one to receive, then the amount.</span></li><li><span data-i="sv.swp.s2">Check the price and the amount you receive before confirming.</span></li><li><span data-i="sv.swp.s3">Follow the operation: “In progress”, then “Confirmed”, with an e-mail in your language.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.swp.k">Minimum: 1 USD of value. The price is never calculated by your device.</span></p></article>
-<article class="svc" id="svc-mkt"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8M15 8h5v5"/></svg></span><h3 data-i="sv.mkt.t">Markets and Spot</h3><p class="svc-p" data-i="sv.mkt.p">Follow BTC, ETH, BNB, SOL, XRP, LTC and USDC: chart, order book and latest trades in real time.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.mkt.s1">Open Markets to see prices and your favourites.</span></li><li><span data-i="sv.mkt.s2">Tap an asset: its chart shows over several periods.</span></li><li><span data-i="sv.mkt.s3">Go to Spot for the order book and the latest trades.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.mkt.k">Live public prices. Cryptocurrencies are volatile: their value can fall as well as rise.</span></p></article>
-<article class="svc" id="svc-snd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7l9 6 9-6M3 5h18v14H3z"/></svg></span><h3 data-i="sv.snd.t">Send to a user</h3><p class="svc-p" data-i="sv.snd.p">Send crypto to another Amvora user without copying a blockchain address.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.snd.s1">Tap Send on the home screen.</span></li><li><span data-i="sv.snd.s2">Enter the recipient’s Amvora ID or e-mail address, then the amount.</span></li><li><span data-i="sv.snd.s3">Check the summary, then confirm.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.snd.k">The recipient must already have an Amvora account.</span></p></article>
-<article class="svc" id="svc-wd"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span><h3 data-i="sv.wd.t">Withdraw</h3><p class="svc-p" data-i="sv.wd.p">Withdraw to an Omani rial bank account or to an external crypto address.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.wd.s1">Open Withdraw and choose bank or crypto.</span></li><li><span data-i="sv.wd.s2">Enter the details and the amount; any fees are shown before you confirm.</span></li><li><span data-i="sv.wd.s3">Follow the request step by step until “Confirmed”.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.wd.k">A withdrawal request is checked before it is carried out: it stays “In progress” until then.</span></p></article>
-<article class="svc" id="svc-hst"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5"/></svg></span><h3 data-i="sv.hst.t">Tracking and history</h3><p class="svc-p" data-i="sv.hst.p">Every operation has its status, its receipt and its confirmation e-mail in your language.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.hst.s1">History lists all your operations.</span></li><li><span data-i="sv.hst.s2">Tap an operation to see its details and receipt.</span></li><li><span data-i="sv.hst.s3">Notifications tell you about movements on your account.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.hst.k">Nothing is “confirmed” until the server has confirmed it.</span></p></article>
-<article class="svc" id="svc-acc"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></span><h3 data-i="sv.acc.t">Account and devices</h3><p class="svc-p" data-i="sv.acc.p">Arabic, English or French, dark or light theme, and management of your sessions and connected devices.</p><p class="svc-h" data-i="sv.how">How it works</p><ol class="svc-steps"><li><span data-i="sv.acc.s1">Settings: language, theme and notifications.</span></li><li><span data-i="sv.acc.s2">Devices and sessions: see where your account is open.</span></li><li><span data-i="sv.acc.s3">Help: frequently asked questions and support contact.</span></li></ol><p class="svc-k"><b data-i="sv.know">Good to know</b> <span data-i="sv.acc.k">Web app: nothing to install, or add it to your phone’s home screen.</span></p></article>
-      </div>
-      <div class="ctas center"><a class="btn btn-primary" href="/#/signup" data-i="sv.cta">Create account to use them</a></div>
-    </div>
-  </section>
-
-  <!-- FEATURES -->
-  <section class="features" id="features" aria-labelledby="ft-t">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow" data-i="ft.eyebrow">Features</p>
-        <h2 id="ft-t" data-i="ft.title">Everything you need, nothing superfluous</h2>
-      </div>
-      <div class="grid">
-        <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg></span>
-          <h3 data-i="f1.t">Your deposit address</h3><p data-i="f1.p">A personal address per network, created by our server for your account, with its QR code. Bitcoin, Ethereum, USDT and XRP.</p></article>
-        <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span>
-          <h3 data-i="f2.t">Swap at a fixed price</h3><p data-i="f2.p">The price is fixed by the server when you ask and stays valid for 30 seconds. No swap fee. You see exactly what you will receive.</p></article>
-        <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></span>
-          <h3 data-i="f3.t">Spot and live markets</h3><p data-i="f3.p">Charts, order book and latest trades in real time for BTC, ETH, BNB, SOL, XRP, LTC and USDC.</p></article>
-        <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
-          <h3 data-i="f4.t">Send to a user</h3><p data-i="f4.p">Send crypto to another Amvora user with their ID or e-mail address, with no blockchain address to copy.</p></article>
-        <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span>
-          <h3 data-i="f5.t">Bank and crypto withdrawals</h3><p data-i="f5.p">Withdraw to a bank account in Omani rial or to a crypto address. Every request is followed step by step.</p></article>
-        <article class="card"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg></span>
-          <h3 data-i="f6.t">Arabic, English, French</h3><p data-i="f6.p">The app and the e-mails speak your language, with a right-to-left layout for Arabic.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- SHOWCASE -->
-  <section class="show" aria-labelledby="sh-t">
+  <!-- THE APP, SCREEN BY SCREEN -->
+  <section class="show" id="screens" aria-labelledby="sh-t">
     <div class="wrap show-in">
       <div class="show-copy">
-        <p class="eyebrow" data-i="sh.eyebrow">The app</p>
         <h2 id="sh-t" data-i="sh.title">Designed for the phone</h2>
-        <p class="lead" data-i="sh.lead">A dark, clear interface with yellow accents, readable amounts, and the status of every operation always visible: submitted, in progress, confirmed.</p>
-        <div class="tabs" role="tablist" aria-label="Écrans">
-          <button role="tab" aria-selected="true" data-tab="home" data-i="tab.home">Home</button>
-          <button role="tab" aria-selected="false" data-tab="markets" data-i="tab.markets">Markets</button>
-          <button role="tab" aria-selected="false" data-tab="spot" data-i="tab.spot">Spot</button>
-          <button role="tab" aria-selected="false" data-tab="swap" data-i="tab.swap">Swap</button>
+        <p class="lead" data-i="sh.lead">Your balance, your services and your crypto in one place, with the status of every operation in view.</p>
+        <div class="tabs" role="tablist" aria-label="Screens" data-aria="screens">
+          <button type="button" role="tab" aria-selected="true" data-tab="home" data-i="tab.home">Home</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="markets" data-i="tab.markets" tabindex="-1">Markets</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="spot" data-i="tab.spot" tabindex="-1">Spot</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="swap" data-i="tab.swap" tabindex="-1">Swap</button>
         </div>
         <p class="note" data-i="sh.note">Real screenshots of the app (sample data).</p>
       </div>
-      <figure class="phone p-show"><img id="show-img" src="/welcome/img/home-fr.webp" alt="" width="300" height="650" loading="lazy" decoding="async"></figure>
+      <figure class="show-ph"><span class="phone"><img id="show-img" src="/welcome/img/home-en.webp" alt="" data-alt="alt.shot" width="300" height="650" loading="lazy" decoding="async"></span></figure>
     </div>
   </section>
 
-  <!-- HOW -->
-  <section class="how" aria-labelledby="hw-t">
-    <div class="wrap">
-      <div class="sec-head"><p class="eyebrow" data-i="hw.eyebrow">Get started</p><h2 id="hw-t" data-i="hw.title">Three steps</h2></div>
-      <ol class="steps">
-        <li><span class="n">1</span><h3 data-i="s1.t">Create your account</h3><p data-i="s1.p">First name, last name, e-mail and password — no phone number. Confirm your e-mail address with the link you receive.</p></li>
-        <li><span class="n">2</span><h3 data-i="s2.t">Protect it with a code</h3><p data-i="s2.p">Choose your 6-digit code: it is asked for operations above 500 USD and for every crypto send or withdrawal. Add two-step verification at sign-in if you wish.</p></li>
-        <li><span class="n">3</span><h3 data-i="s3.t">Deposit and swap</h3><p data-i="s3.p">Copy your deposit address or scan its QR code, then follow your assets and the markets live.</p></li>
-      </ol>
+  <!-- INSTALL — Android (APK signed by Amvora), iPhone (Safari), computer (Chrome / Edge, real install prompt only when the browser offers it) -->
+  <section class="install" id="app" aria-labelledby="in-t">
+    <div class="wrap in-in">
+      <div class="in-main">
+        <div class="sec-head">
+          <h2 id="in-t" data-i="in.title">Install Amvora</h2>
+          <p class="lead" data-i="in.lead">On Android, iPhone or computer. Choose your device.</p>
+        </div>
+        <div class="in-tabs" role="tablist" aria-label="Device" data-aria="device">
+          <button type="button" role="tab" id="in-tab-android" aria-controls="in-android" aria-selected="true" data-dev="android"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v6M19 10v6M7 9h10v9a1 1 0 01-1 1H8a1 1 0 01-1-1zM7 8a5 5 0 0110 0zM9 19v2.5M15 19v2.5M8.5 3.5l1.2 1.8M15.5 3.5l-1.2 1.8"/></svg><span data-i="in.android">Android</span></button>
+          <button type="button" role="tab" id="in-tab-ios" aria-controls="in-ios" aria-selected="false" data-dev="ios" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span data-i="in.ios">iPhone</span></button>
+          <button type="button" role="tab" id="in-tab-pc" aria-controls="in-pc" aria-selected="false" data-dev="pc" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-i="in.pc">Computer</span></button>
+        </div>
+
+        <div class="in-panel" role="tabpanel" id="in-android" aria-labelledby="in-tab-android">
+          <div class="in-app">
+            <img class="in-icon" src="/welcome/img/app-icon.webp" alt="" width="64" height="64" loading="lazy">
+            <div><b data-i="in.a.name">Amvora for Android</b><small class="in-meta" id="apk-meta" data-version="15.6.0" data-bytes="10664006"><span data-i="in.a.ver">Version</span> <span class="ltr">15.6.0</span> · <span class="ltr" data-size>10.7 MB</span> · <span data-i="in.a.min">Android 8.0 or later</span></small></div>
+          </div>
+          <a class="btn btn-primary in-dl" id="apk-dl" href="/downloads/amvora.apk" download="amvora.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i="in.a.btn">Download the APK</span></a>
+          <ol class="in-steps">
+            <li data-i="in.a.s1">Tap “Download the APK”, then open the file once it has downloaded.</li>
+            <li data-i="in.a.s2">If Android asks, allow your browser to install apps (Settings › Install unknown apps), then come back.</li>
+            <li data-i="in.a.s3">Tap Install, open Amvora and sign in with your account.</li>
+          </ol>
+          <p class="in-note" data-i="in.a.inside">In the Android app: crypto wallet, markets, Spot, swaps, deposits and withdrawals. Bills, mobile money and gift cards are in the web app.</p>
+          <div class="in-alt" id="in-a-web" hidden><span data-i="in.a.web">Prefer the web app, with bills and mobile money?</span> <button type="button" class="btn btn-ghost btn-sm" data-install data-i="in.web.btn">Install the web app</button></div>
+          <details class="in-verify">
+            <summary data-i="in.a.check">Check the file</summary>
+            <p data-i="in.a.fp">SHA-256 fingerprint of the signing certificate:</p>
+            <code class="ltr">3B:F3:97:6C:77:61:B1:07:63:EE:57:A2:7E:C4:AE:72:1A:69:1F:B3:D6:68:06:0C:92:D1:D1:B3:71:D4:FB:E6</code>
+            <p data-i="in.a.cmd">To compare it, on a computer with the Android SDK:</p>
+            <code class="ltr">apksigner verify --print-certs amvora.apk</code>
+          </details>
+        </div>
+
+        <div class="in-panel" role="tabpanel" id="in-ios" aria-labelledby="in-tab-ios" hidden>
+          <p class="in-p" data-i="in.i.p">On iPhone and iPad, Amvora installs from Safari, without the App Store.</p>
+          <ol class="in-steps">
+            <li data-i="in.i.s1">Open the app in Safari with the button below.</li>
+            <li><span data-i="in.i.s2">Tap Share</span> <svg class="in-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> <span data-i="in.i.s2b">at the bottom of the screen.</span></li>
+            <li><span data-i="in.i.s3">Choose “Add to Home Screen”</span> <svg class="in-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span data-i="in.i.s3b">, then “Add”.</span></li>
+          </ol>
+          <a class="btn btn-primary" href="/#/login" data-i="in.open">Open the app</a>
+          <p class="in-note" data-i="in.i.note">Amvora then opens full screen from your home screen, like an app.</p>
+        </div>
+
+        <div class="in-panel" role="tabpanel" id="in-pc" aria-labelledby="in-tab-pc" hidden>
+          <p class="in-p" data-i="in.c.p">Install it from Chrome or Edge: Amvora opens in its own window.</p>
+          <div class="in-ready" id="in-c-ready" hidden><button type="button" class="btn btn-primary" data-install><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i="in.c.btn">Install Amvora</span></button></div>
+          <ol class="in-steps" id="in-c-steps">
+            <li data-i="in.c.s1">Open the app in Chrome or Edge.</li>
+            <li data-i="in.c.s2">Click the install icon at the end of the address bar, or open the menu and choose “Install Amvora”.</li>
+            <li data-i="in.c.s3">On a Mac with Safari: File › Add to Dock.</li>
+          </ol>
+          <a class="btn btn-ghost" href="/#/login" data-i="in.open">Open the app</a>
+        </div>
+        <p class="in-done" id="in-done" role="status" hidden data-i="in.done">Amvora is installed on this device.</p>
+      </div>
+      <aside class="in-qr" aria-labelledby="qr-t">
+        <img id="qr-img" src="/welcome/img/qr-en.svg" alt="" width="148" height="148" loading="lazy">
+        <div><b id="qr-t" data-i="in.qr.t">Continue on your phone</b><small data-i="in.qr.p">Scan this code with your phone’s camera to open this page there.</small></div>
+      </aside>
     </div>
   </section>
 
   <!-- SECURITY -->
   <section class="security" id="security" aria-labelledby="sc-t">
     <div class="wrap sec-grid">
-      <div class="sec-head"><p class="eyebrow" data-i="sc.eyebrow">Security</p><h2 id="sc-t" data-i="sc.title">Your money is credited only once checked</h2>
-        <p class="lead" data-i="sc.lead">We prefer an honest « in progress » to a false confirmation.</p></div>
+      <div class="sec-head"><h2 id="sc-t" data-i="sc.title">Your money is credited only once checked</h2>
+        <p class="lead" data-i="sc.lead">We prefer an honest “in progress” to a false confirmation.</p></div>
       <ul class="checks">
-        <li><b data-i="k1.t">Checked before credit</b><span data-i="k1.p">Sends, swaps and withdrawals stay « in progress » until they are checked; one credit, one confirmation e-mail.</span></li>
-        <li><b data-i="k2.t">A code above 500 USD</b><span data-i="k2.p">Above 500 USD (or its equivalent), and for every crypto send or withdrawal, your 6-digit code is checked by our server. No biometrics are used to validate a transaction.</span></li>
+        <li><b data-i="k1.t">Checked before credit</b><span data-i="k1.p">Sends, swaps and withdrawals stay “in progress” until they are checked; one credit, one confirmation e-mail.</span></li>
+        <li><b data-i="k2.t">A code above 500 USD</b><span data-i="k2.p">Above 500 USD (or its equivalent), and for every crypto send or withdrawal, your 6-digit code is checked by our server.</span></li>
         <li><b data-i="k3.t">Prices fixed on the server</b><span data-i="k3.p">A swap price comes from the live market and is fixed by our server, never by the device.</span></li>
         <li><b data-i="k4.t">Real addresses only</b><span data-i="k4.p">A deposit address is never made up: if the server has none, the app says so clearly.</span></li>
         <li><b data-i="k5.t">Each account only sees its own data</b><span data-i="k5.p">The database access rules limit each account to its own information.</span></li>
-        <li><b data-i="k7.t">Two-step verification</b><span data-i="k7.p">Optional: a code from an authenticator app at every sign-in, checked by the server — no phone number needed.</span></li>
-        <li><b data-i="k6.t">Address keys are protected</b><span data-i="k6.p">Deposit address keys are generated and kept encrypted on the server, never in the app.</span></li>
+        <li><b data-i="k7.t">Two-step verification</b><span data-i="k7.p">Optional: a code from an authenticator app at every sign-in, checked by the server, no phone number needed.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- GUIDES — the help centre, with step-by-step tutorials -->
+  <section class="guides" id="guides" aria-labelledby="gd-t">
+    <div class="wrap">
+      <div class="sec-head row">
+        <div><h2 id="gd-t" data-i="gd.title">Step-by-step guides</h2><p class="lead" data-i="gd.lead">Short guides with screenshots for each part of the app.</p></div>
+        <a class="btn btn-ghost" href="/welcome/aide/" data-i="gd.all">All guides</a>
+      </div>
+      <ul class="gd-grid">
+        <li><a href="/welcome/aide/#start"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></span><b data-i="gd.1.t">Get started</b><small data-i="gd.1.p">Create your account and protect it.</small></a></li>
+        <li><a href="/welcome/aide/#install"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><b data-i="gd.2.t">Install the app</b><small data-i="gd.2.p">Android, iPhone or computer.</small></a></li>
+        <li><a href="/welcome/aide/#deposit"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z"/></svg></span><b data-i="gd.3.t">Deposit crypto</b><small data-i="gd.3.p">Your address, its QR code and the right network.</small></a></li>
+        <li><a href="/welcome/aide/#bills"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span><b data-i="gd.4.t">Pay a bill</b><small data-i="gd.4.p">Ooredoo, Omantel and Awasr.</small></a></li>
+        <li><a href="/welcome/aide/#swap"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><b data-i="gd.5.t">Swap</b><small data-i="gd.5.p">A price fixed for 30 seconds.</small></a></li>
+        <li><a href="/welcome/aide/#security"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><b data-i="gd.6.t">Security</b><small data-i="gd.6.p">Your 6-digit code and two-step verification.</small></a></li>
       </ul>
     </div>
   </section>
@@ -222,15 +285,15 @@
   <!-- FAQ -->
   <section class="faq" id="faq" aria-labelledby="fq-t">
     <div class="wrap narrow">
-      <div class="sec-head"><p class="eyebrow" data-i="fq.eyebrow">Questions</p><h2 id="fq-t" data-i="fq.title">Frequently asked questions</h2></div>
-      <details><summary data-i="q1">How do I create an account?</summary><p data-i="a1">Tap « Create account », enter your first name, last name, e-mail and a password of at least 8 characters, then open the confirmation link sent by e-mail.</p></details>
+      <div class="sec-head"><h2 id="fq-t" data-i="fq.title">Frequently asked questions</h2></div>
+      <details><summary data-i="q1">How do I create an account?</summary><p data-i="a1">Tap “Create account”, enter your first name, last name, e-mail and a password of at least 8 characters, then open the confirmation link sent by e-mail.</p></details>
       <details><summary data-i="q2">Which cryptocurrencies can I use?</summary><p data-i="a2">Deposits in Bitcoin, Ethereum, USDT and XRP. Swaps and markets: BTC, ETH, USDT, USDC, BNB, SOL, XRP and LTC.</p></details>
       <details><summary data-i="q3">Are there fees?</summary><p data-i="a3">Swaps are free. For a withdrawal, any fee (for example the network fee) is shown before you confirm.</p></details>
-      <details><summary data-i="q4">Why is my operation « in progress »?</summary><p data-i="a4">Every operation is checked before it is credited. It then turns « Confirmed » and you receive an e-mail in your language.</p></details>
-      <details><summary data-i="q5">Is there an Android app?</summary><p data-i="a5">The app already works in the browser of your phone and computer. An Android app is being prepared.</p></details>
+      <details><summary data-i="q4">Why is my operation “in progress”?</summary><p data-i="a4">Every operation is checked before it is credited. It then turns “Confirmed” and you receive an e-mail in your language.</p></details>
+      <details><summary data-i="q5">Is there an Android app?</summary><p data-i="a5">Yes: download it from this page, in “Install Amvora”. It holds the crypto wallet, the markets, Spot, swaps, deposits and withdrawals. Bills, mobile money and gift cards stay in the web app, which also installs on iPhone and computer.</p></details>
       <details><summary data-i="q6">I forgot my password.</summary><p data-i="a6">On the sign-in screen, tap “Forgot password” and enter your e-mail: you receive a link to choose a new one.</p></details>
       <details><summary data-i="q7">Which languages are available?</summary><p data-i="a7">Arabic, English and French, including e-mails; Arabic is shown right to left.</p></details>
-      <details><summary data-i="q8">Can I explore without an account?</summary><p data-i="a8">Yes: this site shows the services and live prices without signing up. An account is only needed to use your wallet.</p></details>
+      <details><summary data-i="q8">Can I explore without an account?</summary><p data-i="a8">Yes: this site shows the services, the guides and live prices without signing up. An account is only needed to use your wallet.</p></details>
       <details><summary data-i="q9">I do not recognise an activity on my account.</summary><p data-i="a9">Change your password, then contact support by e-mail straight away.</p></details>
       <details><summary data-i="q10">How do I contact support?</summary><p data-i="a10">By e-mail at yordigitalefinance@gmail.com, or from the Help screen of the app.</p></details>
     </div>
@@ -239,38 +302,42 @@
   <!-- SUPPORT -->
   <section class="support" id="support" aria-labelledby="su-t">
     <div class="wrap narrow support-in">
-      <div><p class="eyebrow" data-i="su.eyebrow">Support</p><h2 id="su-t" data-i="su.title">A question? Write to us.</h2>
-        <p class="lead" data-i="su.p">Support replies by e-mail. In the app, the Help screen gathers the frequently asked questions and the same contact.</p></div>
+      <div><h2 id="su-t" data-i="su.title">A question? Write to us.</h2>
+        <p class="lead" data-i="su.p">Support replies by e-mail. The guides answer the most common questions.</p></div>
       <a class="btn btn-primary" href="mailto:yordigitalefinance@gmail.com" data-i="su.btn">Write to support</a>
     </div>
   </section>
 
-  <!-- FINAL CTA -->
-  <section class="final">
+  <!-- FINAL CALL — Muscat at dusk -->
+  <section class="final" aria-labelledby="fn-t">
+    <img class="final-ph" src="/welcome/img/p-corniche-1376.webp" srcset="/welcome/img/p-corniche-800.webp 800w, /welcome/img/p-corniche-1376.webp 1376w" sizes="100vw" width="1376" height="768" alt="" loading="lazy" decoding="async">
     <div class="wrap final-in">
-      <span class="amv-sym vt-final" aria-hidden="true" style="width:74px;height:96px"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i><i class="amv-sym-shine"></i></span>
-      <h2 data-i="fn.title">Ready to start?</h2>
+      <span class="amv-sym vt-final" aria-hidden="true" style="width:56px;height:72px"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i></span>
+      <h2 id="fn-t" data-i="fn.title">Ready to start?</h2>
       <p data-i="fn.p">Create your account in a few minutes.</p>
-      <div class="ctas center"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Create account</a><a class="btn btn-ghost" href="/#/login" data-i="cta.login">Sign in</a></div>
+      <div class="ctas center"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Create account</a><a class="btn btn-ghost on-ph" href="/#/login" data-i="cta.login">Sign in</a></div>
     </div>
   </section>
 </main>
-<div class="m-cta" aria-hidden="true"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup" tabindex="-1">Create account</a></div>
+<div class="m-cta" aria-hidden="true"><a class="btn btn-primary" href="/#/signup" data-i="cta.signup" tabindex="-1">Create account</a><a class="btn btn-ghost" href="/#/login" data-i="cta.login" tabindex="-1">Sign in</a></div>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <div><span class="vt-brand vt-foot" role="img" aria-label="Amvora"><span class="amv-sym" aria-hidden="true" style="width:36px;height:46px"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i><i class="amv-sym-shine"></i></span><span class="vt-name" aria-hidden="true">AMVORA</span></span>
-      <p data-i="ftr.p">Crypto wallet in Arabic, English and French.</p></div>
-    <div class="foot-links">
+    <div><span class="vt-brand vt-foot" role="img" aria-label="Amvora"><span class="amv-sym" aria-hidden="true" style="width:31px;height:40px"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i></span><span class="vt-name" aria-hidden="true">AMVORA</span></span>
+      <p data-i="ftr.p">Bills, mobile money and crypto, in Arabic, English and French.</p></div>
+    <nav class="foot-links" aria-label="Amvora">
       <a href="/#/login" data-i="cta.login">Sign in</a>
       <a href="/#/signup" data-i="cta.signup">Create account</a>
+      <a href="#app" data-i="nav.install">Install</a>
+      <a href="/welcome/aide/" data-i="nav.help">Help</a>
       <a href="mailto:yordigitalefinance@gmail.com" data-i="ftr.contact">Contact us</a>
       <a href="/privacy.html" data-i="ftr.privacy">Privacy</a>
       <a href="/terms.html" data-i="ftr.terms">Terms</a>
-    </div>
+    </nav>
   </div>
   <div class="wrap foot-legal">
     <p data-i="ftr.risk">Cryptocurrencies are volatile assets: their value can go down. Only invest what you can afford to lose. Prices shown: Binance public API.</p>
+    <p data-i="ftr.photos">Illustrative images.</p>
     <p>© <span id="yr">2026</span> Amvora</p>
   </div>
 </footer>
