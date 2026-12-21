@@ -1,0 +1,24 @@
+/* 20.1.1.61 : texture et détails des textes. Rendu net, kerning, chiffres de largeur fixe,
+   décimales plus légères, interlettrage des grands titres (latin seulement : jamais en arabe,
+   où l'espacement casse les liaisons), retours à la ligne équilibrés. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-kerning:normal;font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-feature-settings:"kern","liga","calt";font-variant-ligatures:common-ligatures contextual}
+/* montants et valeurs vivantes : chiffres tabulaires, zéro barré sur les identifiants et adresses */
+@P body :is([data-omx-total],[data-omx-v],[data-omx-p],.mq-num,.item-amount,.omx-ap,.om-bal-v,.at-big,.at-hnum,.bl-num,.kr-v,.tx-when,.rc-num){
+  font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"kern","tnum","lnum"}
+@P body :is(.k-id,.px-chip.id,.rc-tid,[data-tid],.tid,code,.addr,.mono){font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"kern","tnum","zero"}
+/* décimales d'un solde : plus fines, un ton plus clair */
+@P body .lt-dec{font-weight:500;opacity:.6;letter-spacing:0}
+/* symbole de la devise : plus petit, aligné sur le haut des chiffres */
+@P body .rv-cur{font-weight:600;letter-spacing:.02em;opacity:.86}
+/* latin seulement */
+html:not([dir="rtl"]) body :is(h1,h2,.scr-title,.om-title,.mq-title){letter-spacing:-.022em;text-wrap:balance}
+html:not([dir="rtl"]) body :is(h3,.settings-group-title,.sec-h){letter-spacing:-.012em;text-wrap:balance}
+html:not([dir="rtl"]) body :is(.om-bal-v,.at-big input,.bl-num b){letter-spacing:-.025em}
+html:not([dir="rtl"]) body :is(.mq-label,.am-lbl,.om-bal-l,.k-lbl,.chip small,.omx-tag){letter-spacing:.01em}
+/* paragraphes : pas de ligne orpheline */
+body :is(p,li,.hint,.info,.ds-empty p,.sheet-sub){text-wrap:pretty}
+/* arabe : interligne plus aéré, jamais d'espacement entre les lettres */
+html[dir="rtl"] body :is(p,li,.hint,.info,.ds-empty p,.sheet-sub){line-height:1.7}
+html[dir="rtl"] body :is(h1,h2,h3,.scr-title){line-height:1.35;text-wrap:balance}

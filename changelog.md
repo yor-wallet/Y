@@ -657,6 +657,10 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.61
+
+- Texture des textes : rendu net (kerning, ligatures, pas de gras synthétique), chiffres de largeur fixe avec zéro barré sur les identifiants et adresses, décimales des soldes plus fines, symbole de devise affiné, grands titres resserrés et équilibrés (latin seulement), paragraphes sans ligne orpheline, arabe plus aéré sans jamais espacer les lettres.
+
 ## 20.1.1.60
 
 - Nouveau thème dynamique tiré des trois fonds d'écran : sombre graphite et noir, clair gris-bleu, accent bleu électrique ; courbes fluides animées en fond (lentes, coupées en mode économie et en mouvement réduit).
