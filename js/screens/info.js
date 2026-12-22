@@ -45,7 +45,7 @@ function infoScreenTop(titleKey){
   return refTop(t(titleKey));
 }
 function renderPrivacy(){
-  const blocks = [1, 2, 3].map(n =>
+  const blocks = [1, 2, 3, 4].map(n =>
     '<div class="glass" style="padding:var(--sp-5)"><div class="settings-row-title" style="margin-bottom:calc(6px*var(--ui))">' + t('privacy.p' + n + 't') + '</div>' +
     '<div class="settings-row-sub" style="line-height:1.6">' + t('privacy.p' + n) + '</div></div>').join('');
   return infoScreenTop('privacy.title') +

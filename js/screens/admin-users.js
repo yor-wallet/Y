@@ -16,7 +16,7 @@ Object.assign(TR.en, {
   'au.d.SUSPENDED':'Sign-in refused and every operation refused.', 'au.reason':'Reason (required to restrict or block)', 'au.apply':'Apply',
   'au.adminLock':'Administrator account: access cannot be changed here.', 'au.done':'Access updated', 'au.activity':'Activity',
   'au.c.tx':'Operations', 'au.c.svc':'Service requests', 'au.c.wd':'Withdrawals', 'au.noTx':'No operation yet.', 'au.log':'Access history',
-  'au.in':'In', 'au.out':'Out', 'au.load':'Could not load this account.', 'au.retry':'Retry',
+  'au.in':'In', 'au.out':'Out', 'au.pending':'To confirm', 'au.confirm':'Confirm the account', 'au.confirmedDone':'Account confirmed', 'au.loc':'Location', 'au.noLoc':'Location not shared yet.', 'au.map':'Open the map', 'au.load':'Could not load this account.', 'au.retry':'Retry',
   'au.e.reason_required':'Write a reason (3 characters at least).', 'au.e.cannot_change_admin':'An administrator account cannot be changed.',
   'au.e.generic':'The change was not saved. Try again.',
   'acc.restricted':'Your account is restricted: you can look at it, but no operation can be made. Contact support.',
@@ -32,7 +32,7 @@ Object.assign(TR.fr, {
   'au.d.SUSPENDED':'Connexion refusée et toute opération refusée.', 'au.reason':'Motif (obligatoire pour restreindre ou bloquer)', 'au.apply':'Appliquer',
   'au.adminLock':'Compte administrateur : l’accès ne se change pas ici.', 'au.done':'Accès mis à jour', 'au.activity':'Activité',
   'au.c.tx':'Opérations', 'au.c.svc':'Demandes de service', 'au.c.wd':'Retraits', 'au.noTx':'Aucune opération pour l’instant.', 'au.log':'Historique de l’accès',
-  'au.in':'Entrée', 'au.out':'Sortie', 'au.load':'Impossible de charger ce compte.', 'au.retry':'Réessayer',
+  'au.in':'Entrée', 'au.out':'Sortie', 'au.pending':'À confirmer', 'au.confirm':'Confirmer le compte', 'au.confirmedDone':'Compte confirmé', 'au.loc':'Position', 'au.noLoc':'Position pas partagée pour l’instant.', 'au.map':'Voir sur la carte', 'au.load':'Impossible de charger ce compte.', 'au.retry':'Réessayer',
   'au.e.reason_required':'Écrivez un motif (3 caractères au moins).', 'au.e.cannot_change_admin':'Un compte administrateur ne peut pas être modifié.',
   'au.e.generic':'Le changement n’a pas été enregistré. Réessayez.',
   'acc.restricted':'Votre compte est restreint : vous pouvez le consulter, mais aucune opération n’est possible. Contactez le support.',
@@ -48,7 +48,7 @@ Object.assign(TR.ar, {
   'au.d.SUSPENDED':'يُرفض تسجيل الدخول وتُرفض كل العمليات.', 'au.reason':'السبب (إلزامي للتقييد أو الحظر)', 'au.apply':'تطبيق',
   'au.adminLock':'حساب مدير: لا يمكن تغيير الوصول هنا.', 'au.done':'تم تحديث الوصول', 'au.activity':'النشاط',
   'au.c.tx':'العمليات', 'au.c.svc':'طلبات الخدمات', 'au.c.wd':'السحوبات', 'au.noTx':'لا توجد عمليات بعد.', 'au.log':'سجل الوصول',
-  'au.in':'وارد', 'au.out':'صادر', 'au.load':'تعذّر تحميل هذا الحساب.', 'au.retry':'إعادة المحاولة',
+  'au.in':'وارد', 'au.out':'صادر', 'au.pending':'بانتظار التأكيد', 'au.confirm':'تأكيد الحساب', 'au.confirmedDone':'تم تأكيد الحساب', 'au.loc':'الموقع', 'au.noLoc':'لم تتم مشاركة الموقع بعد.', 'au.map':'عرض على الخريطة', 'au.load':'تعذّر تحميل هذا الحساب.', 'au.retry':'إعادة المحاولة',
   'au.e.reason_required':'اكتب السبب (3 أحرف على الأقل).', 'au.e.cannot_change_admin':'لا يمكن تعديل حساب مدير.',
   'au.e.generic':'لم يُحفظ التغيير. حاول مرة أخرى.',
   'acc.restricted':'حسابك مقيّد: يمكنك الاطلاع عليه فقط دون إجراء أي عملية. تواصل مع الدعم.',
@@ -56,7 +56,7 @@ Object.assign(TR.ar, {
 });
 
 const AdminUsers = (() => {
-  const S = { id: '', data: null, err: false, pick: '', busy: false };
+  const S = { id: '', data: null, loc: null, err: false, pick: '', busy: false };
   const ST = ['ACTIVE', 'RESTRICTED', 'SUSPENDED'];
   const norm = st => { const v = String(st || 'ACTIVE').toUpperCase(); return ST.indexOf(v) === -1 ? 'ACTIVE' : v; };
   const chip = st => { const v = norm(st); return '<span class="wd-chip au-chip ' + (v === 'ACTIVE' ? 's-success' : v === 'RESTRICTED' ? 's-pending' : 's-failed') + '">' + escapeHtml(t('au.status.' + v)) + '</span>'; };
@@ -70,14 +70,31 @@ const AdminUsers = (() => {
   async function load(){
     S.err = false;
     try {
-      const r = await sb.rpc('admin_user_activity', { p_yor_id: S.id });
+      const [r, l] = await Promise.all([sb.rpc('admin_user_activity', { p_yor_id: S.id }), sb.rpc('admin_user_location', { p_yor_id: S.id })]);
       if (r.error) throw r.error;
+      S.loc = (!l.error && l.data) || null;
       S.data = r.data || null; S.pick = norm(S.data && S.data.profile && S.data.profile.status);
     } catch (e) { S.data = null; S.err = true; }
     if (R.current() === 'admin-user') R.go('admin-user', { force: true });
   }
   function open(id){ S.id = String(id || ''); S.data = null; S.err = false; S.pick = ''; R.go('admin-user'); load(); }
 
+  function place(l){
+    const lat = Number(l && l.lat), lng = Number(l && l.lng);
+    if (!l || l.lat == null || l.lng == null || !isFinite(lat) || !isFinite(lng)) return '<p class="dy-desc">' + escapeHtml(t('au.noLoc')) + '</p>';
+    return '<p class="dy-desc"><span class="ltr" dir="ltr">' + escapeHtml(lat + ', ' + lng + (l.accuracy ? ' · ± ' + Math.round(l.accuracy) + ' m' : '')) + '</span><br>' + escapeHtml(when(l.updated_at)) + '</p>' +
+      '<a class="btn btn-secondary btn-block" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps?q=' + encodeURIComponent(lat) + ',' + encodeURIComponent(lng) + '">' + escapeHtml(t('au.map')) + '</a>';
+  }
+  async function confirmAccount(){
+    if (S.busy || !S.data) return;
+    S.busy = true; const b = document.getElementById('au-confirm'); if (b) b.disabled = true;
+    let r; try { r = await sb.rpc('admin_user_confirm', { p_yor_id: S.id }); } catch (e) { r = { error: e }; }
+    S.busy = false;
+    if (r.error || !r.data || r.data.ok !== true){ if (b) b.disabled = false; toast(t('au.e.generic'), 'error'); try { UIKit.haptic('error'); } catch (x) {} return; }
+    try { UIKit.haptic('success'); } catch (x) {}
+    toast(t('au.confirmedDone'), 'success');
+    await load();
+  }
   function render(){
     const head = refTop(t('au.title'));
     if (S.err) return head + '<div class="screen-body omx-page au-page"><section class="omx-card au-sec"><p class="dy-desc">' + escapeHtml(t('au.load')) + '</p><button type="button" class="btn btn-secondary" data-au-act="retry">' + escapeHtml(t('au.retry')) + '</button></section></div>';
@@ -97,7 +114,8 @@ const AdminUsers = (() => {
         row(t('au.email'), p.email, 'ltr') + row(t('au.phone'), p.phone ? (typeof formatPhoneIntl === 'function' ? formatPhoneIntl(p.phone) : p.phone) : '', 'ltr') + row(t('au.country'), p.country) +
         row(t('au.joined'), when(p.created_at)) + row(t('au.last'), a.last_sign_in_at ? when(a.last_sign_in_at) : t('au.never')) +
         row(t('au.confirmed'), a.email_confirmed ? t('au.yes') : t('au.no')) + row(t('au.kyc'), p.kyc || '—') + row(t('au.devices'), String(c.devices || 0)) +
-      '</dl></section>' +
+      '</dl>' + (a.email_confirmed ? '' : '<button type="button" class="btn btn-primary btn-block" id="au-confirm" data-au-act="confirm">' + escapeHtml(t('au.confirm')) + '</button>') + '</section>' +
+      '<section class="omx-card au-sec" id="au-loc"><h2 class="au-h">' + escapeHtml(t('au.loc')) + '</h2>' + place(S.loc) + '</section>' +
       '<section class="omx-card au-sec"><h2 class="au-h">' + escapeHtml(t('au.access')) + '</h2>' + access + '</section>' +
       '<section class="omx-card au-sec"><h2 class="au-h">' + escapeHtml(t('au.balances')) + '</h2>' + (accs.length ? '<dl class="ad-dl au-dl">' + accs.map(x => row(x.currency, amt(x.balance, x.currency), 'ltr')).join('') + '</dl>' : '<p class="dy-desc">' + escapeHtml(t('au.noBal')) + '</p>') + '</section>' +
       '<section class="omx-card au-sec"><h2 class="au-h">' + escapeHtml(t('au.activity')) + '</h2><div class="au-counts">' +
@@ -138,6 +156,7 @@ const AdminUsers = (() => {
       const a = e.target.closest && e.target.closest('[data-au-act]');
       if (!a) return;
       if (a.getAttribute('data-au-act') === 'retry'){ S.err = false; R.go('admin-user', { force: true }); load(); }
+      else if (a.getAttribute('data-au-act') === 'confirm') confirmAccount();
       else apply();
     });
   }

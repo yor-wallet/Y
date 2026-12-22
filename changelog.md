@@ -1,3 +1,10 @@
+# 20.1.1.70 — confirmer un compte depuis le panneau, position partagée (22/12/2026)
+
+- Panneau → Utilisateurs : « À confirmer » sur un compte dont l'e-mail n'est pas confirmé, et bouton « Confirmer le compte » sur sa fiche (journal `USER_CONFIRMED`). La vérification d'identité reste séparée.
+- Invitation sur l'accueil : « Activez votre position » (Activer / Plus tard, nouvelle invitation après 3 jours). Rien n'est lu ni envoyé sans accord ; Réglages → « Ma position » arrête le partage et efface les coordonnées.
+- Fiche d'une personne : dernière position partagée, précision, date, « Voir sur la carte ».
+- Migration `20261225_confirm_and_location.sql` (+ retour arrière) ; `Permissions-Policy: geolocation=(self)` ; paragraphe « Position » dans Confidentialité.
+
 # 20.1.1.69 — L'envoi immédiat apparaît dans l'Activité (22/12/2026)
 
 - Correction : depuis 20.1.1.68, un envoi crypto entre utilisateurs était retiré de l'Activité et des listes récentes (solde et e-mail corrects). Il y est de nouveau, pour l'expéditeur et le destinataire.

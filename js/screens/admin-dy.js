@@ -210,7 +210,7 @@ const AdminDY = (() => {
     return head('user', 'adm.users') + '<div class="field-box omx-search">' + icon('search', 18) + '<input type="search" id="ad-q" placeholder="' + escapeHtml(t('ad.search')) + '" value="' + escapeHtml(S.q) + '" autocomplete="off" aria-label="' + escapeHtml(t('ad.search')) + '"></div>' +
       (S.err.users ? errBox('users') : '<section class="adm-card">' + (!list ? skeletonRows(4) : !list.length ? '<p class="dy-desc">' + escapeHtml(t('ad.noUsers')) + '</p>' :
         list.map(u => '<article class="ad-item ad-user" role="button" tabindex="0" data-au="' + escapeHtml(u.yor_id || '') + '"><div class="ad-row"><div class="ad-who"><b>' + escapeHtml(maskName([u.first_name, u.last_name].filter(Boolean).join(' ')) || dispId(u.yor_id || '')) + '</b><small class="ltr" dir="ltr">' + escapeHtml([dispId(u.yor_id || ''), u.phone ? formatPhoneIntl(u.phone) : '', u.email || ''].filter(Boolean).join(' · ')) + '</small></div>' +
-          '<div class="ad-amt">' + (typeof AdminUsers !== 'undefined' ? AdminUsers.chip(u.status) : chipSt(String(u.status || '—').toUpperCase())) + (u.role === 'admin' ? '<span class="wd-chip s-success">admin</span>' : '') + '</div></div>' +
+          '<div class="ad-amt">' + (typeof AdminUsers !== 'undefined' ? AdminUsers.chip(u.status) : chipSt(String(u.status || '—').toUpperCase())) + (u.role === 'admin' ? '<span class="wd-chip s-success">admin</span>' : '') + (u.email_confirmed === false ? '<span class="wd-chip s-pending">' + escapeHtml(t('au.pending')) + '</span>' : '') + '</div></div>' +
           '<small class="ad-sub">' + escapeHtml(t('ad.joined')) + ' ' + escapeHtml(when(u.created_at)) + '</small></article>').join('')) + '</section>');
   }
   function secAssets(){

@@ -86,7 +86,8 @@ const KitSettings = (() => {
       row('gray', 'key', k('pw'), { k: 'password' }) + row('blue', 'device', k('dev'), { nav: 'devices' }));   /* 18.1.1 (owner): « Confirmation avant envoi » retirée — elle n'était lue par aucune opération */
     h += '<div id="set-a-notif" class="w-anchor"></div><div id="set-a-look" class="w-anchor"></div>' + grp(k('pref'),
       row('purple', 'contrast', k('look'), { k: 'look', value: modeName(savedThemeMode()) }) + row('teal', 'drop', k('glass'), { k: 'glass', value: Math.round(glassGet() * 100) + '\u00A0%' }) + row('blue', 'globe', k('lang'), { k: 'lang', value: langName(LANG) }) +
-      row('green', 'banknote', k('cur'), { k: 'cur', value: displayCurrency() }) + row('red', 'bell', k('notif'), { k: 'notifs' }));
+      row('green', 'banknote', k('cur'), { k: 'cur', value: displayCurrency() }) + row('red', 'bell', k('notif'), { k: 'notifs' }) +
+      (!isAdmin && typeof LocationShare !== 'undefined' ? row('teal', 'pin', t('loc.row'), { k: 'location', value: t(LocationShare.on() ? 'loc.sOn' : 'loc.sOff') }) : ''));
     h += grp(k('help'), row('gray', 'help', k('hc'), { nav: 'help' }) + row('gray', 'mail', k('sup'), { k: 'support' }) + row('gray', 'warn', k('rep'), { k: 'report' }));
     h += grp(k('about'), row('', '', k('terms'), { nav: 'about' }) + row('', '', k('priv'), { nav: 'privacy' }) + row('', '', k('risk'), { k: 'risk' }) + row('', '', k('ver'), { plain: true, value: CONFIG.APP.version }));
     h += '<div class="kg kg-out"><button type="button" class="kr kr-out" data-k="logout">' + escapeHtml(k('out')) + '</button></div><div style="height:var(--sp-6)"></div></div>';
@@ -163,12 +164,16 @@ const KitSettings = (() => {
       await AuthEngine.signOut(); toast(t('profile.logout'), 'success'); R.go('login', { reset: true, force: true });
     }; });
   }
+  async function toggleLocation(){
+    await (LocationShare.on() ? LocationShare.disable() : LocationShare.enable());
+    const v = document.querySelector(':is(#settings,#account) [data-k="location"] .kr-v'); if (v) v.textContent = t(LocationShare.on() ? 'loc.sOn' : 'loc.sOff');
+  }
   function onClick(e){
     const st = e.target.closest && e.target.closest('#account [data-set]');
     if (st) { const id = st.getAttribute('data-set'); R.go('settings'); requestAnimationFrame(() => { const x = document.getElementById(id); if (x) x.scrollIntoView({ block: 'start' }); }); return; }
     const el = e.target.closest && e.target.closest(':is(#settings,#account) [data-k]'); if (!el) return;
     const a = el.getAttribute('data-k');
-    if (a === 'look') openLook(); else if (a === 'glass') openGlass(); else if (a === 'lang') openLang(); else if (a === 'cur') openCur(); else if (a === 'risk') openRisk(); else if (a === 'notifs') openNotifs(); else if (a === 'logout') openLogout();
+    if (a === 'look') openLook(); else if (a === 'glass') openGlass(); else if (a === 'lang') openLang(); else if (a === 'cur') openCur(); else if (a === 'risk') openRisk(); else if (a === 'notifs') openNotifs(); else if (a === 'logout') openLogout(); else if (a === 'location') toggleLocation();
     else if (a === 'password') { try { openRecovery(); } catch (er) {} }
     else if (a === 'support') location.href = 'mailto:' + SUPPORT;
     else if (a === 'report') location.href = 'mailto:' + SUPPORT + '?subject=' + encodeURIComponent('Amvora — ' + k('rep'));
