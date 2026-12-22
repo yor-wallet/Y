@@ -198,9 +198,16 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     assert.match(txt, /Transfert confirmé/); assert.match(txt, /OMT48215555/); assert.doesNotMatch(txt, /administrateur|Amvora confirme|mis de côté/i);
     assert.equal(await page.locator('#send-internal-done .wd-anim.k-done').count(), 1); assert.equal(await page.locator('#send-internal-done .am-route.is-done').count(), 1);
   });
+  /* 20.1.1.68 : l'envoi immédiat (meta.confirm = AUTO) doit être LISTÉ — on vise sa propre ligne, pas un ancien virement du même nom */
   await ok('l’historique montre l’envoi confirmé', async () => {
     await page.evaluate(() => R.go('history', { force: true })); await wait(700);
-    assert.match(await page.locator('#history').innerText(), /Sal###rthy/);
+    const row = page.locator('#history .tx-row[data-tx="tx-si1"]');
+    assert.equal(await row.count(), 1, 'la ligne de l’envoi est absente de l’Activité');
+    assert.match(await row.innerText(), /Sal###rthy[\s\S]*USDT/);
+  });
+  await ok('la zone crypto le liste dans les opérations récentes', async () => {
+    await page.evaluate(() => R.go('crypto', { force: true })); await wait(700);
+    assert.equal(await page.locator('#crypto .tx-row[data-tx="tx-si1"]').count(), 1);
   });
   await ok('no page errors', async () => assert.deepEqual(logs, []));
   await ctx.close();

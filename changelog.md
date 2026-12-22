@@ -1,3 +1,7 @@
+# 20.1.1.69 — L'envoi immédiat apparaît dans l'Activité (22/12/2026)
+
+- Correction : depuis 20.1.1.68, un envoi crypto entre utilisateurs était retiré de l'Activité et des listes récentes (solde et e-mail corrects). Il y est de nouveau, pour l'expéditeur et le destinataire.
+
 # 20.1.1.68 — Envoi crypto immédiat, retrait bancaire 24 à 48 h, trajet animé, e-mails complets (22/12/2026)
 
 - Envoi crypto entre utilisateurs Amvora : confirmé tout de suite par le serveur, sans aucune action de l'administrateur (demande du propriétaire). Code PIN, soldes, grand livre, reçus, notifications et e-mails inchangés. Migration `20261224_instant_internal_crypto.sql` (retour arrière `_rollback.sql`), appliquée et essayée dans une transaction annulée.
