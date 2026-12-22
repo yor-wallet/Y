@@ -105,6 +105,13 @@ const T: Record<Lang, Row> = {
       plan: "Plan", days: "Durée (jours)", bank: "Banque", bankRef: "Référence du virement bancaire",
       plans: { ESSENTIAL: "Essentiel", GROWTH: "Croissance", PREMIUM: "Premium" },
     },
+    req: {   // 20.1.1.68 : demandes de retrait — « En cours » puis « Refusé » (le paiement a déjà son e-mail)
+      wrSubject: (r: string) => `Amvora — Retrait en cours (${r})`, wrTitle: "Votre retrait est en cours", wrBody: "Votre demande de retrait vers votre compte bancaire a bien été enregistrée.",
+      wrDelay: "Validation sous 24 à 48 heures.",
+      cwSubject: (r: string) => `Amvora — Retrait crypto en cours (${r})`, cwTitle: "Votre retrait crypto est en cours", cwBody: "Votre demande de retrait crypto a bien été enregistrée.",
+      refSubject: (r: string) => `Amvora — Retrait refusé (${r})`, refTitle: "Votre retrait est refusé", refBody: "Le montant est de nouveau disponible sur votre solde.",
+      pending: "En cours", refused: "Refusé", reason: "Motif",
+    },
     admin: { subject: (n: string) => `Nouveau membre : ${n}`, title: "Un nouveau membre vient de s'inscrire", intro: "Voici ses informations d'inscription." },
     sec: {
       SEC_PASSWORD_CHANGED: ["Votre mot de passe a été modifié", "Le mot de passe de votre compte Amvora vient d'être modifié."],
@@ -152,6 +159,13 @@ const T: Record<Lang, Row> = {
       plan: "Plan", days: "Duration (days)", bank: "Bank", bankRef: "Bank transfer reference",
       plans: { ESSENTIAL: "Essential", GROWTH: "Growth", PREMIUM: "Premium" },
     },
+    req: {
+      wrSubject: (r: string) => `Amvora — Withdrawal in progress (${r})`, wrTitle: "Your withdrawal is in progress", wrBody: "Your withdrawal request to your bank account has been recorded.",
+      wrDelay: "Validation takes 24 to 48 hours.",
+      cwSubject: (r: string) => `Amvora — Crypto withdrawal in progress (${r})`, cwTitle: "Your crypto withdrawal is in progress", cwBody: "Your crypto withdrawal request has been recorded.",
+      refSubject: (r: string) => `Amvora — Withdrawal refused (${r})`, refTitle: "Your withdrawal was refused", refBody: "The amount is available on your balance again.",
+      pending: "In progress", refused: "Refused", reason: "Reason",
+    },
     admin: { subject: (n: string) => `New member: ${n}`, title: "A new member just signed up", intro: "Here are their sign-up details." },
     sec: {
       SEC_PASSWORD_CHANGED: ["Your password was changed", "The password of your Amvora account was just changed."],
@@ -184,6 +198,13 @@ const T: Record<Lang, Row> = {
     cw: { subject: (r: string) => `Amvora — تم تأكيد السحب على البلوكشين (${r})`, title: "تم تأكيد السحب على البلوكشين",
       line: (a: string) => `أكّدت الشبكة سحبك بقيمة ${a}.`, ok: "مؤكد على البلوكشين." },
     tz: "بتوقيت عُمان",
+    req: {
+      wrSubject: (r: string) => `Amvora — سحبك قيد المعالجة (${r})`, wrTitle: "طلب السحب قيد المعالجة", wrBody: "تم تسجيل طلب السحب إلى حسابك المصرفي.",
+      wrDelay: "يتم التحقق خلال 24 إلى 48 ساعة.",
+      cwSubject: (r: string) => `Amvora — سحب العملات الرقمية قيد المعالجة (${r})`, cwTitle: "سحب العملات الرقمية قيد المعالجة", cwBody: "تم تسجيل طلب سحب العملات الرقمية.",
+      refSubject: (r: string) => `Amvora — تم رفض السحب (${r})`, refTitle: "تم رفض طلب السحب", refBody: "المبلغ متاح مجدداً في رصيدك.",
+      pending: "قيد المعالجة", refused: "مرفوض", reason: "السبب",
+    },
     admin: { subject: (n: string) => `عضو جديد: ${n}`, title: "انضم عضو جديد للتو", intro: "هذه بيانات التسجيل الخاصة به." },
     sec: {
       SEC_PASSWORD_CHANGED: ["تم تغيير كلمة المرور", "تم تغيير كلمة مرور حسابك في Amvora للتو."],
@@ -382,8 +403,11 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     if (tx.sender_id !== log.user_id) return { skip: "not_the_owner" };
     const tp: Row = (tx.meta ?? {}).topup ?? {};
     if (!tp.phone || !tp.tid) return { skip: "details_missing" };
-    const { data: led } = await sb.from("ledger_entries").select("delta").eq("transaction_id", tx.id).eq("user_id", log.user_id);
-    if (!((led ?? []).reduce((s: number, r: Row) => s + Number(r.delta), 0) < 0)) return { skip: "ledger_missing", retry: true };
+    /* 20.1.1.68 : le transfert de crédit direct (confirm = DIRECT, réservé à l'administrateur) est payé chez l'opérateur et ne bouge aucun solde : pas d'écriture à attendre */
+    if ((tx.meta ?? {}).confirm !== "DIRECT") {
+      const { data: led } = await sb.from("ledger_entries").select("delta").eq("transaction_id", tx.id).eq("user_id", log.user_id);
+      if (!((led ?? []).reduce((s: number, r: Row) => s + Number(r.delta), 0) < 0)) return { skip: "ledger_missing", retry: true };
+    }
     const amt = money(tx.amount, "OMR", lang), at = when(tx.confirmed_at, lang);
     const msg = topupMessage(lang, tx.amount, tp.phone, tp.tid, lang === "ar");
     const rows: [string, string][] = [[t.f.ref, dispId(tx.reference)], [t.tu.op, operatorName(tp.operator)], [t.tu.num, fmtOmanPhone(tp.phone)], [t.f.amount, amt], [t.tu.tid, String(tp.tid)], [t.f.date, at], [t.f.status, t.tu.ok]];
@@ -460,6 +484,43 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     const rows: [string, string][] = [[t.f.ref, dispId(p.reference)], [t.val.plan, t.val.plans[String(p.plan)] ?? String(p.plan ?? "")], [t.f.amount, money(p.amount, "OMR", lang)], [t.val.days, String(p.days ?? "")]];
     return { subject: t.val.invSubject(dispId(p.reference)), html: layout(lang, t.val.invTitle, t.val.invBody, rows, button(t.open)), text: textOf(t.val.invTitle, [t.val.invBody, "", ...rows.map(([k, v]) => `${k} : ${v}`)]) };
   }
+  if (type === "WITHDRAWAL_REQUESTED" || type === "WITHDRAWAL_REFUSED") {
+    /* 20.1.1.68 : retrait vers la banque. Seulement à la personne qui l'a demandé, et seulement tant que la demande dit bien cela */
+    const p: Row = log.payload ?? {};
+    const { data: w } = await sb.from("withdrawal_requests").select("user_id, reference, amount, bank_code, bank_name, status, admin_note, created_at").eq("reference", p.reference).maybeSingle();
+    if (!w) return { skip: "withdrawal_not_found" };
+    if (w.user_id !== log.user_id) return { skip: "not_the_owner" };
+    const refused = type === "WITHDRAWAL_REFUSED";
+    if (refused ? w.status !== "REJECTED" : !["PENDING", "APPROVED"].includes(w.status)) return { skip: `withdrawal_${w.status}` };
+    const { data: b } = await sb.from("oman_banks").select("name_en, name_fr, name_ar").eq("code", w.bank_code).maybeSingle();
+    const bank = String((b && (b[`name_${lang}`] || b.name_en)) || w.bank_name || "");
+    // le délai de 24 à 48 h est annoncé aux comptes ordinaires (consigne du propriétaire), pas à l'administrateur
+    const { data: who } = await sb.from("profiles").select("role").eq("id", log.user_id).maybeSingle();
+    const ref = dispId(w.reference), q = t.req;
+    const rows: [string, string][] = [[t.f.ref, ref], [t.f.amount, money(w.amount, "OMR", lang)]];
+    if (bank) rows.push([t.val.bank, bank]);
+    if (refused && w.admin_note) rows.push([q.reason, String(w.admin_note)]);
+    rows.push([t.f.date, when(refused ? log.created_at : w.created_at, lang)], [t.f.status, refused ? q.refused : q.pending]);
+    const title = refused ? q.refTitle : q.wrTitle, intro = refused ? q.refBody : q.wrBody + (who?.role === "admin" ? "" : " " + q.wrDelay);
+    return { subject: (refused ? q.refSubject : q.wrSubject)(ref), html: layout(lang, title, intro, rows, button(t.open)), text: textOf(title, [intro, "", ...rows.map(([k, v]) => `${k} : ${v}`)]) };
+  }
+
+  if (type === "CRYPTO_WITHDRAWAL_REQUESTED" || type === "CRYPTO_WITHDRAWAL_REFUSED") {
+    /* 20.1.1.68 : retrait crypto (Binance ou autre adresse) — « En cours » jusqu'à la confirmation du réseau, qui a son propre e-mail */
+    const p: Row = log.payload ?? {};
+    const { data: w } = await sb.from("crypto_withdrawals").select("user_id, reference, amount, asset, network, address, status, admin_note, created_at").eq("reference", p.reference).maybeSingle();
+    if (!w) return { skip: "withdrawal_not_found" };
+    if (w.user_id !== log.user_id) return { skip: "not_the_owner" };
+    const refused = type === "CRYPTO_WITHDRAWAL_REFUSED";
+    if (refused ? w.status !== "REJECTED" : !["PENDING", "PROCESSING"].includes(w.status)) return { skip: `withdrawal_${w.status}` };
+    const ref = dispId(w.reference), q = t.req;
+    const rows: [string, string][] = [[t.f.ref, ref], [t.f.amount, money(w.amount, w.asset, lang)], [t.f.network, NETWORK_NAMES[String(w.network)] ?? String(w.network)], [t.f.address, String(w.address)]];
+    if (refused && w.admin_note) rows.push([q.reason, String(w.admin_note)]);
+    rows.push([t.f.date, when(refused ? log.created_at : w.created_at, lang)], [t.f.status, refused ? q.refused : q.pending]);
+    const title = refused ? q.refTitle : q.cwTitle, intro = refused ? q.refBody : q.cwBody;
+    return { subject: (refused ? q.refSubject : q.cwSubject)(ref), html: layout(lang, title, intro, rows, button(t.open)), text: textOf(title, [intro, "", ...rows.map(([k, v]) => `${k} : ${v}`)]) };
+  }
+
   if (type === "WITHDRAWAL_PAID") {
     const p: Row = log.payload ?? {};
     let bank = lang === "ar" ? String(p.bank_ar ?? "") : "";
