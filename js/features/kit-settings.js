@@ -41,13 +41,30 @@ const KitSettings = (() => {
   const SQ = { gray: '#8E8E93', blue: '#0088FF', green: '#34C759', red: '#FF383C', orange: '#FF8D28', purple: '#6155F5', teal: '#00C3D0', lime: '#D7E600' };   /* 18.1.0: the colours of the owner's 06_reglages-profil */
   const sq = (c, ic) => '<span class="kr-i" style="background:' + SQ[c] + (c === 'lime' ? ';color:#090909' : '') + '">' + icon(ic, 17) + '</span>';
   const row = (c, ic, title, o) => { o = o || {}; if (o.plain) return '<div class="kr kr-plain no-ic"><span class="kr-t">' + escapeHtml(title) + '</span><span class="kr-v ltr">' + escapeHtml(o.value || '') + '</span></div>';
-    const attr = o.nav ? ' data-nav="' + o.nav + '"' : o.k ? ' data-k="' + o.k + '"' : o.px ? ' data-px="' + o.px + '"' : o.action ? ' data-action="' + o.action + '"' : '';
+    const attr = o.nav ? ' data-nav="' + o.nav + '"' : o.k ? ' data-k="' + o.k + '"' : o.set ? ' data-set="' + o.set + '"' : o.px ? ' data-px="' + o.px + '"' : o.action ? ' data-action="' + o.action + '"' : '';
     return '<button type="button" class="kr"' + attr + (o.copy ? ' data-copy="' + escapeHtml(o.copy) + '"' : '') + '>' + (c ? sq(c, ic) : '') + '<span class="kr-t">' + escapeHtml(title) + '</span>' +
       (o.value ? '<span class="kr-v">' + escapeHtml(o.value) + '</span>' : '') + '<span class="kr-chev dir-flip">' + icon('chev', 16) + '</span></button>'; };
   const tog = (c, ic, title, checked, action) => '<button type="button" class="kr settings-row" data-action="' + action + '" role="switch" aria-checked="' + (checked ? 'true' : 'false') + '">' + sq(c, ic) + '<span class="kr-t">' + escapeHtml(title) + '</span><span class="switch" aria-hidden="true"></span></button>';
   const grp = (title, inner) => '<h2 class="kg-h">' + escapeHtml(title) + '</h2><div class="kg">' + inner + '</div>';
   const modeName = m => k(m === 'system' ? 'auto' : m);
   const langName = l => l === 'fr' ? 'Français' : l === 'ar' ? 'العربية' : 'English';
+
+  /* 20.1.1.65 — « Plus » : le menu de l'application. Avant, cet onglet recopiait toute la page Paramètres ; maintenant il mène aux écrans
+     (quatre raccourcis, argent, compte, aide) et les réglages vivent à un seul endroit : Paramètres. */
+  Object.assign(TXT.fr, { mMoney: 'Mon argent', mAdmin: 'Gestion', qDep: 'Déposer', qWd: 'Retirer', qSend: 'Envoyer', qSvc: 'Services', qTr: 'Transférer', qTop: 'Crédit', qBill: 'Factures', qPay: 'À verser', mWallet: 'Portefeuille crypto', mVault: 'Coffre', mSwap: 'Échanger', mSet: 'Paramètres' });
+  Object.assign(TXT.en, { mMoney: 'My money', mAdmin: 'Management', qDep: 'Deposit', qWd: 'Withdraw', qSend: 'Send', qSvc: 'Services', qTr: 'Transfer', qTop: 'Credit', qBill: 'Bills', qPay: 'To pay', mWallet: 'Crypto wallet', mVault: 'Vault', mSwap: 'Swap', mSet: 'Settings' });
+  Object.assign(TXT.ar, { mMoney: 'أموالي', mAdmin: 'الإدارة', qDep: 'إيداع', qWd: 'سحب', qSend: 'إرسال', qSvc: 'الخدمات', qTr: 'تحويل', qTop: 'رصيد', qBill: 'الفواتير', qPay: 'للدفع', mWallet: 'محفظة العملات الرقمية', mVault: 'الخزنة', mSwap: 'تبديل', mSet: 'الإعدادات' });
+  function hub(isAdmin, verified){
+    const q = (nav, ic, l, i) => '<button type="button" class="mn-q" data-nav="' + nav + '" style="--i:' + i + '"><span class="mn-qi" aria-hidden="true">' + icon(ic, 24) + '</span><b>' + escapeHtml(k(l)) + '</b></button>';
+    const quick = isAdmin ? [['admin-transfer', 'send', 'qTr'], ['topup', 'mobile', 'qTop'], ['admin-bills', 'doc', 'qBill'], ['payouts', 'bank', 'qPay']] : [['deposit', 'download', 'qDep'], ['withdraw', 'withdraw', 'qWd'], ['send-internal', 'send', 'qSend'], ['svc', 'apps', 'qSvc']];
+    return '<div class="mn-quick">' + quick.map((x, i) => q(x[0], x[1], x[2], i)).join('') + '</div>' +
+      (isAdmin ? grp(k('mAdmin'), row('purple', 'shield', k('admin'), { nav: 'dy-control' })) : '') +
+      grp(k('mMoney'), row('blue', 'wallet', k('mWallet'), { nav: 'wallet' }) + row('green', 'swap', k('mSwap'), { nav: 'exchange' }) + row('orange', 'vault', k('mVault'), { nav: 'vault' }) +
+        (isAdmin ? row('teal', 'download', k('qDep'), { nav: 'deposit' }) + row('red', 'withdraw', k('qWd'), { nav: 'withdraw' }) : '')) +
+      grp(k('acc'), row('green', 'shield', k('id'), { nav: 'verify', value: verified ? k('verified') : k('soon') }) + row('red', 'lock', k('sec'), { set: 'set-a-sec' }) + row('red', 'bell', k('notif'), { k: 'notifs' }) + row('gray', 'settings', k('mSet'), { nav: 'settings' })) +
+      grp(k('help'), row('gray', 'help', k('hc'), { nav: 'help' }) + row('gray', 'info', k('about'), { nav: 'about', value: CONFIG.APP.version })) +
+      '<div class="kg kg-out"><button type="button" class="kr kr-out" data-k="logout">' + escapeHtml(k('out')) + '</button></div></div>';
+  }
 
   function render(opts){
     opts = opts || {};
@@ -56,18 +73,19 @@ const KitSettings = (() => {
     const isAdmin = Runtime.ctx && Runtime.ctx.role === 'admin';
     const notifsOn = setts.notifications !== false, vibOn = setts.vibration !== false, txOn = sec.transactionConfirmationRequired !== false;
     let h = '<div class="screen-body set-body kit-set">' +
-      (opts.tab ? '<h1 class="ks-large">' + escapeHtml(k('profile')) + '</h1>' : '<div class="w-title lt-title"><button class="w-sq" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 22) + '</span></button><h1>' + escapeHtml(t('settings.title')) + '</h1><span class="w-sp"></span></div>') +
+      (opts.tab ? '<h1 class="ks-large">' + escapeHtml(t('om.tMore')) + '</h1>' : '<div class="w-title lt-title"><button class="w-sq" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '"><span class="dir-flip" style="display:inline-flex">' + icon('back', 22) + '</span></button><h1>' + escapeHtml(t('settings.title')) + '</h1><span class="w-sp"></span></div>') +
       '<section class="k-me dyt-me-card"><button type="button" class="k-me-go" data-nav="profile">' + (p.photo && typeof pxAvatar === 'function' ? pxAvatar(p) : '<span class="px-ava k-mascot"><img src="assets/brand/dyt-mascotte-avatar.webp" alt="" width="64" height="64" decoding="async"></span>') +
-        '<span class="k-me-body"><b class="k-name">' + escapeHtml(name) + (verified ? ' <span class="k-badge">' + escapeHtml(k('verified')) + '</span>' : '') + (isAdmin ? ' <span class="k-ad">' + escapeHtml(t('badge.admin')) + '</span>' : '') + '</b>' + (p.email ? '<small class="ltr" dir="ltr">' + escapeHtml(p.email) + '</small>' : '') + '</span><span class="kr-chev dir-flip">' + icon('chev', 16) + '</span></button>' +
-        '<div class="k-me-foot"><button type="button" class="k-id ltr" data-action="copy" data-copy="' + escapeHtml(yid) + '" aria-label="' + escapeHtml(k('copy') + ' ' + yid) + '"><span>Amvora ID · ' + escapeHtml(yid) + '</span>' + icon('copy', 13) + '</button></div></section>';
+        '<span class="k-me-body"><b class="k-name">' + escapeHtml(name) + (verified ? ' <span class="k-badge">' + escapeHtml(k('verified')) + '</span>' : '') + (isAdmin ? ' <span class="k-ad">' + escapeHtml(t('badge.admin')) + '</span>' : '') + '</b>' + (p.email ? '<small class="ltr" dir="ltr" data-latin>' + escapeHtml(p.email) + '</small>' : '') + '</span><span class="kr-chev dir-flip">' + icon('chev', 16) + '</span></button>' +
+        '<div class="k-me-foot"><button type="button" class="k-id ltr" data-action="copy" data-copy="' + escapeHtml(yid) + '" aria-label="' + escapeHtml(k('copy') + ' ' + yid) + '"><span data-latin>Amvora ID · ' + escapeHtml(yid) + '</span>' + icon('copy', 13) + '</button></div></section>';
+    if (opts.tab) return h + hub(isAdmin, verified);
     /* 18.1.0 — groups, rows, colours and order of the owner's 06_reglages-profil; every row opens a real page or sheet */
     h += grp(k('acc'), row('blue', 'user', k('me'), { nav: 'profile' }) + row('green', 'shield', k('id'), { nav: 'profile', value: verified ? k('verified') : k('soon') }) + row('lime', 'qr', k('qr'), { nav: 'deposit' }) +
       (isAdmin ? row('purple', 'shield', k('admin'), { nav: 'dy-control' }) : ''));
     h += '<div id="set-a-sec" class="w-anchor"></div>' + grp(k('sec'), row('red', 'lock', k('pin'), { px: 'pin', value: '\u200B' }).replace('class="kr-v"', 'class="kr-v" data-pin-v') +
-      (typeof Mfa !== 'undefined' ? Mfa.row().replace(/<div class="tile">[\s\S]*?<\/div>/, sq('orange', 'device')).replace('class="settings-row mfa-row', 'class="kr mfa-row').replace(/<div class="settings-row-body"><div class="settings-row-title">([\s\S]*?)<\/div><div class="settings-row-sub">[\s\S]*?<\/div><\/div>/, '<span class="kr-t">' + escapeHtml(k('mfa')) + '</span>').replace(/<span class="settings-value[^"]*">([\s\S]*?)<\/span>/, '<span class="kr-v">$1</span>') : '') +
+      (typeof Mfa !== 'undefined' ? Mfa.row().replace(/<div class="tile">[\s\S]*?<\/div>/, sq('orange', 'mobile')).replace('class="settings-row mfa-row', 'class="kr mfa-row').replace(/<div class="settings-row-body"><div class="settings-row-title">([\s\S]*?)<\/div><div class="settings-row-sub">[\s\S]*?<\/div><\/div>/, '<span class="kr-t">' + escapeHtml(k('mfa')) + '</span>').replace(/<span class="settings-value[^"]*">([\s\S]*?)<\/span>/, '<span class="kr-v">$1</span>') : '') +
       row('gray', 'key', k('pw'), { k: 'password' }) + row('blue', 'device', k('dev'), { nav: 'devices' }));   /* 18.1.1 (owner): « Confirmation avant envoi » retirée — elle n'était lue par aucune opération */
     h += '<div id="set-a-notif" class="w-anchor"></div><div id="set-a-look" class="w-anchor"></div>' + grp(k('pref'),
-      row('purple', 'sparkle', k('look'), { k: 'look', value: modeName(savedThemeMode()) }) + row('teal', 'sparkle', k('glass'), { k: 'glass', value: Math.round(glassGet() * 100) + '\u00A0%' }) + row('blue', 'globe', k('lang'), { k: 'lang', value: langName(LANG) }) +
+      row('purple', 'contrast', k('look'), { k: 'look', value: modeName(savedThemeMode()) }) + row('teal', 'drop', k('glass'), { k: 'glass', value: Math.round(glassGet() * 100) + '\u00A0%' }) + row('blue', 'globe', k('lang'), { k: 'lang', value: langName(LANG) }) +
       row('green', 'banknote', k('cur'), { k: 'cur', value: displayCurrency() }) + row('red', 'bell', k('notif'), { k: 'notifs' }));
     h += grp(k('help'), row('gray', 'help', k('hc'), { nav: 'help' }) + row('gray', 'mail', k('sup'), { k: 'support' }) + row('gray', 'warn', k('rep'), { k: 'report' }));
     h += grp(k('about'), row('', '', k('terms'), { nav: 'about' }) + row('', '', k('priv'), { nav: 'privacy' }) + row('', '', k('risk'), { k: 'risk' }) + row('', '', k('ver'), { plain: true, value: CONFIG.APP.version }));
@@ -146,6 +164,8 @@ const KitSettings = (() => {
     }; });
   }
   function onClick(e){
+    const st = e.target.closest && e.target.closest('#account [data-set]');
+    if (st) { const id = st.getAttribute('data-set'); R.go('settings'); requestAnimationFrame(() => { const x = document.getElementById(id); if (x) x.scrollIntoView({ block: 'start' }); }); return; }
     const el = e.target.closest && e.target.closest(':is(#settings,#account) [data-k]'); if (!el) return;
     const a = el.getAttribute('data-k');
     if (a === 'look') openLook(); else if (a === 'glass') openGlass(); else if (a === 'lang') openLang(); else if (a === 'cur') openCur(); else if (a === 'risk') openRisk(); else if (a === 'notifs') openNotifs(); else if (a === 'logout') openLogout();

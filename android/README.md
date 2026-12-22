@@ -1,6 +1,6 @@
 # OM Wallet — application Android native
 
-Kotlin 2.1 · Jetpack Compose (Material 3, design « Amvora 26 » : violet-bleu, clair et sombre comme le site) · min SDK 26, cible SDK 35 · version 15.6.0 (code 150600).
+Kotlin 2.1 · Jetpack Compose (Material 3, design « Amvora 26 » : bleu, clair et sombre comme le site) · min SDK 26, cible SDK 35 · version 15.7.0 (code 150700).
 Même serveur que l'application web (Supabase `gebjmguoauvutiqvoswl`) : le serveur reste la seule autorité pour les soldes, les statuts
 et les rôles. L'application n'invente aucune donnée : sans réponse, elle affiche « — » et l'état de la connexion.
 
@@ -48,6 +48,13 @@ UI Compose ──► ViewModel (UiState en StateFlow) ──► Repositories ─
   Jamais les données financières, jamais le serveur.
 - **Arabe :** mise en page de droite à gauche ; montants, signes et prix restent de gauche à droite (isolats Unicode), icônes
   directionnelles en miroir.
+
+## 15.7.0 — menus, palette bleue, historique rapide
+
+- **Menu** (`Navigation.kt`, `tabOf`) : Accueil · Marchés · Swap · Portefeuille · Plus ; toute page allume un onglet (Activité → Plus, Spot → Marchés). Toucher « Plus » ramène toujours à sa liste.
+- **Plus** (`AccountScreen.kt`) : quatre raccourcis (Déposer, Retirer, Envoyer, Activité), puis Gestion (administrateur), Marchés, Préférences, Sécurité, À propos. Apparence automatique / claire / sombre (`AppPrefs.theme`).
+- **Palette** (`Theme.kt`) : les jetons bleus d'`amvora-26.css`.
+- **Activité** : tri et regroupement faits une fois par changement de liste ; une ligne = un élément de `LazyColumn` (`cardSlice` dessine la carte autour).
 
 ## 15.6.0 — le mouvement et les graphismes
 
@@ -113,7 +120,7 @@ Les tests d'écran enregistrent leurs rendus dans `app/build/screenshots/api31-f
 
 ## Ce qui est vérifié — et ce qui ne l'est pas
 
-Vérifié ici : compilation de tous les modules, APK debug, APK et AAB release avec R8, 127 tests verts. Les tests d'écran tournent sur
+Vérifié ici : compilation de tous les modules, APK debug, APK et AAB release avec R8, 130 tests verts. Les tests d'écran tournent sur
 les frameworks Android 12 (API 31) et 13 (API 33) **dans la JVM (Robolectric)** avec un faux serveur local — ce n'est ni un émulateur
 ni un téléphone.
 

@@ -82,6 +82,9 @@ Object.assign(TR.ar, {
   'op.SERVICE_BILL':'دفع فاتورة','op.SERVICE_MOBILE_MONEY':'المحفظة المتنقلة','op.SERVICE_GIFT_CARD':'بطاقة هدية'
 });
 
+Object.assign(TR.fr, { 'sv.fam.BILL':'Factures', 'sv.fam.WA':'Afrique de l’Ouest', 'sv.fam.NG':'Nigeria', 'sv.fam.INTL':'International', 'sv.fam.GIFT_CARD':'Cartes cadeaux' });
+Object.assign(TR.en, { 'sv.fam.BILL':'Bills', 'sv.fam.WA':'West Africa', 'sv.fam.NG':'Nigeria', 'sv.fam.INTL':'International', 'sv.fam.GIFT_CARD':'Gift cards' });
+Object.assign(TR.ar, { 'sv.fam.BILL':'الفواتير', 'sv.fam.WA':'غرب أفريقيا', 'sv.fam.NG':'نيجيريا', 'sv.fam.INTL':'دولي', 'sv.fam.GIFT_CARD':'بطاقات الهدايا' });
 const SvcHub = (() => {
   /* the six services; logo = file under assets/logos (null : name pill, never an invented logo) */
   const bl = k => (typeof BankLogos !== 'undefined' && BankLogos.files && BankLogos.files[k]) || '';
@@ -147,9 +150,14 @@ const SvcHub = (() => {
   /* ---------- hub : the six tiles + my requests ---------- */
   function tile(id, i) {
     const s = SV[id];
-    return '<button type="button" class="sv-tile k-' + s.kind + '" data-svc-open="' + id + '" style="--i:' + i + '">' + logoHtml(id) +
-      '<span class="sv-tx"><b>' + E(s.name) + '</b><small>' + kindIc(s.kind, 14) + '<span>' + E(t('sv.c.' + s.kind)) + '</span></small></span>' +
-      '<span class="sv-go" aria-hidden="true"><span class="dir-flip" style="display:inline-flex">' + icon('arrowRight', 16) + '</span></span></button>';
+    return '<button type="button" class="sv-tile k-' + s.kind + (s.file ? '' : ' sv-nl') + '" data-svc-open="' + id + '" style="--i:' + i + '">' + logoHtml(id) + '<b>' + E(s.name) + '</b></button>';
+  }
+  /* 20.1.1.65 — les quinze services rangés par famille ; un service qui couvre plusieurs régions est dans « International » */
+  const famOf = id => { const s = SV[id]; if (s.kind !== 'MOBILE_MONEY') return s.kind; const cc = ccOf(id); return cc.includes('US') ? 'INTL' : cc[0] === 'NG' ? 'NG' : 'WA'; };
+  const FAMS = ['BILL', 'WA', 'NG', 'INTL', 'GIFT_CARD'];
+  function families() {
+    let n = 0;
+    return FAMS.map(f => { const ids = ORDER.filter(id => famOf(id) === f); return ids.length ? '<section class="sv-fam"><h2>' + E(t('sv.fam.' + f)) + '</h2><div class="sv-grid">' + ids.map(id => tile(id, n++)).join('') + '</div></section>' : ''; }).join('');
   }
   function targetShow(r) {
     if (r.kind === 'GIFT_CARD') return r.detail || '';
@@ -173,7 +181,7 @@ const SvcHub = (() => {
 
   function renderHub() {
     return top(t('sv.title')) + '<div class="screen-body omx-page sv-page">' +      /* 20.1.1.37 : plus de paragraphe d'explication en tête (demande du propriétaire) */
-      '<div class="sv-grid">' + ORDER.map(tile).join('') + '</div>' +
+      families() +
       '<section class="omx-card omx-sec sv-mine"><div class="omx-sh"><h2>' + E(t('sv.mine')) + '</h2></div><ul class="sv-list" id="sv-list">' + listHtml() + '</ul></section></div>';
   }
 

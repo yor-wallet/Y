@@ -50,6 +50,7 @@ const R = (() => {
     'wallet':'wallet','networks':'networks','asset':'wallet','deposit':'home','exchange':'exchange','spot':'spot','trade-review':'exchange','trade-done':'exchange','withdraw':'home','withdraw-bank':'home','withdraw-crypto':'home','withdraw-confirm':'home','withdraw-track':'home',
     'crypto':'crypto','markets':'markets','topup':'home','topup-done':'home','admin-transfer':'transfers','admin-transfer-pick':'transfers','admin-transfer-done':'transfers','transfers':'transfers','admin-bills':'transfers','svc':'svc','vault':'wallet','svc-form':'svc','receipt':'history','send-internal':'home','send-internal-review':'home','send-internal-done':'home'
   };
+  const BAR_KEYS = { settings:'account', notifications:'home', services:'home', spot:'markets', networks:'crypto', wallet:'crypto', exchange:'crypto', markets:'crypto', transfers:'home' };
   function register(map){ Object.assign(SCREENS, map); }
   function onLeave(fn){ if (typeof fn === 'function') cleanups.push(fn); }
   function runCleanups(){ const l = cleanups; cleanups = []; l.forEach(fn => { try { fn(); } catch(e){} }); }
@@ -75,8 +76,10 @@ const R = (() => {
     const m = document.getElementById('main'); if (m) m.classList.toggle('no-nav', hideNav);
     let key = NAV_KEYS[id];
     if (zone === 'crypto' && key === 'home') key = 'crypto';      /* dépôt, retrait, envoi crypto… vus depuis la zone crypto */
+    /* 20.1.1.65 : un écran sans onglet à lui (Aide, Notifications, Spot…) allume dans la barre du bas celui dont il dépend ; le menu latéral garde sa ligne */
+    const barKey = key && document.querySelector('.nav-item[data-nav="' + key + '"]') ? key : BAR_KEYS[key];
     document.querySelectorAll('.nav-item,.side-item').forEach(a => {
-      const on = !!key && a.getAttribute('data-nav') === key;
+      const side = a.classList.contains('side-item'), k = side ? key : barKey, on = !!k && a.getAttribute('data-nav') === k;
       if (a.classList.contains('side-item')) a.classList.toggle('active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });

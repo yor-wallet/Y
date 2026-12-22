@@ -169,8 +169,9 @@ open class ScreensFrTest : ScreenTestBase() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
         startMarket()
         waitText("Solde total")
-        listOf("tab_home", "tab_markets", "tab_spot", "tab_swap", "tab_assets").forEach { compose.onNodeWithTag(it).assertExists() }
-        compose.onNodeWithTag("tab_spot").performClick()
+        listOf("tab_home", "tab_markets", "tab_swap", "tab_assets", "tab_account").forEach { compose.onNodeWithTag(it).assertExists() }
+        compose.onNodeWithTag("tab_account").performClick()       /* 15.7.0: Spot is opened from « Plus » */
+        compose.onNodeWithTag("more_list").performScrollToNode(hasTestTag("more_spot")); compose.onNodeWithTag("more_spot").performClick()
         waitText("BTC/USDT"); waitText("Carnet d’ordres")
         compose.waitUntil(10_000) { has("Ordre au marché") }
         assertTrue(has("Les ordres à cours limité ne sont pas proposés", substring = true))       /* no button that would not really execute */

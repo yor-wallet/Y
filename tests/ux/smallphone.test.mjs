@@ -50,7 +50,7 @@ for (const [lang, w] of [['fr', 360], ['ar', 360], ['fr', 320]]) {
     });
     assert.ok(r.name >= (w === 320 ? 95 : 120), 'nom du profil trop étroit : ' + r.name);
     assert.equal(r.phone, false, 'le numéro de téléphone n’est pas affiché');
-    assert.ok(r.groups.length >= 5, 'groupes : ' + r.groups.length);
+    assert.ok(r.groups.length >= 4, 'groupes : ' + r.groups.length);
     assert.ok(r.groups.every(([a, c]) => a >= 0 && c <= w), 'groupes hors écran : ' + JSON.stringify(r.groups));
     assert.ok(r.over <= 1, 'défilement horizontal : ' + r.over);
   });

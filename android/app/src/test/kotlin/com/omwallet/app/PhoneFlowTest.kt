@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -45,7 +46,7 @@ class PhoneFlowTest : ScreenTestBase() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
         waitText("Solde total")
         compose.onNodeWithTag("home_account").performClick()
-        waitText("Verrouiller par empreinte ou visage")
+        compose.onNodeWithTag("more_list").performScrollToNode(androidx.compose.ui.test.hasText("Se déconnecter"))       /* the row clears the floating bar */
         click("Verrouiller par empreinte ou visage")
         idle(600)
         /* the switch turns the lock on only when the phone really has a fingerprint / face / screen lock to ask */

@@ -445,12 +445,12 @@ class MotionPackTest {
 
     @Test fun the_main_menu_moves_the_way_the_bar_moved() {
         assertEquals(1, tabDirection("home", "markets"))
-        assertEquals(1, tabDirection("home", "spot"))
-        assertEquals(-1, tabDirection("spot", "home"))
+        assertEquals(1, tabDirection("home", "account"))
+        assertEquals(-1, tabDirection("account", "home"))
         assertEquals(-1, tabDirection("assets", "swap"))
         assertEquals("the same tab", 0, tabDirection("home", "home"))
         assertEquals("activity is not a tab of the bar", 0, tabDirection("home", "activity"))
-        assertEquals(0, tabDirection("account", "markets"))
+        assertEquals("spot is a page of Markets, not a tab", 0, tabDirection("spot", "markets"))
         assertEquals(0, tabDirection(null, "home"))
         assertEquals(0, tabDirection("home", null))
     }

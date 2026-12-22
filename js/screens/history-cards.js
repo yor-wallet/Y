@@ -37,7 +37,32 @@ function historyListHtml(f){
   if (!all.length && !Runtime.ctx) return skeletonRows(5);                 /* data not loaded yet */
   const txs = historyFilter(all, f || 'all');
   if (!txs.length) return all.length ? emptyState('search', t('ds.nohist_title'), t('ds.nofilter_body')) : emptyState('history', t('ds.nohist_title'), t('ds.nohist_body'));
-  return txGroupedHtml(txs, false);
+  HX_LIST = txs; HX_N = hxCut(0);
+  return txGroupedHtml(txs.slice(0, HX_N), false) + (HX_N < txs.length ? '<i class="hx-more" aria-hidden="true"></i>' : '');
+}
+/* 20.1.1.65 — vitesse : la liste s'affiche par morceaux d'environ 40 lignes, coupés entre deux jours (jamais au milieu d'un jour, sauf un jour de plus de
+   60 opérations) ; la suite est ajoutée avant d'arriver en bas. Avec 600 opérations l'écran mettait 3 à 4 s à s'ouvrir sur un téléphone moyen. */
+let HX_LIST = [], HX_N = 0, HX_IO = null;
+function hxCut(from){
+  const l = HX_LIST, day = x => new Date(x.createdAt).toDateString(); let i = Math.min(from + 40, l.length); const max = Math.min(from + 60, l.length);
+  while (i < max && day(l[i]) === day(l[i - 1])) i++;
+  return i;
+}
+function hxMore(){
+  const box = document.getElementById('history-list'), m = box && box.querySelector('.hx-more'); if (!m) return;
+  const from = HX_N; HX_N = hxCut(from);
+  const tmp = document.createElement('div'); tmp.innerHTML = txGroupedHtml(HX_LIST.slice(from, HX_N), false);
+  const days = box.querySelectorAll('.rv-day'), prev = days[days.length - 1], first = tmp.querySelector('.rv-day');
+  if (prev && first && prev.textContent === first.textContent){ const to = prev.nextElementSibling, src = first.nextElementSibling; while (src.firstChild) to.appendChild(src.firstChild); src.remove(); first.remove(); }
+  while (tmp.firstChild) box.insertBefore(tmp.firstChild, m);
+  if (HX_N >= HX_LIST.length){ m.remove(); if (HX_IO) HX_IO.disconnect(); } else if (HX_IO){ HX_IO.unobserve(m); HX_IO.observe(m); }   /* observé à nouveau : si la fin est encore visible, la suite vient tout de suite */
+}
+function hxWatch(){
+  if (HX_IO){ HX_IO.disconnect(); HX_IO = null; }
+  const m = document.querySelector('#history-list .hx-more'); if (!m) return;
+  if (typeof IntersectionObserver === 'undefined'){ while (document.querySelector('#history-list .hx-more')) hxMore(); return; }
+  HX_IO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) hxMore(); }, { root: document.getElementById('history'), rootMargin: '0px 0px 900px 0px' });
+  HX_IO.observe(m);
 }
 Object.assign(TR.en, { 'hist.q':'Name, number, reference or amount', 'hist.period':'Period', 'hist.dir':'Direction', 'hist.p.all':'All dates', 'hist.p.today':'Today', 'hist.p.7d':'7 days', 'hist.p.30d':'30 days', 'hist.p.month':'This month', 'hist.d.all':'In and out', 'hist.d.in':'Received', 'hist.d.out':'Sent' });
 Object.assign(TR.fr, { 'hist.q':'Nom, numéro, référence ou montant', 'hist.period':'Période', 'hist.dir':'Sens', 'hist.p.all':'Toutes les dates', 'hist.p.today':'Aujourd’hui', 'hist.p.7d':'7 jours', 'hist.p.30d':'30 jours', 'hist.p.month':'Ce mois-ci', 'hist.d.all':'Entrées et sorties', 'hist.d.in':'Reçues', 'hist.d.out':'Envoyées' });
@@ -115,7 +140,7 @@ function renderHistory(){
       '<div id="history-list" aria-live="polite">' + historyListHtml('all') + '</div>' +
     '</div>';
 }
-function hxRedraw(){ const l = document.getElementById('history-list'); if (l) l.innerHTML = historyListHtml('all'); }
+function hxRedraw(){ const l = document.getElementById('history-list'); if (l) l.innerHTML = historyListHtml('all'); hxWatch(); }
 function hxWire(root){
   root.querySelectorAll('[data-hf]').forEach(b => { b.onclick = () => {
     const k = b.getAttribute('data-hf');
@@ -132,7 +157,7 @@ function hxWire(root){
       pb.classList.toggle('on', HIST.period !== 'all'); try { close(); } catch(e){ /* rien */ } hxRedraw(); }; });
   };
   if (pb) pb.classList.toggle('on', HIST.period !== 'all');
-  hxWireSum(root);
+  hxWireSum(root); hxWatch();
 }
 function hxWireSum(root){
   root.querySelectorAll('[data-hx-m]').forEach(b => { b.onclick = () => {

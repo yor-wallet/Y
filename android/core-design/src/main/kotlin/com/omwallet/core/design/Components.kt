@@ -92,7 +92,7 @@ fun GlassCard(modifier: Modifier = Modifier, strong: Boolean = false, padding: D
     )
 }
 
-/* The page: the site's background colour with one very soft violet light at the top (dark and light). */
+/* The page: the site's background colour with one very soft blue light at the top (dark and light). */
 @Composable
 fun SkyBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(modifier.background(OmColors.Surface).drawBehind {
@@ -409,7 +409,7 @@ object OmIcons {
     val Swap = R.drawable.ic_om_swap; val Trend = R.drawable.ic_om_trend
     val Send = R.drawable.ic_om_send; val Copy = R.drawable.ic_om_copy; val Back = R.drawable.ic_om_back; val Chevron = R.drawable.ic_om_chevron
     val Shield = R.drawable.ic_om_shield; val Share = R.drawable.ic_om_share; val Refresh = R.drawable.ic_om_refresh; val Close = R.drawable.ic_om_close; val Check = R.drawable.ic_om_check
-    val Menu = R.drawable.ic_om_menu
+    val Menu = R.drawable.ic_om_menu; val More = R.drawable.ic_om_more; val Contrast = R.drawable.ic_om_contrast
     val Logout = R.drawable.ic_om_logout; val Mail = R.drawable.ic_om_mail; val Lock = R.drawable.ic_om_lock; val Globe = R.drawable.ic_om_globe
     val Bell = R.drawable.ic_om_bell; val Plus = R.drawable.ic_om_plus
 }

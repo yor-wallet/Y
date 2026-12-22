@@ -1,0 +1,79 @@
+/* ==========================================================================================================================
+   20.1.1.65 — MENUS : « Plus » (raccourcis + groupes), Paramètres, Services par famille. 2D à plat : ni ombre, ni relief.
+   Le mouvement répond au doigt (enfoncement de l'icône, glissement du chevron) ; une seule apparition à l'ouverture, courte.
+   ========================================================================================================================== */
+@P body #account .kit-set{padding-top:calc(24px + env(safe-area-inset-top))!important}
+@P body :is(#account,#settings) .kit-set{padding-inline:20px!important}
+@P body #account .kit-set .ks-large{margin:0 4px 16px!important;line-height:1.2!important}
+@P body #account .kit-set .k-me{margin-top:0!important}
+
+/* raccourcis : quatre boutons égaux, l'icône dans une pastille pleine */
+@P body .mn-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 0}
+@P body .mn-q{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;padding:14px 4px 12px;border:1px solid var(--n-line);border-radius:20px;background:var(--n-s1);color:var(--n-t1);box-shadow:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background .18s ease}
+@P body .mn-qi{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo));color:#fff;transition:scale .32s cubic-bezier(.3,1.5,.5,1)}
+@P body .mn-qi svg{stroke:currentColor;color:#fff}
+@P body .mn-q b{max-width:100%;font:650 13px/18px var(--font);letter-spacing:-.005em;white-space:nowrap}
+@P body .mn-q:active{background:var(--n-s2)}
+@P body .mn-q:active .mn-qi{scale:.88;transition-duration:.09s}
+@P body .mn-q:focus-visible{outline:2px solid var(--n-ink);outline-offset:2px}
+@media (max-width:350px){@P body .mn-quick{gap:7px}@P body .mn-q b{font-size:12px}}
+
+/* titres de groupe : même texte, même place dans Plus, Paramètres et Services */
+@P body :is(#account,#settings) .kit-set .kg-h,@P body .sv-fam>h2{font-size:15px!important;font-weight:700!important;line-height:20px!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--n-t2)!important}
+@P body .kit-set .kr-chev{transition:translate .22s cubic-bezier(.2,.8,.2,1)}
+@P body .kit-set .kr:active .kr-chev{translate:3px 0}
+html[dir="rtl"] body .kit-set .kr:active .kr-chev{translate:-3px 0}
+@P body .kit-set .kr-i{transition:scale .3s cubic-bezier(.3,1.5,.5,1)}
+@P body .kit-set .kr:active .kr-i{scale:.9;transition-duration:.09s}
+
+/* services : une famille = un titre et ses tuiles, trois par rangée */
+@P body .sv-fam{margin:0 0 4px}
+@P body .sv-fam:last-of-type{margin-bottom:12px}
+@P body .sv-fam>h2{margin:0 4px 10px}
+@P body .sv-fam .sv-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+@P body .sv-fam .sv-tile{min-height:0;gap:9px;padding:9px 9px 11px;border-radius:20px;background:var(--n-s1)}
+@P body .sv-fam .sv-logo{height:52px;border-radius:13px}
+@P body .sv-fam .sv-logo img{padding:8px 10px}
+@P body .sv-fam .sv-logo.sv-sq img{padding:5px}
+@P body .sv-fam .sv-logo.sv-nm b{font-size:13px;letter-spacing:0}
+@P body .sv-fam .sv-tile>b{margin:0 -4px;font:650 13px/18px var(--font);letter-spacing:-.01em;color:var(--n-t1);text-align:center;white-space:nowrap}
+
+/* service sans logo officiel : la pastille porte déjà le nom, elle prend toute la tuile (le nom dessous reste pour les lecteurs d'écran) */
+@P body .sv-fam .sv-tile.sv-nl{padding:9px}
+@P body .sv-fam .sv-tile.sv-nl .sv-logo{flex:1;height:auto;min-height:52px}
+@P body .sv-fam .sv-tile.sv-nl>b{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+
+/* Activité : place de la suite de la liste */
+.hx-more{display:block;height:1px}
+
+@media (prefers-reduced-motion:no-preference){
+  @P body .mn-qi svg{animation:mnIn .42s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+  @P body .sv-fam .sv-tile{animation-duration:.36s;animation-delay:calc(var(--i,0)*18ms)}
+  @keyframes mnIn{from{opacity:0;scale:.6}}
+}
+@media (prefers-reduced-motion:reduce){@P body :is(.mn-qi,.kr-i,.kr-chev){transition:none!important}}
+
+/* console d'administration : douze rubriques = une grille de quatre par rangée (icône + nom), à la place de pastilles de largeurs inégales */
+@media (max-width:999px){
+  @P body nav.adm-tabs.chips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;background:var(--n-s1)!important;border:1px solid var(--n-line)!important}
+  @P body nav.adm-tabs.chips .chip{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-width:0;height:auto!important;min-height:78px!important;margin:0!important;padding:9px 0 7px!important;border:0!important;border-radius:16px!important;background:none!important;color:var(--n-t1)!important;font-size:11.5px!important;line-height:14px!important;font-weight:600!important;letter-spacing:-.01em!important;white-space:normal!important;text-align:center;transition:background-color .18s}
+  @P body nav.adm-tabs.chips .chip i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;color:var(--n-ink);background:var(--n-soft);transition:scale .3s cubic-bezier(.3,1.5,.5,1)}
+  @P body nav.adm-tabs.chips .chip span{display:block;max-width:100%;overflow-wrap:break-word}
+  @P body nav.adm-tabs.chips .chip:active i{scale:.88;transition-duration:.09s}
+  @P body nav.adm-tabs.chips .chip:is(.on,[aria-current="page"]){color:#fff!important;background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important}
+  @P body nav.adm-tabs.chips .chip:is(.on,[aria-current="page"]) i{color:#fff;background:rgba(255,255,255,.2)}
+}
+@media (max-width:380px){@P body nav.adm-tabs.chips .chip{font-size:11px!important;letter-spacing:-.025em!important}@P body .mn-q b{font-size:12px}}
+@media (max-width:350px){@P body nav.adm-tabs.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@P body .adm-ttl{direction:inherit;text-align:start}
+@P body .adm-ttl h1{font-size:20px;line-height:26px}
+@P body .adm-top{direction:inherit}
+@media (max-width:480px){@P body .adm-me{padding:3px;border:0;background:none}@P body .adm-me .adm-mt{display:none}}
+@media (prefers-reduced-motion:reduce){@P body nav.adm-tabs.chips .chip i{transition:none}}
+/* le titre de la rubrique est déjà la tuile allumée ; les chiffres sont des lignes d'une même carte */
+@media (max-width:999px){@P body .adm-main>.adm-head{display:none}}
+@P body .dy-ico{box-shadow:none!important}
+@P body .adm-grid{grid-template-columns:minmax(0,1fr);gap:0;padding:4px 16px}
+@P body .adm-grid .adm-stat{min-height:52px;padding:8px 0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+@P body .adm-grid .adm-stat+.adm-stat{border-top:1px solid var(--n-line)!important}

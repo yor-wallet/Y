@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- OM Wallet texts (English). Generated from one table so the three languages always have the same keys. -->
+<!-- Amvora texts (English). Generated from one table so the three languages always have the same keys. -->
 <resources>
-    <string name="app_name" translatable="false">OM Wallet</string>
+    <string name="app_name" translatable="false">Amvora</string>
     <string name="back">Back</string>
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
@@ -54,7 +54,7 @@
     <string name="home_no_activity_b">Your deposits, withdrawals and sends will appear here.</string>
     <string name="home_no_holdings_t">No crypto yet</string>
     <string name="home_no_holdings_b">Your crypto balances appear here as soon as they are credited.</string>
-    <string name="promo_send_t">Send to an OM Wallet account</string>
+    <string name="promo_send_t">Send to an Amvora account</string>
     <string name="promo_send_b">With their e-mail address.</string>
     <string name="promo_send_cta">Send</string>
     <string name="promo_markets_t">Follow the markets</string>
@@ -134,7 +134,7 @@
     <string name="deposit_choose_network">Choose the network</string>
     <string name="deposit_warning">Send only %1$s on %2$s to this address. Another asset or network may be lost.</string>
     <string name="deposit_unavailable_t">Deposit address not available</string>
-    <string name="deposit_unavailable_b">OM Wallet does not yet have a custody address for %1$s on %2$s. No address is shown rather than one that would not receive your funds.</string>
+    <string name="deposit_unavailable_b">Amvora does not yet have a custody address for %1$s on %2$s. No address is shown rather than one that would not receive your funds.</string>
     <string name="deposit_address">Your %1$s address · %2$s</string>
     <string name="deposit_qr_desc">QR code of your %1$s deposit address on %2$s</string>
     <string name="withdraw_title">Withdraw</string>
@@ -171,19 +171,19 @@
     <string name="e_min">Below the minimum.</string>
     <string name="e_required">Required.</string>
     <string name="pin_title">Enter your code</string>
-    <string name="pin_sub">Your 6-digit OM Wallet code confirms this operation.</string>
+    <string name="pin_sub">Your 6-digit Amvora code confirms this operation.</string>
     <plurals name="pin_wrong">
         <item quantity="one">Wrong code. %1$d attempt left.</item>
         <item quantity="other">Wrong code. %1$d attempts left.</item>
     </plurals>
     <string name="pin_wrong_plain">Wrong code.</string>
     <string name="pin_locked">Too many attempts. Try again later.</string>
-    <string name="pin_none">Create your code first on the OM Wallet website (Account › Security).</string>
-    <string name="send_title">Send to OM Wallet</string>
+    <string name="pin_none">Create your code first on the Amvora website (Account › Security).</string>
+    <string name="send_title">Send to Amvora</string>
     <string name="send_email">Recipient’s e-mail</string>
     <string name="send_searching">Looking for the account…</string>
     <string name="send_found">Account found: %1$s</string>
-    <string name="send_not_found">No active OM Wallet account uses this e-mail.</string>
+    <string name="send_not_found">No active Amvora account uses this e-mail.</string>
     <string name="send_note">Note (optional)</string>
     <string name="send_review_title">Confirm the send</string>
     <string name="send_to">To</string>
@@ -234,13 +234,13 @@
     <string name="adm_confirm_q">Confirm %1$s?</string>
     <string name="adm_confirm_qb">The recipient is credited at once and receives one e-mail. This cannot be undone.</string>
     <string name="adm_trust_t">Trust Wallet (WalletConnect v2)</string>
-    <string name="adm_trust_b">Not connected in this version. Signing withdrawals with Trust Wallet needs a WalletConnect project ID and a reviewed signing flow, which are not built yet. Withdrawals are sent from the platform wallet, then the hash is recorded here. OM Wallet never stores a recovery phrase.</string>
+    <string name="adm_trust_b">Not connected in this version. Signing withdrawals with Trust Wallet needs a WalletConnect project ID and a reviewed signing flow, which are not built yet. Withdrawals are sent from the platform wallet, then the hash is recorded here. Amvora never stores a recovery phrase.</string>
     <string name="e_uncertain">No answer from the server. Check Activity before trying again: the same operation is never counted twice.</string>
     <string name="e_unknown">Something went wrong. Try again.</string>
     <string name="e_invalid_credentials">Incorrect e-mail or password.</string>
     <string name="e_email_not_confirmed">Confirm your e-mail address first (link sent at sign-up).</string>
     <string name="e_insufficient_balance">Insufficient available balance.</string>
-    <string name="e_recipient_not_found">No active OM Wallet account matches.</string>
+    <string name="e_recipient_not_found">No active Amvora account matches.</string>
     <string name="e_self_transfer">You cannot send to yourself.</string>
     <string name="e_unsupported_asset_network">This crypto is not available on this network.</string>
     <string name="e_pin_required">Confirm with your code.</string>
@@ -305,7 +305,7 @@
     <string name="tr_follow_v">In progress, then Confirmed</string>
     <string name="tr_src">Price source</string>
     <string name="tr_go">Swap</string>
-    <string name="tr_rule">The amount you pay is set aside until OM Wallet confirms. You receive exactly the amount shown.</string>
+    <string name="tr_rule">The amount you pay is set aside until Amvora confirms. You receive exactly the amount shown.</string>
     <string name="tr_review">Check your swap</string>
     <string name="tr_pay">You pay</string>
     <string name="tr_get">You receive</string>
@@ -371,14 +371,14 @@
     <string name="notif_channel">Transactions</string>
     <string name="notif_ok_title">Transaction confirmed</string>
     <string name="notif_ko_title">Transaction refused</string>
-    <string name="notif_private">Open OM Wallet to see it.</string>
+    <string name="notif_private">Open Amvora to see it.</string>
     <string name="notif_prompt_title">Stay informed</string>
     <string name="notif_enable">Turn on notifications</string>
     <string name="notif_later">Not now</string>
     <string name="loc_use">Use my location</string>
     <string name="loc_fail">Could not find your country. Choose it from the list.</string>
     <string name="lock_row">Lock with fingerprint or face</string>
-    <string name="lock_prompt">Unlock OM Wallet</string>
+    <string name="lock_prompt">Unlock Amvora</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_none">Lock unavailable.</string>
     <string name="adm_tab_topup">Credit</string>
@@ -397,4 +397,11 @@
     <string name="topup_e_tid">4 to 32 letters, digits, . _ -</string>
     <string name="topup_uncertain">No answer from the server. Press again: it will not be sent twice.</string>
     <string name="topup_refused">The server refused this transfer.</string>
+    <string name="nav_more">More</string>
+    <string name="acc_sec_manage">Management</string>
+    <string name="acc_sec_market">Markets</string>
+    <string name="acc_theme">Appearance</string>
+    <string name="theme_auto">Automatic</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

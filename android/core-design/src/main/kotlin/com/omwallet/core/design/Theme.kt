@@ -46,27 +46,27 @@ class OmPalette(
 )
 
 object OmPalettes {
-    /* the site's dark tokens (--n-bg #06051A, cards #121033, ink #9A8BFF, gain #34D9A0, loss #FF6B86) */
+    /* 15.7.0 — the site's blue palette (css/amvora-26.css, 20.1.1.64): dark --n-bg #050608, cards #10131A, ink #6FA8FF, gain #34D9A0, loss #FF6B86 */
     val Dark = OmPalette(
         dark = true,
-        surface = Color(0xFF06051A), surfaceLow = Color(0xFF0C0A26), card = Color(0xFF121033), track = Color(0xFF191746), high = Color(0xFF211F55), off = Color(0xFF2A2858),
-        accent = Color(0xFF9A8BFF), accentPressed = Color(0xFFC1B8FF), accentLight = Color(0xFFC1B8FF), fillHi = Color(0xFF6C5CFF), fillLo = Color(0xFF3F5BFF),
-        ink = Color(0xFFF5F4FF), inkSecondary = Color(0xFFA9A6D6), inkTertiary = Color(0xFF8A87BC),
+        surface = Color(0xFF050608), surfaceLow = Color(0xFF0A0C12), card = Color(0xFF10131A), track = Color(0xFF161A23), high = Color(0xFF1D2230), off = Color(0xFF232938),
+        accent = Color(0xFF6FA8FF), accentPressed = Color(0xFFA8CBFF), accentLight = Color(0xFFA8CBFF), fillHi = Color(0xFF2A6AF0), fillLo = Color(0xFF0B55E0),
+        ink = Color(0xFFF3F6FC), inkSecondary = Color(0xFF9AA6BC), inkTertiary = Color(0xFF8793AA),
         success = Color(0xFF34D9A0), warning = Color(0xFFFFB85C), error = Color(0xFFFF6B86),
-        edge = Color(0x14FFFFFF), edge2 = Color(0x24FFFFFF), accentSoft = Color(0x2E6C5CFF), accentSoft2 = Color(0x476C5CFF),
-        nav = Color(0xFF0D0B29), chipUp = Color(0x2634D9A0), chipDown = Color(0x26FF6B86), chipWarn = Color(0x26FFB85C),
-        glow = Color(0x5C6C5CFF), glowB = Color(0x382F7BFF), scrim = Color(0x99000000),
+        edge = Color(0x14FFFFFF), edge2 = Color(0x24FFFFFF), accentSoft = Color(0x2E2A6AF0), accentSoft2 = Color(0x472A6AF0),
+        nav = Color(0xFF0B0D14), chipUp = Color(0x2634D9A0), chipDown = Color(0x26FF6B86), chipWarn = Color(0x29FFB85C),
+        glow = Color(0x5C2A6AF0), glowB = Color(0x380B55E0), scrim = Color(0x99000000),
     )
-    /* the site's light tokens (--n-bg #F4F3FB, white cards, ink #4F3FE0, gain #04785A, loss #C7243B) */
+    /* light: --n-bg #EDF2FC, white cards, ink #1456D6, gain #04785A, loss #C7243B */
     val Light = OmPalette(
         dark = false,
-        surface = Color(0xFFF4F3FB), surfaceLow = Color(0xFFECEAF8), card = Color(0xFFFFFFFF), track = Color(0xFFEEECFB), high = Color(0xFFE6E3F8), off = Color(0xFFD9D6F0),
-        accent = Color(0xFF4F3FE0), accentPressed = Color(0xFF3A2DC4), accentLight = Color(0xFF3A2DC4), fillHi = Color(0xFF6C5CFF), fillLo = Color(0xFF3F5BFF),
-        ink = Color(0xFF14113A), inkSecondary = Color(0xFF5F5B8C), inkTertiary = Color(0xFF6F6B9E),
+        surface = Color(0xFFEDF2FC), surfaceLow = Color(0xFFE0E9F9), card = Color(0xFFFFFFFF), track = Color(0xFFF2F5FB), high = Color(0xFFE7ECF6), off = Color(0xFFDADAE2),
+        accent = Color(0xFF1456D6), accentPressed = Color(0xFF0B3FA8), accentLight = Color(0xFF0B3FA8), fillHi = Color(0xFF2A6AF0), fillLo = Color(0xFF0B55E0),
+        ink = Color(0xFF0F1A33), inkSecondary = Color(0xFF4C5B7A), inkTertiary = Color(0xFF5B6A89),
         success = Color(0xFF04785A), warning = Color(0xFFB07A00), error = Color(0xFFC7243B),
-        edge = Color(0x14141046), edge2 = Color(0x24141046), accentSoft = Color(0x1A4F3FE0), accentSoft2 = Color(0x2B4F3FE0),
-        nav = Color(0xFFFFFFFF), chipUp = Color(0x1A04785A), chipDown = Color(0x1AC7243B), chipWarn = Color(0x1AB07A00),
-        glow = Color(0x296C5CFF), glowB = Color(0x1A2F7BFF), scrim = Color(0x66100C3C),
+        edge = Color(0x140F1A33), edge2 = Color(0x240F1A33), accentSoft = Color(0x1A1456D6), accentSoft2 = Color(0x2B1456D6),
+        nav = Color(0xFFFFFFFF), chipUp = Color(0x1C04785A), chipDown = Color(0x1AC7243B), chipWarn = Color(0x29E0A014),
+        glow = Color(0x292A6AF0), glowB = Color(0x1A0B55E0), scrim = Color(0x61111113),
     )
 }
 
@@ -97,8 +97,8 @@ object OmColors {
     val Sheet: Color get() = palette.card
     val PageMid: Color get() = palette.surface
     val PageBottom: Color get() = palette.surface
-    val FillHi: Color get() = palette.fillHi                  // start of the primary gradient (#6C5CFF)
-    val FillLo: Color get() = palette.fillLo                  // end of the primary gradient (#3F5BFF)
+    val FillHi: Color get() = palette.fillHi                  // start of the primary gradient (#2A6AF0)
+    val FillLo: Color get() = palette.fillLo                  // end of the primary gradient (#0B55E0)
     val Fill: Color get() = palette.fillHi                    // a solid fill where a gradient is too much (dots, small marks)
     val GradTop: Color get() = palette.fillHi
     val GradMid: Color get() = lerp(palette.fillHi, palette.fillLo, 0.5f)
@@ -108,25 +108,25 @@ object OmColors {
     val Card: Color get() = palette.card
     val Track: Color get() = palette.track                    // field / segmented track / round buttons
     val High: Color get() = palette.high
-    val AccentSoft: Color get() = palette.accentSoft          // violet-tinted fill (secondary buttons, selected chips, icon tiles)
+    val AccentSoft: Color get() = palette.accentSoft          // blue-tinted fill (secondary buttons, selected chips, icon tiles)
     val AccentSoft2: Color get() = palette.accentSoft2        // stronger tint (the dock's active pill)
     val Header: Color get() = palette.surface
     val OnHeader: Color get() = palette.ink
-    val OnAccent: Color get() = Color.White                   // text and icons ON the violet-blue gradient (≥ 4.5:1 on both ends)
+    val OnAccent: Color get() = Color.White                   // text and icons ON the blue gradient (≥ 4.5:1 on both ends)
     val Nav: Color get() = palette.nav                        // the floating dock
     val ChipUp: Color get() = palette.chipUp                  // gain chip fill
     val ChipDown: Color get() = palette.chipDown              // loss chip fill
     val ChipWarn: Color get() = palette.chipWarn              // pending chip fill
-    val Glow: Color get() = palette.glow                      // the soft violet light behind the page top
+    val Glow: Color get() = palette.glow                      // the soft blue light behind the page top
     val GlowB: Color get() = palette.glowB
     val Scrim: Color get() = palette.scrim
 }
 
-/** The site's primary fill: violet (#6C5CFF) to blue (#3F5BFF) at 135° — buttons, the balance card, the active segment. Read at draw time, so it follows dark / light. */
+/** The site's primary fill: blue (#2A6AF0) to blue (#0B55E0) at 135° — buttons, the balance card, the active segment. Read at draw time, so it follows dark / light. */
 object OmBrush {
     val Primary: Brush get() = Brush.linearGradient(listOf(OmColors.FillHi, OmColors.FillLo))
-    /* the balance card of the site (same in dark and light): deep indigo at the top left, brighter violet at the bottom right; white text on it */
-    val Hero: Brush get() = Brush.linearGradient(listOf(Color(0xFF2B17C9), Color(0xFF4636DB), Color(0xFF5B49F0)))
+    /* the balance card of the site (same in dark and light): deep blue at the top left, brighter blue at the bottom right; white text on it */
+    val Hero: Brush get() = Brush.linearGradient(listOf(Color(0xFF0A3FB4), Color(0xFF1456D6), Color(0xFF2A6AF0)))
 }
 
 object OmRadius { val S = 14.dp; val M = 22.dp; val L = 28.dp; val XL = 34.dp }

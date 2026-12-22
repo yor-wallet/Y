@@ -79,9 +79,11 @@ Object.assign(TR.ar, {
    activité, reçu, compte, réglages…) gardent la zone d'où l'on vient ---------- */
 const OMZone = (() => {
   const CRYPTO_RE = /^(crypto|wallet|markets|exchange|asset|spot|networks|trade-review|trade-done|vault|send-internal(-review|-done)?)$/;
-  const MAIN_RE = /^(home|transfers|admin-transfer(-pick|-done)?|topup(-done)?|svc(-form)?|admin-bills)$/;
+  /* 20.1.1.65 — seuls les écrans communs aux deux zones (dépôt, retrait, reçu) gardent la zone d'où l'on vient ; tous les autres sont du menu
+     principal. Avant, Activité, Plus ou Profil ouverts depuis la crypto gardaient la barre crypto, sans aucun onglet allumé. */
+  const BOTH_RE = /^(deposit|withdraw(-.*)?|receipt|verify)$/;
   let zone = 'main';
-  const of = id => CRYPTO_RE.test(id) ? 'crypto' : (MAIN_RE.test(id) ? 'main' : zone);
+  const of = id => CRYPTO_RE.test(id) ? 'crypto' : (BOTH_RE.test(id) ? zone : 'main');
   return { of, set: id => (zone = of(id)), get: () => zone };
 })();
 

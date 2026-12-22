@@ -85,11 +85,10 @@ fun IosGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(GroupShape).background(IosColors.Group).border(1.dp, OmColors.Edge, GroupShape), content = content)
 }
 
-/** Section header (iOS: footnote, secondary, uppercase except in Arabic) — 32 dp from the screen edge, aligned with the rows' text. */
+/** Section header (15.7.0, as on the site: bold, secondary, never in capitals) — 32 dp from the screen edge, aligned with the rows' text. */
 @Composable
 fun IosSectionHeader(text: String, modifier: Modifier = Modifier) {
-    val arabic = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Text(if (arabic) text else text.uppercase(), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary,
+    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = OmColors.InkSecondary,
         modifier = modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 22.dp, bottom = 7.dp))
 }
 

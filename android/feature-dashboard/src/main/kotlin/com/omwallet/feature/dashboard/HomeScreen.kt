@@ -406,7 +406,7 @@ private fun CurrencyPill(cur: DisplayCurrency, onClick: () -> Unit) {
     SlidingSegments(
         listOf(DisplayCurrency.USD.name, DisplayCurrency.OMR.name), if (cur == DisplayCurrency.USD) 0 else 1, { onClick() },
         Modifier.semantics { contentDescription = desc + " " + cur.name },
-        track = Color(0x29FFFFFF), pill = androidx.compose.ui.graphics.SolidColor(Color.White), onPill = Color(0xFF2B17C9), off = Color(0xE6FFFFFF),
+        track = Color(0x29FFFFFF), pill = androidx.compose.ui.graphics.SolidColor(Color.White), onPill = Color(0xFF0A3FB4), off = Color(0xE6FFFFFF),
         style = MaterialTheme.typography.labelMedium, hPad = 10.dp, vPad = 4.dp,
     )
 }

@@ -1,3 +1,14 @@
+# 20.1.1.65 — Menus refaits, calculs plus rapides, application Android 15.7.0 (22/12/2026)
+
+- « Plus » : quatre raccourcis en haut, puis Gestion (administrateur), Mon argent, Compte et Aide ; une icône par ligne, jamais deux fois la même. Services rangés par famille (Factures, Afrique de l'Ouest, Nigeria, International, Cartes cadeaux).
+- Console d'administration : douze rubriques en grille régulière (icône + nom), chiffres en lignes ; la langue choisie seulement (avant : arabe et anglais mêlés) ; la remarque périmée sur les transferts est retirée.
+- La barre du bas allume toujours l'onglet dont dépend l'écran (Aide, À propos, Notifications, Services…) et reste la même dans Activité et Plus.
+- Vitesse (600 opérations, processeur ralenti 4 fois) : Activité 3,9 s → 0,55 s, accueil 1,8 s → 0,5 s, activité de l'administrateur 3,1 s → 0,53 s. L'historique se construit par tranches au défilement ; les formats de date et de nombre sont gardés en mémoire.
+- Corrigé : sans aucun cours de marché, l'actualisation affichait la seule part en monnaie classique comme « solde total » ; le total reste « — ».
+- Corrigé : e-mail et identifiant en chiffres latins en arabe, « قبل 7 ساعات », année affichée dans les dates d'une autre année.
+- `downloads/amvora.apk` = Android 15.7.0 (versionCode 150700, même clé de signature) : même organisation du menu, palette bleue du site, choix clair / sombre, historique plus léger, le nom Amvora partout. Corrigé : « Plus » touché depuis Activité ramène au menu.
+- Tests Android : 130. Non vérifié : téléphone réel.
+
 # 20.1.1.59 — Kit de logos : 14 pays et 41 services de plus pour les transferts (21/12/2026)
 
 - Le kit fourni par le propriétaire sert pour tout ce qui manquait : 14 pays (Nigeria, Afrique du Sud, Algérie, Kenya, Zimbabwe, Tanzanie, France, Allemagne, Royaume-Uni, Espagne, Italie, Pays-Bas, Belgique, États-Unis) et 41 banques / portefeuilles, avec drapeaux. Là où un logo officiel existait déjà, il est gardé.

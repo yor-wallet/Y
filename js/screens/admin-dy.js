@@ -65,7 +65,7 @@ Object.assign(TR.fr, { 'as.st.PENDING':'En attente', 'as.st.CONFIRMED':'Confirm�
 Object.assign(TR.ar, { 'as.st.PENDING':'قيد الانتظار', 'as.st.CONFIRMED':'تم التأكيد', 'as.st.REFUSED':'مرفوضة', 'as.st.CANCELLED':'ملغاة' });
 /* Admin Control is bilingual like the reference: Arabic first, English under it, whatever the language of the app */
 /* 20.1.1.8 : en arabe, l'arabe seul (demande du propriétaire : « traduction totale ») */
-const bi = k => '<b>' + escapeHtml(TR.ar[k] || k) + '</b>' + (LANG === 'ar' ? '' : '<small>' + escapeHtml(TR.en[k] || k) + '</small>');
+const bi = k => '<b>' + escapeHtml(t(k)) + '</b>';   /* 20.1.1.65 : la langue choisie, une seule fois (avant : arabe + anglais quelle que soit la langue) */
 
 const AdminDY = (() => {
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch(e){ return false; } };
@@ -319,7 +319,7 @@ const AdminDY = (() => {
     h.innerHTML =
       '<section class="adm-card adm-brand">' + omLogoHtml(120) + '<div class="adm-bt">' + escapeHtml(t('adm.ctl')) + '</div></section>' +
       '<section class="adm-card adm-status ' + (S.statsErr ? 'bad' : 'ok') + '"><span class="adm-chk">' + icon(S.statsErr ? 'close' : 'check', 28) + '</span><div class="adm-sl">' + bi('adm.status') + '</div>' +
-        '<div class="adm-pill" role="status">' + escapeHtml(TR.ar[S.statsErr ? 'adm.offline' : 'adm.online']) + '<small>' + escapeHtml(TR.en[S.statsErr ? 'adm.offline' : 'adm.online']) + '</small></div></section>';
+        '<div class="adm-pill" role="status">' + escapeHtml(t(S.statsErr ? 'adm.offline' : 'adm.online')) + '</div></section>';
   }
 
   /* ---------- actions (each one asks, the server decides) ---------- */
@@ -368,16 +368,14 @@ const AdminDY = (() => {
     if (!isAdmin()){ setTimeout(() => R.go('home', { reset: true }), 0); return ''; }
     const p = Runtime.profile || {}, me = [p.firstName, p.lastName].filter(Boolean).join(' ') || t('adm.role');
     const nav = (ic, k, attrs) => '<button type="button" class="adm-nav" ' + attrs + '><span class="adm-ni">' + icon(ic, 22) + '</span><span class="adm-nl">' + bi(k) + '</span></button>';
-    const tabs = [['dash', 'home', 'adm.dash'], ['txs', 'check', 'adm.txs'], ['svc', 'mobile', 'adm.svc'], ['kyc', 'shield', 'adm.kyc'], ['wdBank', 'bank', 'adm.wdBank'], ['wdCrypto', 'crypto', 'adm.wdCrypto'], ['users', 'user', 'adm.users'], ['sec', 'shield', 'adm.sec'], ['assets', 'network', 'adm.assets'], ['settings', 'settings', 'adm.settings'], ['logs', 'doc', 'adm.logs']];
+    const tabs = [['dash', 'home', 'adm.dash'], ['txs', 'check', 'adm.txs'], ['svc', 'mobile', 'adm.svc'], ['kyc', 'shield', 'adm.kyc'], ['wdBank', 'bank', 'adm.wdBank'], ['wdCrypto', 'crypto', 'adm.wdCrypto'], ['users', 'user', 'adm.users'], ['sec', 'lock', 'adm.sec'], ['assets', 'network', 'adm.assets'], ['settings', 'settings', 'adm.settings'], ['logs', 'doc', 'adm.logs']];
     return '<div class="adm"><header class="adm-top"><button class="hub-circ" data-action="back" aria-label="' + escapeHtml(t('ui.back')) + '">' + icon('back', 22) + '</button>' +
-        '<div class="adm-ttl"><h1>' + escapeHtml(TR.ar['dy.sub']) + '</h1><small>' + escapeHtml(TR.en['dy.sub']) + '</small></div>' +
-        '<div class="adm-me"><span class="px-ava" aria-hidden="true">' + escapeHtml(pxInitials(p)) + '</span><span class="adm-mt"><b>' + escapeHtml(me) + '</b><small>' + escapeHtml(LANG === 'ar' ? t('adm.role') : TR.en['adm.role']) + '</small></span></div></header>' +
-      '<nav class="adm-tabs chips" aria-label="Admin">' + tabs.map(x => '<button type="button" class="chip" data-adm="' + x[0] + '">' + escapeHtml(t(x[2])) + '</button>').join('') + '<button type="button" class="chip" data-nav="payouts">' + escapeHtml(t('adm.transfers')) + '</button></nav>' +
+        '<div class="adm-ttl"><h1>' + escapeHtml(t('dy.sub')) + '</h1></div>' +
+        '<div class="adm-me"><span class="px-ava" aria-hidden="true">' + escapeHtml(pxInitials(p)) + '</span><span class="adm-mt"><b>' + escapeHtml(me) + '</b></span></div></header>' +
+      '<nav class="adm-tabs chips" aria-label="Admin">' + tabs.map(x => '<button type="button" class="chip" data-adm="' + x[0] + '"><i aria-hidden="true">' + icon(x[1], 20) + '</i><span>' + escapeHtml(t(x[2])) + '</span></button>').join('') + '<button type="button" class="chip" data-nav="payouts"><i aria-hidden="true">' + icon('history', 20) + '</i><span>' + escapeHtml(t('adm.transfers')) + '</span></button></nav>' +
       '<aside class="adm-side">' + omLogoHtml(110) + tabs.map(x => nav(x[1], x[2], 'data-adm="' + x[0] + '"')).join('') + nav('history', 'adm.transfers', 'data-nav="payouts"') + nav('logout', 'adm.exit', 'data-nav="home"') + '</aside>' +
       '<main class="adm-main" id="adm-main" aria-live="polite"></main>' +
-      '<aside class="adm-right" id="adm-right"></aside>' +
-      '<section class="adm-card adm-notes"><span class="dy-ico">' + icon('info', 22) + '</span><div><b>' + escapeHtml(TR.ar['adm.note']) + ':</b><ul><li>' + escapeHtml(TR.ar['adm.n1']) + '</li><li>' + escapeHtml(TR.ar['adm.n2']) + '</li></ul></div>' +
-        '<div class="adm-en"><b>' + escapeHtml(TR.en['adm.note']) + ':</b><ul><li>' + escapeHtml(TR.en['adm.n1']) + '</li><li>' + escapeHtml(TR.en['adm.n2']) + '</li></ul></div></section></div>';
+      '<aside class="adm-right" id="adm-right"></aside></div>';
   }
   function bind(el){
     paint(); paintSide(); loadStats(); loadTab(S.tab, true);

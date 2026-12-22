@@ -54,8 +54,8 @@ fun BrandHero(modifier: Modifier = Modifier, variant: Int = 0) {
     HeroArt(modifier, variant, { float }, { breathe }, desc)
 }
 
-private val HeroBase = Color(0xFF080720)
-private val HeroChip = Color(0xFF0D0C2E)
+private val HeroBase = Color(0xFF070A12)
+private val HeroChip = Color(0xFF10172A)
 
 @Composable
 private fun HeroArt(modifier: Modifier, variant: Int, float: () -> Float, breathe: () -> Float, desc: String) {
@@ -65,7 +65,7 @@ private fun HeroArt(modifier: Modifier, variant: Int, float: () -> Float, breath
             .drawBehind {
                 val c = Offset(size.width / 2f, size.height / 2f)
                 val m = minOf(size.width, size.height)
-                drawCircle(Brush.radialGradient(listOf(Color(0x8C5B49F0), Color(0x2E3F34D8), Color.Transparent), center = c, radius = m * 0.68f), radius = m * 0.68f, center = c)
+                drawCircle(Brush.radialGradient(listOf(Color(0x8C2A6AF0), Color(0x2E0B55E0), Color.Transparent), center = c, radius = m * 0.68f), radius = m * 0.68f, center = c)
                 val s = 1f + 0.03f * breathe()
                 drawCircle(Color(0x1AFFFFFF), radius = m * 0.30f * s, center = c, style = Stroke(1.dp.toPx()))
                 drawCircle(Color(0x12FFFFFF), radius = m * 0.46f * s, center = c, style = Stroke(1.dp.toPx()))

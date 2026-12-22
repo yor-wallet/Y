@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -79,8 +80,23 @@ import com.omwallet.core.ui.R
 import com.omwallet.core.ui.omGraph
 import kotlinx.coroutines.launch
 
+class MoreActions(val deposit: () -> Unit, val withdraw: () -> Unit, val send: () -> Unit, val activity: () -> Unit, val spot: () -> Unit, val admin: () -> Unit)
+
+/* one of the four shortcuts at the top of « More »: a full-colour disc and its name; the disc springs under the finger */
 @Composable
-fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: PaddingValues) {
+private fun androidx.compose.foundation.layout.RowScope.Shortcut(icon: Int, label: String, tag: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier.weight(1f).clip(shape).background(OmColors.Card).border(1.dp, OmColors.Edge, shape).testTag(tag).pressable(role = Role.Button, onClick = onClick).padding(vertical = 14.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(44.dp).clip(CircleShape).background(OmBrush.Primary), contentAlignment = Alignment.Center) { OmIcon(icon, null, tint = OmColors.OnAccent, size = 22.dp) }
+        Text(label, style = MaterialTheme.typography.labelMedium, color = OmColors.Ink, maxLines = 1)
+    }
+}
+
+@Composable
+fun AccountScreen(isAdmin: Boolean, actions: MoreActions, contentPadding: PaddingValues) {
     val g = omGraph()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -88,6 +104,7 @@ fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: Padding
     val prefs by g.prefs.prefs.collectAsStateWithLifecycle(UserPrefs())
     val profile = (auth as? AuthState.SignedIn)?.profile
     var languages by remember { mutableStateOf(false) }
+    var themes by remember { mutableStateOf(false) }
     var cache by remember { mutableLongStateOf(-1L) }
     var cleared by remember { mutableStateOf(false) }
     LaunchedEffect(cleared) { cache = g.cache.sizeBytes() }
@@ -97,8 +114,8 @@ fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: Padding
        lists under small-caps headings (a soft-violet tile per row, a thin chevron, a hairline between rows, an iOS switch) and « Log out » as a red row.
        Every row keeps its existing action. */
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
-        item { IosLargeTitle(stringResource(R.string.account_title), Modifier.statusBarsPadding().padding(top = 10.dp, bottom = 14.dp)) }
+    LazyColumn(Modifier.fillMaxSize().testTag("more_list"), contentPadding = contentPadding) {
+        item { IosLargeTitle(stringResource(R.string.nav_more), Modifier.statusBarsPadding().padding(top = 10.dp, bottom = 14.dp)) }
         item {
             IosGroup {
                 Row(Modifier.fillMaxWidth().heightIn(min = 96.dp).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -126,19 +143,31 @@ fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: Padding
                 }
             }
         }
-        if (isAdmin) {
-            item { IosGap() }
-            item { IosGroup { IosRow(stringResource(R.string.acc_admin), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, onClick = onAdmin) } }
+        item {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Shortcut(OmIcons.Deposit, stringResource(R.string.action_deposit), "more_deposit", actions.deposit)
+                Shortcut(OmIcons.Withdraw, stringResource(R.string.action_withdraw), "more_withdraw", actions.withdraw)
+                Shortcut(OmIcons.Send, stringResource(R.string.action_send), "more_send", actions.send)
+                Shortcut(OmIcons.Activity, stringResource(R.string.nav_activity), "more_activity", actions.activity)
+            }
         }
+        if (isAdmin) {
+            item { IosSectionHeader(stringResource(R.string.acc_sec_manage)) }
+            item { IosGroup { IosRow(stringResource(R.string.acc_admin), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, onClick = actions.admin) } }
+        }
+        item { IosSectionHeader(stringResource(R.string.acc_sec_market)) }
+        item { IosGroup { IosRow(stringResource(R.string.nav_spot), Modifier.testTag("more_spot"), icon = OmIcons.Trend, chevron = true, onClick = actions.spot) } }
         item { IosSectionHeader(stringResource(R.string.acc_sec_prefs)) }
         item {
             IosGroup {
                 IosRow(stringResource(R.string.acc_language), icon = OmIcons.Globe, tile = IosColors.Gray, chevron = true,
                     value = when (lang) { "ar" -> "العربية"; "fr" -> "Français"; "en" -> "English"; else -> stringResource(R.string.lang_system) }) { languages = true }
+                IosRow(stringResource(R.string.acc_theme), Modifier.testTag("more_theme"), icon = OmIcons.Contrast, chevron = true, divider = true,
+                    value = stringResource(when (AppPrefs.theme(ctx)) { "light" -> R.string.theme_light; "dark" -> R.string.theme_dark; else -> R.string.theme_auto })) { themes = true }
                 IosRow(stringResource(R.string.acc_currency), icon = OmIcons.Coin, tile = IosColors.Yellow, value = prefs.currency.name, chevron = true, divider = true) {
                     scope.launch { g.prefs.setCurrency(if (prefs.currency == DisplayCurrency.USD) DisplayCurrency.OMR else DisplayCurrency.USD) }
                 }
-                IosRow(stringResource(R.string.acc_hide), icon = OmIcons.Eye, tile = IosColors.Red, divider = true,
+                IosRow(stringResource(R.string.acc_hide), icon = OmIcons.Eye, divider = true,
                     checked = prefs.hideBalance, onCheckedChange = { v -> scope.launch { g.prefs.setHidden(v) } })
             }
         }
@@ -177,6 +206,17 @@ fun AccountScreen(isAdmin: Boolean, onAdmin: () -> Unit, contentPadding: Padding
                 IosRow(label, divider = i > 0, trailing = { if (on) OmIcon(OmIcons.Check, selectedLabel, tint = OmColors.Blue600, size = 20.dp) }) {
                     languages = false
                     AppCompatDelegate.setApplicationLocales(if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag))
+                }
+            }
+        }
+    }
+
+    if (themes) OmSheet(stringResource(R.string.acc_theme), { themes = false }) {
+        val selectedLabel = stringResource(R.string.acc_selected)
+        Column(Modifier.clip(RoundedCornerShape(22.dp)).background(IosColors.Group)) {
+            listOf("auto" to R.string.theme_auto, "light" to R.string.theme_light, "dark" to R.string.theme_dark).forEachIndexed { i, (key, label) ->
+                IosRow(stringResource(label), divider = i > 0, trailing = { if (AppPrefs.theme(ctx) == key) OmIcon(OmIcons.Check, selectedLabel, tint = OmColors.Blue600, size = 20.dp) }) {
+                    themes = false; AppPrefs.setTheme(ctx, key)
                 }
             }
         }

@@ -94,8 +94,13 @@ Object.assign(TR.ar, { 'dyt.coin.BTC':'بيتكوين', 'dyt.coin.ETH':'إيثر
   };
   const wrap = (C) => { const W = function(l, o){ return new C(fix(l), o); }; W.prototype = C.prototype; W.supportedLocalesOf = C.supportedLocalesOf; return W; };
   try { Intl.DateTimeFormat = wrap(Intl.DateTimeFormat); Intl.NumberFormat = wrap(Intl.NumberFormat); } catch (e) {}
-  ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString'].forEach(m => { const o = Date.prototype[m]; Date.prototype[m] = function(l, op){ return o.call(this, fix(l), op); }; });
-  const n = Number.prototype.toLocaleString; Number.prototype.toLocaleString = function(l, op){ return n.call(this, fix(l), op); };
+  /* 20.1.1.65 — vitesse : le navigateur refaisait un formateur complet à CHAQUE date ou montant (0,1 à 0,4 ms pièce, des centaines par liste).
+     Un formateur par langue + options est gardé et réutilisé ; le texte produit est le même. Date sans jour ni heure demandés : fonction d'origine. */
+  const memo = new Map(), get = (C, l, op) => { const L = fix(l), k = C.name + '|' + L + '|' + (op ? JSON.stringify(op) : ''); let f = memo.get(k); if (!f) { if (memo.size > 200) memo.clear(); f = new C(L, op); memo.set(k, f); } return f; };
+  const DATE = ['weekday', 'year', 'month', 'day'], TIME = ['hour', 'minute', 'second'], DTF = Intl.DateTimeFormat.prototype.constructor, NF = Intl.NumberFormat.prototype.constructor;
+  [['toLocaleString', DATE.concat(TIME)], ['toLocaleDateString', DATE], ['toLocaleTimeString', TIME]].forEach(([m, need]) => { const o = Date.prototype[m];
+    Date.prototype[m] = function(l, op){ return op && !isNaN(this) && need.some(k => op[k] !== undefined) ? get(DTF, l, op).format(this) : o.call(this, fix(l), op); }; });
+  Number.prototype.toLocaleString = function(l, op){ return get(NF, l, op).format(this); };
 })();
 /* 4. the terms sentence with its two underlined parts, as on the board (03). The legal pages are not published yet: the parts are underlined text, not links. */
 Object.assign(TR.fr, { 'dyt.termsA':'J’accepte les ', 'dyt.termsT':'conditions d’utilisation', 'dyt.termsB':' et la ', 'dyt.termsP':'politique de confidentialité', 'dyt.termsC':'.' });

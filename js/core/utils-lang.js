@@ -93,13 +93,15 @@ function maskName(s){
 /* noms écrits par le serveur dans un texte (« 12.000 OMR → NOM · RÉF ») */
 function maskNamesIn(text){ return String(text == null ? '' : text).replace(/(\u2192\s*)([^\u00b7\n]+?)(\s*\u00b7|\s*$)/g, (m, a, b, c) => a + maskName(b) + c); }
 function escapeHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+/* arabe : 1 = le mot seul, 2 = duel, 3 à 10 = pluriel, 11 et plus = singulier */
+function agoAr(n, one, two, few){ return 'قبل ' + (n === 1 ? one : n === 2 ? two : n + ' ' + (n <= 10 ? few : one)); }
 function timeAgo(ts){
   const d = Date.now() - ts;
   if (d < 60000) return LANG === 'en' ? 'Just now' : LANG === 'ar' ? 'الآن' : 'À l\'instant';
   const m = Math.floor(d / 60000);
-  if (m < 60) return m + ' min';
+  if (m < 60) return LANG === 'ar' ? agoAr(m, 'دقيقة', 'دقيقتين', 'دقائق') : m + ' min';
   const h = Math.floor(m / 60);
-  if (h < 24) return h + ' h';
+  if (h < 24) return LANG === 'ar' ? agoAr(h, 'ساعة', 'ساعتين', 'ساعات') : h + ' h';
   return new Date(ts).toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG === 'ar' ? 'ar-EG' : 'fr-FR', { day:'2-digit', month:'short' });
 }
 function fmtDate(ts){ return new Date(ts).toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG === 'ar' ? 'ar-EG' : 'fr-FR', { day:'2-digit', month:'short', year:'numeric' }); }

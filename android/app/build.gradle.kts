@@ -16,8 +16,8 @@ android {
         applicationId = "com.omwallet.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 150600
-        versionName = "15.6.0"
+        versionCode = 150700
+        versionName = "15.7.0"
         /* Google sign-in: the « Web application » OAuth client ID of the Google Cloud project (also enabled in Supabase > Authentication > Google). Empty = the Google button is not shown. Never a secret. */
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${(findProperty("googleWebClientId") as String?) ?: System.getenv("GOOGLE_WEB_CLIENT_ID") ?: ""}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

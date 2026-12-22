@@ -85,16 +85,23 @@ import com.omwallet.feature.send.SendScreen
 import com.omwallet.feature.withdraw.WithdrawScreen
 
 enum class Tab(val route: String, val label: Int, val icon: Int) {
-    /* 14.5 main menu (owner's request): Home · Markets · Spot · Swap · Assets. Activity and Account stay one tap away on the home header. */
-    /* 14.7.0 (owner's reference image): Home · Markets · Swap (raised circle in the middle) · Wallet (the assets page) · Spot */
+    /* 15.7.0: Home · Markets · Swap · Wallet · More — the bar always shows where one is. Spot is a page of Markets, opened from « More »
+       (as on the site); Activity and everything about the account live in « More ». */
     Home("home", R.string.nav_home, OmIcons.Home), Markets("markets", R.string.nav_markets, OmIcons.Chart),
-    Swap("swap", R.string.nav_swap, OmIcons.Swap), Assets("assets", R.string.nav_wallet, OmIcons.Wallet), Spot("spot", R.string.nav_spot, OmIcons.Trend),
+    Swap("swap", R.string.nav_swap, OmIcons.Swap), Assets("assets", R.string.nav_wallet, OmIcons.Wallet), More("account", R.string.nav_more, OmIcons.More),
+}
+private const val SPOT = "spot"
+
+/* the tab lit for a route: a page without a tab of its own lights the one it belongs to */
+internal fun tabOf(route: String?): Tab? = when (route) {
+    "activity" -> Tab.More
+    "spot" -> Tab.Markets
+    else -> Tab.entries.firstOrNull { it.route == route }
 }
 private const val ACTIVITY = "activity"
-private const val ACCOUNT = "account"
 
 /* 15.6.0 — which way the main menu moves: +1 when the new tab sits after the old one in the bar, -1 before it, 0 when either is not a tab
-   (Activity, Account, a detail page) or when nothing changes. The tab screens slide a little that way, so the bar and the page tell the same story. */
+   (Activity, Spot, a detail page) or when nothing changes. The tab screens slide a little that way, so the bar and the page tell the same story. */
 internal fun tabDirection(from: String?, to: String?): Int {
     val a = Tab.entries.indexOfFirst { it.route == from }
     val b = Tab.entries.indexOfFirst { it.route == to }
@@ -135,8 +142,12 @@ fun OmRoot() {
 
 private fun NavHostController.tab(route: String) = navigate(route) {
     popUpTo(graph.findStartDestination().id) { saveState = true }
-    launchSingleTop = true; restoreState = true
+    launchSingleTop = true; restoreState = route != Tab.More.route
 }
+
+/* a tap on the bar: back to the tab's own page when it is under the current one (Activity over « More »), otherwise to the tab. « More » always opens on its list,
+   never on the page that was left open above it. */
+private fun NavHostController.openTab(t: Tab) { if (!popBackStack(t.route, inclusive = false)) tab(t.route) }
 
 /* every destination paints its own opaque background (15.6.0): a page that slides over another one hides it instead of showing it through */
 private fun NavGraphBuilder.page(route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable (NavBackStackEntry) -> Unit) =
@@ -147,7 +158,7 @@ fun MainNav(isAdmin: Boolean) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val current = Tab.entries.firstOrNull { it.route == route }
+    val current = tabOf(route)
     val pad = PaddingValues(bottom = 112.dp)
     /* the side a page enters from: the end of the reading direction */
     val end = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
@@ -194,15 +205,18 @@ fun MainNav(isAdmin: Boolean) {
                 HomeScreen(HomeActions(
                     deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
                     markets = { nav.tab(Tab.Markets.route) }, send = { nav.navigate("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
-                    account = { nav.tab(ACCOUNT) }, swap = { nav.tab(Tab.Swap.route) },
+                    account = { nav.tab(Tab.More.route) }, swap = { nav.tab(Tab.Swap.route) },
                 ), pad)
             }
             page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, contentPadding = pad) }
             page(Tab.Markets.route) { MarketsScreen(onAsset = { nav.navigate("asset/$it") }, contentPadding = pad) }
-            page(Tab.Spot.route) { com.omwallet.feature.markets.SpotScreen(pad) }
+            page(SPOT) { com.omwallet.feature.markets.SpotScreen(pad) }
             page(Tab.Swap.route) { com.omwallet.feature.markets.SwapScreen(pad) }
             page(ACTIVITY) { ActivityScreen(pad) }
-            page(ACCOUNT) { AccountScreen(isAdmin, onAdmin = { nav.navigate("admin") }, contentPadding = pad) }
+            page(Tab.More.route) {
+                AccountScreen(isAdmin, MoreActions(deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, send = { nav.navigate("send") },
+                    activity = { nav.navigate(ACTIVITY) }, spot = { nav.navigate(SPOT) }, admin = { nav.navigate("admin") }), contentPadding = pad)
+            }
             page("asset/{sym}", listOf(navArgument("sym") { type = NavType.StringType })) { e ->
                 val sym = e.arguments?.getString("sym").orEmpty()
                 AssetDetailScreen(sym, onBack = { nav.popBackStack() }, onDeposit = { nav.navigate("deposit?asset=$it") }, onWithdraw = { nav.navigate("withdraw?asset=$it") }, onSend = { nav.navigate("send?asset=$it") })
@@ -219,13 +233,12 @@ fun MainNav(isAdmin: Boolean) {
             /* the admin destination exists only for a server-confirmed administrator */
             if (isAdmin) page("admin") { AdminScreen(onBack = { nav.popBackStack() }) }
         }
-        /* the bar stays on Activity and Account too (no tab highlighted there), so the main menu is always one tap away */
-        if (current != null || route == ACTIVITY || route == ACCOUNT) BottomBar(current) { nav.tab(it.route) }
+        if (current != null) BottomBar(current) { nav.openTab(it) }
     }
 }
 
 /* Bottom bar — 15.5.0, same as the site: a floating capsule dock (flat, 1 dp hairline, no shadow) with the five destinations
-   Home · Markets · Swap · Wallet · Spot; a translucent lens glides (spring) under the active item, whose icon lifts and whose label turns bold.
+   Home · Markets · Swap · Wallet · More; a translucent lens glides (spring) under the active item, whose icon lifts and whose label turns bold.
    Same destinations, same test tags and the same navigation as before: appearance only. */
 @Composable
 fun androidx.compose.foundation.layout.BoxScope.BottomBar(current: Tab?, onTab: (Tab) -> Unit) {

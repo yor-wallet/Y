@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +23,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -73,6 +80,9 @@ fun ActivityScreen(contentPadding: PaddingValues) {
     LaunchedEffect(Unit) { vm.refresh() }
     val w = s.wallet
     val today = LocalDate.now()
+    /* 15.7.0 — speed: sorted and grouped once per change of the list (it was redone at every redraw), and each operation is its own lazy item, so only
+       the rows on screen are built (a day with a hundred operations used to be built whole) */
+    val days = remember(w.transactions) { groupByDay(w.transactions) }
     val fmt = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL) }
 
     /* 14.5.3: the spinner answers a pull only. The automatic refresh on opening (and every 20 s) is silent: the « updated … »
@@ -95,7 +105,7 @@ fun ActivityScreen(contentPadding: PaddingValues) {
             }
             if (w.loading && w.syncedAt == 0L) item { SkeletonRows(6, Modifier.padding(horizontal = 20.dp)) }
             else if (w.transactions.isEmpty()) item { EmptyState(stringResource(R.string.home_no_activity_t), stringResource(R.string.home_no_activity_b), Modifier.padding(16.dp)) }
-            groupByDay(w.transactions).forEach { (day, txs) ->
+            days.forEach { (day, txs) ->
                 item(key = "d-$day") {
                     Text(
                         when (day) { today -> stringResource(R.string.today); today.minusDays(1) -> stringResource(R.string.yesterday); else -> day.format(fmt) },
@@ -103,8 +113,8 @@ fun ActivityScreen(contentPadding: PaddingValues) {
                     )
                 }
                 /* the operations of a day sit in one glass card (home / history references) */
-                item(key = "c-$day") {
-                    com.omwallet.core.design.GlassCard(Modifier.padding(horizontal = 16.dp), padding = 10.dp) { txs.forEach { t -> TxItem(t, s.hidden, { detail = t }) } }
+                itemsIndexed(txs, key = { _, t -> "t-" + t.id }, contentType = { _, _ -> "tx" }) { i, t ->
+                    TxItem(t, s.hidden, { detail = t }, Modifier.padding(horizontal = 16.dp).cardSlice(first = i == 0, last = i == txs.lastIndex).padding(horizontal = 12.dp))
                 }
             }
             /* CFA history: kept unchanged on the server, shown read-only — never converted, never counted in a crypto balance */
@@ -121,3 +131,15 @@ fun ActivityScreen(contentPadding: PaddingValues) {
     }
     detail?.let { TxDetailSheet(it, s.hidden) { detail = null } }
 }
+
+/** One row of a card whose rows are separate lazy items: the first row carries the top corners, the last the bottom ones; the 1 dp edge runs round the whole card. */
+internal fun Modifier.cardSlice(first: Boolean, last: Boolean): Modifier = this.then(Modifier.drawBehind {
+    val r = com.omwallet.core.design.OmRadius.M.toPx(); val w = 1.dp.toPx()
+    /* the shape is drawn taller than the row on the sides where the card goes on, and cut to the row */
+    val top = if (first) 0f else -2 * r; val bottom = size.height + if (last) 0f else 2 * r
+    clipRect {
+        drawRoundRect(OmColors.Card, Offset(0f, top), Size(size.width, bottom - top), CornerRadius(r))
+        drawRoundRect(OmColors.Edge, Offset(w / 2, top + w / 2), Size(size.width - w, bottom - top - w), CornerRadius(r - w / 2), style = Stroke(w))
+        if (!first) drawLine(OmColors.Edge, Offset(64.dp.toPx(), 0f), Offset(size.width, 0f), w)
+    }
+})

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- OM Wallet texts (العربية). Generated from one table so the three languages always have the same keys. -->
+<!-- Amvora texts (العربية). Generated from one table so the three languages always have the same keys. -->
 <resources>
     <string name="back">رجوع</string>
     <string name="cancel">إلغاء</string>
@@ -53,7 +53,7 @@
     <string name="home_no_activity_b">ستظهر هنا إيداعاتك وسحوباتك وعمليات الإرسال.</string>
     <string name="home_no_holdings_t">لا توجد عملات رقمية بعد</string>
     <string name="home_no_holdings_b">تظهر أرصدتك هنا فور إضافتها.</string>
-    <string name="promo_send_t">أرسل إلى حساب OM Wallet</string>
+    <string name="promo_send_t">أرسل إلى حساب Amvora</string>
     <string name="promo_send_b">ببريده الإلكتروني.</string>
     <string name="promo_send_cta">إرسال</string>
     <string name="promo_markets_t">تابع الأسواق</string>
@@ -133,7 +133,7 @@
     <string name="deposit_choose_network">اختر الشبكة</string>
     <string name="deposit_warning">أرسل %1$s فقط على شبكة %2$s إلى هذا العنوان. قد يضيع أي أصل أو شبكة أخرى.</string>
     <string name="deposit_unavailable_t">عنوان الإيداع غير متاح</string>
-    <string name="deposit_unavailable_b">لا يملك OM Wallet بعد عنوان حفظ لـ %1$s على %2$s. لا نعرض أي عنوان بدلًا من عنوان لن يستقبل أموالك.</string>
+    <string name="deposit_unavailable_b">لا يملك Amvora بعد عنوان حفظ لـ %1$s على %2$s. لا نعرض أي عنوان بدلًا من عنوان لن يستقبل أموالك.</string>
     <string name="deposit_address">عنوان %1$s الخاص بك · %2$s</string>
     <string name="deposit_qr_desc">رمز QR لعنوان إيداع %1$s على شبكة %2$s</string>
     <string name="withdraw_title">سحب</string>
@@ -170,7 +170,7 @@
     <string name="e_min">أقل من الحد الأدنى.</string>
     <string name="e_required">مطلوب.</string>
     <string name="pin_title">أدخل رمزك</string>
-    <string name="pin_sub">رمز OM Wallet المكوّن من 6 أرقام يؤكد هذه العملية.</string>
+    <string name="pin_sub">رمز Amvora المكوّن من 6 أرقام يؤكد هذه العملية.</string>
     <plurals name="pin_wrong">
         <item quantity="zero">رمز غير صحيح. لم تتبقَّ أي محاولة.</item>
         <item quantity="one">رمز غير صحيح. تبقّت محاولة واحدة.</item>
@@ -181,12 +181,12 @@
     </plurals>
     <string name="pin_wrong_plain">رمز غير صحيح.</string>
     <string name="pin_locked">محاولات كثيرة. حاول لاحقًا.</string>
-    <string name="pin_none">أنشئ رمزك أولًا على موقع OM Wallet (الحساب › الأمان).</string>
-    <string name="send_title">إرسال إلى OM Wallet</string>
+    <string name="pin_none">أنشئ رمزك أولًا على موقع Amvora (الحساب › الأمان).</string>
+    <string name="send_title">إرسال إلى Amvora</string>
     <string name="send_email">بريد المستلم</string>
     <string name="send_searching">جارٍ البحث عن الحساب…</string>
     <string name="send_found">تم العثور على الحساب: %1$s</string>
-    <string name="send_not_found">لا يوجد حساب OM Wallet نشط بهذا البريد.</string>
+    <string name="send_not_found">لا يوجد حساب Amvora نشط بهذا البريد.</string>
     <string name="send_note">ملاحظة (اختيارية)</string>
     <string name="send_review_title">تأكيد الإرسال</string>
     <string name="send_to">إلى</string>
@@ -237,13 +237,13 @@
     <string name="adm_confirm_q">تأكيد %1$s؟</string>
     <string name="adm_confirm_qb">يُضاف المبلغ إلى المستلم فورًا ويتلقى رسالة بريد واحدة. لا يمكن التراجع.</string>
     <string name="adm_trust_t">Trust Wallet (WalletConnect v2)</string>
-    <string name="adm_trust_b">غير متصل في هذا الإصدار. يتطلب توقيع السحوبات عبر Trust Wallet معرّف مشروع WalletConnect ومسار توقيع مُراجَع، ولم يُنجزا بعد. تُرسل السحوبات من محفظة المنصة ثم يُسجَّل الهاش هنا. لا يخزّن OM Wallet عبارة الاسترداد أبدًا.</string>
+    <string name="adm_trust_b">غير متصل في هذا الإصدار. يتطلب توقيع السحوبات عبر Trust Wallet معرّف مشروع WalletConnect ومسار توقيع مُراجَع، ولم يُنجزا بعد. تُرسل السحوبات من محفظة المنصة ثم يُسجَّل الهاش هنا. لا يخزّن Amvora عبارة الاسترداد أبدًا.</string>
     <string name="e_uncertain">لا يوجد رد من الخادم. تحقق من النشاط قبل إعادة المحاولة: لا تُحتسب العملية نفسها مرتين أبدًا.</string>
     <string name="e_unknown">حدث خطأ. حاول مجددًا.</string>
     <string name="e_invalid_credentials">البريد أو كلمة المرور غير صحيحة.</string>
     <string name="e_email_not_confirmed">أكّد بريدك الإلكتروني أولًا (الرابط أُرسل عند التسجيل).</string>
     <string name="e_insufficient_balance">الرصيد المتاح غير كافٍ.</string>
-    <string name="e_recipient_not_found">لا يوجد حساب OM Wallet نشط مطابق.</string>
+    <string name="e_recipient_not_found">لا يوجد حساب Amvora نشط مطابق.</string>
     <string name="e_self_transfer">لا يمكنك الإرسال إلى نفسك.</string>
     <string name="e_unsupported_asset_network">هذه العملة غير متاحة على هذه الشبكة.</string>
     <string name="e_pin_required">أكّد برمزك.</string>
@@ -308,7 +308,7 @@
     <string name="tr_follow_v">قيد التنفيذ، ثم مؤكَّد</string>
     <string name="tr_src">مصدر السعر</string>
     <string name="tr_go">تبديل</string>
-    <string name="tr_rule">يُحجز المبلغ المدفوع حتى يؤكده OM Wallet. تستلم بالضبط المبلغ المعروض.</string>
+    <string name="tr_rule">يُحجز المبلغ المدفوع حتى يؤكده Amvora. تستلم بالضبط المبلغ المعروض.</string>
     <string name="tr_review">راجع عملية التبديل</string>
     <string name="tr_pay">تدفع</string>
     <string name="tr_get">تستلم</string>
@@ -374,14 +374,14 @@
     <string name="notif_channel">المعاملات</string>
     <string name="notif_ok_title">تم تأكيد المعاملة</string>
     <string name="notif_ko_title">تم رفض المعاملة</string>
-    <string name="notif_private">افتح OM Wallet لعرضها.</string>
+    <string name="notif_private">افتح Amvora لعرضها.</string>
     <string name="notif_prompt_title">ابقَ على اطلاع</string>
     <string name="notif_enable">تفعيل الإشعارات</string>
     <string name="notif_later">ليس الآن</string>
     <string name="loc_use">استخدام موقعي</string>
     <string name="loc_fail">تعذّر تحديد بلدك. اختره من القائمة.</string>
     <string name="lock_row">القفل بالبصمة أو الوجه</string>
-    <string name="lock_prompt">فتح قفل OM Wallet</string>
+    <string name="lock_prompt">فتح قفل Amvora</string>
     <string name="lock_unlock">فتح القفل</string>
     <string name="lock_none">القفل غير متاح.</string>
     <string name="adm_tab_topup">الرصيد</string>
@@ -400,4 +400,11 @@
     <string name="topup_e_tid">من 4 إلى 32 حرفًا أو رقمًا أو . _ -</string>
     <string name="topup_uncertain">لا استجابة من الخادم. اضغط مرة أخرى: لن يُرسل مرتين.</string>
     <string name="topup_refused">رفض الخادم هذا التحويل.</string>
+    <string name="nav_more">المزيد</string>
+    <string name="acc_sec_manage">الإدارة</string>
+    <string name="acc_sec_market">الأسواق</string>
+    <string name="acc_theme">المظهر</string>
+    <string name="theme_auto">تلقائي</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
 </resources>

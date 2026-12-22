@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         setContent {
-            OmTheme {
+            OmTheme(darkTheme = AppPrefs.forcedDark(this)) {
                 val dark = com.omwallet.core.design.OmColors.IsDark
                 androidx.compose.runtime.SideEffect {
                     val bars = androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)

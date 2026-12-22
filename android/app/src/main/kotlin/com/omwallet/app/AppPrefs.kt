@@ -9,4 +9,10 @@ object AppPrefs {
     fun markNotifyAsked(c: Context) = sp(c).edit().putBoolean("notify_asked", true).apply()
     fun lockOn(c: Context) = sp(c).getBoolean("lock", false)
     fun setLock(c: Context, v: Boolean) = sp(c).edit().putBoolean("lock", v).apply()
+
+    /* 15.7.0 — appearance: "auto" (the phone's setting), "light" or "dark". A snapshot state, so the whole app is redrawn at once. */
+    private val themeState = androidx.compose.runtime.mutableStateOf<String?>(null)
+    fun theme(c: Context): String = themeState.value ?: (sp(c).getString("theme", "auto") ?: "auto")
+    fun setTheme(c: Context, v: String) { sp(c).edit().putString("theme", v).apply(); themeState.value = v }
+    fun forcedDark(c: Context): Boolean? = when (theme(c)) { "dark" -> true; "light" -> false; else -> null }
 }

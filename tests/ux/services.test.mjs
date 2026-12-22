@@ -59,16 +59,15 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
   await ok('« Voir tout » ouvre l’écran Services : quinze tuiles, légendes entières, liste vide, rien sur un administrateur', async () => {
     await page.click('#home .om-sh [data-nav="svc"]');   /* 20.1.1.36 : « Tout voir » des Nouveautés (accueil OMPay) */ await page.waitForSelector('#svc.active .sv-tile', { state: 'attached', timeout: 8000 }); await wait(900);
     assert.equal(await cur(page), 'svc');
-    const tiles = await page.$$eval('#svc .sv-tile', a => a.map(b => ({ n: b.querySelector('b').textContent.trim(), c: b.querySelector('small').textContent.trim(), nh: Math.round(b.querySelector('b').getBoundingClientRect().height), ch: Math.round(b.querySelector('small').getBoundingClientRect().height) })));
-    assert.deepEqual(tiles.map(x => x.n), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
-    assert.deepEqual(tiles.map(x => x.c), ['Facture', 'Facture', 'Facture', 'Mobile money', 'Mobile money', 'Carte cadeau'].concat(Array(9).fill('Mobile money')));
-    tiles.forEach(x => { assert.ok(x.nh <= 22, x.n + ' : nom sur plusieurs lignes'); assert.ok(x.ch <= 32, x.n + ' : légende trop haute'); });
+    const tiles = await page.$$eval('#svc .sv-tile > b', a => a.map(b => ({ n: b.textContent.trim(), nh: Math.round(b.getBoundingClientRect().height), cut: b.scrollWidth > b.closest('.sv-tile').clientWidth })));   /* 20.1.1.65 : rangées par famille, le type est dans le titre */
+    assert.deepEqual(tiles.map(x => x.n), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram', 'Likecard']);
+    tiles.forEach(x => { assert.ok(x.nh <= 22, x.n + ' : nom sur plusieurs lignes'); assert.equal(x.cut, false, x.n + ' : nom coupé'); });
     assert.match(await page.locator('#sv-list').innerText(), /Aucune demande/);
     assert.doesNotMatch(await page.locator('#svc').innerText(), /admin/i, 'une personne ordinaire ne voit jamais le mot administrateur');
     await noHScroll(page);
   });
   await ok('boutons sans ombre ni filtre (2D à plat) ; la cascade d’apparition est active hors « réduire les animations »', async () => {
-    const r = await page.evaluate(() => [...document.querySelectorAll('#svc .sv-tile, #svc .sv-logo, #svc .sv-go')].map(e => { const c = getComputedStyle(e); return c.boxShadow + '|' + c.filter + '|' + c.textShadow; }));
+    const r = await page.evaluate(() => [...document.querySelectorAll('#svc .sv-tile, #svc .sv-logo')].map(e => { const c = getComputedStyle(e); return c.boxShadow + '|' + c.filter + '|' + c.textShadow; }));
     r.forEach(x => assert.equal(x, 'none|none|none', x));
     await go(page, 'home', '.sv-strip .sv-chip');
     const sh = await page.evaluate(() => [...document.querySelectorAll('.sv-chip')].map(e => getComputedStyle(e).boxShadow));
@@ -309,12 +308,11 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
 {
   const { ctx, page } = await openApp(browser, url, { lang: 'ar', settle: 900, width: 390, height: 844 });
   console.log('\n[arabe — sens inversé, 390 × 844]');
-  await ok('écran Services en arabe : légendes arabes, flèche de chaque tuile du côté de la fin de ligne, aucun défilement horizontal', async () => {
+  await ok('écran Services en arabe : familles en arabe, première tuile à droite, aucun défilement horizontal', async () => {
     await go(page, 'svc', '#svc.active .sv-tile');
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
-    const t = await page.$$eval('#svc .sv-tile', a => a.map(b => { const r = b.getBoundingClientRect(), g = b.querySelector('.sv-go').getBoundingClientRect(); return { c: b.querySelector('small').textContent.trim(), left: g.left + g.width / 2 < r.left + r.width / 2 }; }));
-    assert.deepEqual(t.map(x => x.c), ['فاتورة', 'فاتورة', 'فاتورة', 'المحفظة المتنقلة', 'المحفظة المتنقلة', 'بطاقة هدية'].concat(Array(9).fill('المحفظة المتنقلة')));
-    t.forEach(x => assert.equal(x.left, true, 'la flèche est à gauche en arabe'));
+    assert.deepEqual(await page.$$eval('#svc .sv-fam h2', a => a.map(x => x.textContent)), ['الفواتير', 'غرب أفريقيا', 'نيجيريا', 'دولي', 'بطاقات الهدايا']);
+    assert.equal(await page.evaluate(() => { const [a, b] = document.querySelectorAll('#svc .sv-tile'); return a.getBoundingClientRect().left > b.getBoundingClientRect().left; }), true);
     await noHScroll(page);
   });
   await ok('formulaire en arabe : numéro et montant restent de gauche à droite, le prochain champ est atteignable', async () => {
@@ -333,9 +331,8 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     assert.deepEqual(await page.$$eval('.sv-chip span:last-child', a => a.map(x => x.textContent.trim())), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sv-chip')).animationName), 'none');
     await go(page, 'svc', '#svc.active .sv-tile'); await noHScroll(page);
-    const t = await page.$$eval('#svc .sv-tile', a => a.map(b => ({ n: b.querySelector('b').textContent.trim(), nh: Math.round(b.querySelector('b').getBoundingClientRect().height), c: b.querySelector('small').textContent.trim(), an: getComputedStyle(b).animationName })));
-    assert.deepEqual(t.map(x => x.c), ['Bill', 'Bill', 'Bill', 'Mobile money', 'Mobile money', 'Gift card'].concat(Array(9).fill('Mobile money')));
-    t.forEach(x => { assert.ok(x.nh <= 22, x.n + ' sur une ligne'); assert.equal(x.an, 'none'); });
+    const t = await page.$$eval('#svc .sv-tile > b', a => a.map(b => ({ n: b.textContent.trim(), nh: Math.round(b.getBoundingClientRect().height), cut: b.scrollWidth > b.closest('.sv-tile').clientWidth, an: getComputedStyle(b.closest('.sv-tile')).animationName })));
+    assert.equal(t.length, 15); t.forEach(x => { assert.ok(x.nh <= 22, x.n + ' sur une ligne'); assert.equal(x.cut, false, x.n + ' coupé'); assert.equal(x.an, 'none'); });
   });
   await ok('formulaire Orange Money sur 360 px : rien ne dépasse, le bouton Continuer est atteignable en défilant', async () => {
     await openSvc(page, 'ORANGE_MONEY'); await noHScroll(page);

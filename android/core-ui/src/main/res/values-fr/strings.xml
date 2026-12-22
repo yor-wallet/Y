@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- OM Wallet texts (Français). Generated from one table so the three languages always have the same keys. -->
+<!-- Amvora texts (Français). Generated from one table so the three languages always have the same keys. -->
 <resources>
     <string name="back">Retour</string>
     <string name="cancel">Annuler</string>
@@ -53,7 +53,7 @@
     <string name="home_no_activity_b">Vos dépôts, retraits et envois apparaîtront ici.</string>
     <string name="home_no_holdings_t">Pas encore de crypto</string>
     <string name="home_no_holdings_b">Vos soldes crypto apparaissent ici dès qu’ils sont crédités.</string>
-    <string name="promo_send_t">Envoyer vers un compte OM Wallet</string>
+    <string name="promo_send_t">Envoyer vers un compte Amvora</string>
     <string name="promo_send_b">Avec son adresse e-mail.</string>
     <string name="promo_send_cta">Envoyer</string>
     <string name="promo_markets_t">Suivez les marchés</string>
@@ -133,7 +133,7 @@
     <string name="deposit_choose_network">Choisissez le réseau</string>
     <string name="deposit_warning">Envoyez uniquement des %1$s sur %2$s à cette adresse. Un autre actif ou réseau peut être perdu.</string>
     <string name="deposit_unavailable_t">Adresse de dépôt indisponible</string>
-    <string name="deposit_unavailable_b">OM Wallet n’a pas encore d’adresse de conservation pour %1$s sur %2$s. Aucune adresse n’est affichée plutôt qu’une adresse qui ne recevrait pas vos fonds.</string>
+    <string name="deposit_unavailable_b">Amvora n’a pas encore d’adresse de conservation pour %1$s sur %2$s. Aucune adresse n’est affichée plutôt qu’une adresse qui ne recevrait pas vos fonds.</string>
     <string name="deposit_address">Votre adresse %1$s · %2$s</string>
     <string name="deposit_qr_desc">QR code de votre adresse de dépôt %1$s sur %2$s</string>
     <string name="withdraw_title">Retrait</string>
@@ -170,7 +170,7 @@
     <string name="e_min">Inférieur au minimum.</string>
     <string name="e_required">Obligatoire.</string>
     <string name="pin_title">Saisissez votre code</string>
-    <string name="pin_sub">Votre code OM Wallet à 6 chiffres confirme cette opération.</string>
+    <string name="pin_sub">Votre code Amvora à 6 chiffres confirme cette opération.</string>
     <plurals name="pin_wrong">
         <item quantity="one">Code incorrect. %1$d essai restant.</item>
         <item quantity="many">Code incorrect. %1$d essais restants.</item>
@@ -178,12 +178,12 @@
     </plurals>
     <string name="pin_wrong_plain">Code incorrect.</string>
     <string name="pin_locked">Trop de tentatives. Réessayez plus tard.</string>
-    <string name="pin_none">Créez d’abord votre code sur le site OM Wallet (Compte › Sécurité).</string>
-    <string name="send_title">Envoyer vers OM Wallet</string>
+    <string name="pin_none">Créez d’abord votre code sur le site Amvora (Compte › Sécurité).</string>
+    <string name="send_title">Envoyer vers Amvora</string>
     <string name="send_email">E-mail du destinataire</string>
     <string name="send_searching">Recherche du compte…</string>
     <string name="send_found">Compte trouvé : %1$s</string>
-    <string name="send_not_found">Aucun compte OM Wallet actif n’utilise cet e-mail.</string>
+    <string name="send_not_found">Aucun compte Amvora actif n’utilise cet e-mail.</string>
     <string name="send_note">Note (facultative)</string>
     <string name="send_review_title">Confirmer l’envoi</string>
     <string name="send_to">À</string>
@@ -234,13 +234,13 @@
     <string name="adm_confirm_q">Confirmer %1$s ?</string>
     <string name="adm_confirm_qb">Le destinataire est crédité immédiatement et reçoit un e-mail. Action irréversible.</string>
     <string name="adm_trust_t">Trust Wallet (WalletConnect v2)</string>
-    <string name="adm_trust_b">Non connecté dans cette version. Signer les retraits avec Trust Wallet demande un identifiant de projet WalletConnect et un parcours de signature vérifié, pas encore réalisés. Les retraits partent du portefeuille de la plateforme, puis le hash est enregistré ici. OM Wallet ne stocke jamais de phrase de récupération.</string>
+    <string name="adm_trust_b">Non connecté dans cette version. Signer les retraits avec Trust Wallet demande un identifiant de projet WalletConnect et un parcours de signature vérifié, pas encore réalisés. Les retraits partent du portefeuille de la plateforme, puis le hash est enregistré ici. Amvora ne stocke jamais de phrase de récupération.</string>
     <string name="e_uncertain">Aucune réponse du serveur. Vérifiez l’Activité avant de réessayer : la même opération n’est jamais comptée deux fois.</string>
     <string name="e_unknown">Une erreur est survenue. Réessayez.</string>
     <string name="e_invalid_credentials">E-mail ou mot de passe incorrect.</string>
     <string name="e_email_not_confirmed">Confirmez d’abord votre adresse e-mail (lien envoyé à l’inscription).</string>
     <string name="e_insufficient_balance">Solde disponible insuffisant.</string>
-    <string name="e_recipient_not_found">Aucun compte OM Wallet actif ne correspond.</string>
+    <string name="e_recipient_not_found">Aucun compte Amvora actif ne correspond.</string>
     <string name="e_self_transfer">Vous ne pouvez pas vous envoyer à vous-même.</string>
     <string name="e_unsupported_asset_network">Cette crypto n’est pas disponible sur ce réseau.</string>
     <string name="e_pin_required">Confirmez avec votre code.</string>
@@ -305,7 +305,7 @@
     <string name="tr_follow_v">En cours, puis Confirmé</string>
     <string name="tr_src">Source du prix</string>
     <string name="tr_go">Échanger</string>
-    <string name="tr_rule">Le montant payé est mis de côté jusqu’à la confirmation par OM Wallet. Vous recevez exactement le montant affiché.</string>
+    <string name="tr_rule">Le montant payé est mis de côté jusqu’à la confirmation par Amvora. Vous recevez exactement le montant affiché.</string>
     <string name="tr_review">Vérifiez votre échange</string>
     <string name="tr_pay">Vous payez</string>
     <string name="tr_get">Vous recevez</string>
@@ -371,14 +371,14 @@
     <string name="notif_channel">Transactions</string>
     <string name="notif_ok_title">Transaction confirmée</string>
     <string name="notif_ko_title">Transaction refusée</string>
-    <string name="notif_private">Ouvrez OM Wallet pour la voir.</string>
+    <string name="notif_private">Ouvrez Amvora pour la voir.</string>
     <string name="notif_prompt_title">Restez informé</string>
     <string name="notif_enable">Activer les notifications</string>
     <string name="notif_later">Plus tard</string>
     <string name="loc_use">Utiliser ma position</string>
     <string name="loc_fail">Pays introuvable. Choisissez-le dans la liste.</string>
     <string name="lock_row">Verrouiller par empreinte ou visage</string>
-    <string name="lock_prompt">Déverrouiller OM Wallet</string>
+    <string name="lock_prompt">Déverrouiller Amvora</string>
     <string name="lock_unlock">Déverrouiller</string>
     <string name="lock_none">Verrouillage indisponible.</string>
     <string name="adm_tab_topup">Crédit</string>
@@ -397,4 +397,11 @@
     <string name="topup_e_tid">4 à 32 lettres, chiffres, . _ -</string>
     <string name="topup_uncertain">Pas de réponse du serveur. Appuyez à nouveau : il ne sera pas envoyé deux fois.</string>
     <string name="topup_refused">Le serveur a refusé ce transfert.</string>
+    <string name="nav_more">Plus</string>
+    <string name="acc_sec_manage">Gestion</string>
+    <string name="acc_sec_market">Marchés</string>
+    <string name="acc_theme">Apparence</string>
+    <string name="theme_auto">Automatique</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
 </resources>

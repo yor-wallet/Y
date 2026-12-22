@@ -102,6 +102,8 @@ const OMX = (() => {
     (Runtime.accounts || []).forEach(a => { const r = OMX_FIAT_USD[String(a.currency || '').toUpperCase()]; if (r){ const v = Number(a.balance || 0) * r; usd += v; ago += v; } });
     return { usd, omr: usd / OMX_FIAT_USD.OMR, pct: ago > 0 ? (usd / ago - 1) * 100 : null, missing, hasCrypto: holdings().length > 0 };
   }
+  /* 20.1.1.65 : un seul calcul du total affiché ; sans aucun cours reçu, « — » partout, jamais le total des seuls comptes en monnaie classique présenté comme le total */
+  const totalText = tt => tt.missing && !OMXMarket.status().lastSync ? '—' : omxUsd(tt.usd, { dp: 2 });
   const favs = () => (Runtime.settings && Array.isArray(Runtime.settings.omxFavorites)) ? Runtime.settings.omxFavorites : [];
   async function toggleFav(sym){
     const cur = favs(), next = cur.indexOf(sym) === -1 ? cur.concat(sym) : cur.filter(x => x !== sym);
@@ -163,7 +165,7 @@ const OMX = (() => {
     const name = p.firstName || p.displayName || t('hm.dear');
     const hs = holdings().sort((x, y) => { const kx = OMXMarket.get(x.sym), ky = OMXMarket.get(y.sym); return (ky ? y.qty * ky.price : 0) - (kx ? x.qty * kx.price : 0); });
     const act = (nav, ic, lbl, p1) => '<button class="omx-act' + (p1 ? ' p' : '') + '" data-nav="' + nav + '"><i>' + icon(ic, 26) + '</i><span>' + escapeHtml(lbl) + '</span></button>';
-    const totalTxt = hide ? '••••••' : (tt.missing && !OMXMarket.status().lastSync ? '—' : omxUsd(tt.usd, { dp: 2 }));
+    const totalTxt = hide ? '••••••' : totalText(tt);
     const movers = OMX_ASSETS.filter(a => OMXMarket.get(a.sym)).sort((x, y) => Math.abs(OMXMarket.get(y.sym).pct || 0) - Math.abs(OMXMarket.get(x.sym).pct || 0)).slice(0, 6);
     const promos = [['deposit', 'omx.pr1', 'omx.pr1d'], ['send-internal', 'omx.pr2', 'omx.pr2d'], ['markets', 'omx.pr3', 'omx.pr3d']];
     /* 14.7.0 — composition of the owner's reference image (24/11), with the real content: a blue-violet header with the balance and its
@@ -243,7 +245,7 @@ const OMX = (() => {
       '<section class="lt-wbal"><div class="lt-wl"><span class="lt-lbl">' + escapeHtml(t('omx.total')) + '</span>' +
         /* 19.1.3: the hide-balance button, as on the home screen */
         '<button type="button" class="lt-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 20) + '</button></div>' +
-        '<div class="lt-wv"><b class="ltr" data-omx-total>' + (hide ? '••••••' : balHtml(omxUsd(tt.usd, { dp: 2 }))) + '</b>' +
+        '<div class="lt-wv"><b class="ltr" data-omx-total>' + (hide ? '••••••' : balHtml(totalText(tt))) + '</b>' +
           (!hide && tt.pct != null && tt.hasCrypto ? '<span class="omx-chip ' + (tt.pct >= 0 ? 'up' : 'down') + '">' + escapeHtml(omxPct(tt.pct)) + '</span>' : '') + '</div>' +
         (!hide && before > 0 ? '<p class="lt-chg ' + (diff >= 0 ? 'up' : 'down') + '">' + icon(diff >= 0 ? 'arrowUpRight' : 'arrowDownRight', 14) + ' ' + escapeHtml(tf('lt.chg24', { v: '\u2066' + (diff >= 0 ? '+' : '−') + omxUsd(Math.abs(diff), { dp: 2 }) + '\u2069' })) + '</p>' : '') +
         (!hide && sum > 0 ? '<div class="lt-alloc" aria-label="' + escapeHtml(t('lt.share')) + '">' + vals.map(x => '<span class="lt-al">' + omxLogo(x.sym, 18) + '<span class="ltr">' + escapeHtml(x.sym + ': ' + (x.v / sum * 100).toFixed(1) + '%') + '</span></span>').join('') + '</div>' : '') +
@@ -401,7 +403,7 @@ const OMX = (() => {
         const q = el.getAttribute('data-omx-q');
         MOTION.setText(el, q != null ? omxUsd(Number(q) * k.price) : omxUsd(k.price));
       });
-      const tv = document.querySelector('[data-omx-total]'); if (tv && !Runtime.hideBalance){ const tt = totals(); document.querySelectorAll('[data-omx-total]').forEach(x => { MOTION.setHTML(x, x.closest('.mq') ? mqBal(omxUsd(tt.usd, { dp: 2 })) : balHtml(omxUsd(tt.usd, { dp: 2 }))); }); const o = document.querySelector('[data-omx-omr]'); if (o) o.innerHTML = '≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')); }
+      const tv = document.querySelector('[data-omx-total]'); if (tv && !Runtime.hideBalance){ const tt = totals(), known = totalText(tt) !== '—'; document.querySelectorAll('[data-omx-total]').forEach(x => { MOTION.setHTML(x, x.closest('.mq') ? mqBal(totalText(tt)) : balHtml(totalText(tt))); }); const o = document.querySelector('[data-omx-omr]'); if (o && known) o.innerHTML = '≈ ' + moneyHtml(CurrencyEngine.format(Math.round(tt.omr * 1000) / 1000, 'OMR')); }
       const mk = document.getElementById('omx-home-mk');
       if (mk && mk.querySelector('.sk-row')){ const movers = OMX_ASSETS.filter(a => OMXMarket.get(a.sym)).sort((x, y) => Math.abs(OMXMarket.get(y.sym).pct || 0) - Math.abs(OMXMarket.get(x.sym).pct || 0)).slice(0, 6); mk.innerHTML = movers.map(a => (S.moverCard ? S.moverCard(a) : assetRow(a))).join(''); fillSparks(mk); }
     }
