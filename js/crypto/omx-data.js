@@ -171,7 +171,7 @@ const OMXChart = (() => {
     w = w || 84; h = h || 30;
     if (!vals || vals.length < 2) return '<span class="omx-spark none" aria-hidden="true"></span>';
     const p = path(vals, w, h, 2);
-    return '<svg class="omx-spark ' + (up ? 'up' : 'down') + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><path pathLength="1" d="' + p.d + '"/></svg>';
+    return '<svg class="omx-spark ' + (up ? 'up' : 'down') + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><path pathLength="1" d="' + p.d + '"/><path class="spk-a" d="' + p.d + ' L' + (w - 2) + ' ' + h + ' L2 ' + h + ' Z"/></svg>';
   }
   return { spark };
 })();

@@ -132,11 +132,13 @@ const ProChart = (() => {
       g.save(); g.beginPath(); g.rect(0, 0, P * out(show), vb + 1); g.clip();
       const thin = Math.max(1, Math.floor(dpr)); let body = Math.max(thin, Math.floor(w * dpr * .7)); if ((body - thin) % 2) body += body + 1 <= w * dpr - 1 ? 1 : -1; if (body < thin) body = thin;
       const L = i => Math.round(x(i) * dpr - thin / 2), side = (up, f) => { g.beginPath(); for (let i = T.a; i <= T.b; i++) if ((D[i].c >= D[i].o) === up) f(D[i], L(i)); g.fillStyle = up ? C.pos : C.neg; g.fill(); };
-      if (vh){ g.globalAlpha = .34; [true, false].forEach(u => side(u, (k, l) => { const q = Math.max(1, (k.v || 0) / vm * vh); g.rect((l - (body - thin) / 2) / dpr, px(vb - q), body / dpr, vb - px(vb - q)); })); g.globalAlpha = 1; }
+      if (vh){ g.globalAlpha = .26; [true, false].forEach(u => side(u, (k, l) => { const q = Math.max(1, (k.v || 0) / vm * vh); g.rect((l - (body - thin) / 2) / dpr, px(vb - q), body / dpr, vb - px(vb - q)); })); g.globalAlpha = 1; }
       if (line){
         const a = Math.max(0, T.a - 1), b = Math.min(n - 1, T.b + 1), tr = () => { g.beginPath(); for (let i = a; i <= b; i++) i === a ? g.moveTo(x(i), Y(D[i].c)) : g.lineTo(x(i), Y(D[i].c)); };
         tr(); g.lineTo(x(b), bot + 4); g.lineTo(x(a), bot + 4); g.closePath(); const f = g.createLinearGradient(0, top, 0, bot + 4), tone = C.line || trend; f.addColorStop(0, fade(tone, .26)); f.addColorStop(1, fade(tone, 0)); g.fillStyle = f; g.fill();
-        tr(); g.strokeStyle = tone; g.lineWidth = 2; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke();
+        tr(); g.strokeStyle = tone; g.lineWidth = 2.6; g.lineJoin = 'round'; g.lineCap = 'round';
+        /* 20.1.1.75 : la courbe est détachée du fond par son ombre portée (relief des graphiques) */
+        g.save(); g.shadowColor = fade(tone, .34); g.shadowBlur = 9 * dpr; g.shadowOffsetY = 6 * dpr; g.stroke(); g.restore();
       } else [true, false].forEach(u => side(u, (k, l) => {
         const yh = px(Y(k.h)), yl = px(Y(k.l)), y1 = px(Y(Math.max(k.o, k.c))), y2 = Math.max(y1 + h1, px(Y(Math.min(k.o, k.c)))), W1 = body / dpr;
         if (yl > yh) g.rect(l / dpr, yh, thin / dpr, yl - yh);

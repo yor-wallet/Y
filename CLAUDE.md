@@ -68,6 +68,7 @@ Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et ser
 - **Relief léger (20.1.1.71, « graphic designer et léger 3D, disons 20 % », 22/12/2026)** : remplace « 2D à plat » pour les ombres douces seulement (`css/amvora-depth.css` : opacité ≤ 0,22, flou ≤ 28 px ; dernière classe répétée pour passer devant les couches à plat). Toujours ni biseau, ni reflet, ni halo, ni ombre de texte, ni inclinaison (`flat.test.mjs`).
 - **Accueil de l'administrateur (20.1.1.73, « enlève ça de la page principale, mets ça dans un coin »)** : plus de tuiles Factures / Crédit ; bouton `[data-ah-more]` en en-tête → feuille `[data-ah-go]`. Ne pas remettre les panneaux. Sentinelle resserrée (migration 20261227, retour arrière).
 - **Pause des transferts (20.1.1.74, demande du propriétaire du 23/12/2026)** : `app_settings.transfers_paused = {"until": …}`, déclencheur `trg_transfers_pause` (migration 20261226), `transfers_paused_until()`, `js/features/transfer-pause.js`. Se lève seule. Pour lever avant : mettre `until` dans le passé. Ne remettre une pause qu'à sa demande.
+- **Échelle de relief (20.1.1.75, « de 100 % à 1 %, reforme les boutons », 23/12/2026)** : `css/amvora-relief.css` (après `amvora-depth.css`). Tranche pleine 4 px (principal), 3 px (secondaire, tuiles), 2 px (pastilles) ; lignes à plat. Sélecteurs avec `:not(#_)` pour passer devant les anciennes couches « à plat ». Toujours ni halo, ni reflet, ni ombre de texte, ni inclinaison. Test : `relief.test.mjs`.
 
 ## Consignes permanentes du propriétaire (30/11/2026)
 

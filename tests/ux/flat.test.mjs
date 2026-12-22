@@ -24,6 +24,8 @@ const soft = v => v.split(/,(?![^(]*\))/).every(part => {
   const inset = /inset/.test(part), col = (part.match(/rgba?\([^)]*\)|color\([^)]*\)/) || [''])[0];
   const al = col.startsWith('rgba') ? +col.split(',')[3].replace(')', '') : /\/\s*([\d.]+)\)/.test(col) ? +RegExp.$1 : 1;
   const n = (part.replace(col, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+  /* 20.1.1.75 : la tranche pleine sous un bouton (x = 0, sans flou, 4 px au plus) fait partie de l'échelle de relief */
+  if (!inset && !(n[2] || 0) && !(n[0] || 0) && (n[1] || 0) >= 0 && n[1] <= 4) return true;
   return !inset && al <= 0.22 && Math.abs(n[0] || 0) <= 2 && Math.abs(n[1] || 0) <= 12 && (n[2] || 0) <= 28;
 });
 const SWEEP = ['home', 'crypto', 'transfers', 'markets', 'exchange', 'wallet', 'account', 'spot', 'networks', 'history', 'notifications'];

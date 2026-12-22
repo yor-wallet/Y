@@ -48,10 +48,10 @@ for (const lang of ['en', 'ar']) {
     assert.equal(r.t, await page.evaluate(() => document.querySelector('#settings .w-title h1').textContent.trim()));
     assert.ok(r.back && r.back.length > 1, 'nom du bouton retour : ' + r.back);
   });
-  await ok('boutons (19.1.0 ; 20.1.1.18 : pastille cobalt) : 48 px, coins ronds, texte 15 px gras, aplat cobalt en diagonale', async () => {
+  await ok('boutons (20.1.1.75) : 52 px, coins 16 px, texte 16 px gras, aplat cobalt en diagonale', async () => {
     await go(page, 'exchange');
     const r = await page.evaluate(() => { const b = document.querySelector('#exchange #sw-go'); const cs = getComputedStyle(b), rc = b.getBoundingClientRect(); return { h: Math.round(rc.height), r: cs.borderRadius, fw: cs.fontWeight, fs: cs.fontSize, bg: cs.backgroundColor, img: cs.backgroundImage }; });
-    assert.equal(r.h, 48, 'hauteur ' + r.h); assert.equal(r.r, '999px'); assert.equal(r.fw, '700'); assert.equal(r.fs, '15px');   /* 20.1.1.18 : boutons en pastille (14 px avant) */
+    assert.equal(r.h, 52, 'hauteur ' + r.h); assert.equal(r.r, '16px'); assert.equal(r.fw, '700'); assert.equal(r.fs, '16px');   /* 20.1.1.75 : « reforme les boutons » */
     assert.match(r.img, /linear-gradient\(135deg/); assert.equal(r.bg, 'rgba(0, 0, 0, 0)');
   });
   await ok('aucune erreur de page', async () => { assert.deepEqual(logs, []); });

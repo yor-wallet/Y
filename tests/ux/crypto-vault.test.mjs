@@ -50,7 +50,7 @@ await ok('arabe : sens inversé et textes traduits ; aucune ombre ; pas de défi
   await open(page);
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
   assert.equal(await page.locator('.cv-seg button').first().innerText(), await page.evaluate(() => TR.ar['cv.in']));
-  const sh = await page.evaluate(() => [...document.querySelectorAll('#vault *')].filter(e => getComputedStyle(e).boxShadow !== 'none').length);
+  const sh = await page.evaluate(() => [...document.querySelectorAll('#vault *')].filter(e => { const v = getComputedStyle(e).boxShadow; /* 20.1.1.75 : seule la tranche pleine de l’échelle de relief (0 Npx, sans flou) est permise */ return v !== 'none' && !/^rgba?\([^)]*\) 0px [0-4]px 0px 0px/.test(v); }).length);
   assert.equal(sh, 0, 'ombres trouvées');
   const w = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })); assert.ok(w.sw <= w.iw, 'défilement horizontal');
 }));

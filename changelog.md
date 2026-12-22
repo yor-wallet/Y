@@ -1,3 +1,9 @@
+# 20.1.1.75 — relief de 100 % à 1 %, boutons refaits, graphiques (23/12/2026)
+
+- Échelle de relief (css/amvora-relief.css) : action principale 100 %, carte du solde 80 %, actions 60 %, barre 45 %, cartes 30 %, pastilles 15 %, lignes 1 %.
+- Boutons : même forme (52 px, coins 16 px), tranche et enfoncement au toucher.
+- Graphiques : courbes plus épaisses avec ombre portée, volumes plus discrets, petites courbes des listes remplies.
+
 # 20.1.1.74 — service technique : transferts en pause (23/12/2026)
 
 - Jusqu’à 06:00 (Oman), les nouveaux transferts et le crédit sont refusés par le serveur ; message en français et en arabe dès la saisie du numéro et à l’envoi. La pause se lève seule.

@@ -1,0 +1,32 @@
+/* 20.1.1.75 — échelle de relief, « de 100 % à 1 % » (propriétaire, 23/12/2026). Plus l'élément compte, plus il ressort.
+   100 % action principale · 80 % carte du solde · 60 % actions et choix · 45 % barre du bas · 30 % cartes et graphiques (amvora-depth.css)
+   15 % pastilles et boutons ronds · 1 % lignes, textes, fonds (à plat). Toujours ni halo, ni reflet, ni ombre de texte, ni inclinaison. */
+:root{--r-edge1:#0A3A9E;--r-edge6:rgba(17,34,94,.20);--r-soft1:0 9px 18px rgba(17,64,190,.22);--r-soft6:0 7px 14px rgba(17,34,94,.11)}
+@D{--r-edge1:#082F80;--r-edge6:rgba(0,0,0,.62);--r-soft1:0 9px 18px rgba(0,0,0,.22);--r-soft6:0 7px 14px rgba(0,0,0,.22)}
+
+/* forme commune des boutons */
+@P body .screen:not(#_).screen.screen :is(.btn-primary,.btn-secondary,.btn-danger,.mq-btn-primary,.bl-cta){min-height:52px!important;border-radius:16px!important;font-weight:700!important;font-size:16px!important;letter-spacing:0}
+
+/* 100 % */
+@P body .screen:not(#_).screen.screen :is(.btn-primary,.mq-btn-primary,.bl-cta,.omx-act.p,.tr-buy):not(:disabled){box-shadow:0 4px 0 var(--r-edge1),var(--r-soft1)!important;margin-bottom:4px}
+@P body .screen:not(#_).screen.screen .tr-buy:not(:disabled){box-shadow:0 4px 0 color-mix(in srgb,var(--n-up) 62%,#000),var(--r-soft6)!important}
+@P body .screen:not(#_).screen.screen :is(.btn-primary,.mq-btn-primary,.bl-cta,.omx-act.p,.tr-buy):not(:disabled):active{box-shadow:0 1px 0 var(--r-edge1),var(--amv-press)!important;translate:0 3px}
+/* 60 % */
+@P body .screen:not(#_).screen.screen :is(.btn-secondary,.btn-danger):not(:disabled){border:1px solid var(--n-line2);box-shadow:0 3px 0 var(--r-edge6),var(--r-soft6)!important;margin-bottom:3px}
+@P body .screen:not(#_).screen.screen :is(.ac-btn,.om-tile,.omx-act:not(.p),.mk-tile,.at-svc,.bl-op,.xp-tile,.omx-pick,.wd-method,.om-add,.om-row):not(:disabled){box-shadow:0 3px 0 var(--r-edge6),var(--r-soft6)!important}
+@P body .screen:not(#_).screen.screen :is(:is(.btn-secondary,.btn-danger),:is(.ac-btn,.om-tile,.omx-act:not(.p),.mk-tile,.at-svc,.bl-op,.xp-tile,.omx-pick,.wd-method,.om-add,.om-row)):not(:disabled):active{box-shadow:0 1px 0 var(--r-edge6),var(--amv-press)!important;translate:0 2px}
+/* 15 % */
+@P body .screen:not(#_).screen.screen :is(.om-chip.on,.tp-chip,.hx-m.on,.ah-ib,.ah-eye,.topbar-back,.topbar-action,.am-bell,.mq-eye,.omx-star,.tr-pairbtn,.chip.active,.chip.on,.chip[aria-pressed="true"],.chip[aria-selected="true"]){box-shadow:0 2px 0 var(--r-edge6)!important}
+@P body .screen:not(#_).screen.screen :is(.om-chip.on,.tp-chip,.hx-m.on,.ah-ib,.ah-eye,.topbar-back,.topbar-action,.am-bell,.mq-eye,.omx-star,.tr-pairbtn,.chip.active,.chip.on,.chip[aria-pressed="true"],.chip[aria-selected="true"]):active{box-shadow:0 0 0 var(--r-edge6)!important;translate:0 2px}
+
+@P body .screen:not(#_).screen.screen :is(:is(.btn-primary,.mq-btn-primary,.bl-cta,.omx-act.p,.tr-buy),:is(.btn-secondary,.btn-danger),:is(.ac-btn,.om-tile,.omx-act:not(.p),.mk-tile,.at-svc,.bl-op,.xp-tile,.omx-pick,.wd-method,.om-add,.om-row),:is(.om-chip.on,.tp-chip,.hx-m.on,.ah-ib,.ah-eye,.topbar-back,.topbar-action,.am-bell,.mq-eye,.omx-star,.tr-pairbtn,.chip.active,.chip.on,.chip[aria-pressed="true"],.chip[aria-selected="true"])){transition:box-shadow .12s ease-out,translate .12s ease-out}
+@P body .screen:not(#_).screen.screen :is(.btn-primary,.mq-btn-primary,.bl-cta):disabled{box-shadow:none!important;opacity:.5}
+@media (prefers-reduced-motion:reduce){@P body .screen:not(#_).screen.screen :is(:is(.btn-primary,.mq-btn-primary,.bl-cta,.omx-act.p,.tr-buy),:is(.btn-secondary,.btn-danger),:is(.ac-btn,.om-tile,.omx-act:not(.p),.mk-tile,.at-svc,.bl-op,.xp-tile,.omx-pick,.wd-method,.om-add,.om-row),:is(.om-chip.on,.tp-chip,.hx-m.on,.ah-ib,.ah-eye,.topbar-back,.topbar-action,.am-bell,.mq-eye,.omx-star,.tr-pairbtn,.chip.active,.chip.on,.chip[aria-pressed="true"],.chip[aria-selected="true"])){transition:none}}
+
+/* courbes des listes : aire sous le trait, trait plus net */
+@P body svg.omx-spark path{stroke-width:2.2}
+@P body svg.omx-spark path.spk-a{stroke:none!important;fill:var(--n-up)!important;opacity:.13;stroke-dasharray:none!important;animation:none!important}
+@P body svg.omx-spark.down path.spk-a{fill:var(--n-down)!important}
+
+/* petit écran : deux boutons côte à côte, le mot reste entier */
+@media (max-width:340px){@P body .screen:not(#_).screen.screen .lt-two :is(.btn-primary,.btn-secondary){font-size:14px!important;padding-inline:6px!important;gap:5px}}

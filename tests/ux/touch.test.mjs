@@ -53,8 +53,8 @@ for (const theme of ['dark', 'light']){
     assert.ok(parseFloat(chip.scale) < .99 && parseFloat(chip.scale) > .9, 'surface : ' + chip.scale);
     assert.match(row.cls, /n-row/); assert.match(row.bg, /gradient/, 'ligne : teinte'); assert.ok(parseFloat(row.scale) >= .98, 'ligne : à peine enfoncée ' + row.scale);
     assert.match(ico.cls, /n-ico/); assert.ok(parseFloat(ico.scale) < parseFloat(chip.scale), 'icône plus enfoncée que la surface : ' + ico.scale);
-    for (const x of [row, ico]) assert.equal(x.sh, 'none');
-    assert.ok((v => v === 'none' || (!/inset/.test(v) && [...v.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)].every(m => +m[1] <= 0.22)))(chip.sh), 'ombre lourde : ' + chip.sh);
+    assert.equal(row.sh, 'none'); assert.match(ico.sh, /^(none|rgba?\([^)]*\) 0px [0-2]px 0px 0px)$/, 'icône : au plus sa tranche (20.1.1.75) ' + ico.sh);
+    assert.ok((v => v === 'none' || (!/inset/.test(v) && [...v.replace(/rgba?\([^)]*\) 0px [0-4]px 0px 0px,?/g, '').matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)].every(m => +m[1] <= 0.22)))(chip.sh), 'ombre lourde : ' + chip.sh);
   });
   if (theme === 'dark'){
     await ok('un doigt qui glisse (défilement) annule l’appui ; un bouton désactivé ne s’enfonce pas', async () => {
