@@ -426,6 +426,7 @@
     admin_tx_reject: function(a){ adm(); if (String(a.p_reason || '').trim().length < 3) throw { message: 'reason_required' }; var x = txAdm.filter(function(t){ return t.id === a.p_tx; })[0];
       if (!x || x.status !== 'PENDING') throw { message: 'invalid_state' }; x.status = 'REJECTED'; return { ok: true, status: 'REJECTED' }; },
     admin_recent_users: function(){ adm(); return [{ yor_id: 'YOR-A1B2C3', first_name: 'Amira', last_name: 'Al Said', email: profile.email, phone: profile.phone, country: 'OM', status: 'active', role: profile.role, created_at: profile.created_at, email_confirmed: !window.__unconfirmed }]; },
+    transfers_paused_until: function(){ return window.__paused || null; },
     my_location_set: function(a){ (window.__locSet = window.__locSet || []).push(a); return { ok: true }; },
     my_location_clear: function(){ window.__locCleared = (window.__locCleared || 0) + 1; return { ok: true }; },
     admin_user_location: function(){ adm(); return window.__userLoc || null; },

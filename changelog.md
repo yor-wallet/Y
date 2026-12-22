@@ -1,3 +1,7 @@
+# 20.1.1.74 — service technique : transferts en pause (23/12/2026)
+
+- Jusqu’à 06:00 (Oman), les nouveaux transferts et le crédit sont refusés par le serveur ; message en français et en arabe dès la saisie du numéro et à l’envoi. La pause se lève seule.
+
 # 20.1.1.73 — Factures et Crédit en coin, Sentinelle renforcée (22/12/2026)
 
 - Accueil de l’administrateur : les deux panneaux sont retirés ; un petit bouton en coin de l’en-tête ouvre Factures et Crédit.

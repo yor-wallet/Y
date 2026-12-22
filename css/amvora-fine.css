@@ -77,3 +77,12 @@
 @P .loc-invite .btn{flex:none;width:auto;min-height:44px;padding:0 16px!important;margin:0!important}
 @P .loc-invite .loc-x{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--n-t2)}
 @P #au-confirm{margin-top:12px}
+
+/* 20.1.1.74 — transferts en pause */
+@P body .pause-box{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:rgba(5,8,20,.62)}
+@P body .pause-box .pause-card{width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 20px 18px;border-radius:24px;background:var(--n-s1);border:1px solid var(--n-line)}
+@P body .pause-box .pause-ic{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--n-s2);color:var(--n-t1)}
+@P body .pause-box b{font-size:18px;line-height:1.35;color:var(--n-t1)}
+@P body .pause-box p{margin:0;font-size:14.5px;line-height:1.5;color:var(--n-t2)}
+@P body .pause-box .pause-ar{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:6px;padding-top:12px;border-top:1px solid var(--n-line);font-family:'Amvora Arabic',var(--ap-sans-ar,sans-serif)}
+@P body .pause-box .btn{margin-top:8px!important;min-height:48px}
