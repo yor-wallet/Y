@@ -1,3 +1,12 @@
+# 20.1.1.66 — Vrais logos en SVG, répartition et courbe du portefeuille (22/12/2026)
+
+- Services, Factures, Crédit et accueil : chaque logo est un SVG posé sur la couleur dominante de la marque, sans fond blanc (`js/data/brand-marks.js`, `assets/logos/svc/`). Nouveaux : OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo. Likecard garde une pastille à son nom : aucun fichier officiel trouvé.
+- Provenance dans `brand/services/SOURCES.md`. Awasr, Wave, Zelle, Paga et MTN MoMo n'ont pas de SVG publié accessible : contour tracé depuis leur fichier officiel (`tools/make-brand-marks.py`).
+- Portefeuille : anneau de répartition (part réelle de chaque actif) et courbe de la valeur des actifs détenus sur 1 J, 1 S, 1 M, 1 A (quantités actuelles × cours réels). Montants masqués : rien n'est affiché.
+- Spot : bougies ou ligne, volume réel sous les cours.
+- Corrigé : logos coupés dans « Transfert de crédit », double cadre du champ TID, bas des lettres coupé dans les titres, noms « Ooredoo » et « Vodafone » tronqués dans Factures.
+- Test : `tests/ux/marks.test.mjs` (logos entiers et sur leur couleur, aucun emoji à l'écran en fr / en / ar).
+
 # 20.1.1.65 — Menus refaits, calculs plus rapides, application Android 15.7.0 (22/12/2026)
 
 - « Plus » : quatre raccourcis en haut, puis Gestion (administrateur), Mon argent, Compte et Aide ; une icône par ligne, jamais deux fois la même. Services rangés par famille (Factures, Afrique de l'Ouest, Nigeria, International, Cartes cadeaux).

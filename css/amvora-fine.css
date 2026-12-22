@@ -61,8 +61,6 @@
 /* logos : Binance officiel (web3icons) plein cadre ; rond « Orange » entier, posé sur son orange */
 @P body .wd-mi.wd-bn{overflow:hidden;padding:0!important;background:#000!important}
 @P body .wd-mi.wd-bn img{display:block;width:100%;height:100%}
-@P #home .om-pl.sq:has(img[src*="orange"]){background:#FF7900;border-color:transparent}
-@P #home .om-pl.sq > img[src*="orange"]{inset:14%;width:72%;height:72%;object-fit:contain}
 /* 20.1.1.64 — nom entier sur une seule ligne au reçu (écran final et ticket) */
 @P .at-om .at-om-to{flex-direction:column!important;align-items:flex-start!important;gap:10px!important}
 @P .at-om .at-om-who{width:100%}

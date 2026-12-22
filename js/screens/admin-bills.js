@@ -85,7 +85,7 @@ const AdminBills=(()=>{
 const OPS=[{id:"OMANTEL",name:"Omantel",logo:"om-omantel",color:"#1B2E8F"},{id:"OOREDOO",name:"Ooredoo",logo:"om-ooredoo",color:"#E4002B"},{id:"VODAFONE",name:"Vodafone",logo:"om-vodafone",color:"#E60000"},{id:"AWASR",name:"Awasr",logo:"om-awasr",ext:"png",color:"#4B5563"}];
 const opOf=id=>OPS.find(o=>o.id===id)||{id,name:String(id||""),logo:"",color:"#4B5563"};
 const E=escapeHtml;
-const logo=(o,cls)=>'<span class="xp-logo bl-logo'+(cls?" "+cls:"")+'" style="--xp:'+E(o.color)+'"><i class="xp-mono" aria-hidden="true">'+E(o.name.slice(0,2).toUpperCase())+"</i>"+(o.logo?'<img src="assets/logos/'+E(o.logo)+"."+(o.ext||"svg")+'" alt="" loading="lazy" decoding="async"'+(o.ext?"":` onerror="this.onerror=null;this.src='assets/logos/`+E(o.logo)+`.png'"`)+">":"")+"</span>";
+const logo=(o,cls)=>BrandMarks.plate(o.id,"xp-logo bl-logo"+(cls?" "+cls:""))||'<span class="xp-logo bl-logo'+(cls?" "+cls:"")+'" style="--xp:'+E(o.color)+'"><i class="xp-mono" aria-hidden="true">'+E(o.name.slice(0,2).toUpperCase())+"</i></span>";
 const PEN='<svg class="bl-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>';
 /* phase : idle | looking | found | expired | no_due | not_found | limited | unavailable ; done = paiement fait (écran de succès) */
 const a={op:"",target:"",phone:"",amount:"",busy:!1,idem:"",list:null,phase:"idle",quote:null,payKey:"",manual:!1,down:!1,timer:0,done:null,sms:null,smsT:0,smsN:0};

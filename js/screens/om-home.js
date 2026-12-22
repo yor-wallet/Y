@@ -193,16 +193,16 @@ const OMHome = (() => {
         '<small>' + E(t('sv.k.' + s.kind)) + '</small><span>' + E(s.name) + '</span></button>'; }).join('') + '</div>';
   }
   /* ---------- « À la une » (20.1.1.37) : grandes cartes qui défilent, chacune ouvre une vraie fonction ; logos officiels seulement ---------- */
-  /* plaque blanche ronde + logo officiel ; une icône d'application carrée (Awasr, Wave) remplit le rond */
-  const opLogo = (f, ext, sq, wd) => '<span class="om-pl' + (sq ? ' sq' : '') + (wd ? ' wd' : '') + '"><img src="assets/logos/' + f + '.' + (ext || 'svg') + '" alt="" decoding="async"' + (ext ? '' : ' onerror="this.onerror=null;this.src=\'assets/logos/' + f + '.png\'"') + '></span>';
+  /* plaque ronde à la couleur de la marque + logo officiel */
+  const opLogo = id => BrandMarks.plate(id, 'om-pl');
   function promoCards(admin) {
     const coin = s => { try { return '<span class="om-pl om-pl-c">' + omxLogo(s, 30) + '</span>'; } catch (e) { return ''; } };
-    const svcLogos = () => { try { return ['ORANGE_MONEY', 'WAVE', 'OOREDOO'].map(id => SvcHub.SV[id]).filter(v => v && v.file).map(v => { const m = /^(.*)\.([a-z0-9]+)$/i.exec(v.file); return m ? opLogo(m[1], m[2], v.sq) : ''; }).join(''); } catch (e) { return ''; } };
+    const svcLogos = () => ['ORANGE_MONEY', 'WAVE', 'OOREDOO'].map(opLogo).join('');
     const ic = n => '<span class="om-pr-ic" aria-hidden="true">' + icon(n, 30) + '</span>';
     const l = [];
     if (admin) {
-      l.push({ k: 'bills', th: 'indigo', go: 'admin-bills', vis: opLogo('om-omantel') + opLogo('om-ooredoo') + opLogo('om-awasr', 'png', false, true), cta: 'om.p.billsC' });
-      l.push({ k: 'credit', th: 'white', go: 'topup', vis: opLogo('om-ooredoo') + opLogo('om-omantel') + opLogo('om-vodafone'), cta: 'om.p.creditC' });
+      l.push({ k: 'bills', th: 'indigo', go: 'admin-bills', vis: opLogo('OMANTEL') + opLogo('OOREDOO') + opLogo('AWASR'), cta: 'om.p.billsC' });
+      l.push({ k: 'credit', th: 'white', go: 'topup', vis: opLogo('OOREDOO') + opLogo('OMANTEL') + opLogo('VODAFONE'), cta: 'om.p.creditC' });
     } else if (typeof SvcHub !== 'undefined') {
       l.push({ k: 'pay', th: 'indigo', go: 'svc', vis: svcLogos(), cta: 'om.p.payC' });
     }

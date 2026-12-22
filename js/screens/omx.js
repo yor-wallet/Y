@@ -10,7 +10,7 @@ Object.assign(TR.en, {
   'omx.welcome':'Welcome, {n}','omx.total':'Total assets','omx.omr':'≈ {v} OMR','omx.chg':'24 h','omx.pfNote':'Value of your current holdings at market prices (Binance)',
   'omx.deposit':'Deposit','omx.withdraw':'Withdraw','omx.exchange':'Exchange','omx.markets':'Markets','omx.crypto':'Crypto','omx.activity':'Activity','omx.account':'Account',
   'omx.yourAssets':'Your assets','omx.noAssets':'No crypto yet','omx.noAssetsD':'Your crypto holdings will appear here with their real value.','omx.seeMarkets':'See the markets',
-  'lt.movers':'Movers and Shakers','nw.sub':'Networks for your deposits and withdrawals','nw.on':'Assets: {a}','lt.cryptos':'Cryptocurrencies','lt.walletTab':'Wallet','lt.watchlist':'Watchlist','lt.wallet':'Your wallet','lt.myAssets':'My Assets','lt.receive':'Receive','lt.share':'share of your wallet','lt.chg24':'{v} over 24 h',
+  'wa.other':'Other','wa.alloc':'Allocation','wa.value':'Value of your assets','lt.movers':'Movers and Shakers','nw.sub':'Networks for your deposits and withdrawals','nw.on':'Assets: {a}','lt.cryptos':'Cryptocurrencies','lt.walletTab':'Wallet','lt.watchlist':'Watchlist','lt.wallet':'Your wallet','lt.myAssets':'My Assets','lt.receive':'Receive','lt.share':'share of your wallet','lt.chg24':'{v} over 24 h',
   'omx.movers':'Markets','omx.all':'All','omx.fav':'Favourites','omx.search':'Search an asset','omx.price':'Price','omx.value':'Value','omx.holding':'Holding',
   'omx.st.live':'Live','omx.st.polling':'Refreshed every 20 s','omx.st.connecting':'Connecting…','omx.st.offline':'Offline — last prices','omx.st.error':'Market data unavailable','omx.st.idle':'—',
   'omx.sync':'Last sync {t}','omx.retry':'Try again','omx.source':'Source: live market data · prices in USDT ≈ USD',
@@ -37,7 +37,7 @@ Object.assign(TR.fr, {
   'omx.welcome':'Bienvenue, {n}','omx.total':'Total des actifs','omx.omr':'≈ {v} OMR','omx.chg':'24 h','omx.pfNote':'Valeur de vos avoirs actuels aux cours du marché (Binance)',
   'omx.deposit':'Dépôt','omx.withdraw':'Retrait','omx.exchange':'Échange','omx.markets':'Marchés','omx.crypto':'Crypto','omx.activity':'Activité','omx.account':'Compte',
   'omx.yourAssets':'Vos actifs','omx.noAssets':'Pas encore de crypto','omx.noAssetsD':'Vos avoirs crypto apparaîtront ici avec leur valeur réelle.','omx.seeMarkets':'Voir les marchés',
-  'lt.movers':'Plus fortes variations','nw.sub':'Réseaux de vos dépôts et retraits','nw.on':'Actifs : {a}','lt.cryptos':'Cryptomonnaies','lt.walletTab':'Portefeuille','lt.watchlist':'Favoris','lt.wallet':'Votre portefeuille','lt.myAssets':'Mes actifs','lt.receive':'Recevoir','lt.share':'part de votre portefeuille','lt.chg24':'{v} sur 24 h',
+  'wa.other':'Autres','wa.alloc':'Répartition','wa.value':'Valeur de vos actifs','lt.movers':'Plus fortes variations','nw.sub':'Réseaux de vos dépôts et retraits','nw.on':'Actifs : {a}','lt.cryptos':'Cryptomonnaies','lt.walletTab':'Portefeuille','lt.watchlist':'Favoris','lt.wallet':'Votre portefeuille','lt.myAssets':'Mes actifs','lt.receive':'Recevoir','lt.share':'part de votre portefeuille','lt.chg24':'{v} sur 24 h',
   'omx.movers':'Marchés','omx.all':'Tous','omx.fav':'Favoris','omx.search':'Rechercher un actif','omx.price':'Cours','omx.value':'Valeur','omx.holding':'Solde',
   'omx.st.live':'En direct','omx.st.polling':'Actualisé toutes les 20 s','omx.st.connecting':'Connexion…','omx.st.offline':'Hors ligne — derniers cours','omx.st.error':'Données de marché indisponibles','omx.st.idle':'—',
   'omx.sync':'Dernière synchro {t}','omx.retry':'Réessayer','omx.source':'Source : données de marché en direct · cours en USDT ≈ USD',
@@ -64,7 +64,7 @@ Object.assign(TR.ar, {
   'omx.welcome':'مرحباً، {n}','omx.total':'إجمالي الأصول','omx.omr':'≈ {v} ر.ع.','omx.chg':'24 ساعة','omx.pfNote':'قيمة أصولك الحالية بأسعار السوق (Binance)',
   'omx.deposit':'إيداع','omx.withdraw':'سحب','omx.exchange':'تبادل','omx.markets':'الأسواق','omx.crypto':'العملات الرقمية','omx.activity':'النشاط','omx.account':'الحساب',
   'omx.yourAssets':'أصولك','omx.noAssets':'لا توجد عملات رقمية بعد','omx.noAssetsD':'ستظهر أصولك الرقمية هنا بقيمتها الحقيقية.','omx.seeMarkets':'عرض الأسواق',
-  'lt.movers':'الأكثر تحركاً','nw.sub':'شبكات الإيداع والسحب','nw.on':'الأصول: {a}','lt.cryptos':'العملات الرقمية','lt.walletTab':'المحفظة','lt.watchlist':'المفضلة','lt.wallet':'محفظتك','lt.myAssets':'أصولي','lt.receive':'استلام','lt.share':'حصتها من محفظتك','lt.chg24':'{v} خلال 24 ساعة',
+  'wa.other':'أخرى','wa.alloc':'التوزيع','wa.value':'قيمة أصولك','lt.movers':'الأكثر تحركاً','nw.sub':'شبكات الإيداع والسحب','nw.on':'الأصول: {a}','lt.cryptos':'العملات الرقمية','lt.walletTab':'المحفظة','lt.watchlist':'المفضلة','lt.wallet':'محفظتك','lt.myAssets':'أصولي','lt.receive':'استلام','lt.share':'حصتها من محفظتك','lt.chg24':'{v} خلال 24 ساعة',
   'omx.movers':'الأسواق','omx.all':'الكل','omx.fav':'المفضلة','omx.search':'ابحث عن أصل','omx.price':'السعر','omx.value':'القيمة','omx.holding':'الرصيد',
   'omx.st.live':'مباشر','omx.st.polling':'تحديث كل 20 ثانية','omx.st.connecting':'جارٍ الاتصال…','omx.st.offline':'غير متصل — آخر الأسعار','omx.st.error':'بيانات السوق غير متاحة','omx.st.idle':'—',
   'omx.sync':'آخر مزامنة {t}','omx.retry':'إعادة المحاولة','omx.source':'المصدر: بيانات السوق المباشرة · الأسعار بعملة USDT ≈ دولار',
@@ -88,7 +88,7 @@ Object.assign(TR.ar, {
 });
 
 const OMX = (() => {
-  const S = { cur: 'BTC', tab: 'all', q: '', period: '1D', dep: { asset: null, net: null }, wdNets: null };
+  const S = { waPer: '1W', cur: 'BTC', tab: 'all', q: '', period: '1D', dep: { asset: null, net: null }, wdNets: null };
   const top = (title, back) => refTop(title, back);
   /* ---------- holdings and totals (real) ---------- */
   function holdings(){
@@ -228,6 +228,31 @@ const OMX = (() => {
       if (host.isConnected) OMXChart.area(host, data, v => omxUsd(v, { dp: 2 }));
     } catch(e){ host.innerHTML = ''; }
   }
+  /* 20.1.1.66 — portefeuille : répartition (anneau, une couleur fixe par actif, logo et part écrits à côté) et valeur des actifs détenus.
+     Au-delà de cinq actifs, les plus petits sont regroupés. La courbe = quantités actuelles × vrais cours. */
+  const ACOL = { BTC: '#D97706', USDT: '#26A17B', ETH: '#627EEA', BNB: '#C48A00', SOL: '#9945FF', USDC: '#2775CA', TRX: '#E0314B', XRP: '#6B7A90', LTC: '#345D9D', DOGE: '#A8893A', ADA: '#3468D1', AVAX: '#E84142', POL: '#8247E5' };
+  function allocCard(vals, sum){
+    const by = {}; vals.forEach(x => { by[x.sym] = (by[x.sym] || 0) + x.v; });
+    let l = Object.keys(by).map(k => ({ sym: k, v: by[k] })).sort((a, b) => b.v - a.v); if (l.length < 2) return '';
+    if (l.length > 6) l = l.slice(0, 5).concat({ sym: '', v: l.slice(5).reduce((n, x) => n + x.v, 0) });
+    let at = 0; const gap = 1.4, col = x => ACOL[x.sym] || '#8A94A8', pct = x => (x.v / sum * 100).toFixed(1) + '%';
+    const arcs = l.map((x, i) => { const p = x.v / sum * 100, d = Math.max(.6, p - gap), s = '<circle cx="58" cy="58" r="50" pathLength="100" stroke="' + col(x) + '" stroke-dasharray="' + d.toFixed(2) + ' ' + (100 - d).toFixed(2) + '" stroke-dashoffset="' + (-at).toFixed(2) + '" style="--i:' + i + '"/>'; at += p; return s; }).join('');
+    return '<section class="wa-card" id="wa-alloc"><h3>' + escapeHtml(t('wa.alloc')) + '</h3><div class="wa-row"><svg class="wa-ring" viewBox="0 0 116 116" aria-hidden="true"><g transform="rotate(-90 58 58)">' + arcs + '</g></svg><ul class="wa-leg">' +
+      l.map(x => '<li><i style="background:' + col(x) + '" aria-hidden="true"></i>' + (x.sym ? omxLogo(x.sym, 20) + '<span class="ltr">' + escapeHtml(x.sym) + '</span>' : '<span>' + escapeHtml(t('wa.other')) + '</span>') + '<b class="ltr">' + pct(x) + '</b></li>').join('') + '</ul></div></section>';
+  }
+  const valueCard = () => '<section class="wa-card" id="wa-value"><h3>' + escapeHtml(t('wa.value')) + '</h3><div class="omx-ch" id="wa-ch"></div><div class="wa-per" role="group" aria-label="' + escapeHtml(t('wa.value')) + '">' +
+    ['1D', '1W', '1M', '1Y'].map(p => '<button type="button" class="chip" data-wa-per="' + p + '" aria-pressed="' + (S.waPer === p) + '">' + escapeHtml(periodLabel(p)) + '</button>').join('') + '</div></section>';
+  async function paintValue(){
+    const host = document.getElementById('wa-ch'); if (!host || Runtime.hideBalance) return;
+    const per = S.waPer, by = {}; holdings().forEach(h => { if (h.qty > 0 && omxAsset(h.sym)) by[h.sym] = (by[h.sym] || 0) + h.qty; });
+    const syms = Object.keys(by);
+    try {
+      const all = await Promise.all(syms.map(s => OMXMarket.candles(s, per)));
+      if (!host.isConnected || S.waPer !== per) return;
+      const n = Math.min(...all.map(x => x.length)), cut = all.map(x => x.slice(-n));      /* mêmes instants pour tous : on aligne sur la fin */
+      OMXChart.area(host, n > 1 ? cut[0].map((pt, i) => ({ t: pt.t, c: syms.reduce((s, k, j) => s + by[k] * cut[j][i].c, 0) })) : [], v => omxUsd(v, { dp: 2 }));
+    } catch(e){ if (host.isConnected && S.waPer === per) host.innerHTML = '<div class="omx-chart-empty">' + escapeHtml(t('omx.noChart')) + '</div>'; }
+  }
   /* ---------- CRYPTO (portfolio) ---------- */
   function renderWallet(){
     const hs = holdings(), held = new Set(hs.map(h => h.sym)), hide = !!Runtime.hideBalance, tt = totals();
@@ -248,10 +273,10 @@ const OMX = (() => {
         '<div class="lt-wv"><b class="ltr" data-omx-total>' + (hide ? '••••••' : balHtml(totalText(tt))) + '</b>' +
           (!hide && tt.pct != null && tt.hasCrypto ? '<span class="omx-chip ' + (tt.pct >= 0 ? 'up' : 'down') + '">' + escapeHtml(omxPct(tt.pct)) + '</span>' : '') + '</div>' +
         (!hide && before > 0 ? '<p class="lt-chg ' + (diff >= 0 ? 'up' : 'down') + '">' + icon(diff >= 0 ? 'arrowUpRight' : 'arrowDownRight', 14) + ' ' + escapeHtml(tf('lt.chg24', { v: '\u2066' + (diff >= 0 ? '+' : '−') + omxUsd(Math.abs(diff), { dp: 2 }) + '\u2069' })) + '</p>' : '') +
-        (!hide && sum > 0 ? '<div class="lt-alloc" aria-label="' + escapeHtml(t('lt.share')) + '">' + vals.map(x => '<span class="lt-al">' + omxLogo(x.sym, 18) + '<span class="ltr">' + escapeHtml(x.sym + ': ' + (x.v / sum * 100).toFixed(1) + '%') + '</span></span>').join('') + '</div>' : '') +
         '<div class="lt-two"><button class="btn btn-primary" data-nav="send-internal">' + icon('send', 18) + '<span>' + escapeHtml(t('si.short')) + '</span></button>' +
           '<button class="btn btn-primary" data-nav="deposit">' + icon('receive', 18) + '<span>' + escapeHtml(t('lt.receive')) + '</span></button></div>' +
       '</section>' +
+      (!hide && sum > 0 ? valueCard() + allocCard(vals, sum) : '') +
       '<div class="omx-sh lt-sh"><h2>' + escapeHtml(t('lt.myAssets')) + '</h2><button class="lt-plus" data-nav="deposit" aria-label="' + escapeHtml(t('omx.deposit')) + '">' + icon('plus', 18) + '</button></div>' +
       (hs.length ? '<div class="omx-list">' + hs.map(h => assetRow(omxAsset(h.sym) || { sym: h.sym, name: h.sym }, { qty: h.qty, mask: hide })).join('') + '</div>'
         : '<section class="omx-card omx-empty">' + icon('crypto', 30) + '<b>' + escapeHtml(t('omx.noAssets')) + '</b><p>' + escapeHtml(t('omx.noAssetsD')) + '</p></section>') +
@@ -415,6 +440,7 @@ const OMX = (() => {
     OMXMarket.start();
     fillSparks(el);
     if (id === 'crypto'){ paintPortfolio(); paintHomeSpark(); }
+    if (id === 'wallet') paintValue();
     if (id === 'crypto'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv.closest('.mq-amt') || tv); } catch(e){} }   /* 19.1.0: measure the board's full-width line, not the shrink-to-fit number */
     if (id === 'asset'){ paintChart(); if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'asset') R.go('asset', { force: true }); }); }
     if (id === 'deposit'){ if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'deposit') R.go('deposit', { force: true }); }); depAddress(); }
@@ -426,6 +452,8 @@ const OMX = (() => {
         R.go('asset'); return; }
       const tab = e.target.closest && e.target.closest('[data-omx-tab]');
       if (tab){ S.tab = tab.getAttribute('data-omx-tab'); el.querySelectorAll('[data-omx-tab]').forEach(c => c.setAttribute('aria-pressed', c === tab ? 'true' : 'false')); const h = document.getElementById('omx-mk'); if (h){ h.innerHTML = marketRows(); fillSparks(h); } return; }
+      const wp = e.target.closest && e.target.closest('[data-wa-per]');
+      if (wp){ S.waPer = wp.getAttribute('data-wa-per'); el.querySelectorAll('[data-wa-per]').forEach(c => c.setAttribute('aria-pressed', c === wp ? 'true' : 'false')); paintValue(); return; }
       const per = e.target.closest && e.target.closest('[data-omx-per]');
       if (per){ S.period = per.getAttribute('data-omx-per'); el.querySelectorAll('[data-omx-per]').forEach(c => c.setAttribute('aria-pressed', c === per ? 'true' : 'false')); paintChart(); return; }
       const da = e.target.closest && e.target.closest('[data-dep-asset]');

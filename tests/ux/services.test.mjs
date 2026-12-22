@@ -34,26 +34,23 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
   const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, width: 390, height: 844 });
   console.log('\n[personne ordinaire — français, 390 × 844]');
 
-  await ok('l’accueil montre six boutons de même taille : cinq logos officiels chargés, Likecard en pastille au nom (aucun logo inventé)', async () => {
+  await ok('l’accueil montre quinze boutons de même taille : quatorze logos SVG chargés sur la couleur de la marque, Likecard en pastille au nom (aucun logo inventé)', async () => {
     await go(page, 'home', '.sv-strip .sv-chip');
     await page.evaluate(() => { document.querySelector('.sv-strip').scrollLeft = 9999; }); await wait(500);
     const chips = await page.$$eval('.sv-strip .sv-chip', a => a.map(b => { const im = b.querySelector('img'); return { id: b.getAttribute('data-svc-open'), name: b.querySelector('span:last-child').textContent.trim(), src: im ? im.getAttribute('src') : null,
       nm: !!b.querySelector('.sv-nm'), w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), loaded: im ? (im.complete && im.naturalWidth > 0) : null }; }));
     assert.deepEqual(chips.map(c => c.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM']);
     assert.deepEqual(chips.map(c => c.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
-    assert.equal(chips[0].src, 'assets/logos/om-ooredoo.svg'); assert.equal(chips[1].src, 'assets/logos/om-omantel.svg'); assert.equal(chips[2].src, 'assets/logos/om-awasr.png');
-    assert.match(chips[3].src, /om-orange/); assert.match(chips[4].src, /ci-wave/);
-    assert.equal(chips[5].src, null, 'Likecard : aucun fichier de logo'); assert.equal(chips[5].nm, true, 'Likecard : pastille au nom');
-    for (const i of [6, 7, 8, 9, 10, 11]) { assert.equal(chips[i].src, null, chips[i].id + ' : aucun logo officiel, aucun logo inventé'); assert.equal(chips[i].nm, true, chips[i].id + ' : pastille au nom'); }
-    assert.match(chips[12].src, /ng-airtel/); assert.match(chips[13].src, /us-zelle/); assert.match(chips[14].src, /mg-moneygram/);
-    [0, 1, 2, 3, 4, 12, 13, 14].forEach(i => assert.equal(chips[i].loaded, true, chips[i].id + ' : logo chargé'));
+    const F = { OOREDOO: 'ooredoo', OMANTEL: 'omantel', AWASR: 'awasr', ORANGE_MONEY: 'orange', WAVE: 'wave', OPAY: 'opay', PALMPAY: 'palmpay', PAGA: 'paga', MONIEPOINT: 'moniepoint', KUDA: 'kuda', MTN_MOMO: 'mtn-momo', AIRTEL_MONEY: 'airtel', ZELLE: 'zelle', MONEYGRAM: 'moneygram' };
+    for (const c of chips) if (c.id === 'LIKECARD') { assert.equal(c.src, null, 'Likecard : aucun fichier de logo'); assert.equal(c.nm, true, 'Likecard : pastille au nom'); }
+      else { assert.equal(c.src, 'assets/logos/svc/' + F[c.id] + '.svg'); assert.equal(c.loaded, true, c.id + ' : logo chargé'); assert.equal(c.nm, false); }
+    const plates = await page.$$eval('.sv-strip .sv-logo.bm', a => a.map(e => getComputedStyle(e).backgroundColor)); assert.equal(plates.length, 14); plates.forEach(c => assert.ok(!/^rgb\(255, 255, 255\)$|^rgba\(.*, 0\)$/.test(c), 'plaque blanche ou transparente : ' + c));
     assert.equal(new Set(chips.map(c => c.w)).size, 1, 'largeurs inégales : ' + chips.map(c => c.w)); assert.equal(new Set(chips.map(c => c.h)).size, 1, 'hauteurs inégales : ' + chips.map(c => c.h));
-    for (const f of ['om-ooredoo.svg', 'om-omantel.svg', 'om-awasr.png']) { const r = await page.request.get(url + '/assets/logos/' + f); assert.equal(r.status(), 200, f); }
   });
   await ok('chaque logo est posé DANS sa plaque, en « contain » (le logo carré d’Awasr et de Wave n’est plus rogné) ; accueil sans défilement horizontal', async () => {
     const rows = await page.$$eval('.sv-strip .sv-logo img', a => a.map(im => { const r = im.getBoundingClientRect(), p = im.parentElement.getBoundingClientRect(); return { fit: getComputedStyle(im).objectFit,
       inside: r.left >= p.left - .5 && r.right <= p.right + .5 && r.top >= p.top - .5 && r.bottom <= p.bottom + .5 }; }));
-    assert.equal(rows.length, 8); rows.forEach(r => { assert.equal(r.fit, 'contain'); assert.equal(r.inside, true); });
+    assert.equal(rows.length, 14); rows.forEach(r => { assert.equal(r.fit, 'contain'); assert.equal(r.inside, true); });
     await noHScroll(page);
   });
   await ok('« Voir tout » ouvre l’écran Services : quinze tuiles, légendes entières, liste vide, rien sur un administrateur', async () => {
@@ -118,7 +115,7 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     await page.click('[data-svc-mine]'); await page.waitForSelector('#sv-list .sv-row', { state: 'attached', timeout: 8000 }); await wait(900);
     const row = await page.locator('#sv-list .sv-row').first().innerText();
     assert.match(row, /Ooredoo/); assert.match(row, /En cours/); assert.match(row, /12[,.]500/); assert.match(row, /SV-TEST1001/);
-    assert.equal(await page.locator('#sv-list .sv-row img').first().getAttribute('src'), 'assets/logos/om-ooredoo.svg');
+    assert.equal(await page.locator('#sv-list .sv-row img').first().getAttribute('src'), 'assets/logos/svc/ooredoo.svg');
     await page.click('[data-svc-cancel]'); await wait(500);
     assert.match(await page.locator('[data-svc-cancel]').innerText(), /Touchez encore/);
     assert.match(await page.locator('#sv-list .sv-row').first().innerText(), /En cours/, 'un seul toucher n’annule rien');
@@ -174,9 +171,9 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     assert.equal(c[0].p_service, 'ORANGE_MONEY'); assert.equal(c[0].p_target, '221771234567'); assert.equal(c[0].p_country, 'SN'); assert.equal(c[0].p_recipient, 'Moussa Diop'); assert.equal(c[0].p_amount, 7.25); assert.equal(c[0].p_detail, null);
     await page.evaluate(() => { SvcHub.state.f = null; });
   });
-  await ok('Nigeria et États-Unis : OPay n’offre que le Nigeria (0803… devient 803…, +234), Zelle que les États-Unis (+1), MoneyGram cinq pays ; Airtel / Zelle / MoneyGram ont un logo, OPay une pastille', async () => {
+  await ok('Nigeria et États-Unis : OPay n’offre que le Nigeria (0803… devient 803…, +234), Zelle que les États-Unis (+1), MoneyGram cinq pays ; chacun a son logo', async () => {
     await go(page, 'svc', '#svc.active .sv-tile'); await openSvc(page, 'OPAY');
-    assert.equal(await page.locator('#svc-form .sv-head .sv-nm').count(), 1, 'OPay : pastille au nom, jamais un logo inventé');
+    assert.equal(await page.locator('#svc-form .sv-head img').getAttribute('src'), 'assets/logos/svc/opay.svg');
     assert.deepEqual(await page.$$eval('#svc-form [data-svc-country]', a => a.map(b => b.getAttribute('data-svc-country'))), ['NG']);
     assert.equal(await page.locator('#sv-dial').innerText(), '+234');
     assert.equal(await page.locator('#svc-form [data-svc-country] img').first().getAttribute('src'), 'assets/flags/ng.png');

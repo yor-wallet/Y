@@ -82,8 +82,8 @@ await ok('tuiles Factures et Crédit : logos officiels chargés, ouvrent les vra
   const r = await page.evaluate(() => [...document.querySelectorAll('#home .ah-act')].map(b => ({ nav: b.getAttribute('data-nav'), t: b.querySelector('b').innerText.trim(), d: b.querySelector('small').innerText.trim(),
     logos: [...b.querySelectorAll('.ah-logos img')].map(i => ({ src: i.getAttribute('src'), w: i.naturalWidth })) })));
   assert.deepEqual(r.map(x => [x.nav, x.t, x.d]), [['admin-bills', 'Factures', 'Omantel, Ooredoo, Vodafone, Awasr'], ['topup', 'Crédit', 'Omantel, Ooredoo, Vodafone']]);
-  assert.deepEqual(r[0].logos.map(l => l.src.replace(/^.*\//, '')), ['om-omantel.svg', 'om-ooredoo.svg', 'om-vodafone.svg', 'om-awasr.png']);
-  assert.deepEqual(r[1].logos.map(l => l.src.replace(/^.*\//, '')), ['om-omantel.svg', 'om-ooredoo.svg', 'om-vodafone.svg']);
+  assert.deepEqual(r[0].logos.map(l => l.src.replace(/^.*\//, '')), ['omantel.svg', 'ooredoo.svg', 'vodafone.svg', 'awasr.svg']);
+  assert.deepEqual(r[1].logos.map(l => l.src.replace(/^.*\//, '')), ['omantel.svg', 'ooredoo.svg', 'vodafone.svg']);
   assert.ok(await until(page, () => [...document.querySelectorAll('#home .ah-act .ah-logos img')].every(i => i.complete && i.naturalWidth > 0)), 'un logo ne se charge pas');
   assert.equal(await page.$$eval('#home .ah-soon', l => l.length), 0, 'le bandeau « Bientôt » doit être retiré');
   assert.doesNotMatch(await page.$eval('#home', e => e.innerText), /Bientôt|Wave et Orange Money/);
@@ -129,8 +129,8 @@ await ok('une facture et un crédit réels : logo de l\'opérateur, « Facture O
   await page.waitForSelector('#home .ah-row[data-tx="tx-top-x"]');
   const r = await page.evaluate(() => ['tx-top-x', 'tx-bill-x'].map(id => { const b = document.querySelector('#home .ah-row[data-tx="' + id + '"]');
     return { t: b.querySelector('.ah-row-t b').innerText.trim(), s: b.querySelector('.ah-row-t small').innerText, img: (b.querySelector('.ah-op img') || {}).getAttribute?.('src') || '', a: b.querySelector('.ah-row-a b').innerText }; }));
-  assert.equal(r[0].t, 'Crédit Omantel'); assert.match(r[0].s, /\+968 9123 4567/); assert.match(r[0].img, /om-omantel\.svg$/); assert.equal(num(r[0].a.replace(/^[−+-]/, '')), 5);
-  assert.equal(r[1].t, 'Facture Ooredoo'); assert.match(r[1].s, /\+968 9555 1203/); assert.match(r[1].img, /om-ooredoo\.svg$/);
+  assert.equal(r[0].t, 'Crédit Omantel'); assert.match(r[0].s, /\+968 9123 4567/); assert.match(r[0].img, /svc\/omantel\.svg$/); assert.equal(num(r[0].a.replace(/^[−+-]/, '')), 5);
+  assert.equal(r[1].t, 'Facture Ooredoo'); assert.match(r[1].s, /\+968 9555 1203/); assert.match(r[1].img, /svc\/ooredoo\.svg$/);
   assert.match(r[0].s, /Aujourd’hui|Aujourd'hui/);
   await ctx.close();
 });

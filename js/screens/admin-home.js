@@ -48,10 +48,8 @@ const AdminHome = (() => {
     out: '<path d="M7 17 17 7M9 7h8v8"/>', in: '<path d="M17 7 7 17M15 17H7V9"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
   const ic = (n, s, w) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>';
-  /* logos officiels (mêmes fichiers que l'écran Factures) ; Awasr = icône carrée qui remplit la plaque */
-  const OPS = { OMANTEL: 'om-omantel.svg', OOREDOO: 'om-ooredoo.svg', VODAFONE: 'om-vodafone.svg', AWASR: 'om-awasr.png' };
+  /* logos : js/data/brand-marks.js (les mêmes que l'écran Factures) */
   const opName = o => t('ah.op.' + o);
-  const opImg = o => '<img src="assets/logos/' + OPS[o] + '" alt="" decoding="async">';
 
   /* ---------- données réelles ---------- */
   function omrAvail() {
@@ -93,7 +91,7 @@ const AdminHome = (() => {
     const isBill = x.flow === 'ADMIN_BILL' || !!x.billReference;
     const top = x.kind === 'CREDIT_TOPUP' || x.type === 'CREDIT_TOPUP';
     const op = String(isBill ? (x.operator || (x.beneficiary && x.beneficiary.networkName) || '') : top ? ((x.topup && x.topup.operator) || '') : '').toUpperCase();
-    if ((isBill || top) && OPS[op]) {
+    if ((isBill || top) && BrandMarks.has(op)) {
       const ph = isBill ? (x.phone || (x.beneficiary && x.beneficiary.phone)) : ((x.topup && x.topup.phone) || x.topupPhone);
       return { logo: op, title: tf(isBill ? 'ah.billOf' : 'ah.creditOf', { op: opName(op) }), sub: phoneOf(ph) || (isBill ? (x.accountRef || '') : '') };
     }
@@ -105,7 +103,7 @@ const AdminHome = (() => {
   function row(x) {
     const st = txState(x.status), d = describe(x), credit = x.direction === 'IN';
     const amt = x.asset ? CurrencyEngine.formatCrypto(x.amount, x.asset) : num3(x.amount);
-    const vis = d.logo ? '<span class="ah-op">' + opImg(d.logo) + '</span>'
+    const vis = d.logo ? BrandMarks.plate(d.logo, 'ah-op')
       : '<span class="ah-op ah-op-ic st-' + st + '">' + ic(st === 'failed' ? 'x' : credit ? 'in' : 'out', 20, 2.2) + '</span>';
     return '<button type="button" class="ah-row" data-action="view-tx" data-tx="' + E(x.id) + '">' + vis +
       '<span class="ah-row-t"><b>' + E(d.title) + '</b><small>' + (d.sub ? '<span class="ltr" dir="ltr">' + E(d.sub) + '</span> · ' : '') + E(when(x.createdAt)) + '</small></span>' +
@@ -120,7 +118,7 @@ const AdminHome = (() => {
     const txs = (typeof visibleTransactions === 'function' ? visibleTransactions(Runtime.transactions || []) : (Runtime.transactions || [])).slice(0, 4);
     const rv = Date.now() - (window.__omRevealAt || 0) < 900 ? ' om-rv' : '';
     const tile = (nav, ico, k, ops) => '<button type="button" class="ah-act" data-nav="' + nav + '"><span class="ah-act-ic">' + ic(ico, 22) + '</span>' +
-      '<span class="ah-logos" aria-hidden="true">' + ops.map(o => '<span class="ah-lg">' + opImg(o) + '</span>').join('') + '</span>' +
+      '<span class="ah-logos" aria-hidden="true">' + ops.map(o => BrandMarks.plate(o, 'ah-lg')).join('') + '</span>' +
       '<span class="ah-act-t"><b>' + E(t('ah.' + k)) + '</b><small>' + E(ops.map(opName).join(LANG === 'ar' ? '، ' : ', ')) + '</small></span></button>';
     return '<div class="screen-body om-home ah-home">' +
       '<div class="ah-amb" aria-hidden="true"></div>' +

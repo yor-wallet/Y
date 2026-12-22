@@ -324,7 +324,6 @@
 @P #topup .tp-om .tp-op.on{border-color:var(--n-ink)!important;background:var(--n-soft)!important}
 @P #topup .tp-om .tp-op b{font:600 13px/1.2 var(--om-f)!important;color:inherit!important}
 @P #topup .tp-om .tp-lg{position:relative;display:block;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#fff;border:1px solid rgba(17,17,19,.08)}
-@P #topup .tp-om .tp-lg img{position:absolute;inset:17%;width:66%;height:66%;object-fit:contain}
 @P #topup .tp-om .tp-tick{position:absolute;top:8px;inset-inline-end:8px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--n-ink);color:#fff;opacity:0;scale:.6;
   transition:opacity .2s ease,scale .25s cubic-bezier(.32,.72,0,1)}
 @D #topup .tp-om .tp-tick{color:#0B0A1F}

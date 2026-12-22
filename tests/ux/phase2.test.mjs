@@ -183,7 +183,7 @@ await ok('Recharger : logos officiels, puces de montant reliées au champ, aucun
   const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true, theme: 'light' });
   await page.evaluate(() => R.go('topup', { force: true })); await page.waitForSelector('#topup .tp-op');
   assert.ok(await until(page, () => { const l = [...document.querySelectorAll('#topup .tp-lg img')]; return l.length === 3 && l.every(i => i.complete && i.naturalWidth > 0); }), 'logos des opérateurs non chargés');
-  assert.deepEqual(await page.$$eval('#topup .tp-lg img', l => l.map(i => i.getAttribute('src').replace(/\.(svg|png)$/, ''))), ['assets/logos/om-ooredoo', 'assets/logos/om-omantel', 'assets/logos/om-vodafone']);
+  assert.deepEqual(await page.$$eval('#topup .tp-lg img', l => l.map(i => i.getAttribute('src').replace(/\.(svg|png)$/, ''))), ['assets/logos/svc/ooredoo', 'assets/logos/svc/omantel', 'assets/logos/svc/vodafone']);
   assert.equal(await page.$$eval('#topup .omx-lead, #topup .omx-info', l => l.length), 0, 'texte d\'explication encore là');
   await page.evaluate(() => document.querySelector('#topup [data-tp-amt="2"]').click());
   assert.equal(await page.$eval('#tp-amt', i => i.value), '2');

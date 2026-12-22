@@ -15,7 +15,7 @@ Object.assign(TR.en, {
   'tr.omr':'Convert {o} OMR to USDT','tr.omrC':'Confirm: {o} OMR → {u} USDT','tr.omrOk':'Credit converted: {u} USDT.','tr.omrKo':'Not converted.',
   'tr.spot':'Spot','tr.swap':'Swap','tr.navAssets':'Assets','tr.activity':'Activity',
   'tr.live':'Live','tr.delayed':'Updated at {t}','tr.offline':'Offline — last price at {t}','tr.connecting':'Connecting to the market…',
-  'tr.h24':'24h high','tr.l24':'24h low','tr.v24':'24h vol (USDT)','tr.book':'Order book','tr.trades':'Market trades','tr.price':'Price','tr.qty':'Amount','tr.time':'Time',
+  'tr.h24':'24h high','tr.l24':'24h low','tr.v24':'24h vol (USDT)','tr.candles':'Candles','tr.line':'Line','tr.book':'Order book','tr.trades':'Market trades','tr.price':'Price','tr.qty':'Amount','tr.time':'Time',
   'tr.buy':'Buy','tr.sell':'Sell','tr.market':'Market order','tr.marketInfo':'Executed at the market price fixed when you ask. Limit orders are not offered.',
   'tr.spend':'Amount to spend','tr.sellQ':'Amount to sell','tr.avail':'Available: {v}','tr.est':'≈ {v}','tr.buyX':'Buy {a}','tr.sellX':'Sell {a}',
   'lt.convertT':'Convert {a}','lt.bal':'Balance: {v}','lt.pay':'You pay','lt.get':'You get','lt.preview':'Preview conversion','lt.del':'Delete','lt.keypad':'Keypad',
@@ -37,7 +37,7 @@ Object.assign(TR.fr, {
   'tr.omr':'Convertir {o} OMR en USDT','tr.omrC':'Confirmer : {o} OMR → {u} USDT','tr.omrOk':'Crédit converti : {u} USDT.','tr.omrKo':'Conversion non faite.',
   'tr.spot':'Spot','tr.swap':'Swap','tr.navAssets':'Actifs','tr.activity':'Activité',
   'tr.live':'En direct','tr.delayed':'Actualisé à {t}','tr.offline':'Hors ligne — dernier cours à {t}','tr.connecting':'Connexion au marché…',
-  'tr.h24':'Haut 24 h','tr.l24':'Bas 24 h','tr.v24':'Vol. 24 h (USDT)','tr.book':'Carnet d’ordres','tr.trades':'Transactions du marché','tr.price':'Prix','tr.qty':'Quantité','tr.time':'Heure',
+  'tr.h24':'Haut 24 h','tr.l24':'Bas 24 h','tr.v24':'Vol. 24 h (USDT)','tr.candles':'Bougies','tr.line':'Ligne','tr.book':'Carnet d’ordres','tr.trades':'Transactions du marché','tr.price':'Prix','tr.qty':'Quantité','tr.time':'Heure',
   'tr.buy':'Acheter','tr.sell':'Vendre','tr.market':'Ordre au marché','tr.marketInfo':'Exécuté au prix du marché fixé au moment de la demande. Les ordres à cours limité ne sont pas proposés.',
   'tr.spend':'Montant à dépenser','tr.sellQ':'Quantité à vendre','tr.avail':'Disponible : {v}','tr.est':'≈ {v}','tr.buyX':'Acheter {a}','tr.sellX':'Vendre {a}',
   'lt.convertT':'Convertir {a}','lt.bal':'Solde : {v}','lt.pay':'Vous payez','lt.get':'Vous recevez','lt.preview':'Aperçu de la conversion','lt.del':'Effacer','lt.keypad':'Pavé numérique',
@@ -59,7 +59,7 @@ Object.assign(TR.ar, {
   'tr.omr':'تحويل {o} ريال عُماني إلى USDT','tr.omrC':'تأكيد: {o} ريال ← {u} USDT','tr.omrOk':'تم تحويل الرصيد: {u} USDT.','tr.omrKo':'لم يتم التحويل.',
   'tr.spot':'سبوت','tr.swap':'تبديل','tr.navAssets':'الأصول','tr.activity':'النشاط',
   'tr.live':'مباشر','tr.delayed':'حُدّث في {t}','tr.offline':'غير متصل — آخر سعر في {t}','tr.connecting':'جارٍ الاتصال بالسوق…',
-  'tr.h24':'أعلى 24 س','tr.l24':'أدنى 24 س','tr.v24':'حجم 24 س (USDT)','tr.book':'دفتر الأوامر','tr.trades':'صفقات السوق','tr.price':'السعر','tr.qty':'الكمية','tr.time':'الوقت',
+  'tr.h24':'أعلى 24 س','tr.l24':'أدنى 24 س','tr.v24':'حجم 24 س (USDT)','tr.candles':'شموع','tr.line':'خط','tr.book':'دفتر الأوامر','tr.trades':'صفقات السوق','tr.price':'السعر','tr.qty':'الكمية','tr.time':'الوقت',
   'tr.buy':'شراء','tr.sell':'بيع','tr.market':'أمر بسعر السوق','tr.marketInfo':'يُنفَّذ بسعر السوق المثبّت عند الطلب. الأوامر المحددة السعر غير متاحة.',
   'tr.spend':'المبلغ المراد إنفاقه','tr.sellQ':'الكمية المراد بيعها','tr.avail':'المتاح: {v}','tr.est':'≈ {v}','tr.buyX':'شراء {a}','tr.sellX':'بيع {a}',
   'lt.convertT':'تحويل {a}','lt.bal':'الرصيد: {v}','lt.pay':'تدفع','lt.get':'تستلم','lt.preview':'معاينة التحويل','lt.del':'حذف','lt.keypad':'لوحة الأرقام',
@@ -86,7 +86,7 @@ const OMXTrade = (() => {
   const TFS = { '15m': '15m', '1H': '1h', '4H': '4h', '1D': '1d' };
   const REST = 'https://data-api.binance.vision/api/v3', WSU = 'wss://data-stream.binance.vision/stream?streams=';
   const TTL = 30;
-  const S = { base: 'BTC', tf: '1H', side: 'BUY', amt: '', sw: { from: 'USDT', to: 'BTC', amt: '' }, quote: null, done: null, back: 'exchange' };
+  const S = { view: 'candle', base: 'BTC', tf: '1H', side: 'BUY', amt: '', sw: { from: 'USDT', to: 'BTC', amt: '' }, quote: null, done: null, back: 'exchange' };
   const M = { tag: '', pair: '', candles: [], bids: [], asks: [], trades: [], last: null, dir: 0, state: 'idle', at: 0, ws: null, retry: 0, timer: 0, poll: 0, prevBook: {} };
   const top = (title, back) => refTop(title, back);
   const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
@@ -117,7 +117,7 @@ const OMXTrade = (() => {
     const [k, d, tr] = await Promise.all([
       j(REST + '/klines?symbol=' + pair + '&interval=' + TFS[S.tf] + '&limit=64'), j(REST + '/depth?symbol=' + pair + '&limit=10'), j(REST + '/trades?symbol=' + pair + '&limit=16')]);
     if (M.tag !== tag) return;
-    M.candles = (Array.isArray(k) ? k : []).map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4] })).filter(c => c.c > 0);
+    M.candles = (Array.isArray(k) ? k : []).map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] || 0 })).filter(c => c.c > 0);
     M.bids = ((d && d.bids) || []).map(r => [+r[0], +r[1]]); M.asks = ((d && d.asks) || []).map(r => [+r[0], +r[1]]);
     M.trades = (Array.isArray(tr) ? tr : []).slice(-16).reverse().map(x => ({ p: +x.price, q: +x.qty, t: +x.time, sell: !!x.isBuyerMaker }));
     const L = M.candles[M.candles.length - 1]; if (L) setLast(L.c, true);
@@ -170,7 +170,7 @@ const OMXTrade = (() => {
       if (s.indexOf('@depth') !== -1){ M.bids = (d.bids || []).map(r => [+r[0], +r[1]]); M.asks = (d.asks || []).map(r => [+r[0], +r[1]]); feed('book'); }
       else if (d.e === 'aggTrade'){ M.trades.unshift({ p: +d.p, q: +d.q, t: +d.T, sell: !!d.m, fresh: true }); if (M.trades.length > 16) M.trades.length = 16; setLast(+d.p); feed('trades'); feed('price'); }
       else if (d.e === 'kline' && d.k){
-        const k = d.k, c = { t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c }, L = M.candles[M.candles.length - 1];
+        const k = d.k, c = { t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v || 0 }, L = M.candles[M.candles.length - 1];
         if (L && L.t === c.t) Object.assign(L, c); else if (!L || c.t > L.t){ M.candles.push(c); if (M.candles.length > 64) M.candles.shift(); }
         setLast(c.c); feed('chart'); feed('price');
       }
@@ -262,7 +262,7 @@ const OMXTrade = (() => {
   }
   function drawChart(){
     const cv = document.getElementById('tr-cv'); if (!cv) return;
-    const W = Math.max(220, chartWidth(cv)), H = 200, dpr = Math.min(3, window.devicePixelRatio || 1);   /* 20.1.1.2: 3x phones get a 3x chart (was capped at 2x, then enlarged) */
+    const W = Math.max(220, chartWidth(cv)), H = 236, dpr = Math.min(3, window.devicePixelRatio || 1);   /* 20.1.1.2: 3x phones get a 3x chart (was capped at 2x, then enlarged) */
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
     const g = cv.getContext('2d'); if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -270,7 +270,7 @@ const OMXTrade = (() => {
     const { POS, NEG, INK, INK3, GRID, HAIR, TAG } = colors(), cs = M.candles;
     g.font = '600 10px -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif';   /* 15.3.0: the UI font (SF on Apple devices, Inter elsewhere) */
     if (!cs.length){ g.fillStyle = INK3; g.textAlign = 'center'; g.fillText('—', W / 2, H / 2); g.textAlign = 'start'; return; }
-    const padR = 64, padT = 12, padB = 20, n = cs.length, cw = (W - padR - 8) / n;
+    const VH = 34, padR = 64, padT = 12, padB = 24 + VH, n = cs.length, cw = (W - padR - 8) / n;
     let lo = Math.min.apply(null, cs.map(c => c.l)), hi = Math.max.apply(null, cs.map(c => c.h));
     if (M.last > 0){ lo = Math.min(lo, M.last); hi = Math.max(hi, M.last); }
     const span = (hi - lo) || hi * 0.002 || 1; lo -= span * 0.08; hi += span * 0.08;
@@ -282,7 +282,16 @@ const OMXTrade = (() => {
       g.strokeStyle = GRID; g.beginPath(); g.moveTo(4, yy); g.lineTo(W - padR, yy); g.stroke();
       if (Math.abs(yy - lastY) > 16){ g.fillStyle = INK; g.fillText(fmtP(v), W - padR + 6, yy + 3); }   /* no label under the price tag */
     }
-    cs.forEach((c, i) => {
+    /* volume échangé (réel) : bande séparée sous les cours, sans deuxième échelle */
+    const vm = Math.max.apply(null, cs.map(c => c.v || 0)) || 1, vb = H - 18;
+    g.globalAlpha = .42;
+    cs.forEach((c, i) => { const h = Math.max(1, (c.v || 0) / vm * VH), bw = Math.max(1.6, cw * 0.62); g.fillStyle = c.c >= c.o ? POS : NEG; g.fillRect(4 + i * cw + (cw - bw) / 2, vb - h, bw, h); });
+    g.globalAlpha = 1;
+    if (S.view === 'line'){
+      const X = i => 4 + i * cw + cw / 2, C = cs[n - 1].c >= cs[0].c ? POS : NEG, trace = () => { g.beginPath(); cs.forEach((c, i) => i ? g.lineTo(X(i), y(c.c)) : g.moveTo(X(i), y(c.c))); };
+      trace(); g.lineTo(X(n - 1), H - padB); g.lineTo(X(0), H - padB); g.closePath(); g.globalAlpha = .13; g.fillStyle = C; g.fill(); g.globalAlpha = 1;
+      trace(); g.strokeStyle = C; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke(); g.lineWidth = 1;
+    } else cs.forEach((c, i) => {
       const up = c.c >= c.o, x = 4 + i * cw + cw / 2, bw = Math.max(1.6, cw * 0.62);
       g.strokeStyle = g.fillStyle = up ? POS : NEG;
       g.beginPath(); g.moveTo(Math.round(x) + 0.5, y(c.h)); g.lineTo(Math.round(x) + 0.5, y(c.l)); g.stroke();
@@ -300,7 +309,7 @@ const OMXTrade = (() => {
     if (hoverI >= 0 && hoverI < n){
       const x = Math.round(4 + hoverI * cw + cw / 2) + 0.5; g.strokeStyle = HAIR; g.beginPath(); g.moveTo(x, padT); g.lineTo(x, H - padB); g.stroke();
       const c = cs[hoverI], o = document.getElementById('tr-ohlc');
-      if (o) o.textContent = 'O ' + fmtP(c.o) + '  H ' + fmtP(c.h) + '  L ' + fmtP(c.l) + '  C ' + fmtP(c.c);
+      if (o) o.textContent = 'O ' + fmtP(c.o) + '  H ' + fmtP(c.h) + '  L ' + fmtP(c.l) + '  C ' + fmtP(c.c) + '  V ' + compact(c.v);
     }
   }
   function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -333,6 +342,7 @@ const OMXTrade = (() => {
     const a = num(S.amt), p = px(S.base);
     el.textContent = a > 0 && p ? tf('tr.est', { v: S.side === 'BUY' ? omxQty(a / p, S.base) : omxQty(a * p, 'USDT') }) : '';
   }
+  const vw = (v, k, d) => '<button type="button" data-tr-view="' + v + '" aria-pressed="' + (S.view === v) + '" aria-label="' + escapeHtml(t(k)) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg></button>';
   function renderSpot(){
     const b = S.base, k = OMXMarket.get(b), L = spotLegs(), av = avail(L.fa, L.fn), buy = S.side === 'BUY';
     const tfs = Object.keys(TFS).map(x => '<button class="chip" data-tr-tf="' + x + '" aria-pressed="' + (S.tf === x) + '">' + escapeHtml(periodLabel(x)) + '</button>').join('');
@@ -342,7 +352,8 @@ const OMXTrade = (() => {
       '<section class="tr-head"><div><b id="tr-px" class="tr-px ltr">' + fmtP(M.last || (k && k.price)) + '</b><small id="tr-pxu" class="ltr"></small></div>' +
         '<span id="tr-chg" class="tr-chg ltr' + (k && k.pct != null ? (k.pct >= 0 ? ' up' : ' down') : '') + '">' + (k ? omxPct(k.pct) : '—') + '</span></section>' +
       '<section class="omx-card tr-stats" id="tr-stats">' + (k ? stat(t('tr.h24'), fmtP(k.high)) + stat(t('tr.l24'), fmtP(k.low)) + stat(t('tr.v24'), k.qvol ? compact(k.qvol) : '—') : '') + '</section>' +
-      '<div class="chips tr-tfs" role="group">' + tfs + '</div>' +
+      '<div class="tr-tfr"><div class="chips tr-tfs" role="group">' + tfs + '</div><div class="tr-vw" role="group">' + vw('candle', 'tr.candles', '<path d="M7 3v4M7 15v6M17 3v3M17 14v7"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="8" rx="1"/>') +
+        vw('line', 'tr.line', '<path d="M3 16.5 8.5 10l4.5 4L21 6"/>') + '</div></div>' +
       '<section class="omx-card tr-chart"><canvas id="tr-cv" role="img" aria-label="' + escapeHtml(b) + '/USDT"></canvas><div id="tr-ohlc" class="tr-ohlc ltr"></div></section>' +
       '<div class="tr-two">' +
         '<section class="omx-card tr-order"><div class="tr-side" role="group"><button data-tr-side="BUY" class="' + (buy ? 'on buy' : '') + '" aria-pressed="' + buy + '">' + escapeHtml(t('tr.buy')) + '</button>' +
@@ -601,6 +612,7 @@ const OMXTrade = (() => {
     });
     el.addEventListener('click', e => {
       const q = sel => e.target.closest && e.target.closest(sel);
+      const vb = q('[data-tr-view]'); if (vb){ S.view = vb.getAttribute('data-tr-view'); el.querySelectorAll('[data-tr-view]').forEach(c => c.setAttribute('aria-pressed', c === vb ? 'true' : 'false')); drawChart(); return; }
       const tfb = q('[data-tr-tf]'); if (tfb){ S.tf = tfb.getAttribute('data-tr-tf'); el.querySelectorAll('[data-tr-tf]').forEach(c => c.setAttribute('aria-pressed', c === tfb ? 'true' : 'false')); open(); return; }
       const sd = q('[data-tr-side]'); if (sd){ const v = sd.getAttribute('data-tr-side'); if (v !== S.side){ S.side = v; S.amt = ''; R.go('spot', { force: true }); } return; }
       const pc = q('[data-tr-pct]'); if (pc){ const L = spotLegs(), av = avail(L.fa, L.fn), p = Number(pc.getAttribute('data-tr-pct')); S.amt = av > 0 ? String(cut8(av * p / 100)) : ''; const a = el.querySelector('#tr-amt'); if (a) a.value = S.amt; paintOrderEst(); return; }

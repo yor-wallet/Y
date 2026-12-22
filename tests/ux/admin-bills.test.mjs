@@ -21,12 +21,11 @@ const open = async page => { await page.evaluate(() => { R.go('admin-bills', { f
     await open(page);
     assert.equal(await cur(page), 'admin-bills');
     const tiles = await page.$$eval('#admin-bills .xp-tile', a => a.map(b => b.getAttribute('data-bl-op') + ':' + (b.querySelector('img') || {}).getAttribute?.('src')));
-    assert.deepEqual(tiles, ['OMANTEL:assets/logos/om-omantel.svg', 'OOREDOO:assets/logos/om-ooredoo.svg', 'VODAFONE:assets/logos/om-vodafone.svg', 'AWASR:assets/logos/om-awasr.png']);   /* Awasr : l'icône fournie par le propriétaire (PNG) */
+    assert.deepEqual(tiles, ['OMANTEL:assets/logos/svc/omantel.svg', 'OOREDOO:assets/logos/svc/ooredoo.svg', 'VODAFONE:assets/logos/svc/vodafone.svg', 'AWASR:assets/logos/svc/awasr.svg']);
     assert.match(await page.locator('#bl-delay').innerText(), /8 h/);
     assert.match(await page.locator('#bl-delay').innerText(), /paiement est déjà effectué, il suffit d'attendre sa confirmation/);   /* 20.1.1.43 : texte de la maquette du propriétaire */
     assert.match(await page.locator('#admin-bills.active').innerText(), /Payer une facture/, 'titre de la maquette');
-    assert.ok(fs.existsSync('assets/logos/om-awasr.png'), 'om-awasr png');
-    for (const f of ['om-omantel', 'om-ooredoo', 'om-vodafone']) { assert.ok(fs.existsSync('assets/logos/' + f + '.svg') && fs.existsSync('assets/logos/' + f + '.png'), f + ' svg + png'); }
+    for (const f of ['omantel', 'ooredoo', 'vodafone', 'awasr']) assert.ok(fs.existsSync('assets/logos/svc/' + f + '.svg'), f);
   });
   await ok('aucun défilement horizontal sur un grand téléphone ; capture enregistrée', async () => {
     const w = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));

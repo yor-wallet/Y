@@ -244,6 +244,7 @@ async function copyText(text, okMsg){
 /* 20.1.1.8 — unités en arabe (demande du propriétaire : « traduction totale ») : intervalle d'un graphique (« 1H », « 15m » : la clé
    reste la même pour le serveur et Binance, seule l'étiquette change), « 24 h », et suffixes compacts (K / M / B) */
 function periodLabel(p){
+  if (typeof LANG !== 'undefined' && LANG === 'fr') return String(p).replace('D', 'J').replace('W', 'S').replace('Y', 'A');   /* 20.1.1.66 : 1J, 1S, 1M, 1A */
   if (typeof LANG === 'undefined' || LANG !== 'ar') return String(p);
   const m = String(p).match(/^(\d+)([mHhDWMY])$/); if (!m) return String(p);
   return m[1] + ({ m: 'د', H: 'س', h: 'س', D: 'ي', W: 'أ', M: 'ش', Y: 'سنة' })[m[2]];

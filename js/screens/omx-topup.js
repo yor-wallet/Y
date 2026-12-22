@@ -55,8 +55,8 @@ Object.assign(TR.fr, { 'tp.recent':'Contacts récents', 'tp.numL':'Numéro à cr
 Object.assign(TR.ar, { 'tp.recent':'جهات الاتصال الأخيرة', 'tp.numL':'الرقم المراد شحنه', 'tp.amtL':'المبلغ', 'tp.sent':'تم إرسال الرصيد', 'tp.line':'الرقم المستفيد', 'tp.recip':'المستلم', 'tp.now':'إرسال فوري: يُحفظ رقم العملية وتُرسل الرسائل في الحال.' });
 const OMXTopup = (() => {
   const OPS = [['OOREDOO', 'Ooredoo'], ['OMANTEL', 'Omantel'], ['VODAFONE', 'Vodafone']];
-  /* 20.1.1.37 : logos OFFICIELS des opérateurs (les mêmes fichiers que les Factures, assets/logos/om-*, SVG puis PNG), sur plaque blanche */
-  const opLogo = id => { const f = 'om-' + id.toLowerCase(); return '<span class="tp-lg" aria-hidden="true"><img src="assets/logos/' + f + '.svg" alt="" decoding="async" onerror="this.onerror=null;this.src=\'assets/logos/' + f + '.png\'"></span>'; };
+  /* logos officiels en SVG sur la couleur de la marque (js/data/brand-marks.js), les mêmes que les Factures */
+  const opLogo = id => BrandMarks.plate(id, 'tp-lg');
   const AMOUNTS = [1, 2, 5, 10, 20];
   const S = { f: { op: 'OOREDOO' }, done: null, busy: false, idem: '', shown: '', fx: 0 };
   const top = title => refTop(title);

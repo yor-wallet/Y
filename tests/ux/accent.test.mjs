@@ -43,7 +43,7 @@ for (const theme of ['dark', 'light']){
           const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
           if (e.closest('.px-ava')) continue;
           { const m = getComputedStyle(e).webkitMaskImage || getComputedStyle(e).maskImage || ''; if (/amvora-sym/.test(m) || e.closest('.amv-sym,.amv-app-name')) continue; }   /* 20.1.1.27 : le symbole du logo officiel garde ses couleurs (violet → turquoise) */
-          if (e.matches('.om-pl.sq') && e.querySelector('img[src*="orange"]')) continue;   /* 20.1.1.63 : plaque du logo Orange, à la couleur de la marque */
+          if (e.matches('.bm') || e.closest('.wa-ring,.wa-leg')) continue;   /* 20.1.1.66 : plaques à la couleur de la marque, couleurs des actifs dans la répartition */
           const sv = e.closest('svg'); if (sv && sv.getAttribute('viewBox') === '0 0 30 20') continue;   /* drapeaux nationaux : leurs couleurs sont celles du pays */
           const cs = getComputedStyle(e);
           const props = { bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, fill: cs.fill, stroke: cs.stroke, bgimg: cs.backgroundImage };

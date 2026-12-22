@@ -9,7 +9,7 @@
    ou la REFUSE avec un message (le montant revient). L'application n'envoie rien à l'opérateur et ne dit « Confirmé » que si le serveur l'a dit.
    La personne ne voit que « En cours », puis « Confirmé » ou « Refusé » (jamais qui traite la demande).
    Serveur : supabase/migrations/20261212_service_requests.sql — service_request_create / _cancel / _list, admin_service_list / _decide.
-   Logos : fichiers officiels de assets/logos (Wikimedia / site du service, voir SOURCES*.md). Likecard : aucun logo officiel disponible -> pastille au nom,
+   Logos : SVG de assets/logos/svc (js/data/brand-marks.js, provenance dans brand/services/SOURCES.md). Likecard : aucun logo officiel disponible -> pastille au nom,
    jamais un logo inventé.
    ============================================================ */
 Object.assign(TR.en, {
@@ -86,25 +86,16 @@ Object.assign(TR.fr, { 'sv.fam.BILL':'Factures', 'sv.fam.WA':'Afrique de l’Oue
 Object.assign(TR.en, { 'sv.fam.BILL':'Bills', 'sv.fam.WA':'West Africa', 'sv.fam.NG':'Nigeria', 'sv.fam.INTL':'International', 'sv.fam.GIFT_CARD':'Gift cards' });
 Object.assign(TR.ar, { 'sv.fam.BILL':'الفواتير', 'sv.fam.WA':'غرب أفريقيا', 'sv.fam.NG':'نيجيريا', 'sv.fam.INTL':'دولي', 'sv.fam.GIFT_CARD':'بطاقات الهدايا' });
 const SvcHub = (() => {
-  /* the six services; logo = file under assets/logos (null : name pill, never an invented logo) */
-  const bl = k => (typeof BankLogos !== 'undefined' && BankLogos.files && BankLogos.files[k]) || '';
+  /* logos : js/data/brand-marks.js (SVG officiel sur la couleur de la marque) ; sans entrée = pastille au nom, jamais un logo inventé */
   const SV = {
-    OOREDOO: { kind: 'BILL', name: 'Ooredoo', file: 'om-ooredoo.svg', alt: 'om-ooredoo.png' },
-    OMANTEL: { kind: 'BILL', name: 'Omantel', file: 'om-omantel.svg', alt: 'om-omantel.png' },
-    AWASR: { kind: 'BILL', name: 'Awasr', file: 'om-awasr.png', wd: 1 },
-    ORANGE_MONEY: { kind: 'MOBILE_MONEY', name: 'Orange Money', file: 'om-orange.svg', alt: 'om-orange.png', sq: 1 },
-    WAVE: { kind: 'MOBILE_MONEY', name: 'Wave', file: bl('ci-wave') || 'ci-wave.png', sq: 1 },
-    LIKECARD: { kind: 'GIFT_CARD', name: 'Likecard', file: '' },
-    /* Nigeria + transferts internationaux (20.1.1.30) : logos officiels fournis par le propriétaire (Zelle, MoneyGram, Airtel) ; sans fichier = pastille au nom */
-    OPAY: { kind: 'MOBILE_MONEY', name: 'OPay', file: '', cc: ['NG'] },
-    PALMPAY: { kind: 'MOBILE_MONEY', name: 'PalmPay', file: '', cc: ['NG'] },
-    PAGA: { kind: 'MOBILE_MONEY', name: 'Paga', file: '', cc: ['NG'] },
-    MONIEPOINT: { kind: 'MOBILE_MONEY', name: 'Moniepoint', file: '', cc: ['NG'] },
-    KUDA: { kind: 'MOBILE_MONEY', name: 'Kuda', file: '', cc: ['NG'] },
-    MTN_MOMO: { kind: 'MOBILE_MONEY', name: 'MTN MoMo', file: '', cc: ['NG'] },
-    AIRTEL_MONEY: { kind: 'MOBILE_MONEY', name: 'Airtel Money', file: 'ng-airtel.svg', cc: ['NG'] },
-    ZELLE: { kind: 'MOBILE_MONEY', name: 'Zelle', file: 'us-zelle.png', sq: 1, cc: ['US'] },
-    MONEYGRAM: { kind: 'MOBILE_MONEY', name: 'MoneyGram', file: 'mg-moneygram.png', sq: 1, cc: ['US', 'NG', 'CI', 'SN', 'ML'] }
+    OOREDOO: { kind: 'BILL', name: 'Ooredoo' }, OMANTEL: { kind: 'BILL', name: 'Omantel' }, AWASR: { kind: 'BILL', name: 'Awasr' },
+    ORANGE_MONEY: { kind: 'MOBILE_MONEY', name: 'Orange Money' }, WAVE: { kind: 'MOBILE_MONEY', name: 'Wave' },
+    LIKECARD: { kind: 'GIFT_CARD', name: 'Likecard' },
+    /* Nigeria + transferts internationaux (20.1.1.30) */
+    OPAY: { kind: 'MOBILE_MONEY', name: 'OPay', cc: ['NG'] }, PALMPAY: { kind: 'MOBILE_MONEY', name: 'PalmPay', cc: ['NG'] }, PAGA: { kind: 'MOBILE_MONEY', name: 'Paga', cc: ['NG'] },
+    MONIEPOINT: { kind: 'MOBILE_MONEY', name: 'Moniepoint', cc: ['NG'] }, KUDA: { kind: 'MOBILE_MONEY', name: 'Kuda', cc: ['NG'] }, MTN_MOMO: { kind: 'MOBILE_MONEY', name: 'MTN MoMo', cc: ['NG'] },
+    AIRTEL_MONEY: { kind: 'MOBILE_MONEY', name: 'Airtel Money', cc: ['NG'] }, ZELLE: { kind: 'MOBILE_MONEY', name: 'Zelle', cc: ['US'] },
+    MONEYGRAM: { kind: 'MOBILE_MONEY', name: 'MoneyGram', cc: ['US', 'NG', 'CI', 'SN', 'ML'] }
   };
   SV.ORANGE_MONEY.cc = ['CI', 'SN', 'ML']; SV.WAVE.cc = ['CI', 'SN', 'ML'];
   const ORDER = ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM'];
@@ -130,12 +121,8 @@ const SvcHub = (() => {
   };
   const phoneShow = p => p ? '+' + p.slice(0, 3) + ' ' + p.slice(3, 7) + ' ' + p.slice(7) : '';
 
-  /* ---------- logos (plaque blanche, fichier officiel ; pastille au nom sans fichier) ---------- */
   function logoHtml(id, cls) {
-    const s = SV[id] || { name: String(id || ''), file: '' };
-    if (!s.file) return '<span class="sv-logo sv-nm ' + (cls || '') + '" aria-hidden="true"><b>' + E(s.name) + '</b></span>';
-    return '<span class="sv-logo' + (s.sq ? ' sv-sq' : '') + (s.wd ? ' sv-wd' : '') + ' ' + (cls || '') + '" aria-hidden="true"><img src="assets/logos/' + E(s.file) + '" alt="" decoding="async"' +
-      (s.alt ? ' onerror="this.onerror=null;this.src=\'assets/logos/' + E(s.alt) + '\'"' : '') + '></span>';
+    return BrandMarks.plate(id, 'sv-logo' + (cls ? ' ' + cls : '')) || '<span class="sv-logo sv-nm ' + (cls || '') + '" aria-hidden="true"><b>' + E(nameOf(id)) + '</b></span>';
   }
   const kindIc = (k, n) => '<span class="sv-ki" aria-hidden="true">' + icon(KIND_IC[k] || 'doc', n || 16) + '</span>';
 
@@ -150,7 +137,7 @@ const SvcHub = (() => {
   /* ---------- hub : the six tiles + my requests ---------- */
   function tile(id, i) {
     const s = SV[id];
-    return '<button type="button" class="sv-tile k-' + s.kind + (s.file ? '' : ' sv-nl') + '" data-svc-open="' + id + '" style="--i:' + i + '">' + logoHtml(id) + '<b>' + E(s.name) + '</b></button>';
+    return '<button type="button" class="sv-tile k-' + s.kind + (BrandMarks.has(id) ? '' : ' sv-nl') + '" data-svc-open="' + id + '" style="--i:' + i + '">' + logoHtml(id) + '<b>' + E(s.name) + '</b></button>';
   }
   /* 20.1.1.65 — les quinze services rangés par famille ; un service qui couvre plusieurs régions est dans « International » */
   const famOf = id => { const s = SV[id]; if (s.kind !== 'MOBILE_MONEY') return s.kind; const cc = ccOf(id); return cc.includes('US') ? 'INTL' : cc[0] === 'NG' ? 'NG' : 'WA'; };

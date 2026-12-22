@@ -1,0 +1,51 @@
+/* ==========================================================================================================================
+   AMVORA 20.1.1.66 — plaques des marques (js/data/brand-marks.js), répartition et courbe du portefeuille, outils du graphique Spot.
+   2D à plat : aplats, pas d'ombre ni de reflet. :is(#bm#bm,…) = poids voulu face aux règles #topup / #admin-bills / #home.
+   ========================================================================================================================== */
+@P body :is(#bm#bm,.bm){position:relative;overflow:hidden;background:var(--bm)!important;border-color:transparent!important;outline:0!important;padding:0!important}
+@P body :is(#bm#bm,.bm)>img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;box-sizing:border-box!important;
+  padding:17%!important;object-fit:contain!important;object-position:center!important;background:none!important;border:0!important;border-radius:0!important}
+@P body :is(#bm#bm,.bm-w)>img{padding:9%!important}
+@P body :is(#bm#bm,.bm-f)>img{padding:0!important}
+@P body .sv-logo.bm:not(.bm-w):not(.bm-f)>img{padding:9px!important}
+@P body .sv-logo.bm.bm-w>img{padding:8px 12px!important}
+@P body .sv-logo.bm.sv-sm>img,@P body .sv-logo.bm.sv-xs>img{padding:5px!important}
+@P body .sv-logo.bm.bm-f>img{padding:0!important}
+@P body .tp-av .tp-lg.bm{position:absolute!important;border:2px solid var(--bl-card)!important}
+
+@P body #home .om-pl.bm{position:absolute!important}
+@P body :is(#bm#bm#bm,.om-pl.bm-f)>img[src*="orange"]{padding:14%!important}
+@P body :is(#bm#bm#bm,.ah-lg.bm){border:2px solid var(--ah-card)!important}
+@P body #admin-bills .bl-ops .bl-op{padding-inline:2px!important}
+@P body #admin-bills .bl-ops .bl-op b{font-size:12px!important;letter-spacing:-.01em;overflow:visible!important}
+
+/* ---------- portefeuille : répartition (anneau) et valeur ---------- */
+@P body .wa-card{margin:0 0 16px;padding:16px;border-radius:22px;background:var(--n-s1);border:1px solid var(--n-line)}
+@P body .wa-card>h3{margin:0 0 12px;font:650 15px/20px var(--font);color:var(--n-t1)}
+@P body .wa-row{display:flex;align-items:center;gap:18px}
+@P body .wa-ring{flex:none;width:116px;height:116px}
+@P body .wa-ring circle{fill:none;stroke-width:13}
+@P body .wa-leg{flex:1;min-width:0;display:grid;gap:9px;margin:0;padding:0;list-style:none}
+@P body .wa-leg li{display:flex;align-items:center;gap:8px;font:600 14px/20px var(--font);color:var(--n-t1)}
+@P body .wa-leg i{flex:none;width:10px;height:10px;border-radius:3px}
+@P body .wa-leg b{margin-inline-start:auto;font-weight:650;font-variant-numeric:tabular-nums;color:var(--n-t1)}
+@P[dir="rtl"] body .wa-leg b{margin-left:0;margin-right:auto}   /* le chiffre est en sens latin : sa marge logique pointerait du mauvais côté */
+@P body .wa-per{display:flex;gap:8px;margin-top:10px}
+@P body .wa-per .chip{flex:1;justify-content:center;min-height:40px}
+@P body .wa-per .chip[aria-pressed="true"]{color:#fff!important}
+@media (prefers-reduced-motion:no-preference){
+  @P body .wa-ring circle{animation:waIn .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms)}
+  @keyframes waIn{from{stroke-dasharray:0 100}}
+}
+
+/* ---------- Spot : bougies ou ligne ---------- */
+@P body .tr-tfr{display:flex;align-items:center;gap:8px}
+@P body .tr-tfr .tr-tfs{flex:1;min-width:0;margin:0}
+@P body .tr-vw{flex:none;display:flex;padding:3px;gap:2px;border-radius:14px;background:var(--n-s1);border:1px solid var(--n-line)}
+@P body .tr-vw button{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:11px;background:transparent;color:var(--n-t3)}
+@P body .tr-vw button[aria-pressed="true"]{background:var(--n-soft);color:var(--n-ink)}
+@P body .tr-vw svg{width:19px;height:19px}
+
+/* ---------- champ d'un seul tenant (le cadre est sur .bl-in, le champ dedans n'en a pas) ---------- */
+@P :is(#admin-bills,#topup,#topup-done) .bl-fld .bl-in :is(#bm#bm,input){border:0!important;background:none!important;padding:0!important}
+@P body .topbar.w-reftop .topbar-title{line-height:1.3!important}
