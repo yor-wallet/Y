@@ -1,3 +1,11 @@
+# 20.1.1.68 — Envoi crypto immédiat, retrait bancaire 24 à 48 h, trajet animé, e-mails complets (22/12/2026)
+
+- Envoi crypto entre utilisateurs Amvora : confirmé tout de suite par le serveur, sans aucune action de l'administrateur (demande du propriétaire). Code PIN, soldes, grand livre, reçus, notifications et e-mails inchangés. Migration `20261224_instant_internal_crypto.sql` (retour arrière `_rollback.sql`), appliquée et essayée dans une transaction annulée.
+- Retrait bancaire d'une personne ordinaire : « Validation sous 24 à 48 heures » (formulaire, récapitulatif, suivi). Retrait Binance : « En cours » jusqu'à la validation, comme avant.
+- Trajet de l'argent animé (compte → banque, Binance ou destinataire) au récapitulatif et au suivi ; immobile si « réduire les animations ».
+- E-mails désormais envoyés pour : transferts, recharges de crédit, dépôts, services payés, demandes et refus de retrait (bancaire et crypto). Migration `20261223_transaction_emails.sql` + `send-email`.
+- Tests : `route-delay.test.mjs`, `tx-email.test.mjs`. Non vérifié : téléphone réel.
+
 # 20.1.1.67 — Vrais graphiques interactifs dans la partie crypto, retour du téléphone réparé (22/12/2026)
 
 - Spot : bougies ou ligne, volume et moyennes mobiles, sur les vraies données du marché. Glisser remonte le temps (l’historique arrive à mesure), deux doigts ou + / − zooment, un appui long lit une bougie, plein écran, bouton de retour au dernier cours.

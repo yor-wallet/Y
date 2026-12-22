@@ -22,6 +22,7 @@ Le propriétaire a donné des consignes strictes et les a répétées plusieurs 
 - Rapports finaux : dire ce qui est vérifié, ce qui ne l'est pas, et les lacunes (voir §6).
 
 **Transactions**
+- **Exception (demande du propriétaire, 22/12/2026)** : l'envoi crypto entre utilisateurs de l'application est confirmé tout de suite par le serveur, sans administrateur. Tout le reste suit la règle ci-dessous.
 - Seul l'administrateur confirme. Un seul bouton Confirmer par transaction, un seul e-mail, un seul crédit, aucun e-mail avant le crédit, aucun doublon de crédit ou de notification. Aucun autre administrateur, aucune autorisation supplémentaire.
 - L'administrateur reçoit une notification dans l'application et un e-mail avec Confirmer / Refuser / Mettre en pause (liens à usage unique, 72 h).
 - Les utilisateurs ordinaires ne voient que « En cours » (animé, temps réel), puis « Transfert confirmé » ou « Refusé ». Jamais « en attente de la confirmation de l'admin », jamais le mot administrateur.

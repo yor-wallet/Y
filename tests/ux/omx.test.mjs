@@ -129,7 +129,7 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
   });
   await ok('suivi : l’utilisateur voit seulement « En cours » (animé), rien sur l’administrateur, rien de « confirmé »', async () => {
     const txt = await page.locator('#withdraw-track').innerText();
-    assert.match(txt, /En cours/); assert.doesNotMatch(txt, /Confirmé sur la blockchain|vérification|administrateur|équipe/i); assert.equal(await page.locator('#withdraw-track .omx-prog i').count(), 3);
+    assert.match(txt, /En cours/); assert.doesNotMatch(txt, /Confirmé sur la blockchain|vérification|administrateur|équipe/i); assert.equal(await page.locator('#withdraw-track .am-route.is-wait .am-rt-track i').count(), 3);
     assert.equal(await page.locator('#withdraw-track .wd-step.now').count(), 1);
     assert.equal(await page.locator('#withdraw-track .wd-step.ok').count(), 1);
     assert.equal(await page.locator('#withdraw-track .wd-anim.k-wait').count(), 1);
@@ -175,8 +175,8 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
 }
 {
   const { ctx, page, logs } = await openApp(browser, url, { start: 'crypto', lang: 'fr', settle: 900 });
-  console.log('\n[envoi interne — confirmé par l’administrateur]');
-  await ok('envoi : destinataire trouvé par le serveur, contrôles, code PIN, enregistré EN ATTENTE (jamais « crédité »)', async () => {
+  console.log('\n[envoi interne — confirmé tout de suite par le serveur]');
+  await ok('envoi : destinataire trouvé par le serveur, contrôles, code PIN, confirmé tout de suite', async () => {
     await page.evaluate(() => R.go('wallet')); await wait(700);
     await page.click('#wallet [data-nav="send-internal"]'); await page.waitForSelector('#send-internal.active #si-to');
     await page.fill('#si-to', 'FRD-NOBODY'); await page.dispatchEvent('#si-to', 'blur'); await wait(700);
@@ -195,11 +195,10 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     const c = (await calls(page, 'transfer_crypto'))[0].args;
     assert.equal(c.p_to_yor_id, 'YOR-ZZ1122'); assert.equal(c.p_asset, 'USDT'); assert.equal(c.p_network, 'tron'); assert.equal(c.p_amount, 10); assert.equal(c.p_pin_grant, 'grant-1'); assert.ok(c.p_idempotency_key.length >= 16);
     const txt = await page.locator('#send-internal-done').innerText();
-    assert.match(txt, /En cours/); assert.match(txt, /OMT48215555/); assert.doesNotMatch(txt, /Transfert confirmé|Crédité|confirmation|administrateur|DYT confirme|Amvora confirme/i); assert.equal(await page.locator('#send-internal-done .omx-prog i').count(), 3);
+    assert.match(txt, /Transfert confirmé/); assert.match(txt, /OMT48215555/); assert.doesNotMatch(txt, /administrateur|Amvora confirme|mis de côté/i);
+    assert.equal(await page.locator('#send-internal-done .wd-anim.k-done').count(), 1); assert.equal(await page.locator('#send-internal-done .am-route.is-done').count(), 1);
   });
-  await ok('quand l’administrateur confirme : l’écran et l’historique passent à « Transfert confirmé »', async () => {
-    await page.evaluate(async () => { window.__txs()[0].status = 'CONFIRMED'; await AuthEngine.hydrateRuntime(); R.go('send-internal-done', { force: true }); }); await wait(600);
-    assert.match(await page.locator('#send-internal-done').innerText(), /Transfert confirmé/); assert.equal(await page.locator('#send-internal-done .omx-prog').count(), 0);
+  await ok('l’historique montre l’envoi confirmé', async () => {
     await page.evaluate(() => R.go('history', { force: true })); await wait(700);
     assert.match(await page.locator('#history').innerText(), /Sal###rthy/);
   });

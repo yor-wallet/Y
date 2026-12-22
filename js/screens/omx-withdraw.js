@@ -14,7 +14,7 @@ Object.assign(TR.en, {
   'wd.fee':'Fee','wd.network':'Network','wd.netFee':'Network fee','wd.address':'Destination address','wd.addrPh':'Paste the address','wd.paste':'Paste','wd.memo':'Destination tag (optional)','wd.memoH':'Numbers only. Required by most exchanges on XRP.',
   'wd.max':'Max','wd.final':'Amount received','wd.total':'Total debited','wd.asset':'Crypto','wd.pickAsset':'Choose the crypto','wd.noCrypto':'No crypto balance to withdraw','wd.noCryptoD':'A withdrawal needs an available crypto balance.',
   'wd.continue':'Continue','wd.review':'Check your withdrawal','wd.check':'I have checked the address and the network. A blockchain transfer cannot be reversed.','wd.checkBank':'I have checked the bank details.','wd.confirm':'Confirm the withdrawal',
-  'wd.warnAddr':'Send only to a {a} address on {n}. Another network would lose the funds.','wd.manual':'Reviewed then paid by our team. You see each real step here.',
+  'wd.warnAddr':'Send only to a {a} address on {n}. Another network would lose the funds.','wd.manual':'Reviewed then paid by our team. You see each real step here.','wd.delay':'Validated within 24 to 48 hours',
   'wd.err.amount':'Enter a valid amount.','wd.err.min':'The minimum is {v}.','wd.err.funds':'The amount and the fee exceed your available balance.','wd.err.holder':'Enter the holder’s full name (3 to 80 characters).','wd.err.bank':'Choose a bank.','wd.err.acc':'Enter a valid account number (4 to 34 letters or digits).',
   'wd.err.iban':'This IBAN is not valid.','wd.err.addr':'This is not a valid {n} address.','wd.err.memo':'The tag contains numbers only (up to 10 digits).','wd.err.net':'Choose a network.',
   'wd.e.idempotency_key_required':'The request could not be prepared. Try again.','wd.e.withdraw_disabled':'Withdrawals are paused for now.','wd.e.kyc_required':'Verify your identity before withdrawing.','wd.e.amount_out_of_range':'The amount is below the minimum.',
@@ -37,7 +37,7 @@ Object.assign(TR.fr, {
   'wd.fee':'Frais','wd.network':'Réseau','wd.netFee':'Frais de réseau','wd.address':'Adresse de destination','wd.addrPh':'Collez l’adresse','wd.paste':'Coller','wd.memo':'Tag de destination (facultatif)','wd.memoH':'Chiffres uniquement. Exigé par la plupart des plateformes sur XRP.',
   'wd.max':'Max','wd.final':'Montant reçu','wd.total':'Total débité','wd.asset':'Crypto','wd.pickAsset':'Choisissez la crypto','wd.noCrypto':'Aucun solde crypto à retirer','wd.noCryptoD':'Un retrait nécessite un solde crypto disponible.',
   'wd.continue':'Continuer','wd.review':'Vérifiez votre retrait','wd.check':'J’ai vérifié l’adresse et le réseau. Un transfert blockchain est irréversible.','wd.checkBank':'J’ai vérifié les coordonnées bancaires.','wd.confirm':'Confirmer le retrait',
-  'wd.warnAddr':'Envoyez uniquement vers une adresse {a} sur {n}. Un autre réseau ferait perdre les fonds.','wd.manual':'Vérifié puis payé par notre équipe. Vous voyez ici chaque étape réelle.',
+  'wd.warnAddr':'Envoyez uniquement vers une adresse {a} sur {n}. Un autre réseau ferait perdre les fonds.','wd.manual':'Vérifié puis payé par notre équipe. Vous voyez ici chaque étape réelle.','wd.delay':'Validation sous 24 à 48 heures',
   'wd.err.amount':'Saisissez un montant valide.','wd.err.min':'Le minimum est de {v}.','wd.err.funds':'Le montant et les frais dépassent votre solde disponible.','wd.err.holder':'Saisissez le nom complet du titulaire (3 à 80 caractères).','wd.err.bank':'Choisissez une banque.','wd.err.acc':'Saisissez un numéro de compte valide (4 à 34 lettres ou chiffres).',
   'wd.err.iban':'Cet IBAN n’est pas valide.','wd.err.addr':'Ce n’est pas une adresse {n} valide.','wd.err.memo':'Le tag ne contient que des chiffres (10 au maximum).','wd.err.net':'Choisissez un réseau.',
   'wd.e.idempotency_key_required':'La demande n’a pas pu être préparée. Réessayez.','wd.e.withdraw_disabled':'Les retraits sont suspendus pour le moment.','wd.e.kyc_required':'Vérifiez votre identité avant de retirer.','wd.e.amount_out_of_range':'Le montant est inférieur au minimum.',
@@ -60,7 +60,7 @@ Object.assign(TR.ar, {
   'wd.fee':'الرسوم','wd.network':'الشبكة','wd.netFee':'رسوم الشبكة','wd.address':'عنوان الوجهة','wd.addrPh':'الصق العنوان','wd.paste':'لصق','wd.memo':'وسم الوجهة (اختياري)','wd.memoH':'أرقام فقط. تطلبه معظم المنصات على شبكة XRP.',
   'wd.max':'الحد الأقصى','wd.final':'المبلغ المستلم','wd.total':'إجمالي الخصم','wd.asset':'العملة','wd.pickAsset':'اختر العملة','wd.noCrypto':'لا يوجد رصيد رقمي للسحب','wd.noCryptoD':'يتطلب السحب رصيداً رقمياً متاحاً.',
   'wd.continue':'متابعة','wd.review':'راجع عملية السحب','wd.check':'تحققت من العنوان والشبكة. لا يمكن عكس التحويل على البلوكشين.','wd.checkBank':'تحققت من البيانات المصرفية.','wd.confirm':'تأكيد السحب',
-  'wd.warnAddr':'أرسل فقط إلى عنوان {a} على شبكة {n}. أي شبكة أخرى ستُفقد الأموال.','wd.manual':'يراجعه فريقنا ثم يدفعه. ترى هنا كل خطوة حقيقية.',
+  'wd.warnAddr':'أرسل فقط إلى عنوان {a} على شبكة {n}. أي شبكة أخرى ستُفقد الأموال.','wd.manual':'يراجعه فريقنا ثم يدفعه. ترى هنا كل خطوة حقيقية.','wd.delay':'يتم التحقق خلال 24 إلى 48 ساعة',
   'wd.err.amount':'أدخل مبلغاً صحيحاً.','wd.err.min':'الحد الأدنى {v}.','wd.err.funds':'المبلغ والرسوم تتجاوز رصيدك المتاح.','wd.err.holder':'أدخل الاسم الكامل لصاحب الحساب (3 إلى 80 حرفاً).','wd.err.bank':'اختر بنكاً.','wd.err.acc':'أدخل رقم حساب صحيحاً (4 إلى 34 حرفاً أو رقماً).',
   'wd.err.iban':'رقم الآيبان غير صحيح.','wd.err.addr':'هذا ليس عنوان {n} صحيحاً.','wd.err.memo':'الوسم أرقام فقط (10 أرقام كحد أقصى).','wd.err.net':'اختر شبكة.',
   'wd.e.idempotency_key_required':'تعذّر تجهيز الطلب. حاول مرة أخرى.','wd.e.withdraw_disabled':'السحب متوقف حالياً.','wd.e.kyc_required':'وثّق هويتك قبل السحب.','wd.e.amount_out_of_range':'المبلغ أقل من الحد الأدنى.',
@@ -86,7 +86,7 @@ Object.assign(TR.ar, { 'wd.dest':'الوجهة','wd.dest.bn':'Binance' });
 Object.assign(TR.ar, { 'wd.hold.t':'أكّد هويتك أولاً','wd.hold.d':'لأمانك، يتطلب سحب العملات الرقمية إلى منصة أخرى تأكيد هويتك. رصيدك سليم ولم يُسحب شيء. يُفتح التحقق في {t}. أرسلنا لك أيضاً رسالة بريد إلكتروني.','wd.hold.go':'الانتقال إلى التحقق','wd.hold.banner':'يُفتح التحقق في {t}' });
 
 const OMXWithdraw = (() => {
-  const S = { bank: null, crypto: null, loadErr: false, loading: false, form: { b: {}, c: {} }, review: null, track: null, pollT: 0, at: 0 };
+  const S = { bank: null, crypto: null, loadErr: false, loading: false, form: { b: {}, c: {} }, review: null, track: null, pollT: 0, at: 0, toBinance: {} };
   const ADDR = {
     bitcoin: /^(bc1[02-9ac-hj-np-z]{11,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/, litecoin: /^(ltc1[02-9ac-hj-np-z]{11,71}|[LM3][1-9A-HJ-NP-Za-km-z]{26,33})$/,
     ethereum: /^0x[0-9a-fA-F]{40}$/, bsc: /^0x[0-9a-fA-F]{40}$/, polygon: /^0x[0-9a-fA-F]{40}$/, tron: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,
@@ -97,6 +97,17 @@ const OMXWithdraw = (() => {
   const dt = ms => { try { return new Date(ms).toLocaleString(LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch(e){ return ''; } };
   const ms = v => v ? new Date(v).getTime() : 0;
   const top = (title, back) => refTop(title, back);
+  /* 20.1.1.68 — personne ordinaire : un retrait bancaire est validé sous 24 à 48 heures (rien pour l'administrateur) */
+  const isAdmin = () => !!(Runtime.ctx && Runtime.ctx.role === 'admin');
+  const delayLine = () => isAdmin() ? '' : '<p class="wd-delay">' + icon('clock', 15) + '<span>' + escapeHtml(t('wd.delay')) + '</span></p>';
+  /* le trajet : le compte (ou la crypto) → la banque, Binance ou l'adresse */
+  function route(state, kind, d) {
+    if (kind === 'bank') {
+      const b = ((S.bank && S.bank.banks) || []).find(x => x.code === d.bank), file = bankLogoFile(d.bank);
+      return MoneyRoute.html(state, icon('wallet', 22), file ? '<img src="assets/logos/' + escapeHtml(file) + '" alt="">' : escapeHtml(bankIni(bankName(b))), file ? (bankDark(d.bank) ? 'dark' : 'light') : '');
+    }
+    return MoneyRoute.html(state, omxLogo(d.asset, 28), d.dest === 'bn' ? '<img src="assets/crypto/binance.svg" alt="">' : icon('globe', 22));
+  }
   const errText = e => { const m = String(e && (e.message || e.code) || e || ''); const k = (m.match(/[a-z_]{5,}/g) || []).find(x => TR.en['wd.e.' + x]); return t(k ? 'wd.e.' + k : 'wd.e.unknown'); };
   const isNetErr = e => { const m = String(e && e.message || e || ''); return /Failed to fetch|NetworkError|network|timeout|aborted|Load failed/i.test(m) && !/[a-z]+_[a-z_]+/.test(m); };
   const bankName = b => b ? (b[LANG] || b.en || b.code) : '';
@@ -181,7 +192,7 @@ const OMXWithdraw = (() => {
         '<div class="xp-grid wb-banks" role="radiogroup" aria-labelledby="wb-bank-l">' + banks.map(b => '<button type="button" class="omx-pick xp-tile' + (f.bank === b.code ? ' on' : '') + '" role="radio" aria-checked="' + (f.bank === b.code) + '" data-wb-bank="' + escapeHtml(b.code) + '">' + bankLogo(b) + '<b>' + escapeHtml(bankName(b)) + '</b></button>').join('') + '</div><p class="wd-err" id="wb-e-bank" role="alert"></p>' +
         '<label for="wb-acc">' + escapeHtml(t('wd.acc')) + '</label><input id="wb-acc" class="input ltr" dir="ltr" inputmode="text" autocomplete="off" maxlength="34" value="' + escapeHtml(f.acc || '') + '"><p class="wd-err" id="wb-e-acc" role="alert"></p>' +
         '<label for="wb-iban">' + escapeHtml(t('wd.iban')) + '</label><input id="wb-iban" class="input ltr" dir="ltr" autocomplete="off" maxlength="42" placeholder="OM" value="' + escapeHtml(f.iban || '') + '"><small class="wd-hint">' + escapeHtml(t('wd.ibanH')) + '</small><p class="wd-err" id="wb-e-iban" role="alert"></p>' +
-      '</section><p class="omx-muted">' + escapeHtml(t('wd.manual')) + '</p>' +
+      '</section>' + delayLine() +
       '<button class="btn btn-primary btn-block" id="wb-next"' + (dis ? ' disabled' : '') + '>' + escapeHtml(t('wd.continue')) + '</button></div>';
   }
   function checkBank(show){
@@ -262,9 +273,9 @@ const OMXWithdraw = (() => {
         (r.d.memo ? line(t('wd.memo'), escapeHtml(r.d.memo)) : '') + line(t('wd.netFee'), escapeHtml(r.d.fee > 0 ? omxQty(r.d.fee, r.d.asset) : '0 ' + r.d.asset)) +
         line(t('wd.final'), escapeHtml(omxQty(r.d.amount, r.d.asset))) + line(t('wd.total'), escapeHtml(omxQty(r.d.total, r.d.asset)), 'tot') + '</dl>';
     }
-    return top(t('wd.review')) + '<div class="screen-body omx-page wd-form"><section class="omx-card wd-review">' + body + '</section>' +
+    return top(t('wd.review')) + '<div class="screen-body omx-page wd-form"><section class="omx-card wd-review">' + route('ready', r.kind, r.d) + body + '</section>' +
       '<label class="wd-check"><input type="checkbox" id="wr-ok"><span>' + escapeHtml(t(r.kind === 'bank' ? 'wd.checkBank' : 'wd.check')) + '</span></label>' +
-      '<p class="omx-muted">' + escapeHtml(t('wd.manual')) + '</p><button class="btn btn-primary btn-block" id="wr-go" disabled>' + icon('lock', 18) + '<span>' + escapeHtml(t('wd.confirm')) + '</span></button></div>';
+      (r.kind === 'bank' ? delayLine() : '<p class="omx-muted">' + escapeHtml(t('wd.manual')) + '</p>') + '<button class="btn btn-primary btn-block" id="wr-go" disabled>' + icon('lock', 18) + '<span>' + escapeHtml(t('wd.confirm')) + '</span></button></div>';
   }
   async function submit(btn){
     const r = S.review; if (!r || r.busy) return;
@@ -291,6 +302,7 @@ const OMXWithdraw = (() => {
     } else {
       const d = res.data || {};
       S.track = { kind: r.kind, id: d.id, submitting: false };
+      if (r.kind !== 'bank' && r.d.dest === 'bn' && d.id) S.toBinance[d.id] = true;
       S.review = null; S.form[r.kind === 'bank' ? 'b' : 'c'] = {};
       await load(true);
       try { await AuthEngine.hydrateRuntime(); } catch(e){}
@@ -341,7 +353,7 @@ const OMXWithdraw = (() => {
       const st = tr.submitting ? 'SUBMIT' : 'FAILED', r = tr.review || {};
       const amt = r.kind === 'bank' ? OMR(r.d.amount) : escapeHtml(omxQty(r.d.amount, r.d.asset));
       return top(t(tr.kind === 'bank' ? 'wd.title.bank' : 'wd.title.crypto')) + '<div class="screen-body omx-page wd-track">' +
-        '<section class="omx-card wd-hero s-' + (tr.submitting ? 'pending' : 'failed') + '" aria-live="polite">' + anim(tr.uncertain ? 'PENDING' : st) + '<div class="wd-hamt ltr">' + amt + '</div><b>' + escapeHtml(tr.submitting ? t('wd.s.SUBMIT') : (tr.uncertain ? t('wd.s.UNKNOWN') : t('wd.s.FAILED'))) + '</b>' +
+        '<section class="omx-card wd-hero s-' + (tr.submitting ? 'pending' : 'failed') + '" aria-live="polite">' + anim(tr.uncertain ? 'PENDING' : st) + '<div class="wd-hamt ltr">' + amt + '</div><b>' + escapeHtml(tr.submitting ? t('wd.s.SUBMIT') : (tr.uncertain ? t('wd.s.UNKNOWN') : t('wd.s.FAILED'))) + '</b>' + (r.d && !tr.uncertain ? route(tr.submitting ? 'wait' : 'fail', r.kind, r.d) : '') +
           (tr.error ? '<p class="wd-msg">' + escapeHtml(tr.error) + '</p>' : '') + '</section>' + (tr.uncertain ? '' : stages(tr.kind, st)) +
         (tr.error ? '<div class="omx-btns">' + (r.d ? '<button class="btn btn-primary" data-wd="again">' + escapeHtml(t('wd.again')) + '</button>' : '') + '<button class="btn btn-secondary" data-wd="hub">' + escapeHtml(t('wd.back')) + '</button></div>' : '') + '</div>';
     }
@@ -365,7 +377,7 @@ const OMXWithdraw = (() => {
     const exp = !bank && it.tx_hash && OMX_NETWORKS[it.network] && OMX_NETWORKS[it.network].tx ? OMX_NETWORKS[it.network].tx.replace('{h}', encodeURIComponent(it.tx_hash)) : null;
     const upd = S.at ? new Date(S.at).toLocaleTimeString(LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
     return top(t(bank ? 'wd.title.bank' : 'wd.title.crypto')) + '<div class="screen-body omx-page wd-track">' +
-      '<section class="omx-card wd-hero s-' + stateOf(st) + '" aria-live="polite">' + anim(st) + '<div class="wd-hamt ltr">' + amt + '</div><b>' + escapeHtml(t('wd.s.' + st) || st) + '</b>' + (st === 'PENDING' || st === 'APPROVED' || st === 'PROCESSING' ? '<div class="omx-prog" aria-hidden="true"><i></i><i></i><i></i></div>' : '') + (upd ? '<small class="ltr">' + escapeHtml(tf('wd.updated', { t: upd })) + '</small>' : '') + '</section>' +
+      '<section class="omx-card wd-hero s-' + stateOf(st) + '" aria-live="polite">' + anim(st) + '<div class="wd-hamt ltr">' + amt + '</div><b>' + escapeHtml(t('wd.s.' + st) || st) + '</b>' + route(stateOf(st) === 'success' ? 'done' : stateOf(st) === 'failed' ? 'fail' : 'wait', tr.kind, bank ? { bank: it.bank_code } : { asset: it.asset, dest: S.toBinance[it.id] ? 'bn' : '' }) + (bank && stateOf(st) === 'pending' ? delayLine() : '') + (upd ? '<small class="ltr">' + escapeHtml(tf('wd.updated', { t: upd })) + '</small>' : '') + '</section>' +
       stages(tr.kind, st) + '<section class="omx-card"><dl class="wd-sum">' + rows + '</dl></section>' +
       '<div class="omx-btns">' + (exp ? '<a class="btn btn-secondary" href="' + escapeHtml(exp) + '" target="_blank" rel="noopener noreferrer">' + icon('globe', 18) + '<span>' + escapeHtml(t('wd.explorer')) + '</span></a>' : '') +
         '<button class="btn btn-secondary" data-wd="receipt">' + icon('doc', 18) + '<span>' + escapeHtml(t('wd.receipt')) + '</span></button></div>' +

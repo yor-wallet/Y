@@ -2,15 +2,15 @@
 
 /* ============================================================
    Amvora 14.2 — ENVOI INTERNE (crypto, entre utilisateurs Amvora)
-   transfer_crypto (code PIN vérifié par le serveur) ENREGISTRE l'envoi : le montant de l'expéditeur est réservé, le destinataire
-   n'est PAS crédité. Seul l'administrateur confirme (Admin Control › Transactions à confirmer) : crédit, heure exacte, un e-mail.
-   L'écran ne montre jamais « reçu » ou « crédité » avant que le serveur l'ait fait ; il suit le statut réel (PENDING → CONFIRMED / REJECTED).
+   transfer_crypto (code PIN vérifié par le serveur) exécute l'envoi tout de suite (20.1.1.68, demande du propriétaire) :
+   débit, crédit, heure exacte et e-mails dans la même opération, sans aucune action de l'administrateur.
+   L'écran suit toujours le statut RÉEL renvoyé par le serveur : jamais « confirmé » avant qu'il l'ait dit.
    ============================================================ */
 Object.assign(TR.en, {
   'si.short':'Send','si.title':'Send to an Amvora user','si.lead':'Crypto to another Amvora account.',
   'si.to':'Recipient’s Wallet ID','si.toPh':'e.g. FRD-A1B2C3','si.found':'Recipient','si.nf':'No active Amvora account has this ID.','si.self':'This is your own Wallet ID.','si.looking':'Searching…',
   'si.asset':'Crypto to send','si.none':'No crypto balance to send','si.noneD':'You need an available crypto balance to send.','si.note':'Note (optional)',
-  'si.review':'Check your sending','si.go':'Send','si.rule':'The amount is set aside for this sending while it is in progress.',
+  'si.review':'Check your sending','si.go':'Send',
   'si.s.SUBMIT':'Recording your sending…','si.s.PENDING':'In progress','si.s.CONFIRMED':'Transfer confirmed','si.s.REJECTED':'Refused — the amount was returned to your balance','si.s.FAILED':'Not sent',
   'si.st.rec':'Submitted','si.st.wait':'In progress','si.st.done':'Confirmed','si.again':'Back to the form','si.done':'Back to Crypto',
   'si.e.recipient_not_found':'No active Amvora account has this ID.','si.e.self_transfer':'You cannot send to yourself.','si.e.insufficient_balance':'Insufficient available balance.',
@@ -21,7 +21,7 @@ Object.assign(TR.fr, {
   'si.short':'Envoyer','si.title':'Envoyer à un utilisateur Amvora','si.lead':'Crypto vers un autre compte Amvora.',
   'si.to':'Wallet ID du destinataire','si.toPh':'ex. FRD-A1B2C3','si.found':'Destinataire','si.nf':'Aucun compte Amvora actif n’a cet identifiant.','si.self':'C’est votre propre Wallet ID.','si.looking':'Recherche…',
   'si.asset':'Crypto à envoyer','si.none':'Aucun solde crypto à envoyer','si.noneD':'Un envoi nécessite un solde crypto disponible.','si.note':'Note (facultatif)',
-  'si.review':'Vérifiez votre envoi','si.go':'Envoyer','si.rule':'Le montant est mis de côté pendant le traitement de cet envoi.',
+  'si.review':'Vérifiez votre envoi','si.go':'Envoyer',
   'si.s.SUBMIT':'Enregistrement de votre envoi…','si.s.PENDING':'En cours','si.s.CONFIRMED':'Transfert confirmé','si.s.REJECTED':'Refusé — le montant est revenu sur votre solde','si.s.FAILED':'Non envoyé',
   'si.st.rec':'Soumis','si.st.wait':'En cours','si.st.done':'Confirmé','si.again':'Retour au formulaire','si.done':'Retour à Crypto',
   'si.e.recipient_not_found':'Aucun compte Amvora actif n’a cet identifiant.','si.e.self_transfer':'Vous ne pouvez pas vous envoyer à vous-même.','si.e.insufficient_balance':'Solde disponible insuffisant.',
@@ -32,7 +32,7 @@ Object.assign(TR.ar, {
   'si.short':'إرسال','si.title':'إرسال إلى مستخدم Amvora','si.lead':'عملات رقمية إلى حساب Amvora آخر.',
   'si.to':'معرّف المحفظة للمستلم','si.toPh':'مثال FRD-A1B2C3','si.found':'المستلم','si.nf':'لا يوجد حساب Amvora نشط بهذا المعرّف.','si.self':'هذا معرّفك أنت.','si.looking':'جارٍ البحث…',
   'si.asset':'العملة المراد إرسالها','si.none':'لا يوجد رصيد رقمي للإرسال','si.noneD':'يتطلب الإرسال رصيداً رقمياً متاحاً.','si.note':'ملاحظة (اختياري)',
-  'si.review':'راجع عملية الإرسال','si.go':'إرسال','si.rule':'يُحجز المبلغ لهذا الإرسال أثناء المعالجة.',
+  'si.review':'راجع عملية الإرسال','si.go':'إرسال',
   'si.s.SUBMIT':'جارٍ تسجيل الإرسال…','si.s.PENDING':'قيد التنفيذ','si.s.CONFIRMED':'تم تأكيد التحويل','si.s.REJECTED':'مرفوض — أُعيد المبلغ إلى رصيدك','si.s.FAILED':'لم يُرسل',
   'si.st.rec':'تم الإرسال','si.st.wait':'قيد التنفيذ','si.st.done':'تم التأكيد','si.again':'العودة إلى النموذج','si.done':'العودة إلى العملات',
   'si.e.recipient_not_found':'لا يوجد حساب Amvora نشط بهذا المعرّف.','si.e.self_transfer':'لا يمكنك الإرسال إلى نفسك.','si.e.insufficient_balance':'الرصيد المتاح غير كافٍ.',
@@ -64,7 +64,6 @@ const OMXSend = (() => {
       '<section class="omx-card wd-amt"><label for="si-amt">' + escapeHtml(t('wd.amount')) + '</label><div class="wd-amt-in"><input id="si-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"><span>' + escapeHtml(cur.asset) + '</span><button type="button" class="wd-max" data-si="max">' + escapeHtml(t('wd.max')) + '</button></div>' +
         '<div class="wd-meta"><span>' + escapeHtml(t('wd.avail')) + ' <b class="ltr">' + escapeHtml(omxQty(cur.avail, cur.asset)) + '</b></span><span>' + escapeHtml(n.name) + '</span></div><p class="wd-err" id="si-e-amt" role="alert"></p>' +
         '<label for="si-note">' + escapeHtml(t('si.note')) + '</label><input id="si-note" class="input" maxlength="140" value="' + escapeHtml(f.note || '') + '"></section>' +
-      '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('si.rule')) + '</span></p>' +
       '<button class="btn btn-primary btn-block" id="si-next">' + escapeHtml(t('wd.continue')) + '</button></div>';
   }
   async function lookup(force){
@@ -95,11 +94,10 @@ const OMXSend = (() => {
     const r = S.review; if (!r){ setTimeout(() => R.go('send-internal', { replace: true }), 0); return ''; }
     const n = OMX_NETWORKS[r.network] || { name: r.network, std: '' }, k = OMXMarket.get(r.asset);
     const line = (a, b, cls) => '<div class="' + (cls || '') + '"><dt>' + escapeHtml(a) + '</dt><dd class="ltr" dir="auto">' + b + '</dd></div>';
-    return top(t('si.review')) + '<div class="screen-body omx-page wd-form"><section class="omx-card wd-review"><div class="wd-rv-amt ltr">' + omxLogo(r.asset, 34) + escapeHtml(omxQty(r.amount, r.asset)) + '</div>' +
+    return top(t('si.review')) + '<div class="screen-body omx-page wd-form"><section class="omx-card wd-review">' + MoneyRoute.html('ready', omxLogo(r.asset, 28), escapeHtml(MoneyRoute.initials(r.name))) + '<div class="wd-rv-amt ltr">' + omxLogo(r.asset, 34) + escapeHtml(omxQty(r.amount, r.asset)) + '</div>' +
       (k ? '<p class="wd-rv-usd ltr">≈ ' + escapeHtml(omxUsd(r.amount * k.price)) + '</p>' : '') +
       '<dl class="wd-sum">' + line(t('si.found'), escapeHtml(r.name)) + line(t('transfer.yor_id_label'), escapeHtml(dispId(r.to))) + line(t('wd.network'), omxNetLogo(r.network, 20) + ' ' + escapeHtml(n.name + (n.std ? ' (' + n.std + ')' : ''))) +
         line(t('wd.fee'), escapeHtml('0 ' + r.asset)) + (r.note ? line(t('si.note'), escapeHtml(r.note)) : '') + line(t('wd.total'), escapeHtml(omxQty(r.amount, r.asset)), 'tot') + '</dl></section>' +
-      '<p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('si.rule')) + '</span></p>' +
       '<button class="btn btn-primary btn-block" id="si-go">' + icon('lock', 18) + '<span>' + escapeHtml(t('si.go')) + '</span></button></div>';
   }
   async function submit(btn){
@@ -144,7 +142,7 @@ const OMXSend = (() => {
       return '<li class="wd-step ' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '><i aria-hidden="true"></i><span>' + escapeHtml(t(s)) + '</span></li>'; }).join('');
     const amt = r.asset ? omxQty(r.amount, r.asset) : '';
     return top(t('si.title')) + '<div class="screen-body omx-page wd-track"><section class="omx-card wd-hero s-' + (st === 'CONFIRMED' ? 'success' : fail ? 'failed' : 'pending') + '" aria-live="polite">' +
-        '<div class="wd-anim k-' + k + '" aria-hidden="true"><svg viewBox="0 0 80 80" width="96" height="96">' + g + '</svg></div><div class="wd-hamt ltr">' + escapeHtml(amt) + '</div><b>' + escapeHtml(t('si.s.' + st)) + '</b>' + (st === 'PENDING' || st === 'SUBMIT' ? '<div class="omx-prog" aria-hidden="true"><i></i><i></i><i></i></div>' : '') +
+        '<div class="wd-anim k-' + k + '" aria-hidden="true"><svg viewBox="0 0 80 80" width="96" height="96">' + g + '</svg></div><div class="wd-hamt ltr">' + escapeHtml(amt) + '</div><b>' + escapeHtml(t('si.s.' + st)) + '</b>' + (r.asset && !d.uncertain ? MoneyRoute.html(st === 'CONFIRMED' ? 'done' : fail ? 'fail' : 'wait', omxLogo(r.asset, 28), escapeHtml(MoneyRoute.initials(r.name))) : '') +
         (d.error ? '<p class="wd-msg">' + escapeHtml(d.error) + '</p>' : '') + '</section>' +
       (d.uncertain ? '' : '<ol class="wd-steps si-steps">' + steps + '</ol>') +
       '<section class="omx-card"><dl class="wd-sum">' + (r.name ? '<div><dt>' + escapeHtml(t('si.found')) + '</dt><dd dir="auto">' + escapeHtml(r.name) + ' <small class="ltr">' + escapeHtml(dispId(r.to)) + '</small></dd></div>' : '') +

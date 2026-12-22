@@ -324,15 +324,15 @@
       return { ok: true, status: 'CONFIRMED', omr: totO, usdt: totU, rate: RATE, confirmed_at: new Date().toISOString(),
         lines: lines.map(function(l, i){ return { transaction_id: 'tx-' + (900 + i), reference: 'YOR-TX' + (100900 + i), network: l.w.network, usdt: l.usdt, omr: l.omr }; }) };
     },
-    /* 14.2 — internal crypto send: recorded PENDING (amount reserved), credited only when the administrator confirms */
+    /* 20.1.1.68 — internal crypto send: confirmed at once by the server (balances moved, no administrator) */
     transfer_crypto: function(a){
       if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
       if (String(a.p_to_yor_id).toUpperCase() !== 'YOR-ZZ1122') throw { message: 'recipient_not_found', code: 'P0002' };
       var w = tables.crypto_wallets.filter(function(x){ return x.asset === a.p_asset && x.network === a.p_network; })[0];
       if (!w || w.available_balance < Number(a.p_amount)) throw { message: 'insufficient_balance', code: '23514' };
-      w.available_balance -= Number(a.p_amount); w.locked_balance = (w.locked_balance || 0) + Number(a.p_amount);
-      txs.unshift(tx(0, { id: 'tx-si1', reference: 'OMT48215555', kind: 'CRYPTO_TRANSFER', direction: 'OUT', status: 'PENDING', asset: a.p_asset, network: a.p_network, amount: Number(a.p_amount), total: Number(a.p_amount), counterparty_name: 'Salim Al Harthy', meta: { confirm: 'ADMIN' } }));
-      return { ok: true, transaction_id: 'tx-si1', reference: 'OMT48215555', status: 'PENDING', amount: Number(a.p_amount), asset: a.p_asset, network: a.p_network, receiver: { yor_id: 'YOR-ZZ1122', name: 'Salim Al Harthy' } }; },
+      w.available_balance -= Number(a.p_amount); w.balance -= Number(a.p_amount);
+      txs.unshift(tx(0, { id: 'tx-si1', reference: 'OMT48215555', kind: 'CRYPTO_TRANSFER', direction: 'OUT', status: 'CONFIRMED', asset: a.p_asset, network: a.p_network, amount: Number(a.p_amount), total: Number(a.p_amount), counterparty_name: 'Salim Al Harthy', confirmed_at: new Date().toISOString(), meta: { confirm: 'AUTO' } }));
+      return { ok: true, transaction_id: 'tx-si1', reference: 'OMT48215555', status: 'CONFIRMED', amount: Number(a.p_amount), asset: a.p_asset, network: a.p_network, receiver: { yor_id: 'YOR-ZZ1122', name: 'Salim Al Harthy' } }; },
     transfer_fiat: function(){ if (dyS.enabled) return dyBlock(); return { ok: true }; },
     fiat_send_external: function(a){
       if (dyS.enabled) return dyBlock();

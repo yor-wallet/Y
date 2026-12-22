@@ -364,3 +364,46 @@ html:root body .rv-auth .rv-lang button[aria-pressed="true"]{background:transpar
 
 /* 20.9.8 : icônes dessinées à la place des symboles texte (✓ ↗ ↘) */
 .omx-tag .ic,.lt-chg .ic{vertical-align:-.15em}
+
+/* 20.1.1.68 — trajet de l'argent (money-route.js) : à plat, transform et opacité seulement ; immobile en mouvement réduit */
+.am-route{--am-dir:1;display:flex;align-items:center;gap:10px;width:min(100%,250px);margin:8px auto 4px}
+[dir="rtl"] .am-route{--am-dir:-1}
+.am-route .am-rt-end{position:relative;flex:0 0 44px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--n-s2);border:1px solid var(--n-line2);color:var(--n-t1);font:800 13px/1 var(--font)}
+.am-route .am-rt-end.on-light,.am-route .am-rt-end.on-dark{flex-basis:64px;width:64px;border-radius:14px}
+.am-route .am-rt-end.on-light{background:#fff}
+.am-route .am-rt-end.on-dark{background:#0B1226}
+.am-route .am-rt-end.on-light img,.am-route .am-rt-end.on-dark img{width:54px;height:30px;border-radius:0}
+.am-route .am-rt-end.on-light.am-rt-to::after,.am-route .am-rt-end.on-dark.am-rt-to::after{border-radius:16px}
+.am-route .am-rt-end img{width:28px;height:28px;object-fit:contain;border-radius:50%}
+.am-route .am-rt-track{position:relative;flex:1;height:2px;margin:0;border-radius:2px;background:var(--n-line2)}
+.am-route .am-rt-track::after{content:"";position:absolute;inset:0;border-radius:2px;background:var(--n-up);transform:scaleX(0);transform-origin:left center}
+[dir="rtl"] .am-route .am-rt-track::after{transform-origin:right center}
+.am-route .am-rt-track i{position:absolute;top:-2px;left:0;width:100%;height:6px;margin:0;opacity:0;pointer-events:none}
+.am-route .am-rt-track i::before{content:"";position:absolute;top:0;inset-inline-start:0;width:6px;height:6px;border-radius:50%;background:var(--n-ink)}
+.am-route .am-rt-badge{position:absolute;inset-inline-end:-4px;bottom:-4px;width:19px;height:19px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--n-up);color:var(--n-s1);border:2px solid var(--n-s1);font-style:normal;animation:omxPop .32s .35s var(--om-ease) backwards}
+.am-route .am-rt-badge svg{width:11px;height:11px}
+.am-route.is-ready .am-rt-track{animation:amDraw .5s .08s var(--om-ease) backwards;transform-origin:left center}
+[dir="rtl"] .am-route.is-ready .am-rt-track{transform-origin:right center}
+.am-route.is-ready .am-rt-to{animation:omxPop .34s .4s var(--om-ease) backwards}
+.am-route.is-wait .am-rt-track i{opacity:1;animation:amRoute 1.5s linear infinite backwards}
+.am-route.is-wait .am-rt-track i:nth-child(2){animation-delay:.28s}
+.am-route.is-wait .am-rt-track i:nth-child(3){animation-delay:.56s}
+.am-route.is-done .am-rt-track::after{animation:amFill .45s .05s ease-out both}
+.am-route.is-done .am-rt-to{border-color:var(--n-up)}
+.am-route.is-done .am-rt-to::after{box-sizing:border-box;content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--n-up);opacity:0;pointer-events:none;animation:amRipple 1.1s .45s ease-out 2}
+.am-route.is-fail .am-rt-track{background:repeating-linear-gradient(90deg,var(--n-down) 0 6px,transparent 6px 11px)}
+.am-route.is-fail .am-rt-to{border-color:var(--n-down);animation:omxShake .32s var(--om-ease)}
+.am-route.is-fail .am-rt-badge{background:var(--n-down)}
+.wd-delay{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0;color:var(--n-t2);font:600 13px/18px var(--font);text-align:center}
+.wd-delay svg{flex:0 0 auto}
+@keyframes amRoute{0%{transform:translateX(0);opacity:0}15%,80%{opacity:1}100%{transform:translateX(calc(var(--am-dir) * 100%));opacity:0}}
+@keyframes amDraw{from{transform:scaleX(0)}}
+@keyframes amFill{to{transform:scaleX(1)}}
+@keyframes amRipple{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.55);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .am-route,.am-route *,.am-route *::after,.am-route *::before{animation:none !important}
+  .am-route.is-wait .am-rt-track i:nth-child(1){transform:translateX(calc(var(--am-dir) * 22%))}
+  .am-route.is-wait .am-rt-track i:nth-child(2){transform:translateX(calc(var(--am-dir) * 47%))}
+  .am-route.is-wait .am-rt-track i:nth-child(3){transform:translateX(calc(var(--am-dir) * 72%))}
+  .am-route.is-done .am-rt-track::after{transform:scaleX(1)}
+}
