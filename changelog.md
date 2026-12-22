@@ -1,3 +1,7 @@
+# 20.1.1.72 — appel mort retiré (22/12/2026)
+
+- L’application n’appelle plus « send-notice » (désactivée) après un transfert ni à l’ouverture d’un reçu : plus d’erreur 410, reçu sans attente inutile.
+
 # 20.1.1.71 — relief léger (22/12/2026)
 
 - Cartes d’accueil, barre du bas, cartes crypto et boutons principaux : ombre douce et enfoncement au toucher (`css/amvora-depth.css`). Ni biseau, ni reflet, ni inclinaison.

@@ -13,30 +13,8 @@ const TransferEngine = (() => {
     return { uid: null, userId: '', yorId: r.yor_id, name: r.display_name || dispId(r.yor_id),
              phone: '', country: r.country || 'OM', role: 'user', photo: r.photo || null };
   }
-  /* 12.3.3 : the two SMS (sender + recipient) of a transfer leave AUTOMATICALLY and IMMEDIATELY. The database itself calls the
-     send-notice function the moment the transfer is recorded (same transaction, no button, no confirmation, no delay), and a
-     per-minute sweep retries a failed send. This call is the BACKUP path: it runs right after the server answered (before the
-     balances are reloaded), and once more 3 s later if the first attempt could not reach the server. A duplicate is harmless:
-     the server claims every message once. The transfer is ALREADY recorded when this runs, so it can never make the transfer
-     fail: every error is swallowed and the state of the message stays readable on the receipt. The call carries the signed-in
-     user's own token; the server only accepts the sender of that transaction. The same transaction is never flushed twice at
-     the same time. */
-  const flushing = new Map();
-  function flushNotices(txId){
-    try {
-      if (!supabaseReady || !txId || !sb || !sb.functions || typeof sb.functions.invoke !== 'function') return Promise.resolve(false);
-      const key = String(txId);
-      if (flushing.has(key)) return flushing.get(key);
-      const attempt = () => Promise.resolve()
-        .then(() => sb.functions.invoke('send-notice', { body: { tx_id: key } }))
-        .then(r => !(r && r.error), () => false);
-      const p = attempt()
-        .then(ok => ok ? true : new Promise(res => setTimeout(res, 3000)).then(attempt))
-        .then(ok => { flushing.delete(key); return ok; }, () => { flushing.delete(key); return false; });
-      flushing.set(key, p);
-      return p;
-    } catch(e){ return Promise.resolve(false); }
-  }
+  /* 20.1.1.72 — les SMS partent du serveur (base de données). L'ancien appel de secours à « send-notice », désactivée le
+     10/12/2026, est retiré : il répondait toujours 410 et retardait le reçu de 3 s. */
   /* idemKey is generated ONCE per review screen, so a double tap / retry replays the same request */
   async function sendFiat({ toYorId, amount, currency, idemKey, note, pinGrant }){
     if (!supabaseReady) return { ok:false, error:'errors.UNKNOWN_ERROR' };
@@ -61,7 +39,6 @@ const TransferEngine = (() => {
       }
       if (DY.isBlocked(data)) return { ok:false, blocked:true, error:'errors.TRANSFER_UNAVAILABLE' };   /* DY: refused by the server, nothing recorded, nothing debited */
       if (!data || !data.transaction_id) return { ok:false, error:'errors.DUPLICATE' };
-      flushNotices(data.transaction_id);                         /* immediately, not awaited: the confirmation never waits for a message */
       try { await AuthEngine.hydrateRuntime(); } catch(e){}      /* fresh balances + history */
       return { ok:true, data:{ ok:true, transactionId: data.transaction_id, transferId: data.reference,
                reference: data.reference, balanceAfter: data.balance_after } };
@@ -123,7 +100,6 @@ const TransferEngine = (() => {
       }
       if (DY.isBlocked(data)) return { ok:false, blocked:true, error:'errors.TRANSFER_UNAVAILABLE' };   /* DY: refused by the server, nothing recorded, nothing debited */
       if (!data || !data.transaction_id) return { ok:false, error:'errors.DUPLICATE' };
-      flushNotices(data.transaction_id);                         /* immediately, not awaited: the confirmation never waits for a message */
       try { await AuthEngine.hydrateRuntime(); } catch(e){}
       return { ok:true, data:{ transactionId: data.transaction_id, reference: data.reference, status: data.status,
         amount: data.amount, fee: data.fee, vat: data.vat, total: data.total,
@@ -163,7 +139,6 @@ const TransferEngine = (() => {
       if (error){ console.error('intl_send', error); return { ok:false, error: intlError(error) }; }
       if (DY.isBlocked(data)) return { ok:false, blocked:true, error:'errors.TRANSFER_UNAVAILABLE' };   /* DY: refused by the server, nothing recorded, nothing debited */
       if (!data || !data.transaction_id) return { ok:false, error:'errors.DUPLICATE' };
-      flushNotices(data.transaction_id);
       try { await AuthEngine.hydrateRuntime(); } catch(e){}
       const sv = intlShape(data);
       try { const tx = (Runtime.transactions || []).find(x => x.id === sv.transactionId); if (tx && sv.exchangeRate == null && tx.rate != null) sv.exchangeRate = tx.rate; } catch(e){}
@@ -186,6 +161,6 @@ const TransferEngine = (() => {
       return { state:'confirmed', data: intlShape(data) };
     } catch(e){ return { state:'unknown' }; }
   }
-  return { resolveYorId, sendFiat, sendExternal, checkExternal, sendIntl, checkIntl, flushNotices, isUncertain };
+  return { resolveYorId, sendFiat, sendExternal, checkExternal, sendIntl, checkIntl, isUncertain };
 })();
 

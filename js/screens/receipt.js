@@ -117,18 +117,10 @@ async function wireReceiptNotice(r){
       (data.some(n => n.status === 'SENT' && n.delivery !== 'DELIVERED' && n.delivery !== 'UNDELIVERABLE') ? '<div style="font-size:calc(11.5px*var(--ui));opacity:.7;margin-top:calc(6px*var(--ui));line-height:1.45">' + escapeHtml(t('notice.note')) + '</div>' : '');
     host.style.display = '';
   };
-  const unfinished = data => data.some(n => n.status === 'PENDING' || n.status === 'FAILED');
   try {
     let data = await read();
     if (!data || !data.length) return;
     draw(data);
-    /* A message still waiting (the first request may have been lost, or the provider was down): ask the server to try again.
-       The server decides if it is time (it keeps its own retry schedule) and only the sender of the transaction is accepted. */
-    if (unfinished(data) && typeof TransferEngine !== 'undefined' && TransferEngine.flushNotices){
-      await TransferEngine.flushNotices(r.transactionId);
-      data = (await read()) || data;
-      draw(data);
-    }
     /* another request may be sending right now: look again a couple of times, then stop (never loops forever) */
     for (let i = 0; i < 2 && data.some(n => n.status === 'SENDING'); i++){
       await new Promise(res => setTimeout(res, 2500));
