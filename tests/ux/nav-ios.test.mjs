@@ -24,7 +24,7 @@ await ok('mêmes onglets ; capsule à plat, sans séparateurs ; pastille teinté
   const m = await measure(page);
   assert.deepEqual(m.items, ['home', 'crypto', 'transfers', 'history', 'account']);
   assert.ok(m.radius >= 30, 'capsule : ' + m.radius);
-  assert.equal(m.dshadow, 'none', '2D à plat');
+  assert.notEqual(m.dshadow, 'none', 'relief léger sous la barre (20.1.1.71)'); assert.doesNotMatch(m.dshadow, /inset/, 'ni biseau ni reflet');
   assert.equal(m.sep, 0, 'plus de séparateurs');
   assert.equal(m.ind.disp, 'block'); assert.ok(m.ind.op > .9, 'pastille visible : ' + m.ind.op);
   assert.ok(m.ind.bg !== 'rgba(0, 0, 0, 0)' && m.ind.img === 'none', 'pastille teintée unie : ' + m.ind.bg + ' ' + m.ind.img);

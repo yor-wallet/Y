@@ -41,7 +41,7 @@ for (const theme of ['dark', 'light']){
     assert.ok(n >= (theme === 'dark' ? 50 : 20), 'trop peu de commandes vues : ' + n);
     assert.deepEqual(dead, [], 'sans retour au toucher'); assert.deepEqual(stuck, [], 'restées enfoncées : ' + stuck.slice(0, 6).join(' ; '));
   });
-  await ok('genres d’appui : surface enfoncée (échelle < 1), ligne pleine largeur teintée, petit bouton-icône plus enfoncé ; jamais d’ombre', async () => {
+  await ok('genres d’appui : surface enfoncée (échelle < 1), ligne pleine largeur teintée, petit bouton-icône plus enfoncé ; au plus une ombre douce (20.1.1.71)', async () => {
     const probe = async (id, sel) => {
       await page.evaluate(i => R.go(i, { force: true }), id); await wait(800);
       const p = await page.evaluate(s => { const r = document.querySelector('.screen.active ' + s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
@@ -53,7 +53,8 @@ for (const theme of ['dark', 'light']){
     assert.ok(parseFloat(chip.scale) < .99 && parseFloat(chip.scale) > .9, 'surface : ' + chip.scale);
     assert.match(row.cls, /n-row/); assert.match(row.bg, /gradient/, 'ligne : teinte'); assert.ok(parseFloat(row.scale) >= .98, 'ligne : à peine enfoncée ' + row.scale);
     assert.match(ico.cls, /n-ico/); assert.ok(parseFloat(ico.scale) < parseFloat(chip.scale), 'icône plus enfoncée que la surface : ' + ico.scale);
-    for (const x of [chip, row, ico]) assert.equal(x.sh, 'none');
+    for (const x of [row, ico]) assert.equal(x.sh, 'none');
+    assert.ok((v => v === 'none' || (!/inset/.test(v) && [...v.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)].every(m => +m[1] <= 0.22)))(chip.sh), 'ombre lourde : ' + chip.sh);
   });
   if (theme === 'dark'){
     await ok('un doigt qui glisse (défilement) annule l’appui ; un bouton désactivé ne s’enfonce pas', async () => {

@@ -63,12 +63,12 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     assert.doesNotMatch(await page.locator('#svc').innerText(), /admin/i, 'une personne ordinaire ne voit jamais le mot administrateur');
     await noHScroll(page);
   });
-  await ok('boutons sans ombre ni filtre (2D à plat) ; la cascade d’apparition est active hors « réduire les animations »', async () => {
+  await ok('tuiles à plat, au plus une ombre douce sur les cartes d’accueil (20.1.1.71) ; la cascade d’apparition est active hors « réduire les animations »', async () => {
     const r = await page.evaluate(() => [...document.querySelectorAll('#svc .sv-tile, #svc .sv-logo')].map(e => { const c = getComputedStyle(e); return c.boxShadow + '|' + c.filter + '|' + c.textShadow; }));
     r.forEach(x => assert.equal(x, 'none|none|none', x));
     await go(page, 'home', '.sv-strip .sv-chip');
     const sh = await page.evaluate(() => [...document.querySelectorAll('.sv-chip')].map(e => getComputedStyle(e).boxShadow));
-    sh.forEach(x => assert.equal(x, 'none'));
+    sh.forEach(x => assert.ok((v => v === 'none' || (!/inset/.test(v) && [...v.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)].every(m => +m[1] <= 0.22)))(x), 'ombre lourde : ' + x));
   });
 
   await ok('Ooredoo : champs vides → deux messages, rien n’est envoyé ; numéro faux, montant faux, solde dépassé : refusés avant l’envoi', async () => {

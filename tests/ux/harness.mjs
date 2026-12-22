@@ -145,4 +145,5 @@ export async function openApp(browser, base, opts = {}){
   }
   return { ctx, page, logs };
 }
-export async function launch(){ return chromium.launch({ args: ['--no-sandbox'] }); }
+/* extra : ex. '--window-size=500,1000' — la fenêtre par défaut fait 600 px de haut : un défilement au doigt simulé plus bas est ignoré */
+export async function launch(...extra){ return chromium.launch({ args: ['--no-sandbox', ...extra] }); }

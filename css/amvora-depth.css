@@ -1,0 +1,15 @@
+/* 20.1.1.71 — « graphic designer et léger 3D, disons 20 % » (propriétaire, 22/12/2026).
+   Relief léger : deux ombres portées douces (contact + diffusion), la surface s'enfonce d'un cran au toucher.
+   Ni biseau, ni reflet, ni halo, ni ombre de texte, ni inclinaison (flat.test.mjs en fixe les limites). */
+:root{--amv-lift:0 1px 2px rgba(17,34,94,.08),0 8px 20px rgba(17,34,94,.11);--amv-lift-sm:0 1px 2px rgba(17,34,94,.07),0 4px 10px rgba(17,34,94,.09);--amv-press:0 1px 2px rgba(17,34,94,.10)}
+@D{--amv-lift:0 1px 2px rgba(0,0,0,.20),0 10px 24px rgba(0,0,0,.22);--amv-lift-sm:0 1px 2px rgba(0,0,0,.18),0 5px 12px rgba(0,0,0,.20);--amv-press:0 1px 2px rgba(0,0,0,.20)}
+
+@P body #home .om-card.om-card.om-card,@P body #home .ah-bal.ah-bal.ah-bal,@P body #crypto .mq-balance.mq-balance.mq-balance,@P body #bottom-nav .nav-dock.nav-dock.nav-dock{box-shadow:var(--amv-lift)!important}
+@P body #home .om-news.om-news.om-news>*,@P body #home .om-feat .sv-strip.sv-strip.sv-strip>*,@P body #home .loc-invite.loc-invite.loc-invite,@P body #home .ah-act.ah-act.ah-act,@P body #home .ah-list.ah-list.ah-list,@P body #crypto .am-list.am-list.am-list,@P body #crypto .am-actions.am-actions.am-actions>*,@P body #markets .omx-card.omx-card.omx-card,@P body .screen .btn-primary.btn-primary.btn-primary:not(:disabled){box-shadow:var(--amv-lift-sm)!important}
+
+@P body #home .om-card.om-card.om-card,@P body #home .om-news.om-news.om-news>*,@P body #home .ah-act.ah-act.ah-act,@P body #crypto .am-actions.am-actions.am-actions>*,@P body .screen .btn-primary.btn-primary.btn-primary{transition:box-shadow .14s ease-out,translate .14s ease-out,scale .14s ease-out}
+@P body #home .om-card.om-card.om-card:active,@P body #home .om-news.om-news.om-news>*:active,@P body #home .ah-act.ah-act.ah-act:active,@P body #crypto .am-actions.am-actions.am-actions>*:active,@P body .screen .btn-primary.btn-primary.btn-primary:not(:disabled):active{box-shadow:var(--amv-press)!important;translate:0 1px}
+@media (prefers-reduced-motion:reduce){@P body #home .om-card.om-card.om-card,@P body #home .om-news.om-news.om-news>*,@P body #home .ah-act.ah-act.ah-act,@P body #crypto .am-actions.am-actions.am-actions>*,@P body .screen .btn-primary.btn-primary.btn-primary{transition:none}}
+
+/* la rangée qui défile rogne ce qui dépasse : la place de l'ombre est rendue par une marge négative (espacement inchangé) */
+@P body #home .om-news.om-news.om-news{padding-bottom:18px!important;margin-bottom:-12px!important}

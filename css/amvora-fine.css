@@ -70,7 +70,7 @@
 @P .at-head .at-hname{white-space:nowrap;font-size:min(15px,calc((100vw - 48px) / (var(--nl,12) * .66)))!important}
 
 /* 20.1.1.70 : invitation à activer la position (accueil), bouton de confirmation et position (fiche d'une personne) */
-@P .loc-invite{display:flex;align-items:center;gap:8px;margin:24px var(--sp-4,16px) 0!important;padding:10px 6px 10px 14px!important;border-radius:18px;background:var(--n-card);border:1px solid var(--n-line)}
+@P .loc-invite{display:flex;align-items:center;gap:8px;margin:24px var(--sp-4,16px) 0!important;padding:10px 6px 10px 14px!important;border-radius:18px;background:var(--n-s1);border:1px solid var(--n-line)}
 @P .loc-invite .loc-tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;text-align:start}
 @P .loc-invite .loc-tx b{font-size:14px;line-height:1.35;color:var(--n-t1)}
 @P .loc-invite .loc-tx small{font-size:12px;line-height:1.4;color:var(--n-t2)}

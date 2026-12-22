@@ -4,7 +4,7 @@
    les autres glissements partent d'un endroit neutre (ni champ, ni graphique, ni zone qui défile). */
 import assert from 'node:assert/strict';
 import { serve, launch, openApp } from './harness.mjs';
-const { srv, url } = await serve(); const browser = await launch();
+const { srv, url } = await serve(); const browser = await launch('--window-size=500,1000');
 let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));

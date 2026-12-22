@@ -1,3 +1,9 @@
+# 20.1.1.71 — relief léger (22/12/2026)
+
+- Cartes d’accueil, barre du bas, cartes crypto et boutons principaux : ombre douce et enfoncement au toucher (`css/amvora-depth.css`). Ni biseau, ni reflet, ni inclinaison.
+- Détails : le relief est porté par la liste et non par ses lignes, plus d’ombre coupée sous « Nouveautés », fond de l’invitation « Activez votre position » identique aux autres cartes.
+- Tests : fenêtre de 1000 px pour les défilements au doigt simulés.
+
 # 20.1.1.70 — confirmer un compte depuis le panneau, position partagée (22/12/2026)
 
 - Panneau → Utilisateurs : « À confirmer » sur un compte dont l'e-mail n'est pas confirmé, et bouton « Confirmer le compte » sur sa fiche (journal `USER_CONFIRMED`). La vérification d'identité reste séparée.

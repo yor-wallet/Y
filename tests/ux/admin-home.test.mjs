@@ -171,7 +171,7 @@ await ok('à plat et lisible : aucune ombre, dégradé en diagonale, contraste �
         title: pair('#home .ah-act b'), sub: pair('#home .ah-act small'), row: pair('#home .ah-row-t b'), sh2: pair('#home .ah-sh h2'),
         txt: document.querySelector('#home').innerText };
     });
-    r.sh.forEach(([s, v]) => assert.equal(v, 'none', theme + ' : ombre sur ' + s + ' : ' + v));
+    r.sh.forEach(([s, v]) => { assert.doesNotMatch(v, /inset/, theme + ' : biseau sur ' + s + ' : ' + v); for (const m of v.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)) assert.ok(+m[1] <= 0.22, theme + ' : ombre lourde sur ' + s + ' : ' + v); });
     assert.match(r.bi, /linear-gradient/); assert.doesNotMatch(r.bi, /180deg|to bottom/);
     assert.equal(r.actB, '1px', theme + ' : filet de la tuile');
     for (const k of ['title', 'sub', 'row', 'sh2']){ const c = ratio(r[k].fg, r[k].bg); assert.ok(c >= 4.5, theme + ' ' + k + ' : ' + r[k].fg + ' sur ' + r[k].bg + ' = ' + c.toFixed(2)); }
