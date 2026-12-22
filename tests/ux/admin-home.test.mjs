@@ -77,21 +77,17 @@ await ok('carte du solde : masqué à l\'ouverture (règle 13.3.1), l\'œil mont
   await ctx.close();
 });
 
-await ok('tuiles Factures et Crédit : logos officiels chargés, ouvrent les vrais écrans ; pas de bandeau « Bientôt »', async () => {
+await ok('plus de panneaux sur l’accueil : un bouton en coin ouvre Factures et Crédit, qui ouvrent les vrais écrans', async () => {
   const { ctx, page } = await home();
-  const r = await page.evaluate(() => [...document.querySelectorAll('#home .ah-act')].map(b => ({ nav: b.getAttribute('data-nav'), t: b.querySelector('b').innerText.trim(), d: b.querySelector('small').innerText.trim(),
-    logos: [...b.querySelectorAll('.ah-logos img')].map(i => ({ src: i.getAttribute('src'), w: i.naturalWidth })) })));
-  assert.deepEqual(r.map(x => [x.nav, x.t, x.d]), [['admin-bills', 'Factures', 'Omantel, Ooredoo, Vodafone, Awasr'], ['topup', 'Crédit', 'Omantel, Ooredoo, Vodafone']]);
-  assert.deepEqual(r[0].logos.map(l => l.src.replace(/^.*\//, '')), ['omantel.svg', 'ooredoo.svg', 'vodafone.svg', 'awasr.svg']);
-  assert.deepEqual(r[1].logos.map(l => l.src.replace(/^.*\//, '')), ['omantel.svg', 'ooredoo.svg', 'vodafone.svg']);
-  assert.ok(await until(page, () => [...document.querySelectorAll('#home .ah-act .ah-logos img')].every(i => i.complete && i.naturalWidth > 0)), 'un logo ne se charge pas');
-  assert.equal(await page.$$eval('#home .ah-soon', l => l.length), 0, 'le bandeau « Bientôt » doit être retiré');
-  assert.doesNotMatch(await page.$eval('#home', e => e.innerText), /Bientôt|Wave et Orange Money/);
-  await page.click('#home .ah-act[data-nav="admin-bills"]');
-  assert.ok(await until(page, () => R.current() === 'admin-bills'), 'Factures ne s\'ouvre pas : ' + await cur(page));
-  await page.evaluate(() => R.go('home', { force: true })); await page.waitForSelector('#home .ah-act[data-nav="topup"]');
-  await page.click('#home .ah-act[data-nav="topup"]');
-  assert.ok(await until(page, () => R.current() === 'topup'), 'Crédit ne s\'ouvre pas : ' + await cur(page));
+  assert.equal(await page.$$eval('#home .ah-act, #home .ah-acts', l => l.length), 0, 'les panneaux sont encore sur l’accueil');
+  for (const nav of ['admin-bills', 'topup']){
+    await page.evaluate(() => R.go('home', { force: true })); await page.waitForSelector('#home [data-ah-more]'); await page.waitForTimeout(700);
+    await page.click('#home [data-ah-more]'); await page.waitForSelector('[data-ah-go]');
+    assert.deepEqual(await page.$$eval('[data-ah-go]', l => l.map(b => [b.getAttribute('data-ah-go'), b.querySelector('b').innerText.trim()])), [['admin-bills', 'Factures'], ['topup', 'Crédit']]);
+    assert.ok(await until(page, () => [...document.querySelectorAll('[data-ah-go] img')].every(i => i.complete && i.naturalWidth > 0)), 'un logo ne se charge pas');
+    await page.waitForTimeout(500); await page.click('[data-ah-go="' + nav + '"]');
+    assert.ok(await until(page, n => R.current() === n, nav), nav + ' ne s’ouvre pas : ' + await cur(page));
+  }
   await ctx.close();
 });
 
@@ -146,13 +142,13 @@ await ok('personne ordinaire : l\'accueil habituel, sans carte de l\'administrat
 await ok('arabe : de droite à gauche, textes de la maquette, chiffres arabes-indiens du solde', async () => {
   const { ctx, page } = await home({ lang: 'ar' });
   const r = await page.evaluate(() => ({ dir: document.documentElement.dir, lab: document.querySelector('#home .ah-bal-h span').innerText.trim(),
-    pills: [...document.querySelectorAll('#home .ah-pill')].map(p => p.innerText.trim()), acts: [...document.querySelectorAll('#home .ah-act b')].map(b => b.innerText.trim()),
+    pills: [...document.querySelectorAll('#home .ah-pill')].map(p => p.innerText.trim()), more: document.querySelector('#home [data-ah-more]').getAttribute('aria-label'),
     rec: document.querySelector('#home .ah-sh h2').innerText.trim(), ff: getComputedStyle(document.querySelector('#home .ah-bal-v .ah-amt')).fontFamily,
     avX: document.querySelector('#home .ah-av').getBoundingClientRect().left, glX: document.querySelector('#home [data-ah-lang]').getBoundingClientRect().left }));
   assert.equal(r.dir, 'rtl');
   assert.equal(r.lab, 'رصيد الحساب');
   assert.deepEqual(r.pills, []);
-  assert.deepEqual(r.acts, ['الفواتير', 'الرصيد']);
+  assert.equal(r.more, 'الفواتير والرصيد');
   assert.equal(r.rec, 'آخر العمليات');
   assert.match(r.ff, /^"?Amvora AR Digits/, 'police des chiffres : ' + r.ff);
   assert.ok(r.avX > r.glX, 'la pastille doit être à droite et le globe à gauche');
@@ -166,15 +162,15 @@ await ok('à plat et lisible : aucune ombre, dégradé en diagonale, contraste �
       const cs = s => getComputedStyle(document.querySelector(s));
       const bgOf = el => { let e = el, bg = 'rgba(0, 0, 0, 0)'; while (e && /rgba\(0, 0, 0, 0\)|transparent/.test(bg)){ bg = getComputedStyle(e).backgroundColor; e = e.parentElement; } return bg; };
       const pair = s => { const e = document.querySelector(s); return { fg: getComputedStyle(e).color, bg: bgOf(e) }; };
-      return { sh: ['#home .ah-bal', '#home .ah-act', '#home .ah-list', '#home .ah-av'].map(s => [s, cs(s).boxShadow]),
-        bi: cs('#home .ah-bal').backgroundImage, actB: cs('#home .ah-act').borderTopWidth,
-        title: pair('#home .ah-act b'), sub: pair('#home .ah-act small'), row: pair('#home .ah-row-t b'), sh2: pair('#home .ah-sh h2'),
+      return { sh: ['#home .ah-bal', '#home .ah-list', '#home .ah-av'].map(s => [s, cs(s).boxShadow]),
+        bi: cs('#home .ah-bal').backgroundImage, actB: cs('#home .ah-ib').borderTopWidth,
+        row: pair('#home .ah-row-t b'), sh2: pair('#home .ah-sh h2'),
         txt: document.querySelector('#home').innerText };
     });
     r.sh.forEach(([s, v]) => { assert.doesNotMatch(v, /inset/, theme + ' : biseau sur ' + s + ' : ' + v); for (const m of v.matchAll(/rgba\([^)]*,\s*([\d.]+)\)/g)) assert.ok(+m[1] <= 0.22, theme + ' : ombre lourde sur ' + s + ' : ' + v); });
     assert.match(r.bi, /linear-gradient/); assert.doesNotMatch(r.bi, /180deg|to bottom/);
-    assert.equal(r.actB, '1px', theme + ' : filet de la tuile');
-    for (const k of ['title', 'sub', 'row', 'sh2']){ const c = ratio(r[k].fg, r[k].bg); assert.ok(c >= 4.5, theme + ' ' + k + ' : ' + r[k].fg + ' sur ' + r[k].bg + ' = ' + c.toFixed(2)); }
+    assert.equal(r.actB, '1px', theme + ' : filet du bouton');
+    for (const k of ['row', 'sh2']){ const c = ratio(r[k].fg, r[k].bg); assert.ok(c >= 4.5, theme + ' ' + k + ' : ' + r[k].fg + ' sur ' + r[k].bg + ' = ' + c.toFixed(2)); }
     assert.ok(!EMOJI.test(r.txt), 'emoji : ' + (r.txt.match(EMOJI) || [''])[0]);
     await ctx.close();
   }

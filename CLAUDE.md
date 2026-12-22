@@ -66,6 +66,7 @@ Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et ser
 
 - **Confirmation des comptes et position (20.1.1.70, demande du propriétaire du 22/12/2026)** : `admin_user_confirm` (e-mail confirmé par le propriétaire, journal `USER_CONFIRMED`) ; position dans `user_locations` (sans policy) par `my_location_set` / `my_location_clear`, lue par `admin_user_location` ; `js/features/location.js` (invitation après la carte crypto, jamais avant : elle chevauche le bandeau ; rien sans « Activer »). Ne jamais lire la position sans l'accord de la personne. L'APK Android ne partage pas encore la position. Test : `confirm-location.test.mjs`.
 - **Relief léger (20.1.1.71, « graphic designer et léger 3D, disons 20 % », 22/12/2026)** : remplace « 2D à plat » pour les ombres douces seulement (`css/amvora-depth.css` : opacité ≤ 0,22, flou ≤ 28 px ; dernière classe répétée pour passer devant les couches à plat). Toujours ni biseau, ni reflet, ni halo, ni ombre de texte, ni inclinaison (`flat.test.mjs`).
+- **Accueil de l'administrateur (20.1.1.73, « enlève ça de la page principale, mets ça dans un coin »)** : plus de tuiles Factures / Crédit ; bouton `[data-ah-more]` en en-tête → feuille `[data-ah-go]`. Ne pas remettre les panneaux. Sentinelle resserrée (migration 20261227, retour arrière).
 
 ## Consignes permanentes du propriétaire (30/11/2026)
 

@@ -72,22 +72,14 @@
 /* l'œil vient d'être touché : le solde (ou ses points) monte et apparaît, une fois (même mouvement que l'accueil ordinaire) */
 @P #home .ah-bal-v.om-rv{animation:omRv .44s cubic-bezier(.32,.72,0,1) both}
 
-/* ---------- tuiles Factures / Crédit ---------- */
-@P #home .ah-acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-@P #home .ah-act{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:26px;min-width:0;margin:0;padding:16px;border-radius:24px;
-  background:var(--ah-card)!important;border:1px solid var(--n-line)!important;box-shadow:none!important;text-align:start;overflow:hidden;color:var(--n-t1)!important}
-@P #home .ah-act-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--ah-grad);color:#fff}
-@P #home .ah-act-ic svg{width:22px;height:22px}
-@P #home .ah-logos{position:absolute;top:16px;inset-inline-end:14px;display:flex}
-@P #home .ah-lg{position:relative;display:block;width:24px;height:24px;margin-inline-start:-8px;border-radius:8px;border:2px solid var(--ah-card);background:#fff;overflow:hidden;box-sizing:border-box}
-@P #home .ah-lg:first-child{margin-inline-start:0}
-@P #home .ah-lg img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
-@P #home .ah-lg.sq img{inset:0;width:100%;height:100%;object-fit:cover}
-/* clair : plaque blanche sur carte blanche — un filet la détache (la maquette n'existe qu'en sombre) */
-@P[data-theme="light"] #home .ah-lg{outline:1px solid var(--n-line2);outline-offset:-2px}
-@P #home .ah-act-t{display:block;min-width:0;width:100%}
-@P #home .ah-act-t b{display:block;font:700 16px/1.4 var(--ah-fd)!important;color:var(--n-t1)!important}
-@P #home .ah-act-t small{display:block;margin-top:2px;font:400 12.5px/1.3 var(--ah-f)!important;color:var(--n-t2)!important}
+/* ---------- feuille « Factures et crédit » (bouton en coin) ---------- */
+@P .ah-go{gap:12px;min-height:60px}
+@P .ah-go b{font:700 16px/1.4 var(--om-f,var(--ap-sans));color:var(--n-t1)}
+@P .ah-go .ah-logos{display:flex;flex:none}
+@P .ah-go .ah-lg{position:relative;display:block;width:28px;height:28px;margin-inline-start:-8px;border-radius:9px;border:2px solid var(--n-s1);background:#fff;overflow:hidden;box-sizing:border-box}
+@P .ah-go .ah-lg:first-child{margin-inline-start:0}
+@P .ah-go .ah-lg img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
+@P .ah-go .ah-lg.sq img{inset:0;width:100%;height:100%;object-fit:cover}
 
 /* ---------- « Bientôt » : une information, pas un bouton ---------- */
 
@@ -123,7 +115,7 @@
 @P[dir="rtl"] #home .ah-row-t small .ltr{font-family:var(--ap-sans,-apple-system,'Inter',sans-serif)!important}
 
 /* ---------- appui ---------- */
-@P #home :is(.ah-act,.ah-av,.ah-ib,.ah-eye).n-down{scale:.96!important}
+@P #home :is(.ah-av,.ah-ib,.ah-eye).n-down{scale:.96!important}
 
 /* ---------- feuille « Langue » (globe) ---------- */
 @P .ah-langs{display:grid;gap:8px;padding:6px 4px 4px}
@@ -137,5 +129,5 @@
   @P #home .ah-bal-v.om-rv{animation:none}
   @P #home .ah-row{transition:none}
   /* l'appui ci-dessus a plus de poids que celui de amvora-touch.css : sans cette règle, « réduire les animations » n'enlevait pas l'échelle */
-  @P #home :is(.ah-act,.ah-av,.ah-ib,.ah-eye).n-down{scale:1!important;opacity:.72!important;transition:none!important}
+  @P #home :is(.ah-av,.ah-ib,.ah-eye).n-down{scale:1!important;opacity:.72!important;transition:none!important}
 }

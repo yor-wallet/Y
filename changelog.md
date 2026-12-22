@@ -1,3 +1,8 @@
+# 20.1.1.73 — Factures et Crédit en coin, Sentinelle renforcée (22/12/2026)
+
+- Accueil de l’administrateur : les deux panneaux sont retirés ; un petit bouton en coin de l’en-tête ouvre Factures et Crédit.
+- Sentinelle : 3e compte en 1 h (5e en 24 h) ou 3 e-mails refusés = quarantaine 72 h ; balayage toutes les 5 minutes.
+
 # 20.1.1.72 — appel mort retiré (22/12/2026)
 
 - L’application n’appelle plus « send-notice » (désactivée) après un transfert ni à l’ouverture d’un reçu : plus d’erreur 410, reçu sans attente inutile.

@@ -7,7 +7,7 @@
    - Carte du solde : « Solde du compte », solde OMR DISPONIBLE réel, œil (même réglage que partout : Runtime.hideBalance), filigrane du
      symbole Amvora. Demande du propriétaire (18/12/2026, capture annotée) : PAS de « · Administrateur », PAS de pastilles
      « Confirmation automatique » / « SMS automatiques », PAS de bandeau « Bientôt : Wave et Orange Money » : ne pas les remettre.
-   - Tuiles Factures (écran admin-bills) et Crédit (écran topup), logos officiels des opérateurs (assets/logos/om-*).
+   - 20.1.1.73 : Factures (admin-bills) et Crédit (topup) derrière un petit bouton en coin d'en-tête (demande du 22/12/2026), plus de panneaux.
    - Activité récente : les 4 dernières opérations réelles (visibleTransactions), statut du serveur, reçu au toucher (data-action="view-tx").
    Rien d'inventé : aucun chiffre, aucun TID, aucun SMS d'exemple de la maquette. Style : css/amvora-admin-home.css.
    ============================================================ */
@@ -16,21 +16,21 @@ Object.assign(TR.en, {
   'ah.bills':'Bills', 'ah.credit':'Credit',
   'ah.recent':'Recent activity', 'ah.all':'View all', 'ah.billOf':'{op} bill', 'ah.creditOf':'{op} credit', 'ah.lang':'Language',
   'ah.st.success':'Confirmed', 'ah.st.pending':'In progress', 'ah.st.failed':'Declined', 'ah.empty':'No operation yet',
-  'ah.op.OMANTEL':'Omantel', 'ah.op.OOREDOO':'Ooredoo', 'ah.op.VODAFONE':'Vodafone', 'ah.op.AWASR':'Awasr', 'ah.me':'My account'
+  'ah.op.OMANTEL':'Omantel', 'ah.op.OOREDOO':'Ooredoo', 'ah.op.VODAFONE':'Vodafone', 'ah.op.AWASR':'Awasr', 'ah.me':'My account', 'ah.more':'Bills and credit'
 });
 Object.assign(TR.fr, {
   'ah.hello':'Bonjour,', 'ah.balance':'Solde du compte',
   'ah.bills':'Factures', 'ah.credit':'Crédit',
   'ah.recent':'Activité récente', 'ah.all':'Tout voir', 'ah.billOf':'Facture {op}', 'ah.creditOf':'Crédit {op}', 'ah.lang':'Langue',
   'ah.st.success':'Confirmé', 'ah.st.pending':'En cours', 'ah.st.failed':'Refusé', 'ah.empty':'Aucune opération pour l’instant',
-  'ah.op.OMANTEL':'Omantel', 'ah.op.OOREDOO':'Ooredoo', 'ah.op.VODAFONE':'Vodafone', 'ah.op.AWASR':'Awasr', 'ah.me':'Mon compte'
+  'ah.op.OMANTEL':'Omantel', 'ah.op.OOREDOO':'Ooredoo', 'ah.op.VODAFONE':'Vodafone', 'ah.op.AWASR':'Awasr', 'ah.me':'Mon compte', 'ah.more':'Factures et crédit'
 });
 Object.assign(TR.ar, {
   'ah.hello':'مرحبًا،', 'ah.balance':'رصيد الحساب',
   'ah.bills':'الفواتير', 'ah.credit':'الرصيد',
   'ah.recent':'آخر العمليات', 'ah.all':'عرض الكل', 'ah.billOf':'فاتورة {op}', 'ah.creditOf':'رصيد {op}', 'ah.lang':'اللغة',
   'ah.st.success':'تم التأكيد', 'ah.st.pending':'قيد التنفيذ', 'ah.st.failed':'مرفوضة', 'ah.empty':'لا توجد عمليات بعد',
-  'ah.op.OMANTEL':'عمانتل', 'ah.op.OOREDOO':'أوريدو', 'ah.op.VODAFONE':'فودافون', 'ah.op.AWASR':'أواصر', 'ah.me':'حسابي'
+  'ah.op.OMANTEL':'عمانتل', 'ah.op.OOREDOO':'أوريدو', 'ah.op.VODAFONE':'فودافون', 'ah.op.AWASR':'أواصر', 'ah.me':'حسابي', 'ah.more':'الفواتير والرصيد'
 });
 
 const AdminHome = (() => {
@@ -44,6 +44,7 @@ const AdminHome = (() => {
     eyeoff: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
     bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
     out: '<path d="M7 17 17 7M9 7h8v8"/>', in: '<path d="M17 7 7 17M15 17H7V9"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
@@ -117,14 +118,12 @@ const AdminHome = (() => {
     const unread = (Runtime.notifications || []).filter(n => !n.read).length;
     const txs = (typeof visibleTransactions === 'function' ? visibleTransactions(Runtime.transactions || []) : (Runtime.transactions || [])).slice(0, 4);
     const rv = Date.now() - (window.__omRevealAt || 0) < 900 ? ' om-rv' : '';
-    const tile = (nav, ico, k, ops) => '<button type="button" class="ah-act" data-nav="' + nav + '"><span class="ah-act-ic">' + ic(ico, 22) + '</span>' +
-      '<span class="ah-logos" aria-hidden="true">' + ops.map(o => BrandMarks.plate(o, 'ah-lg')).join('') + '</span>' +
-      '<span class="ah-act-t"><b>' + E(t('ah.' + k)) + '</b><small>' + E(ops.map(opName).join(LANG === 'ar' ? '، ' : ', ')) + '</small></span></button>';
     return '<div class="screen-body om-home ah-home">' +
       '<div class="ah-amb" aria-hidden="true"></div>' +
       '<header class="ah-hello">' +
         '<button type="button" class="ah-av" data-nav="account" aria-label="' + E(t('ah.me')) + '">' + E(initials(p)) + '</button>' +
         '<div class="ah-hello-t"><small>' + E(t('ah.hello')) + '</small><b>' + E(name) + '</b></div>' +
+        '<button type="button" class="ah-ib" data-ah-more aria-haspopup="dialog" aria-label="' + E(t('ah.more')) + '">' + ic('grid', 20) + '</button>' +
         '<button type="button" class="ah-ib" data-action="notifications" aria-label="' + E(t('px.notifs')) + '">' + ic('bell', 20) + (unread ? '<i class="ah-dot" aria-hidden="true"></i>' : '') + '</button>' +
         '<button type="button" class="ah-ib" data-ah-lang aria-haspopup="dialog" aria-label="' + E(t('ah.lang')) + '">' + ic('globe', 20) + '</button>' +
       '</header>' +
@@ -134,7 +133,6 @@ const AdminHome = (() => {
         '<div class="ah-bal-v' + rv + '" data-om-bal>' + (hide ? '<span class="ah-amt ah-dots">••••••</span>' : '<span class="ah-amt">' + E(num3(omrAvail())) + '</span>') +
           '<span class="ah-omr" role="img" aria-label="' + E(LANG === 'ar' ? 'ريال عماني' : 'OMR') + '"></span></div>' +
       '</section>' +
-      '<div class="ah-acts">' + tile('admin-bills', 'bill', 'bills', ['OMANTEL', 'OOREDOO', 'VODAFONE', 'AWASR']) + tile('topup', 'signal', 'credit', ['OMANTEL', 'OOREDOO', 'VODAFONE']) + '</div>' +
       '<div class="ah-sh"><h2>' + E(t('ah.recent')) + '</h2><button type="button" data-nav="history">' + E(t('ah.all')) + '</button></div>' +
       '<div class="ah-list">' + (txs.length ? txs.map(row).join('') : '<p class="ah-empty">' + E(t('ah.empty')) + '</p>') + '</div>' +
     '</div>';
@@ -149,7 +147,20 @@ const AdminHome = (() => {
       ['fr', 'ar', 'en'].map(l => '<button type="button" class="ah-lang' + (LANG === l ? ' on' : '') + '" data-v12-lang="' + l + '" aria-pressed="' + (LANG === l) + '"' + (l === 'ar' ? ' dir="rtl" lang="ar"' : '') + '>' + names[l] + '</button>').join('') + '</div>';
     closeSheet = R.overlay.open(html, { onClose: () => { closeSheet = null; } });
   }
+  /* 20.1.1.73 — « enlève ça de la page principale, mets ça dans un coin » (propriétaire, 22/12/2026) : Factures et Crédit
+     ne sont plus des panneaux ; un petit bouton dans le coin de l'en-tête les ouvre. */
+  function openMore() {
+    if (closeSheet) { try { closeSheet(); } catch (e) {} }
+    const item = (nav, k, ops) => '<button type="button" class="ah-lang ah-go" data-ah-go="' + nav + '"><b>' + E(t('ah.' + k)) + '</b><span class="ah-logos" aria-hidden="true">' + ops.map(o => BrandMarks.plate(o, 'ah-lg')).join('') + '</span></button>';
+    const html = '<div class="ah-langs" data-ah-langs role="dialog" aria-label="' + E(t('ah.more')) + '"><h2>' + E(t('ah.more')) + '</h2>' +
+      item('admin-bills', 'bills', ['OMANTEL', 'OOREDOO', 'VODAFONE', 'AWASR']) + item('topup', 'credit', ['OMANTEL', 'OOREDOO', 'VODAFONE']) + '</div>';
+    closeSheet = R.overlay.open(html, { onClose: () => { closeSheet = null; } });
+  }
   document.addEventListener('click', e => {
+    const m = e.target.closest && e.target.closest('#home [data-ah-more]');
+    if (m) { e.preventDefault(); openMore(); return; }
+    const go = e.target.closest && e.target.closest('[data-ah-go]');
+    if (go) { e.preventDefault(); const c = closeSheet; closeSheet = null; if (c) { try { c(); } catch (err) {} } const id = go.getAttribute('data-ah-go'); setTimeout(() => R.go(id), 60); return; }
     const g = e.target.closest && e.target.closest('#home [data-ah-lang]');
     if (g) { e.preventDefault(); openLang(); return; }
     /* la langue choisie : la feuille se ferme d'abord, V12 (écouteur du document) change la langue et redessine */
