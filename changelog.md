@@ -1,6 +1,7 @@
 # 20.1.1.69 — L'envoi immédiat apparaît dans l'Activité (22/12/2026)
 
 - Correction : depuis 20.1.1.68, un envoi crypto entre utilisateurs était retiré de l'Activité et des listes récentes (solde et e-mail corrects). Il y est de nouveau, pour l'expéditeur et le destinataire.
+- Android 15.8.0 (`downloads/amvora.apk`, même clé de signature) : retrait bancaire « Validation sous 24 à 48 heures » ; envoi immédiat affiché « Transfert confirmé ».
 
 # 20.1.1.68 — Envoi crypto immédiat, retrait bancaire 24 à 48 h, trajet animé, e-mails complets (22/12/2026)
 

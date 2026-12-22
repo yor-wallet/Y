@@ -69,7 +69,9 @@ object Parse {
             direction = when (o.str("direction")?.uppercase()) { "IN" -> Direction.IN; "SELF" -> Direction.SELF; else -> Direction.OUT },
             amount = o.num("amount"), fee = o.num("fee"), total = o.num("total"), status = o.str("status")?.uppercase() ?: "PENDING", note = o.str("note"),
             counterpartyName = o.str("counterparty_name"), counterpartyId = o.str("counterparty_yor_id"), createdAt = o.time("created_at"),
-            adminConfirm = meta?.str("confirm") == "ADMIN", flow = meta?.str("flow"), address = meta?.str("address"),
+            /* confirmed by Amvora: by the administrator (ADMIN), or at once by the server for an internal crypto send (AUTO, 20.1.1.68) */
+            adminConfirm = meta?.str("confirm") == "ADMIN" || (meta?.str("confirm") == "AUTO" && o.str("kind") == "CRYPTO_TRANSFER"),
+            flow = meta?.str("flow"), address = meta?.str("address"),
         )
     }
     fun bankOverview(o: JsonObject) = BankOverview(

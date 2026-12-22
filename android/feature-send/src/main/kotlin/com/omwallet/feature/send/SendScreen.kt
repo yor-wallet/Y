@@ -93,7 +93,7 @@ sealed interface Lookup {
     data object NotFound : Lookup
     data class Failed(val code: String) : Lookup
 }
-data class Sent(val txId: String?, val reference: String?, val amount: String, val to: String)
+data class Sent(val txId: String?, val reference: String?, val amount: String, val to: String, val status: String)
 data class SendForm(val email: String = "", val lookup: Lookup = Lookup.Idle, val submitting: Boolean = false, val error: String? = null, val uncertain: Boolean = false,
                     val key: String? = null, val sent: Sent? = null)
 data class SendUiState(val form: SendForm = SendForm(), val holdings: List<Holding> = emptyList(), val sentStage: Stage? = null)
@@ -102,7 +102,8 @@ class SendViewModel(private val g: OmGraph) : ViewModel() {
     private val form = MutableStateFlow(SendForm())
     val state: StateFlow<SendUiState> = combine(form, g.wallet.state) { f, w ->
         val hs = w.positions.flatMap { it.networks }.filter { it.available > 0 && it.network != null && Catalog.asset(it.asset) != null }
-        val stage = f.sent?.txId?.let { id -> w.transactions.firstOrNull { it.id == id }?.let(Status::tx) }
+        /* the line in the history when it is there, else the status the server answered with (confirmed at once since 20.1.1.68) */
+        val stage = f.sent?.let { sent -> w.transactions.firstOrNull { it.id == sent.txId }?.let(Status::tx) ?: Status.internal(sent.status) }
         SendUiState(f, hs, stage)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SendUiState())
     private var lookupJob: Job? = null
@@ -130,7 +131,7 @@ class SendViewModel(private val g: OmGraph) : ViewModel() {
         viewModelScope.launch {
             try {
                 val r = g.money.sendInternal(to.yorId, h.asset, h.network!!, amount, note, key, grant)
-                form.update { it.copy(submitting = false, sent = Sent(r.id, r.reference, Fmt.qty(amount.toDouble(), h.asset), to.displayName)) }
+                form.update { it.copy(submitting = false, sent = Sent(r.id, r.reference, Fmt.qty(amount.toDouble(), h.asset), to.displayName, r.status)) }
                 g.auth.userId?.let { g.wallet.refresh(it) }
                 pollJob?.cancel()
                 pollJob = viewModelScope.launch { while (true) { delay(15_000); g.auth.userId?.let { g.wallet.refresh(it) } } }   /* the status follows the server */
@@ -171,10 +172,10 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
             item {
                 GlassCard(Modifier.padding(horizontal = 16.dp), strong = true, spacing = 12.dp) {
                     /* 15.6.0 — a large mark that tells the truth: an orbit while the transfer is on its way, the check ONLY when the transfer is really done
-                       (confirmed by the administrator), a cross if it was refused; then the lines of the result come out one after the other, spaced 12 dp */
+                       (confirmed by the server), a cross if it was refused; then the lines of the result come out one after the other, spaced 12 dp */
                     val stage = s.sentStage ?: Stage.Pending
                     Box(Modifier.fillMaxWidth().padding(bottom = 4.dp), contentAlignment = Alignment.Center) { com.omwallet.core.design.OutcomeMark(com.omwallet.core.ui.stageOutcome(stage), size = 84.dp) }
-                    Text(stringResource(R.string.send_done_t), style = MaterialTheme.typography.titleLarge, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(0))
+                    Text(stringResource(if (stage == Stage.Done) R.string.st_transfer_confirmed else R.string.send_done_t), style = MaterialTheme.typography.titleLarge, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(0))
                     Box(Modifier.fillMaxWidth().cascade(1), contentAlignment = Alignment.Center) { com.omwallet.core.design.FromTo(sent.amount, sent.to, MaterialTheme.typography.headlineSmall) }
                     sent.reference?.let { Text(stringResource(R.string.detail_reference) + " " + it, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(2)) }
                     StatusSteps(internalSteps(stage), Modifier.fillMaxWidth().cascade(3))

@@ -162,6 +162,7 @@
     <string name="wd_requests">Vos demandes</string>
     <string name="wd_none">Aucune demande pour le moment.</string>
     <string name="wd_cancel">Annuler la demande</string>
+    <string name="wd_delay">Validation sous 24 à 48 heures</string>
     <string name="wd_sent_t">Demande enregistrée</string>
     <string name="wd_sent_b">Référence %1$s. Votre demande est en cours.</string>
     <string name="e_address">Cette adresse n’est pas valide pour %1$s.</string>

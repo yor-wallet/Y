@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.omwallet.core.data.AuthState
 import com.omwallet.core.data.BankOverview
 import com.omwallet.core.data.Catalog
 import com.omwallet.core.data.CryptoOverview
@@ -81,7 +82,7 @@ import java.math.BigDecimal
 
 data class Review(val bank: Boolean, val key: String, val amount: BigDecimal, val title: String, val lines: List<Pair<Int, String>>,
                   val bankArgs: List<String> = emptyList(), val asset: String = "", val network: String = "", val address: String = "", val memo: String? = null)
-data class Outcome(val ok: Boolean, val reference: String?, val error: String?, val uncertain: Boolean)
+data class Outcome(val ok: Boolean, val reference: String?, val error: String?, val uncertain: Boolean, val bank: Boolean = false)
 
 data class WithdrawUiState(
     val loading: Boolean = true, val loadError: String? = null, val bank: BankOverview? = null, val crypto: CryptoOverview? = null,
@@ -92,6 +93,9 @@ class WithdrawViewModel(private val g: OmGraph) : ViewModel() {
     private val _s = MutableStateFlow(WithdrawUiState())
     val state: StateFlow<WithdrawUiState> = _s.asStateFlow()
     init { load() }
+
+    /* 20.1.1.68 — a normal person's bank withdrawal is validated within 24 to 48 hours (nothing for the administrator) */
+    val normalPerson get() = (g.auth.state.value as? AuthState.SignedIn)?.isAdmin != true
 
     fun load() = viewModelScope.launch {
         _s.update { it.copy(loading = it.bank == null, loadError = null) }
@@ -114,7 +118,7 @@ class WithdrawViewModel(private val g: OmGraph) : ViewModel() {
             val out = try {
                 val res = if (r.bank) g.money.requestBankWithdrawal(r.amount, r.bankArgs[0], r.bankArgs[1], r.bankArgs[2], r.bankArgs.getOrNull(3), r.key)
                 else g.money.requestCryptoWithdrawal(r.asset, r.network, r.address, r.memo, r.amount, r.key, grant ?: "")
-                Outcome(true, res.reference, null, false)
+                Outcome(true, res.reference, null, false, r.bank)
             } catch (e: ApiException) { Outcome(false, null, e.code, e.uncertain) }
             _s.update { it.copy(submitting = false, outcome = out, review = if (out.ok || !out.uncertain) null else it.review) }
             if (out.ok) { load(); g.auth.userId?.let { g.wallet.refresh(it) } }
@@ -142,7 +146,7 @@ fun WithdrawScreen(initialAsset: String?, onBack: () -> Unit) {
             com.omwallet.core.design.RefHeader(stringResource(R.string.withdraw_title), onBack, stringResource(R.string.back))
         }
         item { Tabs(listOf(stringResource(R.string.wd_tab_bank), stringResource(R.string.wd_tab_crypto)), tab) { tab = it } }
-        s.outcome?.let { o -> item { OutcomeCard(o, vm::dismissOutcome) } }
+        s.outcome?.let { o -> item { OutcomeCard(o, o.bank && vm.normalPerson, vm::dismissOutcome) } }
         when {
             s.loading -> item { SkeletonRows(4, Modifier.padding(horizontal = 20.dp)) }
             s.loadError != null && s.bank == null -> item { ErrorState(errorText(s.loadError), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } }
@@ -161,6 +165,7 @@ fun WithdrawScreen(initialAsset: String?, onBack: () -> Unit) {
                 }
             }
             if (!r.bank) Text(stringResource(R.string.wd_crypto_notice), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
+            else if (vm.normalPerson) Text(stringResource(R.string.wd_delay), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
             s.outcome?.takeIf { !it.ok }?.let { FieldError(errorText(it.error)) }
             OmPrimaryButton(stringResource(R.string.wd_submit), loading = s.submitting) { if (r.bank) vm.submit(null) else pin = true }
             OmSecondaryButton(stringResource(R.string.cancel), enabled = !s.submitting) { vm.closeReview() }
@@ -170,11 +175,12 @@ fun WithdrawScreen(initialAsset: String?, onBack: () -> Unit) {
 }
 
 @Composable
-private fun OutcomeCard(o: Outcome, onClose: () -> Unit) {
+private fun OutcomeCard(o: Outcome, delay: Boolean, onClose: () -> Unit) {
     GlassCard(Modifier.padding(horizontal = 16.dp), strong = true, spacing = 12.dp) {
         if (o.ok) {
             Text(stringResource(R.string.wd_sent_t), style = MaterialTheme.typography.titleMedium, color = OmColors.Success)
             Text(stringResource(R.string.wd_sent_b, ltr(o.reference ?: "—")), style = MaterialTheme.typography.bodyMedium, color = OmColors.Ink)
+            if (delay) Text(stringResource(R.string.wd_delay), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
         } else Text(errorText(if (o.uncertain) "network" else o.error), style = MaterialTheme.typography.bodyMedium, color = OmColors.Error)
         OmSecondaryButton(stringResource(R.string.close), onClick = onClose)
     }
@@ -231,6 +237,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bankSection(b: BankOv
             }
             Field(account, { account = it.filter { c -> c.isLetterOrDigit() } }, stringResource(R.string.wd_account), if (tried && account.length < 4) req else null, KeyboardType.Number, ltr = true)
             Field(iban, { iban = it.uppercase().filter { c -> c.isLetterOrDigit() } }, stringResource(R.string.wd_iban), null, ltr = true)
+            if (vm.normalPerson) Text(stringResource(R.string.wd_delay), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(horizontal = 20.dp))
             val reviewTitle = String.format(java.util.Locale.US, "%,.3f OMR", amount.replace(',', '.').toDoubleOrNull() ?: 0.0)
             Box(Modifier.padding(horizontal = 16.dp)) {
                 OmPrimaryButton(stringResource(R.string.wd_review)) {

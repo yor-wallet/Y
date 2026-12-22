@@ -162,6 +162,7 @@
     <string name="wd_requests">طلباتك</string>
     <string name="wd_none">لا توجد طلبات بعد.</string>
     <string name="wd_cancel">إلغاء الطلب</string>
+    <string name="wd_delay">يتم التحقق خلال 24 إلى 48 ساعة</string>
     <string name="wd_sent_t">تم تسجيل الطلب</string>
     <string name="wd_sent_b">المرجع %1$s. طلبك قيد التنفيذ.</string>
     <string name="e_address">هذا العنوان غير صالح لشبكة %1$s.</string>

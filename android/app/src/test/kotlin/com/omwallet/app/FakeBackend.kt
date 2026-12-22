@@ -14,6 +14,7 @@ class FakeBackend : Dispatcher() {
     val calls: MutableList<Pair<String, String>> = Collections.synchronizedList(mutableListOf())
     @Volatile var admin = true
     @Volatile var confirmed = false
+    @Volatile var sentNow = false                             /* 20.1.1.68: an internal send is confirmed at once by the server */
     @Volatile var paused = false
     @Volatile var swapOff = false
     @Volatile var signup = "confirm"                          /* "confirm" · "session" · "exists" */
@@ -47,7 +48,7 @@ class FakeBackend : Dispatcher() {
                 {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"0.4","locked_balance":"0.1"}]""")
             fn == "is_admin" -> ok(admin.toString())
             fn == "pin_status" -> ok("""{"has_pin":true,"locked_until":null}""")
-            fn == "my_transactions" -> ok("""[
+            fn == "my_transactions" -> ok("""[""" + (if (sentNow) """{"id":"tx-new","reference":"OMW-25B7","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"5","fee":"0","total":"5","status":"CONFIRMED","meta":{"confirm":"AUTO"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(0)}"},""" else "") + """
                 {"id":"tx-send","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"12.5","fee":"0","total":"12.5","status":"PENDING","meta":{"confirm":"ADMIN"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(12)}"},
                 {"id":"tx-in","reference":"OMW-23F0","kind":"CRYPTO_TRANSFER","direction":"IN","asset":"BTC","network":"bitcoin","amount":"0.002","fee":"0","total":"0.002","status":"CONFIRMED","meta":{"confirm":"ADMIN"},"counterparty_name":"Yusuf R.","created_at":"${ago(60 * 26)}"},
                 {"id":"tx-wd","reference":"OMW-22C9","kind":"CRYPTO_SEND","direction":"OUT","asset":"ETH","network":"ethereum","amount":"0.1","fee":"0.002","total":"0.102","status":"PROCESSING","meta":{"flow":"CRYPTO_WITHDRAWAL","address":"0x52908400098527886E0F7030069857D2E4169EE7"},"created_at":"${ago(60 * 30)}"},
@@ -66,7 +67,7 @@ class FakeBackend : Dispatcher() {
                 "items":[{"id":"bw-1","reference":"WD-1001","amount":5,"holder":"Amina Al Balushi","bank_name":"Bank Muscat","account_number":"0123456789","status":"PENDING","created_at":"${ago(90)}"}]}""")
             fn == "find_user_by_email" -> if (body.contains("sara@example.com")) ok("""[{"yor_id":"OM2210","display_name":"Sara K.","self":false}]""") else ok("[]")
             fn == "verify_pin" -> if (body.contains("\"123456\"")) ok("""{"ok":true,"grant":"7d0e0c1e-0000-4000-8000-000000000001"}""") else ok("""{"ok":false,"error":"wrong_pin","remaining":2}""")
-            fn == "transfer_crypto" -> ok("""{"ok":true,"transaction_id":"tx-new","reference":"OMW-25B7","status":"PENDING","amount":5,"asset":"USDT","network":"tron","receiver":{"yor_id":"OM2210","name":"Sara K."}}""")
+            fn == "transfer_crypto" -> { sentNow = true; ok("""{"ok":true,"transaction_id":"tx-new","reference":"OMW-25B7","status":"CONFIRMED","amount":5,"asset":"USDT","network":"tron","receiver":{"yor_id":"OM2210","name":"Sara K."}}""") }
             fn == "admin_tx_list" -> if (!admin) err(403, "forbidden") else ok(if (confirmed) "[]" else """[{"id":"atx-1","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","asset":"USDT","network":"tron","amount":12.5,"status":"PENDING","created_at":"${ago(12)}","note":"Loyer","paused":$paused,"sender":{"name":"Amina Al Balushi","yor_id":"OM7731"},"receiver":{"name":"Sara Khalid","yor_id":"OM2210","has_email":true},"email":null}]""")
             fn == "admin_topup_send" -> if (!admin) err(403, "forbidden") else ok("""{"ok":true,"transaction_id":"tx-top","reference":"OMT0001","tid":"TID778899"}""")
             fn == "admin_tx_pause" -> { paused = true; ok("""{"ok":true,"status":"PENDING","paused":true}""") }

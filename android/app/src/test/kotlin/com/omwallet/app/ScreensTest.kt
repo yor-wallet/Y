@@ -356,6 +356,20 @@ open class ScreensFrTest : ScreenTestBase() {
         shot("08_withdraw_errors")
     }
 
+    /* 20.1.1.68: a normal person is told the bank withdrawal is validated within 24 to 48 hours; the administrator is not */
+    @Test fun bank_withdrawal_delay_is_announced_to_a_normal_person() {
+        backend.admin = false; runBlocking { g.auth.restore() }
+        inApp { WithdrawScreen(null) {} }
+        waitText("Validation sous 24 à 48 heures")
+        shot("08c_withdraw_bank_delay")
+    }
+
+    @Test fun bank_withdrawal_delay_is_not_shown_to_the_administrator() {
+        inApp { WithdrawScreen(null) {} }
+        waitText("Bank Muscat", substring = true)
+        assertTrue(!has("24 à 48", substring = true))
+    }
+
     @Test fun withdrawal_to_binance_is_a_plain_button_and_names_the_destination_in_the_review() {
         inApp { WithdrawScreen("USDT") {} }
         waitText("Adresse de destination")
@@ -370,7 +384,7 @@ open class ScreensFrTest : ScreenTestBase() {
         shot("08b_withdraw_binance_review")
     }
 
-    @Test fun internal_send_by_email_stays_pending_until_the_admin_confirms() {
+    @Test fun internal_send_by_email_is_confirmed_at_once() {
         inApp { SendScreen(null, {}, {}) }
         waitText("E-mail du destinataire")
         type("E-mail du destinataire", "sara@example.com")
@@ -386,18 +400,28 @@ open class ScreensFrTest : ScreenTestBase() {
         repeat(6) { compose.onAllNodesWithContentDescription("0").onLast().performClick() }
         waitText("Code incorrect. 2 essais restants.")
         "123456".forEach { d -> compose.onAllNodesWithContentDescription(d.toString()).onLast().performClick() }
-        waitText("Envoi enregistré")
-        assertTrue(has("En cours") && has("Votre envoi est en cours."))
+        waitText("Transfert confirmé")                                  /* 20.1.1.68: the server confirms at once */
+        assertTrue(has("Confirmé") && !has("Votre envoi est en cours.") && !has("Envoi enregistré"))
+        assertEquals(1, compose.onAllNodesWithText("En cours", useUnmergedTree = true).fetchSemanticsNodes().size)   /* the passed step only, no « in progress » chip */
         /* 15.6.0: the lines of the result breathe (the two buttons were 2 px apart and the text touched the first one) */
         val d = compose.activity.resources.displayMetrics.density
         fun box(t: String) = compose.onAllNodesWithText(t).onFirst().fetchSemanticsNode().boundsInWindow
         assertTrue("the two buttons touch", box("Nouvel envoi").top - box("Activité").bottom >= 8 * d)
-        assertTrue("the text touches the button", box("Activité").top - box("Votre envoi est en cours.").bottom >= 8 * d)
+        assertTrue("the text touches the button", box("Activité").top - box("Confirmé").bottom >= 8 * d)
         assertTrue(!has("À confirmer") && !has("administrateur", substring = true) && !has("OM Wallet confirme", substring = true) && !has("Confirmé par admin"))
         val body = backend.bodyOf("transfer_crypto")!!
         assertTrue(body, body.contains("\"p_to_yor_id\":\"OM2210\"") && body.contains("\"p_idempotency_key\":\"and-") && body.contains("\"p_pin_grant\":\"7d0e0c1e"))
         assertEquals(1, backend.called("transfer_crypto"))
         shot("10_send_done")
+    }
+
+    /* 20.1.1.68: the instant send is listed in Activity as a confirmed transfer (the web app had hidden it) */
+    @Test fun an_instant_send_is_listed_as_a_confirmed_transfer() {
+        backend.sentNow = true
+        runBlocking { g.wallet.refresh("u-1") }
+        inApp { ActivityScreen(androidx.compose.foundation.layout.PaddingValues()) }
+        waitText("Sara K.", substring = true)
+        assertTrue(compose.onAllNodesWithText("Transfert confirmé", useUnmergedTree = true).fetchSemanticsNodes().size >= 2)   /* the incoming one and the new one */
     }
 
     @Test fun admin_one_confirm_one_credit_and_the_row_stays_in_place() {

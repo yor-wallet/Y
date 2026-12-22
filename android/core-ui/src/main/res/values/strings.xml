@@ -163,6 +163,7 @@
     <string name="wd_requests">Your requests</string>
     <string name="wd_none">No request yet.</string>
     <string name="wd_cancel">Cancel request</string>
+    <string name="wd_delay">Validated within 24 to 48 hours</string>
     <string name="wd_sent_t">Request recorded</string>
     <string name="wd_sent_b">Reference %1$s. Your request is in progress.</string>
     <string name="e_address">This address is not valid for %1$s.</string>
