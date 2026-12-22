@@ -34,9 +34,6 @@ html[dir="rtl"] .omx-tv{text-align:right}
 .omx-ts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px;font:600 15px/20px var(--font);color:rgba(255,255,255,.92);min-height:22px}
 .omx-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:var(--om-r-pill);font:700 13px/18px var(--font-num,var(--font));background:rgba(255,255,255,.24);direction:ltr}
 .omx-chip.up{color:#fff;background:rgba(20,166,96,.42)}.omx-chip.down{color:#fff;background:rgba(233,77,88,.42)}
-.omx-total .omx-pf{margin:8px -6px 0;min-height:0;color:#fff}
-.omx-total .omx-chart .omx-line{stroke:#fff}
-.omx-total .omx-chart{color:#fff}
 .omx-note{display:block;margin-top:4px;font:500 12px/16px var(--font);color:rgba(255,255,255,.85)}
 .omx-total.sm .omx-tv{font-size:32px;line-height:38px}
 
@@ -125,19 +122,7 @@ html[dir="rtl"] .omx-ap,html[dir="rtl"] .omx-apc{text-align:right}
 .omx-stat small{font:600 12px/16px var(--font);color:var(--om-text-2)}
 .omx-stat b{font:700 15px/20px var(--font-num,var(--font));color:var(--om-text);overflow-wrap:anywhere}
 
-/* ---------- charts ---------- */
-.omx-chart{position:relative;color:var(--om-sky-accent)}
-.omx-chart.up{color:var(--omx-up)}.omx-chart.down{color:var(--omx-down)}
-.omx-chart svg{display:block;width:100%;height:180px;touch-action:pan-y;cursor:crosshair}
-.omx-line{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:omxDraw .32s var(--om-ease) forwards}
-.omx-area{color:inherit}
-.omx-cross{stroke:currentColor;stroke-width:1;stroke-dasharray:3 3;opacity:0;vector-effect:non-scaling-stroke}
-.omx-dot{fill:#fff;stroke:currentColor;stroke-width:2.5;opacity:0;vector-effect:non-scaling-stroke}
-.omx-chart.scrub .omx-cross,.omx-chart.scrub .omx-dot{opacity:1}
-.scrub .omx-cross,.scrub .omx-dot{opacity:1}
-.omx-scrub{position:absolute;top:0;inset-inline-start:6px;display:flex;flex-direction:column;font:600 12px/16px var(--font-num,var(--font));color:var(--om-text-2);pointer-events:none;z-index:1}
-.omx-scrub b{font:800 15px/20px var(--font-num,var(--font));color:var(--om-text)}
-.omx-total .omx-scrub,.omx-total .omx-scrub b{color:#fff}
+/* ---------- courbes : attente et message (le dessin est dans amvora-chart.css) ---------- */
 .omx-chart-load{height:180px;border-radius:18px;background:linear-gradient(90deg,rgba(116,135,154,.06),rgba(116,135,154,.14),rgba(116,135,154,.06));background-size:200% 100%;animation:omxShimmer 1.4s linear infinite}
 .omx-chart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:180px;text-align:center;font:500 14px/20px var(--font);color:var(--om-text-2)}
 
@@ -294,7 +279,7 @@ html:root[data-theme="dark"] .wd-amt-in{background:rgba(255,255,255,.06)}
 @keyframes omxShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @keyframes omxBreath{50%{fill:rgba(120,201,244,.26)}}
 @media (prefers-reduced-motion:reduce){
-  .omx-line,.wd-anim .a-check,.wd-anim .a-x{animation:none !important;stroke-dashoffset:0 !important}
+  .wd-anim .a-check,.wd-anim .a-x{animation:none !important;stroke-dashoffset:0 !important}
   .omx-status i,.omx-spark.none,.omx-chart-load,.wd-anim *,.wd-anim,.wd-step i{animation:none !important}
   .omx-row,.omx-act,.omx-pick,.omx-star,button.omx-card,button.omx-net{transition:none !important}
 }
@@ -302,7 +287,6 @@ html:root[data-theme="dark"] .wd-amt-in{background:rgba(255,255,255,.06)}
 /* the shared .ltr helper is inline-block: these blocks keep their full width (the total is shrunk to fit only when it really overflows) */
 .omx-tv.ltr,.omx-ap.ltr,.omx-apc.ltr,.wd-hamt.ltr{display:block !important}
 .wd-rv-amt.ltr,.wd-sum dd.ltr{display:flex !important}
-.omx-total .omx-chart svg{height:110px}
 .omx-brand{display:flex;align-items:center;justify-content:center;gap:8px}
 .omx-brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 6px 14px -8px rgba(16,42,67,.45)}
 .omx-brand b{font:800 19px/24px var(--font);color:var(--om-text);letter-spacing:-.2px;white-space:nowrap}

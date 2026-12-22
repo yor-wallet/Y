@@ -136,16 +136,19 @@ const OMXMarket = (() => {
     connect();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state !== 'live'){ refresh(); connect(); } });
   }
-  /* klines: [openTime, open, high, low, close, ...] -> [{t, c}] */
-  const PERIODS = { '1H': ['1m', 60], '4H': ['5m', 48], '1D': ['15m', 96], '1W': ['1h', 168], '1M': ['4h', 180], '1Y': ['1d', 365] };
-  async function candles(sym, period){
-    const a = omxAsset(sym);
-    const pair = a && a.pair ? a.pair : sym === 'USDT' ? 'USDCUSDT' : null; if (!pair) throw new Error('no_market');
-    const p = PERIODS[period] || PERIODS['1D'];
-    const r = await fetch(REST + '/klines?symbol=' + pair + '&interval=' + p[0] + '&limit=' + p[1], { cache: 'no-store' });
-    if (!r.ok) throw new Error('http ' + r.status);
-    const rows = await r.json();
-    return rows.map(k => ({ t: +k[0], c: sym === 'USDT' ? 1 / +k[4] : +k[4] })).filter(x => x.c > 0);
+  /* bougies de clôture d'une période [{t, c}] ; [intervalle, nombre, durée d'un point en ms].
+     20.1.1.67 — une même série demandée deux fois en 20 s n'est lue qu'une fois (changer de période puis revenir est immédiat) ; fresh = relire. */
+  const PERIODS = { '1H': ['1m', 60, 6e4], '4H': ['5m', 48, 3e5], '1D': ['15m', 96, 9e5], '1W': ['1h', 168, 36e5], '1M': ['4h', 180, 144e5], '1Y': ['1d', 365, 864e5] };
+  const seen = new Map();
+  function candles(sym, period, fresh){
+    const a = omxAsset(sym), pair = a && a.pair ? a.pair : sym === 'USDT' ? 'USDCUSDT' : null; if (!pair) return Promise.reject(new Error('no_market'));
+    const p = PERIODS[period] || PERIODS['1D'], k = pair + p[0] + p[1] + (sym === 'USDT' ? 'i' : ''), hit = seen.get(k);
+    if (hit && !fresh && Date.now() - hit.at < 20000) return hit.r;
+    const r = fetch(REST + '/klines?symbol=' + pair + '&interval=' + p[0] + '&limit=' + p[1], { cache: 'no-store' })
+      .then(x => { if (!x.ok) throw new Error('http ' + x.status); return x.json(); })
+      .then(rows => rows.map(x => ({ t: +x[0], c: sym === 'USDT' ? 1 / +x[4] : +x[4] })).filter(x => x.c > 0));
+    seen.set(k, { at: Date.now(), r }); r.catch(() => { if ((seen.get(k) || {}).r === r) seen.delete(k); });
+    return r;
   }
   /* 24 h of hourly closes for the small charts, refreshed at most every 5 minutes */
   async function spark(sym){
@@ -157,7 +160,7 @@ const OMXMarket = (() => {
     status: () => ({ state, lastSync, error }), on: f => { subs.add(f); return () => subs.delete(f); } };
 })();
 
-/* ---------- charts ---------- */
+/* ---------- petites courbes fixes des listes ; les graphiques à lire au doigt sont dans js/crypto/market-chart.js (20.1.1.67) ---------- */
 const OMXChart = (() => {
   function path(vals, w, h, pad){
     const mn = Math.min(...vals), mx = Math.max(...vals), span = (mx - mn) || 1, n = vals.length;
@@ -170,28 +173,5 @@ const OMXChart = (() => {
     const p = path(vals, w, h, 2);
     return '<svg class="omx-spark ' + (up ? 'up' : 'down') + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" aria-hidden="true"><path pathLength="1" d="' + p.d + '"/></svg>';
   }
-  /* interactive area chart: data [{t, c}] ; the finger / pointer shows the value and the time of the point */
-  function area(host, data, fmt){
-    if (!host) return;
-    if (!data || data.length < 2){ host.innerHTML = '<div class="omx-chart-empty">' + escapeHtml(t('omx.noChart')) + '</div>'; return; }
-    const w = 360, h = 180, vals = data.map(x => x.c), p = path(vals, w, h, 6), up = vals[vals.length - 1] >= vals[0];
-    const id = 'g' + Math.random().toString(36).slice(2, 8);
-    host.innerHTML = '<div class="omx-chart ' + (up ? 'up' : 'down') + '"><div class="omx-scrub" aria-live="polite"></div>' +
-      '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="' + escapeHtml(t('omx.chartLbl')) + '">' +
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
-      '<path class="omx-area" d="' + p.d + ' L' + (w - 6) + ' ' + h + ' L6 ' + h + ' Z" fill="url(#' + id + ')"/>' +
-      '<path class="omx-line" pathLength="1" d="' + p.d + '"/><line class="omx-cross" x1="0" x2="0" y1="0" y2="' + h + '"/><circle class="omx-dot" r="4.5" cx="-10" cy="-10"/></svg></div>';
-    const svg = host.querySelector('svg'), dot = host.querySelector('.omx-dot'), cross = host.querySelector('.omx-cross'), lab = host.querySelector('.omx-scrub');
-    const show = ev => {
-      const r = svg.getBoundingClientRect(), x = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) / r.width * w;
-      let i = Math.round((x - 6) / (w - 12) * (data.length - 1)); i = Math.max(0, Math.min(data.length - 1, i));
-      const pt = p.pts[i]; dot.setAttribute('cx', pt[0]); dot.setAttribute('cy', pt[1]); cross.setAttribute('x1', pt[0]); cross.setAttribute('x2', pt[0]);
-      host.classList.add('scrub');
-      lab.innerHTML = '<b class="ltr">' + escapeHtml(fmt(data[i].c)) + '</b><span class="ltr">' + escapeHtml(new Date(data[i].t).toLocaleString(LANG === 'ar' ? 'ar-OM-u-nu-latn' : LANG === 'fr' ? 'fr-FR' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</span>';
-    };
-    const hide = () => { host.classList.remove('scrub'); lab.innerHTML = ''; dot.setAttribute('cx', -10); };
-    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
-    svg.addEventListener('touchmove', e => { show(e); }, { passive: true }); svg.addEventListener('touchend', hide);
-  }
-  return { spark, area };
+  return { spark };
 })();

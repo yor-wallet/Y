@@ -217,17 +217,6 @@ const OMX = (() => {
       if (host.isConnected && v.length > 1) host.innerHTML = OMXChart.spark(v, v[v.length - 1] >= v[0]);
     } catch(e){ host.innerHTML = ''; }
   }
-  async function paintPortfolio(){
-    const host = document.getElementById('omx-pf'); if (!host || Runtime.hideBalance) return;
-    const hs = holdings(); if (!hs.length){ host.innerHTML = ''; return; }
-    try {
-      const series = await Promise.all(hs.map(h => omxAsset(h.sym) ? OMXMarket.candles(h.sym, '1W') : Promise.resolve(null)));
-      const base = series.find(x => x && x.length); if (!base) return;
-      let fiat = 0; (Runtime.accounts || []).forEach(a => { const r = OMX_FIAT_USD[String(a.currency || '').toUpperCase()]; if (r) fiat += Number(a.balance || 0) * r; });
-      const data = base.map((pt, i) => ({ t: pt.t, c: fiat + hs.reduce((s, h, j) => s + (series[j] && series[j][i] ? h.qty * series[j][i].c : 0), 0) }));
-      if (host.isConnected) OMXChart.area(host, data, v => omxUsd(v, { dp: 2 }));
-    } catch(e){ host.innerHTML = ''; }
-  }
   /* 20.1.1.66 — portefeuille : répartition (anneau, une couleur fixe par actif, logo et part écrits à côté) et valeur des actifs détenus.
      Au-delà de cinq actifs, les plus petits sont regroupés. La courbe = quantités actuelles × vrais cours. */
   const ACOL = { BTC: '#D97706', USDT: '#26A17B', ETH: '#627EEA', BNB: '#C48A00', SOL: '#9945FF', USDC: '#2775CA', TRX: '#E0314B', XRP: '#6B7A90', LTC: '#345D9D', DOGE: '#A8893A', ADA: '#3468D1', AVAX: '#E84142', POL: '#8247E5' };
@@ -240,18 +229,34 @@ const OMX = (() => {
     return '<section class="wa-card" id="wa-alloc"><h3>' + escapeHtml(t('wa.alloc')) + '</h3><div class="wa-row"><svg class="wa-ring" viewBox="0 0 116 116" aria-hidden="true"><g transform="rotate(-90 58 58)">' + arcs + '</g></svg><ul class="wa-leg">' +
       l.map(x => '<li><i style="background:' + col(x) + '" aria-hidden="true"></i>' + (x.sym ? omxLogo(x.sym, 20) + '<span class="ltr">' + escapeHtml(x.sym) + '</span>' : '<span>' + escapeHtml(t('wa.other')) + '</span>') + '<b class="ltr">' + pct(x) + '</b></li>').join('') + '</ul></div></section>';
   }
-  const valueCard = () => '<section class="wa-card" id="wa-value"><h3>' + escapeHtml(t('wa.value')) + '</h3><div class="omx-ch" id="wa-ch"></div><div class="wa-per" role="group" aria-label="' + escapeHtml(t('wa.value')) + '">' +
+  const valueCard = () => '<section class="wa-card" id="wa-value"><h3>' + escapeHtml(t('wa.value')) + '</h3><div class="omx-ch" id="wa-ch"></div><div class="chips wa-per" role="group" aria-label="' + escapeHtml(t('wa.value')) + '">' +
     ['1D', '1W', '1M', '1Y'].map(p => '<button type="button" class="chip" data-wa-per="' + p + '" aria-pressed="' + (S.waPer === p) + '">' + escapeHtml(periodLabel(p)) + '</button>').join('') + '</div></section>';
-  async function paintValue(){
-    const host = document.getElementById('wa-ch'); if (!host || Runtime.hideBalance) return;
-    const per = S.waPer, by = {}; holdings().forEach(h => { if (h.qty > 0 && omxAsset(h.sym)) by[h.sym] = (by[h.sym] || 0) + h.qty; });
-    const syms = Object.keys(by);
+  /* 20.1.1.67 — courbes à lire au doigt (MarketChart.line) : une par emplacement, prolongée par le cours en direct, fermée quand on quitte l'écran */
+  const LC = {};
+  const lineAt = (host, o) => { const c = LC[host.id]; if (c && c.host === host) return c; if (c) c.line.destroy(); return (LC[host.id] = { host, line: MarketChart.line(host, o), key: '' }); };
+  const dropLine = id => { if (LC[id]){ LC[id].line.destroy(); delete LC[id]; } };
+  /* host : emplacement ; key : ce qui est affiché (une autre période = nouvelle apparition) ; get : lit la série ; step : durée d'un point */
+  async function paintLine(host, key, step, get, o, still){
+    const had = LC[host.id] && LC[host.id].host === host;
+    if (!had) host.innerHTML = '<div class="omx-chart-load" aria-busy="true"></div>'; else if (LC[host.id].key !== key) host.classList.add('wait');
     try {
-      const all = await Promise.all(syms.map(s => OMXMarket.candles(s, per)));
-      if (!host.isConnected || S.waPer !== per) return;
-      const n = Math.min(...all.map(x => x.length)), cut = all.map(x => x.slice(-n));      /* mêmes instants pour tous : on aligne sur la fin */
-      OMXChart.area(host, n > 1 ? cut[0].map((pt, i) => ({ t: pt.t, c: syms.reduce((s, k, j) => s + by[k] * cut[j][i].c, 0) })) : [], v => omxUsd(v, { dp: 2 }));
-    } catch(e){ if (host.isConnected && S.waPer === per) host.innerHTML = '<div class="omx-chart-empty">' + escapeHtml(t('omx.noChart')) + '</div>'; }
+      const d = await get(); if (!host.isConnected || !still()) return;
+      if (d.length < 2) throw new Error('empty');
+      if (!had) host.innerHTML = ''; const c = lineAt(host, o), calm = c.key === key || (paintLine.last === key && Date.now() - paintLine.at < 2500);
+      c.line.set(d, step, calm); c.key = paintLine.last = key; paintLine.at = Date.now(); host.classList.remove('wait'); live();
+    } catch(e){
+      if (!host.isConnected || !still() || (LC[host.id] && LC[host.id].key === key)) return;
+      dropLine(host.id); host.classList.remove('wait'); host.innerHTML = '<div class="omx-chart-empty">' + escapeHtml(t('omx.noChart')) + ' <button type="button" class="omx-retry" data-omx="chart">' + escapeHtml(t('omx.retry')) + '</button></div>';
+    }
+  }
+  const byAsset = () => { const by = {}; holdings().forEach(h => { if (h.qty > 0 && omxAsset(h.sym)) by[h.sym] = (by[h.sym] || 0) + h.qty; }); return by; };
+  function paintValue(fresh){
+    const host = document.getElementById('wa-ch'); if (!host || Runtime.hideBalance) return;
+    const per = S.waPer, by = byAsset(), syms = Object.keys(by);
+    paintLine(host, 'wa' + per, OMXMarket.PERIODS[per][2], async () => {
+      const all = await Promise.all(syms.map(s => OMXMarket.candles(s, per, fresh === true))), n = Math.min(...all.map(x => x.length)), cut = all.map(x => x.slice(-n));      /* mêmes instants pour tous : on aligne sur la fin */
+      return n > 1 ? cut[0].map((pt, i) => ({ t: pt.t, c: syms.reduce((s, k, j) => s + by[k] * cut[j][i].c, 0) })) : [];
+    }, { label: t('wa.value'), fmt: v => omxUsd(v, { dp: 2 }), delta: true, stale: () => paintValue(true) }, () => S.waPer === per);
   }
   /* ---------- CRYPTO (portfolio) ---------- */
   function renderWallet(){
@@ -339,11 +344,9 @@ const OMX = (() => {
       (c ? '<small class="omx-ct ltr" dir="ltr">' + escapeHtml(t('omx.contract')) + ' ' + escapeHtml(c.slice(0, 8) + '…' + c.slice(-6)) + '</small>' : '') +
       '<span class="omx-tags"><span class="omx-tag ' + (withdrawOk ? 'ok' : 'no') + '">' + (withdrawOk ? escapeHtml(t('omx.wdOk')) + ' ' + icon('check', 12) : escapeHtml(t('omx.unsupported'))) + '</span><span class="omx-tag no">' + escapeHtml(t('omx.depNo')) + '</span></span></div></div>';
   }
-  async function paintChart(){
-    const host = document.getElementById('omx-ch'); if (!host) return;
-    host.innerHTML = '<div class="omx-chart-load" aria-busy="true"></div>';
-    try { const d = await OMXMarket.candles(S.cur, S.period); if (host.isConnected) OMXChart.area(host, d, v => omxUsd(v)); }
-    catch(e){ if (host.isConnected) host.innerHTML = '<div class="omx-chart-empty">' + escapeHtml(t('omx.noChart')) + ' <button class="omx-retry" data-omx="chart">' + escapeHtml(t('omx.retry')) + '</button></div>'; }
+  function paintChart(fresh){
+    const host = document.getElementById('omx-ch'), sym = S.cur, per = S.period; if (!host) return;
+    paintLine(host, sym + per, OMXMarket.PERIODS[per][2], () => OMXMarket.candles(sym, per, fresh === true), { label: t('omx.chartLbl'), fmt: v => omxUsd(v), delta: true, stale: () => paintChart(true) }, () => S.cur === sym && S.period === per);
   }
   /* ---------- NETWORK SHEET ---------- */
   function pickNetwork(sym, allowed, fees, onPick){
@@ -421,7 +424,8 @@ const OMX = (() => {
     if (id === 'markets'){ const h = document.getElementById('omx-mk'); if (h){ if (!MOTION.patchList(h, marketRows())) fillSparks(h); } }           /* 14.10.0: numbers are patched in place (flash, no flicker) */
     document.querySelectorAll('.omx-status').forEach(el => { if (!MOTION.patchStatus(el, statusLine())) el.outerHTML = statusLine(); });
     document.querySelectorAll('[data-omx-p]').forEach(el => { const k = OMXMarket.get(el.getAttribute('data-omx-p')); if (k){ MOTION.setText(el, omxPct(k.pct) + (el.classList.contains('omx-apc') ? ' · ' + h24Label() : '')); el.classList.toggle('up', k.pct >= 0); el.classList.toggle('down', k.pct < 0); } });   /* 20.1.1.2: written only when it changed (a running roll is not cut) */
-    if (id === 'asset'){ const el = document.querySelector('.omx-ap'), k = OMXMarket.get(S.cur); if (el && k) MOTION.setText(el, omxUsd(k.price)); }
+    if (id === 'asset'){ const el = document.querySelector('.omx-ap'), k = OMXMarket.get(S.cur); if (el && k) MOTION.setText(el, omxUsd(k.price)); if (k && LC['omx-ch']) LC['omx-ch'].line.live(k.price); }
+    if (id === 'wallet' && LC['wa-ch']){ const by = byAsset(); let v = 0; for (const s of Object.keys(by)){ const k = OMXMarket.get(s); if (!k){ v = 0; break; } v += by[s] * k.price; } if (v > 0) LC['wa-ch'].line.live(v); }
     if (id === 'crypto' || id === 'home' || id === 'wallet'){
       document.querySelectorAll('[data-omx-v]').forEach(el => {
         const s = el.getAttribute('data-omx-v'), k = OMXMarket.get(s); if (!k || el.hasAttribute('data-omx-mask')) return;
@@ -439,7 +443,8 @@ const OMX = (() => {
     if (['home', 'crypto', 'wallet', 'markets', 'asset', 'deposit'].indexOf(id) === -1) return;
     OMXMarket.start();
     fillSparks(el);
-    if (id === 'crypto'){ paintPortfolio(); paintHomeSpark(); }
+    if (id === 'crypto') paintHomeSpark();
+    if (id === 'wallet' || id === 'asset') R.onLeave(() => { dropLine('wa-ch'); dropLine('omx-ch'); });
     if (id === 'wallet') paintValue();
     if (id === 'crypto'){ const tv = el.querySelector('[data-omx-total]'); if (tv) try { fitBalance(tv.closest('.mq-amt') || tv); } catch(e){} }   /* 19.1.0: measure the board's full-width line, not the shrink-to-fit number */
     if (id === 'asset'){ paintChart(); if (!S.wdNets) loadNets().then(() => { if (S.wdNets && R.current() === 'asset') R.go('asset', { force: true }); }); }
@@ -461,7 +466,7 @@ const OMX = (() => {
       const b = e.target.closest && e.target.closest('[data-omx]'); if (!b) return;
       const a = b.getAttribute('data-omx');
       if (a === 'retry'){ OMXMarket.refresh(); }
-      else if (a === 'chart') paintChart();
+      else if (a === 'chart') (document.getElementById('wa-ch') && R.current() === 'wallet' ? paintValue : paintChart)(true);
       else if (a === 'fav'){ const on = await toggleFav(S.cur); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', t(on ? 'omx.favDel' : 'omx.favAdd')); try { UIKit.haptic('tap'); } catch(x){} }
       else if (a === 'dep'){ S.dep = { asset: S.cur, net: null }; R.go('deposit'); }
       else if (a === 'wd'){ if (typeof OMXWithdraw !== 'undefined') OMXWithdraw.startCrypto(S.cur); else R.go('withdraw'); }

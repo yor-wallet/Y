@@ -15,7 +15,7 @@ Object.assign(TR.en, {
   'tr.omr':'Convert {o} OMR to USDT','tr.omrC':'Confirm: {o} OMR → {u} USDT','tr.omrOk':'Credit converted: {u} USDT.','tr.omrKo':'Not converted.',
   'tr.spot':'Spot','tr.swap':'Swap','tr.navAssets':'Assets','tr.activity':'Activity',
   'tr.live':'Live','tr.delayed':'Updated at {t}','tr.offline':'Offline — last price at {t}','tr.connecting':'Connecting to the market…',
-  'tr.h24':'24h high','tr.l24':'24h low','tr.v24':'24h vol (USDT)','tr.candles':'Candles','tr.line':'Line','tr.book':'Order book','tr.trades':'Market trades','tr.price':'Price','tr.qty':'Amount','tr.time':'Time',
+  'tr.h24':'24h high','tr.l24':'24h low','tr.v24':'24h vol (USDT)','tr.candles':'Candles','tr.line':'Line','tr.o':'Open','tr.h':'High','tr.l':'Low','tr.c':'Close','tr.vol':'Vol','tr.ma':'MA {n}','tr.maL':'Moving average, {n} candles','tr.tfL':'Time per candle','tr.type':'Chart type','tr.zin':'Zoom in','tr.zout':'Zoom out','tr.big':'Full screen','tr.small':'Close full screen','tr.now':'Back to the latest price','tr.book':'Order book','tr.trades':'Market trades','tr.price':'Price','tr.qty':'Amount','tr.time':'Time',
   'tr.buy':'Buy','tr.sell':'Sell','tr.market':'Market order','tr.marketInfo':'Executed at the market price fixed when you ask. Limit orders are not offered.',
   'tr.spend':'Amount to spend','tr.sellQ':'Amount to sell','tr.avail':'Available: {v}','tr.est':'≈ {v}','tr.buyX':'Buy {a}','tr.sellX':'Sell {a}',
   'lt.convertT':'Convert {a}','lt.bal':'Balance: {v}','lt.pay':'You pay','lt.get':'You get','lt.preview':'Preview conversion','lt.del':'Delete','lt.keypad':'Keypad',
@@ -37,7 +37,7 @@ Object.assign(TR.fr, {
   'tr.omr':'Convertir {o} OMR en USDT','tr.omrC':'Confirmer : {o} OMR → {u} USDT','tr.omrOk':'Crédit converti : {u} USDT.','tr.omrKo':'Conversion non faite.',
   'tr.spot':'Spot','tr.swap':'Swap','tr.navAssets':'Actifs','tr.activity':'Activité',
   'tr.live':'En direct','tr.delayed':'Actualisé à {t}','tr.offline':'Hors ligne — dernier cours à {t}','tr.connecting':'Connexion au marché…',
-  'tr.h24':'Haut 24 h','tr.l24':'Bas 24 h','tr.v24':'Vol. 24 h (USDT)','tr.candles':'Bougies','tr.line':'Ligne','tr.book':'Carnet d’ordres','tr.trades':'Transactions du marché','tr.price':'Prix','tr.qty':'Quantité','tr.time':'Heure',
+  'tr.h24':'Haut 24 h','tr.l24':'Bas 24 h','tr.v24':'Vol. 24 h (USDT)','tr.candles':'Bougies','tr.line':'Ligne','tr.o':'Ouv.','tr.h':'Haut','tr.l':'Bas','tr.c':'Clôt.','tr.vol':'Vol.','tr.ma':'MM {n}','tr.maL':'Moyenne mobile sur {n} bougies','tr.tfL':'Durée d’une bougie','tr.type':'Type de graphique','tr.zin':'Zoomer','tr.zout':'Dézoomer','tr.big':'Plein écran','tr.small':'Quitter le plein écran','tr.now':'Revenir au dernier cours','tr.book':'Carnet d’ordres','tr.trades':'Transactions du marché','tr.price':'Prix','tr.qty':'Quantité','tr.time':'Heure',
   'tr.buy':'Acheter','tr.sell':'Vendre','tr.market':'Ordre au marché','tr.marketInfo':'Exécuté au prix du marché fixé au moment de la demande. Les ordres à cours limité ne sont pas proposés.',
   'tr.spend':'Montant à dépenser','tr.sellQ':'Quantité à vendre','tr.avail':'Disponible : {v}','tr.est':'≈ {v}','tr.buyX':'Acheter {a}','tr.sellX':'Vendre {a}',
   'lt.convertT':'Convertir {a}','lt.bal':'Solde : {v}','lt.pay':'Vous payez','lt.get':'Vous recevez','lt.preview':'Aperçu de la conversion','lt.del':'Effacer','lt.keypad':'Pavé numérique',
@@ -59,7 +59,7 @@ Object.assign(TR.ar, {
   'tr.omr':'تحويل {o} ريال عُماني إلى USDT','tr.omrC':'تأكيد: {o} ريال ← {u} USDT','tr.omrOk':'تم تحويل الرصيد: {u} USDT.','tr.omrKo':'لم يتم التحويل.',
   'tr.spot':'سبوت','tr.swap':'تبديل','tr.navAssets':'الأصول','tr.activity':'النشاط',
   'tr.live':'مباشر','tr.delayed':'حُدّث في {t}','tr.offline':'غير متصل — آخر سعر في {t}','tr.connecting':'جارٍ الاتصال بالسوق…',
-  'tr.h24':'أعلى 24 س','tr.l24':'أدنى 24 س','tr.v24':'حجم 24 س (USDT)','tr.candles':'شموع','tr.line':'خط','tr.book':'دفتر الأوامر','tr.trades':'صفقات السوق','tr.price':'السعر','tr.qty':'الكمية','tr.time':'الوقت',
+  'tr.h24':'أعلى 24 س','tr.l24':'أدنى 24 س','tr.v24':'حجم 24 س (USDT)','tr.candles':'شموع','tr.line':'خط','tr.o':'الفتح','tr.h':'الأعلى','tr.l':'الأدنى','tr.c':'الإغلاق','tr.vol':'الحجم','tr.ma':'متوسط {n}','tr.maL':'المتوسط المتحرك لـ {n} شمعة','tr.tfL':'مدة الشمعة','tr.type':'نوع الرسم','tr.zin':'تكبير','tr.zout':'تصغير','tr.big':'ملء الشاشة','tr.small':'إغلاق ملء الشاشة','tr.now':'العودة إلى آخر سعر','tr.book':'دفتر الأوامر','tr.trades':'صفقات السوق','tr.price':'السعر','tr.qty':'الكمية','tr.time':'الوقت',
   'tr.buy':'شراء','tr.sell':'بيع','tr.market':'أمر بسعر السوق','tr.marketInfo':'يُنفَّذ بسعر السوق المثبّت عند الطلب. الأوامر المحددة السعر غير متاحة.',
   'tr.spend':'المبلغ المراد إنفاقه','tr.sellQ':'الكمية المراد بيعها','tr.avail':'المتاح: {v}','tr.est':'≈ {v}','tr.buyX':'شراء {a}','tr.sellX':'بيع {a}',
   'lt.convertT':'تحويل {a}','lt.bal':'الرصيد: {v}','lt.pay':'تدفع','lt.get':'تستلم','lt.preview':'معاينة التحويل','lt.del':'حذف','lt.keypad':'لوحة الأرقام',
@@ -83,11 +83,15 @@ const OMXTrade = (() => {
   const SRV_NETS = { BTC: ['bitcoin'], ETH: ['ethereum'], USDT: ['tron', 'ethereum', 'bsc', 'polygon'], USDC: ['ethereum', 'bsc', 'polygon', 'solana'], BNB: ['bsc'], SOL: ['solana'], XRP: ['xrp'], LTC: ['litecoin'] };
   const DEF_NET = { BTC: 'bitcoin', ETH: 'ethereum', USDT: 'tron', USDC: 'ethereum', BNB: 'bsc', SOL: 'solana', XRP: 'xrp', LTC: 'litecoin' };
   const PAIRS = ['BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'LTC', 'USDC'];                  /* Spot pairs, all against USDT */
-  const TFS = { '15m': '15m', '1H': '1h', '4H': '4h', '1D': '1d' };
+  const TFS = { '1m': ['1m', 6e4], '15m': ['15m', 9e5], '1H': ['1h', 36e5], '4H': ['4h', 144e5], '1D': ['1d', 864e5], '1W': ['1w', 6048e5] };       /* durée d'une bougie : [clé du flux, ms] */
+  const MAS = [7, 25, 99], BARS = 300, KEEP = 'amvora_spot';
   const REST = 'https://data-api.binance.vision/api/v3', WSU = 'wss://data-stream.binance.vision/stream?streams=';
   const TTL = 30;
-  const S = { view: 'candle', base: 'BTC', tf: '1H', side: 'BUY', amt: '', sw: { from: 'USDT', to: 'BTC', amt: '' }, quote: null, done: null, back: 'exchange' };
-  const M = { tag: '', pair: '', candles: [], bids: [], asks: [], trades: [], last: null, dir: 0, state: 'idle', at: 0, ws: null, retry: 0, timer: 0, poll: 0, prevBook: {} };
+  const S = { view: 'candle', base: 'BTC', tf: '1H', ma: [true, true, false], side: 'BUY', amt: '', sw: { from: 'USDT', to: 'BTC', amt: '' }, quote: null, done: null, back: 'exchange' };
+  /* le choix de la personne (durée, bougies ou ligne, moyennes) est gardé sur son téléphone */
+  try { const k = JSON.parse(localStorage.getItem(KEEP) || 'null'); if (k){ if (TFS[k.tf]) S.tf = k.tf; if (k.view === 'line') S.view = 'line'; if (Array.isArray(k.ma)) S.ma = MAS.map((_, i) => !!k.ma[i]); } } catch(e){}
+  const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify({ tf: S.tf, view: S.view, ma: S.ma })); } catch(e){} };
+  const M = { tag: '', pair: '', bars: new Map(), bids: [], asks: [], trades: [], last: null, dir: 0, state: 'idle', at: 0, ws: null, retry: 0, timer: 0, poll: 0, prevBook: {} };
   const top = (title, back) => refTop(title, back);
   const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
   const hhmm = ts => { try { return new Date(ts).toLocaleTimeString(LANG === 'ar' ? 'ar-OM' : LANG === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch(e){ return ''; } };
@@ -112,28 +116,49 @@ const OMXTrade = (() => {
   const num = v => { const n = Number(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : NaN; };
 
   /* ---------- live market for the Spot screen ---------- */
-  async function snapshot(tag){
-    const pair = M.pair, j = u => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)));
-    const [k, d, tr] = await Promise.all([
-      j(REST + '/klines?symbol=' + pair + '&interval=' + TFS[S.tf] + '&limit=64'), j(REST + '/depth?symbol=' + pair + '&limit=10'), j(REST + '/trades?symbol=' + pair + '&limit=16')]);
+  /* 20.1.1.67 — le graphique est ProChart (js/crypto/pro-chart.js) : C garde les bougies. Les dernières lues par paire et par durée restent en
+     mémoire (KC) : un écran redessiné les montre aussitôt, puis elles sont rafraîchies. */
+  let C = null, healed = 0, shut = null; const KC = new Map();
+  const J = u => fetch(REST + u, { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(new Error('http ' + r.status)));
+  const klines = (n, end) => J('/klines?symbol=' + M.pair + '&interval=' + TFS[S.tf][0] + '&limit=' + n + (end ? '&endTime=' + end : ''))
+    .then(l => (Array.isArray(l) ? l : []).map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] || 0 })).filter(c => c.c > 0));
+  function older(t){ const tag = M.tag; return klines(500, t - 1).then(r => M.tag === tag ? r : Promise.reject(new Error('changed'))); }      /* le doigt arrive au début : la suite de l'historique */
+  function remember(){ if (!C || !C.data().length || C.step !== TFS[S.tf][1]) return; const k = M.pair + S.tf; KC.delete(k); KC.set(k, C.data().slice(-BARS)); if (KC.size > 10) KC.delete(KC.keys().next().value); }
+  async function bars(tag){
+    const st = TFS[S.tf][1], D = C ? C.data() : [], L = D[D.length - 1];
+    if (L && C.step === st){                                                          /* déjà des bougies : seulement celles qui manquent */
+      const r = await klines(Math.max(3, Math.min(BARS, Math.ceil((Date.now() - L.t) / st) + 2)));
+      if (M.tag !== tag || !C) return; const now = C.data(), Z = now[now.length - 1];
+      if (r.length && r[0].t <= Z.t + st * 1.5){ r.forEach(k => C.tick(k)); remember(); return; }
+    }
+    const r = await klines(BARS); if (M.tag !== tag || !C || !r.length) return;
+    const same = C.step === st && C.data().length > 0; C.step = st; C.set_('step', st); C.set(r, same); remember();
+  }
+  async function snapshot(tag, chartOnly){
+    const pair = M.pair, k = bars(tag).then(() => { if (M.tag === tag){ const L = C && C.data()[C.data().length - 1]; if (L) setLast(L.c, true); note(''); read(); } });
+    if (chartOnly){ await k; if (M.tag === tag) M.at = Date.now(); return; }
+    const [, d, tr] = await Promise.all([k, J('/depth?symbol=' + pair + '&limit=10'), J('/trades?symbol=' + pair + '&limit=16')]);
     if (M.tag !== tag) return;
-    M.candles = (Array.isArray(k) ? k : []).map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[5] || 0 })).filter(c => c.c > 0);
     M.bids = ((d && d.bids) || []).map(r => [+r[0], +r[1]]); M.asks = ((d && d.asks) || []).map(r => [+r[0], +r[1]]);
     M.trades = (Array.isArray(tr) ? tr : []).slice(-16).reverse().map(x => ({ p: +x.price, q: +x.qty, t: +x.time, sell: !!x.isBuyerMaker }));
-    const L = M.candles[M.candles.length - 1]; if (L) setLast(L.c, true);
     M.at = Date.now();
   }
-  function open(){
+  /* tfOnly : la même paire, une autre durée — le prix, le carnet et les transactions restent à l'écran */
+  function open(tfOnly){
     close();
-    const tag = S.base + '|' + S.tf + '|' + Date.now(); M.tag = tag; M.pair = S.base + 'USDT';
-    M.candles = []; M.bids = []; M.asks = []; M.trades = []; M.last = null; M.dir = 0; M.state = 'connecting'; M.prevBook = {};
+    const tag = S.base + '|' + S.tf + '|' + Date.now(), st = TFS[S.tf][1]; M.tag = tag; M.pair = S.base + 'USDT';
+    if (!tfOnly){ M.bids = []; M.asks = []; M.trades = []; M.last = null; M.dir = 0; M.prevBook = {}; }
+    M.state = 'connecting';
+    const k = KC.get(M.pair + S.tf);
+    if (C && k){ C.step = st; C.set_('step', st); C.set(k.map(x => Object.assign({}, x)), false, !tfOnly); note(''); setLast(k[k.length - 1].c, true); }
+    else note(C && C.data().length ? 'wait' : 'load');
     paint('all');
-    snapshot(tag).then(() => { if (M.tag === tag){ if (M.state !== 'live') M.state = 'delayed'; paint('all'); } })
-      .catch(() => { if (M.tag === tag){ M.state = 'offline'; paint('status'); } })
+    snapshot(tag, tfOnly).then(() => { if (M.tag === tag){ if (M.state !== 'live') M.state = 'delayed'; paint('all'); } })
+      .catch(() => { if (M.tag === tag){ M.state = M.at ? 'delayed' : 'offline'; if (!C || C.step !== st || !C.data().length) note('off'); paint('status'); } })
       .then(() => { if (M.tag === tag) connect(tag); });
   }
   function close(){
-    M.tag = ''; clearTimeout(M.timer); clearInterval(M.poll); M.poll = 0; clearTimeout(feedT); feedT = 0; pend.clear();
+    remember(); M.tag = ''; clearTimeout(M.timer); clearInterval(M.poll); M.poll = 0; clearTimeout(feedT); feedT = 0; pend.clear(); M.bars.clear();
     if (M.ws){ const w = M.ws; M.ws = null; try { w.onclose = null; w.close(); } catch(e){} }
   }
   /* hidden tab / screen off: the stream is closed (no data, no battery spent); the figures stay, dated « Actualisé à … ».
@@ -158,21 +183,20 @@ const OMXTrade = (() => {
   }
   function connect(tag){
     if (typeof WebSocket === 'undefined'){ startPoll(tag); return; }
-    const p = M.pair.toLowerCase(), url = WSU + [p + '@depth10@1000ms', p + '@aggTrade', p + '@kline_' + TFS[S.tf]].join('/');
+    const p = M.pair.toLowerCase(), url = WSU + [p + '@depth10@1000ms', p + '@aggTrade', p + '@kline_' + TFS[S.tf][0]].join('/');
     let w; try { w = new WebSocket(url); } catch(e){ startPoll(tag); return; }
     M.ws = w;
-    w.onopen = () => { if (M.tag !== tag){ try { w.close(); } catch(e){} return; } M.retry = 0; M.state = 'live'; clearInterval(M.poll); M.poll = 0; paint('status'); };
+    w.onopen = () => { if (M.tag !== tag){ try { w.close(); } catch(e){} return; } if (M.retry) bars(tag).catch(() => {}); M.retry = 0; M.state = 'live'; clearInterval(M.poll); M.poll = 0; paint('status'); };        /* flux coupé puis revenu : les bougies manquées sont relues */
     w.onmessage = ev => {
       if (M.tag !== tag) return;
       let m; try { m = JSON.parse(ev.data); } catch(e){ return; }
       const s = (m && m.stream) || '', d = m && m.data; if (!d) return;
       M.at = Date.now();
       if (s.indexOf('@depth') !== -1){ M.bids = (d.bids || []).map(r => [+r[0], +r[1]]); M.asks = (d.asks || []).map(r => [+r[0], +r[1]]); feed('book'); }
-      else if (d.e === 'aggTrade'){ M.trades.unshift({ p: +d.p, q: +d.q, t: +d.T, sell: !!d.m, fresh: true }); if (M.trades.length > 16) M.trades.length = 16; setLast(+d.p); feed('trades'); feed('price'); }
+      else if (d.e === 'aggTrade'){ M.trades.unshift({ p: +d.p, q: +d.q, t: +d.T, sell: !!d.m, fresh: true }); if (M.trades.length > 16) M.trades.length = 16; setLast(+d.p); trade(+d.p, +d.T); feed('trades'); feed('price'); feed('chart'); }
       else if (d.e === 'kline' && d.k){
-        const k = d.k, c = { t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v || 0 }, L = M.candles[M.candles.length - 1];
-        if (L && L.t === c.t) Object.assign(L, c); else if (!L || c.t > L.t){ M.candles.push(c); if (M.candles.length > 64) M.candles.shift(); }
-        setLast(c.c); feed('chart'); feed('price');
+        const k = d.k; M.bars.set(+k.t, { t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v || 0 });
+        setLast(+k.c); feed('chart'); feed('price');
       }
       if (M.state !== 'live'){ M.state = 'live'; paint('status'); }
     };
@@ -184,6 +208,11 @@ const OMXTrade = (() => {
       M.timer = setTimeout(() => { if (M.tag === tag && R.current() === 'spot' && document.visibilityState !== 'hidden') connect(tag); }, wait);
     };
     w.onerror = () => { /* onclose follows */ };
+  }
+  /* entre deux bougies du flux, chaque transaction fait déjà bouger la bougie en cours */
+  function trade(p, at){
+    const D = C ? C.data() : [], z = D[D.length - 1], st = TFS[S.tf][1]; if (!z || C.step !== st || !(p > 0) || at >= z.t + st || at < z.t) return;
+    const b = M.bars.get(z.t) || z; M.bars.set(z.t, Object.assign({}, b, { c: p, h: Math.max(b.h, p), l: Math.min(b.l, p) }));
   }
   function setLast(p, quiet){
     if (!(p > 0)) return;
@@ -210,7 +239,7 @@ const OMXTrade = (() => {
       const all = parts.has('all');
       if (all || parts.has('status')) paintStatus();
       if (all || parts.has('price')) paintPrice();
-      if (all || parts.has('chart')) drawChart();
+      if (all || parts.has('chart')) flush();
       if (all || parts.has('book')) paintBook();
       if (all || parts.has('trades')) paintTrades();
       if (all || parts.has('price')) paintOrderEst();
@@ -230,7 +259,8 @@ const OMXTrade = (() => {
   function paintStatus(){ setHtml(document.getElementById('tr-status'), statusHtml()); }
   function paintPrice(){
     const el = document.getElementById('tr-px'); if (!el) return;
-    const txt = fmtP(M.last);
+    const mk = OMXMarket.get(S.base), txt = fmtP(M.last > 0 ? M.last : mk && mk.price), fp = document.getElementById('tr-fpx');
+    if (fp && fp.textContent !== txt){ fp.textContent = txt; fp.classList.toggle('up', M.dir > 0); fp.classList.toggle('down', M.dir < 0); }
     if (el.textContent !== txt){
       el.textContent = txt;
       el.classList.toggle('up', M.dir > 0); el.classList.toggle('down', M.dir < 0);
@@ -246,73 +276,38 @@ const OMXTrade = (() => {
   const stat = (a, b) => '<div><small>' + escapeHtml(a) + '</small><b class="ltr">' + escapeHtml(b) + '</b></div>';
   function compact(n){ n = Number(n); if (!isFinite(n)) return '—'; const u = [[1e9, LANG === 'fr' ? ' Md' : LANG === 'ar' ? ' مليار' : 'B'], [1e6, LANG === 'fr' ? ' M' : LANG === 'ar' ? ' مليون' : 'M'], [1e3, LANG === 'fr' ? ' k' : LANG === 'ar' ? ' ألف' : 'K']]; for (const [v, s] of u) if (n >= v) return (n / v).toFixed(2) + s; return n.toFixed(2); }
 
-  /* candlestick chart (canvas), with a live last-price line; touch / pointer shows the candle under the finger */
-  let hoverI = -1, cvW = 0, pal = null, palKey = '';
-  function css(v, d){ try { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d; } catch(e){ return d; } }
-  /* chart colours read once per tone (day / night), not on every frame */
-  /* 17.3.0: every colour of the chart follows the theme (the axis labels used to be a light blue-white, invisible on the light page) */
-  function colors(){ const de = document.documentElement, k = (de.getAttribute('data-tone') || '') + '|' + (de.getAttribute('data-theme') || ''); if (!pal || palKey !== k){ palKey = k; const dark = de.getAttribute('data-theme') !== 'light';
-    pal = { POS: css('--w-pos', '#8BC900'), NEG: css("--w-neg", "#FF5A5D"), INK: css('--lt-ink2', dark ? '#B2B2AA' : '#4F4F48'), INK3: css('--lt-ink3', dark ? '#97978F' : '#5F5F57'),
-      GRID: dark ? 'rgba(255,255,255,.08)' : 'rgba(9,9,9,.08)', HAIR: dark ? 'rgba(255,255,255,.45)' : 'rgba(9,9,9,.35)', TAG: dark ? '#090909' : '#FFFFFF' };   /* tag text: dark on the light green, white on the deep green */ } return pal; }
-  /* width of the chart's content box (inside the card padding), kept up to date by a ResizeObserver: no layout read per frame */
-  function chartWidth(cv){
-    if (cvW > 0) return cvW;
-    const p = cv.parentElement, s = getComputedStyle(p);
-    return (cvW = Math.round(p.clientWidth - (parseFloat(s.paddingLeft) || 0) - (parseFloat(s.paddingRight) || 0)));
-  }
-  function drawChart(){
-    const cv = document.getElementById('tr-cv'); if (!cv) return;
-    const W = Math.max(220, chartWidth(cv)), H = 236, dpr = Math.min(3, window.devicePixelRatio || 1);   /* 20.1.1.2: 3x phones get a 3x chart (was capped at 2x, then enlarged) */
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
-    const g = cv.getContext('2d'); if (!g) return;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    g.direction = 'ltr'; g.textAlign = 'start';   /* figures are left-to-right, also in Arabic (the canvas inherited RTL and pushed the price out of its tag) */
-    const { POS, NEG, INK, INK3, GRID, HAIR, TAG } = colors(), cs = M.candles;
-    g.font = '600 10px -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif';   /* 15.3.0: the UI font (SF on Apple devices, Inter elsewhere) */
-    if (!cs.length){ g.fillStyle = INK3; g.textAlign = 'center'; g.fillText('—', W / 2, H / 2); g.textAlign = 'start'; return; }
-    const VH = 34, padR = 64, padT = 12, padB = 24 + VH, n = cs.length, cw = (W - padR - 8) / n;
-    let lo = Math.min.apply(null, cs.map(c => c.l)), hi = Math.max.apply(null, cs.map(c => c.h));
-    if (M.last > 0){ lo = Math.min(lo, M.last); hi = Math.max(hi, M.last); }
-    const span = (hi - lo) || hi * 0.002 || 1; lo -= span * 0.08; hi += span * 0.08;
-    const y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
-    g.lineWidth = 1;
-    const lastY = Math.round(y(M.last > 0 ? M.last : cs[n - 1].c));
-    for (let i = 0; i < 4; i++){
-      const v = lo + (hi - lo) * (i + 0.5) / 4, yy = Math.round(y(v)) + 0.5;
-      g.strokeStyle = GRID; g.beginPath(); g.moveTo(4, yy); g.lineTo(W - padR, yy); g.stroke();
-      if (Math.abs(yy - lastY) > 16){ g.fillStyle = INK; g.fillText(fmtP(v), W - padR + 6, yy + 3); }   /* no label under the price tag */
+  /* ---------- graphique : ProChart + lecture de la bougie visée (sinon la dernière) ---------- */
+  function flush(){
+    if (!C) return;
+    const st = TFS[S.tf][1], D = C.data(), L = D[D.length - 1];
+    if (M.bars.size){
+      const l = [...M.bars.values()].sort((a, b) => a.t - b.t);
+      if (L && C.step === st && l[0].t <= L.t + st * 1.5){ l.forEach(k => C.tick(k)); M.bars.clear(); }
+      else if (Date.now() - healed > 8000){                                           /* rien encore, ou un trou depuis la dernière bougie : on relit la série */
+        healed = Date.now(); const tag = M.tag; bars(tag).then(() => { if (M.tag === tag){ M.bars.clear(); note(''); paint('chart'); } }).catch(() => {});
+      }
     }
-    /* volume échangé (réel) : bande séparée sous les cours, sans deuxième échelle */
-    const vm = Math.max.apply(null, cs.map(c => c.v || 0)) || 1, vb = H - 18;
-    g.globalAlpha = .42;
-    cs.forEach((c, i) => { const h = Math.max(1, (c.v || 0) / vm * VH), bw = Math.max(1.6, cw * 0.62); g.fillStyle = c.c >= c.o ? POS : NEG; g.fillRect(4 + i * cw + (cw - bw) / 2, vb - h, bw, h); });
-    g.globalAlpha = 1;
-    if (S.view === 'line'){
-      const X = i => 4 + i * cw + cw / 2, C = cs[n - 1].c >= cs[0].c ? POS : NEG, trace = () => { g.beginPath(); cs.forEach((c, i) => i ? g.lineTo(X(i), y(c.c)) : g.moveTo(X(i), y(c.c))); };
-      trace(); g.lineTo(X(n - 1), H - padB); g.lineTo(X(0), H - padB); g.closePath(); g.globalAlpha = .13; g.fillStyle = C; g.fill(); g.globalAlpha = 1;
-      trace(); g.strokeStyle = C; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke(); g.lineWidth = 1;
-    } else cs.forEach((c, i) => {
-      const up = c.c >= c.o, x = 4 + i * cw + cw / 2, bw = Math.max(1.6, cw * 0.62);
-      g.strokeStyle = g.fillStyle = up ? POS : NEG;
-      g.beginPath(); g.moveTo(Math.round(x) + 0.5, y(c.h)); g.lineTo(Math.round(x) + 0.5, y(c.l)); g.stroke();
-      const t0 = y(Math.max(c.o, c.c)), b0 = y(Math.min(c.o, c.c));
-      g.fillRect(x - bw / 2, t0, bw, Math.max(1.4, b0 - t0));
-    });
-    const last = cs[n - 1], L = M.last > 0 ? M.last : last.c, ly = Math.round(y(L)) + 0.5, upL = L >= last.o;
-    g.setLineDash([4, 4]); g.strokeStyle = upL ? POS : NEG; g.beginPath(); g.moveTo(4, ly); g.lineTo(W - padR, ly); g.stroke(); g.setLineDash([]);
-    g.fillStyle = upL ? POS : NEG; roundRect(g, W - padR + 1, ly - 9, padR - 3, 18, 6); g.fill();
-    g.fillStyle = TAG; g.fillText(fmtP(L), W - padR + 6, ly + 3.5);
-    /* time marks */
-    g.fillStyle = INK3;
-    [0, Math.floor(n / 2), n - 1].forEach(i => { const d = new Date(cs[i].t), lab = S.tf === '1D' ? d.toLocaleDateString(undefined, { day: '2-digit', month: '2-digit' }) : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-      g.fillText(lab, Math.min(W - padR - 34, Math.max(4, 4 + i * cw)), H - 5); });
-    if (hoverI >= 0 && hoverI < n){
-      const x = Math.round(4 + hoverI * cw + cw / 2) + 0.5; g.strokeStyle = HAIR; g.beginPath(); g.moveTo(x, padT); g.lineTo(x, H - padB); g.stroke();
-      const c = cs[hoverI], o = document.getElementById('tr-ohlc');
-      if (o) o.textContent = 'O ' + fmtP(c.o) + '  H ' + fmtP(c.h) + '  L ' + fmtP(c.l) + '  C ' + fmtP(c.c) + '  V ' + compact(c.v);
-    }
+    if (C.view().hover == null) read();
   }
-  function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function read(k, i){
+    const box = document.getElementById('tr-ohlc'); if (!box || !C) return;
+    const D = C.data(), put = MarketChart.put, f = n => box.querySelector('[data-r="' + n + '"]');
+    if (!k){ i = D.length - 1; k = D[i]; }
+    const e = read.box === box ? read.el : (read.box = box, read.el = { t: f('t'), p: f('p'), v: f('v'), o: f('o'), h: f('h'), l: f('l'), c: f('c'), ma: MAS.map(n => document.querySelector('#tr-card [data-tr-ma="' + n + '"] b')) });
+    if (!k){ Object.keys(e).forEach(n => { if (n !== 'ma') put(e[n], n === 't' ? '' : '—'); }); return; }
+    const r = k.o > 0 ? (k.c / k.o - 1) * 100 : 0, m = C.maAt(i);
+    put(e.t, MarketChart.when(k.t, TFS[S.tf][1])); put(e.p, omxPct(r)); e.p.classList.toggle('up', r >= 0); e.p.classList.toggle('down', r < 0); put(e.v, compact(k.v));
+    put(e.o, fmtP(k.o)); put(e.h, fmtP(k.h)); put(e.l, fmtP(k.l)); put(e.c, fmtP(k.c));
+    let j = 0; e.ma.forEach((x, n) => { const v = S.ma[n] ? m[j++] : null; put(x, v != null ? fmtP(v) : '—'); });
+    const cv = document.getElementById('tr-cv'); if (cv && C.view().hover != null){ cv.setAttribute('aria-valuemax', D.length - 1); cv.setAttribute('aria-valuenow', i); cv.setAttribute('aria-valuetext', MarketChart.when(k.t, TFS[S.tf][1]) + ' · ' + ['o', 'h', 'l', 'c'].map(n => t('tr.' + n) + ' ' + fmtP(k[n])).join(' · ')); }
+  }
+  function averages(){ const on = MAS.map((_, i) => i).filter(i => S.ma[i]); if (C) C.ma(on.map(i => MAS[i]), on); }
+  /* message posé sur le graphique : chargement, attente d'une autre durée, indisponible */
+  function note(k){
+    const n = document.getElementById('tr-note'), cv = document.getElementById('tr-cv'); if (!n || !cv) return;
+    cv.classList.toggle('wait', k === 'wait' || k === 'off'); n.className = 'mc-msg' + (k === 'load' || k === 'off' ? ' on' : '');
+    setHtml(n, k === 'load' ? '<i class="mc-spin" aria-hidden="true"></i>' : k === 'off' ? '<span>' + escapeHtml(t('omx.noChart')) + '</span><button type="button" class="omx-retry" data-mc="retry">' + escapeHtml(t('omx.retry')) + '</button>' : '');
+  }
 
   function paintBook(){
     const el = document.getElementById('tr-book'); if (!el) return;
@@ -337,24 +332,42 @@ const OMXTrade = (() => {
   function spotLegs(){
     return S.side === 'BUY' ? { fa: 'USDT', fn: fromNet('USDT'), ta: S.base, tn: toNet(S.base) } : { fa: S.base, fn: fromNet(S.base), ta: 'USDT', tn: toNet('USDT') };
   }
+  function paintOrder(){
+    const p = document.querySelector('#tr-spot .tr-order'), q = s => p.querySelector(s); if (!p) return;
+    const buy = S.side === 'BUY', L = spotLegs(), go = q('#tr-go'), a = q('#tr-amt');
+    p.querySelectorAll('[data-tr-side]').forEach(b => { const v = b.getAttribute('data-tr-side'), on = v === S.side; b.classList.toggle('on', on); b.classList.toggle(v.toLowerCase(), on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    q('.tr-lbl').textContent = t(buy ? 'tr.spend' : 'tr.sellQ'); a.value = S.amt; q('.tr-field > span').textContent = L.fa; q('.tr-av').textContent = tf('tr.avail', { v: omxQty(avail(L.fa, L.fn), L.fa) });
+    go.classList.toggle('tr-buy', buy); go.classList.toggle('tr-sell', !buy); go.textContent = tf(buy ? 'tr.buyX' : 'tr.sellX', { a: S.base }); paintOrderEst();
+  }
   function paintOrderEst(){
     const el = document.getElementById('tr-est'); if (!el) return;
     const a = num(S.amt), p = px(S.base);
     el.textContent = a > 0 && p ? tf('tr.est', { v: S.side === 'BUY' ? omxQty(a / p, S.base) : omxQty(a * p, 'USDT') }) : '';
   }
-  const vw = (v, k, d) => '<button type="button" data-tr-view="' + v + '" aria-pressed="' + (S.view === v) + '" aria-label="' + escapeHtml(t(k)) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg></button>';
+  /* 20.1.1.67 — carte du graphique : durée d'une bougie, lecture, dessin, moyennes mobiles, outils (la même carte passe en plein écran) */
+  const GL = { candle: '<path d="M7 3v4M7 15v6M17 3v3M17 14v7"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="8" rx="1"/>', line: '<path d="M3 16.5 8.5 10l4.5 4L21 6"/>', out: '<path d="M5 12h14"/>', in: '<path d="M12 5v14M5 12h14"/>',
+    big: '<path d="M14.5 4.5h5v5M19.5 4.5l-6 6M9.5 19.5h-5v-5M4.5 19.5l6-6"/>', small: '<path d="M6 6l12 12M18 6 6 18"/>', now: '<path d="M5 7l5 5-5 5M11 7l5 5-5 5M19.500 6.500v11"/>' };
+  const gl = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + GL[k] + '</svg>';
+  function chartCard(b){
+    const L = k => escapeHtml(t(k)), val = n => '<div><dt>' + L('tr.' + n) + '</dt><dd class="ltr" data-r="' + n + '">—</dd></div>', on = v => '" aria-pressed="' + (v ? 'true' : 'false') + '"';
+    const tool = (a, k) => '<button type="button" data-mc="' + a + '" aria-label="' + L(k) + '">' + gl(a) + '</button>', vw = (v, k) => '<button type="button" data-tr-view="' + v + on(S.view === v) + ' aria-label="' + L(k) + '">' + gl(v) + '</button>';
+    return '<section class="omx-card tr-chart" id="tr-card" aria-label="' + escapeHtml(b) + '/USDT">' +
+      '<div class="mc-top">' + omxLogo(b, 28) + '<b class="ltr">' + escapeHtml(b) + '/USDT</b><span id="tr-fpx" class="ltr"></span>' + tool('small', 'tr.small') + '</div>' +
+      '<div class="chips tr-tfs" role="group" aria-label="' + L('tr.tfL') + '">' + Object.keys(TFS).map(x => '<button type="button" class="chip" data-tr-tf="' + x + on(S.tf === x) + '>' + escapeHtml(periodLabel(x)) + '</button>').join('') + '</div>' +
+      '<div class="mc-ohlc" id="tr-ohlc"><p><span data-r="t"></span><em class="ltr" data-r="p"></em><small>' + L('tr.vol') + ' <b class="ltr" data-r="v">—</b></small></p><dl>' + ['o', 'h', 'l', 'c'].map(val).join('') + '</dl></div>' +
+      '<div class="mc-cv ltr" dir="ltr"><canvas id="tr-cv" role="slider" tabindex="0" aria-label="' + escapeHtml(b) + '/USDT" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></canvas>' + tool('now', 'tr.now').replace('<button', '<button class="mc-now" tabindex="-1"') + '<div id="tr-note" class="mc-msg"></div></div>' +
+      '<div class="mc-mas" role="group">' + MAS.map((n, i) => '<button type="button" data-tr-ma="' + n + on(S.ma[i]) + ' aria-label="' + escapeHtml(tf('tr.ma', { n }) + ' · ' + tf('tr.maL', { n })) + '"><i aria-hidden="true"></i><span>' + escapeHtml(tf('tr.ma', { n })) + '</span><b class="ltr">—</b></button>').join('') + '</div>' +
+      '<div class="mc-tools"><div class="tr-vw" role="group" aria-label="' + L('tr.type') + '">' + vw('candle', 'tr.candles') + vw('line', 'tr.line') + '</div><i></i>' + tool('out', 'tr.zout') + tool('in', 'tr.zin') + tool('big', 'tr.big') + '</div></section>';
+  }
   function renderSpot(){
     const b = S.base, k = OMXMarket.get(b), L = spotLegs(), av = avail(L.fa, L.fn), buy = S.side === 'BUY';
-    const tfs = Object.keys(TFS).map(x => '<button class="chip" data-tr-tf="' + x + '" aria-pressed="' + (S.tf === x) + '">' + escapeHtml(periodLabel(x)) + '</button>').join('');
     return top(t('tr.spot'), false) + '<div class="screen-body omx-page tr-page" id="tr-spot">' +
       '<section class="tr-pairbar"><button class="tr-pairbtn w-press" data-tr="pair" aria-haspopup="dialog">' + omxLogo(b, 30) + '<b class="ltr">' + escapeHtml(b) + '/USDT</b>' + icon('chevron-down', 18) + '</button>' +
         '<span class="tr-status" id="tr-status" aria-live="polite">' + statusHtml() + '</span></section>' +
       '<section class="tr-head"><div><b id="tr-px" class="tr-px ltr">' + fmtP(M.last || (k && k.price)) + '</b><small id="tr-pxu" class="ltr"></small></div>' +
         '<span id="tr-chg" class="tr-chg ltr' + (k && k.pct != null ? (k.pct >= 0 ? ' up' : ' down') : '') + '">' + (k ? omxPct(k.pct) : '—') + '</span></section>' +
       '<section class="omx-card tr-stats" id="tr-stats">' + (k ? stat(t('tr.h24'), fmtP(k.high)) + stat(t('tr.l24'), fmtP(k.low)) + stat(t('tr.v24'), k.qvol ? compact(k.qvol) : '—') : '') + '</section>' +
-      '<div class="tr-tfr"><div class="chips tr-tfs" role="group">' + tfs + '</div><div class="tr-vw" role="group">' + vw('candle', 'tr.candles', '<path d="M7 3v4M7 15v6M17 3v3M17 14v7"/><rect x="4.5" y="7" width="5" height="8" rx="1"/><rect x="14.5" y="6" width="5" height="8" rx="1"/>') +
-        vw('line', 'tr.line', '<path d="M3 16.5 8.5 10l4.5 4L21 6"/>') + '</div></div>' +
-      '<section class="omx-card tr-chart"><canvas id="tr-cv" role="img" aria-label="' + escapeHtml(b) + '/USDT"></canvas><div id="tr-ohlc" class="tr-ohlc ltr"></div></section>' +
+      chartCard(b) +
       '<div class="tr-two">' +
         '<section class="omx-card tr-order"><div class="tr-side" role="group"><button data-tr-side="BUY" class="' + (buy ? 'on buy' : '') + '" aria-pressed="' + buy + '">' + escapeHtml(t('tr.buy')) + '</button>' +
           '<button data-tr-side="SELL" class="' + (!buy ? 'on sell' : '') + '" aria-pressed="' + !buy + '">' + escapeHtml(t('tr.sell')) + '</button></div>' +
@@ -532,6 +545,17 @@ const OMXTrade = (() => {
   }
 
   /* ---------- wiring ---------- */
+  /* commandes de la carte du graphique : posées sur la carte elle-même, qui les garde en plein écran */
+  function onCard(e){
+    const card = e.currentTarget, q = s => e.target.closest(s), pick = (s, b) => card.querySelectorAll(s).forEach(c => c.setAttribute('aria-pressed', c === b ? 'true' : 'false')); if (!C) return;
+    const vb = q('[data-tr-view]'); if (vb){ S.view = vb.getAttribute('data-tr-view'); pick('[data-tr-view]', vb); C.type(S.view); keep(); return; }
+    const tb = q('[data-tr-tf]'); if (tb){ const v = tb.getAttribute('data-tr-tf'); if (v !== S.tf){ remember(); S.tf = v; pick('[data-tr-tf]', tb); keep(); open(true); } return; }
+    const mb = q('[data-tr-ma]'); if (mb){ const i = MAS.indexOf(Number(mb.getAttribute('data-tr-ma'))); S.ma[i] = !S.ma[i]; mb.setAttribute('aria-pressed', S.ma[i] ? 'true' : 'false'); keep(); averages(); read(); return; }
+    const b = q('[data-mc]'), a = b && b.getAttribute('data-mc');
+    if (a === 'in') C.zoom(1.4); else if (a === 'out') C.zoom(1 / 1.4); else if (a === 'now') C.toEnd(); else if (a === 'retry') open(true);
+    else if (a === 'big' && !shut) shut = MarketChart.expand(card, () => { shut = null; const g = card.querySelector('[data-mc="big"]'); if (g && g.isConnected) g.focus({ preventScroll: true }); });
+    else if (a === 'small' && shut) shut();
+  }
   let ttlT = 0, pollT = 0;
   function bind(info){
     const id = info.id, el = info.el;
@@ -540,24 +564,18 @@ const OMXTrade = (() => {
     if (['spot', 'exchange', 'trade-review', 'trade-done'].indexOf(id) === -1) return;
     OMXMarket.start();
     if (id === 'spot'){
-      open();
-      const a = el.querySelector('#tr-amt'); if (a) a.oninput = () => { S.amt = a.value; paintOrderEst(); };
-      const cv = el.querySelector('#tr-cv');
+      const cv = el.querySelector('#tr-cv'), card = el.querySelector('#tr-card'), a = el.querySelector('#tr-amt');
+      if (C){ C.destroy(); C = null; }
       if (cv){
-        const hov = e => { const r = cv.getBoundingClientRect(), n = M.candles.length; if (!n) return; const cw = (r.width - 64 - 8) / n; hoverI = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left - 4) / cw))); drawChart(); };
-        cv.addEventListener('pointermove', hov); cv.addEventListener('pointerdown', hov);
-        cv.addEventListener('pointerleave', () => { hoverI = -1; const o = document.getElementById('tr-ohlc'); if (o) o.textContent = ''; drawChart(); });
+        const now = card.querySelector('.mc-now');
+        C = MarketChart.make(cv, { type: S.view, vol: true, more: older, fmt: (v, d) => d == null ? fmtP(v) : nf(d, d).format(v), onHover: read, onEdge: e => now.classList.toggle('on', !e) });
+        averages(); card.addEventListener('click', onCard);
       }
-      cvW = 0;
-      let ro = null;
-      if (cv && typeof ResizeObserver !== 'undefined'){
-        ro = new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w > 0 && w !== cvW){ cvW = w; paint('chart'); } });
-        ro.observe(cv.parentElement);
-      }
-      const onR = () => { if (!ro){ cvW = 0; paint('chart'); } };
+      open();
+      if (a) a.oninput = () => { S.amt = a.value; paintOrderEst(); };
       const onVis = () => { if (document.visibilityState === 'hidden') pause(); else resume(); };
-      window.addEventListener('resize', onR); document.addEventListener('visibilitychange', onVis);
-      R.onLeave(() => { window.removeEventListener('resize', onR); document.removeEventListener('visibilitychange', onVis); if (ro) ro.disconnect(); cvW = 0; close(); });
+      document.addEventListener('visibilitychange', onVis);
+      R.onLeave(() => { document.removeEventListener('visibilitychange', onVis); close(); if (C){ C.destroy(); C = null; } });
     }
     if (id === 'exchange'){ const a = el.querySelector('#sw-amt'); if (a) a.oninput = () => { S.sw.amt = a.value; paintSwapLive(); };
       /* 20.1.1.2 — the ring of the 30 seconds turns continuously (one linear sweep, in the browser's animation engine) instead of jumping
@@ -612,9 +630,7 @@ const OMXTrade = (() => {
     });
     el.addEventListener('click', e => {
       const q = sel => e.target.closest && e.target.closest(sel);
-      const vb = q('[data-tr-view]'); if (vb){ S.view = vb.getAttribute('data-tr-view'); el.querySelectorAll('[data-tr-view]').forEach(c => c.setAttribute('aria-pressed', c === vb ? 'true' : 'false')); drawChart(); return; }
-      const tfb = q('[data-tr-tf]'); if (tfb){ S.tf = tfb.getAttribute('data-tr-tf'); el.querySelectorAll('[data-tr-tf]').forEach(c => c.setAttribute('aria-pressed', c === tfb ? 'true' : 'false')); open(); return; }
-      const sd = q('[data-tr-side]'); if (sd){ const v = sd.getAttribute('data-tr-side'); if (v !== S.side){ S.side = v; S.amt = ''; R.go('spot', { force: true }); } return; }
+      const sd = q('[data-tr-side]'); if (sd){ const v = sd.getAttribute('data-tr-side'); if (v !== S.side){ S.side = v; S.amt = ''; paintOrder(); } return; }
       const pc = q('[data-tr-pct]'); if (pc){ const L = spotLegs(), av = avail(L.fa, L.fn), p = Number(pc.getAttribute('data-tr-pct')); S.amt = av > 0 ? String(cut8(av * p / 100)) : ''; const a = el.querySelector('#tr-amt'); if (a) a.value = S.amt; paintOrderEst(); return; }
       const om = q('#sw-omr');
       if (om){

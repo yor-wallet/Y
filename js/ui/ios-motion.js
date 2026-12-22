@@ -186,7 +186,7 @@ const IOS = (() => {
      blocks (omw.js) and the tab-bar pill (motion.js) read it so that one navigation gives one coherent motion. */
   function kindOf(info){
     const { id, from, el, prevEl } = info || {};
-    if (!el || !from || from === id || !prevEl || prevEl === el) return null;
+    if (!el || !from || from === id || !prevEl || prevEl === el || info.drawn) return null;
     if (reduced()) return 'fade';
     if (info.back) return PRESENT[from] ? 'dismiss' : 'pop';
     if (PRESENT[id] && !info.reset) return 'present';
@@ -283,12 +283,13 @@ const IOS = (() => {
       (g.samples = g.samples || []).push([performance.now(), g.dx]); if (g.samples.length > 8) g.samples.shift();
       paint(g, g.dx / widthOf());
     }, { passive: false });
-    const end = () => {
+    const end = e => {
       if (!g) return;
       const s = g; g = null;
       if (!s.on) return;
       const w = widthOf(), vpx = velocity(s.samples);                 /* px / ms, the finger's speed at release */
-      const commit = (s.dx > w * .34 && vpx > -.2) || vpx > .55;      /* a flick back cancels even past one third */
+      /* a flick back cancels even past one third; a finger taken over by the system's own swipe never commits: the system goes back by itself */
+      const commit = e.type !== 'touchcancel' && ((s.dx > w * .34 && vpx > -.2) || vpx > .55);
       const from = s.dx / w, to = commit ? 1 : 0;
       const dm = dim();
       const finish = () => {

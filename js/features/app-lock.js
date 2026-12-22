@@ -53,6 +53,7 @@ const AppLock = (() => {
     if (keyHandler){ document.removeEventListener('keydown', keyHandler); keyHandler = null; }
     if (ov){ ov.remove(); ov = null; }
     removeCover(); setInert(false);
+    if (R.current()) R.arm();      /* the phone's back pressed on the lock has used the entry that keeps the application open */
   }
   function showCover(){
     if (cover || ov) return; css();

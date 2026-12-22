@@ -40,15 +40,15 @@ async function pin(page){ await page.waitForSelector('.ps #ps-dots', { timeout: 
     await page.fill('#omx-q', 'sol'); await wait(300);
     assert.equal(await page.locator('#markets .omx-row').count(), 1);
     await page.fill('#omx-q', ''); await page.dispatchEvent('#omx-q', 'input'); await wait(200);
-    await page.click('#markets [data-omx-asset="ETH"]'); await page.waitForSelector('#asset.active .omx-chart svg', { timeout: 6000 });
+    await page.click('#markets [data-omx-asset="ETH"]'); await page.waitForSelector('#asset.active #omx-ch canvas', { timeout: 6000 });
     await page.click('#asset [data-omx="fav"]'); await wait(300);
     assert.deepEqual(await page.evaluate(() => Runtime.settings.omxFavorites), ['ETH']);
   });
   await ok('actif : graphique des vraies bougies, période 1W -> intervalle 1h, réseaux et contrat vérifié', async () => {
-    const before = await page.evaluate(() => performance.getEntriesByType('resource').filter(e => /klines/.test(e.name)).length);
     await page.click('#asset [data-omx-per="1W"]'); await wait(700);
-    const k = await page.evaluate(() => performance.getEntriesByType('resource').filter(e => /klines/.test(e.name)).map(e => e.name));
-    assert.ok(k.length > before && /symbol=ETHUSDT&interval=1h&limit=168/.test(k[k.length - 1]), k[k.length - 1]);
+    const k = await page.evaluate(() => performance.getEntriesByType('resource').filter(e => /klines/.test(e.name)).map(e => e.name));      /* demandées à l'instant, ou gardées vingt secondes depuis l'accueil */
+    assert.ok(k.some(u => /symbol=ETHUSDT&interval=1h&limit=168/.test(u)), k.join(' '));
+    assert.deepEqual(await page.evaluate(() => { const D = document.querySelector('#omx-ch canvas').__pc.data(); return [D.length, D[9].t - D[8].t]; }), [168, 36e5]);
     assert.match(await page.locator('#asset .omx-nets').innerText(), /Ethereum/);
     await page.evaluate(() => { OMX.state.cur = 'USDT'; R.go('asset', { force: true }); }); await wait(900);
     assert.match(await page.locator('#asset .omx-nets').innerText(), /0xdAC17F…831ec7/);

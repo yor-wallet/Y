@@ -32,7 +32,7 @@ await ok('les fichiers SVG sont sains : ni script, ni image en pixels cachée, n
     r.n.forEach((k, i) => { assert.ok(Math.abs(r.real[k] - r.p[i]) < .2, k + ' ' + JSON.stringify(r)); assert.ok(Math.abs(r.arcs[i] - (r.p[i] - 1.4)) < .2, 'arc ' + k); });
   });
   await ok('Portefeuille : la courbe change de période ; montants masqués = ni courbe ni parts', async () => {
-    const d = () => page.getAttribute('#wa-ch .omx-line', 'd'); const a = await d(); assert.ok(a);
+    const d = () => page.evaluate(() => { const c = document.querySelector('#wa-ch canvas'); return c.__pc && c.toDataURL(); }); const a = await d(); assert.ok(a);
     await page.click('[data-wa-per="1Y"]'); await page.waitForTimeout(700); assert.equal(await page.getAttribute('[data-wa-per="1Y"]', 'aria-pressed'), 'true'); assert.notEqual(await d(), a);
     assert.deepEqual(await page.$$eval('[data-wa-per]', l => l.map(x => x.textContent)), ['1J', '1S', '1M', '1A']);
     await page.evaluate(() => { Runtime.hideBalance = true; R.go('wallet', { force: true }); }); await page.waitForTimeout(600); assert.equal(await page.locator('#wa-alloc,#wa-value').count(), 0);

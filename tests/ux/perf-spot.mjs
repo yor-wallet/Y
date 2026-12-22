@@ -8,8 +8,8 @@ const med = a => { const b = a.slice().sort((x, y) => x - y); return b[Math.floo
 const { srv, url } = await serve(); const browser = await launch();
 const runs = [];
 for (let i = 0; i < N; i++){
-  const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, ws: 'live', wsRate: 16 });
-  await page.click('#bottom-nav [data-nav="spot"]'); await page.waitForTimeout(2500);
+  const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, ws: 'live', wsRate: 16, start: 'crypto' });
+  await page.evaluate(() => R.go('spot')); await page.waitForTimeout(2500);
   const c = await ctx.newCDPSession(page); await c.send('Performance.enable');
   const get = async () => Object.fromEntries((await c.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
   await page.evaluate(() => { window.__frames = 0; const f = () => { window.__frames++; window.__raf = requestAnimationFrame(f); }; f(); });

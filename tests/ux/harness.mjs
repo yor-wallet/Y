@@ -16,6 +16,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 /* Binance public market data, answered locally with fixed, recognisable test values (the tests never reach the internet). opts.market: 'ok' (default) | 'down' */
 const MK = { BTCUSDT: [97000, 95000], ETHUSDT: [3500, 3600], USDCUSDT: [1.0002, 1.0001], BNBUSDT: [690, 680], SOLUSDT: [210, 200], TRXUSDT: [0.25, 0.24], XRPUSDT: [2.4, 2.5],
   LTCUSDT: [110, 105], DOGEUSDT: [0.38, 0.4], ADAUSDT: [1.05, 1], AVAXUSDT: [42, 40], POLUSDT: [0.55, 0.5] };
+const kStep = iv => ({ '1m': 6e4, '5m': 3e5, '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 })[iv] || 36e5, kLast = st => Math.floor((Date.UTC(2026, 10, 20) + 63 * 36e5) / st) * st;
 function binance(u){
   const q = new URL(u);
   if (/\/ticker\/24hr/.test(q.pathname)){
@@ -23,8 +24,13 @@ function binance(u){
     return syms.filter(s => MK[s]).map(s => ({ symbol: s, lastPrice: String(MK[s][0]), openPrice: String(MK[s][1]), highPrice: String(MK[s][0] * 1.02), lowPrice: String(MK[s][1] * 0.98), volume: '1000', quoteVolume: String(MK[s][0] * 1000) }));
   }
   if (/\/klines/.test(q.pathname)){
-    const s = q.searchParams.get('symbol'), n = Number(q.searchParams.get('limit') || 24), m = MK[s] || [1, 1], t0 = Date.UTC(2026, 10, 20);
-    return Array.from({ length: n }, (_, i) => { const c = m[1] + (m[0] - m[1]) * (i / (n - 1)) + Math.sin(i / 3) * m[0] * 0.004; return [t0 + i * 3600e3, String(c), String(c), String(c), String(c), '1']; });
+    /* 20.1.1.67 : bougies complètes (ouverture = clôture d'avant, mèches, volume), pas de l'intervalle demandé, et pages plus anciennes par « endTime » */
+    const s = q.searchParams.get('symbol'), n = Number(q.searchParams.get('limit') || 24), m = MK[s] || [1, 1], st = kStep(q.searchParams.get('interval')), last = kLast(st);
+    const to = Math.min(last, Math.floor((Number(q.searchParams.get('endTime')) || last) / st) * st), old = to < last;
+    if (last - to > 2400 * st) return [];
+    const at = i => old ? m[1] * (1 + Math.sin((last - to) / st / 90 + (n - i) / 60) * 0.01) + Math.sin(i / 3) * m[0] * 0.004 : m[1] + (m[0] - m[1]) * (i / Math.max(1, n - 1)) + Math.sin(i / 3) * m[0] * 0.004;
+    return Array.from({ length: n }, (_, i) => { const c = at(i), o = i ? at(i - 1) : c, h = Math.max(o, c) + m[0] * 0.0006 * (1 + Math.sin(i * 1.7)), l = Math.min(o, c) - m[0] * 0.0006 * (1 + Math.cos(i * 1.3));
+      return [to - (n - 1 - i) * st, String(o), String(h), String(l), String(c), String(5 + 3 * Math.abs(Math.sin(i / 4)) + 2 * Math.abs(Math.cos(i / 7)))]; });
   }
   if (/\/depth/.test(q.pathname)){
     const m = MK[q.searchParams.get('symbol')] || [1, 1], p = m[0], st = p * 0.0001;
@@ -88,6 +94,7 @@ export async function openApp(browser, base, opts = {}){
   /* default: the live stream is refused (the app falls back to polling). opts.ws === 'live': a local stand-in of the Binance stream sends
      trades, a depth snapshot and the current candle a few times a second, so real-time painting can be checked (still no internet).
      opts.wsRate (ms between ticks, default 350): a small value imitates a very busy market (BTC can send dozens of trades a second). */
+  const sent = {};      /* candles sent to this page, per duration: a stream that is opened again goes on from where the market was */
   try { await page.routeWebSocket(/binance\.vision/, ws => {
     const u = ws.url();
     /* 20.1.1.2 — opts.ticker: the prices of the lists (home, markets, assets) follow the live « miniTicker » stream, as in production:
@@ -112,7 +119,8 @@ export async function openApp(browser, base, opts = {}){
       try {
         if (/@aggTrade/.test(u)) ws.send(JSON.stringify({ stream: pair.toLowerCase() + '@aggTrade', data: { e: 'aggTrade', s: pair, p: String(p), q: String(0.002 * (1 + i % 4)), T: now, m: i % 2 === 0 } }));
         if (/@depth/.test(u)) ws.send(JSON.stringify({ stream: pair.toLowerCase() + '@depth10@1000ms', data: { bids: Array.from({ length: 10 }, (_, k) => [String(p - st * (k + 1)), String(0.1 + ((k + i) % 4) * 0.2)]), asks: Array.from({ length: 10 }, (_, k) => [String(p + st * (k + 1)), String(0.12 + ((k + i) % 3) * 0.25)]) } }));
-        if (/@kline/.test(u)) ws.send(JSON.stringify({ stream: pair.toLowerCase() + '@kline_1h', data: { e: 'kline', k: { t: Date.UTC(2026, 10, 20) + 63 * 3600e3, o: String(m[0]), h: String(p * 1.001), l: String(m[0] * 0.999), c: String(p), x: false } } }));
+        if (/@kline/.test(u)){ const iv = u.match(/@kline_(\w+)/)[1], st = kStep(iv); sent[iv] = (sent[iv] || 0) + 1;           /* opts.wsBar : une bougie de plus tous les N messages */
+          ws.send(JSON.stringify({ stream: pair.toLowerCase() + '@kline_' + iv, data: { e: 'kline', k: { t: kLast(st) + (opts.wsBar ? Math.floor(sent[iv] / opts.wsBar) * st : 0), o: String(m[0]), h: String(p * 1.001), l: String(m[0] * 0.999), c: String(p), v: String(4 + i % 5), x: false } } })); }
       } catch (e) { clearInterval(tick); }
     }, Math.max(4, Number(opts.wsRate) || 350));
     if (tick.unref) tick.unref();          /* never keeps the test process alive */

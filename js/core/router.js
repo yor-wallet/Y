@@ -4,10 +4,11 @@
    ROUTER
    ============================================================ */
 const R = (() => {
-  let current = null, curHash = '', token = 0, started = false, bound = false, cleanups = [];
+  let current = null, curHash = '', token = 0, bound = false, drawn = false, cleanups = [];
   const stack = [], overlays = [], SCREENS = {}, routeListeners = [];
   const LOCKED = ['processing','tx-network-validation','tx-confirmation','boot'];
   const PUBLIC_SCREENS = ['login','signup','reset'];
+  const ROOTS = ['home','login','boot'];     /* no screen behind them: « back » leads out of the application */
   const ADMIN_SCREENS = ['chain'];     /* écrans réservés au rôle admin (masquage d'interface) */
   const PARENT = {
     'services':'home', 'chain':'services', 'settings':'home', 'banks':'home', 'banks-add':'banks', 'contact-add':'settings',
@@ -136,7 +137,7 @@ const R = (() => {
     current = id;
     if (id === 'receipt'){ stack.length = 0; stack.push('home'); }
     sync(id);
-    if (stack.length) arm();
+    if (stack.length || ROOTS.indexOf(id) === -1) arm();    /* a screen with something behind it keeps « back » inside the application */
     try { chrome(id); } catch(e){ console.error('[R] chrome', id, e); }
     if (!failed){
       try { wire(id); } catch(e){ console.error('[R] wire', id, e); }
@@ -144,7 +145,7 @@ const R = (() => {
     try { UIKit.enhanceSync(el); } catch(e){ console.error('[R] enhance', id, e); }
     /* 12.16.0 : presentation layers (iOS transitions, large titles…) listen here; they never change what navigation does */
     if (routeListeners.length){
-      const info = { id, from, el, prevEl, back: !!opts.back, reset: !!opts.reset, replace: !!opts.replace, force: !!opts.force };
+      const info = { id, from, el, prevEl, back: !!opts.back, reset: !!opts.reset, replace: !!opts.replace, force: !!opts.force, drawn };
       routeListeners.slice().forEach(fn => { try { fn(info); } catch(e){ console.error('[R] route listener', e); } });
     }
   }
@@ -153,7 +154,7 @@ const R = (() => {
     if (overlays.length || LOCKED.includes(current)) return null;
     if (stack.length) return stack[stack.length - 1];
     if (PARENT[current]) return PARENT[current];
-    return current && current !== 'home' ? 'home' : null;
+    return current && ROOTS.indexOf(current) === -1 ? 'home' : null;
   }
   function on(fn){ if (typeof fn === 'function') routeListeners.push(fn); }
   function back(){
@@ -161,7 +162,25 @@ const R = (() => {
     if (LOCKED.includes(current)) return;
     if (stack.length){ go(stack.pop(), { back:true }); return; }
     if (PARENT[current]){ go(PARENT[current], { back:true }); return; }
-    if (current !== 'home') go('home', { back:true });
+    if (ROOTS.indexOf(current) === -1) go('home', { back:true });
+  }
+  /* what lies over the screens without being one of our sheets: the side menu (back closes it), a lock or an identity check (back leaves it alone) */
+  function cover(){ return Array.from(document.querySelectorAll('[aria-modal="true"]')).find(e => !e.closest('#ov-root')) || null; }
+  /* 20.1.1.67 — the phone's back does what the screen's own « back » button does (some forms go back one step before leaving). It was dead: it waited
+     for a flag that nothing set any more, so the first press did nothing and the second one left the application. */
+  function phoneBack(e){
+    if (!current || !(e.state && e.state.yorBase)) return;
+    setHash(curHash);
+    const over = cover();
+    if (over){ const x = over.querySelector('[data-yd-close]'); if (x){ arm(); x.click(); } return; }
+    if (overlays.length){ arm(); closeTop(); return; }
+    if (LOCKED.includes(current)){ arm(); return; }
+    if (!stack.length && ROOTS.indexOf(current) !== -1) return;
+    arm();
+    const rcx = document.querySelector('.screen.active #rcx');                 /* the receipt draws its own arrow inside its own closed-off styles */
+    const own = document.querySelector('.screen.active :is([data-action="back"],[data-chain="back"])') || (rcx && rcx.shadowRoot && rcx.shadowRoot.querySelector('[data-act="back"]'));
+    drawn = !!e.hasUAVisualTransition;      /* the browser has already slid the page under the finger: no second movement */
+    try { if (own) own.click(); else back(); } finally { drawn = false; }
   }
   function home(){ stack.length = 0; go('home', { reset:true }); }
   function open(html, o){
@@ -195,22 +214,7 @@ const R = (() => {
   function bind(){
     if (bound) return; bound = true;
     try { history.replaceState({ yorBase:true }, '', location.href); history.pushState({ yorTop:true }, '', location.href); } catch(e){}
-    window.addEventListener('popstate', e => {
-      if (!started || !(e.state && e.state.yorBase)) return;
-      if (current) setHash(curHash);
-      if (overlays.length){ arm(); closeTop(); return; }
-      if (LOCKED.includes(current)){ arm(); return; }
-      if (stack.length || (current && current !== 'home')){ arm(); back(); }
-    });
-    window.addEventListener('hashchange', () => {
-      if (!started) return;
-      const st = history.state;
-      if (!st || (!st.yorBase && !st.yorTop)){ try { history.replaceState({ yorBase:true }, '', location.href); } catch(e){} }
-      const r = parse(location.hash);
-      if (!r){ if (current) setHash(curHash); return; }
-      if (r.id === current){ if (location.hash !== curHash){ curHash = location.hash; go(r.id, { force:true }); } return; }
-      go(r.id, { fromHash:true });
-    });
+    window.addEventListener('popstate', phoneBack);
     document.addEventListener('keydown', e => {
       if (!overlays.length) return;
       if (e.key === 'Escape'){ e.preventDefault(); closeTop(); return; }
@@ -223,11 +227,6 @@ const R = (() => {
       else if (!e.shiftKey && ae === last){ e.preventDefault(); first.focus(); }
     });
   }
-  function start(){
-    if (started) return; started = true;
-    if (AuthEngine.hasValidContext()) R.go('home', { reset:true });
-    else R.go('login', { reset:true });
-  }
-  return { go, back, home, start, bind, current: () => current, register, resolve, onLeave, on, peekBack, overlay:{ open, close:closeTop, isOpen:() => overlays.length > 0 } };
+  return { go, back, home, bind, arm, current: () => current, register, resolve, onLeave, on, peekBack, overlay:{ open, close:closeTop, isOpen:() => overlays.length > 0 } };
 })();
 

@@ -135,12 +135,6 @@ html:root:root:root:root body .lv-up{animation:lvUp .9s var(--m-out)}
 html:root:root:root:root body .lv-dn{animation:lvDn .9s var(--m-out)}
 @keyframes lvType{0%{transform:scale(1.03)}100%{transform:none}}
 html:root:root:root:root body .lv-type{animation:lvType var(--m-snappy-d,360ms) var(--m-snappy,var(--m-out))}
-/* charts: when a chart takes the place of its loading block (opening, change of period) the line draws itself and the fill rises under
-   it, once — the fill used to appear at once under a 320 ms line on an older curve */
-@keyframes mAreaIn{from{opacity:0}to{opacity:1}}
-html:root:root:root:root body .omx-line{animation:omxDraw var(--m-d-l,480ms) var(--m-out) forwards}
-html:root:root:root:root body .omx-area{animation:mAreaIn var(--m-d-l,480ms) var(--m-out) 80ms both}
-
 /* ---------- 7. loops: compositor only, paused where nobody can see them ---------- */
 @keyframes mPulse{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(2.6);opacity:0}}
 html:root:root:root:root body .omx-status.st-live i{animation:none!important;box-shadow:none!important;position:relative}
@@ -177,7 +171,6 @@ html:root:root:root:root body .chips > .chip-pill{will-change:auto}
   html:root:root:root:root body #bottom-nav .nav-item .nav-ic,html:root:root:root:root body .w-reveal{transition:none!important}
   html:root:root:root:root body .w-reveal{opacity:1;transform:none}
   html:root:root:root:root body :is(.omx-status.st-live i,.omx-chart-load)::after,html:root:root:root:root body .w-light{animation:none!important}
-  html:root:root:root:root body .omx-area{animation:none!important}
   html:root:root:root:root body .lv-up{animation:lvFadeUp 1.2s linear}
   html:root:root:root:root body .lv-dn{animation:lvFadeDn 1.2s linear}
   html:root:root:root:root body :is(.m-down,:active){transform:none!important}

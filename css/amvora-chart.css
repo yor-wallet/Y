@@ -1,0 +1,98 @@
+/* 20.1.1.67 — graphiques de marché : Spot (#tr-card), détail d'un actif (#omx-ch), portefeuille (#wa-ch). Moteur : js/crypto/pro-chart.js,
+   habillage : js/crypto/market-chart.js. À plat : aucun relief, aucune ombre. */
+
+/* ---------- le dessin et ce qui se pose dessus ---------- */
+@P body .mc-cv{position:relative;direction:ltr}
+@P body .mc-cv canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;border-radius:10px;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:opacity .2s linear}
+@P body .mc-cv canvas.grab{cursor:grabbing}
+@P body .mc-cv canvas.wait,@P body .omx-ch.wait .mc-cv{opacity:.35}
+@P body .mc-cv canvas:focus-visible{outline:2px solid var(--n-ink);outline-offset:3px}
+@P body .mc-msg{position:absolute;inset:0;display:none;place-content:center;justify-items:center;gap:12px;font:500 14px/20px var(--font);color:var(--n-t2);text-align:center}
+@P body .mc-msg.on{display:grid}
+@P[dir="rtl"] body .mc-msg{direction:rtl}
+@P body .mc-spin{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--n-line2);border-top-color:var(--n-ink);animation:mcSpin .8s linear infinite}
+@keyframes mcSpin{to{transform:rotate(1turn)}}
+@P body .mc-now{position:absolute;right:68px;bottom:32px;z-index:1;display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--n-fill-lo);color:#fff;opacity:0;scale:.7;pointer-events:none;transition:opacity .18s linear,scale .28s cubic-bezier(.2,.9,.25,1.1)}
+@P body .mc-now.on{opacity:1;scale:1;pointer-events:auto}
+@P body .mc-now svg{width:20px;height:20px}
+
+/* ---------- Spot ---------- */
+@P body #tr-card{display:flex;flex-direction:column;padding:12px!important;overflow:visible}
+@P body #tr-card .mc-top{display:none;align-items:center;gap:10px}
+@P body #tr-card .tr-tfs{display:flex;flex:none;gap:4px;margin:0;padding:0;align-self:stretch;overflow:visible}
+@P body #tr-card .tr-tfs .chip{flex:1;justify-content:center;min-width:0;min-height:40px;padding:0 2px;font-size:14px}
+@P body #tr-card .mc-ohlc{margin:12px 2px 0;font:500 12px/16px var(--font);color:var(--n-t3)}
+@P body #tr-card .mc-ohlc p{display:flex;align-items:baseline;gap:8px;margin:0;font:inherit;color:inherit}
+@P body #tr-card .mc-ohlc p span{color:var(--n-t2);font-weight:600;white-space:nowrap}
+@P body #tr-card .mc-ohlc small{margin-inline-start:auto;font:inherit;color:inherit;white-space:nowrap}
+@P body #tr-card .mc-ohlc small b{font-weight:600;color:var(--n-t2)}
+@P body :is(#tr-card .mc-ohlc p em,.mc-read em){font-style:normal;font-weight:650;color:var(--n-t2);font-variant-numeric:tabular-nums}
+@P body :is(#tr-card .mc-ohlc p em,.mc-read em,#tr-card #tr-fpx).up{color:var(--n-up)}
+@P body :is(#tr-card .mc-ohlc p em,.mc-read em,#tr-card #tr-fpx).down{color:var(--n-down)}
+@P body #tr-card .mc-ohlc dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:8px 0 0;padding:0}
+@P body #tr-card .mc-ohlc dl>div{display:block;min-width:0;margin:0;padding:0;border:0;background:none}
+@P body #tr-card .mc-ohlc dt{margin:0;font:500 11px/14px var(--font);color:var(--n-t3)}
+@P body #tr-card .mc-ohlc dd{margin:1px 0 0;font-size:clamp(11px,3.35vw,13px);line-height:18px;font-weight:650;color:var(--n-t1);font-variant-numeric:tabular-nums;letter-spacing:-.1px;white-space:nowrap}
+@P[dir="rtl"] body #tr-card .mc-ohlc dd{text-align:right}
+@P body #tr-card .mc-cv{height:300px;margin:6px 0 10px}
+@P body #tr-card .mc-mas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@P body #tr-card .mc-mas button{display:grid;grid-template-columns:auto 1fr;align-items:center;justify-items:start;column-gap:6px;min-width:0;min-height:44px;margin:0;padding:5px 9px;border:1px solid var(--n-line);border-radius:12px;background:var(--n-s2);color:var(--n-t2);text-align:start;cursor:pointer;transition:background-color .2s linear,opacity .2s linear}
+@P body #tr-card .mc-mas i{width:12px;height:3px;border-radius:2px;background:var(--c)}
+@P body #tr-card .mc-mas button:nth-child(1){--c:#D97706}
+@P body #tr-card .mc-mas button:nth-child(2){--c:#7B61FF}
+@P body #tr-card .mc-mas button:nth-child(3){--c:var(--n-t2)}
+@P body #tr-card .mc-mas span{font-size:11px;line-height:14px;font-weight:600;color:var(--n-t3);white-space:nowrap}
+@P body #tr-card .mc-mas b{grid-column:1/-1;font-size:12px;line-height:16px;font-weight:650;color:var(--n-t1);font-variant-numeric:tabular-nums;white-space:nowrap}
+@P body #tr-card .mc-mas button[aria-pressed="false"]{background:transparent}
+@P body #tr-card .mc-mas button[aria-pressed="false"] i{background:var(--n-line2)}
+@P body #tr-card .mc-mas button[aria-pressed="false"] b{color:var(--n-t3);font-weight:500}
+@P body #tr-card .mc-tools{display:flex;align-items:center;gap:6px;margin-top:10px}
+@P body #tr-card .mc-tools>i{flex:1}
+@P body #tr-card :is(.mc-tools>button,.mc-top>button){display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;margin:0;padding:0;border:1px solid var(--n-line);border-radius:14px;background:var(--n-s1);color:var(--n-t1);cursor:pointer}
+@P body #tr-card :is(.mc-tools>button,.mc-top>button) svg{width:20px;height:20px}
+@P body .tr-vw{flex:none;display:flex;gap:2px;padding:3px;border-radius:14px;background:var(--n-s2);border:1px solid var(--n-line)}
+@P body .tr-vw button{display:grid;place-items:center;width:44px;height:36px;min-height:0;padding:0;border:0;border-radius:11px;background:transparent;color:var(--n-t3);cursor:pointer}
+@P body .tr-vw button[aria-pressed="true"]{background:var(--n-s1);color:var(--n-ink)}
+@D body .tr-vw button[aria-pressed="true"]{background:var(--n-s3)}
+@P body .tr-vw svg{width:19px;height:19px}
+
+/* « Acheter / Vendre » : libellé au milieu de sa moitié */
+@P body .tr-side button{text-align:center}
+
+/* ---------- plein écran ---------- */
+@P body .ov.mc-ov{align-items:stretch}
+@P body .ov.mc-ov .ov-panel{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;border:0!important;border-radius:0!important;background:var(--n-s1)!important;overflow:hidden}
+@P body .mc-full{display:flex;height:100%}
+@P body #tr-card.is-full{flex:1;min-width:0;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important}
+@P body #tr-card.is-full .mc-top{display:flex;margin-bottom:12px}
+@P body #tr-card.is-full .mc-top>b{font-size:17px;line-height:22px;font-weight:700;color:var(--n-t1)}
+@P body #tr-card.is-full #tr-fpx{margin-inline-start:auto;font-size:17px;line-height:22px;font-weight:700;font-variant-numeric:tabular-nums}
+@P body #tr-card.is-full .mc-cv{flex:1;height:auto;min-height:120px}
+@P body #tr-card.is-full [data-mc="big"]{display:none}
+@media (max-height:520px) and (orientation:landscape){      /* téléphone couché : durée, lecture et outils sur une ligne, tout le reste au dessin */
+  @P body #tr-card.is-full{display:grid;grid-template:auto auto minmax(0,1fr)/auto minmax(0,1fr) auto;column-gap:12px}
+  @P body #tr-card.is-full .mc-top{grid-area:1/1/2/-1;margin-bottom:8px}
+  @P body #tr-card.is-full .tr-tfs{grid-area:2/1;min-width:min(300px,38vw)}
+  @P body #tr-card.is-full .mc-ohlc{grid-area:2/2;align-self:center;margin:0}
+  @P body #tr-card.is-full .mc-ohlc p{flex-wrap:wrap;gap:0 8px}
+  @P body #tr-card.is-full .mc-ohlc :is(dl,small){display:none}
+  @P body #tr-card.is-full .mc-tools{grid-area:2/3;margin:0}
+  @P body #tr-card.is-full .mc-cv{grid-area:3/1/4/-1;margin-bottom:0}
+  @P body #tr-card.is-full .mc-mas{display:none}
+}
+
+/* ---------- courbe d'une période (détail d'un actif, portefeuille) ---------- */
+@P body #asset .omx-apc{width:fit-content;max-width:100%}      /* la pastille prenait toute la largeur de la carte */
+@P body .omx-ch:has(.mc-cv){display:flex;flex-direction:column;min-height:0;margin:8px 0 0}
+@P body .mc-read{display:flex;align-items:baseline;gap:8px;min-height:20px;font:600 14px/20px var(--font);color:var(--n-t2);font-variant-numeric:tabular-nums}
+@P body .mc-read b{font-weight:650;color:var(--n-t1)}
+@P body .mc-read .mc-d{margin-inline-start:auto;font-weight:500;color:var(--n-t3);white-space:nowrap}
+@P body .omx-ch .mc-cv{height:196px;margin:6px 0 4px;transition:opacity .2s linear}
+@P body .mc-dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--n-up);opacity:0;pointer-events:none}
+@P body .mc-dot.down{background:var(--n-down)}
+@P body .mc-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:mcPulse 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes mcPulse{0%{transform:scale(1);opacity:.5}70%,100%{transform:scale(3);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  @P body :is(.mc-spin,.mc-dot::after){animation:none}
+  @P body :is(.mc-now,.mc-cv canvas,.omx-ch .mc-cv){transition:none}
+}

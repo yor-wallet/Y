@@ -3,7 +3,7 @@
    demande du propriétaire (07/12/2026). L'écran suit le doigt, puis le suivant entre en glissant ; arabe : sens inversé.
    Ignoré : champs, zones qui défilent horizontalement, graphiques, feuilles ouvertes, écrans hors des cinq onglets. */
 (function(){
-  const NO = 'input,textarea,select,[contenteditable],canvas,svg.omx-chart,.omx-ch,[data-noswipe],.omx-sheet,#bottom-nav';
+  const NO = 'input,textarea,select,[contenteditable],canvas,.omx-ch,[data-noswipe],.omx-sheet,#bottom-nav';
   let s = null;
   const tabs = () => [...document.querySelectorAll('#bottom-nav .nav-item[data-nav]')].map(a => a.getAttribute('data-nav'));
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

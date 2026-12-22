@@ -1,3 +1,11 @@
+# 20.1.1.67 — Vrais graphiques interactifs dans la partie crypto, retour du téléphone réparé (22/12/2026)
+
+- Spot : bougies ou ligne, volume et moyennes mobiles, sur les vraies données du marché. Glisser remonte le temps (l’historique arrive à mesure), deux doigts ou + / − zooment, un appui long lit une bougie, plein écran, bouton de retour au dernier cours.
+- Détail d’un actif et Portefeuille : courbe interactive (le doigt lit la valeur et sa date), écart et pourcentage de la période.
+- Marché indisponible : un message et « Réessayer », jamais un dessin inventé.
+- Corrigé : le bouton « retour » du téléphone (ou le geste du navigateur) ne faisait rien au premier appui puis quittait l’application. Il fait maintenant comme le « Retour » de l’écran : le plein écran, une feuille ou le menu se ferment, sinon on recule d’un écran ; à l’accueil et à la connexion, rien ne bouge et l’appui suivant quitte.
+- Tests : `pro-chart.test.mjs`, `spot-chart.test.mjs`, `phone-back.test.mjs`. Non vérifié : téléphone réel.
+
 # 20.1.1.66 — Vrais logos en SVG, répartition et courbe du portefeuille (22/12/2026)
 
 - Services, Factures, Crédit et accueil : chaque logo est un SVG posé sur la couleur dominante de la marque, sans fond blanc (`js/data/brand-marks.js`, `assets/logos/svc/`). Nouveaux : OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo. Likecard garde une pastille à son nom : aucun fichier officiel trouvé.
