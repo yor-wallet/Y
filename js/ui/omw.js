@@ -20,7 +20,10 @@ const OMW = (() => {
   /* ---------- device capability ---------- */
   function capability(){
     try {
-      const cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
+      /* 20.1.1.76 — sur iPhone et iPad, Safari plafonne le nombre de cœurs annoncé (2 ou 4) pour TOUS les modèles : ils passaient tous pour des
+         téléphones faibles et perdaient leurs animations. Là, c'est la cadence mesurée qui décide (Housekeeper.pace). */
+      const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const cores = apple ? 8 : navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
       if (cores <= 4 || mem <= 2) ROOT.classList.add('w-lite');
     } catch(e){ /* rien */ }
   }

@@ -81,6 +81,30 @@ const Housekeeper = (() => {
     if (bad){ calm = 0; setLite(true, sig.saveData ? 'save-data' : sig.batteryLow ? 'battery' : 'jank'); return; }
     if (++calm >= 3) setLite(false);
   }
+  /* 20.1.1.76 — Safari (iPhone) ne donne ni les tâches longues ni la batterie : on mesure la cadence pendant une seconde, peu après l'ouverture,
+     à chaque retour au premier plan, puis de temps en temps. En mode économie d'énergie, iOS passe de lui-même à 30 images par seconde : fonds et
+     boucles s'arrêtent, puis reviennent seuls après trois mesures normales. */
+  function pace(){
+    return new Promise(done => {
+      if (D.hidden) return done(null);
+      let t0 = 0, last = 0, n = 0, slow = 0;
+      const f = t => {
+        if (!t0) t0 = t; else { n++; if (t - last > 25) slow++; }
+        last = t;
+        if (!D.hidden && t - t0 < 900) return requestAnimationFrame(f);
+        if (n > 8){ sig.jank = slow / n > .6; evaluate(); }
+        done(sig.jank);
+      };
+      requestAnimationFrame(f);
+    });
+  }
+  function watchPace(){
+    const types = (window.PerformanceObserver && PerformanceObserver.supportedEntryTypes) || [];
+    if (types.indexOf('longtask') >= 0) return;
+    const loop = ms => setTimeout(() => pace().then(() => loop(ownLite ? 20000 : 120000)), ms);
+    loop(5000);
+    D.addEventListener('visibilitychange', () => { if (!D.hidden) setTimeout(pace, 1500); });
+  }
   function watch(){
     const read = evaluate;
     try { const c = navigator.connection; if (c){ sig.saveData = !!c.saveData; c.addEventListener && c.addEventListener('change', () => { sig.saveData = !!c.saveData; read(); }); } } catch (e) { /* rien */ }
@@ -96,6 +120,7 @@ const Housekeeper = (() => {
       new PerformanceObserver(l => { if (!D.hidden) count += l.getEntries().length; }).observe({ type: 'longtask', buffered: false });
       setInterval(() => { if (D.hidden){ count = 0; return; } bad = count > 8 ? bad + 1 : 0; count = 0; sig.jank = bad >= 2; read(); }, 10000);
     } catch (e) { /* rien */ }
+    try { watchPace(); } catch (e) { /* rien */ }
     read();
   }
 
@@ -137,5 +162,5 @@ const Housekeeper = (() => {
 
   /* signal(nom, valeur) : même chemin que les capteurs (utilisé par les essais) */
   function signal(k, v){ if (k in sig){ sig[k] = !!v; evaluate(); } }
-  return { clean: () => clean(true), stats: () => Object.assign({}, stats), start, signal };
+  return { clean: () => clean(true), stats: () => Object.assign({}, stats), start, signal, pace };
 })();

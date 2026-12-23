@@ -72,13 +72,7 @@ html:root:root body :is(.mq-balance){position:relative;isolation:isolate}
 html:root:root body :is(.mq-balance,#bottom-nav)::before{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
   background:radial-gradient(70% 120% at var(--ig-x) var(--ig-y),rgba(255,255,255,.16),rgba(255,255,255,.05) 38%,transparent 66%)}
-/* la respiration ne tourne que sur l'écran affiché (jamais d'animation sans fin sur un écran caché) */
-html:root:root body :is(.screen.active :is(.mq-balance),#bottom-nav)::before{animation:igBreath 9s ease-in-out infinite alternate}
 html:root:root[data-theme="light"] body :is(.mq-balance,#bottom-nav)::before{background:radial-gradient(70% 120% at var(--ig-x) var(--ig-y),rgba(255,255,255,.85),rgba(255,255,255,.25) 38%,transparent 66%)}
 html:root:root body #bottom-nav::before{z-index:0}
-html:root:root.ig-tilt body :is(.screen.active :is(.mq-balance),#bottom-nav)::before{animation:none}
-@keyframes igBreath{0%{--ig-x:12%;--ig-y:-10%}50%{--ig-x:55%;--ig-y:10%}100%{--ig-x:92%;--ig-y:-6%}}
-@media (prefers-reduced-motion:reduce){html:root:root body :is(.screen.active :is(.mq-balance),#bottom-nav)::before{animation:none}}
-html.w-lite body :is(.screen.active :is(.mq-balance),#bottom-nav)::before{animation:none}
 html.w-lite[data-theme="dark"] body :is(.notif-ios,.notif-call){background:rgb(36,38,36)!important}
 html.w-lite[data-theme="light"] body :is(.notif-ios,.notif-call){background:rgb(250,250,252)!important}

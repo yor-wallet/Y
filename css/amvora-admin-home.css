@@ -12,7 +12,7 @@
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2212}
 
 @P #home .screen-body.ah-home{--ah-fd:'Amvora Display',var(--ap-sans,-apple-system,'Inter',sans-serif);--ah-f:var(--ap-sans,-apple-system,'Inter',sans-serif);
-  --ah-grad:linear-gradient(135deg,#2A6AF0 0%,#4F6BFF 55%,#2F8BFF 100%);--ah-card:var(--n-s1);--ah-raise:var(--n-s3);--ah-link:#9A7BFF;
+  --ah-grad:linear-gradient(135deg,#2A6AF0 0%,#4F6BFF 55%,#2F8BFF 100%);--ah-card:var(--n-s1);--ah-raise:var(--n-s3);--ah-link:var(--n-ink);
   position:relative;isolation:isolate;padding:0 18px calc(118px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden;color:var(--n-t1);
   font-family:var(--ah-f)!important}
 @P[dir="rtl"] #home .screen-body.ah-home{--ah-fd:var(--om-f);--ah-f:var(--om-f)}
@@ -24,15 +24,6 @@
 @P #home .ah-eye{position:relative}
 @P #home .ah-eye::after{content:"";position:absolute;inset:-6px}
 @P #home .ah-ib::after{content:"";position:absolute;inset:-1px}
-@P[data-theme="light"] #home .screen-body.ah-home{--ah-link:var(--n-ink)}
-
-/* halos de la page (maquette .amb : trois disques flous #4b3bff / #1f6dff / #a35bff) — dégradés fixes, sans filtre ni animation */
-@P #home .ah-amb{position:absolute;z-index:-1;top:0;inset-inline:0;height:720px;pointer-events:none;opacity:1;
-  background:radial-gradient(circle 230px at 80px 40px,rgba(75,59,255,.55),rgba(75,59,255,.30) 45%,rgba(75,59,255,0) 100%),
-    radial-gradient(circle 200px at calc(100% - 10px) 170px,rgba(31,109,255,.40),rgba(31,109,255,.20) 45%,rgba(31,109,255,0) 100%),
-    radial-gradient(circle 170px at 30% 360px,rgba(163,91,255,.18),rgba(163,91,255,0) 100%)}
-@P[dir="rtl"] #home .ah-amb{scale:-1 1}
-@P[data-theme="light"] #home .ah-amb{opacity:.4}
 
 /* ---------- en-tête ---------- */
 @P #home .ah-hello{display:flex;align-items:center;gap:12px;margin:0;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 6px}

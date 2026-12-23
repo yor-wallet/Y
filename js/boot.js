@@ -133,7 +133,7 @@ function boot(){
   })();
 
   const splashEl = document.getElementById('splash');
-  if (splashEl) splashEl.innerHTML = OpeningArt.splash(LANG);
+  if (splashEl) splashEl.innerHTML = Ribbons.html('black') + OpeningArt.splash(LANG);
   R.bind();
   UIKit.init();
   AppLock.init();

@@ -1,8 +1,8 @@
 /* 20.1.1.36 — écran d'ouverture neuf (demande du propriétaire du 16/12/2026 : « change-moi totalement l'animation à l'ouverture »).
-   20.1.1.40 (maquette « nouvelle interface » du 18/12/2026) : fond bleu nuit #050608 avec un halo violet au centre, symbole en dégradé violet → bleu (#2A6AF0 → #3F7BFF), AMVORA en grandes lettres espacées, sans anneau. Avant : plein écran indigo, le symbole du logo en BLANC se lève dans
+   20.1.1.40 (maquette « nouvelle interface » du 18/12/2026) : symbole en dégradé bleu, AMVORA en grandes lettres espacées, sans anneau. 20.1.1.76 : fond noir et rubans en mouvement (.rb-black) à la place du halo violet ; ils arrivent en fondu, le premier dessin est donc le même noir que l'image de lancement d'iOS. Avant : plein écran indigo, le symbole du logo en BLANC se lève dans
    un anneau qui s'ouvre, puis le nom AMVORA arrive lettre par lettre. Plus de proverbe ni de filet (« tout commentaire dans les pages d'ouverture
    est supprimé »). Aucune ombre. Mouvement réduit : tout est immobile, dans son état final. */
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background-color:#050608!important;background-image:radial-gradient(62% 40% at 50% 44%,rgba(40,30,140,.62) 0%,rgba(20,16,80,.35) 45%,transparent 75%),linear-gradient(180deg,#07061C 0%,#0E0B33 48%,#05041A 100%)!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background-color:#050608!important;background-image:none!important;color:#fff!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash .amsp{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px;padding:0 24px;margin-top:-4vh}
 #splash .amsp-stage{position:relative;display:grid;place-items:center;width:188px;height:188px}
 #splash .amsp-ring{display:none!important}
@@ -21,3 +21,6 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 @keyframes amspBreath{0%,100%{transform:none;opacity:1}50%{transform:scale(1.05);opacity:.55}}
 @keyframes amspRise{from{opacity:0;transform:translateY(22px) scale(.8)}to{opacity:1;transform:none}}
 @keyframes amspLetter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@P body #splash{isolation:isolate}
+@media (prefers-reduced-motion:no-preference){#splash > .rb{animation:amspVeil .7s ease-out both}}
+@keyframes amspVeil{from{opacity:0}to{opacity:1}}

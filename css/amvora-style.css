@@ -1,9 +1,5 @@
 /* 20.1.1.16 — demande du propriétaire (07/12/2026) : fond du mode sombre = son image (vagues rouge / blanc / bleu nuit),
    barre d'onglets avec du style et de la vie. 2D : aucune ombre portée. */
-html[data-theme="dark"] body #aurora{background:linear-gradient(180deg,rgba(6,9,16,.62),rgba(6,9,16,.48) 40%,rgba(6,9,16,.70)),url(../assets/brand/amvora-dark-bg.webp) center/cover no-repeat!important}
-html[data-theme="dark"] body #aurora i,html[data-theme="dark"] body #aurora::after{display:none!important}
-@media (prefers-reduced-motion:no-preference){html[data-theme="dark"] body #aurora{animation:amDarkSway 46s ease-in-out infinite alternate}}
-@keyframes amDarkSway{from{background-position:center,50% 40%}to{background-position:center,50% 60%}}
 
 /* barre d'onglets */
 html:root:root:root:root:root body #bottom-nav .nav-dock{border-radius:30px!important;box-shadow:none!important;outline:1px solid rgba(15,26,31,.08)!important;outline-offset:-1px;

@@ -18,13 +18,13 @@
   color-scheme:dark;
   --n-bg:#050608;--n-bg2:#0A0C12;--n-s1:#10131A;--n-s2:#161A23;--n-s3:#1D2230;
   --n-line:rgba(255,255,255,.08);--n-line2:rgba(255,255,255,.14);
-  --n-t1:#F3F6FC;--n-t2:#9AA6BC;--n-t3:#8793AA;
+  --n-t1:#F3F6FC;--n-t2:#ADB8CD;--n-t3:#9DA9C0;
   --n-ink:#6FA8FF;--n-ink2:#A8CBFF;
   --n-fill-hi:#2A6AF0;--n-fill-lo:#0B55E0;--n-soft:rgba(42,106,240,.18);--n-soft2:rgba(42,106,240,.28);
   --n-off:#232938;--n-up:#34D9A0;--n-up-soft:rgba(52,217,160,.15);--n-down:#FF6B86;--n-down-soft:rgba(255,107,134,.15);--n-gold:#FFB85C;--n-gold-soft:rgba(255,184,92,.16);
   --n-card-fx:none;--n-lift:none;
   --n-dock:rgba(8,10,16,.86);--n-scrim:rgba(0,0,0,.6);
-  --n-glow-a:rgba(42,106,240,.36);--n-glow-b:rgba(42,106,240,.22);--n-curve:rgba(120,176,255,.5);--n-curve:rgba(120,176,255,.55);
+  --n-glow-a:rgba(42,106,240,.36);--n-glow-b:rgba(42,106,240,.22);
   --n-buy:linear-gradient(135deg,#27D49B,#12AB78);--n-buy-ink:#03231A;--n-sell:linear-gradient(135deg,#FF7C8C,#EC5368);--n-sell-ink:#2C0610;
 }
 @L{
@@ -37,7 +37,7 @@
   --n-off:#DADAE2;--n-up:#04785A;--n-up-soft:rgba(4,120,90,.11);--n-down:#C7243B;--n-down-soft:rgba(199,36,59,.10);--n-gold:#B07A00;--n-gold-soft:rgba(224,160,20,.16);
   --n-card-fx:none;--n-lift:none;
   --n-dock:rgba(255,255,255,.9);--n-scrim:rgba(17,17,19,.38);
-  --n-glow-a:rgba(42,106,240,.16);--n-glow-b:rgba(42,106,240,.10);--n-curve:rgba(20,86,214,.22);
+  --n-glow-a:rgba(42,106,240,.16);--n-glow-b:rgba(42,106,240,.10);
   --n-buy:linear-gradient(135deg,#0A8E6B,#04785A);--n-buy-ink:#fff;--n-sell:linear-gradient(135deg,#D7344B,#C7243B);--n-sell-ink:#fff;
 }
 
@@ -82,18 +82,7 @@
 @D,@L,@D body,@L body{background-image:none!important;background-color:var(--n-bg)!important}
 @D body,@L body{color:var(--n-t1)!important}
 @D body #aurora,@L body #aurora{background:var(--n-bg)!important;overflow:hidden;animation:none!important}
-@D body #aurora i,@L body #aurora i{display:none!important}
-@D body #aurora::before,@L body #aurora::before{content:"";position:absolute;inset:-25% -15% auto -15%;height:80%;pointer-events:none;
-  background:radial-gradient(55% 55% at 22% 22%,var(--n-glow-a),transparent 70%),radial-gradient(45% 45% at 82% 12%,var(--n-glow-b),transparent 70%)}
-/* 20.1.1.60 : courbes lumineuses des trois fonds d'écran du propriétaire (graphite, bleu électrique, ardoise) : un trait fin qui lumine sur un trait large, dérive lente par transform seulement */
-@D body #aurora::after,@L body #aurora::after{content:"";position:absolute;inset:-4% -2%;pointer-events:none;background:var(--n-curve);
-  -webkit-mask:url(../assets/brand/flow-curves.svg) center/cover no-repeat;mask:url(../assets/brand/flow-curves.svg) center/cover no-repeat}
-@media (prefers-reduced-motion:no-preference){
-  @D body #aurora::before,@L body #aurora::before{will-change:transform;animation:nDrift 26s ease-in-out infinite alternate}
-  @D body #aurora::after,@L body #aurora::after{will-change:transform;animation:nFlow 38s ease-in-out infinite alternate}
-  html.w-lite #aurora::before,html.w-lite #aurora::after{animation:none!important}
-}
-@keyframes nDrift{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(4%,3%,0) scale(1.08)}}
+/* 20.1.1.76 : le fond en mouvement est dans css/amvora-ribbons.css (.rb-sky) ; les halos et les courbes de 20.1.1.18 / 20.1.1.60 sont retirés */
 ::selection{background:var(--n-soft2)}
 
 /* ---------- 4. barre d'onglets : dock flottant, onglet actif = pastille cobalt ---------- */
@@ -378,4 +367,3 @@
 @P body .fk-pad .fk-key.n-down{scale:1!important;background:#BCBEC6!important}
 @D body .fk-pad .fk-key.n-down{background:#4A4A4F!important}
 
-@keyframes nFlow{from{transform:translate3d(0,-1.6%,0) scale(1)}to{transform:translate3d(0,1.6%,0) scale(1.035)}}

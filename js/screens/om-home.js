@@ -51,6 +51,7 @@ Object.assign(TR.en, {
   'om.feat':'Featured', 'om.open':'Open',
   'om.p.bills':'Pay your bills', 'om.p.billsD':'Mobile, internet and landline', 'om.p.billsC':'Pay a bill',
   'om.p.credit':'Credit transfer', 'om.p.creditD':'Top up an Oman number', 'om.p.creditC':'Top up',
+  'om.p.cash':'Withdraw in rials', 'om.p.cashD':'To your bank in Oman', 'om.p.cashC':'Withdraw',
   'om.p.pay':'Payments', 'om.p.payD':'Bills, mobile money and gift cards', 'om.p.payC':'View',
   'om.p.crypto':'Your crypto space', 'om.p.cryptoD':'Balances, deposit addresses and history, kept apart',
   'om.p.vault':'Crypto vault', 'om.p.vaultD':'Set part of your crypto aside, take it back any time',
@@ -60,6 +61,7 @@ Object.assign(TR.fr, {
   'om.feat':'À la une', 'om.open':'Ouvrir',
   'om.p.bills':'Payez vos factures', 'om.p.billsD':'Mobile, internet et ligne fixe', 'om.p.billsC':'Payer une facture',
   'om.p.credit':'Transfert de crédit', 'om.p.creditD':'Rechargez un numéro d’Oman', 'om.p.creditC':'Recharger',
+  'om.p.cash':'Retirez en rials', 'om.p.cashD':'Vers votre banque à Oman', 'om.p.cashC':'Retirer',
   'om.p.pay':'Paiements', 'om.p.payD':'Factures, mobile money et cartes cadeaux', 'om.p.payC':'Voir',
   'om.p.crypto':'Votre espace crypto', 'om.p.cryptoD':'Soldes, adresses de dépôt et historique, à part',
   'om.p.vault':'Coffre crypto', 'om.p.vaultD':'Mettez de côté une partie de vos cryptos, reprenez-la quand vous voulez',
@@ -69,6 +71,7 @@ Object.assign(TR.ar, {
   'om.feat':'أبرز الخدمات', 'om.open':'افتح',
   'om.p.bills':'ادفع فواتيرك', 'om.p.billsD':'الهاتف والإنترنت والخط الثابت', 'om.p.billsC':'ادفع فاتورة',
   'om.p.credit':'تحويل الرصيد', 'om.p.creditD':'اشحن رقمًا عُمانيًا', 'om.p.creditC':'اشحن',
+  'om.p.cash':'اسحب بالريال العُماني', 'om.p.cashD':'إلى حسابك البنكي في عُمان', 'om.p.cashC':'اسحب',
   'om.p.pay':'المدفوعات', 'om.p.payD':'الفواتير والمحافظ المتنقلة وبطاقات الهدايا', 'om.p.payC':'عرض',
   'om.p.crypto':'مساحتك للعملات الرقمية', 'om.p.cryptoD':'الأرصدة وعناوين الإيداع والسجل، في مساحة مستقلة',
   'om.p.vault':'خزنة العملات الرقمية', 'om.p.vaultD':'ضع جزءًا من عملاتك الرقمية جانبًا واسترجعه متى شئت',
@@ -206,16 +209,21 @@ const OMHome = (() => {
     } else if (typeof SvcHub !== 'undefined') {
       l.push({ k: 'pay', th: 'indigo', go: 'svc', vis: svcLogos(), cta: 'om.p.payC' });
     }
+    /* 20.1.1.76 : symbole officiel du rial. Jamais de photo de billets ici : la Banque centrale d'Oman exige son accord pour toute image de la
+       monnaie dans une publicité (avis du 15/02/2026, article 43 de la loi bancaire, décret royal 2/2025). */
+    l.push({ k: 'cash', th: 'wine', go: 'withdraw-bank', vis: '<i class="om-cash"></i>', cta: 'om.p.cashC' });
     l.push({ k: 'crypto', th: 'ink', go: 'crypto', vis: coin('BTC') + coin('ETH') + coin('USDT'), cta: 'om.open' });
     l.push({ k: 'vault', th: 'lav', go: 'vault', vis: ic('lock'), cta: 'om.open' });
     l.push({ k: 'sec', th: 'white', go: 'settings#sec', vis: ic('shield'), cta: 'om.p.secC' });
     return l;
   }
+  /* fond en mouvement de chaque couleur de carte (js/ui/ribbons.js) */
+  const RB = { indigo: 'blue', ink: 'black', wine: 'maroon' };
   function promos(admin) {
     const l = promoCards(admin);
     return '<div class="om-sh"><h2>' + E(t('om.feat')) + '</h2></div>' +
       '<div class="om-prs" role="list" aria-label="' + E(t('om.feat')) + '">' + l.map((c, i) =>
-        '<button type="button" role="listitem" class="om-pr t-' + c.th + '" data-om-go="' + E(c.go) + '" style="--i:' + i + '">' +
+        '<button type="button" role="listitem" class="om-pr t-' + c.th + '" data-om-go="' + E(c.go) + '" style="--i:' + i + '">' + (RB[c.th] ? Ribbons.html(RB[c.th], true) : '') +
           '<span class="om-pr-tx"><b>' + E(t('om.p.' + c.k)) + '</b><small>' + E(t('om.p.' + c.k + 'D')) + '</small>' +
             '<span class="om-pr-cta">' + E(t(c.cta)) + '<span class="om-pr-ar" aria-hidden="true">' + icon('chev', 14) + '</span></span></span>' +
           '<span class="om-pr-vis" aria-hidden="true">' + c.vis + '</span></button>').join('') + '</div>' +
@@ -239,7 +247,7 @@ const OMHome = (() => {
     /* l'œil vient d'être touché : le solde (ou ses points) apparaît en douceur, une seule fois */
     const rv = Date.now() - (window.__omRevealAt || 0) < 900 ? ' om-rv' : '';
     return '<div class="screen-body om-home">' + mini(hide, unread) +
-      '<section class="om-hero">' +
+      '<section class="om-hero">' + Ribbons.html('blue') +
         '<div class="om-top"><h1 class="om-hello">' + E(tf('om.hello', { n: name })) + '</h1>' +
           '<button type="button" class="om-bell" data-action="notifications" aria-label="' + E(t('px.notifs')) + '">' + icon('bell', 24) + (unread ? '<i class="mq-bell-dot om-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true"></i>' : '') + '</button></div>' +
         '<div class="om-bal"><span class="om-bal-l">' + E(t('om.balance')) + '</span>' +
@@ -381,7 +389,7 @@ const OMHome = (() => {
       cards.forEach(c => io.observe(c));
       const io2 = new IntersectionObserver(es => { P.seen = es[0].isIntersecting; }, { threshold: [.75] });
       io2.observe(strip);
-      P.ios.push(io, io2);
+      P.ios.push(io, io2); const nr = Ribbons.near(strip); if (nr) P.ios.push(nr);
       const own = () => { P.stopped = true; P.touched = Date.now(); };
       ['pointerdown', 'wheel', 'keydown', 'focusin'].forEach(ev => strip.addEventListener(ev, own, { passive: true }));
       if (!reduced() && cards.length > 1 && !P.stopped) P.timer = setInterval(() => {

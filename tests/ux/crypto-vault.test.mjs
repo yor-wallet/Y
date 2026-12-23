@@ -46,6 +46,19 @@ await ok('réponse perdue : la même clé est renvoyée, un seul mouvement', () 
   assert.equal(calls.length, 2); assert.equal(calls[0].p_idempotency_key, calls[1].p_idempotency_key);
   assert.equal(await avail(page, 'USDT'), before - 10);
 }));
+await ok('20.1.1.76 — textes à l’écart des bords, cartes séparées', () => run({}, async page => {
+  await open(page);
+  const r = await page.evaluate(() => { const css = e => getComputedStyle(e), q = s => document.querySelector('#vault ' + s);
+    const cards = [...document.querySelectorAll('#cv-body > section')].map(e => e.getBoundingClientRect());
+    const tx = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+    const seg = [...document.querySelectorAll('.cv-seg button')].map(b => { const t = tx(b), k = b.getBoundingClientRect(); return Math.abs((t.left + t.right) / 2 - (k.left + k.right) / 2); });
+    const mx = q('.cv-max'), mt = tx(mx), mb = mx.getBoundingClientRect();
+    return { sel: parseFloat(css(q('#cv-asset')).paddingInlineStart), amt: parseFloat(css(q('#cv-amount')).paddingInlineStart), gaps: cards.slice(1).map((c, i) => Math.round(c.top - cards[i].bottom)),
+      seg, max: Math.abs((mt.left + mt.right) / 2 - (mb.left + mb.right) / 2), h: [q('#cv-asset'), q('#cv-amount'), mx].map(e => Math.round(e.getBoundingClientRect().height)) }; });
+  assert.ok(r.sel >= 14 && r.amt >= 14, 'texte collé au bord du champ : ' + r.sel + ' / ' + r.amt);
+  assert.ok(r.gaps.every(g => g >= 12), 'cartes collées : ' + r.gaps); assert.ok(r.seg.every(d => d < 1.5), 'onglets non centrés : ' + r.seg.map(x => x.toFixed(1)));
+  assert.ok(r.max < 1.5, '« Max » non centré : ' + r.max.toFixed(1)); assert.ok(r.h.every(h => h >= 44), 'champs trop bas : ' + r.h);
+}));
 await ok('arabe : sens inversé et textes traduits ; aucune ombre ; pas de défilement horizontal à 360 px', () => run({ lang: 'ar', width: 360, height: 740 }, async page => {
   await open(page);
   assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');

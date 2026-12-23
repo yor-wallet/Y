@@ -190,7 +190,7 @@ const OMX = (() => {
         '<span class="am-sp" aria-hidden="true"></span>' + amvLogo(56, 'am-logo', 'tabindex="0" data-nav="account" title="' + escapeHtml(t('px.openProfile')) + '"') +
         '<button type="button" class="am-bell" data-action="notifications" aria-label="' + escapeHtml(t('px.notifs')) + '">' + mqI('bell') + (unread ? '<i class="mq-bell-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true"></i>' : '') + '</button>' +
       '</header>' +
-      '<section class="am-bal mq-card mq-balance"><span class="am-lbl">' + escapeHtml(mqT('total')) + '</span>' +
+      '<section class="am-bal mq-card mq-balance">' + Ribbons.html('black') + '<span class="am-lbl">' + escapeHtml(mqT('total')) + '</span>' +
         '<div class="am-amt"><div class="mq-amt am-amtn"><span class="mq-num" id="omx-total-v" data-omx-total>' + mqBal(totalTxt) + '</span></div>' +
           '<button type="button" class="am-eye mq-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + mqI(hide ? 'eyeOff' : 'eye') + '</button></div>' +
         (pct != null ? '<div class="am-row">' + ( '<span class="am-chip ' + (pct >= 0 ? 'up' : 'down') + '">' + mqI('trend', pct >= 0 ? '' : 'am-flipy') + '<span class="mq-num">' + escapeHtml(omxPct(pct)) + '</span></span>') +
@@ -272,7 +272,7 @@ const OMX = (() => {
     return '<div class="w-assets lt-wallet">' +
       '<div class="w-title lt-title"><button class="w-sq" data-nav="account" aria-label="' + escapeHtml(t('px.openProfile')) + '">' + icon('menu', 22) + '</button>' +
         '<h1>' + escapeHtml(t('lt.walletTab')) + '</h1><span class="lt-mark sm" role="img" aria-label="Amvora"></span></div>' +
-      '<section class="lt-wbal"><div class="lt-wl"><span class="lt-lbl">' + escapeHtml(t('omx.total')) + '</span>' +
+      '<section class="lt-wbal">' + Ribbons.html('black') + '<div class="lt-wl"><span class="lt-lbl">' + escapeHtml(t('omx.total')) + '</span>' +
         /* 19.1.3: the hide-balance button, as on the home screen */
         '<button type="button" class="lt-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + escapeHtml(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + icon(hide ? 'eyeOff' : 'eye', 20) + '</button></div>' +
         '<div class="lt-wv"><b class="ltr" data-omx-total>' + (hide ? '••••••' : balHtml(totalText(tt))) + '</b>' +

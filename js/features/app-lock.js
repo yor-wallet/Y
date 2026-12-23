@@ -144,7 +144,7 @@ const AppLock = (() => {
     css(); close(); setInert(true);
     const w = who(), ini = (w.name || w.email || 'A').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
     ov = document.createElement('div'); ov.className = 'yl yl-lock'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'yl-name');
-    ov.innerHTML = '<i class="yl-liq l1" aria-hidden="true"></i><i class="yl-liq l2" aria-hidden="true"></i><i class="yl-liq l3" aria-hidden="true"></i>' +
+    ov.innerHTML = Ribbons.html('wall') +
       '<div class="yl-top"><span class="yl-sym">' + appSymbol(30) + '</span><b>AMVORA</b></div>' +
       '<form class="yl-glass" id="yl-form" novalidate autocomplete="on">' +
         '<span class="yl-av" aria-hidden="true">' + escapeHtml(ini) + '</span>' +

@@ -155,5 +155,30 @@ const { srv, url } = await serve(); const browser = await launch();
   await ok('aucune erreur dans la page', async () => { assert.deepEqual(logs, []); });
   await ctx.close();
 }
+/* ---------- 6. quel téléphone est faible ? (20.1.1.76) ----------
+   Safari annonce 2 ou 4 cœurs sur TOUS les iPhone (plafond contre l'empreinte numérique) : l'ancienne règle « 4 cœurs ou moins » y coupait
+   toutes les animations. Sur iPhone, c'est la cadence mesurée qui décide : en mode économie d'énergie, iOS passe de lui-même à 30 images / s. */
+{
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; SM-A057F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+  const lite = async o => { const { ctx, page } = await openApp(browser, url, { settle: 500, ...o }); const r = await page.evaluate(() => document.documentElement.classList.contains('w-lite')); await ctx.close(); return r; };
+  await ok('un iPhone garde ses animations, même s\'il annonce 4 ou 2 cœurs ; un Android à 4 cœurs passe en économie, à 8 cœurs non', async () => {
+    assert.equal(await lite({ ua: IPHONE, cores: 4 }), false, 'iPhone 4 cœurs'); assert.equal(await lite({ ua: IPHONE, cores: 2 }), false, 'iPhone 2 cœurs');
+    assert.equal(await lite({ ua: ANDROID, cores: 4 }), true, 'Android 4 cœurs'); assert.equal(await lite({ ua: ANDROID, cores: 8 }), false, 'Android 8 cœurs');
+  });
+  await ok('sans mesure des tâches longues (Safari), la cadence décide : 30 images / s = économie, retour à 60 = animations', async () => {
+    const { ctx, page } = await openApp(browser, url, { ua: IPHONE, cores: 4, settle: 300 });
+    const r = await page.evaluate(async () => {
+      const root = document.documentElement, on = () => root.classList.contains('w-lite'), raf = window.requestAnimationFrame, out = {};
+      const at = hz => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 1000 / hz); };
+      at(60); await Housekeeper.pace(); out.normal = on();
+      at(30); await Housekeeper.pace(); out.eco = on();
+      at(60); await Housekeeper.pace(); out.once = on(); await Housekeeper.pace(); await Housekeeper.pace(); out.back = on();
+      window.requestAnimationFrame = raf; return out;
+    });
+    await ctx.close();
+    assert.deepEqual(r, { normal: false, eco: true, once: true, back: false });
+  });
+}
 await browser.close(); srv.close && srv.close();
 console.log(failed ? '\n' + failed + ' FAILED' : '\nALL PASSED'); process.exit(failed ? 1 : 0);

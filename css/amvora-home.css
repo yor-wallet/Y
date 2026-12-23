@@ -1,8 +1,4 @@
 /* 20.1.1.12 — accueil exactement comme la maquette « verre Amvora » (07/12/2026) + fond de vagues. Clair. */
-html[data-theme="light"] #aurora{background:url(../assets/brand/amvora-waves.svg) center/cover no-repeat}
-html[data-theme="light"] #aurora i,html[data-theme="light"] #aurora::after{display:none!important}
-@media (prefers-reduced-motion:no-preference){html[data-theme="light"] #aurora{animation:amSway 40s ease-in-out infinite alternate}}
-@keyframes amSway{from{background-position:48% 50%}to{background-position:52% 50%}}
 
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #home .am-home{
   --am-raise:6px 6px 14px rgba(150,165,175,.35),-6px -6px 14px #fff;--am-press:inset 4px 4px 10px rgba(150,165,175,.35),inset -4px -4px 10px #fff;--am-sh:0 12px 32px rgba(30,50,60,.10),0 2px 6px rgba(30,50,60,.06);

@@ -100,7 +100,6 @@ html:root:root:root:root:root:root[data-theme="dark"] body .lt-hero .omx-tv{min-
 html:root:root:root:root:root:root[data-theme="dark"] body .lt-cryptos{margin-top:4px}
 
 /* ---------- 02 Connexion · 03 Créer un compte ---------- */
-html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen{background:radial-gradient(120% 60% at 50% -10%,rgba(208,245,29,.14),transparent 60%),#090B09}
 html:root:root:root:root:root:root[data-theme="dark"] body .dyt-nav{display:flex!important;align-items:center;justify-content:space-between;height:44px;min-height:44px;padding:0 20px!important;background:none!important;border:0!important}
 html:root:root:root:root:root:root[data-theme="dark"] body .dyt-iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#151916!important;border:1px solid rgba(245,247,241,.10)!important;color:#F5F7F1;text-decoration:none;cursor:pointer}
 html:root:root:root:root:root:root[data-theme="dark"] body .dyt-logo{height:26px;width:auto;display:block}
@@ -162,7 +161,6 @@ html:root:root:root:root:root:root[data-theme="dark"] body .dyt-terms .dyt-box{m
    ========================================================================================================================== */
 /* --- 02 / 03 connexion, inscription : rythme vertical de la maquette + vagues en bas --- */
 html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen{isolation:isolate}
-html:root:root:root:root:root:root[data-theme="dark"] body :is(#login,#signup).screen::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;z-index:-1;opacity:.75;pointer-events:none;background:url("../assets/brand/dyt-vagues.svg") center 112%/160% auto no-repeat}
 html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-h2{font-size:24px!important;margin:22px 0 4px!important;line-height:1.25}
 html:root:root:root:root:root:root[data-theme="dark"][dir="rtl"] body .dyt-form .dyt-h2{line-height:1.4}
 html:root:root:root:root:root:root[data-theme="dark"] body .dyt-form .dyt-lead{margin:0 0 6px!important;font-size:14px}

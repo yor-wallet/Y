@@ -119,7 +119,6 @@ const AdminHome = (() => {
     const txs = (typeof visibleTransactions === 'function' ? visibleTransactions(Runtime.transactions || []) : (Runtime.transactions || [])).slice(0, 4);
     const rv = Date.now() - (window.__omRevealAt || 0) < 900 ? ' om-rv' : '';
     return '<div class="screen-body om-home ah-home">' +
-      '<div class="ah-amb" aria-hidden="true"></div>' +
       '<header class="ah-hello">' +
         '<button type="button" class="ah-av" data-nav="account" aria-label="' + E(t('ah.me')) + '">' + E(initials(p)) + '</button>' +
         '<div class="ah-hello-t"><small>' + E(t('ah.hello')) + '</small><b>' + E(name) + '</b></div>' +
@@ -127,7 +126,7 @@ const AdminHome = (() => {
         '<button type="button" class="ah-ib" data-action="notifications" aria-label="' + E(t('px.notifs')) + '">' + ic('bell', 20) + (unread ? '<i class="ah-dot" aria-hidden="true"></i>' : '') + '</button>' +
         '<button type="button" class="ah-ib" data-ah-lang aria-haspopup="dialog" aria-label="' + E(t('ah.lang')) + '">' + ic('globe', 20) + '</button>' +
       '</header>' +
-      '<section class="ah-bal" aria-label="' + E(t('ah.balance')) + '"><span class="ah-wm" aria-hidden="true"></span>' +
+      '<section class="ah-bal" aria-label="' + E(t('ah.balance')) + '">' + Ribbons.html('blue') + '<span class="ah-wm" aria-hidden="true"></span>' +
         '<div class="ah-bal-h"><span>' + E(t('ah.balance')) + '</span>' +
           '<button type="button" class="ah-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + E(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + ic(hide ? 'eyeoff' : 'eye', 18) + '</button></div>' +
         '<div class="ah-bal-v' + rv + '" data-om-bal>' + (hide ? '<span class="ah-amt ah-dots">••••••</span>' : '<span class="ah-amt">' + E(num3(omrAvail())) + '</span>') +

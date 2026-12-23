@@ -203,7 +203,7 @@
 @P #home .om-mini{position:sticky;top:0;z-index:6;height:0}
 @P #home .om-mini-bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;box-sizing:border-box;
   height:calc(env(safe-area-inset-top,0px) + 54px);padding-top:env(safe-area-inset-top,0px);padding-inline:18px 10px;
-  background:#2711D2;border-bottom:1px solid rgba(255,255,255,.14);color:#fff;
+  background:#0A3DBE;border-bottom:1px solid rgba(255,255,255,.14);color:#fff;
   visibility:hidden;opacity:0;translate:0 -100%;transition:translate .34s cubic-bezier(.32,.72,0,1),opacity .2s ease,visibility 0s linear .34s}
 @P #home .om-mini.on .om-mini-bar{visibility:visible;opacity:1;translate:0 0;transition:translate .34s cubic-bezier(.32,.72,0,1),opacity .2s ease,visibility 0s}
 @P #home .om-mini-sym{display:grid;place-items:center;flex:none;width:26px;height:26px}
@@ -361,27 +361,18 @@
 @P body .yl.yl-lock{background:var(--n-bg)!important;background-image:none!important;color:var(--n-t1);justify-content:center;gap:0;overflow:hidden;font-family:var(--om-f);padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
 @D body .yl.yl-lock{background:#000!important}
 @P body .yl.yl-lock::before,@P body .yl.yl-lock::after{display:none!important}
-.yl-lock .yl-liq{position:absolute;z-index:-1;pointer-events:none;width:340px;height:340px;border-radius:42% 58% 63% 37% / 41% 44% 56% 59%;opacity:.9;will-change:transform,border-radius}
-.yl-lock .yl-liq.l1{left:-120px;top:4%;background:radial-gradient(closest-side,#2A6AF0 0%,#5B6BFF 55%,rgba(79,107,255,0) 100%)}
-.yl-lock .yl-liq.l2{right:-140px;top:34%;width:300px;height:300px;background:radial-gradient(closest-side,#2A6AF0 0%,#22B5E6 55%,rgba(34,181,230,0) 100%)}
-.yl-lock .yl-liq.l3{left:12%;bottom:-150px;width:320px;height:320px;background:radial-gradient(closest-side,#9A5BFF 0%,#C057D8 55%,rgba(42,106,240,0) 100%);opacity:.75}
-[data-theme="light"] .yl-lock .yl-liq{opacity:.55}
 @media (prefers-reduced-motion:no-preference){
-  .yl-lock .yl-liq.l1{animation:ylLiq 16s ease-in-out infinite alternate}
-  .yl-lock .yl-liq.l2{animation:ylLiq 19s ease-in-out -6s infinite alternate-reverse}
-  .yl-lock .yl-liq.l3{animation:ylLiq 22s ease-in-out -11s infinite alternate}
   .yl-lock .yl-top,.yl-lock .yl-glass,.yl-lock .yl-out{opacity:0;transform:translateY(14px) scale(.985);transition:opacity .5s ease,transform .7s cubic-bezier(.2,1,.3,1)}
   .yl-lock.yl-in .yl-top,.yl-lock.yl-in .yl-glass,.yl-lock.yl-in .yl-out{opacity:1;transform:none}
   .yl-lock.yl-in .yl-glass{transition-delay:.06s}.yl-lock.yl-in .yl-out{transition-delay:.14s}
   .yl-lock.yl-done{transition:opacity .36s ease,transform .36s ease;opacity:0;transform:scale(1.04)}
   .yl-lock.yl-bad .yl-field{animation:mShake 360ms cubic-bezier(.3,.9,.4,1)}
 }
-@keyframes ylLiq{0%{transform:translate(0,0) rotate(0);border-radius:42% 58% 63% 37% / 41% 44% 56% 59%}50%{transform:translate(40px,30px) rotate(40deg);border-radius:61% 39% 45% 55% / 58% 62% 38% 42%}100%{transform:translate(-20px,60px) rotate(80deg);border-radius:38% 62% 56% 44% / 49% 37% 63% 51%}}
 .yl-lock .yl-top{display:flex;align-items:center;gap:9px;margin:0 0 22px;color:var(--n-t1)}
 .yl-lock .yl-top b{font-size:15px;font-weight:700;letter-spacing:.22em}
 @P body .yl.yl-lock .yl-glass{-webkit-backdrop-filter:blur(30px) saturate(1.6)!important;backdrop-filter:blur(30px) saturate(1.6)!important}
 .yl-lock .yl-glass{position:relative;width:100%;max-width:380px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 20px 20px;border-radius:30px;
-  background:color-mix(in srgb,var(--n-s1) 58%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border:1px solid color-mix(in srgb,var(--n-t1) 12%,transparent);box-shadow:none}
+  background:color-mix(in srgb,var(--n-s1) 84%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border:1px solid color-mix(in srgb,var(--n-t1) 12%,transparent);box-shadow:none}
 .yl-lock .yl-av{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;font-size:22px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2A6AF0,#2A6AF0);margin:0 0 14px}
 .yl-lock .yl-hi{margin:0;font-size:14px;font-weight:600;color:var(--n-t2);letter-spacing:.02em}
 .yl-lock .yl-name{margin:4px 0 2px;font-size:26px;line-height:32px;font-weight:800;letter-spacing:-.02em;color:var(--n-t1);max-width:100%;overflow-wrap:anywhere}

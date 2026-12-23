@@ -1,10 +1,10 @@
 /* 20.1.1.43 — « PAYER UNE FACTURE » à l'identique de la maquette du propriétaire (zip « AMVORA — nouvelle interface », 18/12/2026 :
    fr/ar-03 saisie, 05 montant trouvé, 06 facture payée + SMS). Mesures relevées sur les captures (1170 px = 390 pt, ÷ 3), jetons --n-*
    de css/amvora-26.css. À plat (consigne du 09/12/2026 : aucune ombre, aucune lueur ; tests/ux/flat.test.mjs). Écran : js/screens/admin-bills.js. */
-@P :is(#admin-bills,#topup,#topup-done){--bl-grad:linear-gradient(135deg,#2A6AF0 0%,#4F6BFF 55%,#3D9BFF 100%);--bl-card:var(--n-s1);--bl-raise:var(--n-s2);--bl-link:#9A7BFF;--bl-ok:#34D39A;
+@P :is(#admin-bills,#topup,#topup-done){--bl-grad:linear-gradient(135deg,#2A6AF0 0%,#4F6BFF 55%,#3D9BFF 100%);--bl-card:var(--n-s1);--bl-raise:var(--n-s2);--bl-link:var(--n-ink);--bl-ok:#34D39A;
   --bl-f:'Amvora Display',var(--ap-sans,-apple-system,'Inter',sans-serif)}
 @P[dir="rtl"] :is(#admin-bills,#topup,#topup-done){--bl-f:var(--om-f)}
-@P[data-theme="light"] :is(#admin-bills,#topup,#topup-done){--bl-link:var(--n-ink);--bl-ok:#0E9F6E}
+@P[data-theme="light"] :is(#admin-bills,#topup,#topup-done){--bl-ok:#0E9F6E}
 @P :is(#admin-bills,#topup,#topup-done) .screen-body.bl-page{display:flex!important;flex-direction:column!important;gap:16px!important;padding:6px 18px calc(118px + env(safe-area-inset-bottom,0px))!important}
 @P :is(#admin-bills,#topup,#topup-done) .screen-body.bl-page > *{flex-shrink:0;margin:0!important}
 @P :is(#admin-bills,#topup,#topup-done) .bl-card{background:var(--bl-card)!important;border:1px solid var(--n-line)!important;border-radius:22px!important;padding:17px!important;box-shadow:none!important;color:var(--n-t1)}
@@ -172,7 +172,7 @@
 @P #topup .tp-av.g0{background:linear-gradient(135deg,#FF7A59,#FF4F7B)}
 @P #topup .tp-av.g1{background:linear-gradient(135deg,#2FD6A0,#2B8CF5)}
 @P #topup .tp-av.g2{background:linear-gradient(135deg,#FFB45C,#FF6F61)}
-@P #topup .tp-av.g3{background:linear-gradient(135deg,#9A7BFF,#5B6BFF)}
+@P #topup .tp-av.g3{background:linear-gradient(135deg,#0A3DBE,#2A6AF0)}
 @P #topup .tp-av.g4{background:linear-gradient(135deg,#5BC8FF,#4F6BFF)}
 @P #topup .tp-av .tp-lg{position:absolute;right:-5px;bottom:-5px;width:22px!important;height:22px!important;border-radius:8px!important}
 @P #topup .tp-ops3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}

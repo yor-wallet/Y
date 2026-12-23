@@ -63,10 +63,14 @@ export async function openApp(browser, base, opts = {}){
   const ctx = await browser.newContext({
     viewport: { width: opts.width || 390, height: opts.height || 844 }, deviceScaleFactor: opts.scale || 1,
     reducedMotion: opts.reduced ? 'reduce' : 'no-preference', colorScheme: opts.scheme || 'light', locale: opts.lang === 'fr' ? 'fr-FR' : opts.lang === 'ar' ? 'ar-OM' : 'en-US',
-    serviceWorkers: 'block', hasTouch: !!opts.touch, isMobile: !!opts.touch
+    serviceWorkers: 'block', ...(opts.ua ? { userAgent: opts.ua } : {}), hasTouch: !!opts.touch, isMobile: !!opts.touch
   });
   const page = await ctx.newPage();
   const logs = []; page.on('pageerror', e => logs.push('PAGEERROR ' + e.message)); page.on('console', m => { if (m.type() === 'error') logs.push('console.error ' + m.text()); });
+  /* 20.1.1.76 — nombre de cœurs annoncé par l'appareil : la machine d'essai en a souvent 4, ce qui mettait toute l'application en mode économie
+     (html.w-lite) dans chaque essai. opts.cores (ou UX_CORES pour une série entière) simule le téléphone. */
+  const cores = Number(opts.cores || process.env.UX_CORES || 0);
+  if (cores) await page.addInitScript(n => { Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => n, configurable: true }); }, cores);
   await page.addInitScript(() => { document.addEventListener('securitypolicyviolation', e => console.error('CSP violation: ' + e.violatedDirective + ' ' + e.blockedURI)); });
   await page.route('**/*', route => {
     let u = route.request().url();
