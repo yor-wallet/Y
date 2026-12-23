@@ -31,7 +31,7 @@ const R = (() => {
     'spot':'home', 'trade-review':'exchange', 'trade-done':'home',
     'send-internal':'wallet', 'send-internal-review':'send-internal', 'send-internal-done':'wallet',
     'topup':'home', 'topup-done':'home', 'admin-transfer':'home', 'admin-transfer-pick':'admin-transfer', 'admin-transfer-done':'home', 'transfers':'home', 'admin-bills':'home', 'svc':'home', 'vault':'wallet', 'svc-form':'svc',
-    'withdraw':'home', 'withdraw-bank':'withdraw', 'withdraw-crypto':'withdraw', 'withdraw-confirm':'withdraw', 'withdraw-track':'withdraw', 'verify':'account'
+    'withdraw':'home', 'withdraw-bank':'withdraw', 'withdraw-crypto':'withdraw', 'withdraw-confirm':'withdraw', 'withdraw-track':'withdraw', 'verify':'account', 'accounts':'account', 'beneficiaries':'account', 'tx-detail':'history'
   };
   /* 14.0.0 — money transfers are retired from the app (their history and receipts stay readable). An old link, a saved screen or a
      shortcut to a transfer screen lands on the home screen; the server functions are not changed by this. */
@@ -42,7 +42,7 @@ const R = (() => {
   const LEGACY_TRADE_RE = /^crypto-(buy|sell|swap)(-amount|-to)?$/;
   const NAV_KEYS = {
     'home':'home','services':'services','chain':'services','history':'history','country-select':'country-select','service-select':'country-select','identifier-input':'country-select','tx-amount':'country-select','tx-review':'country-select','profile':'account','settings':'account','account':'account','admin-user':'account','dy-control':'account','payouts':'account','banks':'services','banks-add':'services','privacy':'settings','help':'settings','about':'settings',
-    'notifications':'notifications','crypto':'crypto','crypto-market':'crypto-market','crypto-networks':'crypto-market','crypto-spot':'crypto-market',
+    'accounts':'account','beneficiaries':'account','tx-detail':'history','notifications':'notifications','crypto':'crypto','crypto-market':'crypto-market','crypto-networks':'crypto-market','crypto-spot':'crypto-market',
     'crypto-buy':'crypto','crypto-buy-amount':'crypto','crypto-sell':'crypto','crypto-sell-amount':'crypto',
     'crypto-swap':'crypto','crypto-swap-to':'crypto','crypto-swap-amount':'crypto',
     'crypto-send':'crypto','crypto-send-network':'crypto','crypto-send-address':'crypto','crypto-send-amount':'crypto',

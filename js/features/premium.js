@@ -306,7 +306,7 @@ const PxSearch = (() => {
         if (el.hasAttribute('data-pxs-close')) return;
         if (el.hasAttribute('data-pxs-nav')){ const n = el.getAttribute('data-pxs-nav'); if (n === 'px:pin') Premium.changePin(); else R.go(n); return; }
         if (el.hasAttribute('data-pxs-phone')){ Premium.sendTo(el.getAttribute('data-pxs-phone'), el.getAttribute('data-pxs-name')); return; }
-        openTxReceipt(el.getAttribute('data-tx'));
+        TxDetail.open(el.getAttribute('data-tx'));
       });
     })();
   }

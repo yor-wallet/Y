@@ -28,7 +28,7 @@ html:root:root:root:root[data-theme="light"]{--m-press-bg:rgba(50,50,40,.08)}
 
 /* ---------- 2. screens ---------- */
 /* push / pop slide horizontally now: both screens are opaque while they move (they were transparent: the old one showed through) */
-html:root:root:root:root body .screen:is(.ios-entering,.ios-leaving){background:var(--lt-bg,#090909)!important}
+html:root:root:root:root body .screen:is(.ios-entering,.ios-leaving){background:var(--n-bg,var(--lt-bg,#090909))!important}
 /* the screen being left stays visible while it moves — as a normal declaration: an « !important » opacity (ui.css until 16.0.0) beats
    every animation, so the old tab never faded and the new one was only painted over it (both visible at once) */
 html:root:root:root:root body .screen.ios-leaving{opacity:1}

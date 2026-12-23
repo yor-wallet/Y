@@ -2,14 +2,14 @@
    20.1.1.40 (maquette « nouvelle interface » du 18/12/2026) : symbole en dégradé bleu, AMVORA en grandes lettres espacées, sans anneau. 20.1.1.76 : fond noir et rubans en mouvement (.rb-black) à la place du halo violet ; ils arrivent en fondu, le premier dessin est donc le même noir que l'image de lancement d'iOS. Avant : plein écran indigo, le symbole du logo en BLANC se lève dans
    un anneau qui s'ouvre, puis le nom AMVORA arrive lettre par lettre. Plus de proverbe ni de filet (« tout commentaire dans les pages d'ouverture
    est supprimé »). Aucune ombre. Mouvement réduit : tout est immobile, dans son état final. */
-html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background-color:#050608!important;background-image:none!important;color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body #splash{background-color:#030a1f!important;background-image:none!important;color:#fff!important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #splash .amsp{position:relative;display:flex;flex-direction:column;align-items:center;gap:26px;padding:0 24px;margin-top:-4vh}
 #splash .amsp-stage{position:relative;display:grid;place-items:center;width:188px;height:188px}
 #splash .amsp-ring{display:none!important}
 #splash .amsp-ring2{inset:-26px;border-color:rgba(255,255,255,.12)}
-@P #splash .amsp-sym .amv-sym-p{background:linear-gradient(165deg,#2A6AF0 0%,#3A78F5 55%,#4D8CFF 100%)!important;animation:none!important}
+@P #splash .amsp-sym .amv-sym-p{background:linear-gradient(165deg,#2F6CF6 0%,#3A78F5 55%,#4D8CFF 100%)!important;animation:none!important}
 @P #splash .amsp-sym .amv-sym-shine{display:none!important}
-#splash .amsp-name{display:flex;gap:.42em;font:800 30px/1 'Sora','Inter',-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:#F3F6FC}
+#splash .amsp-name{display:flex;gap:.42em;font:800 30px/1 'Sora','Inter',-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:#F5F8FF}
 #splash .amsp-name b{display:inline-block;font:inherit}
 @media (prefers-reduced-motion:no-preference){
   #splash .amsp-ring{animation:amspRing .9s cubic-bezier(.2,.9,.25,1) .05s both}

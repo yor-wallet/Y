@@ -12,7 +12,7 @@ const LIME = /208, 245, 29|231, 255, 118|d0f51d/i;
 async function openReceipt(o) {
   const { ctx, page } = await openApp(browser, url, Object.assign({ lang: 'fr', admin: true, width: 390, height: 844 }, o));
   await page.evaluate(() => R.go('history')); await wait(1100);
-  await page.click('#history .tx-row >> nth=0'); await wait(3200);
+  await page.click('#history .tx-row >> nth=0'); await page.click('#tx-detail.active [data-td="receipt"]'); await wait(3200);
   return { ctx, page };
 }
 const read = page => page.evaluate(() => {

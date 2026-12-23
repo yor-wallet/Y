@@ -5,9 +5,9 @@
   --rc-bg:var(--n-bg,#070A13); --rc-surface:var(--n-s1,#0E1426); --rc-surface-2:var(--n-s2,#151D35);
   --rc-text:var(--n-t1,#F4F7FF); --rc-muted:var(--n-t2,#AAB6CF); --rc-faint:var(--n-t3,#7D89A6);
   --rc-line:var(--n-line,rgba(255,255,255,.08)); --rc-line-2:var(--n-line2,rgba(255,255,255,.15));
-  --rc-accent:var(--n-ink,#6FA8FF); --rc-accent-2:var(--n-ink2,#A8CBFF); --rc-on-accent:#fff;
+  --rc-accent:var(--n-ink,#93BEFF); --rc-accent-2:var(--n-ink2,#BAD6FF); --rc-on-accent:#fff;
   --rc-up:var(--n-gain,#2FD8A4); --rc-down:var(--n-loss,#FF5C7A);
-  --rc-grad:linear-gradient(135deg,#2A6AF0 0%,#2A6AF0 55%,#2A6AF0 100%);
+  --rc-grad:linear-gradient(135deg,#2F6CF6 0%,#2F6CF6 55%,#2F6CF6 100%);
   --rc-font:var(--om-f,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif);
   --rc-radius:28px;
 }
@@ -21,7 +21,7 @@
 .dyt-rc .rc-btn{border-radius:18px}
 .dyt-rc .rc-btn.primary{background:var(--rc-grad);color:#fff;border-color:transparent}
 .dyt-rc .rc-pair .swap-ic,.dyt-rc .rc-copy.done{background:var(--rc-grad);color:#fff}
-.dyt-rc .rc-spark{background:#2A6AF0}
-.dyt-rc .rc-spark:nth-child(3n){background:#2A6AF0}
-.dyt-rc .rc-spark:nth-child(3n+1){background:#6FA8FF}
+.dyt-rc .rc-spark{background:#2F6CF6}
+.dyt-rc .rc-spark:nth-child(3n){background:#2F6CF6}
+.dyt-rc .rc-spark:nth-child(3n+1){background:#93BEFF}
 .dyt-rc .rc-shine{display:none!important;background:none}

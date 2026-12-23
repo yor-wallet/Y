@@ -49,7 +49,7 @@
 @L #history .hx .hx-tabs .chip[aria-pressed="true"]{background:#fff!important;outline:1px solid var(--n-line);outline-offset:-1px}
 @D #history .hx .hx-tabs .chip[aria-pressed="true"]{background:var(--n-s3)!important}
 @P #history :is(.hx-seg,.hx-dot).s-bill{background:#E0A014}
-@P #history :is(.hx-seg,.hx-dot).s-top{background:#6FA8FF}
+@P #history :is(.hx-seg,.hx-dot).s-top{background:#93BEFF}
 @D #history :is(.hx-seg,.hx-dot).s-tr{background:#3F7DF5}
 
 /* les quatre actions de la zone crypto en tuiles (maquette) */

@@ -1,5 +1,5 @@
 /* 20.1.1.76 — « intègre ça avec un effet de mouvement en continu, tu peux choisir où mettre » (propriétaire, 23/12/2026) : les fonds « rubans »
-   (voiles et vagues, dessin d'Amvora : tools/make-ribbons.py) dans les couleurs de ses images (bleu, noir, bordeaux, blanc bleuté).
+   (dessin original : tools/make-ribbons.py), en bleu, bleu nuit et blanc bleuté.
    Ce que ce test garde : la bonne couleur à chaque place ; un mouvement continu, lent, sans fin et sans raccord visible ; aucun calcul du
    processeur (transform et opacity seulement, plus de boucle JavaScript) ; pas de saut quand l'écran se redessine ; les textes restent lisibles
    à tout moment du mouvement ; tout s'arrête en mode économie et en mouvement réduit. */
@@ -11,6 +11,8 @@ import { serve, launch, openApp } from './harness.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const { srv, url } = await serve(); const browser = await launch(); let failed = 0;
 const ok = (n, f) => f().then(() => console.log('  ok  ', n), e => { failed++; console.log('  FAIL', n, '\n      ', String(e.message).split('\n').slice(0, 6).join(' | ')); });
+/* fin de la transition d'entrée : pendant le glissement l'écran est plein, et décalé */
+const still = pg => pg.waitForFunction(() => !document.querySelector('.ios-entering,.ios-leaving'), null, { timeout: 8000 });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* [compte, écran, hôte, ton en clair, ton en sombre] */
@@ -19,7 +21,7 @@ const PLACES = [
   ['user', 'home', '#home .om-hero', 'blue', 'blue'],                   /* accueil : solde en rials */
   ['user', 'home', '#home .om-pr.t-indigo', 'blue', 'blue'],
   ['user', 'home', '#home .om-pr.t-ink', 'black', 'black'],
-  ['user', 'home', '#home .om-pr.t-wine', 'maroon', 'maroon'],
+  ['user', 'home', '#home .om-pr.t-wine', 'black', 'black'],
   ['admin', 'home', '#home .ah-bal', 'blue', 'blue'],                   /* accueil de l'administrateur */
   ['user', 'crypto', '#crypto .am-bal', 'black', 'black'],              /* zone crypto : la carte noire */
   ['user', 'wallet', '#wallet .lt-wbal', 'black', 'black'],
@@ -39,7 +41,7 @@ const read = sel => {
     return { name: x.animationName, it: t.iterations === Infinity ? 'inf' : t.iterations, dur: t.duration, state: x.playState, ease: k[0].easing,
       props: [...new Set(k.flatMap(f => Object.keys(f)))].filter(p => !['offset', 'easing', 'composite', 'computedOffset'].includes(p)) }; });
   return { travel, a: url(a.backgroundImage), b: b ? url(b.backgroundImage) : '', an, h: r.height, w: r.width,
-    cover: Math.max(Math.abs(br.left - hr.left), Math.abs(br.top - hr.top), Math.abs(br.right - hr.right), Math.abs(br.bottom - hr.bottom)), hostH: hr.height,
+    cover: Math.max(Math.abs(br.left - hr.left), Math.abs(br.top - hr.top), Math.abs(br.right - hr.right), Math.abs(br.bottom - hr.bottom)), hostH: br.height,
     hidden: box.getAttribute('aria-hidden') === 'true' || !!box.closest('[aria-hidden="true"]'), pe: getComputedStyle(box).pointerEvents };
 };
 /* met tous les rubans à une étape du mouvement : p = part du trajet (0 à 1), g = lumière (0 : image a, 1 : image b) */
@@ -74,13 +76,13 @@ const contrast = (s, list) => bench.evaluate(async ([s, clip, list]) => {
     r.sort((p, q) => p - q); return { t: t.t, col: t.col, need: t.size >= 24 || (t.bold && t.size >= 18.6) ? 3 : 4.5, p3: r[Math.floor(r.length * .03)], min: r[0] }; }).filter(Boolean);
 }, [s.png, s.clip, list]);
 
-await ok('fichiers : huit images nettes (1290 px) et légères (moins de 80 Ko), gardées hors ligne pour le bleu, le noir et le blanc', async () => {
-  for (const c of ['blue', 'black', 'maroon', 'snow']) for (const p of 'ab') { const f = path.join(ROOT, 'assets/ribbons', c + '-' + p + '.webp'); assert.ok(fs.existsSync(f), f + ' manque'); assert.ok(fs.statSync(f).size < 80 * 1024, f + ' trop lourd'); }
+await ok('fichiers : six images nettes (1290 px) et légères (moins de 80 Ko), gardées hors ligne pour le bleu, le noir et le blanc', async () => {
+  for (const c of ['blue', 'black', 'snow']) for (const p of 'ab') { const f = path.join(ROOT, 'assets/ribbons', c + '-' + p + '.webp'); assert.ok(fs.existsSync(f), f + ' manque'); assert.ok(fs.statSync(f).size < 80 * 1024, f + ' trop lourd'); }
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   for (const c of ['blue', 'black', 'snow']) for (const p of 'ab') assert.ok(sw.includes('assets/ribbons/' + c + '-' + p + '.webp'), c + '-' + p + ' absent de la copie hors ligne');
 });
 
-for (const theme of ['light', 'dark']) {
+for (const theme of (process.env.UX_THEME || 'light,dark').split(',')) {
   console.log('\n[' + theme + ']');
   const tone = p => p[theme === 'light' ? 3 : 4];
   const S = {};
@@ -93,7 +95,7 @@ for (const theme of ['light', 'dark']) {
 
   await ok('chaque place a son ruban, de la bonne couleur, sous le contenu et sans gêner le toucher', async () => {
     const bad = [];
-    for (const p of PLACES) { const r = await (await at(p)).evaluate(read, p[2]);
+    for (const p of PLACES) { const pg = await at(p); await still(pg); const r = await pg.evaluate(read, p[2]);
       if (!r) { bad.push(p[2] + ' introuvable'); continue; } if (r.none) { bad.push(p[2] + ' : pas de ruban'); continue; }
       if (r.a !== 'ribbons/' + tone(p) + '-a.webp') bad.push(p[2] + ' : ' + r.a);
       if (r.b && r.b !== 'ribbons/' + tone(p) + '-b.webp') bad.push(p[2] + ' : seconde image ' + r.b);
@@ -106,7 +108,7 @@ for (const theme of ['light', 'dark']) {
 
   await ok('mouvement continu, lent, sans fin, par le compositeur seulement (transform, opacity)', async () => {
     const bad = [];
-    for (const p of PLACES) { const r = await (await at(p)).evaluate(read, p[2]); if (!r || r.none) { bad.push(p[2] + ' : pas de ruban'); continue; }
+    for (const p of PLACES) { const pg = await at(p); await still(pg); const r = await pg.evaluate(read, p[2]); if (!r || r.none) { bad.push(p[2] + ' : pas de ruban'); continue; }
       const run = r.an.find(a => /^rbRun/.test(a.name)); if (!run) { bad.push(p[2] + ' : immobile'); continue; }
       const v = r.travel / (run.dur / 1000); if (v < 6 || v > 26) bad.push(p[2] + ' : ' + v.toFixed(1) + ' px/s');
       if (run.ease !== 'linear') bad.push(p[2] + ' : ' + run.ease);
@@ -129,7 +131,7 @@ for (const theme of ['light', 'dark']) {
   await ok('aucun écran ne cache le fond de la page (surface pleine sur plus de 60 % de la hauteur)', async () => {
     const page = S.user.page, bad = [];
     for (const id of ['home', 'crypto', 'wallet', 'markets', 'history', 'svc', 'settings', 'account', 'notifications', 'vault', 'withdraw-bank', 'deposit']) {
-      await page.evaluate(i => R.go(i, { force: true }), id); await wait(350);
+      await page.evaluate(i => R.go(i, { force: true }), id); await wait(60); await still(page);
       const r = await page.evaluate(() => { const s = document.querySelector('.screen.active'), out = []; if (!s) return out;
         for (const e of [s, ...s.querySelectorAll('*')]) { const b = e.getBoundingClientRect(); if (b.width < innerWidth * .92 || b.height < innerHeight * .6) continue; const m = (getComputedStyle(e).backgroundColor.match(/[\d.]+/g) || []); if ((m.length === 3 ? 1 : +m[3]) > .6) out.push(String(e.id || e.className).slice(0, 40)); } return out; });
       if (r.length) bad.push(id + ' : ' + r); }

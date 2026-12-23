@@ -91,7 +91,7 @@ await ok('plus de panneaux sur l’accueil : un bouton en coin ouvre Factures et
   await ctx.close();
 });
 
-await ok('Activité récente : les 4 dernières opérations réelles, statut du serveur, reçu au toucher, « Tout voir »', async () => {
+await ok('Activité récente : les 4 dernières opérations réelles, statut du serveur, détail au toucher, « Tout voir »', async () => {
   const { ctx, page } = await home();
   const r = await page.evaluate(() => {
     const txs = visibleTransactions(Runtime.transactions || []).slice(0, 4);
@@ -106,7 +106,7 @@ await ok('Activité récente : les 4 dernières opérations réelles, statut du 
     assert.equal(r.rows[i].st, { success: 'Confirmé', pending: 'En cours', failed: 'Refusé' }[x.st], 'statut ' + r.rows[i].st);
   });
   await page.click('#home .ah-list .ah-row');
-  assert.ok(await until(page, () => R.current() === 'receipt'), 'pas de reçu : ' + await cur(page));
+  assert.ok(await until(page, () => R.current() === 'tx-detail'), 'pas de détail : ' + await cur(page));
   await page.evaluate(() => R.go('home', { force: true })); await page.waitForSelector('#home .ah-sh [data-nav="history"]');
   await page.click('#home .ah-sh [data-nav="history"]');
   assert.ok(await until(page, () => R.current() === 'history'), '« Tout voir » : ' + await cur(page));

@@ -12,8 +12,8 @@ const MarketChart = (() => {
     const dark = root.getAttribute('data-theme') !== 'light', k = dark + '|' + (root.getAttribute('data-tone') || '');
     if (!pal || k !== key){
       key = k; const s = getComputedStyle(root), v = (n, d) => s.getPropertyValue(n).trim() || d;
-      pal = { pos: v('--n-up', '#04785A'), neg: v('--n-down', '#C7243B'), ink: v('--n-t3', '#5B6A89'), grid: v('--n-line', 'rgba(15,26,51,.08)'), hair: dark ? 'rgba(243,246,252,.46)' : 'rgba(15,26,51,.42)',
-        tag: dark ? '#05130E' : '#FFFFFF', cross: v('--n-t1', '#0F1A33'), crossInk: v('--n-s1', '#FFFFFF'), surface: v('--n-s1', '#FFFFFF'), ma: ['#D97706', '#7B61FF', v('--n-t2', '#5B6478')] };
+      pal = { pos: v('--n-up', '#056347'), neg: v('--n-down', '#B91C38'), ink: v('--n-t3', '#52628C'), grid: v('--n-line', 'rgba(15,26,51,.08)'), hair: dark ? 'rgba(243,246,252,.46)' : 'rgba(15,26,51,.42)',
+        tag: dark ? '#05130E' : '#FFFFFF', cross: v('--n-t1', '#07143A'), crossInk: v('--n-s1', '#FFFFFF'), surface: v('--n-s1', '#FFFFFF'), ma: ['#D97706', '#7B61FF', v('--n-t2', '#5B6478')] };
     }
     return pal;
   }

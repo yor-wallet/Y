@@ -1,5 +1,5 @@
 /* Icône d'application (20.1.1.19, demande du propriétaire : « j'ai bien dit : rien de l'ancien ») : l'emblème du logo « Solo Leveling » (A en cristal, orbite, étincelle)
-   sur le fond nuit de l'application, généré par brand/make_app_icon.py. Vérifie : manifeste (192 et 512 « any », 512 maskable, couleurs #050608, id / start_url / scope
+   sur le fond nuit de l'application, généré par brand/make_app_icon.py. Vérifie : manifeste (192 et 512 « any », 512 maskable, couleurs #030a1f, id / start_url / scope
    inchangés), vrais PNG aux bonnes tailles, favicon.ico à trois tailles, PIXELS (fond nuit, A blanc, cobalt présent ; ni lime, ni rouge, ni fond blanc, ni octet du kit DYT),
    balises des pages, précache du service worker, couches Android, 24 écrans de démarrage iPhone (nuit + halo + logo), icône de la vitrine, ancien nom dyt-icone-192.png
    (gabarit de confirmation Supabase) = même image. */
@@ -14,13 +14,13 @@ const py = (code, ...args) => child_process.execFileSync('python3', ['-I', '-W',
 const pngSize = f => { const b = fs.readFileSync(f); return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); };
 
 ok('identifiants PWA conservés (id, start_url, scope)', () => { assert.equal(m.id, './'); assert.equal(m.start_url, './'); assert.equal(m.scope, './'); });
-ok('« any » et « maskable » déclarés séparément, jamais « any maskable » ; couleurs du manifeste = fond nuit #050608', () => {
+ok('« any » et « maskable » déclarés séparément, jamais « any maskable » ; couleurs du manifeste = fond nuit #030a1f', () => {
   assert.ok(m.icons.every(i => !/any maskable|maskable any/.test(i.purpose || '')));
   for (const s of ['192x192', '512x512']) assert.ok(m.icons.find(i => i.sizes === s && i.purpose === 'any'), 'any ' + s);
   assert.ok(m.icons.find(i => i.sizes === '512x512' && i.purpose === 'maskable'), 'maskable 512');
   assert.ok(!m.icons.some(i => i.type === 'image/svg+xml'), 'plus d’icône SVG dans le manifeste');
   assert.deepEqual(m.icons.map(i => i.src), ['assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png']);
-  assert.equal(m.background_color, '#050608'); assert.equal(m.theme_color, '#050608');
+  assert.equal(m.background_color, '#030a1f'); assert.equal(m.theme_color, '#030a1f');
 });
 ok('tous les fichiers du manifeste existent et les PNG ont la taille annoncée', () => {
   for (const i of m.icons) { assert.ok(fs.existsSync(i.src), i.src); assert.equal(pngSize(i.src), i.sizes, i.src); }
@@ -69,7 +69,7 @@ ok('pages : favicon (ico, 32, 16) et apple-touch 180 px sur l’accueil, la vitr
     const h = fs.readFileSync(f, 'utf8'); assert.match(h, /apple-touch-icon" sizes="180x180"[^>]*apple-touch-icon-180\.png/, f); assert.match(h, /favicon\.ico" sizes="any"/, f); assert.doesNotMatch(h, /dyt-app-|rel="icon" type="image\/svg\+xml"/, f);
   }
   for (const f of ['index.src.html', 'welcome/index.html', 'admin-action.html']) assert.match(fs.readFileSync(f, 'utf8'), /sizes="32x32"[^>]*favicon-32\.png/, f);
-  assert.match(fs.readFileSync('index.src.html', 'utf8'), /name="theme-color" content="#050608"/);
+  assert.match(fs.readFileSync('index.src.html', 'utf8'), /name="theme-color" content="#030a1f"/);
 });
 ok('service worker : fichiers de l’icône précachés, plus d’« Orbite Y »', () => {
   const s = fs.readFileSync('sw.js', 'utf8'); for (const f of ['icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon-180.png', 'favicon-16.png', 'favicon-32.png', 'favicon-48.png']) assert.ok(s.includes('assets/icons/' + f), f);

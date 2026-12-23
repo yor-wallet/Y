@@ -8,7 +8,7 @@
    (--accent, --lt-*, --om-*, --w-*, --ios-*…) sont redéfinies ici ; les composants sont redessinés par-dessus.
    (section 19 : la présentation des visiteurs /welcome a sa propre feuille, welcome/site.css)
    Macros du build (tools/build.mjs) : @P = poids de 3 identifiants, @D = thème sombre, @L = thème clair.
-   Palette : indigo électrique OMPay (#1456D6, mesuré sur les captures App Store officielles, 20.1.1.34) ; menthe pour les gains ; rouge corail pour les pertes ; or pour les étoiles.
+   Palette : indigo électrique OMPay (#1148D8, mesuré sur les captures App Store officielles, 20.1.1.34) ; menthe pour les gains ; rouge corail pour les pertes ; or pour les étoiles.
    2D à plat : --n-card-fx / --n-lift restent 'none' (aucune ombre portée, aucun relief) — voir tests/ux/flat.test.mjs.
    Contrastes : texte ≥ 4,5:1 sur sa surface (tests/ux/accent.test.mjs), étiquettes blanches sur le dégradé indigo ≥ 5:1.
    ========================================================================================================================== */
@@ -16,29 +16,29 @@
 /* ---------- 1. jetons ---------- */
 @D{
   color-scheme:dark;
-  --n-bg:#050608;--n-bg2:#0A0C12;--n-s1:#10131A;--n-s2:#161A23;--n-s3:#1D2230;
-  --n-line:rgba(255,255,255,.08);--n-line2:rgba(255,255,255,.14);
-  --n-t1:#F3F6FC;--n-t2:#ADB8CD;--n-t3:#9DA9C0;
-  --n-ink:#6FA8FF;--n-ink2:#A8CBFF;
-  --n-fill-hi:#2A6AF0;--n-fill-lo:#0B55E0;--n-soft:rgba(42,106,240,.18);--n-soft2:rgba(42,106,240,.28);
-  --n-off:#232938;--n-up:#34D9A0;--n-up-soft:rgba(52,217,160,.15);--n-down:#FF6B86;--n-down-soft:rgba(255,107,134,.15);--n-gold:#FFB85C;--n-gold-soft:rgba(255,184,92,.16);
+  --n-bg:#030A1F;--n-bg2:#06133A;--n-s1:#0C1B45;--n-s2:#142757;--n-s3:#1C3269;
+  --n-line:rgba(163,192,255,.17);--n-line2:rgba(163,192,255,.26);
+  --n-t1:#F5F8FF;--n-t2:#BAC8E8;--n-t3:#98A9D0;
+  --n-ink:#93BEFF;--n-ink2:#BAD6FF;
+  --n-fill-hi:#2F6CF6;--n-fill-lo:#1243D6;--n-soft:rgba(47,108,246,.22);--n-soft2:rgba(47,108,246,.32);
+  --n-off:#243A70;--n-up:#4AD9A6;--n-up-soft:rgba(74,217,166,.15);--n-down:#FF909E;--n-down-soft:rgba(255,144,158,.15);--n-gold:#FFC772;--n-gold-soft:rgba(255,199,114,.16);
   --n-card-fx:none;--n-lift:none;
-  --n-dock:rgba(8,10,16,.86);--n-scrim:rgba(0,0,0,.6);
-  --n-glow-a:rgba(42,106,240,.36);--n-glow-b:rgba(42,106,240,.22);
-  --n-buy:linear-gradient(135deg,#27D49B,#12AB78);--n-buy-ink:#03231A;--n-sell:linear-gradient(135deg,#FF7C8C,#EC5368);--n-sell-ink:#2C0610;
+  --n-dock:rgba(6,19,58,.88);--n-scrim:rgba(1,5,18,.66);
+  --n-glow-a:rgba(47,108,246,.36);--n-glow-b:rgba(47,108,246,.22);
+  --n-buy:linear-gradient(135deg,#4AD9A6,#1FAE7E);--n-buy-ink:#03231A;--n-sell:linear-gradient(135deg,#FF7C8C,#EC5368);--n-sell-ink:#2C0610;
 }
 @L{
   color-scheme:light;
-  --n-bg:#EDF2FC;--n-bg2:#E0E9F9;--n-s1:#FFFFFF;--n-s2:#F2F5FB;--n-s3:#E7ECF6;
-  --n-line:rgba(15,26,51,.08);--n-line2:rgba(15,26,51,.14);
-  --n-t1:#0F1A33;--n-t2:#4C5B7A;--n-t3:#5B6A89;
-  --n-ink:#1456D6;--n-ink2:#0B3FA8;
-  --n-fill-hi:#2A6AF0;--n-fill-lo:#0B55E0;--n-soft:rgba(20,86,214,.10);--n-soft2:rgba(20,86,214,.17);
-  --n-off:#DADAE2;--n-up:#04785A;--n-up-soft:rgba(4,120,90,.11);--n-down:#C7243B;--n-down-soft:rgba(199,36,59,.10);--n-gold:#B07A00;--n-gold-soft:rgba(224,160,20,.16);
+  --n-bg:#E6EEFC;--n-bg2:#D8E4FA;--n-s1:#FFFFFF;--n-s2:#EEF3FD;--n-s3:#E0E9FA;
+  --n-line:rgba(20,52,130,.13);--n-line2:rgba(20,52,130,.2);
+  --n-t1:#07143A;--n-t2:#3B4B76;--n-t3:#52628C;
+  --n-ink:#1148D8;--n-ink2:#0A36A8;
+  --n-fill-hi:#2F6CF6;--n-fill-lo:#1243D6;--n-soft:rgba(17,72,216,.10);--n-soft2:rgba(17,72,216,.17);
+  --n-off:#DADAE2;--n-up:#056347;--n-up-soft:rgba(5,99,71,.11);--n-down:#B91C38;--n-down-soft:rgba(185,28,56,.10);--n-gold:#815000;--n-gold-soft:rgba(224,160,20,.16);
   --n-card-fx:none;--n-lift:none;
-  --n-dock:rgba(255,255,255,.9);--n-scrim:rgba(17,17,19,.38);
-  --n-glow-a:rgba(42,106,240,.16);--n-glow-b:rgba(42,106,240,.10);
-  --n-buy:linear-gradient(135deg,#0A8E6B,#04785A);--n-buy-ink:#fff;--n-sell:linear-gradient(135deg,#D7344B,#C7243B);--n-sell-ink:#fff;
+  --n-dock:rgba(255,255,255,.92);--n-scrim:rgba(7,20,58,.42);
+  --n-glow-a:rgba(47,108,246,.16);--n-glow-b:rgba(47,108,246,.10);
+  --n-buy:linear-gradient(135deg,#0A7E5B,#056347);--n-buy-ink:#fff;--n-sell:linear-gradient(135deg,#D02C48,#B91C38);--n-sell-ink:#fff;
 }
 
 /* ---------- 2. toutes les variables historiques pointent maintenant sur les jetons ---------- */
@@ -195,7 +195,7 @@
 @P body #home .am-home .am-bell .mq-bell-dot{position:absolute;top:10px;inset-inline-end:11px;width:9px;height:9px;border-radius:50%}
 /* carte du solde : dégradé cobalt, anneaux d'orbite (rappel du logo) */
 @P body #home .am-home .am-bal,@P body .lt-wbal{position:relative;overflow:hidden;border:0!important;border-radius:28px!important;color:#fff!important;box-shadow:none!important;
-  background:radial-gradient(110% 85% at 108% -25%,rgba(255,255,255,.28),transparent 55%),radial-gradient(80% 70% at -8% 125%,rgba(30,214,166,.40),transparent 60%),linear-gradient(135deg,#0A3FA8 0%,#1456D6 50%,#2A6AF0 100%)!important}
+  background:radial-gradient(110% 85% at 108% -25%,rgba(255,255,255,.28),transparent 55%),radial-gradient(80% 70% at -8% 125%,rgba(30,214,166,.40),transparent 60%),linear-gradient(135deg,#0A3FA8 0%,#1148D8 50%,#2F6CF6 100%)!important}
 @P body #home .am-home .am-bal::before,@P body .lt-wbal::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:repeating-radial-gradient(circle at 104% -6%,transparent 0 34px,rgba(255,255,255,.10) 34px 35px);
   -webkit-mask-image:linear-gradient(200deg,#000 0%,transparent 62%);mask-image:linear-gradient(200deg,#000 0%,transparent 62%)}
@@ -325,14 +325,14 @@
 
 /* diaporama du premier lancement : toujours nuit (jetons sombres posés sur l'élément) */
 @P body .wp{--n-bg:#070A13;--n-s1:#0E1426;--n-s2:#151D35;--n-line:rgba(255,255,255,.08);--n-line2:rgba(255,255,255,.15);--n-t1:#F4F7FF;--n-t2:#AAB6CF;--n-ink:#8FAAFF;color:#F4F7FF;
-  background:radial-gradient(110% 60% at 50% 0%,rgba(74,51,245,.40),transparent 62%),radial-gradient(90% 46% at 85% 100%,rgba(42,106,240,.28),transparent 62%),#070A13!important}
+  background:radial-gradient(110% 60% at 50% 0%,rgba(74,51,245,.40),transparent 62%),radial-gradient(90% 46% at 85% 100%,rgba(47,108,246,.28),transparent 62%),#070A13!important}
 @P body :is(.wp-wavelight,.wp-wave){display:none!important}
 @P body .wp-art :is(img.wp-card,img.wp-head){display:none!important}
 @P body .wp-art::before{content:none!important;display:none!important}
 @P body .wp-art .wp-sym{position:relative!important;z-index:1!important;width:auto!important;height:clamp(116px,calc(var(--art-h,400px) - 128px),270px)!important;aspect-ratio:556/720!important}
 @P body .wp-art-acts .wp-sym{height:clamp(104px,calc(var(--art-h,400px) - 200px),220px)!important}
 @P body .wp-art-2fa .wp-sym{height:clamp(104px,calc(var(--art-h,400px) - 156px),230px)!important}
-@P body .wp-halo{background:radial-gradient(closest-side,rgba(42,106,240,.42),rgba(42,106,240,.16) 58%,transparent)!important}
+@P body .wp-halo{background:radial-gradient(closest-side,rgba(47,108,246,.42),rgba(47,108,246,.16) 58%,transparent)!important}
 @P body .wp-act i{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;box-shadow:none!important}
 @P body .wp-act i svg{color:#fff!important;stroke:#fff!important}
 @P body .wp-act b{color:#F4F7FF!important}

@@ -20,19 +20,19 @@
 @P body .rb-blue,@L body .rb-wall{--rb-c:#0A3DBE;--rb-v:linear-gradient(100deg,rgba(3,16,88,.68) 0%,rgba(3,16,88,.54) 56%,rgba(3,16,88,.26) 100%)}
 @P body .rb-blue>i,@L body .rb-wall>i{background-image:url(../assets/ribbons/blue-a.webp)}
 @P body .rb-blue>i+i,@L body .rb-wall>i+i{background-image:url(../assets/ribbons/blue-b.webp)}
-@P body .rb-black,@D body :is(.rb-wall,.rb-sky){--rb-c:#050608;--rb-v:linear-gradient(100deg,rgba(5,6,8,.72) 0%,rgba(5,6,8,.52) 58%,rgba(5,6,8,.14) 100%)}
+@P body .rb-black,@D body :is(.rb-wall,.rb-sky){--rb-c:#030a1f;--rb-v:linear-gradient(100deg,rgba(3,10,31,.72) 0%,rgba(3,10,31,.52) 58%,rgba(3,10,31,.14) 100%)}
 @P body .rb-black>i,@D body :is(.rb-wall,.rb-sky)>i{background-image:url(../assets/ribbons/black-a.webp)}
 @P body .rb-black>i+i,@D body :is(.rb-wall,.rb-sky)>i+i{background-image:url(../assets/ribbons/black-b.webp)}
-@P body .rb-maroon{--rb-c:#3E0815;--rb-v:linear-gradient(100deg,rgba(34,2,11,.62) 0%,rgba(34,2,11,.4) 60%,rgba(34,2,11,.1) 100%)}
-@P body .rb-maroon>i{background-image:url(../assets/ribbons/maroon-a.webp)}
-@P body .rb-maroon>i+i{background-image:url(../assets/ribbons/maroon-b.webp)}
+@P body .rb-maroon{--rb-c:#06133A;--rb-v:linear-gradient(100deg,rgba(3,10,31,.62) 0%,rgba(3,10,31,.4) 60%,rgba(3,10,31,.1) 100%)}
+@P body .rb-maroon>i{background-image:url(../assets/ribbons/black-a.webp)}
+@P body .rb-maroon>i+i{background-image:url(../assets/ribbons/black-b.webp)}
 @L body .rb-sky{--rb-c:var(--n-bg)}
 @L body .rb-sky>i{background-image:url(../assets/ribbons/snow-a.webp)}
-@D body .rb-sky{--rb-v:rgba(5,6,8,.78)}
+@D body .rb-sky{--rb-v:rgba(3,10,31,.78)}
 /* bandeau de l'accueil : trois boutons en bas, jusqu'au bord droit ; verrou : le nom en haut, le lien en bas */
 @P #home .om-hero>.rb.rb{--rb-v:linear-gradient(0deg,rgba(3,16,88,.5) 0%,rgba(3,16,88,0) 52%),linear-gradient(100deg,rgba(3,16,88,.68) 0%,rgba(3,16,88,.5) 56%,rgba(3,16,88,.26) 100%)}
 @L body .yl-lock>.rb.rb{--rb-v:linear-gradient(180deg,rgba(3,16,88,.28) 0%,rgba(3,16,88,.62) 13%,rgba(3,16,88,.62) 28%,rgba(3,16,88,.1) 38%,rgba(3,16,88,.1) 62%,rgba(3,16,88,.62) 72%,rgba(3,16,88,.62) 88%,rgba(3,16,88,.28) 100%)}
-@D body .yl-lock>.rb.rb{--rb-v:linear-gradient(180deg,rgba(5,6,8,.28) 0%,rgba(5,6,8,.62) 13%,rgba(5,6,8,.62) 28%,rgba(5,6,8,.1) 38%,rgba(5,6,8,.1) 62%,rgba(5,6,8,.62) 72%,rgba(5,6,8,.62) 88%,rgba(5,6,8,.28) 100%)}
+@D body .yl-lock>.rb.rb{--rb-v:linear-gradient(180deg,rgba(3,10,31,.28) 0%,rgba(3,10,31,.62) 13%,rgba(3,10,31,.62) 28%,rgba(3,10,31,.1) 38%,rgba(3,10,31,.1) 62%,rgba(3,10,31,.62) 72%,rgba(3,10,31,.62) 88%,rgba(3,10,31,.28) 100%)}
 /* le calque fait la hauteur de l'hôte + un motif, pas deux motifs (mémoire du téléphone, premier dessin plus rapide) ; --rb-t = hauteur du motif, en
    pixels entiers là où c'est possible : les deux motifs se dessinent alors à l'identique, la boucle est exacte */
 @supports (width:1cqw){
@@ -63,16 +63,16 @@
 @P #home .ah-bal .ah-bal-h > span{color:rgba(255,255,255,.94)!important}
 /* zone crypto : la carte noire */
 @P #home .am-home .am-top{margin:0 0 12px!important}
-@P body :is(#home .am-home .am-bal.am-bal,.lt-wbal.lt-wbal){background:linear-gradient(135deg,#0B0D12 0%,#050608 100%)!important}
+@P body :is(#home .am-home .am-bal.am-bal,.lt-wbal.lt-wbal){background:linear-gradient(135deg,#0C1B45 0%,#030a1f 100%)!important}
 @P body :is(#home .am-home .am-bal,.lt-wbal)::before{display:none}
 @D body :is(#home .am-home .am-bal.am-bal,.lt-wbal.lt-wbal){border:1px solid rgba(255,255,255,.1)!important}
 /* « À la une » */
 @P #home .om-pr:is(.t-indigo,.t-ink,.t-wine){border:0!important;color:#fff!important}
 @P #home .om-pr:is(.t-indigo,.t-ink,.t-wine)::before{display:none}
 @P #home .om-pr.t-indigo{background:#0A3DBE!important}
-@P #home .om-pr.t-ink{background:#050608!important}
-@P #home .om-pr.t-wine{background:#3E0815!important}
-@P #home .om-pr.t-wine .om-pr-cta{color:#6A0F22}
+@P #home .om-pr.t-ink{background:#030a1f!important}
+@P #home .om-pr.t-wine{background:#06133A!important}
+@P #home .om-pr.t-wine .om-pr-cta{color:#1148D8}
 /* verrou : la photo du fond d'écran, la carte de verre par-dessus */
 @P body .yl.yl-lock{isolation:isolate}
 @P body .yl.yl-lock .yl-top,@P body .yl.yl-lock .yl-out{color:#fff}
@@ -81,7 +81,7 @@
 /* le rial : symbole officiel de la Banque centrale, blanc, posé sur le bordeaux */
 @P #home .om-cash{position:absolute;inset:0;display:block;background:#fff;-webkit-mask:url("../assets/brand/omr-symbol.svg") center/100% auto no-repeat;mask:url("../assets/brand/omr-symbol.svg") center/100% auto no-repeat}
 /* bouton sombre posé sur la carte noire : tranche claire, jamais le bleu du bouton principal */
-@P body #wallet.screen:not(#_).screen.screen .lt-wbal .lt-two .btn:last-child{background:#23262E!important;border:0!important;box-shadow:0 3px 0 #000,0 0 0 1px rgba(255,255,255,.14)!important}
+@P body #wallet.screen:not(#_).screen.screen .lt-wbal .lt-two .btn:last-child{background:#1C3269!important;border:0!important;box-shadow:0 3px 0 #000,0 0 0 1px rgba(255,255,255,.14)!important}
 @P body #wallet.screen:not(#_).screen.screen .lt-wbal .lt-two .btn:last-child:active{box-shadow:0 1px 0 #000,0 0 0 1px rgba(255,255,255,.14)!important}
 @P body #wallet.screen:not(#_).screen.screen .lt-wbal .lt-two .btn:first-child:not(:disabled){box-shadow:0 4px 0 #9FB4DC!important}
 @P body #wallet.screen:not(#_).screen.screen .lt-wbal .lt-two .btn:first-child:not(:disabled):active{box-shadow:0 1px 0 #9FB4DC!important}

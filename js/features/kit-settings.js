@@ -59,7 +59,7 @@ const KitSettings = (() => {
     const quick = isAdmin ? [['admin-transfer', 'send', 'qTr'], ['topup', 'mobile', 'qTop'], ['admin-bills', 'doc', 'qBill'], ['payouts', 'bank', 'qPay']] : [['deposit', 'download', 'qDep'], ['withdraw', 'withdraw', 'qWd'], ['send-internal', 'send', 'qSend'], ['svc', 'apps', 'qSvc']];
     return '<div class="mn-quick">' + quick.map((x, i) => q(x[0], x[1], x[2], i)).join('') + '</div>' +
       (isAdmin ? grp(k('mAdmin'), row('purple', 'shield', k('admin'), { nav: 'dy-control' })) : '') +
-      grp(k('mMoney'), row('blue', 'wallet', k('mWallet'), { nav: 'wallet' }) + row('green', 'swap', k('mSwap'), { nav: 'exchange' }) + row('orange', 'vault', k('mVault'), { nav: 'vault' }) +
+      grp(k('mMoney'), row('blue', 'banknote', t('cp.t'), { nav: 'accounts' }) + row('teal', 'user', t('bn.t'), { nav: 'beneficiaries' }) + row('blue', 'wallet', k('mWallet'), { nav: 'wallet' }) + row('green', 'swap', k('mSwap'), { nav: 'exchange' }) + row('orange', 'vault', k('mVault'), { nav: 'vault' }) +
         (isAdmin ? row('teal', 'download', k('qDep'), { nav: 'deposit' }) + row('red', 'withdraw', k('qWd'), { nav: 'withdraw' }) : '')) +
       grp(k('acc'), row('green', 'shield', k('id'), { nav: 'verify', value: verified ? k('verified') : k('soon') }) + row('red', 'lock', k('sec'), { set: 'set-a-sec' }) + row('red', 'bell', k('notif'), { k: 'notifs' }) + row('gray', 'settings', k('mSet'), { nav: 'settings' })) +
       grp(k('help'), row('gray', 'help', k('hc'), { nav: 'help' }) + row('gray', 'info', k('about'), { nav: 'about', value: CONFIG.APP.version })) +

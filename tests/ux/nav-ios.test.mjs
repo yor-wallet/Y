@@ -32,7 +32,7 @@ await ok('mêmes onglets ; capsule à plat, sans séparateurs ; pastille teinté
   assert.ok(Math.abs(m.ind.cx - m.act.cx) < 2, 'sous l\'onglet actif');
   assert.ok(m.ind.h >= 44 && m.ind.h < m.h, 'hauteur de la pastille : ' + m.ind.h);
   assert.equal(m.act.bg, 'rgba(0, 0, 0, 0)', 'l\'onglet lui-même reste transparent');
-  assert.equal(m.act.color, 'rgb(20, 86, 214)', 'onglet actif à la couleur d\'accent');
+  assert.equal(m.act.color, 'rgb(17, 72, 216)', 'onglet actif à la couleur d\'accent');
   assert.ok(+m.act.lb >= 650);
   await ctx.close();
 });

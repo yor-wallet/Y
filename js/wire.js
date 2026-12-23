@@ -79,7 +79,7 @@ function wire(id){
       else if (a === 'done'){ txReset(); resetCryptoFlow(); resetCardState(); R.go('home'); }
       else if (a === 'mark-notifs'){ await NotificationEngine.markAllRead(); Push.syncBadge(); R.go('notifications', { force:true }); }
       else if (a === 'contact-remove'){ await ContactsEngine.remove(el.getAttribute('data-id')); R.go(R.current(), { force:true }); }
-      else if (a === 'view-tx') await openTxReceipt(el.getAttribute('data-tx'));
+      else if (a === 'view-tx') await TxDetail.open(el.getAttribute('data-tx'));
       /* 12.6.0 — Settings switches: the switch moves AT ONCE, the write follows, a failure puts it back and says so (no full re-render: the screen keeps its scroll position) */
       else if (a === 'settings-toggle-notifs') await settingsSwitch(el, () => Runtime.settings.notifications !== false, async (next) => {
         const uid = UserContext.requireCtx().uid;
@@ -991,7 +991,7 @@ function wire(id){
     });
     /* rows are drawn again after each filter: one delegated listener keeps them all tappable */
     const hl = document.getElementById('history-list');
-    if (hl) hl.addEventListener('click', e => { const row = e.target.closest && e.target.closest('[data-action="view-tx"]'); if (row && !row.onclick) openTxReceipt(row.getAttribute('data-tx')); });   /* rows from the first draw already have their own handler */
+    if (hl) hl.addEventListener('click', e => { const row = e.target.closest && e.target.closest('[data-action="view-tx"]'); if (row && !row.onclick) TxDetail.open(row.getAttribute('data-tx')); });   /* rows from the first draw already have their own handler */
   }
   if (id === 'crypto-market'){
     const search = document.getElementById('crypto-market-search');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#050608">
+<meta name="theme-color" content="#030a1f">
 <meta name="apple-mobile-web-app-title" content="Amvora">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Amvora — send money to a mobile number in Oman and manage your cards. Simple, secure, in English, Français and العربية.">
@@ -71,7 +71,7 @@
   /* 14.8.0 « Noir & Jaune »: dark by default, light only when the saved setting says so (« system » follows the phone) */
   var dk=t==='dark'?true:t==='system'?!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches):false;
   d.setAttribute('data-theme',dk?'dark':'light');d.setAttribute('data-tone',dk?'night':'day');
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#050608':'#EDF2FC');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dk?'#030a1f':'#E6EEFC');
 }catch(e){}})();
 </script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -180,6 +180,7 @@
 <link rel="stylesheet" href="css/amvora-menu.css">
 <link rel="stylesheet" href="css/amvora-brand.css">
 <link rel="stylesheet" href="css/amvora-chart.css">
+<link rel="stylesheet" href="css/amvora-accounts.css">
 <link rel="stylesheet" href="css/amvora-lite.css">
 </head>
 <body>
@@ -292,6 +293,7 @@
 <script src="js/screens/admin-home.js" defer></script>
 <script src="js/features/admin-convert.js" defer></script>
 <script src="js/screens/om-home.js" defer></script>
+<script src="js/screens/accounts.js" defer></script>
 <script src="js/ui/ios-motion.js" defer></script>
 <script src="js/ui/omw.js" defer></script>
 <script src="js/ui/motion.js" defer></script>

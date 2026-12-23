@@ -186,8 +186,10 @@ const OMXSend = (() => {
     });
   }
   /* live: when Amvora confirms or refuses, a notification arrives, the data is reloaded and this screen is redrawn (auth.js onLive) */
+  /* depuis « Bénéficiaires » : l'identifiant est rempli, puis vérifié de nouveau auprès du serveur */
+  function to(yid){ S.f = { to: dispId(yid) }; S.who = null; R.go('send-internal', { force: true }); lookup(true); }
   function start(){ S.f = {}; S.who = null; R.go('send-internal'); }
   R.register({ 'send-internal': renderForm, 'send-internal-review': renderReview, 'send-internal-done': renderDone });
   R.on(info => { try { bind(info); } catch(e){ console.error('[send-internal]', e); } });
-  return { start, toServerId, state: S };
+  return { start, to, toServerId, state: S };
 })();
