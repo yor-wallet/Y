@@ -76,3 +76,10 @@
 /* 20.1.1.77 — écran Services : les logos en forme de signe (PalmPay, Paga, Moniepoint, Airtel, Zelle, MoneyGram) étaient dessinés à 14 px de haut */
 @P body #svc#svc#svc#svc .sv-fam .sv-logo.bm:not(.bm-w):not(.bm-f)>img{padding:7px!important}
 @P body #svc-form#svc-form#svc-form#svc-form .sv-logo.sv-big.bm:not(.bm-w):not(.bm-f)>img{padding:9px!important}
+
+/* la barre d'onglets flotte au-dessus de la page : l'ancien menu « Services » garde la place de finir au-dessus,
+   et un champ amené à l'écran (clavier, lecteur d'écran) s'arrête au-dessus d'elle */
+@media (max-width:1023px){
+  @P body #main:not(.no-nav) .screen{scroll-padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+  @P body #services.screen::after{content:"";display:block;flex:none;height:calc(118px + env(safe-area-inset-bottom,0px))}
+}

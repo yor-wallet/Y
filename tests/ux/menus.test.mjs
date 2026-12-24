@@ -43,11 +43,11 @@ const glyphs = (p, sel) => p.evaluate(s => [...document.querySelectorAll(s)].map
   await ok('aucune icône répétée dans un groupe', async () => {
     for (const id of ['account', 'settings']) { await go(p, id); for (const g of await glyphs(p, '#' + id + ' .kg')) assert.equal(new Set(g).size, g.length, id + ' : icône en double'); }
   });
-  await ok('Services : cinq familles, quinze services, noms sur une ligne', async () => {
+  await ok('Services : quatre familles, quatorze services, noms sur une ligne', async () => {
     await go(p, 'svc');
     const r = await p.evaluate(() => [...document.querySelectorAll('#svc .sv-fam')].map(f => [f.querySelector('h2').textContent, [...f.querySelectorAll('.sv-tile>b')].map(x => x.textContent)]));
-    assert.deepEqual(r.map(x => x[0]), ['Factures', 'Afrique de l’Ouest', 'Nigeria', 'International', 'Cartes cadeaux']);
-    assert.equal(r.flatMap(x => x[1]).length, 15); assert.deepEqual(r[0][1], ['Ooredoo', 'Omantel', 'Awasr']);
+    assert.deepEqual(r.map(x => x[0]), ['Factures', 'Afrique de l’Ouest', 'Nigeria', 'International']);
+    assert.equal(r.flatMap(x => x[1]).length, 14); assert.deepEqual(r[0][1], ['Ooredoo', 'Omantel', 'Awasr']);
   });
   await ok('Activité : 600 opérations, peu de lignes au départ, tout en défilant, jours entiers', async () => {
     await p.evaluate(() => { const o = Runtime.transactions[0]; Runtime.transactions = Array.from({ length: 600 }, (_, i) => ({ ...o, id: 'X' + i, reference: 'R' + i, createdAt: Date.now() - i * 3.6e6 })); });

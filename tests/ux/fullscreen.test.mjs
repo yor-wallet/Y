@@ -1,16 +1,20 @@
 /* 20.1.1.77 — plein écran sur les téléphones d'aujourd'hui (iPhone Pro Max 440 × 956 et Pro 402 × 874, encoche 62 px, barre d'accueil 34 px).
    Chaque écran : la page va jusqu'au bord du bas, aucun bouton ni titre sous l'encoche, et au bout du défilement rien n'est caché par la barre d'onglets. */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { serve, launch, openApp } from './harness.mjs';
 const { srv, url } = await serve(); const browser = await launch(); let failed = 0; const wait = ms => new Promise(r => setTimeout(r, ms));
-const COMMON = ['home', 'crypto', 'wallet', 'markets', 'exchange', 'spot', 'vault', 'send-internal', 'history', 'account', 'settings', 'notifications', 'deposit', 'withdraw', 'withdraw-bank', 'withdraw-crypto', 'accounts', 'beneficiaries', 'networks', 'help', 'about', 'profile', 'devices', 'verify'];
-const ADMIN = COMMON.concat(['transfers', 'admin-transfer', 'admin-transfer-pick', 'topup', 'admin-bills', 'dy-control', 'payouts']), USER = COMMON.concat(['svc']);
+/* tous les écrans enregistrés (R.register), trouvés tout seuls ; laissés : connexion, passages automatiques et écrans remplacés par l'accueil */
+const ids = new Set();
+for (const d of ['js/screens', 'js/features', 'js']) for (const f of fs.readdirSync(d)) { if (!f.endsWith('.js') || f === 'app.js') continue; const t = fs.readFileSync(d + '/' + f, 'utf8'); for (const m of t.matchAll(/R\.register\(\{([\s\S]*?)\}\)/g)) for (const k of m[1].matchAll(/(?:^|[,\s{])'?([a-z][\w-]*)'?\s*:/g)) ids.add(k[1]); }
+const ALL = [...ids].filter(i => !['login', 'signup', 'reset', 'processing'].includes(i)); assert.ok(ALL.length > 60, 'écrans trouvés : ' + ALL.length);
+const part = (n, k) => ALL.filter((_, i) => i % k === n);
 async function run(name, list, o) {
   const { ctx, page, logs } = await openApp(browser, url, Object.assign({ settle: 900 }, o));
   await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34, left: 0, right: 0 } });
-  const bad = [];
+  const bad = [], away = [];
   for (const id of list) {
-    await page.evaluate(i => R.go(i, { force: true }), id); await wait(750);
+    await page.evaluate(i => { document.querySelectorAll('.screen').forEach(e => { e.scrollTop = 0; }); R.go(i, { force: true }); }, id); await wait(750);
     const r = await page.evaluate(async () => {
       const s = document.querySelector('.screen.active'), H = innerHeight, vis = e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return b.width > 4 && b.height > 4 && c.visibility !== 'hidden' && +c.opacity > .05; };
       const top = [...s.querySelectorAll('button,h1,h2,input,a')].filter(vis).filter(e => e.getBoundingClientRect().bottom > 0).map(e => [Math.round(e.getBoundingClientRect().top), (e.className || e.tagName).toString().slice(0, 30)]).sort((a, b) => a[0] - b[0])[0];
@@ -20,11 +24,12 @@ async function run(name, list, o) {
       const low = [...s.querySelectorAll('button,input,a,p,b,small,dd')].filter(vis).filter(e => { for (let x = e; x && x !== s; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return false; return true; }).map(e => [Math.round(e.getBoundingClientRect().bottom), (e.className || e.tagName).toString().slice(0, 30)]).sort((a, b) => b[0] - a[0])[0];
       return { id: s.id, H, bottom: Math.round(s.getBoundingClientRect().bottom), top, low, limit: Math.round(limit) };
     });
+    if (r.id !== id) { away.push(id); continue; }   /* l'écran renvoie ailleurs (rien à montrer, ou réservé) : l'autre écran a son propre contrôle */
     if (r.bottom < r.H - 1) bad.push(id + ' s’arrête à ' + r.bottom + ' / ' + r.H);
     if (r.top && r.top[0] < 62) bad.push(id + ' sous l’encoche : ' + r.top);
     if (r.low && r.low[0] > r.limit + 1) bad.push(id + ' caché en bas : ' + r.low + ' > ' + r.limit);
   }
-  try { assert.deepEqual(bad, []); assert.deepEqual(logs, []); console.log('  ok  ', name, list.length, 'écrans'); } catch (e) { failed++; console.log('  FAIL', name, '\n      ', bad.concat(logs).join('\n       ')); }
+  try { assert.deepEqual(bad, []); assert.deepEqual(logs, []); console.log('  ok  ', name, list.length - away.length, 'écrans jugés' + (away.length ? ', renvoyés ailleurs : ' + away.join(', ') : '')); } catch (e) { failed++; console.log('  FAIL', name, '\n      ', bad.concat(logs).join('\n       ')); }
   await ctx.close();
 }
 /* transfert : clavier ouvert (iPhone : 336 px sur l'écran, la page ne change pas de taille), le montant et la barre à glisser restent visibles ;
@@ -49,5 +54,5 @@ async function pay(lang, width, height) {
   await ctx.close();
 }
 await Promise.all([pay('fr', 402, 874), pay('ar', 402, 874), pay('fr', 440, 956)]);
-await Promise.all([run('administrateur, Pro Max', ADMIN, { lang: 'fr', admin: true, width: 440, height: 956, theme: 'light' }), run('personne ordinaire, Pro', USER, { lang: 'ar', width: 402, height: 874, theme: 'dark' })]);
+await Promise.all([0, 1].flatMap(n => [run('administrateur, Pro Max ' + (n + 1), part(n, 2), { lang: 'fr', admin: true, width: 440, height: 956, theme: 'light' }), run('personne ordinaire, Pro ' + (n + 1), part(n, 2), { lang: 'ar', width: 402, height: 874, theme: 'dark' })]));
 await browser.close(); srv.close(); console.log(failed ? failed + ' échec(s)' : 'tout passe'); process.exit(failed ? 1 : 0);

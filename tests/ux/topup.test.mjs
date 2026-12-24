@@ -7,7 +7,7 @@ let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 /* 20.1.1.28 : « glisser pour confirmer » — un vrai glissé à la souris (pointer events), de la pastille jusqu'au bout */
-const slide = async (page, sel) => { await page.locator(sel).scrollIntoViewIfNeeded(); await wait(150); const t = await page.locator(sel + ' .sc-thumb').boundingBox(), w = await page.locator(sel).boundingBox(); const rtl = await page.evaluate(() => document.documentElement.dir === 'rtl');
+const slide = async (page, sel) => { await page.locator(sel).evaluate(e => e.scrollIntoView({ block: 'center' })); await wait(150); const t = await page.locator(sel + ' .sc-thumb').boundingBox(), w = await page.locator(sel).boundingBox(); const rtl = await page.evaluate(() => document.documentElement.dir === 'rtl');
   const x0 = t.x + t.width / 2, y = t.y + t.height / 2, x1 = rtl ? w.x + 12 : w.x + w.width - 12; await page.mouse.move(x0, y); await page.mouse.down(); for (let i = 1; i <= 10; i++) await page.mouse.move(x0 + (x1 - x0) * i / 10, y); await page.mouse.up(); };
 const cur = page => page.evaluate(() => R.current());
 /* the receipt (kit, 19.3.0) lives in a shadow root */

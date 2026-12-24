@@ -14,7 +14,7 @@
    - aucun emoji. */
 import assert from 'node:assert/strict';
 import { serve, launch, openApp } from './harness.mjs';
-const { srv, url } = await serve(); const browser = await launch();
+const { srv, url } = await serve(); const browser = await launch('--window-size=500,1100') /* sinon la fenêtre fait 600 px de haut et les gestes du doigt plus bas sont perdus */;
 let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 5).join(' | ')); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
