@@ -358,3 +358,6 @@ html[lang="ar"] .in-steps li::before{font-family:var(--f-ar)}
 @media (min-width:641px){.m-cta{display:none}}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 20.1.1.77 — téléphone : les trois onglets d'installation tiennent dans leur cadre (icône au-dessus du nom) */
+@media (max-width:480px){.in-tabs button{flex-direction:column;gap:4px;min-width:0;min-height:58px;padding:6px 2px;font-size:13.5px}}

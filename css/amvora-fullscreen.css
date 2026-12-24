@@ -83,3 +83,15 @@
   @P body #main:not(.no-nav) .screen{scroll-padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
   @P body #services.screen::after{content:"";display:block;flex:none;height:calc(118px + env(safe-area-inset-bottom,0px))}
 }
+
+/* 20.1.1.77 — téléphone : rien de coupé, petites commandes touchables */
+@P body #admin-transfer small.ltr{white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;flex-shrink:0}
+@P body #history .item-sub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+@P body #spot .tr-pcts button{min-height:40px!important;font-size:13px}
+@P body #spot #tr-amt{min-height:40px!important}
+@P body #spot .mc-now{width:40px!important;height:40px!important;min-height:40px!important}
+@P body #home .ah-eye{width:44px!important;height:44px!important;min-height:44px!important}
+@P body #admin-transfer .at-bf-row{overflow-x:auto!important;scrollbar-width:none}
+@P body #admin-transfer .at-bf-it{flex:0 0 104px!important;width:104px!important}
+@P body #admin-transfer .at-bf-it small.ltr{width:auto!important;max-width:100%!important}
+@media (max-width:380px){@P body #admin-transfer input::placeholder{font-size:14px}}
