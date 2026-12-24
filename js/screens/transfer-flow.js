@@ -45,7 +45,7 @@ Object.assign(TR.en, {
   'sp.hint':'Oman · 8 digits, starting with 7 or 9','sp.err_prefix':'An Omani mobile number starts with 7 or 9.','sp.err_short':'The number must have 8 digits.',
   'sp.err_self':'You cannot send money to your own number.','sp.known':'Saved contact','sp.step_number':'Number','sp.to':'To',
   'sp.err_min':'Minimum amount: {n}','sp.err_max':'Maximum per transfer: {n}','sp.type':'Mobile number transfer',
-  'sx.secure':'Securing your transfer','sx.send':'Sending your money','sx.success':'Transfer confirmed','sx.fail':'The transfer was not completed','tx.edit':'Edit the amount'
+  'sx.secure':'Securing your transfer','sx.send':'Sending your money','sx.success':'Transfer confirmed','sx.fail':'The transfer was not completed'
 });
 Object.assign(TR.fr, {
   'sx.uncertain':'Statut à vérifier','sx.wait':'En attente de la réponse du serveur…','sx.st1':'Vérifié','sx.st2':'Envoyé','sx.st3':'Réponse du serveur','sx.st4':'Confirmé',
@@ -53,7 +53,7 @@ Object.assign(TR.fr, {
   'sp.hint':'Oman · 8 chiffres, commence par 7 ou 9','sp.err_prefix':'Un numéro de mobile omanais commence par 7 ou 9.','sp.err_short':'Le numéro doit avoir 8 chiffres.',
   'sp.err_self':'Vous ne pouvez pas envoyer de l’argent à votre propre numéro.','sp.known':'Contact enregistré','sp.step_number':'Numéro','sp.to':'À',
   'sp.err_min':'Montant minimum : {n}','sp.err_max':'Maximum par transfert : {n}','sp.type':'Transfert par numéro de mobile',
-  'sx.secure':'Sécurisation de votre transfert','sx.send':'Envoi de votre argent','sx.success':'Transfert confirmé','sx.fail':'Le transfert n’a pas abouti','tx.edit':'Modifier le montant'
+  'sx.secure':'Sécurisation de votre transfert','sx.send':'Envoi de votre argent','sx.success':'Transfert confirmé','sx.fail':'Le transfert n’a pas abouti'
 });
 Object.assign(TR.ar, {
   'sx.uncertain':'الحالة بحاجة إلى تحقق','sx.wait':'بانتظار رد الخادم…','sx.st1':'تم التحقق','sx.st2':'تم الإرسال','sx.st3':'رد الخادم','sx.st4':'تم التأكيد',
@@ -61,7 +61,7 @@ Object.assign(TR.ar, {
   'sp.hint':'عُمان · 8 أرقام تبدأ بـ 7 أو 9','sp.err_prefix':'يبدأ رقم الهاتف العُماني بالرقم 7 أو 9.','sp.err_short':'يجب أن يتكون الرقم من 8 أرقام.',
   'sp.err_self':'لا يمكنك إرسال الأموال إلى رقمك.','sp.known':'جهة اتصال محفوظة','sp.step_number':'الرقم','sp.to':'إلى',
   'sp.err_min':'الحد الأدنى: {n}','sp.err_max':'الحد الأقصى للتحويل: {n}','sp.type':'تحويل عبر رقم الهاتف',
-  'sx.secure':'جارٍ تأمين التحويل','sx.send':'جارٍ إرسال المبلغ','sx.success':'تم تأكيد التحويل','sx.fail':'لم يكتمل التحويل','tx.edit':'تعديل المبلغ'
+  'sx.secure':'جارٍ تأمين التحويل','sx.send':'جارٍ إرسال المبلغ','sx.success':'تم تأكيد التحويل','sx.fail':'لم يكتمل التحويل'
 });
 
 /* ---- Oman mobile numbers ---- */
@@ -161,18 +161,18 @@ function renderTxReview(){
   if (!TX_STATE.amount || !TX_STATE.beneficiary){ R.go(TX_STATE.beneficiary ? 'tx-amount' : 'country-select'); return ''; }
   const bd = TX_STATE.breakdown, b = TX_STATE.beneficiary;
   const dest = Destinations.forBeneficiary(b), q = Destinations.quote(bd.amount, dest);
-  var pen = '<svg viewBox="0 0 24 24" class="txr-pen" aria-hidden="true"><path d="M4 20h4L18.4 9.6a2 2 0 0 0-2.8-2.8L5 17.2 4 20z"/><path d="M13.6 6.8l3.6 3.6"/></svg>';
   return tfTopbar(t('tx.review')) + progressSteps('CONFIRMATION') +
     '<div class="screen-body" style="padding-top:0">' +
-      '<div class="glass-elevated txr-card">' +
-        '<div class="txr-row"><span class="txr-ic">' + icon('user', 22) + '</span><div class="txr-tx"><small>' + t('receipt.beneficiary') + '</small>' +
-          '<b>' + (b.name ? escapeHtml(b.name) : '<span class="txr-dim">—</span>') + '</b>' +
-          '<span class="txr-sub"><span class="receipt-flag">' + flag(dest.iso) + '</span>' + escapeHtml(Destinations.typeLabel(dest)) + '</span></div></div>' +
-        '<div class="txr-row"><span class="txr-ic">' + icon('mobile', 22) + '</span><div class="txr-tx"><small>' + t('sp.label') + '</small><b class="ltr txr-num" dir="ltr">' + escapeHtml(formatPhoneIntl(b.phone)) + '</b></div></div>' +
-        '<div class="txr-row"><span class="txr-ic">' + icon('wallet', 22) + '</span><div class="txr-tx"><small>' + t('receipt.amountSent') + '</small><b class="txr-amt">' + moneyHtml(CurrencyEngine.format(bd.amount, 'OMR')) + '</b></div>' +
-          '<button class="txr-edit" type="button" data-action="txr-amount" aria-label="' + t('tx.edit') + '">' + pen + '</button></div>' +
-        (q ? '<div class="txr-row txr-sub-row"><div class="txr-tx"><small>' + escapeHtml(t('dst.est')) + '</small><b class="ltr" dir="ltr">≈ ' + escapeHtml(CurrencyEngine.format(q.amount, q.cur)) + '</b></div></div>' +
-             '<div class="txr-row txr-sub-row"><div class="txr-tx"><small>' + escapeHtml(t('dst.rate')) + '</small><b class="ltr" dir="ltr">1 OMR = ' + escapeHtml(Number(q.rate).toLocaleString('en-US', { maximumFractionDigits: 4 })) + ' ' + q.cur + '</b></div></div>' : '') +
+      '<div class="glass-elevated receipt-panel">' +
+        '<div class="receipt-benef"><div class="receipt-avatar">' + icon('user', 24) + '</div><div class="receipt-benef-body"><div class="receipt-benef-label">' + t('receipt.beneficiary') + '</div>' +
+          (b.name ? '<div class="receipt-benef-name">' + escapeHtml(b.name) + '</div>' : '') +
+          '<div class="receipt-benef-phone ltr" dir="ltr">' + escapeHtml(formatPhoneIntl(b.phone)) + '</div>' +
+          '<div class="receipt-benef-country"><span class="receipt-flag">' + flag(dest.iso) + '</span><span>' + escapeHtml(Destinations.typeLabel(dest)) + '</span></div>' +
+        '</div></div>' +
+      '</div>' +
+      '<div class="summary"><div class="summary-row total"><span class="summary-k">' + t('receipt.amountSent') + '</span><span class="summary-v">' + moneyHtml(CurrencyEngine.format(bd.amount, 'OMR')) + '</span></div>' +
+        (q ? '<div class="summary-row"><span class="summary-k">' + escapeHtml(t('dst.est')) + '</span><span class="summary-v ltr" dir="ltr">≈ ' + escapeHtml(CurrencyEngine.format(q.amount, q.cur)) + '</span></div>' +
+             '<div class="summary-row"><span class="summary-k">' + escapeHtml(t('dst.rate')) + '</span><span class="summary-v ltr" dir="ltr">1 OMR = ' + escapeHtml(Number(q.rate).toLocaleString('en-US', { maximumFractionDigits: 4 })) + ' ' + q.cur + '</span></div>' : '') +
       '</div>' +
       (q ? '<p class="dst-estnote">' + escapeHtml(t('dst.estNote')) + '</p>' : '') +
       (dest.rpc === 'intl' ? '<p class="dst-estnote dst-payout">' + escapeHtml(t('dst.payoutNote')) + '</p>' : '') +
