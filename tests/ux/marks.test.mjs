@@ -1,5 +1,5 @@
 /* 20.1.1.66 — demande du propriétaire : « avec les vrais logos SVG, jamais des emojis ».
-   - chaque service (sauf Likecard, sans fichier officiel) a un SVG sain, posé dans une plaque à sa couleur, jamais coupé ;
+   - chaque service a un SVG sain, posé dans une plaque à sa couleur, jamais coupé ;
    - aucun emoji à l'écran, dans les trois langues ;
    - portefeuille : la répartition affiche les vraies parts, la courbe change de période ;
    - Spot : bougies ou ligne, volume dessiné. */
@@ -21,7 +21,7 @@ await ok('les fichiers SVG sont sains : ni script, ni image en pixels cachée, n
 });
 {
   const { ctx, page } = await openApp(b, url, { lang: 'fr', theme: 'light', width: 360 });
-  await ok('Services : quatorze logos SVG sur leur couleur, Likecard à son nom', async () => { await go(page, 'svc', 1300); good(await plates(page, '#svc .sv-tile .bm'), 14, 'services'); assert.equal(await page.locator('#svc .sv-nm').count(), 1); });
+  await ok('Services : quatorze logos SVG sur leur couleur, aucun service sans logo', async () => { await go(page, 'svc', 1300); good(await plates(page, '#svc .sv-tile .bm'), 14, 'services'); assert.equal(await page.locator('#svc .sv-fam .sv-nm').count(), 0); });
   await ok('« À la une » : les trois logos ne se recouvrent pas entièrement et restent dans la carte', async () => { await go(page, 'home', 1000); good(await plates(page, '#home .om-pl.bm'), 3, 'à la une');
     const y = await page.$$eval('#home .om-pl.bm', a => a.map(e => Math.round(e.getBoundingClientRect().top))); assert.equal(new Set(y).size, 3, String(y)); });
   await ok('Portefeuille : les parts affichées sont celles des vrais montants et font 100 %', async () => {

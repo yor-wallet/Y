@@ -15,7 +15,7 @@
     'menu':'Menu','lang':'Language','facts':'Amvora in brief','screens':'Screens','device':'Device',
     'alt.hero':'A woman smiles at her phone by a window in Muscat','alt.shot':'The Amvora app on a phone',
     'alt.bills':'A man pours coffee in a majlis, his phone in hand','alt.home':'A man on the phone in a street of Muscat',
-    'alt.markets':'A woman checks her phone in a café','alt.gift':'Two friends with a gift'
+    'alt.markets':'A woman checks her phone in a café'
   };
   $$('[data-i]').forEach(el => { const k = el.getAttribute('data-i'); if (!(k in EN)) EN[k] = el.hasAttribute('data-html') ? el.innerHTML : el.textContent; });
 
@@ -35,9 +35,8 @@
     'st.bills.t':'Payez vos factures','st.bills.p':'Ooredoo, Omantel et Awasr, directement depuis votre solde en rials. Vous suivez chaque paiement jusqu’à sa confirmation.','st.bills.a':'Payer une facture, pas à pas',
     'st.mm.t':'Envoyez vers le mobile money','st.mm.p':'Orange Money et Wave en Côte d’Ivoire, au Sénégal et au Mali, OPay, Kuda et d’autres au Nigeria, Zelle aux États-Unis.','st.mm.a':'Envoyer du mobile money, pas à pas',
     'st.cr.t':'Suivez vos cryptos en direct','st.cr.p':'Bitcoin, Ethereum, USDT et d’autres : votre propre adresse de dépôt, des cours en direct, le Spot et des échanges à un prix fixé par notre serveur.','st.cr.a':'Déposer et échanger, pas à pas',
-    'st.gf.t':'Offrez une carte cadeau','st.gf.p':'Commandez une carte cadeau Likecard en quelques gestes, payée depuis votre solde en rials.','st.gf.a':'Commander une carte cadeau, pas à pas',
     'sv.pay.t':'Tous les services de paiement','sv.pay.p':'Choisissez le service, saisissez le numéro et le montant, puis vérifiez le récapitulatif. La demande affiche « En cours », puis « Confirmé » ou « Refusé » ; le montant est mis de côté en attendant et revient si elle est refusée.',
-    'sv.pay.bill':'Facture','sv.pay.mm':'Mobile money','sv.pay.gift':'Carte cadeau','sv.pay.k':'Les noms et logos appartiennent à leurs propriétaires et servent uniquement à nommer le service.',
+    'sv.pay.bill':'Facture','sv.pay.mm':'Mobile money','sv.pay.k':'Les noms et logos appartiennent à leurs propriétaires et servent uniquement à nommer le service.',
     'mk.title':'Les marchés, en direct','mk.loading':'Chargement des cours…','mk.live':'En direct · mis à jour à {t}','mk.off':'Cours indisponibles pour le moment','mk.stale':'Dernier cours relevé à {t}',
     'mk.note':'Cours publics en direct (paires contre USDT), actualisés toutes les 15 secondes. Les cryptomonnaies sont volatiles : leur valeur peut baisser comme monter.',
     'sh.title':'Pensée pour le téléphone','sh.lead':'Votre solde, vos services et vos cryptos au même endroit, avec l’état de chaque opération toujours visible.',
@@ -47,7 +46,7 @@
     'in.a.s1':'Touchez « Télécharger l’APK », puis ouvrez le fichier une fois téléchargé.',
     'in.a.s2':'Si Android le demande, autorisez votre navigateur à installer des applications (Paramètres › Installer des applis inconnues), puis revenez.',
     'in.a.s3':'Touchez Installer, ouvrez Amvora et connectez-vous avec votre compte.',
-    'in.a.inside':'Dans l’application Android : portefeuille crypto, marchés, Spot, échanges, dépôts et retraits. Les factures, le mobile money et les cartes cadeaux sont dans l’application web.',
+    'in.a.inside':'Dans l’application Android : portefeuille crypto, marchés, Spot, échanges, dépôts et retraits. Les factures et le mobile money sont dans l’application web.',
     'in.a.web':'Vous préférez l’application web, avec les factures et le mobile money ?','in.web.btn':'Installer l’application web',
     'in.a.check':'Vérifier le fichier','in.a.fp':'Empreinte SHA-256 du certificat de signature :','in.a.cmd':'Pour la comparer, sur un ordinateur avec le SDK Android :',
     'in.i.p':'Sur iPhone et iPad, Amvora s’installe depuis Safari, sans App Store.','in.i.s1':'Ouvrez l’application dans Safari avec le bouton ci-dessous.',
@@ -73,7 +72,7 @@
     'q2':'Quelles cryptomonnaies puis-je utiliser ?','a2':'Dépôts en Bitcoin, Ethereum, USDT et XRP. Échanges et marchés : BTC, ETH, USDT, USDC, BNB, SOL, XRP et LTC.',
     'q3':'Y a-t-il des frais ?','a3':'Les échanges sont sans frais. Pour un retrait, les frais éventuels (par exemple les frais de réseau) sont affichés avant que vous confirmiez.',
     'q4':'Pourquoi mon opération est-elle « en cours » ?','a4':'Chaque opération est vérifiée avant d’être créditée. Elle passe ensuite à « Confirmé », et vous recevez un e-mail dans votre langue.',
-    'q5':'Existe-t-il une application Android ?','a5':'Oui : téléchargez-la depuis cette page, dans « Installer Amvora ». Elle contient le portefeuille crypto, les marchés, le Spot, les échanges, les dépôts et les retraits. Les factures, le mobile money et les cartes cadeaux restent dans l’application web, qui s’installe aussi sur iPhone et sur ordinateur.',
+    'q5':'Existe-t-il une application Android ?','a5':'Oui : téléchargez-la depuis cette page, dans « Installer Amvora ». Elle contient le portefeuille crypto, les marchés, le Spot, les échanges, les dépôts et les retraits. Les factures et le mobile money restent dans l’application web, qui s’installe aussi sur iPhone et sur ordinateur.',
     'q6':'J’ai oublié mon mot de passe.','a6':'Sur l’écran de connexion, touchez « Mot de passe oublié » et indiquez votre e-mail : vous recevez un lien pour en choisir un nouveau.',
     'q7':'Quelles langues sont disponibles ?','a7':'Arabe, anglais et français, y compris pour les e-mails ; l’arabe s’affiche de droite à gauche.',
     'q8':'Puis-je explorer sans créer de compte ?','a8':'Oui : ce site présente les services, les guides et les cours en direct sans inscription. Un compte n’est nécessaire que pour utiliser votre portefeuille.',
@@ -86,7 +85,7 @@
     'ftr.photos':'Images d’illustration.',
     'alt.hero':'Une femme sourit en regardant son téléphone près d’une fenêtre, à Mascate','alt.shot':'L’application Amvora sur un téléphone',
     'alt.bills':'Un homme sert le café dans un majlis, son téléphone à la main','alt.home':'Un homme au téléphone dans une rue de Mascate',
-    'alt.markets':'Une femme consulte son téléphone dans un café','alt.gift':'Deux amies avec un cadeau'
+    'alt.markets':'Une femme consulte son téléphone dans un café'
   };
 
   const AR = {
@@ -105,9 +104,8 @@
     'st.bills.t':'ادفع فواتيرك','st.bills.p':'أوريدو وعمانتل وأوصر، مباشرةً من رصيدك بالريال. تتابع كل دفعة حتى تأكيدها.','st.bills.a':'طريقة دفع فاتورة خطوة بخطوة',
     'st.mm.t':'أرسل إلى المحافظ المتنقلة','st.mm.p':'Orange Money وWave في كوت ديفوار والسنغال ومالي، وOPay وKuda وغيرها في نيجيريا، وZelle في الولايات المتحدة.','st.mm.a':'طريقة الإرسال خطوة بخطوة',
     'st.cr.t':'تابِع عملاتك الرقمية مباشرةً','st.cr.p':'بيتكوين وإيثيريوم وUSDT وغيرها: عنوان إيداع خاص بك، وأسعار مباشرة، وسوق سبوت، وتبديل بسعر يحدّده خادمنا.','st.cr.a':'طريقة الإيداع والتبديل خطوة بخطوة',
-    'st.gf.t':'قدِّم بطاقة هدية','st.gf.p':'اطلب بطاقة هدية من Likecard بلمسات قليلة، وادفع ثمنها من رصيدك بالريال.','st.gf.a':'طريقة طلب بطاقة هدية خطوة بخطوة',
     'sv.pay.t':'كل خدمات الدفع','sv.pay.p':'اختر الخدمة وأدخل الرقم والمبلغ، ثم راجع الملخّص. يظهر الطلب « قيد التنفيذ » ثم « مؤكَّد » أو « مرفوض »؛ ويُحجز المبلغ في الأثناء ويعود إليك إن رُفض الطلب.',
-    'sv.pay.bill':'فاتورة','sv.pay.mm':'المحفظة المتنقلة','sv.pay.gift':'بطاقة هدية','sv.pay.k':'الأسماء والشعارات ملك لأصحابها وتُستعمل للإشارة إلى الخدمة فقط.',
+    'sv.pay.bill':'فاتورة','sv.pay.mm':'المحفظة المتنقلة','sv.pay.k':'الأسماء والشعارات ملك لأصحابها وتُستعمل للإشارة إلى الخدمة فقط.',
     'mk.title':'الأسواق مباشرة','mk.loading':'جارٍ تحميل الأسعار…','mk.live':'مباشر · آخر تحديث {t}','mk.off':'الأسعار غير متاحة حالياً','mk.stale':'آخر سعر مسجَّل عند {t}',
     'mk.note':'الأسعار العامة المباشرة (مقابل USDT)، تُحدَّث كل 15 ثانية. العملات الرقمية متقلبة: قد تنخفض قيمتها كما قد ترتفع.',
     'sh.title':'مصمَّم للهاتف','sh.lead':'رصيدك وخدماتك وعملاتك الرقمية في مكان واحد، مع حالة كل عملية أمام عينيك.',
@@ -117,7 +115,7 @@
     'in.a.s1':'اضغط « نزّل ملف APK »، ثم افتح الملف بعد اكتمال التنزيل.',
     'in.a.s2':'إذا طلب أندرويد ذلك، اسمح لمتصفحك بتثبيت التطبيقات (الإعدادات › تثبيت التطبيقات غير المعروفة)، ثم عُد.',
     'in.a.s3':'اضغط « تثبيت »، ثم افتح Amvora وسجّل الدخول بحسابك.',
-    'in.a.inside':'في تطبيق أندرويد: محفظة العملات الرقمية والأسواق وسبوت والتبديل والإيداع والسحب. أما الفواتير والمحافظ المتنقلة وبطاقات الهدايا ففي تطبيق الويب.',
+    'in.a.inside':'في تطبيق أندرويد: محفظة العملات الرقمية والأسواق وسبوت والتبديل والإيداع والسحب. أما الفواتير والمحافظ المتنقلة ففي تطبيق الويب.',
     'in.a.web':'تفضّل تطبيق الويب، مع الفواتير والمحافظ المتنقلة؟','in.web.btn':'ثبّت تطبيق الويب',
     'in.a.check':'تحقّق من الملف','in.a.fp':'بصمة SHA-256 لشهادة التوقيع:','in.a.cmd':'لمقارنتها، على كمبيوتر مثبَّت عليه Android SDK:',
     'in.i.p':'على آيفون وآيباد، يُثبَّت Amvora من Safari، دون App Store.','in.i.s1':'افتح التطبيق في Safari بالزر أدناه.',
@@ -143,7 +141,7 @@
     'q2':'ما العملات الرقمية المتاحة؟','a2':'الإيداع بالبيتكوين والإيثريوم وUSDT وXRP. التبديل والأسواق: BTC وETH وUSDT وUSDC وBNB وSOL وXRP وLTC.',
     'q3':'هل توجد رسوم؟','a3':'التبديل مجاني. وفي السحب تُعرض أي رسوم (مثل رسوم الشبكة) قبل أن تؤكد.',
     'q4':'لماذا عمليتي « قيد التنفيذ »؟','a4':'يتم التحقق من كل عملية قبل إضافتها. ثم تصبح « مؤكدة » وتصلك رسالة بلغتك.',
-    'q5':'هل يوجد تطبيق أندرويد؟','a5':'نعم: نزّله من هذه الصفحة، في قسم « ثبّت Amvora ». يضم محفظة العملات الرقمية والأسواق وسبوت والتبديل والإيداع والسحب. أما الفواتير والمحافظ المتنقلة وبطاقات الهدايا فتبقى في تطبيق الويب، الذي يُثبَّت أيضاً على آيفون والكمبيوتر.',
+    'q5':'هل يوجد تطبيق أندرويد؟','a5':'نعم: نزّله من هذه الصفحة، في قسم « ثبّت Amvora ». يضم محفظة العملات الرقمية والأسواق وسبوت والتبديل والإيداع والسحب. أما الفواتير والمحافظ المتنقلة فتبقى في تطبيق الويب، الذي يُثبَّت أيضاً على آيفون والكمبيوتر.',
     'q6':'نسيت كلمة المرور.','a6':'في شاشة الدخول اضغط « نسيت كلمة المرور » وأدخل بريدك الإلكتروني: ستصلك رسالة برابط لاختيار كلمة مرور جديدة.',
     'q7':'ما اللغات المتاحة؟','a7':'العربية والإنجليزية والفرنسية، بما فيها رسائل البريد؛ وتُعرض العربية من اليمين إلى اليسار.',
     'q8':'هل أستطيع الاستكشاف دون حساب؟','a8':'نعم: يعرض هذا الموقع الخدمات والأدلّة والأسعار المباشرة دون تسجيل. لا تحتاج إلى حساب إلا لاستخدام محفظتك.',
@@ -156,7 +154,7 @@
     'ftr.photos':'صور توضيحية.',
     'alt.hero':'امرأة تبتسم وهي تنظر إلى هاتفها بجانب نافذة في مسقط','alt.shot':'تطبيق Amvora على هاتف',
     'alt.bills':'رجل يصبّ القهوة في مجلس وهاتفه في يده','alt.home':'رجل يتحدث في الهاتف في أحد شوارع مسقط',
-    'alt.markets':'امرأة تتصفح هاتفها في مقهى','alt.gift':'صديقتان مع هدية'
+    'alt.markets':'امرأة تتصفح هاتفها في مقهى'
   };
   const T = { en: EN, fr: FR, ar: AR };
   const NAMES = { ar: { BTC: 'بيتكوين', ETH: 'إيثيريوم', SOL: 'سولانا', LTC: 'لايتكوين' } };

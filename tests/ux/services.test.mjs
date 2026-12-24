@@ -34,16 +34,15 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
   const { ctx, page } = await openApp(browser, url, { lang: 'fr', settle: 900, width: 390, height: 844 });
   console.log('\n[personne ordinaire — français, 390 × 844]');
 
-  await ok('l’accueil montre quinze boutons de même taille : quatorze logos SVG chargés sur la couleur de la marque, Likecard en pastille au nom (aucun logo inventé)', async () => {
+  await ok('l’accueil montre quatorze boutons de même taille : quatorze logos SVG chargés sur la couleur de la marque (20.1.1.77 : Likecard, sans logo, retiré)', async () => {
     await go(page, 'home', '.sv-strip .sv-chip');
     await page.evaluate(() => { document.querySelector('.sv-strip').scrollLeft = 9999; }); await wait(500);
     const chips = await page.$$eval('.sv-strip .sv-chip', a => a.map(b => { const im = b.querySelector('img'); return { id: b.getAttribute('data-svc-open'), name: b.querySelector('span:last-child').textContent.trim(), src: im ? im.getAttribute('src') : null,
       nm: !!b.querySelector('.sv-nm'), w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), loaded: im ? (im.complete && im.naturalWidth > 0) : null }; }));
-    assert.deepEqual(chips.map(c => c.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM']);
-    assert.deepEqual(chips.map(c => c.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
+    assert.deepEqual(chips.map(c => c.id), ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM']);
+    assert.deepEqual(chips.map(c => c.name), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
     const F = { OOREDOO: 'ooredoo', OMANTEL: 'omantel', AWASR: 'awasr', ORANGE_MONEY: 'orange', WAVE: 'wave', OPAY: 'opay', PALMPAY: 'palmpay', PAGA: 'paga', MONIEPOINT: 'moniepoint', KUDA: 'kuda', MTN_MOMO: 'mtn-momo', AIRTEL_MONEY: 'airtel', ZELLE: 'zelle', MONEYGRAM: 'moneygram' };
-    for (const c of chips) if (c.id === 'LIKECARD') { assert.equal(c.src, null, 'Likecard : aucun fichier de logo'); assert.equal(c.nm, true, 'Likecard : pastille au nom'); }
-      else { assert.equal(c.src, 'assets/logos/svc/' + F[c.id] + '.svg'); assert.equal(c.loaded, true, c.id + ' : logo chargé'); assert.equal(c.nm, false); }
+    for (const c of chips) { assert.equal(c.src, 'assets/logos/svc/' + F[c.id] + '.svg'); assert.equal(c.loaded, true, c.id + ' : logo chargé'); assert.equal(c.nm, false); }
     const plates = await page.$$eval('.sv-strip .sv-logo.bm', a => a.map(e => getComputedStyle(e).backgroundColor)); assert.equal(plates.length, 14); plates.forEach(c => assert.ok(!/^rgb\(255, 255, 255\)$|^rgba\(.*, 0\)$/.test(c), 'plaque blanche ou transparente : ' + c));
     assert.equal(new Set(chips.map(c => c.w)).size, 1, 'largeurs inégales : ' + chips.map(c => c.w)); assert.equal(new Set(chips.map(c => c.h)).size, 1, 'hauteurs inégales : ' + chips.map(c => c.h));
   });
@@ -53,11 +52,11 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     assert.equal(rows.length, 14); rows.forEach(r => { assert.equal(r.fit, 'contain'); assert.equal(r.inside, true); });
     await noHScroll(page);
   });
-  await ok('« Voir tout » ouvre l’écran Services : quinze tuiles, légendes entières, liste vide, rien sur un administrateur', async () => {
+  await ok('« Voir tout » ouvre l’écran Services : quatorze tuiles, légendes entières, liste vide, rien sur un administrateur', async () => {
     await page.click('#home .om-sh [data-nav="svc"]');   /* 20.1.1.36 : « Tout voir » des Nouveautés (accueil OMPay) */ await page.waitForSelector('#svc.active .sv-tile', { state: 'attached', timeout: 8000 }); await wait(900);
     assert.equal(await cur(page), 'svc');
     const tiles = await page.$$eval('#svc .sv-tile > b', a => a.map(b => ({ n: b.textContent.trim(), nh: Math.round(b.getBoundingClientRect().height), cut: b.scrollWidth > b.closest('.sv-tile').clientWidth })));   /* 20.1.1.65 : rangées par famille, le type est dans le titre */
-    assert.deepEqual(tiles.map(x => x.n), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram', 'Likecard']);
+    assert.deepEqual(tiles.map(x => x.n), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
     tiles.forEach(x => { assert.ok(x.nh <= 22, x.n + ' : nom sur plusieurs lignes'); assert.equal(x.cut, false, x.n + ' : nom coupé'); });
     assert.match(await page.locator('#sv-list').innerText(), /Aucune demande/);
     assert.doesNotMatch(await page.locator('#svc').innerText(), /admin/i, 'une personne ordinaire ne voit jamais le mot administrateur');
@@ -193,18 +192,11 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
     await go(page, 'svc', '#svc.active .sv-tile'); await openSvc(page, 'AIRTEL_MONEY');
     assert.equal(await page.locator('#svc-form .sv-head img').count(), 1, 'Airtel Money : logo fourni');
   });
-  await ok('Likecard : nom de carte exigé (3 caractères), charge sans numéro ni pays', async () => {
-    await go(page, 'svc', '#svc.active .sv-tile'); await openSvc(page, 'LIKECARD');
-    assert.equal(await page.locator('#svc-form .sv-head .sv-nm').count(), 1, 'pastille au nom, jamais un logo inventé');
-    await fill(page, { '#sv-card': 'PS', '#sv-amt': '20' }); await next(page);
-    assert.equal(await errOf(page, 'card'), await tr(page, 'sv.e.invalid_card'));
-    await fill(page, { '#sv-card': 'PlayStation 25 USD' }); await next(page);
-    assert.match(await page.locator('#svc-form .wd-sum').innerText(), /PlayStation 25 USD/);
-    const n0 = (await calls(page)).length;
-    await page.click('#sv-send'); await page.waitForSelector('#svc-form .sv-hero', { state: 'attached', timeout: 8000 }); await wait(600);
-    const c = (await calls(page)).slice(n0); assert.equal(c.length, 1);
-    assert.equal(c[0].p_service, 'LIKECARD'); assert.equal(c[0].p_target, null); assert.equal(c[0].p_country, null); assert.equal(c[0].p_detail, 'PlayStation 25 USD'); assert.equal(c[0].p_amount, 20);
-    await page.evaluate(() => { SvcHub.state.f = null; });
+  await ok('Likecard n’est plus proposé (sans logo), mais une demande déjà faite garde son nom et son état dans « Mes demandes »', async () => {
+    await rpcLater(page, { p_service: 'LIKECARD', p_target: null, p_amount: 20, p_country: null, p_recipient: null, p_detail: 'PlayStation 25 USD', p_key: 'test-old-likecard' });
+    await page.evaluate(() => { SvcHub.state.f = null; SvcHub.open('LIKECARD'); }); await wait(300); assert.equal(await page.evaluate(() => SvcHub.state.f), null);
+    await go(page, 'home', '.sv-strip .sv-chip'); await go(page, 'svc', '#svc.active .sv-row'); await wait(900);
+    const t = await page.locator('#sv-list').innerText(); assert.match(t, /Likecard/); assert.match(t, /PlayStation 25 USD/); assert.match(t, /En cours/);
   });
   await ok('limites du serveur : montant hors limites (501) et plus de 5 demandes en cours → message clair, la clé est renouvelée, rien de mis de côté', async () => {
     const before = await bal(page);
@@ -308,7 +300,7 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
   await ok('écran Services en arabe : familles en arabe, première tuile à droite, aucun défilement horizontal', async () => {
     await go(page, 'svc', '#svc.active .sv-tile');
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
-    assert.deepEqual(await page.$$eval('#svc .sv-fam h2', a => a.map(x => x.textContent)), ['الفواتير', 'غرب أفريقيا', 'نيجيريا', 'دولي', 'بطاقات الهدايا']);
+    assert.deepEqual(await page.$$eval('#svc .sv-fam h2', a => a.map(x => x.textContent)), ['الفواتير', 'غرب أفريقيا', 'نيجيريا', 'دولي']);
     assert.equal(await page.evaluate(() => { const [a, b] = document.querySelectorAll('#svc .sv-tile'); return a.getBoundingClientRect().left > b.getBoundingClientRect().left; }), true);
     await noHScroll(page);
   });
@@ -325,11 +317,11 @@ const rpcLater = (page, args) => page.evaluate(a => sb.rpc('service_request_crea
   console.log('\n[anglais — petit écran 360 × 740, « réduire les animations »]');
   await ok('accueil et écran Services tiennent sur 360 px : aucun défilement horizontal, noms et légendes entiers, aucune animation', async () => {
     await go(page, 'home', '.sv-strip .sv-chip'); await noHScroll(page);
-    assert.deepEqual(await page.$$eval('.sv-chip span:last-child', a => a.map(x => x.textContent.trim())), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'Likecard', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
+    assert.deepEqual(await page.$$eval('.sv-chip span:last-child', a => a.map(x => x.textContent.trim())), ['Ooredoo', 'Omantel', 'Awasr', 'Orange Money', 'Wave', 'OPay', 'PalmPay', 'Paga', 'Moniepoint', 'Kuda', 'MTN MoMo', 'Airtel Money', 'Zelle', 'MoneyGram']);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.sv-chip')).animationName), 'none');
     await go(page, 'svc', '#svc.active .sv-tile'); await noHScroll(page);
     const t = await page.$$eval('#svc .sv-tile > b', a => a.map(b => ({ n: b.textContent.trim(), nh: Math.round(b.getBoundingClientRect().height), cut: b.scrollWidth > b.closest('.sv-tile').clientWidth, an: getComputedStyle(b.closest('.sv-tile')).animationName })));
-    assert.equal(t.length, 15); t.forEach(x => { assert.ok(x.nh <= 22, x.n + ' sur une ligne'); assert.equal(x.cut, false, x.n + ' coupé'); assert.equal(x.an, 'none'); });
+    assert.equal(t.length, 14); t.forEach(x => { assert.ok(x.nh <= 22, x.n + ' sur une ligne'); assert.equal(x.cut, false, x.n + ' coupé'); assert.equal(x.an, 'none'); });
   });
   await ok('formulaire Orange Money sur 360 px : rien ne dépasse, le bouton Continuer est atteignable en défilant', async () => {
     await openSvc(page, 'ORANGE_MONEY'); await noHScroll(page);

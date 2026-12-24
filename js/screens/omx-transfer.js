@@ -84,12 +84,15 @@ const AdminTransfer = (() => {
   const OM_FALLBACK = { iso: 'OM', dial: '968', flag: 'om.png', n: { en: 'Oman', fr: 'Oman', ar: 'عُمان' } };
   const countries = () => (CAT.countries && CAT.countries.length ? CAT.countries : [OM_FALLBACK]);
   const countryOf = iso => countries().find(c => c.iso === iso) || countries()[0];
-  function servicesOf(iso) {
+  /* 20.1.1.77 — « les services sans icône ni logo, enlève-les » : la liste à choisir n'a que des logos ; allOf garde tout pour un choix déjà fait */
+  const logoFile = x => ((typeof BankLogos !== 'undefined' && BankLogos.files[x.id]) || x.logo || '');
+  const servicesOf = iso => allOf(iso).filter(x => x.generic || logoFile(x));
+  function allOf(iso) {
     const l = (CAT.services || []).filter(x => x.c === iso), w = l.filter(x => x.k === 'wallet'), b = l.filter(x => x.k === 'bank');
     const base = iso === 'OM' ? [{ id: 'om-number', c: 'OM', k: 'wallet', generic: true, n: { en: 'Mobile number', fr: 'Numéro de mobile', ar: 'رقم هاتف' } }] : [];
     return base.concat(w, b);
   }
-  const svcOf = () => { const l = servicesOf(S.f.country); return l.find(x => x.id === S.f.svc) || l[0] || null; };
+  const svcOf = () => { return allOf(S.f.country).find(x => x.id === S.f.svc) || servicesOf(S.f.country)[0] || null; };
   const kindOf = svc => (svc && svc.k === 'bank') ? 'BANK' : 'NUMBER';
 
   /* ---------- numéros et comptes ---------- */

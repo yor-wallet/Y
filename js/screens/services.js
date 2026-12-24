@@ -98,7 +98,8 @@ const SvcHub = (() => {
     MONEYGRAM: { kind: 'MOBILE_MONEY', name: 'MoneyGram', cc: ['US', 'NG', 'CI', 'SN', 'ML'] }
   };
   SV.ORANGE_MONEY.cc = ['CI', 'SN', 'ML']; SV.WAVE.cc = ['CI', 'SN', 'ML'];
-  const ORDER = ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM'];
+  const ORDER = ['OOREDOO', 'OMANTEL', 'AWASR', 'ORANGE_MONEY', 'WAVE', 'LIKECARD', 'OPAY', 'PALMPAY', 'PAGA', 'MONIEPOINT', 'KUDA', 'MTN_MOMO', 'AIRTEL_MONEY', 'ZELLE', 'MONEYGRAM']
+    .filter(id => BrandMarks.has(id));   /* 20.1.1.77 — sans logo officiel : plus proposé (Likecard) ; SV garde son nom pour les demandes déjà faites */
   const KIND_IC = { BILL: 'doc', MOBILE_MONEY: 'mobile', GIFT_CARD: 'cards' };
   const CC = { CI: { dial: '225', len: 10, flag: 'ci' }, SN: { dial: '221', len: 9, flag: 'sn' }, ML: { dial: '223', len: 8, flag: 'ml' }, NG: { dial: '234', len: 10, flag: 'ng' }, US: { dial: '1', len: 10, flag: 'us' } };
   const ccOf = svc => ((SV[svc] && SV[svc].cc) || ['CI', 'SN', 'ML']);
@@ -197,7 +198,7 @@ const SvcHub = (() => {
   /* ---------- form ---------- */
   const blank = svc => ({ svc, step: 'form', target: '', country: ccOf(svc)[0], recipient: '', detail: '', amount: '', idem: '', err: {}, ref: '', amt: 0 });
   function open(svc) {
-    if (!SV[svc]) return;
+    if (!SV[svc] || !ORDER.includes(svc)) return;
     S.f = blank(svc);
     R.go('svc-form');
   }

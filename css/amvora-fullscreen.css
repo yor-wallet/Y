@@ -72,3 +72,7 @@
 
 /* « اسحب للتحويل » : le texte est peint par son fond, le bas des lettres arabes était coupé au ras de la ligne */
 @P body .sc.sc .sc-txt.sc-txt{padding-block:.45em!important}
+
+/* 20.1.1.77 — écran Services : les logos en forme de signe (PalmPay, Paga, Moniepoint, Airtel, Zelle, MoneyGram) étaient dessinés à 14 px de haut */
+@P body #svc#svc#svc#svc .sv-fam .sv-logo.bm:not(.bm-w):not(.bm-f)>img{padding:7px!important}
+@P body #svc-form#svc-form#svc-form#svc-form .sv-logo.sv-big.bm:not(.bm-w):not(.bm-f)>img{padding:9px!important}

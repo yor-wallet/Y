@@ -180,7 +180,8 @@ const OMXWithdraw = (() => {
     if (!S.bank){ setTimeout(() => { load().then(() => { if (R.current() === 'withdraw-bank') R.go('withdraw-bank', { force: true }); }); }, 0); return top(t('wd.title.bank')) + '<div class="screen-body omx-page">' + (S.loadErr ? '<div class="omx-block">' + icon('warn', 28) + '<p>' + escapeHtml(t('wd.loadErr')) + '</p><button class="omx-retry" data-wd="reload">' + escapeHtml(t('wd.retry')) + '</button></div>' : skeletonRows(4)) + '</div>'; }
     const f = S.form.b, p = Runtime.profile || {};
     if (f.holder == null) f.holder = [p.firstName, p.lastName].filter(Boolean).join(' ');
-    const banks = S.bank.banks || [];
+    const banks = (S.bank.banks || []).filter(b => b.code === 'OTHR' || bankLogoFile(b.code));   /* 20.1.1.77 — que des banques avec logo ; les autres passent par « Autre banque » */
+    if (f.bank && !banks.some(b => b.code === f.bank)) f.bank = '';
     const dis = S.bank.enabled === false;
     return top(t('wd.title.bank')) + '<div class="screen-body omx-page wd-form">' +
       (dis ? '<p class="omx-warn">' + icon('warn', 18) + escapeHtml(t('wd.e.withdraw_disabled')) + '</p>' : '') +

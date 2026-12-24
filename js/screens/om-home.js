@@ -52,7 +52,7 @@ Object.assign(TR.en, {
   'om.p.bills':'Pay your bills', 'om.p.billsD':'Mobile, internet and landline', 'om.p.billsC':'Pay a bill',
   'om.p.credit':'Credit transfer', 'om.p.creditD':'Top up an Oman number', 'om.p.creditC':'Top up',
   'om.p.cash':'Withdraw in rials', 'om.p.cashD':'To your bank in Oman', 'om.p.cashC':'Withdraw',
-  'om.p.pay':'Payments', 'om.p.payD':'Bills, mobile money and gift cards', 'om.p.payC':'View',
+  'om.p.pay':'Payments', 'om.p.payD':'Bills and mobile money', 'om.p.payC':'View',
   'om.p.crypto':'Your crypto space', 'om.p.cryptoD':'Balances, deposit addresses and history, kept apart',
   'om.p.vault':'Crypto vault', 'om.p.vaultD':'Set part of your crypto aside, take it back any time',
   'om.p.sec':'Account security', 'om.p.secD':'PIN code, two-step verification, devices', 'om.p.secC':'Review'
@@ -62,7 +62,7 @@ Object.assign(TR.fr, {
   'om.p.bills':'Payez vos factures', 'om.p.billsD':'Mobile, internet et ligne fixe', 'om.p.billsC':'Payer une facture',
   'om.p.credit':'Transfert de crédit', 'om.p.creditD':'Rechargez un numéro d’Oman', 'om.p.creditC':'Recharger',
   'om.p.cash':'Retirez en rials', 'om.p.cashD':'Vers votre banque à Oman', 'om.p.cashC':'Retirer',
-  'om.p.pay':'Paiements', 'om.p.payD':'Factures, mobile money et cartes cadeaux', 'om.p.payC':'Voir',
+  'om.p.pay':'Paiements', 'om.p.payD':'Factures et mobile money', 'om.p.payC':'Voir',
   'om.p.crypto':'Votre espace crypto', 'om.p.cryptoD':'Soldes, adresses de dépôt et historique, à part',
   'om.p.vault':'Coffre crypto', 'om.p.vaultD':'Mettez de côté une partie de vos cryptos, reprenez-la quand vous voulez',
   'om.p.sec':'Sécurité du compte', 'om.p.secD':'Code PIN, double vérification, appareils', 'om.p.secC':'Vérifier'
@@ -72,7 +72,7 @@ Object.assign(TR.ar, {
   'om.p.bills':'ادفع فواتيرك', 'om.p.billsD':'الهاتف والإنترنت والخط الثابت', 'om.p.billsC':'ادفع فاتورة',
   'om.p.credit':'تحويل الرصيد', 'om.p.creditD':'اشحن رقمًا عُمانيًا', 'om.p.creditC':'اشحن',
   'om.p.cash':'اسحب بالريال العُماني', 'om.p.cashD':'إلى حسابك البنكي في عُمان', 'om.p.cashC':'اسحب',
-  'om.p.pay':'المدفوعات', 'om.p.payD':'الفواتير والمحافظ المتنقلة وبطاقات الهدايا', 'om.p.payC':'عرض',
+  'om.p.pay':'المدفوعات', 'om.p.payD':'الفواتير والمحافظ المتنقلة', 'om.p.payC':'عرض',
   'om.p.crypto':'مساحتك للعملات الرقمية', 'om.p.cryptoD':'الأرصدة وعناوين الإيداع والسجل، في مساحة مستقلة',
   'om.p.vault':'خزنة العملات الرقمية', 'om.p.vaultD':'ضع جزءًا من عملاتك الرقمية جانبًا واسترجعه متى شئت',
   'om.p.sec':'أمان الحساب', 'om.p.secD':'رمز PIN، التحقق بخطوتين، الأجهزة', 'om.p.secC':'راجع'

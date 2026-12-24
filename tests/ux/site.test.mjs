@@ -59,9 +59,9 @@ for (const [loc, lang] of [['fr-FR', 'fr'], ['en-US', 'en'], ['ar-OM', 'ar']]) {
     const f = await page.evaluate(async () => (await fetch('/downloads/amvora.apk', { method: 'HEAD' })).status); assert.equal(f, 200);
   });
   await ok(lang + ' : quatre histoires avec une photo chargée, 15 boutons de services vers l’inscription, 10 questions, 6 guides', async () => {
-    assert.equal(await page.locator('.story').count(), 4);
-    assert.equal(await page.locator('.story .story-ph img').count(), 4);
-    assert.equal(await page.locator('.pay-btn').count(), 15);
+    assert.equal(await page.locator('.story').count(), 3);
+    assert.equal(await page.locator('.story .story-ph img').count(), 3);
+    assert.equal(await page.locator('.pay-btn').count(), 14); assert.equal(await page.locator('.pay-btn .pay-logo:not(:has(img))').count(), 0, 'chaque service a son logo');
     assert.equal(await page.locator('.pay-btn:not([href="/#/signup"])').count(), 0);
     assert.equal(await page.locator('.faq details').count(), 10);
     assert.equal(await page.locator('.gd-grid > *').count(), 6);
