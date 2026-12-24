@@ -1,0 +1,74 @@
+/* 20.1.1.77 — plein écran (propriétaire, 24/12/2026 : les téléphones d'aujourd'hui sont de grands écrans bord à bord).
+   La page va jusqu'en bas, sous la barre d'onglets et la barre d'accueil ; les en-têtes passent sous l'encoche ;
+   sur un grand téléphone, la place en plus sert à agrandir. Dernière feuille chargée. Test : tests/ux/fullscreen.test.mjs. */
+@media (max-width:1023px){
+  @P body #main,@P body #main.no-nav{padding-bottom:0!important}
+  @P body .topbar.w-reftop{padding-top:calc(6px + env(safe-area-inset-top,0px))!important}
+  @P body :is(#account,#settings) .kit-set{flex:1 0 auto!important;height:auto!important;max-height:none!important}
+  @P body #crypto .mq-body.screen-body{padding-top:calc(12px + env(safe-area-inset-top,0px))!important}
+  @P body #wallet .lt-wallet{padding-top:calc(6px + env(safe-area-inset-top,0px))!important}
+  @P body #settings .kit-set{padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
+}
+
+/* montant du transfert : la barre à glisser tombe sous le pouce ; clavier ouvert, elle remonte sous le montant */
+@P #admin-transfer:has(.at-om-amtp){display:flex;flex-direction:column}
+@P #admin-transfer .screen-body.at-om-amtp{flex:1 0 auto!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+@P #admin-transfer .at-om-amtp > *{flex-shrink:0}
+@P #admin-transfer .at-om-amtp .at-om-amt{margin-block:auto!important;padding-block:10px!important}
+@P #admin-transfer .at-om-amtp .sc{margin:16px 0 0!important}
+
+/* transfert envoyé : les boutons en bas, le détail en haut */
+@P #admin-transfer-done .at-om{min-height:100%!important;box-sizing:border-box}
+@P #admin-transfer-done .at-om-brand{margin-top:auto;padding-top:18px}
+
+@media (min-width:400px) and (max-width:1023px) and (min-height:840px){
+  @P #home .ah-bal{padding:26px 24px 26px}
+  @P #home .ah-bal-v{font-size:42px!important;margin-top:12px}
+  @P #home .ah-svs{gap:20px 4px;padding:22px 8px 20px}
+  @P #home .ah-sv-ic{width:62px;height:62px;border-radius:22px}
+  @P #home .ah-sv-ic svg{width:31px;height:31px}
+  @P #home .ah-sv b{font-size:13px!important}
+  @P #home .ah-qk button{width:66px;height:48px}
+  @P #admin-transfer .at-rcp-t{padding:18px 0}
+  @P #admin-transfer .at-rcp-r{padding:14px 0}
+  @P #admin-transfer .at-rcp .at-om-av{width:58px;height:58px;border-radius:20px;font-size:19px}
+  @P #admin-transfer .at-om-amtp .at-rcp .at-hnum{font-size:22px!important}
+  @P #admin-transfer .at-om-amtp #at-amt{font-size:62px!important}
+  @P #admin-transfer .at-om-amtp .at-big .rv-cur[data-cur="OMR"]{font-size:38px!important}
+  @P #admin-transfer .at-om-amtp .at-om-amt{gap:20px!important}
+  @P #admin-transfer .at-om-amtp .at-chips{width:100%;gap:8px!important;flex-wrap:nowrap!important}
+  @P #admin-transfer .at-om-amtp .at-chips .chip{flex:1 1 0;min-width:0!important;min-height:48px!important;font-size:16px!important}
+  @P #admin-transfer .at-om-amtp .sc{height:64px!important}
+  @P #admin-transfer .at-om-amtp .sc .sc-thumb{width:56px!important;height:56px!important}
+  @P #admin-transfer-done .at-om-amt{font-size:40px}
+}
+
+/* grand écran un peu moins haut (Pro, 874) : tout le reçu de fin tient sans défiler */
+@media (min-width:360px) and (max-width:1023px) and (max-height:920px){
+  @P #admin-transfer-done .at-om-rows dl > div{padding-block:8px!important}
+  @P #admin-transfer-done .at-om-brand{margin-block:auto 10px;padding-top:4px}
+  @P #admin-transfer-done .at-om-links{margin-top:6px}
+  @P #admin-transfer-done .at-om{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+}
+
+/* clavier ouvert : la carte se resserre (le nom reste visible) et la barre à glisser remonte au-dessus du clavier */
+@media (max-width:1023px){
+  @P body.kb-open #admin-transfer .screen-body.at-om-amtp{flex-grow:0!important;gap:8px!important}
+  @P body.kb-open #admin-transfer .at-om-amtp .at-rcp-t{padding:7px 0}
+  @P body.kb-open #admin-transfer .at-om-amtp .at-rcp-r{padding:8px 0}
+  @P body.kb-open #admin-transfer .at-om-amtp .at-rcp-r + .at-rcp-r{display:none}
+  @P body.kb-open #admin-transfer .at-om-amtp .at-om-amt{gap:8px!important;margin-block:0!important;padding-block:4px!important}
+  @P body.kb-open #admin-transfer .at-om-amtp .at-rcp .at-om-av{width:44px;height:44px;border-radius:15px;font-size:16px}
+  @P body.kb-open #admin-transfer .at-om-amtp #at-amt{font-size:46px!important}
+  @P body.kb-open #admin-transfer .at-om-amtp .at-chips .chip{min-height:44px!important}
+  @P body.kb-open #admin-transfer .at-om-amtp .sc{height:58px!important;margin-top:4px!important}
+  @P body.kb-open #admin-transfer .at-om-amtp .sc .sc-thumb{width:50px!important;height:50px!important}
+}
+@media (min-width:380px) and (max-width:1023px){
+  @P #admin-transfer-done .at-om-links{flex-wrap:nowrap;gap:0 8px;justify-content:space-between}
+  @P #admin-transfer-done .at-om-links button{font-size:13px!important;white-space:nowrap}
+}
+@media (min-width:430px) and (max-width:1023px){@P #admin-transfer-done .at-om-links button{font-size:14px!important}}
+
+/* « اسحب للتحويل » : le texte est peint par son fond, le bas des lettres arabes était coupé au ras de la ligne */
+@P body .sc.sc .sc-txt.sc-txt{padding-block:.45em!important}
