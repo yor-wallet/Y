@@ -443,3 +443,25 @@ html:root:root body .topbar.w-reftop{height:auto!important;max-height:none!impor
 html:root:root body .topbar.w-reftop .topbar-title{font-size:clamp(22px,6.4vw,30px)!important;overflow:visible!important;padding-block:2px}
 html:root:root body .topbar.w-reftop .topbar-title{overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;line-height:1.18!important;padding-block:0!important}
 html:root:root body .topbar.w-reftop .topbar-title{height:auto!important;max-height:none!important;min-height:0!important;align-self:center}
+
+/* 20.1.1.78 — écran de confirmation de transfert : carte « détails » épurée (lignes à icône, libellé + valeur, séparateurs). Marque Amvora, jamais une autre banque. */
+html:root body .txr-card{padding:var(--sp-2) var(--sp-4);border-radius:var(--r-xl)!important}
+html:root body .txr-row{display:flex;align-items:center;gap:var(--sp-3);padding:calc(14px*var(--ui)) 0;border-bottom:1px solid var(--line,var(--border))}
+html:root body .txr-row:last-child{border-bottom:none}
+html:root body .txr-ic{flex-shrink:0;width:calc(44px*var(--ui));height:calc(44px*var(--ui));border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;background:var(--fill-2,var(--accent-soft));color:var(--accent)}
+html:root body .txr-ic svg{width:calc(22px*var(--ui));height:calc(22px*var(--ui))}
+html:root body .txr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(3px*var(--ui))}
+html:root body .txr-tx small{font:400 13px/1.2 var(--font);color:var(--ink-2,var(--text-2))}
+html:root body .txr-tx b{font:700 17px/1.25 var(--font);color:var(--ink,var(--text));word-break:break-word}
+html:root body .txr-tx .txr-num,html:root body .txr-tx .txr-amt{font-family:var(--font-ui,var(--font));font-variant-numeric:tabular-nums}
+html:root body .txr-tx .txr-amt{font-size:calc(19px*var(--ui))}
+html:root body .txr-sub{display:flex;align-items:center;gap:calc(6px*var(--ui));font:600 12.5px/1 var(--font);color:var(--ink-2,var(--text-2))}
+html:root body .txr-sub .receipt-flag{width:calc(16px*var(--ui));height:calc(16px*var(--ui));border-radius:3px;overflow:hidden;flex-shrink:0}
+html:root body .txr-sub-row .txr-ic{display:none}
+html:root body .txr-sub-row{padding:calc(10px*var(--ui)) 0 calc(10px*var(--ui)) calc(56px*var(--ui))}
+html[dir=rtl] body .txr-sub-row{padding:calc(10px*var(--ui)) calc(56px*var(--ui)) calc(10px*var(--ui)) 0}
+html:root body .txr-sub-row .txr-tx{flex-direction:row;justify-content:space-between;align-items:baseline;gap:var(--sp-3)}
+html:root body .txr-dim{color:var(--ink-3,var(--text-3))}
+html:root body .txr-edit{flex-shrink:0;width:calc(40px*var(--ui));height:calc(40px*var(--ui));border-radius:var(--r-pill);display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--on-accent,#fff);border:none;cursor:pointer;transition:transform var(--t-fast,.18s) var(--ease,ease),filter var(--t-fast,.18s)}
+html:root body .txr-edit:active{transform:scale(.92)}
+html:root body .txr-pen{width:calc(19px*var(--ui));height:calc(19px*var(--ui));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
