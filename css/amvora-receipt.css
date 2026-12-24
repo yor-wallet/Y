@@ -14,7 +14,7 @@
 .dyt-rc[dir=rtl],.dyt-rc:lang(ar){--rc-font:var(--om-f,'IBM Plex Sans Arabic',system-ui,sans-serif)}
 .dyt-rc[data-status=confirmed]{--rc-status:var(--rc-accent)}
 .dyt-rc .rc-ticket{box-shadow:none;border-color:var(--rc-line)}
-.dyt-rc .rc-ticket::before{background:radial-gradient(closest-side,color-mix(in srgb,#6F5CFF 22%,transparent),transparent 75%)}
+.dyt-rc .rc-ticket::before{background:radial-gradient(closest-side,color-mix(in srgb,#2F6CF6 22%,transparent),transparent 75%)}
 .dyt-rc .rc-waves{display:none}
 .dyt-rc[data-status=confirmed] .rc-badge .core{background:var(--rc-grad);color:#fff;box-shadow:none}
 .dyt-rc .rc-badge .core{box-shadow:none}
@@ -25,3 +25,14 @@
 .dyt-rc .rc-spark:nth-child(3n){background:#2F6CF6}
 .dyt-rc .rc-spark:nth-child(3n+1){background:#93BEFF}
 .dyt-rc .rc-shine{display:none!important;background:none}
+
+/* 20.1.1.77 — une icône par ligne, logo de l'opérateur, montant plus présent */
+.dyt-rc .rc-row{align-items:center;padding:10px 0}
+.dyt-rc .rc-row dt{display:flex;align-items:center;gap:11px}
+.dyt-rc .rc-ic{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:11px;background:var(--n-soft,rgba(47,108,246,.14));color:var(--rc-accent)}
+.dyt-rc .rc-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dyt-rc .rc-row.rc-long dd{padding-inline-start:43px;justify-content:flex-start;font-size:min(14px,calc((100vw - 122px) / (var(--nl) * .68)))}
+.dyt-rc .rc-op{flex:none;display:grid;place-items:center;width:34px;height:24px;border-radius:8px;background:var(--bm);overflow:hidden}
+.dyt-rc .rc-op img{width:82%;height:72%;object-fit:contain}
+@media (max-width:359px){.dyt-rc .rc-body{padding-inline:16px}.dyt-rc .rc-row{gap:8px;font-size:13px}.dyt-rc .rc-row dt{gap:8px}.dyt-rc .rc-ic{width:26px;height:26px;border-radius:9px}.dyt-rc .rc-ic svg{width:15px;height:15px}.dyt-rc .rc-row dd .mono{font-size:12px}
+  .dyt-rc .rc-row.rc-long dd{padding-inline-start:0}}

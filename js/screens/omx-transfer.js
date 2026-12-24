@@ -52,6 +52,7 @@ Object.assign(TR.ar, {
 Object.assign(TR.en, { 'at.clear':'Clear' });
 Object.assign(TR.en, { 'at.pickT':'Countries and banks','at.pickS':'Change' });
 Object.assign(TR.en, { 'at.next':'Next','at.change':'Change recipient','at.benef':'Beneficiaries','at.phoneH':'Enter the phone number' });
+Object.assign(TR.en, { 'at.to':'To' }); Object.assign(TR.fr, { 'at.to':'Vers' }); Object.assign(TR.ar, { 'at.to':'إلى' });
 Object.assign(TR.en, { 'at.when':'Date','at.receipt':'View receipt' });
 Object.assign(TR.en, { 'at.sentTo':'Sent to','at.saved':'In your beneficiaries','at.amtSent':'Amount sent','at.share':'Share','at.copied':'Copied' });
 Object.assign(TR.en, { 'tf.title':'Transfers','tf.link':'See transfers','tf.empty':'No transfer yet','tf.emptyD':'Credit and money transfers appear here, apart from the crypto operations.' });
@@ -209,20 +210,31 @@ const AdminTransfer = (() => {
   /* step 2 — 20.1.1.36 : à l'identique de l'écran du montant d'OMPay (capture du propriétaire, 16/12/2026) : rond blanc aux deux premiers chiffres,
      numéro en gras, nom masqué, grand montant avec le symbole du rial, « Mon portefeuille » = le vrai solde OMR disponible, puis la grande barre
      indigo (glisser pour confirmer, demande du 09/12/2026, à la place du bouton « Envoyer »). Pas de « note » : le serveur n'en garde pas. */
+  /* icônes des lignes (dessinées pour Amvora, grille de 24) */
+  const RI = {
+    pen: 'M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c.7-4 3.5-6 7.5-6s6.800 2 7.5 6',
+    phone: 'M9 2.5h6A2.5 2.5 0 0 1 17.5 5v14a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 19V5A2.5 2.5 0 0 1 9 2.5zM11 18.5h2',
+    cash: 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 12h.01M18 12h.01', pin: 'M12 21s7-6.200 7-11.5a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+    bank: 'M3 9.5 12 4l9 5.5zM6 12.5V17M12 12.5V17M18 12.5V17M3.5 20.5h17', hash: 'M9.5 4 7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16', cal: 'M4 6.5h16V20H4zM4 10.5h16M8 3.5V8M16 3.5V8'
+  };
+  const rowIc = n => '<span class="at-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + RI[n] + '"/></svg></span>';
   function renderAmt() {
     const f = S.f, svc = svcOf(), ch = kindOf(svc), c = countryOf(f.country), { key } = idOf();
-    const show = ch === 'NUMBER' ? '+' + key : key;
+    const show = ch === 'NUMBER' ? phoneShow(f.country, key) : key;
     const loc = ch === 'NUMBER' ? (c.iso === 'OM' ? key.slice(3) : key.slice(String(c.dial).length)) : '';
     const av = ch === 'NUMBER' && loc ? loc.slice(0, 2) : Recipient.initials(f.name);
     const acc = (Runtime.accounts || []).find(a => String(a.currency || '').toUpperCase() === 'OMR'), avail = acc ? Number(acc.availableBalance != null ? acc.availableBalance : acc.balance) || 0 : null;
     return top('') + '<div class="screen-body omx-page wd-form at-amtp at-om-amtp">' +
-      '<section class="at-head" aria-live="polite"><span class="at-om-av" aria-hidden="true">' + escapeHtml(av) + '</span><b class="at-hnum ltr" dir="ltr">' + escapeHtml(show) + '</b><span class="at-hname" dir="ltr" style="--nl:' + maskName(f.name).length + '">' + escapeHtml(maskName(f.name)) + '</span>' +
-        (svc && !svc.generic ? '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(nm(svc)) + '</span>' : (c.iso !== 'OM' ? '<span class="at-hsvc">' + flagImg(c.iso) + escapeHtml(nm(c)) + '</span>' : '')) + '</section>' +
+      /* 20.1.1.77 : carte du destinataire (numéro, nom entier, service au logo officiel) ; le crayon change le destinataire */
+      '<section class="at-head at-rcp" aria-live="polite"><div class="at-rcp-t"><span class="at-om-av" aria-hidden="true">' + escapeHtml(av) + '</span>' +
+        '<span class="at-rcp-n"><small>' + escapeHtml(t('at.to')) + '</small><b class="at-hnum ltr" dir="ltr">' + escapeHtml(show) + '</b></span>' +
+        '<button type="button" class="at-rcp-e" data-at-back aria-label="' + escapeHtml(t('at.change')) + '">' + rowIc('pen') + '</button></div>' +
+        '<div class="at-rcp-r">' + rowIc('user') + '<span class="at-hname" dir="ltr" style="--nl:' + maskName(f.name).length + '">' + escapeHtml(maskName(f.name)) + '</span></div>' +
+        '<div class="at-rcp-r">' + (svc && !svc.generic ? logoHtml(svc) : rowIc('phone')) + '<span class="at-hsvc">' + escapeHtml(nm(svc)) + '</span><span class="at-rcp-c">' + flagImg(c.iso) + escapeHtml(nm(c)) + '</span></div></section>' +
       '<section class="wd-amt at-amt at-om-amt"><label for="at-amt" class="sr-only">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in at-big ltr" dir="ltr"><span class="rv-cur at-cur" data-cur="OMR">OMR</span><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0.000" value="' + escapeHtml(f.amount || '') + '"></div>' +
         (avail != null ? '<span class="at-om-wal">' + icon('wallet', 16) + '<span>' + escapeHtml(t('om.myWallet')) + '</span><b class="ltr" dir="ltr">' + moneyHtml(omr(avail)) + '</b></span>' : '') +
         '<div class="tp-chips at-chips" role="group" aria-label="' + escapeHtml(t('at.amount')) + '">' + [5, 10, 20, 50, 100].map(a => '<button type="button" class="chip" data-at-amt="' + a + '">' + a + '</button>').join('') + '</div><p class="wd-err" id="at-e-amt" role="alert"></p><p class="wd-err" id="at-e-phone" role="alert"></p></section>' +
-      SlideConfirm.html('at-go', t('sc.transfer'), t('sc.run')) +   /* 20.1.1.28 : glisser pour confirmer */
-      '<button type="button" class="at-om-chg" data-at-back>' + escapeHtml(t('at.change')) + '</button></div>';
+      SlideConfirm.html('at-go', t('sc.transfer'), t('sc.run')) + '</div>';   /* 20.1.1.28 : glisser pour confirmer */
   }
 
   async function send(btn) {
@@ -277,18 +289,18 @@ const AdminTransfer = (() => {
     const d = S.done; if (!d) { setTimeout(() => R.go('home', { replace: true }), 0); return ''; }
     const r = d.review || {}, ok = !d.error, bank = r.ch === 'BANK';
     const to = bank ? (r.account || '') : phoneShow(r.country, r.phone);
-    const row = (k, v, cls) => '<div><dt>' + escapeHtml(k) + '</dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + escapeHtml(v) + '</dd></div>';
+    const row = (ic, k, v, cls) => '<div><dt>' + rowIc(ic) + '<span>' + escapeHtml(k) + '</span></dt><dd' + (cls ? ' class="' + cls + '"' : '') + '>' + escapeHtml(v) + '</dd></div>';
     let when = ''; try { when = new Date(d.at || Date.now()).toLocaleString(lang() === 'ar' ? 'ar-OM' : lang() === 'fr' ? 'fr-FR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Muscat' }); } catch (e) {}
     return '<div class="screen-body at-done at-om' + (ok ? ' ok' : ' ko') + '">' +
       '<div class="at-om-bar">' + (ok ? '<button type="button" class="at-om-share" data-at="share" aria-label="' + escapeHtml(t('at.share')) + '">' + icon('share', 24) + '</button>' : '') + '</div>' +
       '<div class="at-om-mark" aria-hidden="true">' + icon(ok ? 'check' : 'close', 30) + '</div>' +      /* 20.1.1.36 : plus de rond vert ni d'animation (demande du propriétaire) */
       '<h2 class="at-st" aria-live="polite">' + escapeHtml(ok ? t('at.ok') : t('at.ko')) + '</h2>' +
-      '<div class="at-om-amt ltr">' + escapeHtml(omr(r.amount)) + '</div>' +
+      '<div class="at-om-amt ltr">' + moneyHtml(escapeHtml(omr(r.amount))) + '</div>' +
       (ok ? '<p class="at-om-lbl">' + escapeHtml(t('at.sentTo')) + '</p>' +
-        '<section class="at-om-card at-om-to"><div class="at-om-who"><b class="ltr" dir="ltr">' + escapeHtml(to) + '</b><span class="at-om-name" dir="ltr" style="--nl:' + maskName(r.name).length + '">' + escapeHtml(maskName(r.name)) + '</span></div>' +
+        '<section class="at-om-card at-om-to"><span class="at-om-av" aria-hidden="true">' + escapeHtml(Recipient.initials(r.name)) + '</span><div class="at-om-who"><b class="ltr" dir="ltr">' + escapeHtml(to) + '</b><span class="at-om-name" dir="ltr" style="--nl:' + maskName(r.name).length + '">' + escapeHtml(maskName(r.name)) + '</span></div>' +
           '<span class="at-om-saved">' + icon('check', 16) + '<span>' + escapeHtml(t('at.saved')) + '</span></span></section>' +
-        '<section class="at-om-card at-om-rows"><dl>' + row(t('at.amtSent'), omr(r.amount), 'ltr') + row(t('at.country'), r.countryName || '') + (r.svc ? row(t('at.service'), r.svc) : '') +
-          (d.reference ? row(t('wd.ref'), d.reference, 'ltr') : '') + (when ? row(t('at.when'), when) : '') + '</dl></section>'
+        '<section class="at-om-card at-om-rows"><dl>' + row('cash', t('at.amtSent'), omr(r.amount), 'ltr') + row('pin', t('at.country'), r.countryName || '') + (r.svc ? row('bank', t('at.service'), r.svc) : '') +
+          (d.reference ? row('hash', t('wd.ref'), d.reference, 'ltr') : '') + (when ? row('cal', t('at.when'), when) : '') + '</dl></section>'
         : '<p class="wd-msg at-om-err">' + escapeHtml(d.error) + '</p>') +
       '<div class="at-om-brand">' + amvLogo(30) + '<b>AMVORA</b></div>' +
       '<button type="button" class="btn btn-primary btn-block at-om-done" data-at="home">' + escapeHtml(t('at.done')) + '</button>' +

@@ -143,7 +143,7 @@ await ok('arabe : de droite à gauche, textes de la maquette, chiffres arabes-in
   const { ctx, page } = await home({ lang: 'ar' });
   const r = await page.evaluate(() => ({ dir: document.documentElement.dir, lab: document.querySelector('#home .ah-bal-h span').innerText.trim(),
     pills: [...document.querySelectorAll('#home .ah-pill')].map(p => p.innerText.trim()), more: document.querySelector('#home [data-ah-more]').getAttribute('aria-label'),
-    rec: document.querySelector('#home .ah-sh h2').innerText.trim(), ff: getComputedStyle(document.querySelector('#home .ah-bal-v .ah-amt')).fontFamily,
+    rec: [...document.querySelectorAll('#home .ah-sh h2')].pop().innerText.trim(), ff: getComputedStyle(document.querySelector('#home .ah-bal-v .ah-amt')).fontFamily,
     avX: document.querySelector('#home .ah-av').getBoundingClientRect().left, glX: document.querySelector('#home [data-ah-lang]').getBoundingClientRect().left }));
   assert.equal(r.dir, 'rtl');
   assert.equal(r.lab, 'رصيد الحساب');

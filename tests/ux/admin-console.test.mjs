@@ -43,7 +43,7 @@ const tab = (page, k) => page.click('#dy-control .adm-tabs [data-adm="' + k + '"
   });
   await ok('l’entrée est dans le compte ; tableau de bord avec les retraits en cours', async () => {
     await page.evaluate(() => R.go('account', { force: true })); await wait(400);
-    await page.click('[data-nav="dy-control"]'); await page.waitForSelector('#dy-control.active #adm-main');
+    await page.click('.screen.active [data-nav="dy-control"]'); await page.waitForSelector('#dy-control.active #adm-main');
     await wait(900);
     const txt = await page.locator('#adm-main').innerText();
     assert.match(txt, /Bank withdrawals/); assert.match(txt, /Crypto withdrawals/);

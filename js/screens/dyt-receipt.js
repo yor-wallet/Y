@@ -139,6 +139,16 @@
     x: '<path d="M7 7l10 10M17 7L7 17"/>',
     dots: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>'
   };
+  /* 20.1.1.77 — une icône par ligne : des tracés seuls, dessinés à l'écran (svg) comme sur l'image téléchargée (Path2D) */
+  var P = {
+    tag: 'M4 4h8l8 8-8 8-8-8zM8 8h.01', cal: 'M4 6.5h16V20H4zM4 10.5h16M8 3.5V8M16 3.5V8', price: 'M4 18l5-6 4 3 7-9M15 6h5v5', pct: 'M6 18 18 6M7 5a2 2 0 100 4 2 2 0 000-4zM17 15a2 2 0 100 4 2 2 0 000-4z',
+    net: 'M12 4a2 2 0 100 4 2 2 0 000-4zM5 16a2 2 0 100 4 2 2 0 000-4zM19 16a2 2 0 100 4 2 2 0 000-4zM12 8v4M12 12l-6 4.5M12 12l6 4.5', user: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4.5 20.5c.7-4 3.5-6 7.5-6s6.800 2 7.5 6',
+    wallet: 'M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 7l11-3v3M16 13.5h.01', bank: 'M3 9.5 12 4l9 5.5zM6 12.5V17M12 12.5V17M18 12.5V17M3.5 20.5h17', hash: 'M9.5 4 7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16',
+    phone: 'M9 2.5h6A2.5 2.5 0 0117.5 5v14a2.5 2.5 0 01-2.5 2.5H9A2.5 2.5 0 016.5 19V5A2.5 2.5 0 019 2.5zM11 18.5h2', signal: 'M5 20v-3M10 20v-7M15 20V9M20 20V4', sum: 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
+    card: 'M3 6h18v12H3zM3 10h18M7 14.5h3', ok: 'M5 12.5l4.5 4.5L19 7.5', info: 'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 11v5M12 8h.01'
+  };
+  var KI = { type: 'tag', date: 'cal', price: 'price', fee: 'pct', netFee: 'pct', network: 'net', from: 'wallet', to: 'wallet', account: 'wallet', conf: 'ok', hash: 'hash', recipient: 'user', beneficiary: 'user', name: 'user', sender: 'user', bank: 'bank', iban: 'card', total: 'sum', amountPaid: 'sum', operator: 'signal', number: 'phone', tid: 'hash', service: 'bank', card: 'card', source: 'wallet', reason: 'info' };
+  function icOf(label, T) { for (var k in KI) if (T.k[k] === label) return P[KI[k]]; return P.info; }
   function svg(name, cls) { return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true">' + IC[name] + '</svg>'; }
   var SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3zm-1.2 13.6l6-6-1.4-1.4-4.6 4.6-2.2-2.2-1.4 1.4 3.6 3.6z"/></svg>';
 
@@ -154,7 +164,7 @@
   /* a row without data is not drawn (19.3.0); the kit's rows and order are kept */
   function rows(d, T, lang) {
     var r = [];
-    function add(k, v, o) { if (v == null || v === '') return; r.push({ k: k, v: v, copy: o && o.copy, mono: o && o.mono, cls: o && o.cls, sub: o && o.sub, wrap: o && o.wrap }); }
+    function add(k, v, o) { if (v == null || v === '') return; r.push({ k: k, v: v, ic: icOf(k, T), copy: o && o.copy, mono: o && o.mono, cls: o && o.cls, op: o && o.op, sub: o && o.sub, wrap: o && o.wrap }); }
     var feeTxt = function (n, dec, asset) { return fmt(n, dec, lang) + ' ' + asset; };
     add(T.k.type, T.type[d.type]);
     if (d.times && d.times[0]) add(T.k.date, dt(d.times[0], lang));
@@ -188,7 +198,7 @@
       if (d.status === 'confirmed' && d.hash) add(T.k.hash, mid(d.hash, 6, 4), { copy: d.hash, mono: 1 });
     }
     if (d.type === 'topup') {
-      add(T.k.operator, d.operator);
+      add(T.k.operator, d.operator, { op: 1 });
       add(T.k.number, d.number, { mono: 1 });
       add(T.k.name, d.name, { wrap: 1 });
       add(T.k.tid, d.tid, { mono: 1 });
@@ -201,7 +211,7 @@
       if (d.total != null && Math.abs(d.total - d.amount) > 1e-9) add(T.k.total, fmt(d.total, d.decimals, lang) + ' ' + d.asset);
     }
     if (d.type === 'bill') {                                    /* 20.0.4 — a bill paid by the administrator: operator and number / account, nothing else */
-      add(T.k.operator, d.operator);
+      add(T.k.operator, d.operator, { op: 1 });
       add(T.k.number, d.number, { mono: 1 });
     }
     if (d.type === 'gift') {                                    /* 20.1.1.19 — a gift card bought for the person: the service and the card, nothing else */
@@ -214,6 +224,9 @@
     if (d.status === 'failed' && d.reason) add(T.k.reason, d.reason);
     return r;
   }
+
+  /* logo officiel de l'opérateur (js/data/brand-marks.js) ; aucun logo connu : rien */
+  function opMark(name) { var id = String(name || '').toUpperCase().replace(/ /g, '_'); try { return BrandMarks.plate(id, 'rc-op'); } catch (e) { return ''; } }
 
   function glyphFor(status) {
     if (status === 'confirmed') return '<svg class="glyph" viewBox="0 0 24 24"><path style="--len:22" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -259,7 +272,7 @@
     h += '<div class="rc-body"><p class="rc-section" style="--i:' + (i++) + '">' + T.k.details + '</p><dl style="margin:0">';
     R.forEach(function (r) {
       var lg = !r.mono && /#{5,}/.test(String(r.v));   /* 20.1.1.64 : un nom long tient sur une ligne, sous son libellé */
-      h += '<div class="rc-row' + (lg ? ' rc-long' : '') + '" style="--i:' + (i++) + ';--nl:' + String(r.v).length + '"><dt>' + esc(r.k) + '</dt><dd><span><span class="' + (r.mono ? 'mono ' : '') + (r.wrap ? 'rc-wrap ' : '') + (r.cls || '') + '"><bdi>' + esc(r.v) + '</bdi></span>'
+      h += '<div class="rc-row' + (lg ? ' rc-long' : '') + '" style="--i:' + (i++) + ';--nl:' + String(r.v).length + '"><dt><i class="rc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + r.ic + '"/></svg></i>' + esc(r.k) + '</dt><dd>' + (r.op ? opMark(r.v) : '') + '<span><span class="' + (r.mono ? 'mono ' : '') + (r.wrap ? 'rc-wrap ' : '') + (r.cls || '') + '"><bdi>' + esc(r.v) + '</bdi></span>'
         + (r.sub ? '<small><bdi>' + esc(r.sub) + '</bdi></small>' : '') + '</span>'
         + (r.copy ? '<button class="rc-copy" type="button" data-copy="' + esc(r.copy) + '" aria-label="' + esc(r.k) + '">' + svg('copy', 'i-cp') + svg('ok', 'i-ok') + '</button>' : '') + '</dd></div>';
     });
@@ -311,7 +324,7 @@
     var T = I18N[o.lang], lang = o.lang, R = rows(d, T, lang), light = o.theme === 'light', rtl = lang === 'ar';
     /* 20.1.1.50 : image téléchargée aux couleurs de l'application (plus de vert citron) */
     var col = light ? { bg: '#F2F5FB', s: '#FFFFFF', t: '#0B1226', m: '#4A5573', f: '#6B7794', l: 'rgba(11,18,38,.10)' } : { bg: '#070A13', s: '#0E1426', t: '#F4F7FF', m: '#AAB6CF', f: '#7D89A6', l: 'rgba(244,247,255,.12)' };
-    var stc = { confirmed: '#6F5CFF', pending: '#F5C451', submitted: '#8FB8FF', failed: '#FF6B6B' }[d.status];
+    var stc = { confirmed: '#2F6CF6', pending: '#F5C451', submitted: '#8FB8FF', failed: '#FF6B6B' }[d.status];
     var W = 1080, pad = 70, rowH = 92, H = 760 + R.length * rowH + 260;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var c = cv.getContext('2d'), F = rtl ? "'IBM Plex Sans Arabic', sans-serif" : "Satoshi, system-ui, sans-serif";
@@ -321,7 +334,7 @@
     c.strokeStyle = col.l; c.lineWidth = 2; rrect(c, 40, 40, W - 80, H - 80, 56); c.stroke();
     // badge
     c.beginPath(); c.arc(W / 2, 200, 80, 0, Math.PI * 2); c.fillStyle = stc; c.fill();
-    c.strokeStyle = '#111507'; c.lineWidth = 12; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+    c.strokeStyle = d.status === 'confirmed' ? '#FFFFFF' : '#0B1226'; c.lineWidth = 12; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
     if (d.status === 'confirmed') { c.moveTo(W / 2 - 34, 202); c.lineTo(W / 2 - 8, 228); c.lineTo(W / 2 + 36, 176); }
     else if (d.status === 'failed') { c.moveTo(W / 2 - 28, 172); c.lineTo(W / 2 + 28, 228); c.moveTo(W / 2 + 28, 172); c.lineTo(W / 2 - 28, 228); }
     else { c.moveTo(W / 2, 160); c.lineTo(W / 2, 205); c.lineTo(W / 2 + 28, 222); }
@@ -338,12 +351,16 @@
     // lignes
     var y = 700, xs = rtl ? W - pad - 40 : pad + 40, xe = rtl ? pad + 40 : W - pad - 40;
     R.forEach(function (r, k) {
-      c.textAlign = rtl ? 'right' : 'left'; c.fillStyle = col.f; c.font = '500 34px ' + F; c.fillText(r.k, xs, y);
+      var bx = rtl ? xs - 56 : xs, lx = rtl ? xs - 76 : xs + 76;
+      rrect(c, bx, y - 40, 56, 56, 18); c.fillStyle = light ? 'rgba(17,72,216,.10)' : 'rgba(47,108,246,.26)'; c.fill();
+      c.save(); c.translate(bx + 12, y - 28); c.scale(32 / 24, 32 / 24); c.strokeStyle = light ? '#1148D8' : '#93BEFF'; c.lineWidth = 1.8; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(new Path2D(r.ic)); c.restore();
+      c.textAlign = rtl ? 'right' : 'left'; c.fillStyle = col.f; c.font = '500 34px ' + F; c.fillText(r.k, lx, y);
       c.textAlign = rtl ? 'left' : 'right'; c.fillStyle = r.cls === 'ok' ? (light ? '#1F9D55' : '#5BE38A') : (r.cls === 'hl' ? (light ? '#1148D8' : '#93BEFF') : col.t);
-      var vf = (r.mono ? '600 30px ui-monospace, Menlo, monospace' : '700 34px ' + F), room = W - 2 * (pad + 40) - c.measureText(r.k).width - 36;
+      var vf = (r.mono ? '600 30px ui-monospace, Menlo, monospace' : '700 34px ' + F), room = W - 2 * (pad + 40) - 76 - c.measureText(r.k).width - 36;
       c.font = vf; var vw = c.measureText(r.v).width;
       if (vw > room) { var px = Math.max(18, Math.floor((r.mono ? 30 : 34) * room / vw)); c.font = vf.replace(/\d+px/, px + 'px'); }
-      c.fillText(r.v, xe, y);
+      /* un numéro se lit de gauche à droite, même en arabe (sinon « 0117 7934 968+ ») */
+      c.save(); if (r.mono) c.direction = 'ltr'; c.fillText(r.v, xe, y); c.restore();
       if (k < R.length - 1) { c.fillStyle = col.l; c.fillRect(pad + 40, y + 36, W - 2 * pad - 80, 2); }
       y += rowH;
     });

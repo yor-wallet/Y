@@ -33,6 +33,11 @@ Object.assign(TR.ar, {
   'ah.op.OMANTEL':'عمانتل', 'ah.op.OOREDOO':'أوريدو', 'ah.op.VODAFONE':'فودافون', 'ah.op.AWASR':'أواصر', 'ah.me':'حسابي', 'ah.more':'الفواتير والرصيد'
 });
 
+/* 20.1.1.77 — « ajoute les raccourcis de service sur l'écran » (propriétaire, 24/12/2026) : huit vrais écrans, puis le crédit par opérateur */
+Object.assign(TR.en, { 'ah.s.t':'Services', 'ah.s.quick':'Quick credit', 'ah.s.transfer':'Transfer', 'ah.s.bills':'Bills', 'ah.s.credit':'Credit', 'ah.s.benef':'Contacts', 'ah.s.receive':'Receive', 'ah.s.bank':'Withdraw', 'ah.s.swap':'Convert', 'ah.s.control':'Control' });
+Object.assign(TR.fr, { 'ah.s.t':'Services', 'ah.s.quick':'Crédit rapide', 'ah.s.transfer':'Transfert', 'ah.s.bills':'Factures', 'ah.s.credit':'Crédit', 'ah.s.benef':'Contacts', 'ah.s.receive':'Recevoir', 'ah.s.bank':'Retrait', 'ah.s.swap':'Convertir', 'ah.s.control':'Contrôle' });
+Object.assign(TR.ar, { 'ah.s.t':'الخدمات', 'ah.s.quick':'رصيد سريع', 'ah.s.transfer':'تحويل', 'ah.s.bills':'الفواتير', 'ah.s.credit':'الرصيد', 'ah.s.benef':'المستفيدون', 'ah.s.receive':'استلام', 'ah.s.bank':'سحب', 'ah.s.swap':'تبديل', 'ah.s.control':'التحكم' });
+
 const AdminHome = (() => {
   const E = s => escapeHtml(s);
   /* pictogrammes de la maquette (trait 2, bouts ronds) */
@@ -48,6 +53,21 @@ const AdminHome = (() => {
     bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
     out: '<path d="M7 17 17 7M9 7h8v8"/>', in: '<path d="M17 7 7 17M15 17H7V9"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
+  /* raccourcis : [clé, écran, forme pleine (teinte), trait] — dessinés pour Amvora, grille de 24 */
+  const SV = [
+    ['transfer', 'admin-transfer', 'M21 3 14 21l-4-7-7-4z', 'M21 3 14 21l-4-7-7-4zM21 3 10 14'],
+    ['bills', 'admin-bills', 'M6 3h12v18l-3-2-3 2-3-2-3 2z', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5'],
+    ['credit', 'topup', 'M9 2.5h6A2.5 2.5 0 0 1 17.5 5v14a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 19V5A2.5 2.5 0 0 1 9 2.5z', 'M9 2.5h6A2.5 2.5 0 0 1 17.5 5v14a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 19V5A2.5 2.5 0 0 1 9 2.5zM12 8v6M9 11h6M11 18.5h2'],
+    ['benef', 'beneficiaries', 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5z', 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5zM16 4.8a3.5 3.5 0 0 1 0 6.4M18.3 15c1.8.9 2.9 2.6 3.200 5'],
+    ['receive', 'deposit', 'M3.5 14.5h17V18a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3z', 'M12 3v10.5M7.5 9.3 12 13.8l4.5-4.5M3.5 14.5V18a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-3.5'],
+    ['bank', 'withdraw-bank', 'M3 9.5 12 4l9 5.5z', 'M3 9.5 12 4l9 5.5zM5.5 12.5V17M10 12.5V17M14 12.5V17M18.5 12.5V17M3.5 20.5h17'],
+    ['swap', 'exchange', 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17z', 'M4 8.5h13.5L14 5M20 15.5H6.5L10 19'],
+    ['control', 'dy-control', 'M15 5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM9 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', 'M3.5 7.5h9M17.5 7.5h3M3.5 16.5h3M11.5 16.5h9M15 5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM9 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z']
+  ];
+  const services = () => '<div class="ah-sh"><h2>' + E(t('ah.s.t')) + '</h2></div><div class="ah-svs">' + SV.map(([k, nav, f, d]) =>
+      '<button type="button" class="ah-sv k-' + k + '" data-ah-sv="' + k + '" data-nav="' + nav + '"><span class="ah-sv-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="f" d="' + f + '"/><path class="s" d="' + d + '"/></svg></span><b>' + E(t('ah.s.' + k)) + '</b></button>').join('') + '</div>' +
+    '<div class="ah-qk"><b>' + E(t('ah.s.quick')) + '</b><span>' + ['OOREDOO', 'OMANTEL', 'VODAFONE'].map(o =>
+      '<button type="button" data-ah-op="' + o + '" aria-label="' + E(tf('ah.creditOf', { op: opName(o) })) + '">' + BrandMarks.plate(o, 'ah-qo') + '</button>').join('') + '</span></div>';
   const ic = (n, s, w) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>';
   /* logos : js/data/brand-marks.js (les mêmes que l'écran Factures) */
   const opName = o => t('ah.op.' + o);
@@ -131,7 +151,7 @@ const AdminHome = (() => {
           '<button type="button" class="ah-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + E(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + ic(hide ? 'eyeoff' : 'eye', 18) + '</button></div>' +
         '<div class="ah-bal-v' + rv + '" data-om-bal>' + (hide ? '<span class="ah-amt ah-dots">••••••</span>' : '<span class="ah-amt">' + E(num3(omrAvail())) + '</span>') +
           '<span class="ah-omr" role="img" aria-label="' + E(LANG === 'ar' ? 'ريال عماني' : 'OMR') + '"></span></div>' +
-      '</section>' +
+      '</section>' + services() +
       '<div class="ah-sh"><h2>' + E(t('ah.recent')) + '</h2><button type="button" data-nav="history">' + E(t('ah.all')) + '</button></div>' +
       '<div class="ah-list">' + (txs.length ? txs.map(row).join('') : '<p class="ah-empty">' + E(t('ah.empty')) + '</p>') + '</div>' +
     '</div>';
@@ -160,6 +180,8 @@ const AdminHome = (() => {
     if (m) { e.preventDefault(); openMore(); return; }
     const go = e.target.closest && e.target.closest('[data-ah-go]');
     if (go) { e.preventDefault(); const c = closeSheet; closeSheet = null; if (c) { try { c(); } catch (err) {} } const id = go.getAttribute('data-ah-go'); setTimeout(() => R.go(id), 60); return; }
+    const op = e.target.closest && e.target.closest('#home [data-ah-op]');
+    if (op) { e.preventDefault(); if (typeof OMXTopup !== 'undefined') OMXTopup.state.f.op = op.getAttribute('data-ah-op'); R.go('topup'); return; }
     const g = e.target.closest && e.target.closest('#home [data-ah-lang]');
     if (g) { e.preventDefault(); openLang(); return; }
     /* la langue choisie : la feuille se ferme d'abord, V12 (écouteur du document) change la langue et redessine */

@@ -35,7 +35,7 @@ async function diffPng(page, a, b){
 /* 20.1.1.50 — le propriétaire a demandé le reçu aux couleurs, à l'apparence et aux dimensions de l'application : la référence est le kit ORIGINAL
    + la même couche css/amvora-receipt.css + les mêmes jetons (--n-*, --om-f) lus sur la page de l'application, et les mêmes polices. */
 const FONTS = (fs.readFileSync('css/app.css', 'utf8').match(/@font-face\{[^}]*\}/g) || []).join('');
-async function appVars(page){ return page.evaluate(() => { const cs = getComputedStyle(document.documentElement), o = {}; for (const k of ['--n-bg','--n-s1','--n-s2','--n-t1','--n-t2','--n-t3','--n-line','--n-line2','--n-ink','--n-ink2','--n-gain','--n-loss','--om-f']) o[k] = cs.getPropertyValue(k).trim(); return o; }); }
+async function appVars(page){ return page.evaluate(() => { const cs = getComputedStyle(document.documentElement), o = {}; for (const k of ['--n-bg','--n-s1','--n-s2','--n-t1','--n-t2','--n-t3','--n-line','--n-line2','--n-ink','--n-ink2','--n-gain','--n-loss','--n-soft','--om-f']) o[k] = cs.getPropertyValue(k).trim(); return o; }); }
 async function refPage(theme, vars){
   const c = await browser.newContext({ viewport: { width: 390, height: 1500 }, deviceScaleFactor: 1 }), p = await c.newPage();
   const body = '<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/css/dyt-fonts.css"><style>' + FONTS + fs.readFileSync(KIT + 'dyt-receipt.css', 'utf8').replace(/@font-face\{[^}]*\}/g, '') + fs.readFileSync('css/amvora-receipt.css', 'utf8') +
@@ -70,8 +70,6 @@ for (const key of Object.keys(MATRIX)) {
         [...root.querySelectorAll('.rc-row')].filter(r => r.querySelector('dt').textContent === K.security).forEach(r => r.remove());
         root.querySelectorAll('.rc-row dd small').forEach(sm => { if (sm.textContent === K.priceNote) sm.remove(); });
       }, [type, status, lang, theme]);
-      await rp.evaluate(() => document.fonts.ready); await wait(250);
-      const ref = await (await rp.$('#rc')).screenshot();
       await page.evaluate(([t, st, l]) => {
         const REASON = { deposit: { fr: 'Actif envoyé sur un réseau non pris en charge', en: 'Asset sent on an unsupported network', ar: 'تم الإرسال عبر شبكة غير مدعومة' }, other: { fr: 'Solde insuffisant lors de la vérification', en: 'Insufficient balance at check time', ar: 'رصيد غير كافٍ عند التحقق' } };
         const d = Object.assign({}, DYTReceipt.samples[t], { status: st }, st === 'failed' ? { reason: (REASON[t] || REASON.other)[l] } : {}), map = { confirmed: 'COMPLETED', pending: 'PENDING', failed: 'REJECTED', submitted: 'PENDING' };
@@ -83,6 +81,11 @@ for (const key of Object.keys(MATRIX)) {
       await page.waitForSelector('#rcx .rc-ticket'); await page.evaluate(() => document.fonts.ready); await wait(350);
       assert.equal(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.getElementById('rc-root').classList.contains('is-anim')), false, 'no replay on a re-render');
       const app = await (await page.$('#rcx #rc-root')).screenshot();
+      /* 20.1.1.77 : une icône par ligne (demande du propriétaire, 24/12/2026) : la référence reçoit les mêmes, rien d'autre */
+      const ics = await page.evaluate(() => [...document.querySelector('#rcx').shadowRoot.querySelectorAll('.rc-row')].map(r => r.querySelector('.rc-ic').outerHTML));
+      await rp.evaluate(l => document.querySelectorAll('#rc .rc-row dt').forEach((d, i) => d.insertAdjacentHTML('afterbegin', l[i] || '')), ics);
+      await rp.evaluate(() => document.fonts.ready); await wait(250);
+      const ref = await (await rp.$('#rc')).screenshot();
       const d = await diffPng(page, ref, app);
       assert.ok(!d.size, 'same size, got ' + JSON.stringify(d.size));
       assert.ok(d.n / d.total < 0.003, `${d.n} of ${d.total} pixels differ (anti-aliasing only: < 0.3 %)`);
