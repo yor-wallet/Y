@@ -20,7 +20,7 @@ async function site(opts = {}){
   return { ctx, page, errs };
 }
 
-const T = { fr: ['Ton compte en quelques minutes', 'Ton wallet crypto, simple et sûr.', 'Créer un compte', 'Se connecter', /En direct/, /Version 15\.8\.0 · 10,7 Mo/], en: ['Your account in minutes', 'Your crypto wallet, simple and safe.', 'Create account', 'Sign in', /Live/, /Version 15\.8\.0 · 10\.7 MB/], ar: ['حسابك جاهز في دقائق', 'محفظتك للعملات الرقمية، بسيطة وآمنة.', 'إنشاء حساب', 'تسجيل الدخول', /مباشر/, /الإصدار 15\.8\.0/] };
+const T = { fr: ['Votre compte en quelques minutes', 'Votre wallet crypto, simple et sûr.', 'Créer un compte', 'Se connecter', /En direct/, /Version 15\.8\.0 · 10,7 Mo/], en: ['Your account in minutes', 'Your crypto wallet, simple and safe.', 'Create account', 'Sign in', /Live/, /Version 15\.8\.0 · 10\.7 MB/], ar: ['حسابك جاهز في دقائق', 'محفظتك للعملات الرقمية، بسيطة وآمنة.', 'إنشاء حساب', 'تسجيل الدخول', /مباشر/, /الإصدار 15\.8\.0/] };
 for (const [loc, lang] of [['fr-FR', 'fr'], ['en-US', 'en'], ['ar-OM', 'ar']]) {
   console.log('\n[vitrine 20.1.1.59 — ' + lang + ']');
   const { ctx, page, errs } = await site({ locale: loc });
