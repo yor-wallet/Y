@@ -1,3 +1,11 @@
+# 20.1.1.76 — plein écran, nouveau bleu, raccourcis de service (24/12/2026)
+
+- Grands téléphones : pages bord à bord, en-têtes sous l’encoche, montant et reçu en entier.
+- Accueil : huit raccourcis de service et crédit rapide ; transfert et reçu en cartes de détails.
+- Nouveaux écrans Comptes, Détail d’une opération, Bénéficiaires ; fonds en mouvement.
+- Services sans logo retirés des listes (rien n’est effacé) ; logos agrandis.
+- SMS : seules les opérations d’un administrateur en déclenchent.
+
 # 20.1.1.75 — relief de 100 % à 1 %, boutons refaits, graphiques (23/12/2026)
 
 - Échelle de relief (css/amvora-relief.css) : action principale 100 %, carte du solde 80 %, actions 60 %, barre 45 %, cartes 30 %, pastilles 15 %, lignes 1 %.
