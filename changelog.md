@@ -1,3 +1,9 @@
+# 20.1.1.77 — confort sur téléphone (27/12/2026)
+
+- Vitrine au vouvoiement ; onglets d'installation dans leur cadre sur petit écran.
+- Numéros des bénéficiaires entiers, historique sur plusieurs lignes, menu entièrement visible.
+- Petites commandes agrandies (échange, recherche, œil du solde).
+
 # 20.1.1.76 — plein écran, nouveau bleu, raccourcis de service (24/12/2026)
 
 - Grands téléphones : pages bord à bord, en-têtes sous l’encoche, montant et reçu en entier.
