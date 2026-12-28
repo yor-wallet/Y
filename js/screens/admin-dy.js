@@ -134,7 +134,7 @@ const AdminDY = (() => {
       : x.status === 'PROCESSING' ? '<button class="btn btn-primary" data-ad="c-complete" data-id="' + x.id + '" data-net="' + escapeHtml(x.network) + '">' + escapeHtml(t('ad.complete')) + '</button><button class="btn btn-secondary" data-ad="c-reject" data-id="' + x.id + '">' + escapeHtml(t('ad.reject')) + '</button>' : '';
     const exp = x.tx_hash && n.tx ? n.tx.replace('{h}', encodeURIComponent(x.tx_hash)) : null;
     return '<article class="ad-item"><div class="ad-row">' + who(x) + '<div class="ad-amt ltr">' + (typeof omxLogo === 'function' ? omxLogo(x.asset, 22) : '') + escapeHtml(omxQty(x.amount, x.asset)) + chipSt(x.status) + '</div></div>' +
-      '<dl class="ad-dl"><div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(x.reference || '') + '</dd></div><div><dt>' + escapeHtml(t('wd.network')) + '</dt><dd>' + escapeHtml(n.name + (n.std ? ' (' + n.std + ')' : '')) + '</dd></div>' +
+      '<dl class="ad-dl"><div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(x.reference || '') + '</dd></div><div><dt>' + escapeHtml(t('wd.network')) + '</dt><dd>' + apId(n.name + (n.std ? ' (' + n.std + ')' : '')) + '</dd></div>' +
       '<div><dt>' + escapeHtml(t('wd.address')) + '</dt><dd class="ltr wd-addr-v">' + escapeHtml(x.address || '') + '</dd></div>' + (x.memo ? '<div><dt>' + escapeHtml(t('wd.memo')) + '</dt><dd class="ltr">' + escapeHtml(x.memo) + '</dd></div>' : '') +
       '<div><dt>' + escapeHtml(t('wd.netFee')) + '</dt><dd class="ltr">' + escapeHtml(omxQty(x.fee || 0, x.asset)) + '</dd></div>' +
       (x.tx_hash ? '<div><dt>' + escapeHtml(t('wd.hash')) + '</dt><dd class="ltr wd-addr-v">' + (exp ? '<a href="' + escapeHtml(exp) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(x.tx_hash) + '</a>' : escapeHtml(x.tx_hash)) + '</dd></div>' : '') +
@@ -219,7 +219,7 @@ const AdminDY = (() => {
     const by = {}; (S.ov.networks || []).forEach(n => { (by[n.asset] = by[n.asset] || []).push(n); });
     return head('crypto', 'adm.assets') + Object.keys(by).sort().map(sym => '<section class="adm-card"><div class="ad-row"><div class="ad-who ad-asset">' + omxLogo(sym, 30) + '<b>' + escapeHtml(sym) + '</b></div></div>' +
       by[sym].map(n => { const nn = OMX_NETWORKS[n.network] || { name: n.network, std: '' }, c = OMX_CONTRACTS[sym + '/' + n.network];
-        return '<div class="omx-net">' + omxNetLogo(n.network, 28) + '<div class="omx-nt"><b>' + escapeHtml(nn.name) + ' <small>' + escapeHtml(nn.std || '') + '</small></b>' +
+        return '<div class="omx-net">' + omxNetLogo(n.network, 28) + '<div class="omx-nt"><b>' + escapeHtml(nn.name) + ' <small data-latin>' + escapeHtml(nn.std || '') + '</small></b>' +
           '<small>' + escapeHtml(t('ad.fee')) + ' ' + escapeHtml(omxQty(n.fee || 0, sym)) + '</small>' + (c ? '<small class="omx-ct ltr" dir="ltr">' + escapeHtml(t('omx.contract')) + ' ' + escapeHtml(c) + '</small>' : '') +
           '<span class="omx-tags"><span class="omx-tag ok">' + escapeHtml(t('omx.wdOk')) + ' ' + icon('check', 12) + '</span><span class="omx-tag no">' + escapeHtml(t('ad.dep')) + ' : ' + escapeHtml(t('ad.depNo')) + '</span></span></div></div>'; }).join('') + '</section>').join('');
   }
@@ -228,7 +228,8 @@ const AdminDY = (() => {
     if (!S.ov) return head('settings', 'adm.settings') + '<section class="adm-card">' + skeletonRows(2) + '</section>';
     const on = S.ov.enabled !== false;
     return head('settings', 'adm.settings') + '<section class="dy-card"><div class="dy-row"><span class="dy-ico">' + icon('download', 22) + '</span><div class="dy-txt"><b id="ad-wd-t">' + escapeHtml(t('ad.wdOn')) + '</b><small>' + escapeHtml(t('ad.wdOnD')) + '</small></div>' +
-      '<button type="button" class="switch" role="switch" aria-checked="' + on + '" aria-labelledby="ad-wd-t" data-ad="wd-toggle"></button></div><p class="dy-desc">' + escapeHtml(t('ad.audit')) + '</p></section>';
+      '<button type="button" class="switch" role="switch" aria-checked="' + on + '" aria-labelledby="ad-wd-t" data-ad="wd-toggle"></button></div><p class="dy-desc">' + escapeHtml(t('ad.audit')) + '</p></section>' +
+      OwnerRules.row(() => '<button type="button" class="dy-card or-go" data-nav="owner-rules"><span class="dy-ico">' + icon('key', 22) + '</span><b>' + escapeHtml(t('or.t')) + '</b><span class="hub-chev dir-flip" aria-hidden="true">' + icon('chev', 18) + '</span></button>');
   }
   function secLogs(){
     if (S.err.logs) return head('doc', 'adm.logs') + errBox('logs');

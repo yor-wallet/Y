@@ -90,7 +90,7 @@ export async function openApp(browser, base, opts = {}){
       return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(binance(u)) });
     }
     if (/cdn\.jsdelivr\.net.*supabase/.test(u)){
-      const fx = JSON.stringify({ theme: opts.theme, lang: opts.lang, emptyTx: !!opts.emptyTx, signedOut: !!opts.signedOut, admin: !!opts.admin, dy: !!opts.dy, dyName: opts.dyName || '', dyFlipOnPin: !!opts.dyFlipOnPin, swapOff: !!opts.swapOff, quoteTtl: opts.quoteTtl || 30, topup: opts.topup || '', hold: opts.hold || '', kycQueue: !!opts.kycQueue, accountStatus: opts.accountStatus || '', svcDisabled: !!opts.svcDisabled, usdtBal: opts.usdtBal || 0, usdtEth: opts.usdtEth || 0, c2oFail: opts.c2oFail || '', c2oNeedPin: !!opts.c2oNeedPin });
+      const fx = JSON.stringify({ ...(opts.fx || {}), theme: opts.theme, lang: opts.lang, emptyTx: !!opts.emptyTx, signedOut: !!opts.signedOut, admin: !!opts.admin, dy: !!opts.dy, dyName: opts.dyName || '', dyFlipOnPin: !!opts.dyFlipOnPin, swapOff: !!opts.swapOff, quoteTtl: opts.quoteTtl || 30, topup: opts.topup || '', hold: opts.hold || '', kycQueue: !!opts.kycQueue, accountStatus: opts.accountStatus || '', svcDisabled: !!opts.svcDisabled, usdtBal: opts.usdtBal || 0, usdtEth: opts.usdtEth || 0, c2oFail: opts.c2oFail || '', c2oNeedPin: !!opts.c2oNeedPin });
       return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.__FX=' + fx + ';' + MOCK });
     }
     return route.abort();

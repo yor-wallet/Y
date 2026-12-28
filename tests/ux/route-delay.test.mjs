@@ -31,7 +31,7 @@ async function bankSend(page){
   console.log('\n[personne ordinaire]');
   await ok('envoi interne : récapitulatif sans « mis de côté », avec le trajet vers le destinataire', async () => {
     await page.evaluate(() => R.go('send-internal')); await page.waitForSelector('#send-internal.active #si-to'); await wait(600);
-    await page.click('[data-si-src="USDT/tron"]'); await wait(500);
+    await page.click('[data-si-src="USDT"]'); await wait(500);
     await page.fill('#si-to', 'FRD-ZZ1122'); await page.dispatchEvent('#si-to', 'blur'); await wait(700);
     await page.fill('#si-amt', '10'); await wait(900); await page.click('#si-next');
     await page.waitForSelector('#send-internal-review.active #si-go'); await wait(400);

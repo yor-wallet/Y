@@ -1,3 +1,11 @@
+# 20.1.1.79 — réseau Amvora (28/12/2026)
+
+- Réseau Amvora : registre privé du propriétaire. Chaque opération est scellée dans un bloc lié au précédent ; écran « Réseau Amvora », bloc et empreinte dans le détail d'une opération, sceau à la fin d'un envoi.
+- Envoyer à un membre : une crypto = un seul solde, par le réseau Amvora, immédiat et sans frais.
+- « Mes règles » (propriétaire seul) : retraits ouverts ou fermés, membres seulement, attente d'un nouveau portefeuille, retraits en même temps, frais et maximum par retrait ; un code pour enregistrer.
+- Portefeuilles externes : enregistrés avec le code ; une sortie ne va qu'au portefeuille d'un membre Amvora.
+- Déconnexion : les données gardées en mémoire par ces écrans sont effacées.
+
 # 20.1.1.78 — annonces (28/12/2026)
 
 - Ligne d'annonces sur les accueils, avec le vrai cours du Bitcoin.

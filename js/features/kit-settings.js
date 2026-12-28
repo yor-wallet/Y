@@ -58,8 +58,8 @@ const KitSettings = (() => {
     const q = (nav, ic, l, i) => '<button type="button" class="mn-q" data-nav="' + nav + '" style="--i:' + i + '"><span class="mn-qi" aria-hidden="true">' + icon(ic, 24) + '</span><b>' + escapeHtml(k(l)) + '</b></button>';
     const quick = isAdmin ? [['admin-transfer', 'send', 'qTr'], ['topup', 'mobile', 'qTop'], ['admin-bills', 'doc', 'qBill'], ['payouts', 'bank', 'qPay']] : [['deposit', 'download', 'qDep'], ['withdraw', 'withdraw', 'qWd'], ['send-internal', 'send', 'qSend'], ['svc', 'apps', 'qSvc']];
     return '<div class="mn-quick">' + quick.map((x, i) => q(x[0], x[1], x[2], i)).join('') + '</div>' +
-      (isAdmin ? grp(k('mAdmin'), row('purple', 'shield', k('admin'), { nav: 'dy-control' })) : '') +
-      grp(k('mMoney'), row('blue', 'banknote', t('cp.t'), { nav: 'accounts' }) + row('teal', 'user', t('bn.t'), { nav: 'beneficiaries' }) + row('blue', 'wallet', k('mWallet'), { nav: 'wallet' }) + row('green', 'swap', k('mSwap'), { nav: 'exchange' }) + row('orange', 'vault', k('mVault'), { nav: 'vault' }) +
+      (isAdmin ? grp(k('mAdmin'), row('purple', 'shield', k('admin'), { nav: 'dy-control' }) + OwnerRules.row(() => row('orange', 'key', t('or.t'), { nav: 'owner-rules' }))) : '') +
+      grp(k('mMoney'), row('blue', 'banknote', t('cp.t'), { nav: 'accounts' }) + row('teal', 'user', t('bn.t'), { nav: 'beneficiaries' }) + row('blue', 'wallet', k('mWallet'), { nav: 'wallet' }) + row('purple', 'network', t('an.t'), { nav: 'amvora-net' }) + row('green', 'swap', k('mSwap'), { nav: 'exchange' }) + row('orange', 'vault', k('mVault'), { nav: 'vault' }) +
         (isAdmin ? row('teal', 'download', k('qDep'), { nav: 'deposit' }) + row('red', 'withdraw', k('qWd'), { nav: 'withdraw' }) : '')) +
       grp(k('acc'), row('green', 'shield', k('id'), { nav: 'verify', value: verified ? k('verified') : k('soon') }) + row('red', 'lock', k('sec'), { set: 'set-a-sec' }) + row('red', 'bell', k('notif'), { k: 'notifs' }) + row('gray', 'settings', k('mSet'), { nav: 'settings' })) +
       grp(k('help'), row('gray', 'help', k('hc'), { nav: 'help' }) + row('gray', 'info', k('about'), { nav: 'about', value: CONFIG.APP.version })) +
@@ -80,7 +80,7 @@ const KitSettings = (() => {
     if (opts.tab) return h + hub(isAdmin, verified);
     /* 18.1.0 — groups, rows, colours and order of the owner's 06_reglages-profil; every row opens a real page or sheet */
     h += grp(k('acc'), row('blue', 'user', k('me'), { nav: 'profile' }) + row('green', 'shield', k('id'), { nav: 'profile', value: verified ? k('verified') : k('soon') }) + row('lime', 'qr', k('qr'), { nav: 'deposit' }) +
-      (isAdmin ? row('purple', 'shield', k('admin'), { nav: 'dy-control' }) : ''));
+      (isAdmin ? row('purple', 'shield', k('admin'), { nav: 'dy-control' }) + OwnerRules.row(() => row('orange', 'key', t('or.t'), { nav: 'owner-rules' })) : ''));
     h += '<div id="set-a-sec" class="w-anchor"></div>' + grp(k('sec'), row('red', 'lock', k('pin'), { px: 'pin', value: '\u200B' }).replace('class="kr-v"', 'class="kr-v" data-pin-v') +
       (typeof Mfa !== 'undefined' ? Mfa.row().replace(/<div class="tile">[\s\S]*?<\/div>/, sq('orange', 'mobile')).replace('class="settings-row mfa-row', 'class="kr mfa-row').replace(/<div class="settings-row-body"><div class="settings-row-title">([\s\S]*?)<\/div><div class="settings-row-sub">[\s\S]*?<\/div><\/div>/, '<span class="kr-t">' + escapeHtml(k('mfa')) + '</span>').replace(/<span class="settings-value[^"]*">([\s\S]*?)<\/span>/, '<span class="kr-v">$1</span>') : '') +
       row('gray', 'key', k('pw'), { k: 'password' }) + row('blue', 'device', k('dev'), { nav: 'devices' }));   /* 18.1.1 (owner): « Confirmation avant envoi » retirée — elle n'était lue par aucune opération */

@@ -31,7 +31,7 @@
     crypto_wallets: FX.emptyTx ? [] : [
       { id: 'w-btc', user_id: uid, asset: 'BTC', network: 'bitcoin', address: 'bc1qinternaltestaddress0000000000000000', balance: 0.01, available_balance: 0.01, locked_balance: 0 },
       { id: 'w-usdt', user_id: uid, asset: 'USDT', network: 'tron', address: 'TInternalTestAddress00000000000000', balance: FX.usdtBal || 250, available_balance: FX.usdtBal || 250, locked_balance: 0 }
-    ],
+    ].concat(FX.twoNets ? [{ id: 'w-usdt2', user_id: uid, asset: 'USDT', network: 'ethereum', address: null, balance: 40, available_balance: 40, locked_balance: 0 }] : []),
     notifications: FX.emptyTx ? [] : [
       { id: 'n-1', type: 'TRANSFER_RECEIVED', title: 'Money received', message: 'You received OMR 120.000 from Khalid Al Rawahi', read: false, transaction_id: 'tx-4', data: { amount: 120, currency: 'OMR', from: 'Khalid Al Rawahi' }, created_at: new Date(NOW - 2 * H).toISOString() },
       { id: 'n-2', type: 'TRANSFER_SENT', title: 'Transfer sent', message: 'OMR 25.500 sent to Salim Al Harthy', read: true, transaction_id: 'tx-1', data: { amount: 25.5, currency: 'OMR', to: 'Salim Al Harthy' }, created_at: new Date(NOW - 9 * H).toISOString() }
@@ -106,6 +106,20 @@
   ];
   window.__tables = tables; window.__txAdm = txAdm; window.__txs = function(){ return txs; }; window.__txCredits = {}; window.__txMails = {};
   /* 19.2.0 — held crypto withdrawal + identity checks. FX.hold: 'closed' (the check opens in 48 h) | 'open' (the 48 h have passed); FX.kycQueue: two documents waiting for the administrator */
+  /* FX.ext : liste de portefeuilles enregistrés ; absente, toute adresse est celle d'un membre */
+  var xw = (FX.ext || []).slice();
+  function xwState(net, adr){ if (!FX.ext) return { status: 'READY', mine: false }; var w = xw.filter(function(x){ return !x.gone && x.network === net && x.address === adr; })[0];
+    return !w ? { status: 'UNKNOWN', mine: false } : { status: new Date(w.opens_at) <= new Date() ? 'READY' : 'WAITING', opens_at: w.opens_at, mine: !!w.mine }; }
+  /* réseau Amvora d'essai : FX.netOff (injoignable), FX.altered (référence modifiée), FX.notOwner (second administrateur) ; __net.push() scelle un bloc de plus */
+  var chainHex = function(v){ var h = 2166136261, o = ''; for (var i = 0; i < 8; i++){ for (var j = 0; j < v.length; j++){ h ^= v.charCodeAt(j) + i; h = Math.imul(h, 16777619) >>> 0; } o += ('0000000' + h.toString(16)).slice(-8); } return o; };
+  var chain = [], chainBlock = function(items, at){ var n = chain.length, b = { height: n, prev: n ? chain[n - 1].hash : chainHex('0').replace(/./g, '0'), at: at || Date.now(), items: items }; b.hash = chainHex('b' + n + b.prev); return b; };
+  var chainMine = function(x){ return txs.some(function(y){ return y.id === x.id; }); }, chainN = function(){ return chain.reduce(function(n, b){ return n + b.items.length; }, 0); };
+  var isOwn = function(){ return !!FX.admin && !FX.notOwner; }, netOff = function(){ if (FX.netOff) throw { message: 'Failed to fetch' }; };
+  (function(){ var ok = txs.filter(function(x){ return x.status === 'CONFIRMED'; }).slice().reverse(), o = function(i){ return { id: 'other-' + i, reference: 'OMTX' + i, kind: 'CRYPTO_TRANSFER', asset: 'USDT', amount: 12 + i }; }, mk = function(x){ return { id: x.id, reference: x.reference, kind: x.kind, asset: x.asset, amount: x.amount }; };
+    chain.push(chainBlock([], NOW - 90 * 864e5)); for (var i = 1; i < 30; i++) chain.push(chainBlock([o(i)].concat(ok[i - 1] && i < 8 ? [mk(ok[i - 1])] : []), NOW - (30 - i) * 7 * 60e3)); })();
+  window.__net = { push: function(){ chain.push(chainBlock([{ id: 'other-n' + chain.length, reference: 'OMTXN' + chain.length, kind: 'CRYPTO_TRANSFER', asset: 'USDT', amount: 5 }])); return chain.length - 1; }, height: function(){ return chain.length - 1; }, fx: FX };
+  var rules = { withdraw_enabled: true, ext_wallet_required: true, ext_wallet_wait_hours: 24, ext_max_open: 3, owner_free: true,
+    exits: [['BTC', 'bitcoin', 0.0002], ['ETH', 'ethereum', 0.002], ['USDC', 'ethereum', 1], ['USDT', 'bsc', 0.5], ['USDT', 'ethereum', 1], ['USDT', 'tron', 2], ['XRP', 'xrp', 0.2]].map(function(x){ return { asset: x[0], network: x[1], fee: x[2], max: FX.exitMax && x[0] === 'USDT' ? FX.exitMax : null }; }) };
   var HR = 3600e3, hold = null, kycMe = null, kycQ = FX.kycQueue ? [
     { id: 'kyc-1', user_id: 'u-new', yor_id: 'YOR-NW0001', full_name: 'Nadia Al Habsi', phone: '+96895551111', email: 'nadia@example.com', status: 'PENDING', reason: null, front_path: 'u-new/front-1.jpg', back_path: 'u-new/back-1.jpg', selfie_path: 'u-new/selfie-1.jpg', created_at: new Date(NOW - 2 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: true },
     { id: 'kyc-2', user_id: 'u-old', yor_id: 'YOR-OL0002', full_name: 'Said Al Kindi', phone: '+96895552222', email: null, status: 'PENDING', reason: null, front_path: 'u-old/front-2.jpg', back_path: 'u-old/back-2.jpg', selfie_path: 'u-old/selfie-2.jpg', created_at: new Date(NOW - 5 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: false }] : [];
@@ -328,11 +342,12 @@
     transfer_crypto: function(a){
       if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
       if (String(a.p_to_yor_id).toUpperCase() !== 'YOR-ZZ1122') throw { message: 'recipient_not_found', code: 'P0002' };
-      var w = tables.crypto_wallets.filter(function(x){ return x.asset === a.p_asset && x.network === a.p_network; })[0];
-      if (!w || w.available_balance < Number(a.p_amount)) throw { message: 'insufficient_balance', code: '23514' };
-      w.available_balance -= Number(a.p_amount); w.balance -= Number(a.p_amount);
-      txs.unshift(tx(0, { id: 'tx-si1', reference: 'OMT48215555', kind: 'CRYPTO_TRANSFER', direction: 'OUT', status: 'CONFIRMED', asset: a.p_asset, network: a.p_network, amount: Number(a.p_amount), total: Number(a.p_amount), counterparty_name: 'Salim Al Harthy', confirmed_at: new Date().toISOString(), meta: { confirm: 'AUTO' } }));
-      return { ok: true, transaction_id: 'tx-si1', reference: 'OMT48215555', status: 'CONFIRMED', amount: Number(a.p_amount), asset: a.p_asset, network: a.p_network, receiver: { yor_id: 'YOR-ZZ1122', name: 'Salim Al Harthy' } }; },
+      var left = Number(a.p_amount), ws = tables.crypto_wallets.filter(function(x){ return x.asset === a.p_asset && x.available_balance > 0 && (a.p_network === 'Amvora' || x.network === a.p_network); }).sort(function(x, y){ return y.available_balance - x.available_balance; });
+      if (ws.reduce(function(n, x){ return n + x.available_balance; }, 0) < left) throw { message: 'insufficient_balance', code: '23514' };
+      ws.forEach(function(w){ var q = Math.min(left, w.available_balance); w.available_balance -= q; w.balance -= q; left -= q; });
+      txs.unshift(tx(0, { id: 'tx-si1', reference: 'OMT48215555', kind: 'CRYPTO_TRANSFER', direction: 'OUT', status: 'CONFIRMED', asset: a.p_asset, network: 'Amvora', amount: Number(a.p_amount), total: Number(a.p_amount), counterparty_name: 'Salim Al Harthy', confirmed_at: new Date().toISOString(), meta: { confirm: 'AUTO' } }));
+      chain.push(chainBlock([{ id: 'tx-si1', reference: 'OMT48215555', kind: 'CRYPTO_TRANSFER', asset: a.p_asset, amount: Number(a.p_amount) }]));
+      return { ok: true, transaction_id: 'tx-si1', reference: 'OMT48215555', status: 'CONFIRMED', amount: Number(a.p_amount), asset: a.p_asset, network: 'Amvora', receiver: { yor_id: 'YOR-ZZ1122', name: 'Salim Al Harthy' } }; },
     transfer_fiat: function(){ if (dyS.enabled) return dyBlock(); return { ok: true }; },
     fiat_send_external: function(a){
       if (dyS.enabled) return dyBlock();
@@ -390,8 +405,29 @@
     withdraw_cancel: function(a){ var w = wdB.filter(function(x){ return x.id === a.p_id; })[0]; if (!w) throw { message: 'not_found' }; if (w.status !== 'PENDING') throw { message: 'invalid_state' };
       w.status = 'CANCELLED'; acc().available_balance += w.amount; acc().reserved_balance -= w.amount; return { ok: true }; },
     crypto_withdraw_overview: function(){ var bal = {}; tables.crypto_wallets.forEach(function(w){ bal[w.asset] = (bal[w.asset] || 0) + w.available_balance; });
-      return { enabled: wdEnabled, kyc_required: kycNeeded(), hold: kycNeeded() ? holdOut() : null, networks: [{ asset: 'BTC', network: 'bitcoin', fee: 0.0002 }, { asset: 'ETH', network: 'ethereum', fee: 0.002 }, { asset: 'USDT', network: 'ethereum', fee: 0 }, { asset: 'USDT', network: 'tron', fee: 0 }, { asset: 'USDT', network: 'bsc', fee: 0 }, { asset: 'XRP', network: 'xrp', fee: 0.2 }],
+      return { enabled: wdEnabled, kyc_required: kycNeeded(), hold: kycNeeded() ? holdOut() : null, networks: [{ asset: 'BTC', network: 'bitcoin', fee: 0.0002 }, { asset: 'ETH', network: 'ethereum', fee: 0.002 }, { asset: 'USDT', network: 'ethereum', fee: 0 }, { asset: 'USDT', network: 'tron', fee: 0, max: FX.exitMax || null }, { asset: 'USDT', network: 'bsc', fee: 0 }, { asset: 'XRP', network: 'xrp', fee: 0.2 }],
         balances: bal, items: wdC.slice() }; },
+    /* réseau Amvora : registre d'essai ; un membre ne reçoit ni les nombres ni les opérations des autres (comme le serveur) */
+    amvora_chain: function(){ netOff(); var h = chain[chain.length - 1]; return Object.assign({ height: h.height, hash: h.hash, at: h.at, now: Date.now() }, isOwn() ? { entries: chainN() } : {}); },
+    amvora_list: function(a){ netOff(); var own = isOwn(), l = chain.filter(function(b){ return a.p_before == null || b.height < a.p_before; }).slice().reverse().slice(0, a.p_limit || 12);
+      return Object.assign({ owner: own, now: Date.now(), blocks: l.map(function(b){ return Object.assign({ height: b.height, hash: b.hash, at: b.at }, own ? { n: b.items.length } : {}); }) },
+        a.p_before == null ? { mine: chain.reduce(function(m, b){ return b.items.filter(chainMine).map(function(x){ return { id: x.id, block: b.height }; }).concat(m); }, []).slice(0, 6) } : {}, own ? { entries: chainN() } : {}); },
+    amvora_block: function(a){ netOff(); var b = chain[a.p_height], own = isOwn(); if (!b) throw { message: 'not_found', code: 'P0002' };
+      return Object.assign({ height: b.height, hash: b.hash, prev: b.prev, at: b.at, owner: own, items: b.items.filter(function(x){ return own || chainMine(x); }).map(function(x){ return Object.assign({ intact: FX.altered !== x.reference }, x); }) }, own ? { n: b.items.length } : {}); },
+    amvora_proof: function(a){ netOff(); var b = chain.filter(function(y){ return y.items.some(function(x){ return x.id === a.p_tx; }); })[0]; if (!b) throw { message: 'not_found', code: 'P0002' };
+      return { block: b.height, hash: b.hash, digest: chainHex('t' + a.p_tx), at: b.at, intact: true }; },
+    amvora_verify: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return { ok: !FX.altered, blocks: chain.length, entries: chainN(), bad_block: null, altered: FX.altered ? [FX.altered] : [] }; },
+    vault_rules: function(){ return { enabled: wdEnabled, member_only: !!rules.ext_wallet_required, wait_hours: rules.ext_wallet_wait_hours, max_open: rules.ext_max_open, owner: isOwn(), free: isOwn() && rules.owner_free }; },
+    owner_rules_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return JSON.parse(JSON.stringify(rules)); },
+    owner_rules_set: function(a){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
+      Object.keys(a.p_rules).forEach(function(k){ if (k !== 'exits') rules[k] = a.p_rules[k]; }); (a.p_rules.exits || []).forEach(function(x){ rules.exits = rules.exits.map(function(y){ return y.asset === x.asset && y.network === x.network ? x : y; }); });
+      return JSON.parse(JSON.stringify(rules)); },
+    /* coffre : FX.ext = true applique la règle (adresse d'un membre, attente) ; sinon toute adresse est acceptée */
+    ext_wallet_list: function(){ return xw.filter(function(w){ return w.mine && !w.gone; }).map(function(w){ return Object.assign({}, w); }); },
+    ext_wallet_check: function(a){ return xwState(a.p_network, a.p_address); },
+    ext_wallet_add: function(a){ if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' }; if (xw.some(function(w){ return w.mine && !w.gone && w.network === a.p_network && w.address === a.p_address; })) throw { message: 'wallet_exists' };
+      var w = { id: 'xw' + (xw.length + 1), mine: true, network: a.p_network, address: a.p_address, label: a.p_label, memo: a.p_memo, opens_at: new Date(Date.now() + 24 * HR).toISOString() }; xw.unshift(w); return { ok: true, id: w.id, opens_at: w.opens_at }; },
+    ext_wallet_remove: function(a){ var w = xw.filter(function(x){ return x.id === a.p_id; })[0]; if (!w) throw { message: 'not_found' }; w.gone = true; return { ok: true }; },
     crypto_withdraw_request: function(a){
       var ex = wdC.filter(function(w){ return w._idem === a.p_idempotency_key; })[0]; if (ex) return { ok: true, id: ex.id, reference: ex.reference, status: ex.status, replayed: true };
       if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
@@ -399,6 +435,7 @@
       if (kycNeeded()){ if (!hold) hold = { started_at: new Date().toISOString(), opens_at: new Date(Date.now() + (FX.hold === 'open' ? -HR : 48 * HR)).toISOString() };
         window.__holdMails = (window.__holdMails || 0) + (hold.mailed ? 0 : 1); hold.mailed = true; return { ok: false, hold: true, started_at: hold.started_at, opens_at: hold.opens_at }; }
       if (a.p_network === 'tron' && !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a.p_address)) throw { message: 'invalid_address' };
+      var xs = xwState(a.p_network, a.p_address).status; if (xs !== 'READY') throw { message: xs === 'WAITING' ? 'wallet_waiting' : 'recipient_not_member' };
       if (/^TInternal/.test(a.p_address)) throw { message: 'internal_address_not_allowed' };
       var fee = a.p_asset === 'BTC' ? 0.0002 : 0, w0 = tables.crypto_wallets.filter(function(w){ return w.asset === a.p_asset; })[0];
       if (!w0 || w0.available_balance < Number(a.p_amount) + fee) throw { message: 'insufficient_balance' };

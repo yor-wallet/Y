@@ -49,8 +49,8 @@ const TxDetail = (() => {
       (party ? '<p dir="auto">' + E(party) + '</p>' : '') + '<div class="td-amt ltr" dir="ltr">' + (Runtime.hideBalance ? '••••••' : (inn ? '+' : '−') + moneyHtml(num(x.amount))) + '</div>' +
       '<span class="td-st s-' + st + '" role="status">' + E(t('td.st.' + (st === 'success' || st === 'failed' ? st : 'pending'))) + '</span></section>' +
       '<section class="ap-card"><dl class="ap-kv">' + (op ? apLine(t('td.type'), E(op)) : '') + apLine(t('td.date'), E(when(x.createdAt))) + (d && d.confirmedAt ? apLine(t('td.conf'), E(when(d.confirmedAt))) : '') +
-        (b.yorId ? apLine(t('transfer.yor_id_label'), apId(dispId(b.yorId))) : '') + (net ? apLine(t('td.net'), E(net.name)) : '') + apLine(t('td.fee'), apLtr(Runtime.hideBalance ? '••••' : moneyHtml(num(x.fee || 0)))) +
-        (ref ? apLine(t('td.ref'), '<button type="button" class="td-ref" data-td="copy" aria-label="' + E(t('td.copy') + ' ' + ref) + '">' + apId(ref) + icon('copy', 16) + '</button>') : '') + '</dl></section>' +
+        (b.yorId ? apLine(t('transfer.yor_id_label'), apId(dispId(b.yorId))) : '') + (AmvoraNet.isMine(x) ? apLine(t('an.net'), AmvoraNet.tag()) : net ? apLine(t('td.net'), E(net.name)) : '') + apLine(t('td.fee'), apLtr(Runtime.hideBalance ? '••••' : moneyHtml(num(x.fee || 0)))) +
+        (ref ? apLine(t('td.ref'), '<button type="button" class="td-ref" data-td="copy" aria-label="' + E(t('td.copy') + ' ' + ref) + '">' + apId(ref) + icon('copy', 16) + '</button>') : '') + (st === 'success' ? AmvoraNet.kv(id) : '') + '</dl></section>' +
       '<button type="button" class="btn btn-primary btn-block" data-td="receipt">' + E(t('td.rcpt')) + '</button><button type="button" class="ap-link" data-nav="help">' + E(t('td.help')) + '</button></div>';
   }
   function open(txId){

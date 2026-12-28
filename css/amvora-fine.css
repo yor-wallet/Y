@@ -86,3 +86,5 @@
 @P body .pause-box p{margin:0;font-size:14.5px;line-height:1.5;color:var(--n-t2)}
 @P body .pause-box .pause-ar{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:6px;padding-top:12px;border-top:1px solid var(--n-line);font-family:'Amvora Arabic',var(--ap-sans-ar,sans-serif)}
 @P body .pause-box .btn{margin-top:8px!important;min-height:48px}
+/* 20.1.1.79 — « Réessayer » : dernière couleur d'une ancienne palette */
+@P body .omx-retry.omx-retry{min-height:44px;padding:0 18px!important;border:1px solid var(--n-line2)!important;background:var(--n-soft)!important;color:var(--n-t1)!important}

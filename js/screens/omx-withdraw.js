@@ -18,7 +18,7 @@ Object.assign(TR.en, {
   'wd.err.amount':'Enter a valid amount.','wd.err.min':'The minimum is {v}.','wd.err.funds':'The amount and the fee exceed your available balance.','wd.err.holder':'Enter the holder’s full name (3 to 80 characters).','wd.err.bank':'Choose a bank.','wd.err.acc':'Enter a valid account number (4 to 34 letters or digits).',
   'wd.err.iban':'This IBAN is not valid.','wd.err.addr':'This is not a valid {n} address.','wd.err.memo':'The tag contains numbers only (up to 10 digits).','wd.err.net':'Choose a network.',
   'wd.e.idempotency_key_required':'The request could not be prepared. Try again.','wd.e.withdraw_disabled':'Withdrawals are paused for now.','wd.e.kyc_required':'Verify your identity before withdrawing.','wd.e.amount_out_of_range':'The amount is below the minimum.',
-  'wd.e.invalid_holder':'The holder name is not valid.','wd.e.invalid_bank':'This bank is not available.','wd.e.invalid_account':'The account number is not valid.','wd.e.invalid_iban':'This IBAN is not valid.','wd.e.too_many_open':'You already have 3 withdrawals in progress.',
+  'wd.e.invalid_holder':'The holder name is not valid.','wd.e.invalid_bank':'This bank is not available.','wd.e.invalid_account':'The account number is not valid.','wd.e.invalid_iban':'This IBAN is not valid.','wd.e.too_many_open':'You have reached the number of withdrawals allowed at the same time.','wd.e.over_limit':'This amount is above the maximum for one withdrawal.','wd.err.max':'The maximum for one withdrawal is {v}.',
   'wd.e.insufficient_balance':'Insufficient available balance.','wd.e.invalid_address':'This address is not valid for the network.','wd.e.internal_address_not_allowed':'This address belongs to Amvora. Choose an external address.','wd.e.invalid_memo':'The tag is not valid.',
   'wd.e.invalid_amount':'The amount is not valid.','wd.e.unsupported_asset_network':'This crypto is not available on this network.','wd.e.sender_inactive':'Your account cannot make withdrawals.','wd.e.pin_required':'Confirm with your code.','wd.e.invalid_state':'This request can no longer be changed.',
   'wd.e.unknown':'The withdrawal could not be sent.','wd.e.uncertain':'No answer from the server. Check your withdrawals before trying again: the same request will never be counted twice.',
@@ -41,7 +41,7 @@ Object.assign(TR.fr, {
   'wd.err.amount':'Saisissez un montant valide.','wd.err.min':'Le minimum est de {v}.','wd.err.funds':'Le montant et les frais dépassent votre solde disponible.','wd.err.holder':'Saisissez le nom complet du titulaire (3 à 80 caractères).','wd.err.bank':'Choisissez une banque.','wd.err.acc':'Saisissez un numéro de compte valide (4 à 34 lettres ou chiffres).',
   'wd.err.iban':'Cet IBAN n’est pas valide.','wd.err.addr':'Ce n’est pas une adresse {n} valide.','wd.err.memo':'Le tag ne contient que des chiffres (10 au maximum).','wd.err.net':'Choisissez un réseau.',
   'wd.e.idempotency_key_required':'La demande n’a pas pu être préparée. Réessayez.','wd.e.withdraw_disabled':'Les retraits sont suspendus pour le moment.','wd.e.kyc_required':'Vérifiez votre identité avant de retirer.','wd.e.amount_out_of_range':'Le montant est inférieur au minimum.',
-  'wd.e.invalid_holder':'Le nom du titulaire n’est pas valide.','wd.e.invalid_bank':'Cette banque n’est pas disponible.','wd.e.invalid_account':'Le numéro de compte n’est pas valide.','wd.e.invalid_iban':'Cet IBAN n’est pas valide.','wd.e.too_many_open':'Vous avez déjà 3 retraits en cours.',
+  'wd.e.invalid_holder':'Le nom du titulaire n’est pas valide.','wd.e.invalid_bank':'Cette banque n’est pas disponible.','wd.e.invalid_account':'Le numéro de compte n’est pas valide.','wd.e.invalid_iban':'Cet IBAN n’est pas valide.','wd.e.too_many_open':'Vous avez atteint le nombre de retraits permis en même temps.','wd.e.over_limit':'Ce montant dépasse le maximum d’un retrait.','wd.err.max':'Le maximum d’un retrait est de {v}.',
   'wd.e.insufficient_balance':'Solde disponible insuffisant.','wd.e.invalid_address':'Cette adresse n’est pas valide pour le réseau.','wd.e.internal_address_not_allowed':'Cette adresse appartient à Amvora. Choisissez une adresse externe.','wd.e.invalid_memo':'Le tag n’est pas valide.',
   'wd.e.invalid_amount':'Le montant n’est pas valide.','wd.e.unsupported_asset_network':'Cette crypto n’est pas disponible sur ce réseau.','wd.e.sender_inactive':'Votre compte ne peut pas effectuer de retrait.','wd.e.pin_required':'Confirmez avec votre code.','wd.e.invalid_state':'Cette demande ne peut plus être modifiée.',
   'wd.e.unknown':'Le retrait n’a pas pu être envoyé.','wd.e.uncertain':'Aucune réponse du serveur. Vérifiez vos retraits avant de réessayer : la même demande ne sera jamais comptée deux fois.',
@@ -64,7 +64,7 @@ Object.assign(TR.ar, {
   'wd.err.amount':'أدخل مبلغاً صحيحاً.','wd.err.min':'الحد الأدنى {v}.','wd.err.funds':'المبلغ والرسوم تتجاوز رصيدك المتاح.','wd.err.holder':'أدخل الاسم الكامل لصاحب الحساب (3 إلى 80 حرفاً).','wd.err.bank':'اختر بنكاً.','wd.err.acc':'أدخل رقم حساب صحيحاً (4 إلى 34 حرفاً أو رقماً).',
   'wd.err.iban':'رقم الآيبان غير صحيح.','wd.err.addr':'هذا ليس عنوان {n} صحيحاً.','wd.err.memo':'الوسم أرقام فقط (10 أرقام كحد أقصى).','wd.err.net':'اختر شبكة.',
   'wd.e.idempotency_key_required':'تعذّر تجهيز الطلب. حاول مرة أخرى.','wd.e.withdraw_disabled':'السحب متوقف حالياً.','wd.e.kyc_required':'وثّق هويتك قبل السحب.','wd.e.amount_out_of_range':'المبلغ أقل من الحد الأدنى.',
-  'wd.e.invalid_holder':'اسم صاحب الحساب غير صحيح.','wd.e.invalid_bank':'هذا البنك غير متاح.','wd.e.invalid_account':'رقم الحساب غير صحيح.','wd.e.invalid_iban':'رقم الآيبان غير صحيح.','wd.e.too_many_open':'لديك بالفعل 3 عمليات سحب قيد التنفيذ.',
+  'wd.e.invalid_holder':'اسم صاحب الحساب غير صحيح.','wd.e.invalid_bank':'هذا البنك غير متاح.','wd.e.invalid_account':'رقم الحساب غير صحيح.','wd.e.invalid_iban':'رقم الآيبان غير صحيح.','wd.e.too_many_open':'بلغت عدد عمليات السحب المسموح بها في الوقت نفسه.','wd.e.over_limit':'هذا المبلغ يتجاوز الحد الأقصى لعملية سحب واحدة.','wd.err.max':'الحد الأقصى لعملية سحب واحدة هو {v}.',
   'wd.e.insufficient_balance':'الرصيد المتاح غير كافٍ.','wd.e.invalid_address':'هذا العنوان غير صالح لهذه الشبكة.','wd.e.internal_address_not_allowed':'هذا العنوان تابع لـ Amvora. اختر عنواناً خارجياً.','wd.e.invalid_memo':'الوسم غير صحيح.',
   'wd.e.invalid_amount':'المبلغ غير صحيح.','wd.e.unsupported_asset_network':'هذه العملة غير متاحة على هذه الشبكة.','wd.e.sender_inactive':'لا يمكن لحسابك إجراء عمليات سحب.','wd.e.pin_required':'أكّد برمزك.','wd.e.invalid_state':'لم يعد بالإمكان تعديل هذا الطلب.',
   'wd.e.unknown':'تعذّر إرسال طلب السحب.','wd.e.uncertain':'لا يوجد رد من الخادم. تحقق من عمليات السحب قبل إعادة المحاولة: لن يُحتسب الطلب نفسه مرتين أبداً.',
@@ -87,6 +87,7 @@ Object.assign(TR.ar, { 'wd.hold.t':'أكّد هويتك أولاً','wd.hold.d':
 
 const OMXWithdraw = (() => {
   const S = { bank: null, crypto: null, loadErr: false, loading: false, form: { b: {}, c: {} }, review: null, track: null, pollT: 0, at: 0, toBinance: {} };
+  let gen = 0; resetRuntime.also.push(() => { gen++; clearInterval(S.pollT); Object.assign(S, { bank: null, crypto: null, loadErr: false, loading: false, form: { b: {}, c: {} }, review: null, track: null, pollT: 0, at: 0, toBinance: {}, xwAsked: false }); });   /* déconnexion : les retraits de la personne partent avec elle */
   const ADDR = {
     bitcoin: /^(bc1[02-9ac-hj-np-z]{11,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/, litecoin: /^(ltc1[02-9ac-hj-np-z]{11,71}|[LM3][1-9A-HJ-NP-Za-km-z]{26,33})$/,
     ethereum: /^0x[0-9a-fA-F]{40}$/, bsc: /^0x[0-9a-fA-F]{40}$/, polygon: /^0x[0-9a-fA-F]{40}$/, tron: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,
@@ -127,14 +128,15 @@ const OMXWithdraw = (() => {
   async function load(force){
     if (S.loading) return;
     if (!force && S.bank && S.crypto && Date.now() - S.at < 15000) return;
-    S.loading = true;
+    S.loading = true; const g = gen;
     try {
       const [b, c] = await Promise.all([sb.rpc('withdraw_overview'), sb.rpc('crypto_withdraw_overview')]);
+      if (g !== gen) return;
       if (b.error) throw b.error; if (c.error) throw c.error;
       S.bank = b.data || {}; S.crypto = c.data || {}; S.loadErr = false; S.at = Date.now();
       if (typeof OMX !== 'undefined'){ OMX.state.wdNets = S.crypto.networks || []; }
-    } catch(e){ S.loadErr = true; console.warn('[withdraw] load', e); }
-    finally { S.loading = false; }
+    } catch(e){ if (g === gen) S.loadErr = true; console.warn('[withdraw] load', e); }
+    finally { if (g === gen) S.loading = false; }
   }
   function allItems(){
     const b = ((S.bank && S.bank.items) || []).map(x => ({ kind: 'bank', id: x.id, reference: x.reference, status: x.status, amount: Number(x.amount), at: ms(x.created_at), raw: x }));
@@ -164,6 +166,7 @@ const OMXWithdraw = (() => {
       '<button type="button" class="omx-card wd-method" data-nav="withdraw-bank"><span class="wd-mi">' + icon('bank', 28) + '</span><span class="wd-mt"><b>' + escapeHtml(t('wd.bank')) + '</b><small>' + escapeHtml(t('wd.bankD')) + '</small><small class="ltr">' + escapeHtml(t('wd.avail')) + ' ' + avail + '</small></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>' +
       '<button type="button" class="omx-card wd-method" data-wd="crypto"><span class="wd-mi">' + icon('crypto', 28) + '</span><span class="wd-mt"><b>' + escapeHtml(t('wd.crypto')) + '</b><small>' + escapeHtml(t('wd.cryptoD')) + '</small></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>' +
       '<button type="button" class="omx-card wd-method" data-wd="binance"><span class="wd-mi wd-bn"><img src="assets/crypto/binance.svg" alt="" width="52" height="52" decoding="async"></span><span class="wd-mt"><b>' + escapeHtml(t('wd.dest.bn')) + '</b></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>' +
+      '<button type="button" class="omx-card wd-method" data-nav="ext-wallets"><span class="wd-mi">' + icon('shield', 28) + '</span><span class="wd-mt"><b>' + escapeHtml(t('xw.t')) + '</b><small>' + escapeHtml(t('xw.d')) + '</small></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('wd.mine')) + '</h2></div>' + list + '</section></div>';
   }
 
@@ -215,7 +218,8 @@ const OMXWithdraw = (() => {
     const bal = (S.crypto && S.crypto.balances) || {}, nets = (S.crypto && S.crypto.networks) || [];
     return Object.keys(bal).filter(s => Number(bal[s]) > 0 && nets.some(n => n.asset === s)).map(s => ({ sym: s, avail: Number(bal[s]) }));
   }
-  function feeOf(sym, net){ const n = ((S.crypto && S.crypto.networks) || []).find(x => x.asset === sym && x.network === net); return n ? Number(n.fee || 0) : 0; }
+  const ruleOf = (sym, net) => ((S.crypto && S.crypto.networks) || []).find(x => x.asset === sym && x.network === net) || {};
+  function feeOf(sym, net){ return Number(ruleOf(sym, net).fee || 0); }
   function renderCrypto(){
     if (!S.crypto){ setTimeout(() => { load().then(() => { if (R.current() === 'withdraw-crypto') R.go('withdraw-crypto', { force: true }); }); }, 0); return top(t('wd.title.crypto')) + '<div class="screen-body omx-page">' + (S.loadErr ? '<div class="omx-block">' + icon('warn', 28) + '<p>' + escapeHtml(t('wd.loadErr')) + '</p><button class="omx-retry" data-wd="reload">' + escapeHtml(t('wd.retry')) + '</button></div>' : skeletonRows(4)) + '</div>'; }
     const f = S.form.c, list = cryptoAssets(), dis = S.crypto.enabled === false;
@@ -230,10 +234,10 @@ const OMXWithdraw = (() => {
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('wd.pickAsset')) + '</h2></div><div class="omx-grid">' +
         list.map(a => '<button type="button" class="omx-pick' + (a.sym === f.asset ? ' on' : '') + '" data-wd-asset="' + a.sym + '" aria-pressed="' + (a.sym === f.asset) + '">' + omxLogo(a.sym, 34) + '<b>' + a.sym + '</b><small class="ltr">' + escapeHtml(omxQty(a.avail, a.sym)) + '</small></button>').join('') + '</div></section>' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('wd.network')) + '</h2></div>' +
-        (n ? '<button type="button" class="omx-net pick sel" data-wd="net">' + omxNetLogo(f.net, 34) + '<span class="omx-nt"><b>' + escapeHtml(n.name) + ' <small>' + escapeHtml(n.std) + '</small></b><small>' + escapeHtml(t('wd.netFee')) + ' ' + escapeHtml(fee > 0 ? omxQty(fee, f.asset) : '0') + '</small></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>'
+        (n ? '<button type="button" class="omx-net pick sel" data-wd="net">' + omxNetLogo(f.net, 34) + '<span class="omx-nt"><b>' + escapeHtml(n.name) + ' <small data-latin>' + escapeHtml(n.std) + '</small></b><small>' + escapeHtml(t('wd.netFee')) + ' ' + escapeHtml(fee > 0 ? omxQty(fee, f.asset) : '0') + '</small></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>'
           : '<button type="button" class="btn btn-secondary btn-block" data-wd="net">' + escapeHtml(t('omx.netPick')) + '</button>') + '<p class="wd-err" id="wc-e-net" role="alert"></p></section>' +
       '<section class="omx-card wd-fields"><label for="wc-addr">' + escapeHtml(t('wd.address')) + '</label><div class="wd-addr"><input id="wc-addr" class="input ltr" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + escapeHtml(t('wd.addrPh')) + '" value="' + escapeHtml(f.addr || '') + '">' +
-        (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="wd-paste" data-wd="paste">' + escapeHtml(t('wd.paste')) + '</button>' : '') + '</div><p class="wd-err" id="wc-e-addr" role="alert"></p>' +
+        (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="wd-paste" data-wd="paste">' + escapeHtml(t('wd.paste')) + '</button>' : '') + '</div>' + (n ? ExtWallets.picks(f.net, f.addr) : '') + '<div id="wc-who" aria-live="polite">' + (f.who && f.who.k === f.net + f.addr ? ExtWallets.verdict(f.who.r) : '') + '</div><p class="wd-err" id="wc-e-addr" role="alert"></p>' +
         (n && n.memo ? '<label for="wc-memo">' + escapeHtml(t('wd.memo')) + '</label><input id="wc-memo" class="input ltr" dir="ltr" inputmode="numeric" maxlength="10" value="' + escapeHtml(f.memo || '') + '"><small class="wd-hint">' + escapeHtml(t('wd.memoH')) + '</small><p class="wd-err" id="wc-e-memo" role="alert"></p>' : '') +
         (n ? '<p class="omx-warn sm">' + icon('warn', 16) + escapeHtml(tf('wd.warnAddr', { a: f.asset, n: n.name })) + '</p>' : '') + '</section>' +
       '<section class="omx-card wd-amt"><label for="wc-amt">' + escapeHtml(t('wd.amount')) + '</label><div class="wd-amt-in"><input id="wc-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"><span>' + escapeHtml(f.asset) + '</span><button type="button" class="wd-max" data-wd="max">' + escapeHtml(t('wd.max')) + '</button></div>' +
@@ -254,6 +258,7 @@ const OMXWithdraw = (() => {
     const raw = String(f.amount || '').trim().replace(',', '.'), amt = Number(raw);
     if (!(amt > 0) || !/^\d+(\.\d{0,8})?$/.test(raw)) e.amt = t('wd.err.amount');
     else if (!cur || amt + fee > cur.avail + 1e-12) e.amt = t('wd.err.funds');
+    else if (n && ruleOf(f.asset, f.net).max != null && amt > Number(ruleOf(f.asset, f.net).max)) e.amt = tf('wd.err.max', { v: omxQty(ruleOf(f.asset, f.net).max, f.asset) });
     if (show) ['net', 'addr', 'memo', 'amt'].forEach(k => { const el = document.getElementById('wc-e-' + k); if (el) el.textContent = e[k] || ''; });
     return Object.keys(e).length ? null : { asset: f.asset, net: f.net, addr, memo: n && n.memo && memo ? memo : null, amount: amt, fee, total: amt + fee, dest: f.dest === 'bn' ? 'bn' : null };
   }
@@ -270,7 +275,7 @@ const OMXWithdraw = (() => {
     } else {
       const n = OMX_NETWORKS[r.d.net], k = OMXMarket.get(r.d.asset);
       body = '<div class="wd-rv-amt ltr">' + omxLogo(r.d.asset, 34) + escapeHtml(omxQty(r.d.amount, r.d.asset)) + '</div>' + (k ? '<p class="wd-rv-usd ltr">≈ ' + escapeHtml(omxUsd(r.d.amount * k.price)) + '</p>' : '') +
-        '<dl class="wd-sum">' + line(t('wd.network'), omxNetLogo(r.d.net, 20) + ' ' + escapeHtml(n.name + ' (' + n.std + ')')) + line(t('wd.address'), '<span class="wd-addr-v">' + escapeHtml(r.d.addr) + '</span>') + (r.d.dest === 'bn' ? line(t('wd.dest'), 'Binance') : '') +
+        '<dl class="wd-sum">' + line(t('wd.network'), omxNetLogo(r.d.net, 20) + ' ' + apId(n.name + ' (' + n.std + ')')) + line(t('wd.address'), '<span class="wd-addr-v">' + escapeHtml(r.d.addr) + '</span>') + (r.d.dest === 'bn' ? line(t('wd.dest'), 'Binance') : '') +
         (r.d.memo ? line(t('wd.memo'), escapeHtml(r.d.memo)) : '') + line(t('wd.netFee'), escapeHtml(r.d.fee > 0 ? omxQty(r.d.fee, r.d.asset) : '0 ' + r.d.asset)) +
         line(t('wd.final'), escapeHtml(omxQty(r.d.amount, r.d.asset))) + line(t('wd.total'), escapeHtml(omxQty(r.d.total, r.d.asset)), 'tot') + '</dl>';
     }
@@ -369,7 +374,7 @@ const OMXWithdraw = (() => {
         (it.iban ? line('IBAN', escapeHtml(it.iban)) : '') + line(t('wd.fee'), OMR(0)) + (it.paid_ref ? line(t('wd.bankRef'), escapeHtml(it.paid_ref)) : '');
     } else {
       const n = OMX_NETWORKS[it.network] || { name: it.network, std: '' };
-      rows += line(t('wd.asset'), omxLogo(it.asset, 20) + ' ' + escapeHtml(it.asset)) + line(t('wd.network'), omxNetLogo(it.network, 20) + ' ' + escapeHtml(n.name + (n.std ? ' (' + n.std + ')' : ''))) +
+      rows += line(t('wd.asset'), omxLogo(it.asset, 20) + ' ' + escapeHtml(it.asset)) + line(t('wd.network'), omxNetLogo(it.network, 20) + ' ' + apId(n.name + (n.std ? ' (' + n.std + ')' : ''))) +
         line(t('wd.address'), '<span class="wd-addr-v">' + escapeHtml(it.address || '') + '</span>') + (it.memo ? line(t('wd.memo'), escapeHtml(it.memo)) : '') +
         line(t('wd.netFee'), escapeHtml(Number(it.fee) > 0 ? omxQty(it.fee, it.asset) : '0 ' + it.asset)) + line(t('wd.total'), escapeHtml(omxQty(Number(it.amount) + Number(it.fee || 0), it.asset))) +
         (it.tx_hash ? line(t('wd.hash'), '<span class="wd-addr-v">' + escapeHtml(it.tx_hash) + '</span>') : '');
@@ -449,9 +454,15 @@ const OMXWithdraw = (() => {
         set('wc-final', amt > 0 ? omxQty(amt, f.asset) : '—'); set('wc-total', amt > 0 && f.net ? omxQty(amt + fee, f.asset) : '—'); set('wc-usd', k && amt ? '≈ ' + omxUsd(amt * k.price) : '');
       };
       const a = el.querySelector('#wc-amt'); if (a) a.oninput = () => { f.amount = a.value; upd(); };
-      const ad = el.querySelector('#wc-addr'); if (ad) ad.oninput = () => { f.addr = ad.value.trim(); };
+      const ad = el.querySelector('#wc-addr'); let wt = 0;
+      const who = async () => { const net = f.net, a = String(f.addr || '').trim(), k = net + a, put = h => { const b = el.querySelector('#wc-who'); if (b && b.innerHTML !== h) b.innerHTML = h; }; if (!net || !ADDR[net].test(a)){ put(''); return null; }
+        const r = f.who && f.who.k === k && f.who.r ? f.who.r : await ExtWallets.check(net, a); if (net + a !== f.net + String(f.addr || '').trim()) return null; f.who = r ? { k, r } : null; put(ExtWallets.verdict(r)); return r; };
+      if (ad) ad.oninput = () => { f.addr = ad.value.trim(); clearTimeout(wt); wt = setTimeout(who, 350); };
+      el.querySelectorAll('[data-xw-pick]').forEach(b => { b.onclick = () => { const w = (ExtWallets.state.list || []).find(x => x.id === b.getAttribute('data-xw-pick')); if (w){ f.addr = w.address; f.memo = w.memo || ''; R.go('withdraw-crypto', { force: true }); } }; });
+      if (f.addr && f.net) who();
+      if (!ExtWallets.state.list && !S.xwAsked){ S.xwAsked = true; ExtWallets.load().then(l => { if (l.length && R.current() === 'withdraw-crypto' && !el.contains(document.activeElement)) R.go('withdraw-crypto', { force: true }); }); }
       const m = el.querySelector('#wc-memo'); if (m) m.oninput = () => { f.memo = m.value; };
-      const nx = el.querySelector('#wc-next'); if (nx) nx.onclick = () => { const d = checkCrypto(true); if (!d){ const e = el.querySelector('.wd-err:not(:empty)'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } S.review = { kind: 'crypto', d, idem: uuid() }; R.go('withdraw-confirm'); };
+      const nx = el.querySelector('#wc-next'); if (nx) nx.onclick = async () => { const d = checkCrypto(true); if (!d){ const e = el.querySelector('.wd-err:not(:empty)'); if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } const r = await who(); if (R.current() !== 'withdraw-crypto') return; if (r && r.status !== 'READY'){ const b = el.querySelector('#wc-who'); if (b) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } S.review = { kind: 'crypto', d, idem: uuid() }; R.go('withdraw-confirm'); };
     }
     if (id === 'withdraw-confirm'){
       const ok = el.querySelector('#wr-ok'), go = el.querySelector('#wr-go');
@@ -465,6 +476,7 @@ const OMXWithdraw = (() => {
       if (o){ const p = o.getAttribute('data-wd-open').split(':'); S.track = { kind: p[0], id: p[1] }; R.go('withdraw-track'); return; }
       const as = e.target.closest && e.target.closest('[data-wd-asset]');
       if (as){ const f = S.form.c; if (f.asset !== as.getAttribute('data-wd-asset')){ S.form.c = { asset: as.getAttribute('data-wd-asset'), dest: f.dest || '' }; R.go('withdraw-crypto', { force: true }); } return; }
+      if (e.target.closest && e.target.closest('[data-xw-reg]')){ ExtWallets.add(S.form.c.net, S.form.c.addr); return; }
       const b = e.target.closest && e.target.closest('[data-wd]'); if (!b) return;
       const a = b.getAttribute('data-wd');
       if (a === 'reload'){ await load(true); R.go(R.current(), { force: true }); }
@@ -475,7 +487,7 @@ const OMXWithdraw = (() => {
         const fees = {}; nets.forEach(n => { fees[n.network] = Number(n.fee || 0); });
         OMX.pickNetwork(f.asset, nets.map(n => n.network), fees, net => { f.net = net; if (!(OMX_NETWORKS[net] && OMX_NETWORKS[net].memo)) f.memo = ''; R.go('withdraw-crypto', { force: true }); });
       }
-      else if (a === 'paste'){ try { const v = (await navigator.clipboard.readText() || '').trim(); const i = el.querySelector('#wc-addr'); if (i && v){ i.value = v; S.form.c.addr = v; } } catch(x){} }
+      else if (a === 'paste'){ try { const v = (await navigator.clipboard.readText() || '').trim(); const i = el.querySelector('#wc-addr'); if (i && v){ i.value = v; i.dispatchEvent(new Event('input')); } } catch(x){} }
       else if (a === 'max'){
         const f = S.form.c, cur = cryptoAssets().find(x => x.sym === f.asset); if (!cur) return;
         const fee = f.net ? feeOf(f.asset, f.net) : 0, dp = (omxAsset(f.asset) || { dp: 8 }).dp;
@@ -508,11 +520,17 @@ const OMXWithdraw = (() => {
     if (dest !== undefined) S.form.c.dest = dest === 'bn' ? 'bn' : '';
     R.go('withdraw-crypto');
   }
+  /* depuis « Portefeuilles externes » : la première crypto détenue qui circule sur ce réseau */
+  async function toWallet(w){
+    await load(); const nets = (S.crypto && S.crypto.networks) || [], a = cryptoAssets().find(x => nets.some(n => n.asset === x.sym && n.network === w.network));
+    if (!a){ toast(t('wd.noCrypto'), 'error'); return; }
+    S.form.c = { asset: a.sym, net: w.network, addr: w.address, memo: w.memo || '', dest: '' }; R.go('withdraw-crypto');
+  }
   function init(){
     R.register({ withdraw: renderHub, 'withdraw-bank': renderBank, 'withdraw-crypto': renderCrypto, 'withdraw-confirm': renderReview, 'withdraw-track': renderTrack });
     R.on(info => { try { bind(info); } catch(e){ console.error('[withdraw]', e); } });
   }
   init();
   function open(kind, id){ S.track = { kind, id }; R.go('withdraw-track'); }
-  return { startCrypto, open, load, state: S, stateOf, stageLabel, ibanOk, ADDR };
+  return { startCrypto, toWallet, ask: confirmSheet, open, load, state: S, stateOf, stageLabel, ibanOk, ADDR };
 })();

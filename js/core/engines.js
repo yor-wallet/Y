@@ -255,5 +255,8 @@ function resetRuntime(){
   Runtime.sessions = [];
   Runtime.hideBalance = false;
   Runtime.__balanceInit = false;
+  resetRuntime.also.forEach(f => { try { f(); } catch(e){ console.error('[reset]', e); } });
 }
+/* 20.1.1.79 : ce qu'un écran garde en mémoire pour la personne connectée part avec elle (chaque module ajoute sa remise à zéro) */
+resetRuntime.also = [];
 

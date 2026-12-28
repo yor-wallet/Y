@@ -84,7 +84,7 @@ Object.assign(TR.ar, {
 /* ---------- les deux zones : un écran crypto met le menu crypto, un écran principal le menu principal ; les autres (dépôt, retrait,
    activité, reçu, compte, réglages…) gardent la zone d'où l'on vient ---------- */
 const OMZone = (() => {
-  const CRYPTO_RE = /^(crypto|wallet|markets|exchange|asset|spot|networks|trade-review|trade-done|vault|send-internal(-review|-done)?)$/;
+  const CRYPTO_RE = /^(crypto|wallet|markets|exchange|asset|spot|networks|amvora-net|ext-wallets|ext-wallet-add|trade-review|trade-done|vault|send-internal(-review|-done)?)$/;
   /* 20.1.1.65 — seuls les écrans communs aux deux zones (dépôt, retrait, reçu) gardent la zone d'où l'on vient ; tous les autres sont du menu
      principal. Avant, Activité, Plus ou Profil ouverts depuis la crypto gardaient la barre crypto, sans aucun onglet allumé. */
   const BOTH_RE = /^(deposit|withdraw(-.*)?|receipt|verify|tx-detail)$/;

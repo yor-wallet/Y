@@ -29,8 +29,11 @@ function notifView(n){
       ? { title: t('nt.pend'), message: t('nt.pendMsg').replace('{a}', a).replace('{n}', String(d.to || '').trim()) }
       : { title: t('nt.rej'), message: t('nt.rejMsg').replace('{a}', a) };
   }
+  /* 20.1.1.79 — portefeuille externe enregistré : son nom et le réseau, dans la langue de l'application */
+  if (n.type === 'EXTERNAL_WALLET') return { title: t('nt.xw'), message: String(n.message || '') + (OMX_NETWORKS[d.network] ? ' · ' + OMX_NETWORKS[d.network].name : '') };
   return { title: n.title, message: n.message };
 }
+Object.assign(TR.en, { 'nt.xw':'External wallet added' }); Object.assign(TR.fr, { 'nt.xw':'Portefeuille externe ajouté' }); Object.assign(TR.ar, { 'nt.xw':'تمت إضافة محفظة خارجية' });
 Object.assign(TR.en, { 'nt.pend':'Transfer in progress', 'nt.pendMsg':'{a} to {n} · in progress', 'nt.rej':'Transfer refused', 'nt.rejMsg':'{a} returned to your balance' });
 Object.assign(TR.fr, { 'nt.pend':'Transfert en cours', 'nt.pendMsg':'{a} pour {n} · en cours', 'nt.rej':'Transfert refusé', 'nt.rejMsg':'{a} restitué sur votre solde' });
 Object.assign(TR.ar, { 'nt.pend':'تحويل قيد التنفيذ', 'nt.pendMsg':'{a} إلى {n} · قيد التنفيذ', 'nt.rej':'تم رفض التحويل', 'nt.rejMsg':'أُعيد {a} إلى رصيدك' });

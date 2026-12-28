@@ -156,7 +156,7 @@ const OMX = (() => {
   function renderNetworks(){
     const rows = Object.keys(OMX_NETWORKS).map(k => { const n = OMX_NETWORKS[k], on = OMX_ASSETS.filter(a => (a.nets || []).indexOf(k) !== -1).map(a => a.sym);
       return '<button type="button" class="omx-row nw-row" data-nav="deposit">' + omxLogo(n.native, 40) +
-        '<span class="omx-rn"><b>' + escapeHtml(n.name) + '</b><small class="ltr">' + escapeHtml([n.std].concat(on).join(' · ')) + '</small></span></button>'; }).join('');
+        '<span class="omx-rn"><b>' + escapeHtml(n.name) + '</b><small class="ltr" data-latin>' + escapeHtml([n.std].concat(on).join(' · ')) + '</small></span></button>'; }).join('');
     return top(t('nav.networks'), false) + '<div class="screen-body omx-page"><p class="omx-src nw-sub">' + escapeHtml(t('nw.sub')) + '</p><section class="omx-card omx-sec"><div class="omx-list">' + rows + '</div></section></div>';
   }
   function renderHome(){
@@ -200,7 +200,7 @@ const OMX = (() => {
       /* 20.1.1.36 : cet accueil est celui de la ZONE CRYPTO (écran « crypto ») ; transferts, recharges et services sont dans la zone principale (js/screens/om-home.js) */
       Ads.banner('crypto') +
       '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
-      '<div class="am-list" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
+      '<div class="am-list" id="omx-home-cr">' + cryptoRows(hide) + '</div>' + AmvoraNet.card() +
       (recentTx.length ? '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(t('px.recent')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="history">' + escapeHtml(t('px.seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
         '<div class="am-list am-recent">' + txGroupedHtml(recentTx, hide) + '</div>' : '') +
     '</div></div>';
@@ -340,7 +340,7 @@ const OMX = (() => {
   function netRow(sym, id, withdrawOk, fee){
     const n = OMX_NETWORKS[id]; if (!n) return '';
     const c = OMX_CONTRACTS[sym + '/' + id];
-    return '<div class="omx-net">' + omxNetLogo(id, 34) + '<div class="omx-nt"><b>' + escapeHtml(n.name) + ' <small>' + escapeHtml(n.std) + '</small></b>' +
+    return '<div class="omx-net">' + omxNetLogo(id, 34) + '<div class="omx-nt"><b>' + escapeHtml(n.name) + ' <small data-latin>' + escapeHtml(n.std) + '</small></b>' +
       '<small>' + escapeHtml(t('omx.native')) + ' ' + escapeHtml(n.native) + (n.chain ? ' · ' + escapeHtml(t('omx.chain')) + ' ' + n.chain : '') + (fee != null ? ' · ' + escapeHtml(t('omx.fee')) + ' ' + escapeHtml(fee > 0 ? omxQty(fee, sym) : '0') : '') + '</small>' +
       (c ? '<small class="omx-ct ltr" dir="ltr">' + escapeHtml(t('omx.contract')) + ' ' + escapeHtml(c.slice(0, 8) + '…' + c.slice(-6)) + '</small>' : '') +
       '<span class="omx-tags"><span class="omx-tag ' + (withdrawOk ? 'ok' : 'no') + '">' + (withdrawOk ? escapeHtml(t('omx.wdOk')) + ' ' + icon('check', 12) : escapeHtml(t('omx.unsupported'))) + '</span><span class="omx-tag no">' + escapeHtml(t('omx.depNo')) + '</span></span></div></div>';
@@ -356,7 +356,7 @@ const OMX = (() => {
     const close = R.overlay.open('<div class="omx-sheet"><h2>' + escapeHtml(t('omx.netPick')) + '</h2><div class="omx-nets">' +
       list.map(id => { const ok = allowed.indexOf(id) !== -1, n = OMX_NETWORKS[id]; if (!n) return '';
         return '<button type="button" class="omx-net pick' + (ok ? '' : ' off') + '" data-net="' + id + '"' + (ok ? '' : ' disabled aria-disabled="true"') + '>' + omxNetLogo(id, 34) +
-          '<span class="omx-nt"><b>' + escapeHtml(n.name) + ' <small>' + escapeHtml(n.std) + '</small></b><small>' + escapeHtml(ok ? tf('omx.netCompat', { a: sym }) : tf('omx.netNo', { a: sym })) +
+          '<span class="omx-nt"><b>' + escapeHtml(n.name) + ' <small data-latin>' + escapeHtml(n.std) + '</small></b><small>' + escapeHtml(ok ? tf('omx.netCompat', { a: sym }) : tf('omx.netNo', { a: sym })) +
           (ok && fees && fees[id] != null ? ' · ' + escapeHtml(t('omx.fee')) + ' ' + escapeHtml(fees[id] > 0 ? omxQty(fees[id], sym) : '0') : '') + '</small></span></button>'; }).join('') + '</div></div>');
     setTimeout(() => { document.querySelectorAll('.omx-sheet [data-net]:not([disabled])').forEach(b => { b.onclick = () => { close(); onPick(b.getAttribute('data-net')); }; }); }, 40);
   }
@@ -373,7 +373,7 @@ const OMX = (() => {
     let body = '<section class="omx-card omx-sec"><div class="omx-sh"><h2>1 · ' + escapeHtml(t('omx.dep1')) + '</h2></div><div class="omx-grid">' +
       (assets.length ? assets : OMX_ASSETS.filter(a => a.nets.length)).map(a => '<button type="button" class="omx-pick' + (d.asset === a.sym ? ' on' : '') + '" data-dep-asset="' + a.sym + '">' + omxLogo(a.sym, 34) + '<b>' + a.sym + '</b></button>').join('') + '</div></section>';
     if (d.asset) body += '<section class="omx-card omx-sec"><div class="omx-sh"><h2>2 · ' + escapeHtml(t('omx.dep2')) + '</h2></div>' +
-      (d.net ? '<button type="button" class="omx-net pick sel" data-omx="dep-net">' + omxNetLogo(d.net, 34) + '<span class="omx-nt"><b>' + escapeHtml(OMX_NETWORKS[d.net].name) + ' <small>' + escapeHtml(OMX_NETWORKS[d.net].std) + '</small></b></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>'
+      (d.net ? '<button type="button" class="omx-net pick sel" data-omx="dep-net">' + omxNetLogo(d.net, 34) + '<span class="omx-nt"><b>' + escapeHtml(OMX_NETWORKS[d.net].name) + ' <small data-latin>' + escapeHtml(OMX_NETWORKS[d.net].std) + '</small></b></span><span class="hub-chev dir-flip">' + icon('chev', 18) + '</span></button>'
         : '<button type="button" class="btn btn-secondary" data-omx="dep-net">' + escapeHtml(t('omx.netPick')) + '</button>') + '</section>';
     if (d.asset && d.net) body += '<section class="omx-card omx-sec" id="omx-dep-res" aria-live="polite">' + skeletonRows(1) + '</section>';
     return top(t('omx.depT')) + '<div class="screen-body omx-page"><p class="omx-info">' + icon('shield', 18) + '<span>' + escapeHtml(t('omx.depInfo')) + '</span></p>' + body + '</div>';

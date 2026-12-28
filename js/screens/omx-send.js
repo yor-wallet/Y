@@ -5,9 +5,11 @@
    transfer_crypto (code PIN vérifié par le serveur) exécute l'envoi tout de suite (20.1.1.68, demande du propriétaire) :
    débit, crédit, heure exacte et e-mails dans la même opération, sans aucune action de l'administrateur.
    L'écran suit toujours le statut RÉEL renvoyé par le serveur : jamais « confirmé » avant qu'il l'ait dit.
+   20.1.1.79 : tout envoi entre membres passe par le RÉSEAU AMVORA (js/screens/amvora-net.js) : une crypto = un solde, plus de réseau à
+   choisir ; le serveur prend sur les portefeuilles de l'actif et scelle l'opération dans un bloc.
    ============================================================ */
 Object.assign(TR.en, {
-  'si.short':'Send','si.title':'Send to an Amvora user','si.lead':'Crypto to another Amvora account.',
+  'si.short':'Send','si.title':'Send to a member',
   'si.to':'Recipient’s Wallet ID','si.toPh':'e.g. FRD-A1B2C3','si.found':'Recipient','si.nf':'No active Amvora account has this ID.','si.self':'This is your own Wallet ID.','si.looking':'Searching…',
   'si.asset':'Crypto to send','si.none':'No crypto balance to send','si.noneD':'You need an available crypto balance to send.','si.note':'Note (optional)',
   'si.review':'Check your sending','si.go':'Send',
@@ -18,7 +20,7 @@ Object.assign(TR.en, {
   'si.e.invalid_amount':'The amount is not valid.','si.e.unknown':'The sending could not be recorded.','si.e.uncertain':'No answer from the server. Check Activity before trying again: the same sending is never counted twice.'
 });
 Object.assign(TR.fr, {
-  'si.short':'Envoyer','si.title':'Envoyer à un utilisateur Amvora','si.lead':'Crypto vers un autre compte Amvora.',
+  'si.short':'Envoyer','si.title':'Envoyer à un membre',
   'si.to':'Wallet ID du destinataire','si.toPh':'ex. FRD-A1B2C3','si.found':'Destinataire','si.nf':'Aucun compte Amvora actif n’a cet identifiant.','si.self':'C’est votre propre Wallet ID.','si.looking':'Recherche…',
   'si.asset':'Crypto à envoyer','si.none':'Aucun solde crypto à envoyer','si.noneD':'Un envoi nécessite un solde crypto disponible.','si.note':'Note (facultatif)',
   'si.review':'Vérifiez votre envoi','si.go':'Envoyer',
@@ -29,7 +31,7 @@ Object.assign(TR.fr, {
   'si.e.invalid_amount':'Le montant n’est pas valide.','si.e.unknown':'L’envoi n’a pas pu être enregistré.','si.e.uncertain':'Aucune réponse du serveur. Vérifiez l’Activité avant de réessayer : le même envoi n’est jamais compté deux fois.'
 });
 Object.assign(TR.ar, {
-  'si.short':'إرسال','si.title':'إرسال إلى مستخدم Amvora','si.lead':'عملات رقمية إلى حساب Amvora آخر.',
+  'si.short':'إرسال','si.title':'إرسال إلى عضو',
   'si.to':'معرّف المحفظة للمستلم','si.toPh':'مثال FRD-A1B2C3','si.found':'المستلم','si.nf':'لا يوجد حساب Amvora نشط بهذا المعرّف.','si.self':'هذا معرّفك أنت.','si.looking':'جارٍ البحث…',
   'si.asset':'العملة المراد إرسالها','si.none':'لا يوجد رصيد رقمي للإرسال','si.noneD':'يتطلب الإرسال رصيداً رقمياً متاحاً.','si.note':'ملاحظة (اختياري)',
   'si.review':'راجع عملية الإرسال','si.go':'إرسال',
@@ -48,21 +50,22 @@ const OMXSend = (() => {
   /* the server keeps YOR-XXXXXX; the app shows FRD-XXXXXX; a bare code is accepted too */
   const toServerId = v => { const s = String(v || '').trim().toUpperCase().replace(/\s+/g, ''); if (!s) return ''; const n = normId(s); return /^YOR-/.test(n) ? n : 'YOR-' + n.replace(/^-+/, ''); };
   const myId = () => String((Runtime.ctx && Runtime.ctx.yorId) || (Runtime.profile && (Runtime.profile.yorId || Runtime.profile.yor_id)) || '').toUpperCase();
-  const sources = () => (Runtime.wallets || []).filter(w => Number(w.availableBalance) > 0).map(w => ({ key: w.asset + '/' + w.network, asset: String(w.asset).toUpperCase(), network: w.network, avail: Number(w.availableBalance) }));
+  const sources = () => { const m = {}; (Runtime.wallets || []).forEach(w => { const a = String(w.asset || '').toUpperCase(), q = Number(w.availableBalance); if (q > 0) m[a] = (m[a] || 0) + q; });
+    return Object.keys(m).map(a => ({ asset: a, avail: Math.round(m[a] * 1e8) / 1e8 })); };
 
   function renderForm(){
     const list = sources(), f = S.f;
     if (!list.length) return top(t('si.title')) + '<div class="screen-body omx-page"><section class="omx-card omx-block big">' + icon('crypto', 36) + '<b>' + escapeHtml(t('si.none')) + '</b><p>' + escapeHtml(t('si.noneD')) + '</p></section></div>';
-    if (!f.src || !list.some(x => x.key === f.src)) f.src = list[0].key;
-    const cur = list.find(x => x.key === f.src), n = OMX_NETWORKS[cur.network] || { name: cur.network, std: '' };
+    if (!f.src || !list.some(x => x.asset === f.src)) f.src = list[0].asset;
+    const cur = list.find(x => x.asset === f.src);
     const who = S.who;
-    return top(t('si.title')) + '<div class="screen-body omx-page wd-form"><p class="omx-lead">' + escapeHtml(t('si.lead')) + '</p>' +
+    return top(t('si.title')) + '<div class="screen-body omx-page wd-form">' +
       '<section class="omx-card wd-fields"><label for="si-to">' + escapeHtml(t('si.to')) + '</label><input id="si-to" class="input ltr" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + escapeHtml(t('si.toPh')) + '" value="' + escapeHtml(f.to || '') + '">' +
         '<div id="si-who" aria-live="polite">' + (who && who.name ? '<div class="si-who">' + icon('user', 18) + '<span>' + escapeHtml(t('si.found')) + '</span><b>' + escapeHtml(who.name) + '</b></div>' : '') + '</div><p class="wd-err" id="si-e-to" role="alert">' + escapeHtml(who && who.err ? who.err : '') + '</p></section>' +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + escapeHtml(t('si.asset')) + '</h2></div><div class="omx-grid">' +
-        list.map(x => '<button type="button" class="omx-pick' + (x.key === f.src ? ' on' : '') + '" data-si-src="' + escapeHtml(x.key) + '" aria-pressed="' + (x.key === f.src) + '">' + omxLogo(x.asset, 34) + '<b>' + escapeHtml(x.asset) + '</b><small class="ltr">' + escapeHtml((OMX_NETWORKS[x.network] || { std: x.network }).std || x.network) + '</small></button>').join('') + '</div></section>' +
+        list.map(x => '<button type="button" class="omx-pick' + (x.asset === f.src ? ' on' : '') + '" data-si-src="' + escapeHtml(x.asset) + '" aria-pressed="' + (x.asset === f.src) + '">' + omxLogo(x.asset, 34) + '<b>' + escapeHtml(x.asset) + '</b><small>' + escapeHtml(TR[LANG]['dyt.coin.' + x.asset] || (omxAsset(x.asset) || { name: x.asset }).name) + '</small></button>').join('') + '</div></section>' +
       '<section class="omx-card wd-amt"><label for="si-amt">' + escapeHtml(t('wd.amount')) + '</label><div class="wd-amt-in"><input id="si-amt" inputmode="decimal" autocomplete="off" placeholder="0" value="' + escapeHtml(f.amount || '') + '"><span>' + escapeHtml(cur.asset) + '</span><button type="button" class="wd-max" data-si="max">' + escapeHtml(t('wd.max')) + '</button></div>' +
-        '<div class="wd-meta"><span>' + escapeHtml(t('wd.avail')) + ' <b class="ltr">' + escapeHtml(omxQty(cur.avail, cur.asset)) + '</b></span><span>' + escapeHtml(n.name) + '</span></div><p class="wd-err" id="si-e-amt" role="alert"></p>' +
+        '<div class="wd-meta"><span>' + escapeHtml(t('wd.avail')) + ' <b class="ltr">' + escapeHtml(omxQty(cur.avail, cur.asset)) + '</b></span>' + AmvoraNet.tag() + '</div><p class="wd-err" id="si-e-amt" role="alert"></p>' +
         '<label for="si-note">' + escapeHtml(t('si.note')) + '</label><input id="si-note" class="input" maxlength="140" value="' + escapeHtml(f.note || '') + '"></section>' +
       '<button class="btn btn-primary btn-block" id="si-next">' + escapeHtml(t('wd.continue')) + '</button></div>';
   }
@@ -81,22 +84,22 @@ const OMXSend = (() => {
     return S.who;
   }
   async function next(){
-    const f = S.f, cur = sources().find(x => x.key === f.src), who = await lookup(false);
+    const f = S.f, cur = sources().find(x => x.asset === f.src), who = await lookup(false);
     const raw = String(f.amount || '').trim().replace(',', '.'), amt = Number(raw);
     const eAmt = !(amt > 0) || !/^\d+(\.\d{0,8})?$/.test(raw) ? t('wd.err.amount') : !cur || amt > cur.avail + 1e-12 ? t('wd.err.funds') : '';
     const ea = document.getElementById('si-e-amt'); if (ea) ea.textContent = eAmt;
     if (!who || !who.name){ const et = document.getElementById('si-e-to'); if (et && !et.textContent) et.textContent = t('si.nf'); return; }
     if (eAmt) return;
-    S.review = { to: who.id, name: who.name, asset: cur.asset, network: cur.network, amount: amt, note: String(f.note || '').trim().slice(0, 140) || null, idem: uuid() };
+    S.review = { to: who.id, name: who.name, asset: cur.asset, amount: amt, note: String(f.note || '').trim().slice(0, 140) || null, idem: uuid() };
     R.go('send-internal-review');
   }
   function renderReview(){
     const r = S.review; if (!r){ setTimeout(() => R.go('send-internal', { replace: true }), 0); return ''; }
-    const n = OMX_NETWORKS[r.network] || { name: r.network, std: '' }, k = OMXMarket.get(r.asset);
+    const k = OMXMarket.get(r.asset);
     const line = (a, b, cls) => '<div class="' + (cls || '') + '"><dt>' + escapeHtml(a) + '</dt><dd class="ltr" dir="auto">' + b + '</dd></div>';
     return top(t('si.review')) + '<div class="screen-body omx-page wd-form"><section class="omx-card wd-review">' + MoneyRoute.html('ready', omxLogo(r.asset, 28), escapeHtml(MoneyRoute.initials(r.name))) + '<div class="wd-rv-amt ltr">' + omxLogo(r.asset, 34) + escapeHtml(omxQty(r.amount, r.asset)) + '</div>' +
       (k ? '<p class="wd-rv-usd ltr">≈ ' + escapeHtml(omxUsd(r.amount * k.price)) + '</p>' : '') +
-      '<dl class="wd-sum">' + line(t('si.found'), escapeHtml(r.name)) + line(t('transfer.yor_id_label'), escapeHtml(dispId(r.to))) + line(t('wd.network'), omxNetLogo(r.network, 20) + ' ' + escapeHtml(n.name + (n.std ? ' (' + n.std + ')' : ''))) +
+      '<dl class="wd-sum">' + line(t('si.found'), escapeHtml(r.name)) + line(t('transfer.yor_id_label'), apId(dispId(r.to))) + line(t('an.net'), AmvoraNet.tag()) +
         line(t('wd.fee'), escapeHtml('0 ' + r.asset)) + (r.note ? line(t('si.note'), escapeHtml(r.note)) : '') + line(t('wd.total'), escapeHtml(omxQty(r.amount, r.asset)), 'tot') + '</dl></section>' +
       '<button class="btn btn-primary btn-block" id="si-go">' + icon('lock', 18) + '<span>' + escapeHtml(t('si.go')) + '</span></button></div>';
   }
@@ -109,7 +112,7 @@ const OMXSend = (() => {
     S.done = { submitting: true, review: r };
     R.go('send-internal-done', { reset: true });
     let res;
-    try { res = await sb.rpc('transfer_crypto', { p_to_yor_id: r.to, p_asset: r.asset, p_network: r.network, p_amount: r.amount, p_note: r.note, p_idempotency_key: r.idem, p_pin_grant: pin.grant }); }
+    try { res = await sb.rpc('transfer_crypto', { p_to_yor_id: r.to, p_asset: r.asset, p_network: AmvoraNet.ID, p_amount: r.amount, p_note: r.note, p_idempotency_key: r.idem, p_pin_grant: pin.grant }); }
     catch(e){ res = { error: e }; }
     r.busy = false;
     if (res.error || !res.data || res.data.ok === false){
@@ -144,10 +147,10 @@ const OMXSend = (() => {
     return top(t('si.title')) + '<div class="screen-body omx-page wd-track"><section class="omx-card wd-hero s-' + (st === 'CONFIRMED' ? 'success' : fail ? 'failed' : 'pending') + '" aria-live="polite">' +
         '<div class="wd-anim k-' + k + '" aria-hidden="true"><svg viewBox="0 0 80 80" width="96" height="96">' + g + '</svg></div><div class="wd-hamt ltr">' + escapeHtml(amt) + '</div><b>' + escapeHtml(t('si.s.' + st)) + '</b>' + (r.asset && !d.uncertain ? MoneyRoute.html(st === 'CONFIRMED' ? 'done' : fail ? 'fail' : 'wait', omxLogo(r.asset, 28), escapeHtml(MoneyRoute.initials(r.name))) : '') +
         (d.error ? '<p class="wd-msg">' + escapeHtml(d.error) + '</p>' : '') + '</section>' +
-      (d.uncertain ? '' : '<ol class="wd-steps si-steps">' + steps + '</ol>') +
-      '<section class="omx-card"><dl class="wd-sum">' + (r.name ? '<div><dt>' + escapeHtml(t('si.found')) + '</dt><dd dir="auto">' + escapeHtml(r.name) + ' <small class="ltr">' + escapeHtml(dispId(r.to)) + '</small></dd></div>' : '') +
-        (d.reference ? '<div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd class="ltr">' + escapeHtml(d.reference) + '</dd></div>' : '') +
-        (r.network ? '<div><dt>' + escapeHtml(t('wd.network')) + '</dt><dd>' + escapeHtml((OMX_NETWORKS[r.network] || { name: r.network }).name) + '</dd></div>' : '') + '</dl></section>' +
+      (d.uncertain ? '' : '<ol class="wd-steps si-steps">' + steps + '</ol>') + (st === 'CONFIRMED' && d.id ? AmvoraNet.seal(d.id) : '') +
+      '<section class="omx-card"><dl class="wd-sum">' + (r.name ? '<div><dt>' + escapeHtml(t('si.found')) + '</dt><dd dir="auto">' + escapeHtml(r.name) + ' <small>' + apId(dispId(r.to)) + '</small></dd></div>' : '') +
+        (d.reference ? '<div><dt>' + escapeHtml(t('wd.ref')) + '</dt><dd>' + apId(d.reference) + '</dd></div>' : '') +
+        (r.asset ? '<div><dt>' + escapeHtml(t('an.net')) + '</dt><dd>' + AmvoraNet.tag() + '</dd></div>' : '') + '</dl></section>' +
       '<div class="omx-btns">' + (d.error && !d.uncertain ? '<button class="btn btn-secondary" data-si="again">' + escapeHtml(t('si.again')) + '</button>' : '') +
         '<button class="btn btn-primary" data-si="home">' + escapeHtml(t('si.done')) + '</button></div></div>';
   }
@@ -180,7 +183,7 @@ const OMXSend = (() => {
       if (s){ S.f.src = s.getAttribute('data-si-src'); S.f.amount = ''; R.go('send-internal', { force: true }); return; }
       const b = e.target.closest && e.target.closest('[data-si]'); if (!b) return;
       const a = b.getAttribute('data-si');
-      if (a === 'max'){ const cur = sources().find(x => x.key === S.f.src); if (!cur) return; const dp = (omxAsset(cur.asset) || { dp: 8 }).dp; const v = Math.floor(cur.avail * Math.pow(10, dp)) / Math.pow(10, dp); S.f.amount = v > 0 ? String(v) : ''; const i = el.querySelector('#si-amt'); if (i) i.value = S.f.amount; }
+      if (a === 'max'){ const cur = sources().find(x => x.asset === S.f.src); if (!cur) return; const dp = (omxAsset(cur.asset) || { dp: 8 }).dp; const v = Math.floor(cur.avail * Math.pow(10, dp)) / Math.pow(10, dp); S.f.amount = v > 0 ? String(v) : ''; const i = el.querySelector('#si-amt'); if (i) i.value = S.f.amount; }
       else if (a === 'again'){ R.go('send-internal', { replace: true }); }
       else if (a === 'home'){ R.go('wallet', { reset: true }); }
     });

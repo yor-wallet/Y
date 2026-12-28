@@ -23,7 +23,7 @@ const LIB = `(() => {
 })()`;
 
 /* 1. aucune couleur lime / teal parasite à l'écran */
-const SCREENS = ['home', 'markets', 'exchange', 'wallet', 'account', 'profile', 'services', 'withdraw', 'deposit', 'asset', 'verify', 'spot', 'history', 'settings', 'networks', 'send-internal', 'notifications', 'withdraw-bank', 'withdraw-crypto', 'topup', 'transfers', 'help', 'about', 'devices', 'sessions', 'privacy', 'receive', 'profile-edit', 'banks'];
+const SCREENS = ['home', 'markets', 'exchange', 'wallet', 'account', 'profile', 'services', 'withdraw', 'deposit', 'asset', 'verify', 'spot', 'history', 'settings', 'networks', 'send-internal', 'notifications', 'withdraw-bank', 'withdraw-crypto', 'topup', 'transfers', 'help', 'about', 'devices', 'sessions', 'privacy', 'receive', 'profile-edit', 'banks', 'amvora-net', 'ext-wallets', 'ext-wallet-add', 'owner-rules'];
 for (const theme of ['dark', 'light']){
   const { page } = await openApp(browser, url, { theme, lang: 'fr' });
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.evaluate(LIB);
