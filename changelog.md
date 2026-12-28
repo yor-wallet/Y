@@ -1,3 +1,14 @@
+# 20.1.1.87 — Tartaros dans la mise en page des grands explorateurs (28/12/2026)
+
+- Demande du propriétaire : « même style, pas comme tu viens de le faire ». Le site est refait dans la mise en page de BscScan : barre fine, menu à droite, bandeau bleu nuit avec la grande recherche et son filtre, carte de chiffres posée dessus, « Derniers blocs » et « Dernières transactions » côte à côte, tableaux à pages, fiches « Détails de la transaction » en lignes, onglets, bulles d'aide. Ni nom, ni logo, ni texte, ni image de l'autre site.
+- **Retiré** : le sceau vert, la chaîne en relief, le fond de carte marine et la démonstration de la version précédente.
+- **Pages** : Transactions (25 par page, filtres par état, type, compte et jour), Transactions en cours, Blocs, Comptes, Statistiques, Vérifier, Comment ça marche, Mon accès. Au retour, on retrouve la même page au même endroit.
+- **Bloc et transaction** : aperçu en lignes, onglet « Preuve » en quatre étapes, liens vers le bloc d'avant et d'après, copie du lien, code QR.
+- **Compte** : avoirs, première et dernière transaction, reçu, envoyé, puis onglets Transactions, Avoirs et Analyse. Un total qui contient une valeur estimée porte « ≈ ».
+- **Visiteur non connecté** : la même page que les autres, avec des lignes vides à la place des vraies. Aucun chiffre inventé.
+- **Téléphone et tablette** : chaque ligne de tableau devient une fiche ; rien ne dépasse et rien n'est coupé sur 22 largeurs, en français, anglais et arabe.
+- Corrigé : la liste ouverte aux visiteurs affichait « Le serveur ne répond pas » (défaut de cette refonte, trouvé avant la mise en ligne).
+
 # 20.1.1.86 — Tartaros refait comme un grand explorateur (28/12/2026)
 
 - **Tout est lien**, sur le modèle de BscScan : une opération ouvre son détail (montant, frais, de, à, bloc, place dans le bloc), un compte ouvre sa page (avoirs, reçu, envoyé, activité, avec qui il échange), un bloc ouvre ses opérations, une case par opération. Les comptes ne paraissent que par leur code.

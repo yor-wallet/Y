@@ -150,7 +150,7 @@ export const MOCK = `(() => {
   } };
 })();`;
 
-/* une page de Tartaros prête à l'emploi. o : width, height, scale, scheme, query, hash, signed, open (fil public), pays (montants publics), world, x (as: 'member', mfa, down, offline, broken, tampered, lied) */
+/* une page de Tartaros prête à l'emploi. o : width, height, scale, scheme, query, hash, signed, open (fil public), pays (montants publics), clock, world, x (as: 'member', mfa, down, offline, broken, tampered, lied) */
 export async function openTartaros(browser, url, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: o.height || 900 }, deviceScaleFactor: o.scale || 1, colorScheme: o.scheme || 'light', reducedMotion: o.calm ? 'reduce' : 'no-preference', locale: 'fr-FR', hasTouch: !!o.touch, isMobile: !!o.touch, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await ctx.newPage(), logs = [], w = o.world || world(); page.setDefaultTimeout(14000);
@@ -162,6 +162,7 @@ export async function openTartaros(browser, url, o = {}) {
     if (flags.signed) { sessionStorage.setItem('mock-session', 'proprio@example.com'); sessionStorage.setItem('mock-aal', 'aal1'); }
     if (flags.open) sessionStorage.setItem('mock-open', '1'); if (flags.pays) sessionStorage.setItem('mock-pays', '1');
   }, [w, o.x || {}, { signed: o.signed, open: o.open, pays: o.pays }]);
+  if (o.clock) await page.clock.install();                                                       /* horloge pilotée : dix secondes d'attente se passent en un instant */
   await page.route('**/js/vendor/supabase-2.45.4/supabase.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: MOCK }));
   const asked = []; await page.route('https://data-api.binance.vision/**', r => { asked.push(r.request().url()); return o.noprice ? r.abort() : r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: r.request().url().includes('klines') ? '[[0,"3000","3000","3000","3000","1"]]' : '{"price":"3100"}' }); });
   await page.goto(url + 'tartaros/' + (o.query || '?lang=fr') + (o.hash || ''));

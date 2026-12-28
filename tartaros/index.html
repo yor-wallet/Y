@@ -7,17 +7,17 @@
 <meta name="description" content="Tartaros, the Amvora network explorer: check a transaction of the private Amvora ledger with its link or fingerprint.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#F2F5FB">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon-180.png">
-<link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tartaros/site.css">
 <script>(function(){var d=document.documentElement,q=location.search,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},
 t=(q.match(/[?&]theme=(dark|light)/)||[])[1]||g('amvora-explorer-theme')||g('fp_theme'),l=(q.match(/[?&]lang=(fr|en|ar)/)||[])[1]||g('amvora-explorer-lang')||g('yor_device_lang');
 if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}
 if(l!=='fr'&&l!=='en'&&l!=='ar'){var n=String(navigator.language||'').slice(0,2).toLowerCase();l=n==='ar'||n==='fr'?n:'en'}
-d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#070A13'})();</script>
+d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#121B2B'})();</script>
 <script src="/js/vendor/supabase-2.45.4/supabase.js" defer></script>
 <script src="/js/core/supabase-client.js" defer></script>
 <script src="/tartaros/text.js" defer></script>
@@ -26,24 +26,42 @@ d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=documen
 </head>
 <body data-page="home">
 <a class="x-skip" href="#view" data-act="skip" data-t="skip">Skip to content</a>
-<header class="x-top">
+<!-- la barre fine : ce que le registre a de plus récent, la recherche, la langue et le thème (absente sur téléphone, où tout est dans le menu) -->
+<div class="x-top">
   <div class="x-wrap x-top-in">
-    <a class="x-brand" href="#/" aria-label="Tartaros"><span class="amv-sym" aria-hidden="true" style="width:26px;height:34px"><i class="amv-sym-body"></i><i class="amv-sym-wl"></i><i class="amv-sym-wr"></i></span><span class="x-id"><span class="x-name" aria-hidden="true">TARTAROS</span><span class="x-sub" data-t="sub">Amvora network</span></span></a>
+    <p class="x-facts" id="facts"><span data-t="reg">Amvora private ledger</span></p>
+    <div class="x-topfind"></div>
+    <select class="x-lang"><option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option></select>
+    <button type="button" class="x-ib" data-act="theme"></button>
+  </div>
+  <div class="x-bar" aria-hidden="true"></div>
+</div>
+<header class="x-head">
+  <div class="x-wrap x-head-in">
+    <a class="x-brand" href="#/"><span class="amv-sym" aria-hidden="true" style="width:23px;height:30px"><i class="amv-sym-body"></i><i class="amv-sym-wl"></i><i class="amv-sym-wr"></i></span><span class="x-name">Tartaros</span></a>
+    <div class="x-phone"><button type="button" class="x-ib" data-act="theme"></button><button type="button" class="x-ib" id="burger" data-act="menu" aria-expanded="false" aria-controls="menu" aria-label="Menu"></button></div>
     <div class="x-menu" id="menu">
+      <div class="x-topfind"></div>
       <nav class="x-nav" id="nav" aria-label="Sections">
         <a href="#/" data-page="home" data-t="nav.home">Home</a>
-        <a href="#/transactions" data-page="transactions" data-t="nav.tx">Transactions</a>
-        <a href="#/blocks" data-page="blocks" data-t="nav.blocks">Blocks</a>
-        <a href="#/accounts" data-page="accounts" data-t="nav.accounts">Accounts</a>
+        <div class="x-drop"><button type="button" data-act="drop" aria-expanded="false" aria-controls="drop1" data-tabs="transactions blocks accounts"><span data-t="nav.reg">Ledger</span></button>
+          <div class="x-drop-m" id="drop1">
+            <a href="#/transactions" data-page="transactions" data-t="nav.tx">Transactions</a>
+            <a href="#/transactions?state=PENDING" data-t="nav.pending">Pending transactions</a>
+            <a href="#/blocks" data-page="blocks" data-t="nav.blocks">Blocks</a>
+            <a href="#/accounts" data-page="accounts" data-t="nav.accounts">Accounts</a>
+          </div></div>
         <a href="#/stats" data-page="stats" data-t="nav.stats">Statistics</a>
+        <div class="x-drop"><button type="button" data-act="drop" aria-expanded="false" aria-controls="drop2" data-tabs="verify about"><span data-t="nav.more">More</span></button>
+          <div class="x-drop-m" id="drop2">
+            <a href="#/verify" data-page="verify" data-t="nav.verify">Verify a transaction</a>
+            <a href="#/about" data-page="about" data-t="nav.about">How it works</a>
+            <a href="/" data-t="foot.app">Open the app</a>
+            <a href="/welcome" data-t="foot.site">About Amvora</a>
+          </div></div>
       </nav>
-      <div class="x-topfind" id="topfind"></div>
-    </div>
-    <div class="x-tools">
-      <select class="x-lang" id="lang" aria-label="Language"><option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option></select>
-      <button type="button" class="x-ib" id="theme" data-act="theme"></button>
       <a class="x-account" id="account" href="#/account" data-page="account"><svg class="x-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span id="accountText">Sign in</span></a>
-      <button type="button" class="x-ib" id="burger" data-act="menu" aria-expanded="false" aria-controls="menu" aria-label="Menu"></button>
+      <select class="x-lang"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
     </div>
   </div>
   <div class="x-bar" aria-hidden="true"></div>
@@ -52,9 +70,12 @@ d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=documen
 <p class="x-say" id="say" role="status"></p>
 <footer class="x-foot">
   <div class="x-wrap x-foot-in">
-    <p><span data-t="foot">Amvora private ledger. It is not a public blockchain.</span> <span data-t="foot.usd">Amounts are shown in US dollars.</span></p>
-    <p class="x-foot-l"><a href="#/verify" data-page="verify" data-t="nav.verify">Verify</a><a href="#/about" data-page="about" data-t="nav.about">About</a><a href="/" data-t="foot.app">Open the app</a><a href="/welcome" data-t="foot.site">About Amvora</a></p>
+    <div class="x-foot-a"><p class="x-name">Tartaros</p><p data-t="foot">Amvora private ledger. It is not a public blockchain.</p><p data-t="foot.usd">Amounts are shown in US dollars.</p></div>
+    <div><h2 data-t="nav.reg">Ledger</h2><a href="#/transactions" data-page="transactions" data-t="nav.tx">Transactions</a><a href="#/blocks" data-page="blocks" data-t="nav.blocks">Blocks</a><a href="#/stats" data-page="stats" data-t="nav.stats">Statistics</a></div>
+    <div><h2>Tartaros</h2><a href="#/verify" data-page="verify" data-t="nav.verify">Verify a transaction</a><a href="#/about" data-page="about" data-t="nav.about">How it works</a></div>
+    <div><h2>Amvora</h2><a href="/" data-t="foot.app">Open the app</a><a href="/welcome" data-t="foot.site">About Amvora</a></div>
   </div>
+  <div class="x-wrap x-foot-b"><button type="button" data-act="top" data-t="foot.top">Back to top</button></div>
 </footer>
 <noscript><p class="x-wrap">JavaScript is required to verify a transaction.</p></noscript>
 </body>

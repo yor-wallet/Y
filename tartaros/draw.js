@@ -1,14 +1,14 @@
-/* Tartaros — les dessins : signe d'un compte, sceau d'une empreinte, chaîne de blocs en relief, graphiques, carte du réseau.
-   Aucune donnée n'est inventée ici : tout ce qui est tracé est passé par app.js. Les couleurs viennent de site.css (les graphiques) ou de TONE (la chaîne, toujours sur fond sombre). */
+/* Tartaros — les dessins : signe d'un compte, graphiques, carte du réseau, bulle d'aide.
+   Aucune donnée n'est inventée ici : tout ce qui est tracé est passé par app.js. Les couleurs viennent de site.css. */
 window.TartarosDraw = (() => {
 'use strict';
-const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 let go = href => { location.hash = href; }, openText = 'Open';
 
 /* ---------- le signe d'un compte : cinq cases sur cinq, symétriques, tirées de son code ---------- */
-const HUES = [['#2D4FE8', '#DCE4FD'], ['#0B7D6B', '#D5F1EB'], ['#6A4BD8', '#E6DFFB'], ['#A05A00', '#FBEBD0'], ['#B52B52', '#FADFE7'], ['#1B6FA8', '#D8EBF8']];
+const HUES = [['#2466C8', '#DCE8FB'], ['#0B7D6B', '#D5F1EB'], ['#6A4BD8', '#E6DFFB'], ['#A05A00', '#FBEBD0'], ['#B52B52', '#FADFE7'], ['#1B6FA8', '#D8EBF8']];
 function hue(code) { let h = 2166136261; for (const c of String(code)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 function mark(code) {
   let h = hue(code) || 1, d = '';
@@ -18,132 +18,18 @@ function mark(code) {
   return `<svg class="x-mark" viewBox="-1 -1 7 7" aria-hidden="true"><path fill="${paper}" d="M-1-1h7v7h-7z"/><path fill="${ink}" d="${d || 'M2 2h1v1h-1z'}"/></svg>`;
 }
 
-/* ---------- le sceau : 64 traits, un par caractère de l'empreinte, et une rosace dont les ondes viennent des premiers caractères ---------- */
-function seal(digest, kind) {
-  const d = /^[0-9a-f]{64}$/.test(digest || '') ? digest : '7'.repeat(64), v = i => parseInt(d[i], 16);
-  const at = (a, r) => (100 + Math.cos(a) * r).toFixed(1) + ' ' + (100 + Math.sin(a) * r).toFixed(1);
-  let ticks = '', weave = '';
-  for (let i = 0; i < 64; i++) { const a = i / 64 * TAU - Math.PI / 2; ticks += `<path style="--i:${i}" d="M${at(a, 81)}L${at(a, 83.5 + v(i) * .9)}"/>`; }
-  const k = 5 + v(1) % 5, q = 9 + v(2) % 7, amp = 5 + v(3) / 4;
-  for (let p = 0; p < 6; p++) {
-    let s = '';
-    for (let j = 0; j < 150; j++) { const a = j / 150 * TAU; s += (j ? 'L' : 'M') + at(a, 63 + amp * Math.sin(k * a + p * TAU / 6) + 3.4 * Math.sin(q * a - p * TAU / 6)); }
-    weave += `<path pathLength="1" style="--i:${p}" d="${s}Z"/>`;
-  }
-  const sign = { ok: 'M79 102l15 15 28-31', bad: 'M85 85l30 30M115 85l-30 30', wait: 'M100 80v21l14 9' }[kind];
-  return `<svg class="x-seal ${kind}" viewBox="0 0 200 200" aria-hidden="true"><g class="s-ticks">${ticks}</g><g class="s-weave">${weave}</g><circle class="s-disc" cx="100" cy="100" r="41"/><path class="s-sign" pathLength="1" d="${sign}"/>` +
-    (kind === 'bad' ? '<path class="s-crack" d="M118 -4L98 40l12 20-20 34 17 25-14 34 8 55"/>' : '') + '</svg>';
-}
-
-/* ---------- la chaîne en relief ----------
-   Un bloc = un cube. Ses deux faces visibles ont 25 cases chacune : 50 cases, comme les 50 opérations d'un bloc plein ; une case allumée = une opération.
-   Les maillons portent la couleur de l'empreinte partagée ; une lueur y passe du plus ancien vers le plus récent. */
-const TONE = {
-  a: { top: '#8FA7FF', front: '#1D2F7E', side: '#142261', on: '#93A9FF', on2: '#6C88F6', off: '#2A3F9B', off2: '#1E3078', link: '#6F8BFF' },
-  b: { top: '#5FE9D3', front: '#0F525A', side: '#0B3D46', on: '#5EEBD5', on2: '#35CDB7', off: '#196C72', off2: '#125359', link: '#35CDB7' },
-  bad: { top: '#FF9AA4', front: '#6A1F2F', side: '#4D1522', on: '#FF9AA4', on2: '#F0707E', off: '#873043', off2: '#6A2434', link: '#FF7583' }
-};
-const NIGHT = [8, 14, 36];
-const tint = new Map();
-function dim(hex, k) { const id = hex + k; if (!tint.has(id)) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255].map((v, i) => Math.round(v + (NIGHT[i] - v) * k)); tint.set(id, `rgb(${c})`); } return tint.get(id); }
-const back = x => { const u = clamp(x, 0, 1) - 1; return 1 + 2.2 * u * u * u + 1.2 * u * u; }, ease = x => 1 - (1 - clamp(x, 0, 1)) ** 3;
-
-function chain(box, start) {
-  let o = start, W = 0, H = 0, dpr = 1, last = 0, seen = null, hover = -1, mx = 0, my = 0, tx = 0, ty = 0, shiftAt = 0;
-  const cv = document.createElement('canvas'), c = cv.getContext('2d'), lift = []; let born = -1e9, tags = [];
-  if (!c) return { update() {} };
-  cv.setAttribute('aria-hidden', 'true'); box.prepend(cv);
-  const quad = (p, u, v, fill) => { c.fillStyle = fill; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] + u[0], p[1] + u[1]); c.lineTo(p[0] + u[0] + v[0], p[1] + u[1] + v[1]); c.lineTo(p[0] + v[0], p[1] + v[1]); c.closePath(); c.fill(); };
-
-  function cube(x, y, s, yaw, pitch, b, d, grow, now) {
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
-    const pt = (a, b2, z) => [x + s * (a * cy + z * sy), y - s * (b2 * cx - (z * cy - a * sy) * sx)], vec = (a, b2, z) => [s * (a * cy + z * sy), -s * (b2 * cx - (z * cy - a * sy) * sx)];
-    const X = vec(2, 0, 0), Y = vec(0, 2, 0), Z = vec(0, 0, -2), fl = pt(-1, -1, 1), fr = pt(1, -1, 1), tl = pt(-1, 1, 1);
-    if (b.next) {                                                                                /* le prochain bloc : seulement ses arêtes, et les opérations en cours */
-      c.strokeStyle = '#F2BA55'; c.lineWidth = 1.5; c.setLineDash([5, 5]); c.lineDashOffset = still() ? 0 : -now / 90;
-      for (const [p, u, v] of [[fl, X, Y], [fr, Z, Y], [tl, X, Z]]) { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] + u[0], p[1] + u[1]); c.lineTo(p[0] + u[0] + v[0], p[1] + u[1] + v[1]); c.lineTo(p[0] + v[0], p[1] + v[1]); c.closePath(); c.stroke(); }
-      c.setLineDash([]);
-      cells(fl, X, Y, 0, i => i < (b.n || 0) ? '#F2BA55' : null); cells(fr, Z, Y, 25, i => i < (b.n || 0) ? '#C98F2C' : null);
-      return;
-    }
-    const T = TONE[b.ok === false ? 'bad' : b.tone], k = Math.round(d * 9) / 100;
-    const lit = i => b.n != null ? i < b.n * grow : b.wave ? Math.sin(i * 1.7 + (still() ? 0 : now / 900) + b.height * 2) > .1 : false;
-    quad(fl, X, Y, dim(T.front, k)); quad(fr, Z, Y, dim(T.side, k)); quad(tl, X, Z, dim(T.top, k));
-    cells(fl, X, Y, 0, i => i + 1 === b.spot ? '#FFFFFF' : dim(lit(i) ? T.on : T.off, k)); cells(fr, Z, Y, 25, i => i + 1 === b.spot ? '#FFFFFF' : dim(lit(i) ? T.on2 : T.off2, k));
-    if (b.height != null && !b.wave) {                                                          /* le numéro, posé à plat sur le dessus */
-      c.save(); const m = o.rtl ? [-X[0], -X[1], tl[0] + X[0] + Z[0], tl[1] + X[1] + Z[1]] : [X[0], X[1], tl[0] + Z[0], tl[1] + Z[1]];
-      c.transform(m[0] / 100, m[1] / 100, -Z[0] / 100, -Z[1] / 100, m[2], m[3]);
-      c.fillStyle = '#0A1330'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${String(b.height).length > 3 ? 36 : 52}px Sora, system-ui, sans-serif`; c.fillText(String(b.height), 50, 54); c.restore();
-    }
-  }
-  function cells(p, u, v, from, color) {
-    for (let i = 0; i < 25; i++) { const f = color(from + i); if (!f) continue; const a = (i % 5 + .14) / 5, b = (Math.floor(i / 5) + .14) / 5, w = .72 / 5; quad([p[0] + u[0] * a + v[0] * b, p[1] + u[1] * a + v[1] * b], [u[0] * w, u[1] * w], [v[0] * w, v[1] * w], f); }
-  }
-  function link(ax, ay, bx, by, s, color, ok, u, alpha) {
-    const L = Math.hypot(bx - ax, by - ay); if (L < 6) return;
-    const n = Math.max(2, Math.round(L / (s * .62))), w = L / n, h = s * .3, lw = Math.max(2, s * .1);
-    c.save(); c.globalAlpha *= alpha; c.translate(ax, ay); c.rotate(Math.atan2(by - ay, bx - ax)); c.lineWidth = lw; c.strokeStyle = color; c.lineCap = 'round';
-    for (let i = 0; i < n; i++) {
-      const gap = ok ? 0 : (i < n / 2 ? -1 : 1) * s * .16, x0 = i * w - w * .18 + gap, x1 = (i + 1) * w + w * .18 + gap;
-      c.beginPath(); if (i % 2) { c.moveTo(x0 + lw, 0); c.lineTo(x1 - lw, 0); } else c.roundRect(x0, -h / 2, x1 - x0, h, h / 2); c.stroke();
-    }
-    if (ok && u != null) { const x = L * u; c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(x, 0, lw * .95, 0, TAU); c.fill(); }
-    c.restore();
-  }
-  function paint(now) {
-    const T = (now - born) / 1000, calm = still(), n = o.blocks.length, all = o.next ? n + 1 : n, slot = W / all, s = Math.min(slot * .235, H * (o.bare ? .24 : .185), o.bare ? 66 : 58), mid = H * (o.bare || o.one ? .5 : o.flat ? .4 : .42), sh = shiftAt ? 1 - ease((now - shiftAt) / 900) : 0;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); if (o.rtl) { c.translate(W, 0); c.scale(-1, 1); }
-    mx += (tx - mx) * .08; my += (ty - my) * .08;
-    const pose = i => {
-      const d = all - 1 - i, e = calm ? 1 : back((T - i * .1) / .75), size = s * (1 - d * .03);
-      lift[i] = (lift[i] || 0) + ((hover === i ? 1 : 0) - (lift[i] || 0)) * .16;
-      return { x: slot * (i + .5) + slot * sh, y: mid + (o.flat ? 0 : (d - (all - 1) / 2) * s * .17) - (1 - e) * H * .32 + (calm ? 0 : Math.sin(T * .9 + i * .8) * s * .035) - lift[i] * s * .14, s: size, d: o.flat ? 0 : d, a: clamp(e * 1.4, 0, 1),
-        yaw: -.62 + (calm ? 0 : Math.sin(T * .45 + i * .7) * .05) + (o.rtl ? -mx : mx) * .2 - lift[i] * .12, pitch: .46 + my * .1 };
-    };
-    const P = []; for (let i = 0; i < all; i++) P.push(pose(i));
-    for (let i = 0; i < all; i++) {
-      const p = P[i], b = i < n ? o.blocks[i] : Object.assign({ next: true }, o.next), grow = calm ? 1 : ease((T - .55 - i * .1) / .9);
-      if (i) {
-        const q = P[i - 1], prev = o.blocks[i - 1], good = b.next || b.linked !== false;
-        link(q.x + q.s * Math.cos(q.yaw), q.y + q.s * -Math.sin(q.yaw) * Math.sin(q.pitch), p.x - p.s * Math.cos(p.yaw) * .98, p.y + p.s * Math.sin(p.yaw) * Math.sin(p.pitch), s,
-          b.next ? dim('#F2BA55', .35) : dim(good ? TONE[prev.tone].link : TONE.bad.link, 0), good, b.next || calm ? null : (now / 1900 + i * .31) % 1, Math.min(p.a, q.a) * (calm ? 1 : clamp((T - .5 - i * .1) / .4, 0, 1)));
-      }
-      if (tags[i] && tags[i].y1 - tags[i].y0 > 3) { const x = slot * (i + sh); c.globalAlpha = p.a * .8; c.strokeStyle = TONE[o.blocks[i - 1].tone].link; c.lineWidth = 1; c.beginPath(); c.moveTo(x, tags[i].y0); c.lineTo(x, tags[i].y1); c.stroke(); }
-      c.globalAlpha = p.a * (i === n - 1 && sh ? 1 - sh * .75 : 1); cube(p.x, p.y, p.s, p.yaw, p.pitch, b, p.d, grow, now); c.globalAlpha = 1;
-    }
-  }
-  function size() {
-    const r = box.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (!W) return;
-    /* chaque étiquette est accrochée au-dessus de son maillon */
-    const all = o.blocks.length + (o.next ? 1 : 0), slot = W / all, sz = Math.min(slot * .235, H * .185, 58); tags = [];
-    box.querySelectorAll('.x-lk').forEach((e, i) => {
-      if (!e.offsetWidth) return;
-      const y = H * (o.flat ? .4 : .42) + (o.flat ? 0 : (all - 2 - i - (all - 1) / 2 + .5) * sz * .17), top = Math.max(4, Math.round(y - (slot - sz * 2.8 >= e.offsetWidth - 2 ? sz * .72 : sz * 1.62) - e.offsetHeight));
-      e.style.top = top + 'px'; tags[i + 1] = { y0: top + e.offsetHeight, y1: y - sz * .16 };
-    });
-    if (seen !== null) paint(performance.now());
-  }
-  function loop(now) { if (!cv.isConnected) return; if (seen && W && now - last > 30) { last = now; paint(now); } requestAnimationFrame(loop); }
-  new ResizeObserver(size).observe(box);
-  new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (seen === null && v) born = performance.now(); const start = seen === null; seen = v; if (start && W) paint(performance.now()); }).observe(box);
-  box.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const r = box.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width - .5; ty = (e.clientY - r.top) / r.height - .5; const li = e.target.closest('li'); hover = li ? [...li.parentNode.children].indexOf(li) : -1; });
-  box.addEventListener('pointerleave', () => { tx = ty = 0; hover = -1; });
-  size(); document.fonts && document.fonts.ready.then(() => { if (cv.isConnected) size(); });
-  if (!still()) requestAnimationFrame(loop);
-  return { update(next) { const a = o.blocks[o.blocks.length - 1], b = next.blocks[next.blocks.length - 1]; if (a && b && b.height > a.height && !still()) shiftAt = performance.now(); o = next; size(); } };
-}
-
 /* ---------- la bulle d'un graphique ---------- */
 let bubble = null, owner = null;
 function hide() { if (bubble) bubble.classList.remove('on'); if (owner) { const f = owner; owner = null; f(); } }
 function show(d, x, y, pin) {
   if (!bubble) { bubble = document.createElement('div'); bubble.className = 'x-tip'; bubble.setAttribute('role', 'status'); document.body.append(bubble); }
   const add = (tag, text) => { const e = document.createElement(tag); e.textContent = text; bubble.append(e); return e; };
-  bubble.replaceChildren(); add('b', d.value); add('span', d.name); if (d.sub) add('span', d.sub); if (pin && d.href) add('a', d.open || openText).href = d.href;
+  bubble.replaceChildren(); if (d.value) add('b', d.value); add('span', d.name); if (d.sub) add('span', d.sub); if (pin && d.href) add('a', d.open || openText).href = d.href;
   bubble.classList.toggle('pin', !!pin); bubble.classList.add('on');
   const r = bubble.getBoundingClientRect(), top = y - r.height - 12;
   bubble.style.left = clamp(x - r.width / 2, 8, innerWidth - r.width - 8) + 'px'; bubble.style.top = (top < 70 ? y + 18 : top) + 'px';
 }
+const note = (el, text) => { hide(); const r = el.getBoundingClientRect(); show({ name: text }, r.left + r.width / 2, r.top, true); };
 for (const ev of ['scroll', 'resize', 'hashchange']) window.addEventListener(ev, hide, { passive: true });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 document.addEventListener('pointerdown', e => { if (bubble && bubble.classList.contains('pin') && !e.target.closest('.x-tip,.x-plot')) hide(); });
@@ -176,16 +62,16 @@ function fit(el, paint) {
   el._k = ''; el._ro = new ResizeObserver(draw); el._ro.observe(el); draw();
   if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (el.isConnected) { el._k = ''; draw(); } });
 }
-function scale(max, whole) {
+function scale(max, whole, few) {
   if (!(max > 0)) return [0, 1];
-  const e = 10 ** Math.floor(Math.log10(max)), m = max / e; let st = (m <= 1.2 ? .25 : m <= 2.4 ? .5 : m <= 6 ? 1 : 2) * e; if (whole) st = Math.max(1, Math.round(st));
+  const e = 10 ** Math.floor(Math.log10(max)), m = max / e; let st = (few ? (m <= 1 ? .5 : m <= 2 ? 1 : m <= 4 ? 2 : m <= 6 ? 3 : 5) : m <= 1.2 ? .25 : m <= 2.4 ? .5 : m <= 6 ? 1 : 2) * e; if (whole) st = Math.max(1, Math.round(st));
   const out = []; for (let v = 0; ; v += st) { out.push(+v.toPrecision(12)); if (v >= max) return out; }
 }
 const svg = (el, w, h, inner) => { const first = !el._drawn; el._drawn = true; el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="${first ? 'grow' : ''}" aria-hidden="true">${inner}</svg>`; return el.firstChild; };
 const column = (x, y, w, h) => { const r = Math.min(4, w / 2, h); return `M${x.toFixed(1)} ${(y + h).toFixed(1)}V${(y + r).toFixed(1)}q0-${r} ${r}-${r}h${(w - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${(y + h).toFixed(1)}z`; };
 
 function axes(w, h, max, o) {
-  const ticks = scale(max, o.whole), text = ticks.map(o.axis || o.fmt), left = Math.ceil(Math.max(...text.map(s => wide(s)))) + 10, top = 22, ph = h - top - 26, hi = ticks[ticks.length - 1], y = v => top + ph - v / hi * ph;
+  const ticks = scale(max, o.whole, o.few), text = ticks.map(o.axis || o.fmt), left = Math.ceil(Math.max(...text.map(s => wide(s)))) + 10, top = o.few ? 9 : 22, ph = h - top - 26, hi = ticks[ticks.length - 1], y = v => top + ph - v / hi * ph;
   return { left, top, ph, pw: w - left - 4, y, grid: ticks.map((v, i) => `<path class="${i ? 'g' : 'g0'}" d="M${left} ${y(v).toFixed(1)}H${w}"/><text class="ax" x="${left - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(text[i])}</text>`).join('') };
 }
 function under(data, x, w, h, gap) {                                                             /* quelques dates sous l'axe, à pas constant, sans jamais se toucher */
@@ -205,14 +91,14 @@ function cols(el, o) {
       at: i => ({ value: o.fmt(data[i].v), name: data[i].name, sub: data[i].sub, href: data[i].href, open: data[i].open, x: x(i), y: Math.min(A.y(data[i].v), A.y(0) - 24) }), mark: i => { hov.classList.toggle('on', i >= 0); if (i >= 0) hov.setAttribute('x', (x(i) - sw / 2).toFixed(1)); } });
   });
 }
-/* courbe : un total qui s'additionne */
+/* courbe : une valeur par jour, ou un total qui s'additionne */
 function area(el, o) {
   fit(el, (w, h) => {
     const data = typeof o.data === 'function' ? o.data(w) : o.data, max = Math.max(0, ...data.map(d => d.v)), A = axes(w, h, max, o), n = data.length, x = i => A.left + (n > 1 ? (A.pw - 5) * i / (n - 1) : A.pw / 2), pts = data.map((d, i) => `${x(i).toFixed(1)} ${A.y(d.v).toFixed(1)}`);
     const s = svg(el, w, h, A.grid + `<path class="fill" d="M${x(0).toFixed(1)} ${A.y(0).toFixed(1)}L${pts.join('L')}L${x(n - 1).toFixed(1)} ${A.y(0).toFixed(1)}z"/><path class="line" pathLength="1" d="M${pts.join('L')}"/><path class="cross" d="M0 ${A.top}V${A.y(0).toFixed(1)}"/><circle class="dot" r="4.5" cx="${x(n - 1).toFixed(1)}" cy="${A.y(data[n - 1].v).toFixed(1)}"/>` + under(data, x, w, h, o.gap || 62));
     const cross = s.querySelector('.cross'), dot = s.querySelector('.dot');
     react(el, { n, first: n - 1, label: o.label, pick: (px, py) => px < A.left - 6 || py < 0 || py > h ? -1 : clamp(Math.round((px - A.left) / (n > 1 ? (A.pw - 5) / (n - 1) : 1)), 0, n - 1),
-      at: i => ({ value: o.fmt(data[i].v), name: data[i].name, href: data[i].href, x: x(i), y: A.y(data[i].v) }),
+      at: i => ({ value: o.fmt(data[i].v), name: data[i].name, sub: data[i].sub, href: data[i].href, x: x(i), y: A.y(data[i].v) }),
       mark: i => { const j = i < 0 ? n - 1 : i; cross.classList.toggle('on', i >= 0); cross.setAttribute('transform', `translate(${x(j).toFixed(1)} 0)`); dot.setAttribute('cx', x(j).toFixed(1)); dot.setAttribute('cy', A.y(data[j].v).toFixed(1)); } });
   });
 }
@@ -235,7 +121,8 @@ function spark(values) {
   return `<svg class="x-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="M0 30L${p.join('L')}L100 30z"/><path class="line" d="M${p.join('L')}"/></svg>`;
 }
 /* classement : une barre par ligne, le nom et la valeur en toutes lettres */
-const rank = (items, fmt) => { const max = Math.max(1e-9, ...items.map(d => d.v)); return `<ol class="x-rank">${items.map(d => { const tag = d.href ? 'a' : 'div'; return `<li><${tag}${d.href ? ` href="${esc(d.href)}"` : ''}><span class="r-n">${d.icon || ''}<span>${esc(d.name)}</span></span><span class="r-v">${fmt(d)}</span><span class="r-b"><i style="width:${Math.max(1, d.v / max * 100).toFixed(1)}%"></i></span></${tag}></li>`; }).join('')}</ol>`; };
+/* whole : la barre est une part de ce total ; sinon elle se compare à la plus grande */
+const rank = (items, fmt, whole) => { const max = whole || Math.max(1e-9, ...items.map(d => d.v)); return `<ol class="x-rank">${items.map(d => { const tag = d.href ? 'a' : 'div'; return `<li><${tag}${d.href ? ` href="${esc(d.href)}"` : ''}><span class="r-n">${d.icon || ''}<span>${esc(d.name)}</span></span><span class="r-v">${fmt(d)}</span><span class="r-b"><i style="width:${Math.max(1, d.v / max * 100).toFixed(1)}%"></i></span></${tag}></li>`; }).join('')}</ol>`; };
 
 /* ---------- la carte du réseau : qui échange avec qui ---------- */
 function net(el, o) {
@@ -271,5 +158,5 @@ function net(el, o) {
   });
 }
 
-return { mark, seal, chain, cols, area, heat, spark, rank, net, hide, still, setup(f, text) { go = f; openText = text; } };
+return { mark, note, cols, area, heat, spark, rank, net, hide, still, setup(f, text) { go = f; openText = text; } };
 })();
