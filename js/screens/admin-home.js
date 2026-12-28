@@ -13,24 +13,24 @@
    ============================================================ */
 Object.assign(TR.en, {
   'ah.hello':'Hello,', 'ah.balance':'Account balance',
-  'ah.bills':'Bills', 'ah.credit':'Credit',
+  'ah.bills':'Bills', 'ah.credit':'Credit', 'ah.transfers':'Transfers',
   'ah.recent':'Recent activity', 'ah.all':'View all', 'ah.billOf':'{op} bill', 'ah.creditOf':'{op} credit', 'ah.lang':'Language',
   'ah.st.success':'Confirmed', 'ah.st.pending':'In progress', 'ah.st.failed':'Declined', 'ah.empty':'No operation yet',
-  'ah.op.OMANTEL':'Omantel', 'ah.op.OOREDOO':'Ooredoo', 'ah.op.VODAFONE':'Vodafone', 'ah.op.AWASR':'Awasr', 'ah.me':'My account', 'ah.more':'Bills and credit'
+  'ah.op.OMANTEL':'Omantel', 'ah.op.OOREDOO':'Ooredoo', 'ah.op.VODAFONE':'Vodafone', 'ah.op.AWASR':'Awasr', 'ah.me':'My account', 'ah.more':'Bills, credit and transfers'
 });
 Object.assign(TR.fr, {
   'ah.hello':'Bonjour,', 'ah.balance':'Solde du compte',
-  'ah.bills':'Factures', 'ah.credit':'Crédit',
+  'ah.bills':'Factures', 'ah.credit':'Crédit', 'ah.transfers':'Transferts',
   'ah.recent':'Activité récente', 'ah.all':'Tout voir', 'ah.billOf':'Facture {op}', 'ah.creditOf':'Crédit {op}', 'ah.lang':'Langue',
   'ah.st.success':'Confirmé', 'ah.st.pending':'En cours', 'ah.st.failed':'Refusé', 'ah.empty':'Aucune opération pour l’instant',
-  'ah.op.OMANTEL':'Omantel', 'ah.op.OOREDOO':'Ooredoo', 'ah.op.VODAFONE':'Vodafone', 'ah.op.AWASR':'Awasr', 'ah.me':'Mon compte', 'ah.more':'Factures et crédit'
+  'ah.op.OMANTEL':'Omantel', 'ah.op.OOREDOO':'Ooredoo', 'ah.op.VODAFONE':'Vodafone', 'ah.op.AWASR':'Awasr', 'ah.me':'Mon compte', 'ah.more':'Factures, crédit et transferts'
 });
 Object.assign(TR.ar, {
   'ah.hello':'مرحبًا،', 'ah.balance':'رصيد الحساب',
-  'ah.bills':'الفواتير', 'ah.credit':'الرصيد',
+  'ah.bills':'الفواتير', 'ah.credit':'الرصيد', 'ah.transfers':'التحويلات',
   'ah.recent':'آخر العمليات', 'ah.all':'عرض الكل', 'ah.billOf':'فاتورة {op}', 'ah.creditOf':'رصيد {op}', 'ah.lang':'اللغة',
   'ah.st.success':'تم التأكيد', 'ah.st.pending':'قيد التنفيذ', 'ah.st.failed':'مرفوضة', 'ah.empty':'لا توجد عمليات بعد',
-  'ah.op.OMANTEL':'عمانتل', 'ah.op.OOREDOO':'أوريدو', 'ah.op.VODAFONE':'فودافون', 'ah.op.AWASR':'أواصر', 'ah.me':'حسابي', 'ah.more':'الفواتير والرصيد'
+  'ah.op.OMANTEL':'عمانتل', 'ah.op.OOREDOO':'أوريدو', 'ah.op.VODAFONE':'فودافون', 'ah.op.AWASR':'أواصر', 'ah.me':'حسابي', 'ah.more':'الفواتير والرصيد والتحويلات'
 });
 
 /* 20.1.1.77 — « ajoute les raccourcis de service sur l'écran » (propriétaire, 24/12/2026) : huit vrais écrans, puis le crédit par opérateur */
@@ -171,9 +171,10 @@ const AdminHome = (() => {
      ne sont plus des panneaux ; un petit bouton dans le coin de l'en-tête les ouvre. */
   function openMore() {
     if (closeSheet) { try { closeSheet(); } catch (e) {} }
-    const item = (nav, k, ops) => '<button type="button" class="ah-lang ah-go" data-ah-go="' + nav + '"><b>' + E(t('ah.' + k)) + '</b><span class="ah-logos" aria-hidden="true">' + ops.map(o => BrandMarks.plate(o, 'ah-lg')).join('') + '</span></button>';
+    const item = (nav, k, ops) => '<button type="button" class="ah-lang ah-go" data-ah-go="' + nav + '"><b>' + E(t('ah.' + k)) + '</b><span class="ah-logos" aria-hidden="true">' + (ops.length ? ops.map(o => BrandMarks.plate(o, 'ah-lg')).join('') : '<span class="ah-lg ah-ic">' + icon('send', 15) + '</span>') + '</span></button>';
     const html = '<div class="ah-langs" data-ah-langs role="dialog" aria-label="' + E(t('ah.more')) + '"><h2>' + E(t('ah.more')) + '</h2>' +
-      item('admin-bills', 'bills', ['OMANTEL', 'OOREDOO', 'VODAFONE', 'AWASR']) + item('topup', 'credit', ['OMANTEL', 'OOREDOO', 'VODAFONE']) + '</div>';
+      item('admin-bills', 'bills', ['OMANTEL', 'OOREDOO', 'VODAFONE', 'AWASR']) + item('topup', 'credit', ['OMANTEL', 'OOREDOO', 'VODAFONE']) +
+      item('transfers', 'transfers', []) + '</div>';   /* 20.1.1.83 : l'onglet « Transferts » a cédé sa place à « Télécom » */
     closeSheet = R.overlay.open(html, { onClose: () => { closeSheet = null; } });
   }
   document.addEventListener('click', e => {

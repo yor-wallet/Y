@@ -20,7 +20,7 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
   await known(page);
   await ok('l’accueil propose « Crédit » à l’administrateur', async () => {
     await page.click('#home [data-ah-more]'); await wait(700);
-    assert.deepEqual(await page.$$eval('[data-ah-go]', a => a.map(b => b.getAttribute('data-ah-go'))), ['admin-bills', 'topup']);   /* 20.1.1.41 : accueil de l'administrateur (maquette) — tuiles Factures · Crédit */
+    assert.deepEqual(await page.$$eval('[data-ah-go]', a => a.map(b => b.getAttribute('data-ah-go'))), ['admin-bills', 'topup', 'transfers']);   /* 20.1.1.83 : coin de l'accueil — Factures · Crédit · Transferts */
     await page.click('[data-ah-go="topup"]'); await wait(900); assert.equal(await cur(page), 'topup');
     assert.deepEqual(await page.$$eval('#topup [data-tp-op]', a => a.map(b => b.textContent.trim())), ['Ooredoo', 'Omantel', 'Vodafone']);
   });

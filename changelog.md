@@ -1,3 +1,14 @@
+# 20.1.1.83 — clé USB et onglet Télécom (28/12/2026)
+
+- **Clé USB** (Réseau Amvora, ou Plus → Clé USB) : le propriétaire crée une clé (24 mots et un fichier chiffré à poser sur la clé), la relit, puis la charge depuis son solde avec son code. La personne qui détient la clé (fichier et mot de passe, ou les 24 mots) et a un compte Amvora peut restaurer les fonds sur son compte ou les envoyer à un membre. La clé privée ne quitte pas l'appareil ; sans le serveur Amvora, la clé seule ne déplace rien. Ces mouvements paraissent dans l'Activité et sur le reçu ; le créateur est averti quand quelqu'un d'autre se sert de la clé.
+- Barre principale : Accueil · Wallet · Télécom · Historique · Profil. Pour l'administrateur, « Télécom » réunit le crédit et les factures (Ooredoo, Omantel, Vodafone, Awasr) et les transferts passent dans le coin de l'accueil ; pour un membre, « Télécom » ouvre les services.
+- La copie et la vérification du registre exigent aussi la double vérification quand elle est activée.
+- « Copier le registre sur clé USB » (ex « Sauvegarder sur clé USB ») : ce n'est pas la clé à fonds.
+
+# 20.1.1.82 — copie du registre sur clé USB (28/12/2026)
+
+- Le propriétaire télécharge le registre du réseau Amvora dans un fichier qui recalcule toute la chaîne hors ligne.
+
 # 20.1.1.81 — cold wallets (28/12/2026)
 
 - Portefeuilles externes : bouton « Adresse » (explorateur public de son réseau) et noms Ledger, Trezor, BitBox, Cypherock avec leurs logos.

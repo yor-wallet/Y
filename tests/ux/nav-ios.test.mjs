@@ -22,7 +22,7 @@ const measure = page => page.evaluate(() => {
 await ok('mêmes onglets ; capsule à plat, sans séparateurs ; pastille teintée sous l\'onglet actif', async () => {
   const { ctx, page } = await open();
   const m = await measure(page);
-  assert.deepEqual(m.items, ['home', 'crypto', 'transfers', 'history', 'account']);
+  assert.deepEqual(m.items, ['home', 'crypto', 'telecom', 'history', 'account']);   /* 20.1.1.83 : « Télécom » à la place de « Transferts » */
   assert.ok(m.radius >= 30, 'capsule : ' + m.radius);
   assert.notEqual(m.dshadow, 'none', 'relief léger sous la barre (20.1.1.71)'); assert.doesNotMatch(m.dshadow, /inset/, 'ni biseau ni reflet');
   assert.equal(m.sep, 0, 'plus de séparateurs');
@@ -46,7 +46,7 @@ await ok('la pastille glisse vers l\'onglet touché', async () => {
   await wait(900);
   const b = await measure(page);
   assert.equal(b.key, 'history');
-  assert.ok(Math.abs(b.ind.cx - b.act.cx) < 2, 'arrivée sous Activité');
+  assert.ok(Math.abs(b.ind.cx - b.act.cx) < 2, 'arrivée sous Historique');
   assert.ok(mid.ind.cx > a.ind.cx && mid.ind.cx < b.ind.cx + 1, 'en mouvement : ' + [a.ind.cx, mid.ind.cx, b.ind.cx].map(Math.round));
   assert.ok(parseFloat(b.ind.tr) > 0.2, 'transition : ' + b.ind.tr);
   await ctx.close();

@@ -80,8 +80,9 @@ const AuthEngine = (() => {
     } catch(e){ console.warn('realtime unavailable', e); }
   }
   function onLive(n){
-    if (n && (n.type === 'TRANSFER_RECEIVED' || n.type === 'CRYPTO_RECEIVED' || n.type === 'DEPOSIT') && Runtime.settings && Runtime.settings.notifications !== false){
-      InAppNotif.showCall({ title: n.title, message: n.message, status:'success' });
+    if (n && (n.type === 'TRANSFER_RECEIVED' || n.type === 'CRYPTO_RECEIVED' || n.type === 'DEPOSIT' || n.type === 'USB_KEY') && Runtime.settings && Runtime.settings.notifications !== false){
+      const v = n.type === 'USB_KEY' ? notifView(n) : n;
+      InAppNotif.showCall({ title: v.title, message: v.message, status:'success' });
     }
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(async () => {

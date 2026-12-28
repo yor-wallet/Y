@@ -184,6 +184,7 @@ const UserDataEngine = (() => {
       if (r.counterparty_name || r.counterparty_yor_id){
         o.beneficiary = { name: r.counterparty_name ? maskName(r.counterparty_name) : dispId(r.counterparty_yor_id), yorId: r.counterparty_yor_id || undefined };
       }
+      if (meta.flow === 'USB_KEY' && /^VAULT_/.test(r.kind)) o.beneficiary = { name: String(meta.usbLabel || '') };   /* 20.1.1.83 : la clé USB (son nom, pas une personne) */
       if (o.recipientName && !meta.billReference && meta.flow !== 'ADMIN_BILL') o.recipientName = maskName(o.recipientName);   /* 20.1.1.23: names hidden, old transfers included */
       if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'ADMIN_DIRECT'){ o.beneficiary = { name: meta.billReference ? (meta.recipientName || '') : maskName(meta.recipientName || ''), phone: meta.phone || undefined, account: meta.accountMask || undefined, networkName: meta.bankName || undefined }; }   /* 19.3.9: the administrator's transfer (bank or number) — set AFTER the counterparty: sender and receiver are the same account, the beneficiary is in the meta */
       if (r.kind === 'FIAT_EXTERNAL' && meta.flow === 'ADMIN_BILL'){ o.beneficiary = { name: meta.recipientName || '', phone: meta.phone || undefined, account: meta.accountRef || undefined, networkName: meta.operator || undefined }; }   /* 20.0.3: a bill recorded by the administrator (operator + account reference) */

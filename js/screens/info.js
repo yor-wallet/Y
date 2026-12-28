@@ -29,6 +29,8 @@ function notifView(n){
       ? { title: t('nt.pend'), message: t('nt.pendMsg').replace('{a}', a).replace('{n}', String(d.to || '').trim()) }
       : { title: t('nt.rej'), message: t('nt.rejMsg').replace('{a}', a) };
   }
+  /* 20.1.1.83 — quelqu'un d'autre s'est servi d'une clé USB créée par la personne */
+  if (n.type === 'USB_KEY' && isFinite(amt) && amt > 0) return { title: t('nt.usb'), message: tf('nt.usbMsg', { a: omxQty(amt, d.asset), l: String(d.label || '') }) };
   /* 20.1.1.79 — portefeuille externe enregistré : son nom et le réseau, dans la langue de l'application */
   if (n.type === 'EXTERNAL_WALLET') return { title: t('nt.xw'), message: String(n.message || '') + (OMX_NETWORKS[d.network] ? ' · ' + OMX_NETWORKS[d.network].name : '') };
   return { title: n.title, message: n.message };

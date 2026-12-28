@@ -71,6 +71,7 @@
 @P .ah-go .ah-lg:first-child{margin-inline-start:0}
 @P .ah-go .ah-lg img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}
 @P .ah-go .ah-lg.sq img{inset:0;width:100%;height:100%;object-fit:cover}
+@P .ah-go .ah-lg.ah-ic{display:grid;place-items:center;background:var(--n-soft2,#e3ebfb);color:var(--n-ink)}   /* 20.1.1.83 : « Transferts », sans logo d'opérateur */
 
 /* ---------- « Bientôt » : une information, pas un bouton ---------- */
 

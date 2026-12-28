@@ -16,7 +16,7 @@
 Object.assign(TR.en, {
   'om.hello':'Hello {n}!', 'om.balance':'Balance', 'om.topup':'Top up', 'om.send':'Send', 'om.receive':'Receive', 'om.pay':'Pay',
   'om.crypto':'Crypto wallet', 'om.cryptoTab':'Crypto', 'om.recent':'Recent transfers', 'om.news':'What’s new', 'om.viewAll':'View all',
-  'om.tTransfers':'Transfers', 'om.tActivity':'Activity', 'om.tMore':'More', 'om.tHome':'Home', 'om.tPay':'Payments',
+  'om.tTransfers':'Transfers', 'om.tActivity':'Activity', 'om.tMore':'More', 'om.tHome':'Home', 'om.tPay':'Payments', 'om.tWallet':'Wallet', 'om.tTel':'Telecom', 'om.tHist':'History', 'om.tMe':'Profile',
   'om.search':'Search by name or number', 'om.newT':'New transfer', 'om.intl':'International transfer', 'om.intlD':'Send money abroad',
   'om.local':'Local transfer', 'om.localD':'Banks and wallets of Oman', 'om.benef':'Beneficiaries', 'om.all':'All', 'om.lc':'Local', 'om.it':'International',
   'om.addBen':'Add new beneficiary', 'om.noMatch':'No beneficiary matches', 'om.history':'Transfer history', 'om.bills':'Bills',
@@ -27,7 +27,7 @@ Object.assign(TR.en, {
 Object.assign(TR.fr, {
   'om.hello':'Bonjour {n} !', 'om.balance':'Solde', 'om.topup':'Recharger', 'om.send':'Envoyer', 'om.receive':'Recevoir', 'om.pay':'Payer',
   'om.crypto':'Portefeuille crypto', 'om.cryptoTab':'Crypto', 'om.recent':'Transferts récents', 'om.news':'Nouveautés', 'om.viewAll':'Tout voir',
-  'om.tTransfers':'Transferts', 'om.tActivity':'Activité', 'om.tMore':'Plus', 'om.tHome':'Accueil', 'om.tPay':'Paiements',
+  'om.tTransfers':'Transferts', 'om.tActivity':'Activité', 'om.tMore':'Plus', 'om.tHome':'Accueil', 'om.tPay':'Paiements', 'om.tWallet':'Wallet', 'om.tTel':'Télécom', 'om.tHist':'Historique', 'om.tMe':'Profil',
   'om.search':'Rechercher par nom ou numéro', 'om.newT':'Nouveau transfert', 'om.intl':'Transfert international', 'om.intlD':'Envoyer de l’argent à l’étranger',
   'om.local':'Transfert local', 'om.localD':'Banques et portefeuilles d’Oman', 'om.benef':'Bénéficiaires', 'om.all':'Tous', 'om.lc':'Local', 'om.it':'International',
   'om.addBen':'Ajouter un bénéficiaire', 'om.noMatch':'Aucun bénéficiaire ne correspond', 'om.history':'Historique des transferts', 'om.bills':'Factures',
@@ -38,7 +38,7 @@ Object.assign(TR.fr, {
 Object.assign(TR.ar, {
   'om.hello':'مرحبا {n}!', 'om.balance':'الرصيد', 'om.topup':'شحن الرصيد', 'om.send':'إرسال', 'om.receive':'استلام', 'om.pay':'الدفع',
   'om.crypto':'محفظة العملات الرقمية', 'om.cryptoTab':'الكريبتو', 'om.recent':'التحويلات الأخيرة', 'om.news':'جديدنا', 'om.viewAll':'عرض الكل',
-  'om.tTransfers':'التحويلات', 'om.tActivity':'النشاط', 'om.tMore':'المزيد', 'om.tHome':'الرئيسية', 'om.tPay':'المدفوعات',
+  'om.tTransfers':'التحويلات', 'om.tActivity':'النشاط', 'om.tMore':'المزيد', 'om.tHome':'الرئيسية', 'om.tPay':'المدفوعات', 'om.tWallet':'المحفظة', 'om.tTel':'الاتصالات', 'om.tHist':'السجل', 'om.tMe':'حسابي',
   'om.search':'ابحث بالاسم أو الرقم', 'om.newT':'تحويل جديد', 'om.intl':'تحويل دولي', 'om.intlD':'أرسل الأموال إلى الخارج',
   'om.local':'تحويل محلي', 'om.localD':'بنوك ومحافظ عُمان', 'om.benef':'المستفيدون', 'om.all':'الكل', 'om.lc':'محلي', 'om.it':'دولي',
   'om.addBen':'إضافة مستفيد جديد', 'om.noMatch':'لا يوجد مستفيد مطابق', 'om.history':'سجل التحويلات', 'om.bills':'الفواتير',
@@ -84,7 +84,7 @@ Object.assign(TR.ar, {
 /* ---------- les deux zones : un écran crypto met le menu crypto, un écran principal le menu principal ; les autres (dépôt, retrait,
    activité, reçu, compte, réglages…) gardent la zone d'où l'on vient ---------- */
 const OMZone = (() => {
-  const CRYPTO_RE = /^(crypto|wallet|markets|exchange|asset|spot|networks|amvora-net|ext-wallets|ext-wallet-add|ext-wallet-proof|trade-review|trade-done|vault|send-internal(-review|-done)?)$/;
+  const CRYPTO_RE = /^(crypto|wallet|markets|exchange|asset|spot|networks|amvora-net|usb|usb-new|usb-load|usb-use|ext-wallets|ext-wallet-add|ext-wallet-proof|trade-review|trade-done|vault|send-internal(-review|-done)?)$/;
   /* 20.1.1.65 — seuls les écrans communs aux deux zones (dépôt, retrait, reçu) gardent la zone d'où l'on vient ; tous les autres sont du menu
      principal. Avant, Activité, Plus ou Profil ouverts depuis la crypto gardaient la barre crypto, sans aucun onglet allumé. */
   const BOTH_RE = /^(deposit|withdraw(-.*)?|receipt|verify|tx-detail)$/;

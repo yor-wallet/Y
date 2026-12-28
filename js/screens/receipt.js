@@ -246,6 +246,9 @@ function rcOperation(r, tx){
     const phone = r.topupPhone || tp.phone || '';
     op = { type: 'topup', direction: 'out', amount, asset: 'OMR', decimals: 3, fiat: fiat(amount, 'OMR'),
       operator: tp.operatorName || String(bn.name || '').split(' · ')[0] || '', number: phone ? formatPhoneIntl(String(phone)) : '', name: receiptSavedName(phone), tid: tp.tid || '' };
+  } else if (kind === 'VAULT_IN' && r.flow === 'USB_KEY'){                  /* 20.1.1.83 : du solde vers la clé USB */
+    op = { type: 'send', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: 0, feeAsset: asset, feeDec: 0,
+      recipient: { name: [t('uk.t'), String(r.usbLabel || bn.name || '')].filter(Boolean).join(' · '), id: '' } };
   } else if (/^(CRYPTO_SEND|CRYPTO_TRANSFER)$/.test(kind) || (r.type === 'CRYPTO_SEND')){
     if (dir === 'out') op = { type: 'send', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.fee) || 0, feeAsset: asset, feeDec: rcDec(asset, r.fee),
       recipient: (bn.name || bn.yorId) ? { name: bn.name || dispId(bn.yorId), id: bn.yorId ? dispId(bn.yorId) : '' } : null };
@@ -299,7 +302,7 @@ function rcResolve(){
     total: tx.total != null ? tx.total : s && s.total, asset: tx.asset || (s && s.asset), network: tx.network || (s && s.network),
     destinationAmount: tx.destinationAmount != null ? tx.destinationAmount : s && s.destinationAmount, destinationCurrency: tx.destinationCurrency || (s && s.destinationCurrency),
     exchangeRate: tx.exchangeRate || (s && s.exchangeRate), beneficiary: tx.beneficiary || (s && s.beneficiary), topupPhone: tx.topupPhone || (s && s.topupPhone),
-    direction: tx.direction || (s && s.direction), kind: tx.kind || (s && s.kind), flow: tx.flow, address: tx.address, networkFee: tx.networkFee, operator: tx.operator, billReference: tx.billReference,
+    direction: tx.direction || (s && s.direction), kind: tx.kind || (s && s.kind), flow: tx.flow, usbLabel: tx.usbLabel, address: tx.address, networkFee: tx.networkFee, operator: tx.operator, billReference: tx.billReference,
     serviceKind: tx.serviceKind, serviceName: tx.serviceName, recipientName: tx.recipientName, detail: tx.detail, phone: tx.phone, accountRef: tx.accountRef
   }) : snap;
   const d = RCX.detail[r.transactionId || r.id];

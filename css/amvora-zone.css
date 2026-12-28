@@ -416,5 +416,25 @@
 
 /* ---------- barre du bas, forme de la maquette « Telco Wallet » (20.1.1.53) : capsule entièrement ronde, lentille translucide ---------- */
 @P body #bottom-nav .nav-dock,@P body #bottom-nav .nav-ind,@P body #bottom-nav .nav-item{border-radius:99px!important}
-@D body #bottom-nav .nav-ind{box-sizing:border-box;background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.24)!important}
-@D body #bottom-nav .nav-item[aria-current="page"]{color:#fff!important}
+/* 20.1.1.83 — comme sur les captures du propriétaire : l'onglet actif (pastille, icône, nom) prend la couleur d'accent */
+@D body #bottom-nav .nav-ind{box-sizing:border-box;background:var(--n-soft2)!important;border:1px solid rgba(147,190,255,.42)!important}
+@D body #bottom-nav .nav-item[aria-current="page"]{color:var(--n-ink)!important}
+
+/* ---------- 20.1.1.83 — onglet « Télécom » (administrateur) : une carte par opérateur, Awasr sur toute la largeur ---------- */
+@P body #telecom .om-ttl{display:block;padding:calc(env(safe-area-inset-top,0px) + 22px) 20px 0}
+@P body #telecom .om-ttl h1{margin:0!important;font:700 28px/1.2 var(--om-f)!important;color:var(--n-t1)!important;text-align:start}
+@P body #telecom .tc-sub{margin:4px 0 16px!important;color:var(--n-t2)!important;font-size:14px;text-align:start}
+@P body #telecom .tc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@P body #telecom .tc-card{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--n-s1);border:1px solid var(--n-line);border-radius:24px;min-width:0}
+@P body #telecom .tc-h{display:flex;flex-direction:column;gap:8px;min-width:0}
+@P body #telecom .tc-logo{display:block!important;width:100%!important;height:44px!important;border-radius:14px!important}
+@P body #telecom .tc-logo>img{padding:7px 12px!important}
+@P body #telecom .tc-n{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:start}
+@P body #telecom .tc-n b{color:var(--n-t1);font-size:15px}
+@P body #telecom .tc-n small{color:var(--n-t3);font-size:12px}
+@P body #telecom .tc-acts{display:flex;gap:8px}
+@P body #telecom .tc-grid .tc-card .btn:not(#_){min-height:44px!important;height:44px!important;padding:0 6px!important;font-size:14px!important;hyphens:manual!important;white-space:nowrap!important}
+@P body #telecom .tc-acts .btn{flex:1 1 0;min-width:0}
+@P body #telecom .tc-wide{grid-column:1/-1}
+@P body #telecom .tc-wide .tc-h{flex-direction:row;align-items:center;gap:12px}
+@P body #telecom .tc-wide .tc-logo{width:104px!important;flex:none}

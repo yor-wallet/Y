@@ -77,13 +77,13 @@ await ok('carte du solde : masqué à l\'ouverture (règle 13.3.1), l\'œil mont
   await ctx.close();
 });
 
-await ok('plus de panneaux sur l’accueil : un bouton en coin ouvre Factures et Crédit, qui ouvrent les vrais écrans', async () => {
+await ok('plus de panneaux sur l’accueil : un bouton en coin ouvre Factures, Crédit et Transferts, qui ouvrent les vrais écrans', async () => {
   const { ctx, page } = await home();
   assert.equal(await page.$$eval('#home .ah-act, #home .ah-acts', l => l.length), 0, 'les panneaux sont encore sur l’accueil');
-  for (const nav of ['admin-bills', 'topup']){
+  for (const nav of ['admin-bills', 'topup', 'transfers']){
     await page.evaluate(() => R.go('home', { force: true })); await page.waitForSelector('#home [data-ah-more]'); await page.waitForTimeout(700);
     await page.click('#home [data-ah-more]'); await page.waitForSelector('[data-ah-go]');
-    assert.deepEqual(await page.$$eval('[data-ah-go]', l => l.map(b => [b.getAttribute('data-ah-go'), b.querySelector('b').innerText.trim()])), [['admin-bills', 'Factures'], ['topup', 'Crédit']]);
+    assert.deepEqual(await page.$$eval('[data-ah-go]', l => l.map(b => [b.getAttribute('data-ah-go'), b.querySelector('b').innerText.trim()])), [['admin-bills', 'Factures'], ['topup', 'Crédit'], ['transfers', 'Transferts']]);   /* 20.1.1.83 : « Transferts » a quitté la barre pour ce coin */
     assert.ok(await until(page, () => [...document.querySelectorAll('[data-ah-go] img')].every(i => i.complete && i.naturalWidth > 0)), 'un logo ne se charge pas');
     await page.waitForTimeout(500); await page.click('[data-ah-go="' + nav + '"]');
     assert.ok(await until(page, n => R.current() === n, nav), nav + ' ne s’ouvre pas : ' + await cur(page));
@@ -148,7 +148,7 @@ await ok('arabe : de droite à gauche, textes de la maquette, chiffres arabes-in
   assert.equal(r.dir, 'rtl');
   assert.equal(r.lab, 'رصيد الحساب');
   assert.deepEqual(r.pills, []);
-  assert.equal(r.more, 'الفواتير والرصيد');
+  assert.equal(r.more, 'الفواتير والرصيد والتحويلات');
   assert.equal(r.rec, 'آخر العمليات');
   assert.match(r.ff, /^"?Amvora AR Digits/, 'police des chiffres : ' + r.ff);
   assert.ok(r.avX > r.glX, 'la pastille doit être à droite et le globe à gauche');

@@ -127,6 +127,47 @@
   var kycNeeded = function(){ return !!FX.hold && profile.kyc.status !== 'VERIFIED'; };
   var holdOut = function(){ return hold && { started_at: hold.started_at, opens_at: hold.opens_at, can_submit: Date.now() >= new Date(hold.opens_at).getTime() }; };
   window.__kyc = { subs: function(){ return kycMe || []; }, queue: function(){ return kycQ; }, hold: function(){ return hold; }, uploads: [] };
+  /* 20.1.1.83 — clé USB : comme usb_key_list / usb_key_create / usb_key_load et la fonction Edge usb-key (signature vérifiée ici aussi) */
+  var usb = window.__usb = { keys: [], done: {}, idem: {}, n: 0 };
+  var usbBal = function(k){ return Object.keys(k.bal).filter(function(a){ return k.bal[a] > 0; }).sort().map(function(a){ return { asset: a, amount: Math.round(k.bal[a] * 1e8) / 1e8 }; }); };
+  var usbList = function(k){ return { id: k.id, label: k.label, public_key: k.public_key, status: k.status, proven: k.proven, created_at: k.created_at, last_used_at: null, balances: usbBal(k), ops: k.ops.slice() }; };
+  var usbTx = function(kind, direction, asset, amount, k, o){
+    var id = 'usb-tx-' + (++usb.n), ref = 'YOR-USB' + (1000 + usb.n), at = new Date().toISOString();
+    txs.unshift(Object.assign({ id: id, reference: ref, kind: kind, direction: direction, status: 'CONFIRMED', asset: asset, amount: amount, fee: 0, total: amount, network: 'Amvora', note: null, created_at: at,
+      counterparty_name: null, counterparty_yor_id: null, meta: { confirm: 'AUTO', confirmedAt: at, flow: 'USB_KEY', usbKey: k.id, usbLabel: k.label } }, o || {}));
+    k.ops.unshift({ op: kind === 'VAULT_IN' ? 'LOAD' : kind === 'VAULT_OUT' ? 'RESTORE' : 'SPEND', asset: asset, amount: amount, reference: ref, created_at: at });
+    return { id: id, ref: ref, at: at };
+  };
+  var usbWallet = function(asset, delta){ var w = tables.crypto_wallets.filter(function(x){ return x.asset === asset; })[0];
+    if (!w){ w = { id: 'w-' + asset, user_id: uid, asset: asset, network: 'Amvora', address: '', balance: 0, available_balance: 0 }; tables.crypto_wallets.push(w); } w.balance += delta; w.available_balance += delta; };
+  var usbRaw = function(h){ return Uint8Array.from(h.match(/../g), function(x){ return parseInt(x, 16); }); };
+  function usbApply(b){
+    (window.__usbLog = window.__usbLog || []).push(b);
+    var msg = ['AMVORA-CLE', '1', b.op, b.public_key, uid, b.asset, b.amount, b.to, String(b.nonce), String(b.exp)].join('|'), now = Math.floor(Date.now() / 1000);
+    if (b.exp < now || b.exp > now + 600) return Promise.resolve({ ok: false, error: 'expired' });
+    return crypto.subtle.importKey('raw', usbRaw(b.public_key), { name: 'Ed25519' }, false, ['verify']).then(function(pk){
+      return crypto.subtle.verify({ name: 'Ed25519' }, pk, Uint8Array.from(atob(b.signature), function(c){ return c.charCodeAt(0); }), new TextEncoder().encode(msg));
+    }).then(function(good){
+      if (!good) return { ok: false, error: 'bad_signature' };
+      var k = usb.keys.filter(function(x){ return x.public_key === b.public_key; })[0];
+      if (!k) return { ok: false, error: 'key_unknown' };
+      if (k.status !== 'ACTIVE') return { ok: false, error: 'key_disabled' };
+      if (b.op === 'info'){ k.proven = true; return { ok: true, id: k.id, label: k.label, created_at: k.created_at, last_nonce: k.last_nonce, balances: usbBal(k), ops: k.ops.slice() }; }
+      var seen = usb.done[k.id + ':' + b.nonce];
+      if (seen) return seen.msg === msg ? seen.result : { ok: false, error: 'nonce_used' };
+      if (!(b.nonce > k.last_nonce)) return { ok: false, error: 'nonce_old' };
+      var a = Number(b.amount);
+      if (!(a > 0)) return { ok: false, error: 'invalid_amount' };
+      if (b.op === 'spend' && b.to !== 'YOR-ZZ1122') return { ok: false, error: b.to === profile.yor_id ? 'self_transfer' : 'recipient_not_found' };
+      if ((k.bal[b.asset] || 0) + 1e-12 < a) return { ok: false, error: 'insufficient_balance' };
+      k.bal[b.asset] -= a; k.last_nonce = b.nonce;
+      var t = b.op === 'spend' ? usbTx('CRYPTO_TRANSFER', 'OUT', b.asset, a, k, { counterparty_name: 'Salim Al Harthy', counterparty_yor_id: 'YOR-ZZ1122' }) : usbTx('VAULT_OUT', 'IN', b.asset, a, k);
+      if (b.op === 'restore') usbWallet(b.asset, a);
+      var result = { ok: true, transaction_id: t.id, reference: t.ref, op: b.op, asset: b.asset, amount: a, to: b.op === 'spend' ? b.to : null, balances: usbBal(k), confirmed_at: t.at };
+      usb.done[k.id + ':' + b.nonce] = { msg: msg, result: result };
+      return result;
+    });
+  }
   var rpcs = {
     kyc_status: function(){ var last = (kycMe || [])[0] || null, h = holdOut();
       return { status: profile.kyc.status, last: last && { id: last.id, status: last.status, reason: last.reason, created_at: last.created_at, decided_at: null }, hold: profile.kyc.status === 'VERIFIED' ? null : h,
@@ -417,6 +458,19 @@
     amvora_proof: function(a){ netOff(); var b = chain.filter(function(y){ return y.items.some(function(x){ return x.id === a.p_tx; }); })[0]; if (!b) throw { message: 'not_found', code: 'P0002' };
       return { block: b.height, hash: b.hash, digest: chainHex('t' + a.p_tx), at: b.at, intact: true }; },
     amvora_verify: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return { ok: !FX.altered, blocks: chain.length, entries: chainN(), bad_block: null, altered: FX.altered ? [FX.altered] : [] }; },
+    usb_key_list: function(){ netOff(); var own = isOwn(); return { enabled: !FX.usbOff, owner: own, keys: own ? usb.keys.map(usbList) : [] }; },
+    usb_key_create: function(a){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
+      var k = { id: 'usb-' + (usb.keys.length + 1), label: String(a.p_label), public_key: a.p_public_key, status: 'ACTIVE', proven: false, bal: {}, ops: [], last_nonce: 0, created_at: new Date().toISOString() };
+      usb.keys.unshift(k); return { ok: true, id: k.id, label: k.label }; },
+    usb_key_load: function(a){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; if (usb.idem[a.p_idempotency_key]) return usb.idem[a.p_idempotency_key];
+      if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
+      var k = usb.keys.filter(function(x){ return x.id === a.p_key_id; })[0], n = Number(a.p_amount);
+      if (!k) throw { message: 'key_unknown' }; if (!k.proven) throw { message: 'key_not_proven' };
+      var have = tables.crypto_wallets.filter(function(x){ return x.asset === a.p_asset; }).reduce(function(s, x){ return s + x.available_balance; }, 0);
+      if (!(n > 0)) throw { message: 'invalid_amount' }; if (have + 1e-12 < n) throw { message: 'insufficient_balance' };
+      usbWallet(a.p_asset, -n); k.bal[a.p_asset] = (k.bal[a.p_asset] || 0) + n;
+      var t = usbTx('VAULT_IN', 'OUT', a.p_asset, n, k);
+      return (usb.idem[a.p_idempotency_key] = { ok: true, transaction_id: t.id, reference: t.ref, asset: a.p_asset, amount: n, balances: usbBal(k) }); },
     vault_rules: function(){ return { enabled: wdEnabled, member_only: !!rules.ext_wallet_required, wait_hours: rules.ext_wallet_wait_hours, max_open: rules.ext_max_open, owner: isOwn(), free: isOwn() && rules.owner_free }; },
     owner_rules_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return JSON.parse(JSON.stringify(rules)); },
     owner_rules_set: function(a){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
@@ -545,6 +599,13 @@
       if (name === 'wallet-proof'){ (window.__proofLog = window.__proofLog || []).push(o.body); var pw = xw.filter(function(x){ return x.id === o.body.id; })[0];
         if (o.body.signature !== 'BONNE') return Promise.resolve({ data: { ok: false, error: 'proof_invalid' }, error: null }); pw.proven_at = new Date().toISOString(); return Promise.resolve({ data: { ok: true }, error: null }); }
       if (name === 'bill-lookup') return Promise.resolve({ data: null, error: { message: 'service_unavailable', context: { status: 503, json: function(){ return Promise.resolve({ ok: false, error: 'service_unavailable' }); } } } });
+      /* 20.1.1.83 — usb-key : FX.usbDrop = la première dépense est faite mais la réponse se perd (la même demande rejouée ne débite pas deux fois) */
+      /* FX.usbLost = la première dépense n'arrive jamais au serveur (rien n'est fait) */
+      if (name === 'usb-key' && FX.usbLost && o.body.op !== 'info' && !usb.lost){ usb.lost = true; (window.__usbLog = window.__usbLog || []).push(o.body);
+        return Promise.resolve({ data: null, error: { name: 'FunctionsFetchError', message: 'Failed to send a request to the Edge Function' } }); }
+      if (name === 'usb-key') return usbApply(o.body).then(function(d){
+        if (FX.usbDrop && o.body.op !== 'info' && !usb.dropped){ usb.dropped = true; return { data: null, error: { name: 'FunctionsFetchError', message: 'Failed to send a request to the Edge Function' } }; }
+        return { data: d, error: null }; });
       return Promise.resolve({ data: { ok: true }, error: null }); } },
     channel: function(){ var c = { on: function(){ return c; }, subscribe: function(){ return c; } }; return c; },
     removeChannel: function(){}

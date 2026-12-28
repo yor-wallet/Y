@@ -182,7 +182,9 @@ function statusPill(state, withIcon, label){
 }
 /* human name of an operation from the server kind (FIAT_TRANSFER, CRYPTO_BUY, ...); '' when unknown (nothing is guessed) */
 function opLabel(x){
-  const k = x && x.flow === 'CRYPTO_WITHDRAWAL' ? 'CRYPTO_WITHDRAWAL' : (x && x.flow === 'SERVICE' && x.serviceKind) ? 'SERVICE_' + x.serviceKind : (x && (x.flow === 'ADMIN_BILL' || x.billReference)) ? 'BILL' : String((x && (x.kind || x.type)) || '').toUpperCase();   /* 20.0.4: a bill paid by the administrator is a bill, not a money transfer */
+  /* 20.1.1.83 : mouvements d'une clé USB (charger, restaurer, envoyer depuis la clé) */
+  const usb = x && x.flow === 'USB_KEY' ? (x.kind === 'VAULT_IN' ? 'USB_LOAD' : x.kind === 'VAULT_OUT' ? 'USB_RESTORE' : x.direction === 'OUT' ? 'USB_SPEND' : '') : '';
+  const k = usb ? usb : x && x.flow === 'CRYPTO_WITHDRAWAL' ? 'CRYPTO_WITHDRAWAL' : (x && x.flow === 'SERVICE' && x.serviceKind) ? 'SERVICE_' + x.serviceKind : (x && (x.flow === 'ADMIN_BILL' || x.billReference)) ? 'BILL' : String((x && (x.kind || x.type)) || '').toUpperCase();   /* 20.0.4: a bill paid by the administrator is a bill, not a money transfer */
   const key = 'op.' + k;
   const v = t(key);
   return v === key ? '' : v;

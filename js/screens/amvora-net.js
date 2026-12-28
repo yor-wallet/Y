@@ -6,21 +6,21 @@
    Le nombre d'opérations, celles des autres et la vérification complète : le propriétaire seulement (décidé par le serveur).
    ============================================================ */
 Object.assign(TR.fr, {
-  'an.usb':'Sauvegarder sur clé USB','an.f.h':'Dernière empreinte','an.f.bad':'Modifié au bloc {n}','an.f.tip':'Comparez la dernière empreinte avec celle de l’application.',
+  'an.usb':'Copier le registre sur clé USB','an.f.h':'Dernière empreinte','an.f.bad':'Modifié au bloc {n}','an.f.tip':'Comparez la dernière empreinte avec celle de l’application.',
   'an.t':'Réseau Amvora','an.priv':'Registre privé','an.block':'Bloc {n}','an.sealed':'Scellé {t}','an.now':'à l’instant','an.s':'il y a {n} s','an.m':'il y a {n} min','an.h':'il y a {n} h','an.d':'il y a {n} j',
   'an.mine':'Mes opérations','an.none':'Aucune opération pour le moment','an.fp':'Empreinte','an.prev':'Bloc précédent','an.when':'Scellé le','an.ops':'Opérations','an.blocks':'Blocs','an.bl':'Bloc',
   'an.verify':'Vérifier le réseau','an.ok':'Réseau intact','an.okD':'{b} blocs et {n} opérations vérifiés','an.bad':'Le bloc {n} a été modifié','an.alt':'Opération modifiée : {r}',
   'an.err':'Réseau injoignable pour le moment','an.retry':'Réessayer','an.copied':'Empreinte copiée','an.in':'Scellé au bloc {n}','an.op':'{n} op.','an.net':'Réseau'
 });
 Object.assign(TR.en, {
-  'an.usb':'Save to a USB key','an.f.h':'Last fingerprint','an.f.bad':'Changed at block {n}','an.f.tip':'Compare the last fingerprint with the one in the app.',
+  'an.usb':'Copy the ledger to a USB key','an.f.h':'Last fingerprint','an.f.bad':'Changed at block {n}','an.f.tip':'Compare the last fingerprint with the one in the app.',
   'an.t':'Amvora Network','an.priv':'Private ledger','an.block':'Block {n}','an.sealed':'Sealed {t}','an.now':'just now','an.s':'{n} s ago','an.m':'{n} min ago','an.h':'{n} h ago','an.d':'{n} d ago',
   'an.mine':'My operations','an.none':'No operation yet','an.fp':'Fingerprint','an.prev':'Previous block','an.when':'Sealed on','an.ops':'Operations','an.blocks':'Blocks','an.bl':'Block',
   'an.verify':'Check the network','an.ok':'Network intact','an.okD':'{b} blocks and {n} operations checked','an.bad':'Block {n} was changed','an.alt':'Changed operation: {r}',
   'an.err':'Network unreachable right now','an.retry':'Try again','an.copied':'Fingerprint copied','an.in':'Sealed in block {n}','an.op':'{n} ops','an.net':'Network'
 });
 Object.assign(TR.ar, {
-  'an.usb':'حفظ على مفتاح USB','an.f.h':'آخر بصمة','an.f.bad':'تغيير في الكتلة {n}','an.f.tip':'قارن آخر بصمة بالبصمة الظاهرة في التطبيق.',
+  'an.usb':'نسخ السجل إلى مفتاح USB','an.f.h':'آخر بصمة','an.f.bad':'تغيير في الكتلة {n}','an.f.tip':'قارن آخر بصمة بالبصمة الظاهرة في التطبيق.',
   'an.t':'شبكة Amvora','an.priv':'سجل خاص','an.block':'الكتلة {n}','an.sealed':'خُتمت {t}','an.now':'الآن','an.s':'قبل {n} ث','an.m':'قبل {n} د','an.h':'قبل {n} س','an.d':'قبل {n} ي',
   'an.mine':'عملياتي','an.none':'لا توجد عمليات حتى الآن','an.fp':'البصمة','an.prev':'الكتلة السابقة','an.when':'تاريخ الختم','an.ops':'العمليات','an.blocks':'الكتل','an.bl':'الكتلة',
   'an.verify':'فحص الشبكة','an.ok':'الشبكة سليمة','an.okD':'تم فحص {b} كتلة و{n} عملية','an.bad':'تم تغيير الكتلة {n}','an.alt':'عملية معدّلة: {r}',
@@ -71,8 +71,10 @@ const AmvoraNet = (() => {
       '<button type="button" class="btn btn-secondary btn-block" data-an="usb">' + icon('download', 18) + '<span>' + E(t('an.usb')) + '</span></button>' +
       ('<button type="button" class="an-lk" data-nav="owner-rules"><span>' + E(t('or.t')) + '</span><span class="dir-flip">' + icon('chev', 16) + '</span></button>') + '</section>';
   }
+  /* 20.1.1.83 — la clé à fonds (js/screens/usb-keys.js), ouverte à toute personne qui en détient une */
+  const keyLink = () => '<button type="button" class="omx-card an-key" data-nav="usb"><span class="an-ki" aria-hidden="true">' + icon('key', 22) + '</span><span class="an-kt"><b>' + E(t('uk.t')) + '</b><small>' + E(t('uk.short')) + '</small></span><span class="dir-flip" aria-hidden="true">' + icon('chev', 16) + '</span></button>';
   function render(){
-    return refTop(t('an.t')) + '<div class="screen-body omx-page an"><section class="omx-card an-hero"><span class="an-pv">' + E(t('an.priv')) + '</span><div id="an-hero">' + heroIn() + '</div></section>' +
+    return refTop(t('an.t')) + '<div class="screen-body omx-page an"><section class="omx-card an-hero"><span class="an-pv">' + E(t('an.priv')) + '</span><div id="an-hero">' + heroIn() + '</div></section>' + keyLink() +
       '<div id="an-own">' + ownIn() + '</div><section class="omx-card omx-sec"><div class="omx-sh"><h2>' + E(t('an.mine')) + '</h2></div><div id="an-mine">' + mineIn() + '</div></section></div>';
   }
   function paint(moved){

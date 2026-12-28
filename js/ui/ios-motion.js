@@ -111,7 +111,7 @@ const IOS = (() => {
 
   /* ---------- screen transitions ---------- */
   const PRESENT = { processing:1, receipt:1, 'tx-result':1, 'cards-add':1, 'contact-add':1, 'banks-add':1, 'profile-edit':1 };
-  const TABS = { home:1, wallet:1, markets:1, history:1, account:1, services:1, exchange:1, spot:1, crypto:1, transfers:1, svc:1 };   /* 16.0.0: Swap and Spot are tabs of the bar (14.7.0) ; 20.1.1.36 : onglets des deux zones (Crypto, Transferts, Paiements) — sans eux, passer de Crypto à Marchés glissait comme une page poussée */
+  const TABS = { home:1, wallet:1, markets:1, history:1, account:1, services:1, exchange:1, spot:1, crypto:1, transfers:1, svc:1, telecom:1 };   /* 16.0.0: Swap and Spot are tabs of the bar (14.7.0) ; 20.1.1.36 : onglets des deux zones (Crypto, Transferts, Paiements) — sans eux, passer de Crypto à Marchés glissait comme une page poussée */
   let running = [], skipNext = false, dimEl = null;
   function dim(){
     if (dimEl && dimEl.isConnected) return dimEl;

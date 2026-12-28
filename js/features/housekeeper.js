@@ -20,7 +20,7 @@
    ============================================================================================================ */
 const Housekeeper = (() => {
   const D = document, ROOT = D.documentElement;
-  const TAB_SCREENS = ['home', 'crypto', 'history', 'account', 'transfers', 'svc', 'exchange', 'markets', 'wallet', 'settings'];
+  const TAB_SCREENS = ['home', 'crypto', 'history', 'account', 'transfers', 'telecom', 'svc', 'exchange', 'markets', 'wallet', 'settings'];
   const SLEEP_MS = 45000, SLEEP_TAB_MS = 180000, EVERY_MS = 4 * 60 * 1000;
   const stats = { runs: 0, cleared: 0, removedCaches: 0, trimmed: 0, lite: false, why: '', last: 0 };
   const sig = { saveData: false, batteryLow: false, jank: false };

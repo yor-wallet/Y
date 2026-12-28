@@ -24,8 +24,10 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
   console.log('\n[administrateur — français]');
   await ok('l’accueil propose « Transfert » : page du numéro (Oman par défaut) ; les pays et banques ont leur propre page', async () => {
     /* 20.1.1.41 : l'accueil de l'administrateur (maquette) n'a plus de bouton « Envoyer » ; l'onglet « Transferts » du bas ouvre la page
-       Transferts ; la page du numéro reste l'écran admin-transfer */
-    await page.click('.nav-item[data-nav="transfers"]'); await wait(900); assert.equal(await cur(page), 'transfers');
+       Transferts ; la page du numéro reste l'écran admin-transfer. 20.1.1.83 : « Télécom » a pris la place de cet onglet ; la page
+       Transferts s'ouvre par le bouton en coin de l'accueil */
+    await page.click('#home [data-ah-more]'); await page.waitForSelector('[data-ah-go="transfers"]'); await wait(600);
+    await page.click('[data-ah-go="transfers"]'); await wait(900); assert.equal(await cur(page), 'transfers');
     assert.equal(await page.locator('#transfers [data-om-tile="local"]').count(), 1); assert.equal(await page.locator('#transfers [data-om-tile="intl"]').count(), 1);
     await page.evaluate(() => R.go('admin-transfer', { force: true })); await form(page);
     assert.equal(await cur(page), 'admin-transfer');
