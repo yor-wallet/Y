@@ -11,7 +11,7 @@ Object.assign(TR.fr, {
   'an.mine':'Mes opérations','an.none':'Aucune opération pour le moment','an.fp':'Empreinte','an.prev':'Bloc précédent','an.when':'Scellé le','an.ops':'Opérations','an.blocks':'Blocs','an.bl':'Bloc',
   'an.verify':'Vérifier le réseau','an.ok':'Réseau intact','an.okD':'{b} blocs et {n} opérations vérifiés','an.bad':'Le bloc {n} a été modifié','an.alt':'Opération modifiée : {r}',
   'an.err':'Réseau injoignable pour le moment','an.retry':'Réessayer','an.copied':'Empreinte copiée','an.in':'Scellé au bloc {n}','an.op':'{n} op.','an.net':'Réseau',
-  'an.x':'Explorateur du réseau','an.xs':'La preuve d’une transaction et la chaîne des blocs, sur un site à part'
+  'an.x':'Tartaros','an.xs':'L’explorateur du réseau : la preuve d’une transaction et la chaîne des blocs'
 });
 Object.assign(TR.en, {
   'an.usb':'Copy the ledger to a USB key','an.f.h':'Last fingerprint','an.f.bad':'Changed at block {n}','an.f.tip':'Compare the last fingerprint with the one in the app.',
@@ -19,7 +19,7 @@ Object.assign(TR.en, {
   'an.mine':'My operations','an.none':'No operation yet','an.fp':'Fingerprint','an.prev':'Previous block','an.when':'Sealed on','an.ops':'Operations','an.blocks':'Blocks','an.bl':'Block',
   'an.verify':'Check the network','an.ok':'Network intact','an.okD':'{b} blocks and {n} operations checked','an.bad':'Block {n} was changed','an.alt':'Changed operation: {r}',
   'an.err':'Network unreachable right now','an.retry':'Try again','an.copied':'Fingerprint copied','an.in':'Sealed in block {n}','an.op':'{n} ops','an.net':'Network',
-  'an.x':'Network explorer','an.xs':'Proof of a transaction and the chain of blocks, on its own site'
+  'an.x':'Tartaros','an.xs':'The network explorer: proof of a transaction and the chain of blocks'
 });
 Object.assign(TR.ar, {
   'an.usb':'نسخ السجل إلى مفتاح USB','an.f.h':'آخر بصمة','an.f.bad':'تغيير في الكتلة {n}','an.f.tip':'قارن آخر بصمة بالبصمة الظاهرة في التطبيق.',
@@ -27,7 +27,7 @@ Object.assign(TR.ar, {
   'an.mine':'عملياتي','an.none':'لا توجد عمليات حتى الآن','an.fp':'البصمة','an.prev':'الكتلة السابقة','an.when':'تاريخ الختم','an.ops':'العمليات','an.blocks':'الكتل','an.bl':'الكتلة',
   'an.verify':'فحص الشبكة','an.ok':'الشبكة سليمة','an.okD':'تم فحص {b} كتلة و{n} عملية','an.bad':'تم تغيير الكتلة {n}','an.alt':'عملية معدّلة: {r}',
   'an.err':'تعذّر الوصول إلى الشبكة حالياً','an.retry':'إعادة المحاولة','an.copied':'تم نسخ البصمة','an.in':'خُتمت في الكتلة {n}','an.op':'{n} عملية','an.net':'الشبكة',
-  'an.x':'مستكشف الشبكة','an.xs':'إثبات المعاملة وسلسلة الكتل في موقع مستقل'
+  'an.x':'Tartaros','an.xs':'مستكشف الشبكة: إثبات المعاملة وسلسلة الكتل'
 });
 
 const AmvoraNet = (() => {
@@ -76,8 +76,8 @@ const AmvoraNet = (() => {
   }
   /* 20.1.1.83 — la clé à fonds (js/screens/usb-keys.js), ouverte à toute personne qui en détient une */
   const keyLink = () => '<button type="button" class="omx-card an-key" data-nav="usb"><span class="an-ki" aria-hidden="true">' + icon('key', 22) + '</span><span class="an-kt"><b>' + E(t('uk.t')) + '</b><small>' + E(t('uk.short')) + '</small></span><span class="dir-flip" aria-hidden="true">' + icon('chev', 16) + '</span></button>';
-  /* 20.1.1.84 — le second site (/explorer) : lecture seule du même registre, avec sa propre connexion */
-  const siteLink = () => '<a class="omx-card an-site" href="/explorer/" target="_blank" rel="noopener"><span class="an-ki" aria-hidden="true">' + icon('search', 22) + '</span><span class="an-kt"><b>' + E(t('an.x')) + '</b><small>' + E(t('an.xs')) + '</small></span><span class="dir-flip" aria-hidden="true">' + icon('chev', 16) + '</span></a>';
+  /* 20.1.1.84 — le second site, Tartaros (/tartaros) : lecture seule du même registre, avec sa propre connexion */
+  const siteLink = () => '<a class="omx-card an-site" href="/tartaros/" target="_blank" rel="noopener"><span class="an-ki" aria-hidden="true">' + icon('search', 22) + '</span><span class="an-kt"><b>' + E(t('an.x')) + '</b><small>' + E(t('an.xs')) + '</small></span><span class="dir-flip" aria-hidden="true">' + icon('chev', 16) + '</span></a>';
   function render(){
     return refTop(t('an.t')) + '<div class="screen-body omx-page an"><section class="omx-card an-hero"><span class="an-pv">' + E(t('an.priv')) + '</span><div id="an-hero">' + heroIn() + '</div></section>' + siteLink() + keyLink() +
       '<div id="an-own">' + ownIn() + '</div><section class="omx-card omx-sec"><div class="omx-sh"><h2>' + E(t('an.mine')) + '</h2></div><div id="an-mine">' + mineIn() + '</div></section></div>';

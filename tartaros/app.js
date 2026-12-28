@@ -1,4 +1,4 @@
-/* Amvora — explorateur du réseau (/explorer), 20.1.1.84. Lecture seule du registre privé : fil des opérations, preuve d'une opération, blocs.
+/* Tartaros — l’explorateur du réseau Amvora (/tartaros), 20.1.1.84 ; nommé par le propriétaire en 20.1.1.85. Lecture seule du registre privé : fil des opérations, preuve d'une opération, blocs.
    Rien n'est inventé : tout vient des fonctions explorer_* du serveur (et amvora_verify pour le propriétaire). La connexion reste dans cet onglet
    (sessionStorage) : ouvrir ce site ne reprend pas la session de l'application, qui a son propre verrou. */
 (() => {
@@ -8,7 +8,7 @@ const root = document.documentElement, view = $('#view');
 
 const T = {
 en: {
-  'title':'Amvora — Explorer', 'skip':'Skip to content', 'brand.sub':'Explorer',
+  'title':'Tartaros — Amvora network explorer', 'skip':'Skip to content', 'brand.sub':'Amvora network',
   'nav.home':'Home', 'nav.tx':'Transactions', 'nav.blocks':'Blocks', 'nav.verify':'Verify', 'nav.about':'About', 'sections':'Sections',
   'signin':'Sign in', 'mine':'My access', 'theme':'Switch theme', 'lang':'Language',
   'foot':'Amvora private ledger. It is not a public blockchain.', 'foot.app':'Open the app', 'foot.site':'About Amvora',
@@ -34,7 +34,7 @@ en: {
   'p.block':'Recorded in block {n}', 'p.block.ok':'Block fingerprint recomputed: identical.', 'p.block.bad':'Block fingerprint recomputed: different.',
   'p.prev':'Linked to block {n}', 'p.prev.ok':'Block {n} carries its fingerprint.', 'p.prev.bad':'The link with the previous block is broken.', 'p.genesis':'First block of the chain',
   'p.next':'Followed by block {n}', 'p.next.ok':'The next block carries the fingerprint of this one.', 'p.next.bad':'The next block does not carry its fingerprint.', 'p.last':'Last block of the chain for now',
-  'history.h':'Its history in the ledger', 'copy':'Copy', 'copied':'Copied', 'copyfail':'Copy failed: select the text.', 'copylink':'Copy the link', 'share':'Share', 'qr':'QR code', 'share.title':'Amvora proof',
+  'history.h':'Its history in the ledger', 'copy':'Copy', 'copied':'Copied', 'copyfail':'Copy failed: select the text.', 'copylink':'Copy the link', 'share':'Share', 'qr':'QR code', 'share.title':'Tartaros proof',
   'blocks.h':'Blocks', 'blocks.p':'Blocks are sealed in order. Each one carries the fingerprint of the one before.', 'blocks.n':'Operations: {n}', 'ok':'Verified', 'bad':'Problem',
   'bl.ok.h':'Block {n} verified', 'bl.ok.p':'Recomputed fingerprint identical, links with its neighbours intact.', 'bl.bad.h':'Problem on block {n}', 'bl.none':'This block does not exist.',
   'bl.at':'Sealed on', 'bl.count':'Operations', 'bl.hash':'Block fingerprint', 'bl.prev':'Previous block fingerprint', 'bl.items':'Operations of the block', 'bl.mine':'Your operations in this block', 'bl.nomine':'None of your operations is in this block.', 'bl.signin':'Sign in to see your operations in this block.', 'bl.before':'Previous block', 'bl.after':'Next block',
@@ -54,7 +54,7 @@ en: {
   'err.h':'The server is not answering', 'err.net':'Check your connection and try again.', 'err.login':'Wrong email or password.', 'err.code':'Wrong code.', 'err.generic':'This cannot be done right now.'
 },
 fr: {
-  'title':'Amvora — Explorateur du réseau', 'skip':'Aller au contenu', 'brand.sub':'Explorateur',
+  'title':'Tartaros — Explorateur du réseau Amvora', 'skip':'Aller au contenu', 'brand.sub':'Réseau Amvora',
   'nav.home':'Accueil', 'nav.tx':'Transactions', 'nav.blocks':'Blocs', 'nav.verify':'Vérifier', 'nav.about':'À propos', 'sections':'Rubriques',
   'signin':'Se connecter', 'mine':'Mon accès', 'theme':'Changer de thème', 'lang':'Langue',
   'foot':'Registre privé Amvora. Ce n’est pas une blockchain publique.', 'foot.app':'Ouvrir l’application', 'foot.site':'Présentation d’Amvora',
@@ -80,7 +80,7 @@ fr: {
   'p.block':'Inscrite dans le bloc {n}', 'p.block.ok':'Empreinte du bloc recalculée : identique.', 'p.block.bad':'Empreinte du bloc recalculée : différente.',
   'p.prev':'Reliée au bloc {n}', 'p.prev.ok':'Le bloc {n} reprend son empreinte.', 'p.prev.bad':'Le lien avec le bloc précédent est rompu.', 'p.genesis':'Premier bloc de la chaîne',
   'p.next':'Suivie par le bloc {n}', 'p.next.ok':'Le bloc suivant reprend l’empreinte de celui-ci.', 'p.next.bad':'Le bloc suivant ne reprend pas son empreinte.', 'p.last':'Dernier bloc de la chaîne pour l’instant',
-  'history.h':'Son historique dans le registre', 'copy':'Copier', 'copied':'Copié', 'copyfail':'Copie impossible : sélectionnez le texte.', 'copylink':'Copier le lien', 'share':'Partager', 'qr':'Code QR', 'share.title':'Preuve Amvora',
+  'history.h':'Son historique dans le registre', 'copy':'Copier', 'copied':'Copié', 'copyfail':'Copie impossible : sélectionnez le texte.', 'copylink':'Copier le lien', 'share':'Partager', 'qr':'Code QR', 'share.title':'Preuve Tartaros',
   'blocks.h':'Blocs', 'blocks.p':'Les blocs sont scellés dans l’ordre. Chacun reprend l’empreinte du précédent.', 'blocks.n':'Opérations : {n}', 'ok':'Vérifié', 'bad':'Anomalie',
   'bl.ok.h':'Bloc {n} vérifié', 'bl.ok.p':'Empreinte recalculée identique, liens avec les blocs voisins intacts.', 'bl.bad.h':'Anomalie sur le bloc {n}', 'bl.none':'Ce bloc n’existe pas.',
   'bl.at':'Scellé le', 'bl.count':'Opérations', 'bl.hash':'Empreinte du bloc', 'bl.prev':'Empreinte du bloc précédent', 'bl.items':'Opérations du bloc', 'bl.mine':'Vos opérations dans ce bloc', 'bl.nomine':'Aucune de vos opérations dans ce bloc.', 'bl.signin':'Connectez-vous pour voir vos opérations de ce bloc.', 'bl.before':'Bloc précédent', 'bl.after':'Bloc suivant',
@@ -100,7 +100,7 @@ fr: {
   'err.h':'Le serveur ne répond pas', 'err.net':'Vérifiez votre connexion et réessayez.', 'err.login':'E-mail ou mot de passe incorrect.', 'err.code':'Code incorrect.', 'err.generic':'Action impossible pour le moment.'
 },
 ar: {
-  'title':'Amvora — مستكشف الشبكة', 'skip':'انتقل إلى المحتوى', 'brand.sub':'المستكشف',
+  'title':'Tartaros — مستكشف شبكة Amvora', 'skip':'انتقل إلى المحتوى', 'brand.sub':'شبكة Amvora',
   'nav.home':'الرئيسية', 'nav.tx':'المعاملات', 'nav.blocks':'الكتل', 'nav.verify':'تحقّق', 'nav.about':'حول', 'sections':'الأقسام',
   'signin':'تسجيل الدخول', 'mine':'حسابي', 'theme':'تغيير المظهر', 'lang':'اللغة',
   'foot':'سجلّ Amvora الخاص. ليس سلسلة كتل عامة.', 'foot.app':'افتح التطبيق', 'foot.site':'تعرّف على Amvora',
@@ -126,7 +126,7 @@ ar: {
   'p.block':'مسجَّلة في الكتلة {n}', 'p.block.ok':'أُعيد حساب بصمة الكتلة: مطابقة.', 'p.block.bad':'أُعيد حساب بصمة الكتلة: مختلفة.',
   'p.prev':'مرتبطة بالكتلة {n}', 'p.prev.ok':'الكتلة {n} تحمل بصمتها.', 'p.prev.bad':'الرابط مع الكتلة السابقة مقطوع.', 'p.genesis':'أول كتلة في السلسلة',
   'p.next':'تليها الكتلة {n}', 'p.next.ok':'الكتلة التالية تحمل بصمة هذه الكتلة.', 'p.next.bad':'الكتلة التالية لا تحمل بصمتها.', 'p.last':'آخر كتلة في السلسلة حتى الآن',
-  'history.h':'تاريخها في السجلّ', 'copy':'نسخ', 'copied':'تم النسخ', 'copyfail':'تعذّر النسخ: حدّد النص.', 'copylink':'نسخ الرابط', 'share':'مشاركة', 'qr':'رمز QR', 'share.title':'إثبات Amvora',
+  'history.h':'تاريخها في السجلّ', 'copy':'نسخ', 'copied':'تم النسخ', 'copyfail':'تعذّر النسخ: حدّد النص.', 'copylink':'نسخ الرابط', 'share':'مشاركة', 'qr':'رمز QR', 'share.title':'إثبات Tartaros',
   'blocks.h':'الكتل', 'blocks.p':'تُختم الكتل بالترتيب. وكل كتلة تحمل بصمة سابقتها.', 'blocks.n':'العمليات: {n}', 'ok':'سليمة', 'bad':'خلل',
   'bl.ok.h':'الكتلة {n} سليمة', 'bl.ok.p':'البصمة المعاد حسابها مطابقة، والروابط مع الكتل المجاورة سليمة.', 'bl.bad.h':'خلل في الكتلة {n}', 'bl.none':'هذه الكتلة غير موجودة.',
   'bl.at':'خُتمت في', 'bl.count':'العمليات', 'bl.hash':'بصمة الكتلة', 'bl.prev':'بصمة الكتلة السابقة', 'bl.items':'عمليات الكتلة', 'bl.mine':'عملياتك في هذه الكتلة', 'bl.nomine':'لا توجد عمليات لك في هذه الكتلة.', 'bl.signin':'سجّل الدخول لرؤية عملياتك في هذه الكتلة.', 'bl.before':'الكتلة السابقة', 'bl.after':'الكتلة التالية',
@@ -190,7 +190,7 @@ const short = h => esc(String(h).slice(0, 8));
 const badge = s => `<span class="x-st ${esc(s)}">${t('st.' + s)}</span>`;
 const typeName = k => t('ty.' + (T.en['ty.' + k] ? k : 'other'));
 const txHref = key => '#/tx/' + encodeURIComponent(key);
-const proofUrl = digest => location.origin + '/explorer/#/tx/' + digest;
+const proofUrl = digest => location.origin + '/tartaros/#/tx/' + digest;
 const host = () => esc(location.host);
 
 /* ---------- morceaux ---------- */

@@ -1,4 +1,4 @@
-/* Explorateur du réseau (/explorer, 20.1.1.84) : le second site. Vrai navigateur, vraie politique de sécurité, faux serveur qui répond comme les
+/* Tartaros, l’explorateur du réseau Amvora (/tartaros, 20.1.1.84 ; nommé en 20.1.1.85) : le second site. Vrai navigateur, vraie politique de sécurité, faux serveur qui répond comme les
    fonctions explorer_*. Ce qu'on vérifie : un visiteur ne voit ni nom ni montant ni référence, la preuve d'une transaction, la chaîne (même couleur
    des deux côtés d'un lien), le fil en direct, la connexion (et la double vérification), les gestes du propriétaire, l'arabe, les petits écrans. */
 import assert from 'node:assert/strict';
@@ -120,7 +120,7 @@ async function open(o = {}) {
   if (o.signed) await page.addInitScript(() => { if (!sessionStorage.getItem('mock-init')) { sessionStorage.setItem('mock-init', '1'); sessionStorage.setItem('mock-session', 'proprio@example.com'); sessionStorage.setItem('mock-aal', 'aal1'); } });
   if (o.open) await page.addInitScript(() => { if (!sessionStorage.getItem('mock-openinit')) { sessionStorage.setItem('mock-openinit', '1'); sessionStorage.setItem('mock-open', '1'); } });
   await page.route('**/js/vendor/supabase-2.45.4/supabase.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: MOCK }));
-  await page.goto(url + 'explorer/' + (o.query || '?lang=fr') + (o.hash || ''));
+  await page.goto(url + 'tartaros/' + (o.query || '?lang=fr') + (o.hash || ''));
   await page.waitForSelector('#view h1');
   return { page, ctx, logs, w };
 }
@@ -140,6 +140,7 @@ await test('visiteur : la recherche et l’explication, aucune opération, rien 
   assert.deepEqual(await page.evaluate(() => window.__calls.map(c => c[0])), ['explorer_status']);
   assert.deepEqual(await page.evaluate(() => window.__clientOpts), { storageKey: 'amvora-explorer', sessionOnly: true });
   assert.equal((await text(page, '#accountText')).trim(), 'Se connecter');
+  assert.equal(await text(page, '.x-name'), 'TARTAROS'); assert.match(await page.title(), /^Tartaros — /);
   await go(page, '#/transactions'); assert.match(await text(page), /Réservé aux personnes connectées/);
   await go(page, '#/blocks'); assert.match(await text(page), /Réservé aux personnes connectées/);
   noLogs(logs); await ctx.close();
@@ -148,7 +149,7 @@ await test('visiteur : la recherche et l’explication, aucune opération, rien 
 await test('visiteur : un lien collé montre « Authentique » et la preuve, sans nom ni montant ni référence', async () => {
   const { page, ctx, logs, w } = await open();
   const x = w.txs[0];
-  await page.fill('#find input', 'https://y.amvora.workers.dev/explorer/#/tx/' + x.digest.toUpperCase());
+  await page.fill('#find input', 'https://y.amvora.workers.dev/tartaros/#/tx/' + x.digest.toUpperCase());
   await page.click('#find button');
   await page.waitForSelector('.x-verdict.ok');
   const s = await text(page);
@@ -160,7 +161,7 @@ await test('visiteur : un lien collé montre « Authentique » et la preuve, san
   assert.equal(await page.locator('.x-dot.no').count(), 0);
   assert.equal(await page.locator('.x-step a').getAttribute('href'), '#/hash/' + w.blocks[x.block].hash, 'un visiteur ouvre le bloc par son empreinte');
   await page.click('[data-act="copy"].x-btn');
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), url + 'explorer/#/tx/' + x.digest);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), url + 'tartaros/#/tx/' + x.digest);
   await page.click('[data-act="qr"]'); await page.waitForSelector('#qr svg');
   assert.ok((await page.locator('#qr svg path').getAttribute('d')).length > 200, 'un vrai code QR');
   await page.click('.x-step a'); await page.waitForFunction(() => /vérifié/.test(document.querySelector('.x-verdict h1')?.textContent || ''));
@@ -339,8 +340,14 @@ await test('serveur muet : l’écran le dit et propose de réessayer', async ()
 });
 
 await test('le service worker de l’application laisse ce site au réseau ; aucun emoji', async () => {
-  assert.match(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), /url\.pathname === '\/explorer' \|\| url\.pathname\.startsWith\('\/explorer\/'\)\) return;/);
-  for (const f of ['explorer/app.js', 'explorer/index.html', 'explorer/site.css'])
+  const rule = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/if \(\/(\^.*?)\/\.test\(url\.pathname\)\) return;\s*\/\* Tartaros/);
+  assert.ok(rule, 'règle du service worker');
+  for (const p of ['/tartaros', '/tartaros/', '/tartaros/app.js', '/explorer/']) assert.match(p, new RegExp(rule[1]));
+  for (const p of ['/', '/index.html', '/tartarosx']) assert.doesNotMatch(p, new RegExp(rule[1]));
+  /* l'adresse d'un jour d'avant (liens déjà copiés) mène au nouveau nom */
+  const red = fs.readFileSync(path.join(ROOT, '_redirects'), 'utf8');
+  assert.match(red, /^\/explorer \/tartaros\/ 307$/m); assert.match(red, /^\/explorer\/\* \/tartaros\/:splat 307$/m);
+  for (const f of ['tartaros/app.js', 'tartaros/index.html', 'tartaros/site.css'])
     assert.ok(!/\p{Extended_Pictographic}/u.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), 'emoji dans ' + f);
 });
 

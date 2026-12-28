@@ -1,3 +1,8 @@
+# 20.1.1.85 — le second site s'appelle Tartaros (28/12/2026)
+
+- Nom choisi par le propriétaire : **Tartaros**, l'explorateur du réseau Amvora. Nouvelle adresse : **https://y.amvora.workers.dev/tartaros/** ; l'ancienne (`/explorer/`) redirige, les liens déjà copiés restent valables.
+- Le nom paraît dans l'en-tête et le titre du site, sur la carte « Tartaros » de Réseau Amvora et au pied de la page de présentation.
+
 # 20.1.1.84 — l'explorateur du réseau, un second site (28/12/2026)
 
 - **Nouveau site : https://y.amvora.workers.dev/explorer/** (français, anglais, arabe ; clair et sombre ; téléphone et ordinateur). Il ne fait qu'afficher et vérifier les opérations du registre Amvora.

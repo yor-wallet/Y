@@ -45,7 +45,7 @@ for (const r of v.redirects || []){
   for (const s of list){
     const from = s.replace(/\\\./g, '.').replace(/:path\*/, '*').replace(/\/:file\.md$/, '/*.md');
     if (/\*\.md$/.test(from)){ red += '# fichiers .md : exclus du dépôt publié par .assetsignore\n'; continue; }
-    red += from + ' ' + r.destination + ' ' + code + '\n';
+    red += from + ' ' + r.destination.replace(/:path\*/, ':splat') + ' ' + code + '\n';
   }
 }
 fs.writeFileSync('_redirects', red);

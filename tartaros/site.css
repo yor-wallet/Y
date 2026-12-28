@@ -1,4 +1,4 @@
-/* Amvora — explorateur du réseau (/explorer). Feuille autonome, mêmes couleurs que l'application (Amvora 26). Ni halo, ni reflet. */
+/* Tartaros — l’explorateur du réseau Amvora (/tartaros). Feuille autonome, mêmes couleurs que l'application (Amvora 26). Ni halo, ni reflet. */
 @font-face{font-family:Sora;src:url(/assets/fonts/sora-latin-var.woff2) format("woff2");font-weight:100 800;font-display:swap}
 @font-face{font-family:Inter;src:url(/assets/fonts/inter-latin-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Amvora Arabic";src:url(/assets/fonts/readex-pro-arabic-var.woff2) format("woff2");font-weight:160 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
@@ -211,6 +211,12 @@ html[dir="rtl"] .x-hash{text-align:end}
   #accountText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .x-nav{justify-content:space-between;gap:0}
   .x-nav a{padding:0 8px;font-size:14px}
+}
+/* les plus petits téléphones : « TARTAROS » tient à côté des trois boutons */
+@media (max-width:360px){
+  .x-name{font-size:12px;letter-spacing:.08em;margin-inline-end:-.08em}
+  .x-sub{font-size:11.5px}
+  .x-lang{width:62px}
 }
 @media (min-width:641px){ .x-account svg.x-i{display:none} }
 @keyframes x-in{from{opacity:0;translate:0 -8px}to{opacity:1;translate:0 0}}

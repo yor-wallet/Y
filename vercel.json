@@ -200,6 +200,16 @@
       "source": "/(netlify.toml|_headers|index.src.html)",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/explorer",
+      "destination": "/tartaros/",
+      "permanent": false
+    },
+    {
+      "source": "/explorer/:path*",
+      "destination": "/tartaros/:path*",
+      "permanent": false
     }
   ]
 }

@@ -10,3 +10,5 @@
 /netlify.toml / 307
 /_headers / 307
 /index.src.html / 307
+/explorer /tartaros/ 307
+/explorer/* /tartaros/:splat 307

@@ -1,4 +1,4 @@
-# REPRISE — à lire en premier (28/12/2026, version 20.1.1.84)
+# REPRISE — à lire en premier (28/12/2026, version 20.1.1.85)
 
 Pour un autre compte ou une nouvelle session. Cette section remplace l'état décrit plus bas (historique du 25/11).
 
@@ -7,7 +7,7 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 1. Connecter GitHub (dépôt `yor-wallet/y`) et Supabase (projet `gebjmguoauvutiqvoswl`) au compte.
 2. Partir de la branche `claude/blissful-goldberg-426zi7`.
 3. Lire `CLAUDE.md` puis `.claude/skills/om-wallet/SKILL.md` : les règles du propriétaire sont là.
-4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.84`). Second site : `/explorer/`.
+4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.85`). Second site, Tartaros : `/tartaros/`.
 
 ## Fait récemment
 
@@ -16,8 +16,8 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 - 20.1.1.83 : **vraie clé USB** (voir `CLAUDE.md` et `changelog.md`) : serveur en ligne (migrations `usb_key` et `export_mfa`,
   fonction Edge `usb-key`), écrans `usb`, `usb-new`, `usb-load`, `usb-use`, essai `tests/ux/usb-key.test.mjs` ;
   barre principale Accueil · Wallet · Télécom · Historique · Profil ; `mfa_ok()` ajouté à `amvora_export` / `amvora_verify`.
-- 20.1.1.84 : **second site, l'explorateur** (`explorer/`, voir `CLAUDE.md`) ; migrations `explorer` et `explorer_mfa` en ligne ;
-  essai `tests/ux/explorer.test.mjs`. Pas essayé sur un vrai téléphone ni avec un vrai compte.
+- 20.1.1.84 et 85 : **second site, Tartaros** (`tartaros/`, nom choisi par le propriétaire ; voir `CLAUDE.md`) ; migrations
+  `explorer` et `explorer_mfa` en ligne ; essai `tests/ux/tartaros.test.mjs`. Pas essayé sur un vrai téléphone ni avec un vrai compte.
 
 ## Pas encore essayé
 
