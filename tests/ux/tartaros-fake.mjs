@@ -1,6 +1,7 @@
 /* Tartaros : un réseau inventé et un faux serveur qui répond comme les fonctions explorer_* (migration 20261228_explorer_scan.sql).
    Les empreintes sont de vraies SHA-256, donc la preuve se recalcule vraiment dans le navigateur. Tous les codes commencent par DEM- : ce ne sont les comptes de personne. */
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 
 export const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 export const OWNER = 'DEM-OWNER1', MEMBER = 'DEM-7K2M9A';
@@ -12,8 +13,8 @@ function dice(seed) { let h = seed >>> 0; return () => { h ^= h << 13; h ^= h >>
 export function world({ days = 64, seed = 20261228, now = Date.now() } = {}) {
   const r = dice(seed), pick = list => list[Math.floor(r() * list.length)];
   const codes = [OWNER, MEMBER, 'DEM-4P8T1C', 'DEM-Q6R3XV', 'DEM-9HD2WL', 'DEM-B5N7YE', 'DEM-J1S8KF', 'DEM-U3G6ZT', 'DEM-C8V4MP', 'DEM-T2L9QH', 'DEM-E7X1RB', 'DEM-W4F5JD', 'DEM-N6Y3GS', 'DEM-K9A8UC'];
-  const bag = [['send', 34], ['topup', 17], ['bill', 12], ['withdraw', 8], ['deposit', 8], ['swap', 6], ['service', 5], ['transfer', 4], ['buy', 2], ['sell', 1], ['vault', 2], ['bonus', 1]].flatMap(([t, n]) => Array(n).fill(t));
-  const money = t => Math.round((t === 'topup' ? 1 + r() * 24 : t === 'bill' ? 12 + r() * 140 : t === 'bonus' ? 10 : Math.exp(1.8 + r() * r() * 6.4)) * 100) / 100;
+  const bag = [['send', 44], ['withdraw', 18], ['deposit', 14], ['swap', 12], ['buy', 7], ['sell', 3], ['vault', 2]].flatMap(([t, n]) => Array(n).fill(t));
+  const money = t => Math.round(Math.exp(1.8 + r() * r() * 6.4) * 100) / 100;
   const who = { net: { who: 'network' }, out: { who: 'outside' }, key: { who: 'key' } };
   const times = [];
   for (let d = days - 1; d >= 0; d--) {
@@ -23,7 +24,7 @@ export function world({ days = 64, seed = 20261228, now = Date.now() } = {}) {
   times.push(now - 7 * MIN, now - 21 * MIN, now - 58 * MIN); times.sort((a, b) => a - b);
   const txs = times.map((at, i) => {
     const type = pick(bag), a = codes[Math.floor(r() * r() * codes.length)]; let b = codes[Math.floor(r() * codes.length)]; if (b === a) b = codes[(codes.indexOf(a) + 1) % codes.length];
-    const from = type === 'deposit' || type === 'bonus' ? who.net : { code: a }, to = type === 'deposit' || type === 'bonus' ? { code: b } : type === 'send' ? { code: b } : type === 'vault' ? who.key : /^(swap|buy|sell)$/.test(type) ? who.net : who.out;
+    const from = type === 'deposit' ? who.net : { code: a }, to = type === 'deposit' ? { code: b } : type === 'send' ? { code: b } : type === 'vault' ? who.key : /^(swap|buy|sell)$/.test(type) ? who.net : who.out;
     const age = times.length - i, state = i % 53 === 7 ? 'REJECTED' : age < 9 && age % 3 === 2 ? 'PENDING' : 'CONFIRMED';
     const x = { id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, type, state, from, to, at, reference: 'TXN' + String(3000000000 + i * 7919), usd: money(type), fee: type === 'withdraw' ? 1.25 : type === 'swap' ? .15 : null, block: null, digest: null };
     if (i % 71 === 40) { delete x.usd; x.asset = 'ETH'; x.amount = .05; }
@@ -40,7 +41,7 @@ export function world({ days = 64, seed = 20261228, now = Date.now() } = {}) {
     b.digests = entries.filter(e => e.block === b.height).map(e => e.digest); b.n = b.digests.length; b.root = sha(b.digests.join('')); b.epoch = String(b.at / 1000); if (i) b.prev = blocks[i - 1].hash;
     b.hash = sha(['AMVORA', b.height, b.prev, b.root, b.n, b.epoch].join('|')); delete b.lines;
   });
-  const holdings = codes.map((c, i) => i === 13 ? [] : [{ asset: 'OMR', usd: Math.round(40 + r() * r() * 5200) }, ...(i % 2 ? [{ asset: 'USDT', usd: Math.round(r() * 90000) / 100 }] : []), ...(i % 3 === 0 ? [{ asset: 'ETH', amount: .4 }] : []), ...(i === 2 ? [{ asset: 'XOF' }] : [])]);
+  const holdings = codes.map((c, i) => i === 13 ? [] : [{ asset: 'USDT', usd: Math.round(40 + r() * r() * 5200) }, ...(i % 2 ? [{ asset: 'USDC', usd: Math.round(r() * 90000) / 100 }] : []), ...(i % 3 === 0 ? [{ asset: 'ETH', amount: .4 }] : [])]);
   return { txs, blocks, entries, accounts: codes.map((code, i) => ({ code, since: times[0] - (30 - i) * DAY, holdings: holdings[i] })), owner: OWNER, member: MEMBER };
 }
 
@@ -95,13 +96,13 @@ export const MOCK = `(() => {
     explorer_blocks(a) {
       const r = role(); if (r === 'visitor' && !open()) return err('sign_in');
       const l = W.blocks.slice().reverse().filter(b => a.p_before == null || b.height < a.p_before).slice(0, a.p_limit), low = l.length ? l[l.length - 1].height : 0, inside = b => W.entries.filter(e => e.block === b.height).map(e => W.txs.find(x => x.id === e.tx));
-      return ok({ blocks: l.map(b => Object.assign(head(b), r === 'owner' ? { n: b.n, usd: usd(inside(b)) } : r === 'member' ? { mine: inside(b).filter(mine).length } : { n: b.n })), next: low > 0 ? low : null });
+      return ok({ blocks: l.map(b => Object.assign(head(b), r === 'owner' ? { n: b.n, size: b.n, usd: usd(inside(b)) } : r === 'member' ? { mine: inside(b).filter(mine).length } : { n: b.n, size: b.n })), next: low > 0 ? low : null });
     },
     explorer_block(a) {
       const r = role(); if (r === 'visitor' && !open() && a.p_hash == null) return err('sign_in');
       const b = a.p_hash != null ? W.blocks.find(x => x.hash === a.p_hash.toLowerCase()) : W.blocks[a.p_height]; if (!b) return ok({ found: false });
       const o = Object.assign({ found: true, role: r }, head(b)); if (r === 'visitor' && !open()) return ok(Object.assign(o, { items: null }));
-      o.depth = last().height - b.height; if (r !== 'member') o.n = b.n; if (r === 'owner') Object.assign(o, { root: b.root, epoch: b.epoch });
+      o.depth = last().height - b.height; if (r !== 'member') o.n = b.n; o.size = b.n; if (r === 'owner') Object.assign(o, { root: b.root, epoch: b.epoch, digests: b.digests });
       o.items = W.entries.filter(e => e.block === b.height).map(e => [e, W.txs.find(x => x.id === e.tx)]).filter(p => r !== 'member' || mine(p[1])).map(([e, x]) => Object.assign({ key: e.digest, type: x.type, state: e.state, digest: e.digest, at: x.at, block: b.height, idx: e.idx, intact: X.tampered !== e.digest }, sees(x) ? full(x, r === 'member' ? me() : null) : pays() ? value(x) : {}));
       return ok(o);
     },
@@ -151,6 +152,11 @@ export const MOCK = `(() => {
 })();`;
 
 /* une page de Tartaros prête à l'emploi. o : width, height, scale, scheme, query, hash, signed, open (fil public), pays (montants publics), clock, world, x (as: 'member', mfa, down, offline, broken, tampered, lied) */
+export function CSP() {
+  const v = JSON.parse(fs.readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'));
+  return v.headers.filter(h => h.source.startsWith('/tartaros')).flatMap(h => h.headers).find(h => h.key === 'Content-Security-Policy')?.value || '';
+}
+
 export async function openTartaros(browser, url, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: o.height || 900 }, deviceScaleFactor: o.scale || 1, colorScheme: o.scheme || 'light', reducedMotion: o.calm ? 'reduce' : 'no-preference', locale: 'fr-FR', hasTouch: !!o.touch, isMobile: !!o.touch, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await ctx.newPage(), logs = [], w = o.world || world(); page.setDefaultTimeout(14000);
@@ -165,6 +171,9 @@ export async function openTartaros(browser, url, o = {}) {
   if (o.clock) await page.clock.install();                                                       /* horloge pilotée : dix secondes d'attente se passent en un instant */
   await page.route('**/js/vendor/supabase-2.45.4/supabase.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: MOCK }));
   const asked = []; await page.route('https://data-api.binance.vision/**', r => { asked.push(r.request().url()); return o.noprice ? r.abort() : r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: r.request().url().includes('klines') ? '[[0,"3000","3000","3000","3000","1"]]' : '{"price":"3100"}' }); });
+  /* chaque essai tourne sous la protection réellement envoyée en ligne (vercel.json -> _headers) */
+  const policy = CSP();
+  if (policy) await page.route(u => u.pathname === '/tartaros/', async r => { const got = await r.fetch(); await r.fulfill({ response: got, headers: { ...got.headers(), 'content-security-policy': policy } }); });
   await page.goto(url + 'tartaros/' + (o.query || '?lang=fr') + (o.hash || ''));
   await page.waitForSelector('#view h1');
   return { page, ctx, logs, w, asked };

@@ -28,7 +28,8 @@ for (const h of v.headers){
   for (const p of expand(h.source)){
     headers += '\n' + p + '\n';
     for (const x of h.headers){
-      if (x.key.toLowerCase() === 'cache-control') headers += '  ! Cache-Control\n';   /* la règle la plus précise (placée plus bas) remplace les précédentes */
+      if (x.key.toLowerCase() === 'cache-control') headers += '  ! Cache-Control\n';
+      if (x.key === 'Content-Security-Policy' && h.source !== '/(.*)') headers += '  ! Content-Security-Policy\n';   /* remplace la politique générale : deux en-têtes s'additionneraient */   /* la règle la plus précise (placée plus bas) remplace les précédentes */
       headers += '  ' + x.key + ': ' + x.value + '\n';
     }
   }

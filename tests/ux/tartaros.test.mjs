@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { serve } from './harness.mjs';
-import { openTartaros, world, OWNER, MEMBER } from './tartaros-fake.mjs';
+import { openTartaros, CSP, world, OWNER, MEMBER } from './tartaros-fake.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -64,14 +64,16 @@ test('visiteur, accueil : la même page que les autres, des lignes vides à la p
   noLogs(logs); await ctx.close();
 });
 
-test('visiteur : un lien collé montre « Authentique » et la preuve, sans compte, montant ni référence', async () => {
+test('visiteur : un lien collé montre l’état, le bloc et la preuve, sans bandeau, sans compte, montant ni référence', async () => {
   const { page, ctx, logs } = await open();
   await page.fill('.x-hero input[name=q]', 'https://y.amvora.workers.dev/tartaros/#/tx/' + send.digest.toUpperCase());
   assert.equal(await text(page, '.x-hero .x-kind'), 'Lien');
   await page.click('.x-hero .x-go');
-  await page.waitForSelector('.x-alert.ok');
+  await page.waitForSelector('#pane-o');
   const s = await text(page);
-  assert.match(s, /^Détails de la transaction Aperçu Preuve .*Authentique Inscrite au registre Amvora et inchangée depuis\. Empreinte de la transaction : [0-9a-f]{64} État : Confirmée Bloc : \d.*Type : Envoi/);
+  assert.equal(await page.locator('.x-alert').count(), 0, 'une transaction normale n’a pas de bandeau');
+  assert.ok(!/Authentique|inchangée/.test(s), s);
+  assert.match(s, /^Détails de la transaction Aperçu Preuve .*Empreinte de la transaction : [0-9a-f]{64} État : Confirmée Bloc : \d+.*Type : Envoi/);
   assert.match(s, /Les montants et les comptes restent privés/);
   assert.ok(!PRIVATE.test(s), 'rien de privé : ' + s);
   await page.click('#tab-p');
@@ -99,7 +101,7 @@ test('visiteur : empreinte inconnue « Introuvable » ; une référence ou un co
   assert.match(await ask(OWNER), /connectez-vous avec le compte concerné/);
   assert.deepEqual(await page.locator('.x-hero select[name=what] option').allTextContents(), ['Tous les filtres', 'Transactions', 'Blocs']);
   assert.match(await ask(send.digest, 'block'), /Rien ne correspond/, 'une transaction n’est pas un bloc');
-  await page.selectOption('.x-hero select[name=what]', 'tx'); await page.click('.x-hero .x-go'); await page.waitForSelector('.x-alert.ok');
+  await page.selectOption('.x-hero select[name=what]', 'tx'); await page.click('.x-hero .x-go'); await page.waitForSelector('#pane-o');
   await go(page, '#/tx/' + 'a'.repeat(64));
   assert.match(await text(page), /^Introuvable Ceci n’est pas dans le registre Amvora.*elle doit commencer par 127\.0\.0\.1/);
   await go(page, '#/tx/%E0%A4%A'); assert.match(await text(page), /^Introuvable/, 'un lien abîmé ne casse rien');
@@ -159,18 +161,18 @@ test('propriétaire, transactions : filtres dans l’adresse, pages, retour à l
   assert.match(await text(page, '#feed tbody tr'), /^TXN\d+ En cours/, 'pas encore d’empreinte : la référence et l’état');
   assert.equal(await page.evaluate(() => document.activeElement.dataset.f), 'statePENDING', 'le clavier reste sur le filtre');
   await page.click('[data-f=state]'); await total(W.txs.length);
-  await page.selectOption('[data-act=type]', 'bill'); await total(n(x => x.type === 'bill'));
+  await page.selectOption('[data-act=type]', 'swap'); await total(n(x => x.type === 'swap'));
   await go(page, '#/transactions?account=' + MEMBER); await total(n(x => has(x, MEMBER)));
   assert.match(await text(page, '.x-pill'), new RegExp(MEMBER));
   assert.match(await text(page, '#feed'), /Envoyé|Reçu/i);
   await page.click('.x-clear'); await total(W.txs.length);
-  await go(page, '#/transactions?type=bonus&state=REJECTED');
+  await go(page, '#/transactions?type=other&state=REJECTED');
   assert.match(await text(page, '#feed'), /Aucune transaction ne correspond à ces filtres/);
   await go(page, '#/tx/' + waiting.reference);
-  assert.match(await text(page), /En cours Elle sera inscrite au registre dès sa confirmation.*Bloc : Pas encore inscrite/);
+  assert.match(await text(page), /État : En cours.*Bloc : Pas encore inscrite/);
   assert.equal(await page.locator('.x-proof, [role=tab], .x-tools').count(), 0, 'pas de lien de preuve sans preuve');
-  await go(page, '#/tx/' + refused.reference); assert.match(await text(page), /Refusée Cette transaction a été refusée/);
-  await go(page, '#/tx/' + refunded.digest); await page.click('#tab-p'); assert.match(await text(page), /a ensuite été remboursée.*Son historique dans le registre Confirmée Bloc \d.*Remboursée Bloc \d/);
+  await go(page, '#/tx/' + refused.reference); assert.match(await text(page), /État : Refusée/);
+  await go(page, '#/tx/' + refunded.digest); await page.click('#tab-p'); assert.match(await text(page), /Son historique dans le registre Confirmée Bloc \d.*Remboursée Bloc \d/);
   noLogs(logs); await ctx.close();
 });
 
@@ -208,18 +210,31 @@ test('comptes : avoirs en dollars, tris, page d’un compte dont les sommes se v
   await go(page, '#/address/' + MEMBER.toLowerCase()); await h1(page, 'Compte ' + MEMBER);
   const mine = W.txs.filter(x => has(x, MEMBER)), way = d => mine.filter(x => x[d].code === MEMBER), sum = d => way(d).filter(x => x.state === 'CONFIRMED').reduce((a, x) => a + (x.usd || 0), 0), whole = v => v >= 1000 ? dollars(v, 0) : dollars(v);
   await has$(page, '.x-cols3', `Reçu ${whole(sum('to'))} (${way('to').length} transactions)`); await has$(page, '.x-cols3', `Envoyé ${whole(sum('from'))} (${way('from').length} transactions)`);
-  assert.match(await text(page, '.x-cols3'), /Composition USDT .*Solde en compte/i); assert.equal(await text(page, '#total'), mine.length + ' transactions trouvées');
+  assert.match(await text(page, '.x-cols3'), /Composition USDC USDT/i); assert.equal(await text(page, '#total'), mine.length + ' transactions trouvées');
   /* dans la liste d'un compte, chaque ligne dit le sens, et le compte lui-même n'est pas un lien */
   const ways = await page.locator('#feed tbody tr').evaluateAll((l, me) => l.map(r => [r.querySelector('.x-way').classList.contains('out') ? 'c-fr' : 'c-to', me].concat([...r.querySelectorAll('.own')].map(e => e.closest('td').className))), MEMBER);
   assert.ok(ways.length === 25 && ways.every(w => w[0] === w[2])); assert.equal(await page.locator(`#feed a[href="#/address/${MEMBER}"]`).count(), 0);
   await page.click('#tab-h'); assert.match(await text(page, '#pane-h'), /^Avoirs .*\$/);
   /* un avoir estimé au cours public se marque « ≈ », et le total qui le contient aussi ; la barre vaut la part écrite à côté */
-  await go(page, '#/address/' + OWNER); await page.click('#tab-h'); assert.match(await text(page, '#pane-h'), /ETH .*≈ [\d ]+,\d\d \$/); assert.match(await text(page, '.x-cols3'), /^Aperçu Avoirs ≈ [\d ]+ \$/i, 'le total contient une estimation');
+  await go(page, '#/address/' + OWNER); await page.click('#tab-h'); assert.match(await text(page, '#pane-h'), /ETH .*≈ [\d ]+,\d\d \$/); assert.match(await text(page, '.x-cols3'), /^Aperçu Avoirs ≈ [\d ]+(,\d\d)? \$/i, 'le total contient une estimation');
   const bars = await page.locator('#pane-h .x-rank li').evaluateAll(l => l.map(e => [parseInt(e.querySelector('small').textContent), Math.round(e.querySelector('.r-b i').getBoundingClientRect().width / e.querySelector('.r-b').getBoundingClientRect().width * 100), Math.round(e.querySelector('.r-n>span').getBoundingClientRect().left)]));
   assert.ok(bars.length === 2 && bars.every(b => Math.abs(b[0] - b[1]) <= 1), 'barre = part : ' + JSON.stringify(bars)); assert.equal(bars[0][2], bars[1][2], 'les noms sont alignés');
   await go(page, '#/address/' + MEMBER);
   await page.click('#tab-n'); await page.waitForSelector('#acts .line'); assert.match(await text(page, '#pane-n'), /Avec qui il échange/);
   await go(page, '#/address/DEM-PERSONNE'); assert.match(await text(page), /^Compte introuvable/);
+  noLogs(logs); await ctx.close();
+});
+
+test('protection : politique stricte propre à Tartaros, envoyée par le serveur, et la page marche sous elle', async () => {
+  const rule = CSP(), part = name => (rule.split(';').map(x => x.trim()).find(x => x.startsWith(name + ' ')) || '').slice(name.length + 1);
+  assert.equal(part('default-src'), "'none'"); assert.match(part('script-src'), /^'self' 'sha256-[A-Za-z0-9+/=]{44}'$/, 'aucun script en ligne libre, aucun site extérieur');
+  assert.equal(part('connect-src'), "'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision");
+  assert.equal(part('frame-ancestors'), "'none'"); assert.equal(part('base-uri'), "'none'"); assert.equal(part('object-src'), "'none'");
+  const sent = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').split('\n\n').filter(b => b.startsWith('/tartaros'));
+  assert.ok(sent.length === 1 && sent.every(b => b.includes('! Content-Security-Policy') && b.includes(rule)), 'le Worker remplace la politique générale au lieu de la doubler');
+  const { page, ctx, logs } = await open({ signed: true, query: '?lang=fr&theme=dark' });
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark', 'le petit script du thème a le droit de tourner');
+  for (const h of ['#/transactions', '#/tx/' + send.digest, '#/blocks', '#/accounts', '#/stats?days=0', '#/verify']) await go(page, h);
   noLogs(logs); await ctx.close();
 });
 
@@ -321,7 +336,7 @@ test('membre : ses transactions et son compte seulement ; la transaction d’un 
   await go(page, '#/tx/' + own.digest); assert.match(await text(page), new RegExp('Référence : ' + own.reference));
   assert.equal(await page.locator(`#pane-o a[href^="#/address/"]:not([href="#/address/${MEMBER}"])`).count(), 0, 'le compte de l’autre n’est pas un lien');
   await go(page, '#/tx/' + send.digest);
-  const o = await text(page); assert.match(o, /Authentique.*Les montants et les comptes restent privés/); assert.ok(!PRIVATE.test(o), o);
+  const o = await text(page); assert.match(o, /État : Confirmée.*Les montants et les comptes restent privés/); assert.ok(!PRIVATE.test(o), o);
   await go(page, '#/address/' + OWNER); assert.match(await text(page), /^Compte introuvable/);
   await go(page, '#/accounts'); await h1(page, 'Compte ' + MEMBER + ' Vous'); assert.equal(await page.title(), 'Compte ' + MEMBER + ' | Tartaros');
   await go(page, '#/stats'); assert.match(await text(page), /^Vos statistiques/);
@@ -351,7 +366,7 @@ test('anomalie : dite par le serveur ou trouvée par le navigateur, jamais « Au
 
 test('la preuve du propriétaire est recalculée dans son navigateur', async () => {
   const { page, ctx, logs } = await open({ signed: true, hash: '#/tx/' + send.digest });
-  await page.waitForSelector('.x-alert.ok');
+  await page.waitForSelector('#pane-o');
   const s = await text(page); assert.match(s, /Place dans le bloc : \d+ sur \d+/); assert.match(s, /Un visiteur qui ouvre ce lien ne voit ni le montant, ni les comptes, ni la référence/);
   await page.click('#tab-p'); assert.equal((await text(page, '.x-proof')).match(/Recalculée dans votre navigateur : identique\./g).length, 2);
   await page.click('.x-proof a >> nth=0'); await h1(page, 'Bloc #' + send.block);
@@ -422,7 +437,7 @@ test('ce que voit un visiteur quand le propriétaire ouvre la liste, puis les mo
   for (const h of ['#/transactions', '#/blocks', '#/block/3', '#/stats', '#/tx/' + send.digest]) { await go(a.page, h); s = await all(a.page); assert.ok(!PRIVATE.test(s), h + ' : ' + s.slice(0, 400)); }
   await go(a.page, '#/transactions'); await a.page.waitForSelector('#feed tbody tr'); assert.equal(await a.page.locator('[data-f]').count(), 0, 'pas de filtre que le serveur n’a pas pour lui'); assert.equal(await text(a.page, '#total'), 'Dernières transactions : 50');
   await go(a.page, '#/accounts'); assert.match(await text(a.page), /^Connectez-vous/); noLogs(a.logs); await a.ctx.close();
-  const b = await open({ pays: true, hash: '#/tx/' + send.digest }); await b.page.waitForSelector('.x-alert.ok');
+  const b = await open({ pays: true, hash: '#/tx/' + send.digest }); await b.page.waitForSelector('#pane-o');
   s = await all(b.page); assert.ok(s.includes('Valeur : ' + dollars(send.usd)), s); assert.ok(!/DEM-|TXN\d/.test(s), s); assert.match(s, /Les comptes restent privés/);
   await go(b.page, '#/transactions'); assert.match(await text(b.page), /^Connectez-vous/, 'montrer les montants n’ouvre pas la liste');
   noLogs(b.logs); await b.ctx.close();

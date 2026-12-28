@@ -280,6 +280,7 @@ function hours(id, st) {
 }
 const heatKey = () => `<p class="x-key">${t('s.less')}<i class="h0"></i><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i>${t('s.moreh')}</p>`;
 const pairOf = (n, money) => `${Number(money) ? `<small>${ltr(esc(usd(money, true)))}</small>` : ''}<b>${int(n)}</b>`;
+const COIN_TYPES = ['send', 'withdraw', 'deposit', 'swap', 'buy', 'sell', 'vault', 'other'];   /* la crypto seulement */
 const typesHtml = st => st.types.length ? D.rank(st.types.map(x => ({ name: typeName(x.type), icon: icon('t-' + x.type), v: Number(x.n), usd: x.usd, href: canDrill() ? href('transactions', { type: x.type }) : '' })), x => pairOf(x.v, x.usd)) : empty(t('s.none'));
 const who = id => /^(network|outside|key)$/.test(id) ? t('who.' + id) : id;
 function graph(st) {
@@ -352,7 +353,7 @@ const VIEWS = {
     view.innerHTML = page(heading(t(q.state === 'PENDING' ? 'nav.pending' : 'nav.tx')) +
       (week ? tiles([tile(in7('s.ops'), counter('w1', week.total.n) + trend(week.total.n, week.prev && week.prev.n)), st.pending != null ? tile(t('n.pending'), counter('w2', st.pending)) : '', week.money ? tile(in7('s.vol'), counter('w3', week.total.usd, true) + trend(week.total.usd, week.prev && week.prev.usd)) : '', mean(week) ? tile(in7('s.avg'), counter('w4', mean(week), true)) : '']) : '') +
       (visitor ? '' : `<div class="x-bar2"><div class="x-tabs" role="group" aria-label="${esc(t('th.state'))}">${['', 'PENDING', 'CONFIRMED', 'REJECTED', 'REFUNDED'].map(s => `<a data-f="state${s}" href="${href('transactions', Object.assign({}, q, { state: s }))}"${q.state === s ? ' aria-current="true"' : ''}>${t(s ? 'f.' + s : 'f.all')}</a>`).join('')}</div>` +
-        `<div class="x-tools">${pills.join('')}${pills.length || q.state || q.type ? `<a class="x-clear" href="#/transactions">${t('f.clear')}</a>` : ''}<select data-act="type" data-f="type" aria-label="${esc(t('f.type'))}"><option value="">${t('f.types')}</option>${Object.keys(TEXT).filter(k => k.startsWith('ty.')).map(k => `<option value="${k.slice(3)}"${q.type === k.slice(3) ? ' selected' : ''}>${t(k)}</option>`).join('')}</select></div></div>`) + listCard(liveTag()));
+        `<div class="x-tools">${pills.join('')}${pills.length || q.state || q.type ? `<a class="x-clear" href="#/transactions">${t('f.clear')}</a>` : ''}<select data-act="type" data-f="type" aria-label="${esc(t('f.type'))}"><option value="">${t('f.types')}</option>${COIN_TYPES.map(k => 'ty.' + k).map(k => `<option value="${k.slice(3)}"${q.type === k.slice(3) ? ' selected' : ''}>${t(k)}</option>`).join('')}</select></div></div>`) + listCard(liveTag()));
     S.q = q; S.total = null;
     await startFeed(seq, feed, st.role === 'member' ? st.code : (q.account || '').toUpperCase());
   },
@@ -365,9 +366,8 @@ const VIEWS = {
     }
     const hist = x.history || [], last = hist[hist.length - 1], n = last ? Number(last.height) : 0, open = canList(st), local = x.check ? await recompute(x.check) : null; if (gone(seq)) return;
     const broken = hist.some(e => !e.intact || !sound(e)) || !!(local && !(local.tx && local.block)), pv = x.private || {}, val = x.value ? Object.assign({ at: x.at }, x.value) : null;
-    const said = broken ? ['bad', 'v.bad.h', 'v.bad.p'] : x.sealed ? ['ok', 'v.ok.h', x.state === 'REFUNDED' ? 'v.refunded.p' : 'v.ok.p'] : x.state === 'REJECTED' ? ['bad', 'v.refused.h', 'v.refused.p'] : x.state === 'PENDING' ? ['wait', 'v.wait.h', 'v.wait.p'] : ['wait', 'v.sealing.h', 'v.sealing.p'];
     const url = last && x.sealed ? proofUrl(last.digest) : '', tool = (act, i, k, more = '') => `<button type="button" class="x-btn2 sm" data-act="${act}" data-v="${esc(url)}"${more}>${icon(i)}${t(k)}</button>`, at = e => open ? blockHref(e.height) : '#/hash/' + esc(e.hash);
-    const fees = val && (Number(val.fee) > 0 || val.fee_asset), deep = x.depth == null ? '' : `<span class="x-tag">${Number(x.depth) ? t('depth.n', { n: Number(x.depth) }) : t('depth.0')}</span>`;
+    const fees = val && (Number(val.fee) > 0 || val.fee_asset), deep = x.depth == null ? '' : `<span class="x-tag">${t('depth.n', { n: Number(x.depth) + 1 })}</span>`;
     const over = `<section class="x-card">${rows([last ? ['i.hash', t('d.hash'), `<span class="x-hash">${esc(last.digest)}</span>${copyBtn(last.digest)}`] : null, ['i.state', t('d.state'), badge(x.state)],
       ['i.block', t('d.block'), last ? `<a href="${at(last)}" aria-label="${esc(t('blockN', { n }))}">${n}</a>${deep}` : `<span class="x-soft">${t('unsealed')}</span>`], ['i.date', t('d.date'), fullTime(x.at)], ['i.type', t('d.type'), typeTag(x.type)]])}` +
       (pv.from || pv.to ? rows([pv.from ? ['i.from', t('d.from'), party(pv.from)] : null, pv.to ? ['i.to', t('d.to'), party(pv.to)] : null]) : '') + (val ? rows([['i.value', t('d.value'), value(val)], fees ? ['i.fee', t('d.fee'), fee(val)] : null]) : '') +
@@ -375,7 +375,7 @@ const VIEWS = {
       (last && !broken ? tipLine('bulb', t('means.p')) : '') + (x.private ? (st.role === 'owner' && x.sealed ? tipLine('eye', `${t(st.public_amounts ? 'tx.vis1' : 'tx.vis0')} <a href="#/account">${t('tx.vis')}</a>`) : '') : tipLine('eye', t(val ? 'tx.privacc' : 'tx.private')));
     const proof = last ? card(t('proof.h'), proofHtml(last, local, open), { flush: true }) + (hist.length > 1 ? card(t('history.h'), `<ul class="x-hist">${hist.map(e => `<li>${badge(e.state)}<a href="${at(e)}">${t('blockN', { n: Number(e.height) })}</a>${timeTag(e.at)}</li>`).join('')}</ul>`, { flush: true }) : '') : '';
     view.innerHTML = page(heading(t('d.title')) + (last ? `<div class="x-bar2">${tabs([['o', t('tab.over')], ['p', t('tab.proof')]], t('d.title'))}${url ? `<div class="x-tools">${tool('copy', 'link', 'copylink')}${navigator.share ? tool('share', 'share', 'share') : ''}${tool('qr', 'qr', 'qr', ' aria-expanded="false"')}</div>` : ''}<div id="qr"></div></div>` : '') +
-      notice(said[0], t(said[1]), t(said[2])) + (last ? pane('o', over, true) + pane('p', proof) : over));
+      (broken ? notice('bad', t('v.bad.h'), t('v.bad.p')) : '') + (last ? pane('o', over, true) + pane('p', proof) : over));
     if (!x.sealed && x.state !== 'REJECTED') poll(seq, async () => { const y = await rpc('explorer_tx', { p_key: key }, true).catch(() => null); if (!gone(seq) && y && (y.sealed || y.state !== x.state)) render(); });
   },
 
@@ -499,19 +499,19 @@ function paintBlocks() {
   const own = S.blocks.some(b => b.n != null), mine = S.blocks.some(b => b.mine != null), pay = S.blocks.some(b => b.usd != null);
   $('#feed').innerHTML = table('blk', [['c-id', t('th.block')], ['c-ag', t('th.age')], ...(own || mine ? [['c-n', t(own ? 'th.n' : 'th.mine')]] : []), ...(own ? [['c-fi', t('th.fill')]] : []), ...(pay ? [['c-va', t('th.value')]] : []), ['c-h', t('th.hash')], ['c-p', t('th.prev')], ['c-st', t('th.state')]], S.blocks.slice(S.page * PER, (S.page + 1) * PER).map(b => { const h = Number(b.height); return '<tr role="row">' +
     td('c-id', `<a class="x-open" href="${blockHref(h)}" aria-label="${esc(t('blockN', { n: h }))}">${h}</a>`) + td('c-ag', timeTag(b.at)) + (own || mine ? td('c-n', !h ? `<span class="x-soft">${t('genesis')}</span>` : own ? `<a href="${blockHref(h, 't')}" aria-label="${esc(count(b.n))}"><span class="wide">${int(b.n)}</span><span class="narrow">${count(b.n)}</span></a>` : `<span class="wide">${int(b.mine)}</span><span class="narrow">${t('mine.n', { n: int(b.mine) })}</span>`) : '') +
-    (own ? td('c-fi', h ? share(b.n) + meter(b.n) : '') : '') + (pay ? td('c-va', b.usd != null && h ? ltr(esc(usd(b.usd))) : '') : '') + td('c-h', `<a href="${blockHref(h)}">${cutHash(b.hash)}</a>`) + td('c-p', h ? `<a href="${blockHref(h - 1)}">${cutHash(b.prev)}</a>` : '') + td('c-st', sealBadge(sound(b))) + '</tr>'; }));
+    (own ? td('c-fi', h ? share(b.size ?? b.n) + meter(b.size ?? b.n) : '') : '') + (pay ? td('c-va', b.usd != null && h ? ltr(esc(usd(b.usd))) : '') : '') + td('c-h', `<a href="${blockHref(h)}">${cutHash(b.hash)}</a>`) + td('c-p', h ? `<a href="${blockHref(h - 1)}">${cutHash(b.prev)}</a>` : '') + td('c-st', sealBadge(sound(b))) + '</tr>'; }));
   paintPager();
 }
 
 async function blockView(seq, args, valid, tab) {
   const [r, st] = await Promise.all([valid ? rpc('explorer_block', args) : { found: false }, status()]); if (gone(seq)) return;
   if (!r.found) { view.innerHTML = miss(t('v.none.h'), t('bl.none')); return; }
-  const n = Number(r.height), items = r.items || [], full = r.n != null && r.items !== null, open = canList(st);
+  const n = Number(r.height), items = r.items || [], full = r.n != null && r.items !== null, open = canList(st), size = Number(r.size ?? r.n), all = r.digests || items.map(x => x.digest);
   /* le propriétaire a toutes les empreintes du bloc : le navigateur refait aussi le calcul */
-  let local = null; if (r.epoch && r.root && full && window.crypto && crypto.subtle) { const top = await sha(items.map(x => x.digest).join('')), h = await sha(['AMVORA', n, r.prev, top, r.n, r.epoch].join('|')); if (gone(seq)) return; local = top === r.root && h === r.hash && items.length === Number(r.n); }
+  let local = null; if (r.epoch && r.root && full && window.crypto && crypto.subtle) { const top = await sha(all.join('')), h = await sha(['AMVORA', n, r.prev, top, size, r.epoch].join('|')); if (gone(seq)) return; local = top === r.root && h === r.hash && all.length === size && items.every(x => all.includes(x.digest)); }
   const ok = sound(r) && local !== false && items.every(x => x.intact !== false), sum = items.reduce((a, x) => a + (Number(x.usd) || 0), 0), step = (h, k, i) => `<a class="x-mini x-flip" href="${blockHref(h)}" aria-label="${esc(t(k))}" title="${esc(t(k))}">${icon(i)}</a>`;
   const over = `<section class="x-card">${rows([['i.height', t('bl.height'), `<span>${n}</span>${open ? `<span class="x-steps">${n > 0 ? step(n - 1, 'bl.before', 'back') : ''}${r.next_ok != null ? step(n + 1, 'bl.after', 'next') : ''}</span>` : ''}`], ['i.check', t('d.state'), sealBadge(ok) + (ok ? `<span class="x-soft">${t(local ? 'here' : 'there')}</span>` : '')], ['i.sealed', t('bl.at'), fullTime(r.at)],
-      r.n != null ? ['i.n', t('th.n'), n ? `${full ? `<button type="button" class="x-plain" data-act="tab" data-v="t">${count(r.n)}</button>` : count(r.n)} <span class="x-tag">${t('fill', { n: int(r.n) })}</span>${meter(r.n)}` : t('genesis')] : null, st.role === 'owner' && items.some(x => x.usd != null) ? ['i.sum', t('bl.sum'), ltr(esc(usd(sum)))] : null, r.depth != null ? ['i.depth', t('bl.depth'), Number(r.depth) ? t('depth.n', { n: Number(r.depth) }) : t('depth.0')] : null])}` +
+      r.n != null ? ['i.n', t('th.n'), n ? `${full ? `<button type="button" class="x-plain" data-act="tab" data-v="t">${count(r.n)}</button>` : count(r.n)} <span class="x-tag">${t('fill', { n: int(size) })}</span>${meter(size)}` : t('genesis')] : null, st.role === 'owner' && items.some(x => x.usd != null) ? ['i.sum', t('bl.sum'), ltr(esc(usd(sum)))] : null, r.depth != null ? ['i.depth', t('bl.depth'), int(Number(r.depth) + 1)] : null])}` +
     rows([['i.bhash', t('bl.hash'), `<span class="x-hash">${esc(r.hash)}</span>${copyBtn(r.hash)}`], n > 0 ? ['i.prev', t('bl.prev'), `<a class="x-hash" href="${open ? blockHref(n - 1) : '#/hash/' + esc(r.prev)}">${esc(r.prev)}</a>`] : null, r.root ? ['i.root', t('bl.root'), `<span class="x-hash">${esc(r.root)}</span>`] : null]) + '</section>';
   view.innerHTML = page(heading(`${t('th.block')} <span class="x-soft">${ltr('#' + n)}</span>`) + (r.items === null ? '' : `<div class="x-bar2">${tabs([['o', t('tab.over')], ['t', `${t(st.role === 'member' ? 'n.mine' : 'nav.tx')} <small>(${int(items.length)})</small>`]], t('blockN', { n }))}</div>`) + (ok ? '' : notice('bad', t('bl.bad.h', { n }), t('v.bad.p'))) +
     (r.items === null ? over + (st.role === 'visitor' ? tipLine('eye', `${t('bl.signin')} <a href="#/account">${t('signin')}</a>`) : '') : pane('o', over, true) + pane('t', `<section class="x-card">${items.length ? opsTable(items, { inBlock: true, self: st.role === 'member' ? st.code : '' }) : empty(t(st.role === 'member' ? 'bl.nomine' : 'empty'))}</section>`)));

@@ -1,4 +1,4 @@
-# REPRISE — à lire en premier (28/12/2026, version 20.1.1.87)
+# REPRISE — à lire en premier (28/12/2026, version 20.1.1.88)
 
 Pour un autre compte ou une nouvelle session. Cette section remplace l'état décrit plus bas (historique du 25/11).
 
@@ -7,7 +7,7 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 1. Connecter GitHub (dépôt `yor-wallet/y`) et Supabase (projet `gebjmguoauvutiqvoswl`) au compte.
 2. Partir de la branche `claude/blissful-goldberg-426zi7`.
 3. Lire `CLAUDE.md` puis `.claude/skills/om-wallet/SKILL.md` : les règles du propriétaire sont là.
-4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.87`). Second site, Tartaros : `/tartaros/`.
+4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.88`). Second site, Tartaros : `/tartaros/`.
 
 ## Fait récemment
 
@@ -23,6 +23,8 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 - 20.1.1.87 : **Tartaros dans la mise en page de BscScan**, à sa demande (il a refusé le style de 20.1.1.86 : sceau, chaîne en relief,
   fond marin, démonstration). Même serveur, aucune migration. Les deux interrupteurs de « Mon accès » (liste publique, montants
   publics) sont fermés : au propriétaire de les ouvrir. Pas essayé sur un vrai téléphone ni avec un vrai compte connecté.
+- 20.1.1.88 : Tartaros = crypto seulement, sans bandeau « Authentique », politique de sécurité stricte ; migration `explorer_coins` en ligne.
+  Demandé comme question, pas encore construit : des clés API (lecture seule) pour Tartaros.
 - WeInc (connecteur « Copy Any Design ») : brouillon « Tartaros » (`0674dad8…`), page de présentation non publiée dont tous les
   boutons ouvrent le vrai site. L'outil ne sait ni supprimer ni dépublier : « À supprimer » (`1125817a…`, essai abandonné) et
   « OM Wallet » (`9fdbf392…`, publié) se retirent dans le compte WeInc du propriétaire. Seul un site né d'un lien accepte une page
