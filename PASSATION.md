@@ -1,4 +1,4 @@
-# REPRISE — à lire en premier (28/12/2026, en ligne : 20.1.1.85 ; prête : 20.1.1.86)
+# REPRISE — à lire en premier (28/12/2026, version 20.1.1.86)
 
 Pour un autre compte ou une nouvelle session. Cette section remplace l'état décrit plus bas (historique du 25/11).
 
@@ -7,7 +7,7 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 1. Connecter GitHub (dépôt `yor-wallet/y`) et Supabase (projet `gebjmguoauvutiqvoswl`) au compte.
 2. Partir de la branche `claude/blissful-goldberg-426zi7`.
 3. Lire `CLAUDE.md` puis `.claude/skills/om-wallet/SKILL.md` : les règles du propriétaire sont là.
-4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.85`). Second site, Tartaros : `/tartaros/`.
+4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.86`). Second site, Tartaros : `/tartaros/`.
 
 ## Fait récemment
 
@@ -18,8 +18,8 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
   barre principale Accueil · Wallet · Télécom · Historique · Profil ; `mfa_ok()` ajouté à `amvora_export` / `amvora_verify`.
 - 20.1.1.84 et 85 : **second site, Tartaros** (`tartaros/`, nom choisi par le propriétaire ; voir `CLAUDE.md`) ; migrations
   `explorer` et `explorer_mfa` en ligne ; essai `tests/ux/tartaros.test.mjs`.
-- 20.1.1.86 (**pas encore en ligne**, voir plus bas) : **Tartaros refait** sur le modèle de BscScan (tout est lien, dollars seulement, sceau, chaîne en relief, graphiques,
-  pages des comptes) ; migration `explorer_scan` à appliquer ; faux serveur `tests/ux/tartaros-fake.mjs`. Les deux interrupteurs de
+- 20.1.1.86 : **Tartaros refait** sur le modèle de BscScan (tout est lien, dollars seulement, sceau, chaîne en relief, graphiques,
+  pages des comptes) ; migration `explorer_scan` en ligne (acceptée par le propriétaire) ; faux serveur `tests/ux/tartaros-fake.mjs`. Les deux interrupteurs de
   « Mon accès » (liste publique, montants publics) sont fermés : au propriétaire de les ouvrir. Pas essayé sur un vrai téléphone
   ni avec un vrai compte connecté.
 
@@ -34,19 +34,6 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
   vérification créés à la demande : brouillons **non appliqués, non déployés** : `supabase/migrations/20261228_verify_links.sql`
   (+ rollback), `supabase/functions/validation-notify/`, essai `tests/ux/validation-lib.test.mjs`. WhatsApp demande un
   compte expéditeur professionnel et un modèle approuvé ; le SMS est possible. Ne reprendre qu'à sa demande.
-
-## Prêt, pas encore en ligne : Tartaros 20.1.1.86 (28/12/2026)
-
-- Tout est commité sur `claude/intelligent-keller-lrjxah` (branche qui ne publie pas) ; `claude/blissful-goldberg-426zi7` garde
-  20.1.1.85. Migration relue et essayée sur une base PostgreSQL locale, données inventées : droits du visiteur, du membre et du
-  propriétaire, sommes, empreintes, retour arrière à l'identique, 36 écrans avec le vrai SQL.
-- `supabase/migrations/20261228_explorer_scan.sql` n'est **pas appliquée** : la question de confirmation de Supabase est restée deux
-  fois sans réponse. Ne pas la contourner (ni par `execute_sql`, ni en découpant le fichier). Deux voies : le propriétaire accepte
-  la question (`apply_migration`, nom `explorer_scan`, environ 3 minutes pour répondre), ou il lance lui-même le fichier dans
-  l'éditeur SQL de Supabase.
-- Ensuite, dans cet ordre et sans attendre : vérifier que `explorer_stats` existe, retirer cette section, pousser sur
-  `claude/blissful-goldberg-426zi7`, contrôler en ligne. Ne jamais publier le nouveau `tartaros/` sans la migration : les pages
-  connectées tomberaient en panne.
 
 ## En attente du propriétaire
 
