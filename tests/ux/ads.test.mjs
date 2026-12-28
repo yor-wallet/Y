@@ -17,7 +17,7 @@ const opens = async (p, screen) => {
   await ok('personne ordinaire : chaque annonce de l’accueil, de Crypto et des Marchés ouvre son écran', async () => { for (const s of ['home', 'crypto', 'markets']) await opens(page, s); });
   await ok('jamais d’écran réservé à l’administrateur', async () => { for (const s of ['home', 'crypto', 'markets']) { await go(page, s, 300); assert.equal(await page.locator('#' + s + ' :is([data-ad-go="topup"],[data-ad-go="admin-bills"])').count(), 0); } });
   await ok('le cours du Bitcoin est celui du marché ; sans cours, il n’est pas annoncé', async () => {
-    await go(page, 'crypto'); const r = await page.evaluate(() => [document.querySelector('.ad [data-omx-v="BTC"]').textContent, omxUsd(OMXMarket.get('BTC').price)]); assert.equal(r[0], r[1]);
+    await go(page, 'crypto'); const r = await page.evaluate(() => [document.querySelector('.ad [data-ad-v]').textContent, omxUsd(OMXMarket.get('BTC').price)]); assert.equal(r[0], r[1]);
     const none = await page.evaluate(() => { const g = OMXMarket.get; OMXMarket.get = () => null; const h = Ads.banner('crypto'); OMXMarket.get = g; return h; }); assert.ok(none && !none.includes('asset:BTC'));
   });
   await ok('le compteur suit la bannière ; elle garde sa place quand l’écran se redessine', async () => {

@@ -12,7 +12,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const neutralY = page => page.evaluate(() => {
   const NO = 'input,textarea,select,[contenteditable],canvas,svg.omx-chart,.omx-ch,[data-noswipe],.omx-sheet,#bottom-nav';
   const sx = el => { for (; el && el !== document.body; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 2) { const o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } return false; };
-  for (const y of [620, 660, 580, 540, 700, 420, 460, 500, 340]){ const el = document.elementFromPoint(200, y); if (el && !el.closest(NO) && !sx(el)) return y; }
+  for (const y of [620, 660, 580, 540, 700, 420, 460, 500, 340, 300, 250, 120]){ const el = document.elementFromPoint(200, y); if (el && !el.closest(NO) && !sx(el)) return y; }
   return 620;
 });
 async function swipe(page, cdp, x0, x1, y0, y1){

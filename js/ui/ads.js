@@ -49,7 +49,7 @@ const Ads = (() => {
   const btc = () => { const k = OMXMarket.get('BTC'); return k && k.price > 0 ? k : null; };
   /* le Bitcoin n'est annoncé que si son vrai cours est là */
   const usable = l => l.filter(k => k !== 'live' || btc());
-  const price = () => { const k = btc(), p = k.pct; return '<span class="ltr" dir="ltr"><span data-omx-v="BTC">' + E(omxUsd(k.price)) + '</span>' + (p == null ? '' : ' <span data-omx-p="BTC">' + E(omxPct(p)) + '</span>') + '</span>'; };
+  const price = () => { const k = btc(), p = k.pct; return '<span class="ltr" dir="ltr"><span data-ad-v>' + E(omxUsd(k.price)) + '</span>' + (p == null ? '' : ' <span data-ad-p>' + E(omxPct(p)) + '</span>') + '</span>'; };
   const sub = k => k === 'live' ? price() : E(tf('ad.' + k + 'D', { n: OMX_ASSETS.length }));
   const hidden = place => { try { return Date.now() - Number(localStorage.getItem(KEY + place) || 0) < DAY; } catch (e) { return false; } };
   const CLOSE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -110,6 +110,8 @@ const Ads = (() => {
     if (c.hasAttribute('data-ad-x')) { const s = c.closest('.ad'); try { localStorage.setItem(KEY + s.dataset.ad, String(Date.now())); } catch (x) {} stop(); s.remove(); return; }
     open(c.dataset.adGo);
   });
+  /* le cours suit le marché (écrit seulement s'il change), sans l'animation des chiffres : elle est réservée aux montants de la personne */
+  OMXMarket.on(() => { const k = btc(); if (!k) return; const set = (q, x) => document.querySelectorAll(q).forEach(e => { if (e.textContent !== x) e.textContent = x; }); set('[data-ad-v]', omxUsd(k.price)); set('[data-ad-p]', omxPct(k.pct)); });
   function open(go) {
     if (go.startsWith('asset:')) { OMX.state.cur = go.slice(6); OMX.state.period = '1D'; R.go('asset'); return; }
     if (go === 'settings#sec') { R.go('settings'); requestAnimationFrame(() => requestAnimationFrame(() => { const a = document.getElementById('set-a-sec'); if (a) a.scrollIntoView({ block: 'start' }); })); return; }

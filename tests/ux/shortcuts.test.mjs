@@ -13,7 +13,7 @@ const ROUTES = { transfer: 'admin-transfer', bills: 'admin-bills', credit: 'topu
 const open = o => openApp(browser, url, Object.assign({ lang: 'fr', settle: 900, width: 390, height: 844, theme: 'light', admin: true }, o));
 /* éléments visibles d'un écran qui dépassent de la largeur du téléphone */
 const over = (page, sel, shadow) => page.evaluate(([s, sh]) => { const root = sh ? document.querySelector('#rcx').shadowRoot.querySelector(s) : document.querySelector(s), W = innerWidth;
-  return [...root.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && !e.closest('.rb,.ah-wm,[aria-hidden="true"]') && (r.left < -1 || r.right > W + 1); }).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().right)).slice(0, 4); }, [sel, shadow]);
+  return [...root.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && !e.closest('.rb,.ah-wm,.ad-tr,[aria-hidden="true"]') && (r.left < -1 || r.right > W + 1); }).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().right)).slice(0, 4); }, [sel, shadow]);
 
 await ok('accueil : huit raccourcis, chacun ouvre son écran', async () => {
   const { ctx, page, logs } = await open();

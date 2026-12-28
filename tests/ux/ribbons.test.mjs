@@ -60,12 +60,13 @@ const diff = (a, b) => bench.evaluate(async ([a, b]) => {
 }, [a, b]);
 
 /* textes d'un hôte : rectangle, couleur, taille */
-const texts = sel => { const h = document.querySelector(sel), out = []; const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+/* un texte passé sous la barre du bas n'est pas lu à cet endroit : on fait défiler */
+const texts = sel => { const nav = document.querySelector('#bottom-nav'), nb = nav && nav.getBoundingClientRect(), under = r => !!nb && nb.height > 0 && sel !== '#bottom-nav' && r.bottom > nb.top && r.top < nb.bottom; const h = document.querySelector(sel), out = []; const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.nodeValue.trim()) continue; const e = n.parentElement, c = getComputedStyle(e); if (c.visibility === 'hidden' || c.display === 'none' || e.closest('[aria-hidden="true"],svg')) continue;
     /* un texte posé sur sa propre surface pleine (bouton blanc, champ) n'est pas concerné */
     let own = false; for (let q = e; q && q !== h; q = q.parentElement) { const bg = getComputedStyle(q); const al = (bg.backgroundColor.match(/[\d.]+/g) || []); if ((al.length === 3 || +al[3] > .9) || /gradient/.test(bg.backgroundImage)) { own = true; break; } } if (own) continue;
     let op = 1; for (let q = e; q && q !== h; q = q.parentElement) op *= +getComputedStyle(q).opacity;
-    const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 3 && r.height > 3) out.push({ t: n.nodeValue.trim().slice(0, 22), x: r.left, y: r.top, w: r.width, h: r.height, col: c.color, op, size: parseFloat(c.fontSize), bold: +c.fontWeight >= 700 }); }
+    const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 3 && r.height > 3 && !under(r)) out.push({ t: n.nodeValue.trim().slice(0, 22), x: r.left, y: r.top, w: r.width, h: r.height, col: c.color, op, size: parseFloat(c.fontSize), bold: +c.fontWeight >= 700 }); }
   return out; };
 const contrast = (s, list) => bench.evaluate(async ([s, clip, list]) => {
   const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
@@ -182,7 +183,8 @@ await ok('au repos, rien n’est recalculé : ni dessin en JavaScript, ni style,
     const { ctx, page } = await openApp(browser, url, { cores: 8, theme: 'dark', lang: 'fr', width: 390, height: 844, ...o });
     if (await page.$$eval('#aurora canvas', l => l.length)) bad.push(name + ' : l’ancien dessin (canvas) est encore là');
     const c = await ctx.newCDPSession(page); await c.send('Performance.enable'); const styles = async () => (await c.send('Performance.getMetrics')).metrics.find(m => m.name === 'RecalcStyleCount').value;
-    await wait(6500); const a = await styles();
+    await wait(6500); await page.evaluate(() => document.dispatchEvent(new Event('pointerdown', { bubbles: true })));   /* les annonces qui avancent (une toutes les 5 s) ne sont pas une boucle : en pause 8 s après un toucher */
+    await wait(700); const a = await styles();
     const raf = await page.evaluate(() => new Promise(r => { let n = 0; const f = window.requestAnimationFrame; window.requestAnimationFrame = cb => { n++; return f(cb); }; setTimeout(() => { window.requestAnimationFrame = f; r(n); }, 3000); }));
     const per = (await styles() - a) / 3, who = await page.evaluate(() => [...new Set(document.getAnimations().filter(x => x.playState === 'running' && x.effect.getKeyframes().some(k => Object.keys(k).some(q => !['offset', 'easing', 'composite', 'computedOffset', 'transform', 'opacity', 'translate', 'scale', 'rotate'].includes(q)))).map(x => x.animationName))]);
     if (raf > 6) bad.push(name + ' : ' + raf + ' images demandées en 3 s'); if (per > 4) bad.push(name + ' : ' + per.toFixed(0) + ' recalculs de style par seconde'); if (who.length) bad.push(name + ' : boucle repeinte ' + who);

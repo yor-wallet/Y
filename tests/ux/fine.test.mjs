@@ -34,7 +34,7 @@ await Promise.all([combos.slice(0, 2), combos.slice(2)].map(async list => { for 
   const bad = []; const ck = (ok, m) => { if (!ok) bad.push(m); };
   await ev(p, () => { const b = document.querySelector('[data-action="toggle-balance"]'); if (b && /•/.test(document.querySelector('#home').innerText)) b.click(); }); await p.waitForTimeout(600);
   /* accueil */
-  const h = await ev(p, () => { const F = __f, s = [...document.querySelectorAll('#home .om-sec')].map(e => e.getBoundingClientRect()); return { hero: F.box('#home .om-hero'), card: F.box('#home .om-card').b, s: s.map(r => [r.top, r.bottom]) }; });
+  const h = await ev(p, () => { const F = __f, s = [...document.querySelectorAll('#home .om-sec,#home .ad-l')].map(e => e.getBoundingClientRect()); return { hero: F.box('#home .om-hero'), card: F.box('#home .om-card').b, s: s.map(r => [r.top, r.bottom]) }; });
   ck(Math.abs(h.hero.y) <= 1, `bande vide de ${h.hero.y}px au-dessus du bandeau`);
   let prev = h.card; for (const [t, b] of h.s) { ck(t - prev >= 20 && t - prev <= 32, `écart de section ${Math.round(t - prev)}px (20 à 32)`); prev = b; }
   /* zone crypto */

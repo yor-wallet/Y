@@ -39,7 +39,7 @@ html.w-lite .ad .ad-c.ad-c.ad-c{animation:none!important}
 @P body .ad .ad-x i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(3,10,31,.45)}
 
 /* ligne d'annonces */
-@P #home .om-home:not(.ah-home) > .ad-l.ad-l{width:auto;margin:14px 16px 0!important}
+@P #home .om-home:not(.ah-home) > .ad-l.ad-l{width:auto;margin:20px 16px 0!important}
 @P body .ad-l.ad-l{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:44px;height:auto;margin:14px 0 0!important;padding:8px 14px!important;border:1px solid var(--n-line)!important;border-radius:14px!important;background:var(--n-s1)!important;box-shadow:none!important;color:var(--n-t1)!important;text-align:start;overflow:hidden}
 @P body .ad-l .ad-l-i{flex:none;display:grid;color:var(--n-ink)}
 @P body .ad-l .ad-l-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 14px/1.45 var(--om-f,inherit)!important;color:var(--n-t1)!important}
