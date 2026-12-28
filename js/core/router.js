@@ -31,7 +31,7 @@ const R = (() => {
     'spot':'home', 'trade-review':'exchange', 'trade-done':'home',
     'send-internal':'wallet', 'send-internal-review':'send-internal', 'send-internal-done':'wallet',
     'topup':'home', 'topup-done':'home', 'admin-transfer':'home', 'admin-transfer-pick':'admin-transfer', 'admin-transfer-done':'home', 'transfers':'home', 'admin-bills':'home', 'svc':'home', 'vault':'wallet', 'svc-form':'svc',
-    'withdraw':'home', 'withdraw-bank':'withdraw', 'withdraw-crypto':'withdraw', 'withdraw-confirm':'withdraw', 'withdraw-track':'withdraw', 'ext-wallets':'withdraw', 'ext-wallet-add':'ext-wallets', 'amvora-net':'crypto', 'owner-rules':'account', 'verify':'account', 'accounts':'account', 'beneficiaries':'account', 'tx-detail':'history'
+    'withdraw':'home', 'withdraw-bank':'withdraw', 'withdraw-crypto':'withdraw', 'withdraw-confirm':'withdraw', 'withdraw-track':'withdraw', 'ext-wallets':'withdraw', 'ext-wallet-add':'ext-wallets', 'ext-wallet-proof':'ext-wallets', 'amvora-net':'crypto', 'owner-rules':'account', 'verify':'account', 'accounts':'account', 'beneficiaries':'account', 'tx-detail':'history'
   };
   /* 14.0.0 — money transfers are retired from the app (their history and receipts stay readable). An old link, a saved screen or a
      shortcut to a transfer screen lands on the home screen; the server functions are not changed by this. */
@@ -48,7 +48,7 @@ const R = (() => {
     'crypto-send':'crypto','crypto-send-network':'crypto','crypto-send-address':'crypto','crypto-send-amount':'crypto',
     'crypto-review':'crypto','crypto-receive':'crypto','crypto-receive-address':'crypto',
     'crypto-to-bank':'crypto','crypto-to-bank-account':'crypto','crypto-to-bank-amount':'crypto','crypto-bank-review':'crypto',
-    'wallet':'wallet','networks':'networks','asset':'wallet','deposit':'home','exchange':'exchange','spot':'spot','trade-review':'exchange','trade-done':'exchange','withdraw':'home','withdraw-bank':'home','withdraw-crypto':'home','withdraw-confirm':'home','withdraw-track':'home','ext-wallets':'crypto','ext-wallet-add':'crypto','amvora-net':'crypto','owner-rules':'account',
+    'wallet':'wallet','networks':'networks','asset':'wallet','deposit':'home','exchange':'exchange','spot':'spot','trade-review':'exchange','trade-done':'exchange','withdraw':'home','withdraw-bank':'home','withdraw-crypto':'home','withdraw-confirm':'home','withdraw-track':'home','ext-wallets':'crypto','ext-wallet-add':'crypto','ext-wallet-proof':'crypto','amvora-net':'crypto','owner-rules':'account',
     'crypto':'crypto','markets':'markets','topup':'home','topup-done':'home','admin-transfer':'transfers','admin-transfer-pick':'transfers','admin-transfer-done':'transfers','transfers':'transfers','admin-bills':'transfers','svc':'svc','vault':'wallet','svc-form':'svc','receipt':'history','send-internal':'home','send-internal-review':'home','send-internal-done':'home'
   };
   const BAR_KEYS = { settings:'account', notifications:'home', services:'home', spot:'markets', networks:'crypto', wallet:'crypto', exchange:'crypto', markets:'crypto', transfers:'home' };

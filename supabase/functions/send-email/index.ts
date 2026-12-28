@@ -316,6 +316,12 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
   const t = T[lang];
   const type: string = log.email_type;
 
+  if (type === "ADMIN_MESSAGE") {    // 20.1.1.81 : message ponctuel écrit par le propriétaire (pas un modèle), toujours dans la langue donnée au moment de l'envoi
+    const p: Row = log.payload ?? {};
+    const subject = String(p.subject || "").slice(0, 200), title = String(p.title || p.subject || "").slice(0, 200), body = String(p.body || "").slice(0, 4000);
+    if (!subject || !body) return { skip: "admin_message_empty" };
+    return { subject, html: layout(lang, title, body, [], button(t.open)), text: textOf(title, [body]) };
+  }
   if (type === "FUNDS_RECEIVED") {
     // Never before the credit: the transaction must be CONFIRMED, carry its confirmation time, and the ledger must show the recipient's credit.
     const { data: tx } = await sb.from("transactions").select("id, reference, amount, asset, status, confirmed_at, receiver_id, meta").eq("id", log.transaction_id).maybeSingle();

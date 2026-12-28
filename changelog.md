@@ -1,3 +1,9 @@
+# 20.1.1.81 — cold wallets (28/12/2026)
+
+- Portefeuilles externes : bouton « Adresse » (explorateur public de son réseau) et noms Ledger, Trezor, BitBox, Cypherock avec leurs logos.
+- « Prouver » : le wallet signe un texte à usage unique ; le serveur vérifie la signature et affiche « Signature vérifiée » (Bitcoin, Litecoin, Ethereum, BNB Smart Chain, Polygon, TRON, Solana).
+- Le serveur contrôle la somme de contrôle de chaque adresse : une lettre fausse est refusée avant tout envoi.
+
 # 20.1.1.80 — écran « Vérifiez votre e-mail » (28/12/2026)
 
 - Les deux boutons reprennent toute la largeur, la carte retrouve ses marges, l'icône n'est plus jaune.

@@ -120,14 +120,20 @@
 @P body .or-go.or-go{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:start;color:inherit}
 @P body .or-go b{flex:1}
 /* portefeuilles externes */
-@P body .xw .xw-row{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0!important}
+@P body .xw .xw-row{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 0!important}
 @P body .xw .xw-row .omx-rn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* une adresse garde ses chiffres latins, même en arabe : on la compare à celle du portefeuille */
 @P body .xw .xw-a.xw-a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;font-size:13px!important;text-align:start}
 @P[dir="rtl"] body .xw .xw-a.xw-a{text-align:end}
 @P body .xw-v + .xw-b{margin-bottom:12px}
 @P body .xw .xw-st.ok{color:var(--omx-up)!important}
-@P body .xw .xw-act{display:flex;flex-direction:column;gap:6px}
+@P body .xw .xw-act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+@P body .xw .xw-act .xw-b{flex:1 1 auto}
+@P body .xw .xw-ok.xw-ok{display:flex!important;direction:inherit!important;justify-content:flex-start;align-items:center;gap:5px;width:100%;margin:3px 0 0!important;font-weight:600;color:var(--omx-up)!important}
+@P body .xw .xw-head.xw-head{padding:0 0 6px!important}
+@P body .xw #xw-msg{margin:0 0 10px;padding:14px;border-radius:14px;background:rgba(86,110,220,.1);font:500 14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace!important;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+@P body .xw textarea#xw-sig{min-height:96px;height:auto!important;padding:14px!important;resize:none;font:500 15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace!important}
+@P body .xw .xw-act .xw-b.xw-b{padding:0 10px!important}
 @P body .xw-b.xw-b{min-height:44px;text-align:center!important;justify-content:center!important;padding:0 14px!important;border:0!important;border-radius:13px!important;background:rgba(86,110,220,.14)!important;box-shadow:none!important;color:inherit!important;font:600 14px/1 var(--om-f,inherit)!important}
 @P body .xw-b.rm{background:none!important;color:var(--om-text-2)!important}
 @P body .xw .xw-nets{grid-template-columns:repeat(4,minmax(0,1fr))!important}
@@ -144,3 +150,5 @@
 @P body .xw-v.ok{color:var(--omx-up)}
 @P body .xw-v.ko{color:var(--omx-down,#d63a4a);margin-bottom:8px}
 @media (prefers-reduced-motion:reduce){@P body .an-row.go,@P body .an-row.go .an-b.now .an-k,@P body .an-row.scan .an-k{animation:none!important}}
+@P body a.xw-b.xw-b{display:flex;align-items:center;text-decoration:none}
+@P body .xw .xw-p img{border-radius:6px;flex:none}

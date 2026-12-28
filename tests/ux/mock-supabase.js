@@ -424,6 +424,7 @@
       return JSON.parse(JSON.stringify(rules)); },
     /* coffre : FX.ext = true applique la règle (adresse d'un membre, attente) ; sinon toute adresse est acceptée */
     ext_wallet_list: function(){ return xw.filter(function(w){ return w.mine && !w.gone; }).map(function(w){ return Object.assign({}, w); }); },
+    ext_wallet_challenge: function(a){ var w = xw.filter(function(x){ return x.id === a.p_id && !x.gone; })[0]; if (!w) throw { message: 'not_found' }; w.msg = 'Amvora YOR-TEST owns ' + w.address + ' code 0a1b'; return { message: w.msg, until: new Date(Date.now() + 36e5).toISOString() }; },
     ext_wallet_check: function(a){ return xwState(a.p_network, a.p_address); },
     ext_wallet_add: function(a){ if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' }; if (xw.some(function(w){ return w.mine && !w.gone && w.network === a.p_network && w.address === a.p_address; })) throw { message: 'wallet_exists' };
       var w = { id: 'xw' + (xw.length + 1), mine: true, network: a.p_network, address: a.p_address, label: a.p_label, memo: a.p_memo, opens_at: new Date(Date.now() + 24 * HR).toISOString() }; xw.unshift(w); return { ok: true, id: w.id, opens_at: w.opens_at }; },
@@ -541,6 +542,8 @@
         return Promise.resolve({ data: { ok: true, fee: 0, ttl_s: 30, quote: q }, error: null });
       }
       /* 20.1.1.38 — bill-lookup: no provider configured yet, like the real function (503 service_unavailable) -> the screen falls back to the manual amount */
+      if (name === 'wallet-proof'){ (window.__proofLog = window.__proofLog || []).push(o.body); var pw = xw.filter(function(x){ return x.id === o.body.id; })[0];
+        if (o.body.signature !== 'BONNE') return Promise.resolve({ data: { ok: false, error: 'proof_invalid' }, error: null }); pw.proven_at = new Date().toISOString(); return Promise.resolve({ data: { ok: true }, error: null }); }
       if (name === 'bill-lookup') return Promise.resolve({ data: null, error: { message: 'service_unavailable', context: { status: 503, json: function(){ return Promise.resolve({ ok: false, error: 'service_unavailable' }); } } } });
       return Promise.resolve({ data: { ok: true }, error: null }); } },
     channel: function(){ var c = { on: function(){ return c; }, subscribe: function(){ return c; } }; return c; },
