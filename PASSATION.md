@@ -1,4 +1,4 @@
-# REPRISE — à lire en premier (28/12/2026, version 20.1.1.85)
+# REPRISE — à lire en premier (28/12/2026, en ligne : 20.1.1.85 ; prête : 20.1.1.86)
 
 Pour un autre compte ou une nouvelle session. Cette section remplace l'état décrit plus bas (historique du 25/11).
 
@@ -17,7 +17,11 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
   fonction Edge `usb-key`), écrans `usb`, `usb-new`, `usb-load`, `usb-use`, essai `tests/ux/usb-key.test.mjs` ;
   barre principale Accueil · Wallet · Télécom · Historique · Profil ; `mfa_ok()` ajouté à `amvora_export` / `amvora_verify`.
 - 20.1.1.84 et 85 : **second site, Tartaros** (`tartaros/`, nom choisi par le propriétaire ; voir `CLAUDE.md`) ; migrations
-  `explorer` et `explorer_mfa` en ligne ; essai `tests/ux/tartaros.test.mjs`. Pas essayé sur un vrai téléphone ni avec un vrai compte.
+  `explorer` et `explorer_mfa` en ligne ; essai `tests/ux/tartaros.test.mjs`.
+- 20.1.1.86 (**pas encore en ligne**, voir plus bas) : **Tartaros refait** sur le modèle de BscScan (tout est lien, dollars seulement, sceau, chaîne en relief, graphiques,
+  pages des comptes) ; migration `explorer_scan` à appliquer ; faux serveur `tests/ux/tartaros-fake.mjs`. Les deux interrupteurs de
+  « Mon accès » (liste publique, montants publics) sont fermés : au propriétaire de les ouvrir. Pas essayé sur un vrai téléphone
+  ni avec un vrai compte connecté.
 
 ## Pas encore essayé
 
@@ -33,13 +37,16 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 
 ## Prêt, pas encore en ligne : Tartaros 20.1.1.86 (28/12/2026)
 
-- Le site refait est terminé et essayé (24 essais Tartaros et 7 suites de l'application), mais sa migration n'est **pas appliquée** : Supabase
-  a posé une question de confirmation restée sans réponse. Ne pas la contourner (ni par `execute_sql`, ni en découpant le fichier).
-- Tout est dans `supabase/pending/20.1.1.86-tartaros.patch` (dossier non publié). Avec l'accord du propriétaire, dans cet ordre :
-  1. `git apply supabase/pending/20.1.1.86-tartaros.patch`, puis `node tools/build.mjs` ;
-  2. appliquer `supabase/migrations/20261228_explorer_scan.sql` par `apply_migration` (nom `explorer_scan`) : le propriétaire accepte la question ;
-  3. relancer `node tests/ux/tartaros.test.mjs`, supprimer le fichier `.patch` et cette section, commiter, pousser ;
-  4. vérifier en ligne. Ne jamais pousser le nouveau `tartaros/` sans la migration : les pages connectées tomberaient en panne.
+- Tout est commité sur `claude/intelligent-keller-lrjxah` (branche qui ne publie pas) ; `claude/blissful-goldberg-426zi7` garde
+  20.1.1.85. Migration relue et essayée sur une base PostgreSQL locale, données inventées : droits du visiteur, du membre et du
+  propriétaire, sommes, empreintes, retour arrière à l'identique, 36 écrans avec le vrai SQL.
+- `supabase/migrations/20261228_explorer_scan.sql` n'est **pas appliquée** : la question de confirmation de Supabase est restée deux
+  fois sans réponse. Ne pas la contourner (ni par `execute_sql`, ni en découpant le fichier). Deux voies : le propriétaire accepte
+  la question (`apply_migration`, nom `explorer_scan`, environ 3 minutes pour répondre), ou il lance lui-même le fichier dans
+  l'éditeur SQL de Supabase.
+- Ensuite, dans cet ordre et sans attendre : vérifier que `explorer_stats` existe, retirer cette section, pousser sur
+  `claude/blissful-goldberg-426zi7`, contrôler en ligne. Ne jamais publier le nouveau `tartaros/` sans la migration : les pages
+  connectées tomberaient en panne.
 
 ## En attente du propriétaire
 

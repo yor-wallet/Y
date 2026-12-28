@@ -1,3 +1,15 @@
+# 20.1.1.86 — Tartaros refait comme un grand explorateur (28/12/2026)
+
+- **Tout est lien**, sur le modèle de BscScan : une opération ouvre son détail (montant, frais, de, à, bloc, place dans le bloc), un compte ouvre sa page (avoirs, reçu, envoyé, activité, avec qui il échange), un bloc ouvre ses opérations, une case par opération. Les comptes ne paraissent que par leur code.
+- **Dollars seulement**, dans Tartaros seulement (demande du propriétaire) : les rials et les dirhams sont convertis ; une crypto sans valeur enregistrée est chiffrée au cours public de sa minute, avec « ≈ ». L'application garde ses monnaies.
+- **Sceau vert « Authentique »** dessiné à partir de l'empreinte (64 traits, un par caractère), rouge en cas d'anomalie. Pour le propriétaire, l'empreinte de l'opération et celle du bloc sont recalculées dans son navigateur : si le serveur se trompe, l'écran le dit.
+- **La chaîne en relief, animée** : chaque lien porte l'empreinte du bloc précédent, chaque cube se remplit avec ses opérations, le prochain bloc attend en pointillés.
+- **Graphiques** : opérations et volume par jour, volume cumulé, carte du réseau, heures de la semaine, types, tailles, états, comptes les plus actifs, opérations par bloc, activité d'un compte. Bulle au survol, au toucher et au clavier ; un clic ouvre les opérations du jour ; chaque graphique a son tableau.
+- **En direct** : une nouvelle opération arrive toutes les 10 secondes au plus, sans recharger ; une coupure est dite et la dernière lecture reste affichée.
+- **Démonstration** : changer un montant casse la chaîne sous les yeux du visiteur (vrais calculs SHA-256, données de démonstration annoncées comme telles).
+- **Mon accès** : deux interrupteurs séparés, fermés par défaut, réservés au propriétaire : la liste des opérations, et les montants. Même ouverts, un visiteur ne voit jamais un compte ni une référence.
+- Serveur : migration `20261228_explorer_scan.sql` (+ rollback) ; versions précédentes des fonctions gardées dans `function_backups` (`20.1.1.86-before`).
+
 # 20.1.1.85 — le second site s'appelle Tartaros (28/12/2026)
 
 - Nom choisi par le propriétaire : **Tartaros**, l'explorateur du réseau Amvora. Nouvelle adresse : **https://y.amvora.workers.dev/tartaros/** ; l'ancienne (`/explorer/`) redirige, les liens déjà copiés restent valables.
