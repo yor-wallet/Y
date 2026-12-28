@@ -770,6 +770,9 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.82 — sauvegarde du réseau sur clé USB
+- Le propriétaire télécharge le registre Amvora (blocs et opérations) dans un fichier qui se vérifie seul, hors ligne (migration 20261228_amvora_export).
+
 ## 20.1.1.64 — Transfert : saisie, choix du moyen et reçu
 
 - Nom du bénéficiaire : affiché en entier et sur une seule ligne (carte de saisie, écran du montant, écran final, reçu).

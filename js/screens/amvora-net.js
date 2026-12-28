@@ -6,18 +6,21 @@
    Le nombre d'opérations, celles des autres et la vérification complète : le propriétaire seulement (décidé par le serveur).
    ============================================================ */
 Object.assign(TR.fr, {
+  'an.usb':'Sauvegarder sur clé USB','an.f.h':'Dernière empreinte','an.f.bad':'Modifié au bloc {n}','an.f.tip':'Comparez la dernière empreinte avec celle de l’application.',
   'an.t':'Réseau Amvora','an.priv':'Registre privé','an.block':'Bloc {n}','an.sealed':'Scellé {t}','an.now':'à l’instant','an.s':'il y a {n} s','an.m':'il y a {n} min','an.h':'il y a {n} h','an.d':'il y a {n} j',
   'an.mine':'Mes opérations','an.none':'Aucune opération pour le moment','an.fp':'Empreinte','an.prev':'Bloc précédent','an.when':'Scellé le','an.ops':'Opérations','an.blocks':'Blocs','an.bl':'Bloc',
   'an.verify':'Vérifier le réseau','an.ok':'Réseau intact','an.okD':'{b} blocs et {n} opérations vérifiés','an.bad':'Le bloc {n} a été modifié','an.alt':'Opération modifiée : {r}',
   'an.err':'Réseau injoignable pour le moment','an.retry':'Réessayer','an.copied':'Empreinte copiée','an.in':'Scellé au bloc {n}','an.op':'{n} op.','an.net':'Réseau'
 });
 Object.assign(TR.en, {
+  'an.usb':'Save to a USB key','an.f.h':'Last fingerprint','an.f.bad':'Changed at block {n}','an.f.tip':'Compare the last fingerprint with the one in the app.',
   'an.t':'Amvora Network','an.priv':'Private ledger','an.block':'Block {n}','an.sealed':'Sealed {t}','an.now':'just now','an.s':'{n} s ago','an.m':'{n} min ago','an.h':'{n} h ago','an.d':'{n} d ago',
   'an.mine':'My operations','an.none':'No operation yet','an.fp':'Fingerprint','an.prev':'Previous block','an.when':'Sealed on','an.ops':'Operations','an.blocks':'Blocks','an.bl':'Block',
   'an.verify':'Check the network','an.ok':'Network intact','an.okD':'{b} blocks and {n} operations checked','an.bad':'Block {n} was changed','an.alt':'Changed operation: {r}',
   'an.err':'Network unreachable right now','an.retry':'Try again','an.copied':'Fingerprint copied','an.in':'Sealed in block {n}','an.op':'{n} ops','an.net':'Network'
 });
 Object.assign(TR.ar, {
+  'an.usb':'حفظ على مفتاح USB','an.f.h':'آخر بصمة','an.f.bad':'تغيير في الكتلة {n}','an.f.tip':'قارن آخر بصمة بالبصمة الظاهرة في التطبيق.',
   'an.t':'شبكة Amvora','an.priv':'سجل خاص','an.block':'الكتلة {n}','an.sealed':'خُتمت {t}','an.now':'الآن','an.s':'قبل {n} ث','an.m':'قبل {n} د','an.h':'قبل {n} س','an.d':'قبل {n} ي',
   'an.mine':'عملياتي','an.none':'لا توجد عمليات حتى الآن','an.fp':'البصمة','an.prev':'الكتلة السابقة','an.when':'تاريخ الختم','an.ops':'العمليات','an.blocks':'الكتل','an.bl':'الكتلة',
   'an.verify':'فحص الشبكة','an.ok':'الشبكة سليمة','an.okD':'تم فحص {b} كتلة و{n} عملية','an.bad':'تم تغيير الكتلة {n}','an.alt':'عملية معدّلة: {r}',
@@ -65,6 +68,7 @@ const AmvoraNet = (() => {
       : '<p class="an-res ko" role="alert">' + icon('warn', 18) + '<span><b>' + E(c.bad_block != null ? tf('an.bad', { n: c.bad_block }) : tf('an.alt', { r: dispId(String((c.altered || [])[0] || '')) })) + '</b></span></p>';
     return '<section class="omx-card an-own"><dl><div><dt>' + E(t('an.blocks')) + '</dt><dd class="ltr">' + (head() ? head().height + 1 : 0) + '</dd></div><div><dt>' + E(t('an.ops')) + '</dt><dd class="ltr">' + (S.entries || 0) + '</dd></div></dl>' + res +
       '<button type="button" class="btn btn-primary btn-block" data-an="verify">' + icon('shield', 18) + '<span>' + E(t('an.verify')) + '</span></button>' +
+      '<button type="button" class="btn btn-secondary btn-block" data-an="usb">' + icon('download', 18) + '<span>' + E(t('an.usb')) + '</span></button>' +
       ('<button type="button" class="an-lk" data-nav="owner-rules"><span>' + E(t('or.t')) + '</span><span class="dir-flip">' + icon('chev', 16) + '</span></button>') + '</section>';
   }
   function render(){
@@ -119,6 +123,26 @@ const AmvoraNet = (() => {
     ownPaint(); if (S.chk.ok) document.querySelectorAll('#an-hero .an-row').forEach(r => { r.classList.remove('go', 'scan'); void r.offsetWidth; r.classList.add('scan'); });
   }
 
+  /* ---------- la copie pour clé USB : un seul fichier, qui recalcule lui-même toute la chaîne, hors ligne ---------- */
+  function usbFile(d){
+    const last = d.blocks[d.blocks.length - 1], data = JSON.stringify({ blocks: d.blocks, bad: t('an.f.bad'), ok: t('an.ok') }).replace(/</g, '\\u003c');
+    const check = "(async()=>{const d=JSON.parse(document.getElementById('d').textContent),H=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');" +
+      "let prev='0'.repeat(64),bad=null,i=0;const ul=document.getElementById('ops');for(const b of d.blocks){let ok=b.h===i&&b.prev===prev&&b.n===b.ops.length;for(const o of b.ops){if(await H(o[1])!==o[0])ok=false;const li=document.createElement('li'),f=o[1].split('|');li.textContent=[b.h,o[2]||f[0],f[2],f[7],f[5],f[11]].join(' · ');ul.appendChild(li)}" +
+      "if(await H(b.ops.map(o=>o[0]).join(''))!==b.root||await H(['AMVORA',b.h,b.prev,b.root,b.n,b.at].join('|'))!==b.hash)ok=false;if(!ok&&bad===null)bad=b.h;prev=b.hash;i++}" +
+      "const r=document.getElementById('res');r.textContent=bad===null?d.ok:d.bad.replace('{n}',bad);r.dataset.ok=bad===null?'1':'0'})()";
+    return '<!doctype html><html lang="' + LANG + '" dir="' + (LANG === 'ar' ? 'rtl' : 'ltr') + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + E(t('an.t')) + '</title>' +
+      '<style>body{font:16px/1.5 system-ui,sans-serif;margin:24px auto;max-width:760px;padding:0 16px}#res{font-size:22px;font-weight:700}#res[data-ok="1"]{color:#0a7a50}#res[data-ok="0"]{color:#b3261e}code,li{font:13px/1.6 ui-monospace,monospace;word-break:break-all;direction:ltr}</style>' +
+      '<h1>' + E(t('an.t')) + '</h1><p>' + E(when(d.now)) + ' · ' + E(t('an.blocks')) + ' ' + d.blocks.length + '</p><p id="res" role="status">…</p><p>' + E(t('an.f.h')) + '<br><code>' + E(last.hash) + '</code></p><p>' + E(t('an.f.tip')) + '</p><ul id="ops"></ul>' +
+      '<script type="application/json" id="d">' + data + '<\/script><script>' + check + '<\/script></html>';
+  }
+  async function usb(b){
+    UIKit.loading(b, true);
+    try {
+      const d = await rpc('amvora_export'), u = URL.createObjectURL(new Blob([usbFile(d)], { type: 'text/html' })), a = document.createElement('a');
+      a.href = u; a.download = 'amvora-registre-' + new Date(d.now).toISOString().slice(0, 10) + '.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    } catch(e){ S.chk = { err: true }; ownPaint(); } finally { UIKit.loading(b, false); }
+  }
+
   /* ---------- la preuve d'une opération : lue une fois, gardée ---------- */
   async function proof(id){ if (S.proof[id]) return S.proof[id]; const g = gen; try { const d = await rpc('amvora_proof', { p_tx: id }); if (g === gen && d && d.block != null) S.proof[id] = d; return d || null; } catch(e){ return null; } }
   const lines = id => { const p = S.proof[id]; return p ? '<div><dt>' + E(t('an.bl')) + '</dt><dd><button type="button" class="an-fp" data-an-block="' + p.block + '"><span class="ltr">' + p.block + '</span><span class="dir-flip">' + icon('chev', 16) + '</span></button></dd></div>' +
@@ -145,7 +169,7 @@ const AmvoraNet = (() => {
     if (b) openBlock(b.getAttribute('data-an-block'));
     else if (c) copyText(c.getAttribute('data-an-copy'), t('an.copied'));
     else if (o) TxDetail.open(o.getAttribute('data-an-op'));
-    else if (k){ if (k.getAttribute('data-an') === 'verify') verify(k); else { e.stopPropagation(); S.err = false; paint(false); read(true); } }
+    else if (k){ const w = k.getAttribute('data-an'); if (w === 'verify') verify(k); else if (w === 'usb') usb(k); else { e.stopPropagation(); S.err = false; paint(false); read(true); } }
   }, true);
   R.register({ 'amvora-net': render });
   R.on(i => { try { bind(i); } catch(e){ console.error('[amvora-net]', e); } });
