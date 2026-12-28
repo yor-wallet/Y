@@ -1,3 +1,45 @@
+# REPRISE — à lire en premier (28/12/2026, version 20.1.1.82)
+
+Pour un autre compte ou une nouvelle session. Cette section remplace l'état décrit plus bas (historique du 25/11).
+
+## Démarrer
+
+1. Connecter GitHub (dépôt `yor-wallet/y`) et Supabase (projet `gebjmguoauvutiqvoswl`) au compte.
+2. Partir de la branche `claude/blissful-goldberg-426zi7` (le même commit est sur `claude/intelligent-keller-lrjxah`).
+3. Lire `CLAUDE.md` puis `.claude/skills/om-wallet/SKILL.md` : les règles du propriétaire sont là.
+4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.82`).
+
+## Fait récemment
+
+- 20.1.1.79 à 82 : réseau Amvora (registre privé), « Mes règles », portefeuilles externes et preuve par signature,
+  copie du registre sur clé USB (fichier de contrôle seulement).
+
+## En cours : vraie clé USB (rien n'est encore écrit)
+
+Demande : la clé doit garder des fonds, permettre de les dépenser et de les restaurer. Conception retenue :
+
+- Fonds du réseau Amvora (registre interne), pas une clé de blockchain publique. Sans le serveur, la clé seule ne suffit pas : le dire.
+- Sur l'appareil : 24 mots BIP39, clé Ed25519 (SLIP-0010), chiffrée par mot de passe (PBKDF2 + AES-GCM) dans un fichier HTML
+  posé sur la clé. La clé privée ne quitte jamais l'appareil ; aucun solde écrit dans le fichier.
+- Serveur : `usb_keys`, `usb_key_balances`, `usb_key_ops` (RLS sans policy) ; charger (`VAULT_IN`, code PIN), dépenser
+  (`CRYPTO_TRANSFER`), restaurer (`VAULT_OUT`) ; signature vérifiée par une fonction Edge `usb-key` (modèle : `wallet-proof`),
+  nonce croissant, expiration, totaux par actif conservés, compte actif et pause des transferts contrôlés.
+- Création réservée au propriétaire au départ ; qui détient la clé (ou les 24 mots) peut restaurer sur un compte Amvora.
+- Modèle de mouvement d'argent : `supabase/migrations/20261228_amvora_internal_network.sql`.
+- Essais d'abord, `*_rollback.sql`, écrans fr / en / ar.
+
+## À corriger
+
+- `amvora_export()` ne vérifie pas `mfa_ok()` (ses voisines le font) ; `amvora_verify()` non plus.
+- Suites de tests complètes non relancées pour 20.1.1.81 et 82 ; fichier USB non essayé sur un vrai téléphone.
+
+## En attente du propriétaire
+
+- Texte de présentation de la société (aucun siège ni dirigeant à publier sans nom et numéro d'enregistrement exacts).
+- Brevo : envoi transactionnel désactivé sur le compte, donc les e-mails automatiques n'arrivent pas.
+
+---
+
 # OM Wallet — passation (état au 25/11/2026, version web 15.3.0 · Android 15.3.0)
 
 Document pour la session suivante. À lire en entier avec la skill du projet `.claude/skills/om-wallet/SKILL.md` (règles du
