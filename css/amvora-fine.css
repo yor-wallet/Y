@@ -88,3 +88,8 @@
 @P body .pause-box .btn{margin-top:8px!important;min-height:48px}
 /* 20.1.1.79 — « Réessayer » : dernière couleur d'une ancienne palette */
 @P body .omx-retry.omx-retry{min-height:44px;padding:0 18px!important;border:1px solid var(--n-line2)!important;background:var(--n-soft)!important;color:var(--n-t1)!important}
+
+/* 20.1.1.80 — « Vérifiez votre e-mail » : la feuille générée (`.mq button`) retirait la largeur et les marges des deux boutons ; l'icône était restée jaune. */
+@P .ce-card{padding:26px 20px 20px !important}
+@P .ce-card .btn{width:100% !important;min-width:0 !important;max-width:none !important;padding:0 20px !important}
+@P .ce-ic{background:var(--n-soft2) !important;color:var(--n-ink) !important}

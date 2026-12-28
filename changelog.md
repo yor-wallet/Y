@@ -1,3 +1,8 @@
+# 20.1.1.80 — écran « Vérifiez votre e-mail » (28/12/2026)
+
+- Les deux boutons reprennent toute la largeur, la carte retrouve ses marges, l'icône n'est plus jaune.
+- Message « Trop de tentatives » : le serveur limitait l'envoi à 2 e-mails par heure pour tout le site ; la limite est passée à 30.
+
 # 20.1.1.79 — réseau Amvora (28/12/2026)
 
 - Réseau Amvora : registre privé du propriétaire. Chaque opération est scellée dans un bloc lié au précédent ; écran « Réseau Amvora », bloc et empreinte dans le détail d'une opération, sceau à la fin d'un envoi.

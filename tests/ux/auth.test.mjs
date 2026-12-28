@@ -40,6 +40,16 @@ for (const lang of ['fr', 'en', 'ar']){
     assert.equal(await page.locator('.ce-card').count(), 1);
     assert.match(await page.locator('.ce-card').innerText(), /a@gmail\.com/);
   });
+  await ok('écran « Vérifiez votre e-mail » : les deux boutons sur toute la largeur, icône aux couleurs de l’application', async () => {
+    const r = await page.evaluate(() => { const c = document.querySelector('.ce-card'), cs = getComputedStyle(c);
+      return { inner: c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), w: ['ce-resend', 'ce-login'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().width)),
+        icon: getComputedStyle(c.querySelector('.ce-ic')).backgroundColor.match(/[0-9.]+/g).map(Number),
+        marge: (() => { const k = c.getBoundingClientRect(), i = c.querySelector('.ce-ic').getBoundingClientRect(), a = document.getElementById('ce-resend').getBoundingClientRect(), z = document.getElementById('ce-login').getBoundingClientRect();
+          return Math.min(i.top - k.top, a.left - k.left, k.right - a.right, k.bottom - z.bottom); })() }; });
+    r.w.forEach(w => assert.ok(w >= r.inner - 2, 'bouton de ' + w + ' px dans une carte de ' + r.inner));
+    assert.ok(r.icon[2] > r.icon[0], 'icône jaune : ' + r.icon);
+    assert.ok(r.marge >= 14, 'contenu collé au bord de la carte (' + r.marge + ' px)');
+  });
   await ok('renvoyer le lien : vrai appel resend (type signup), confirmation affichée, bouton bloqué 60 s', async () => {
     await page.locator('#ce-resend').evaluate(b => { b.scrollIntoView({ block: 'center' }); b.click(); }); await wait(500);
     const r = await page.evaluate(() => window.__authLog.find(x => x.fn === 'resend').args);
