@@ -1,4 +1,4 @@
-# REPRISE — à lire en premier (28/12/2026, version 20.1.1.83)
+# REPRISE — à lire en premier (28/12/2026, version 20.1.1.84)
 
 Pour un autre compte ou une nouvelle session. Cette section remplace l'état décrit plus bas (historique du 25/11).
 
@@ -7,7 +7,7 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 1. Connecter GitHub (dépôt `yor-wallet/y`) et Supabase (projet `gebjmguoauvutiqvoswl`) au compte.
 2. Partir de la branche `claude/blissful-goldberg-426zi7`.
 3. Lire `CLAUDE.md` puis `.claude/skills/om-wallet/SKILL.md` : les règles du propriétaire sont là.
-4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.83`).
+4. Site : https://y.amvora.workers.dev (publication automatique à chaque push ; contrôle : `sw.js` → `fp-shell-v20.1.1.84`). Second site : `/explorer/`.
 
 ## Fait récemment
 
@@ -16,11 +16,20 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 - 20.1.1.83 : **vraie clé USB** (voir `CLAUDE.md` et `changelog.md`) : serveur en ligne (migrations `usb_key` et `export_mfa`,
   fonction Edge `usb-key`), écrans `usb`, `usb-new`, `usb-load`, `usb-use`, essai `tests/ux/usb-key.test.mjs` ;
   barre principale Accueil · Wallet · Télécom · Historique · Profil ; `mfa_ok()` ajouté à `amvora_export` / `amvora_verify`.
+- 20.1.1.84 : **second site, l'explorateur** (`explorer/`, voir `CLAUDE.md`) ; migrations `explorer` et `explorer_mfa` en ligne ;
+  essai `tests/ux/explorer.test.mjs`. Pas essayé sur un vrai téléphone ni avec un vrai compte.
 
 ## Pas encore essayé
 
 - Clé USB sur un vrai téléphone avec une vraie clé USB (seulement dans Chromium). Ed25519 demande un navigateur récent
   (Chrome 137, Safari 17, ou plus). L'APK Android n'a pas d'écran pour la clé.
+
+## Commencé puis mis en pause (le propriétaire est passé au second site le 28/12/2026)
+
+- « Assistant de validation » (message au propriétaire avec un lien avant chaque retrait ou nouveau compte) et liens de
+  vérification créés à la demande : brouillons **non appliqués, non déployés** : `supabase/migrations/20261228_verify_links.sql`
+  (+ rollback), `supabase/functions/validation-notify/`, essai `tests/ux/validation-lib.test.mjs`. WhatsApp demande un
+  compte expéditeur professionnel et un modèle approuvé ; le SMS est possible. Ne reprendre qu'à sa demande.
 
 ## En attente du propriétaire
 

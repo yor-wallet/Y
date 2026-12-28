@@ -153,11 +153,12 @@
 @P body a.xw-b.xw-b{display:flex;align-items:center;text-decoration:none}
 @P body .xw .xw-p img{border-radius:6px;flex:none}
 /* 20.1.1.83 — CLÉ USB (js/screens/usb-keys.js) : à plat, mêmes cartes que le reste ; les mots anglais et les montants restent en latin, de gauche à droite */
-@P body .an .an-key.an-key{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px!important;text-align:start;color:inherit!important;cursor:pointer}
-@P body .an-key .an-ki{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--n-soft2,rgba(86,110,220,.14))}
-@P body .an-key .an-kt{display:flex;flex-direction:column;flex:1;min-width:0}
-@P body .an-key b{font:700 16px/1.35 var(--om-f,inherit)!important}
-@P body .an-key small{font:500 13px/1.4 var(--om-f,inherit)!important;color:var(--om-text-2)!important}
+@P body .an .an-key.an-key,@P body .an .an-site.an-site{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px!important;text-align:start;color:inherit!important;cursor:pointer}
+@P body .an-key .an-ki,@P body .an-site .an-ki{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--n-soft2,rgba(86,110,220,.14))}
+@P body .an-key .an-kt,@P body .an-site .an-kt{display:flex;flex-direction:column;flex:1;min-width:0}
+@P body .an-key b,@P body .an-site b{font:700 16px/1.35 var(--om-f,inherit)!important}
+@P body .an-key small,@P body .an-site small{font:500 13px/1.4 var(--om-f,inherit)!important;color:var(--om-text-2)!important}
+@P body .an .an-site.an-site{text-decoration:none}
 @P body .uk .omx-card{padding:16px!important}
 @P body .uk .uk-intro{display:flex;gap:14px;align-items:flex-start}
 @P body .uk p{margin:0!important;font:500 15px/1.55 var(--om-f,inherit);text-align:start}

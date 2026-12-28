@@ -1,3 +1,12 @@
+# 20.1.1.84 — l'explorateur du réseau, un second site (28/12/2026)
+
+- **Nouveau site : https://y.amvora.workers.dev/explorer/** (français, anglais, arabe ; clair et sombre ; téléphone et ordinateur). Il ne fait qu'afficher et vérifier les opérations du registre Amvora.
+- Vérifier : coller un lien, une empreinte, un numéro de bloc ou sa référence. La réponse dit « Authentique », « En cours », « Refusée » ou « Introuvable », avec la preuve pas à pas (empreinte, bloc, bloc précédent, bloc suivant), le lien à partager et son code QR.
+- Qui voit quoi : un visiteur voit la preuve sans nom, montant ni référence ; un membre connecté voit en plus ses opérations ; le propriétaire voit tout le réseau, contrôle la chaîne entière et peut ouvrir aux visiteurs un fil sans noms ni montants (fermé par défaut).
+- La connexion du site reste dans l'onglet : elle n'ouvre pas la session de l'application, et la déconnexion ne ferme pas celle de l'application.
+- Liens vers ce site depuis « Réseau Amvora » et depuis la page de présentation.
+- Serveur : migration `20261228_explorer.sql` (fonctions `explorer_*`, lecture seule, avec la double vérification quand elle est activée).
+
 # 20.1.1.83 — clé USB et onglet Télécom (28/12/2026)
 
 - **Clé USB** (Réseau Amvora, ou Plus → Clé USB) : le propriétaire crée une clé (24 mots et un fichier chiffré à poser sur la clé), la relit, puis la charge depuis son solde avec son code. La personne qui détient la clé (fichier et mot de passe, ou les 24 mots) et a un compte Amvora peut restaurer les fonds sur son compte ou les envoyer à un membre. La clé privée ne quitte pas l'appareil ; sans le serveur Amvora, la clé seule ne déplace rien. Ces mouvements paraissent dans l'Activité et sur le reçu ; le créateur est averti quand quelqu'un d'autre se sert de la clé.

@@ -5,7 +5,7 @@
    - Hors ligne : l'application démarre depuis la copie locale ; si elle n'existe pas encore, « offline.html » explique la situation.
    - Il ne touche JAMAIS aux ressources d'autres sites (client Supabase sur le CDN, WalletConnect, chaîne) : le navigateur les charge lui-même.
      (12.11.0 interceptait le client Supabase : la CSP bloquait ce rechargement par le service worker et l'application ne démarrait plus dès la 2e ouverture.) */
-const CACHE = 'fp-shell-v20.1.1.83';
+const CACHE = 'fp-shell-v20.1.1.84';
 const SLOW_MS = 4500;      /* au-delà, on sert la copie locale si on en a une */
 
 const SHELL = [
@@ -124,6 +124,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   if (url.origin !== self.location.origin) return;                                     /* Supabase (API et client), WalletConnect, chaîne : jamais touchés */
   if (url.pathname === '/admin-action' || url.pathname === '/admin-action.html') return;                   /* page de confirmation des liens e-mail : toujours le réseau, jamais la coquille de l'application */
+  if (url.pathname === '/explorer' || url.pathname.startsWith('/explorer/')) return;                       /* explorateur du réseau : un autre site, toujours le réseau */
   if (url.pathname.endsWith('/sw.js')) return;                                         /* le service worker se met à jour lui-même, sans copie intermédiaire */
   if (req.headers.has('range')) return;
   if (/\/assets\/.+\.(png|jpe?g|webp|svg|woff2|gif|ico)$/i.test(url.pathname)) { e.respondWith(staleWhileRevalidate(req)); return; }
