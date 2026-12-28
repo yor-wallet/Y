@@ -1,3 +1,10 @@
+# 20.1.1.78 — annonces (28/12/2026)
+
+- Ligne d'annonces sur les accueils, avec le vrai cours du Bitcoin.
+- Bannières qui défilent dans Crypto, Marchés et l'accueil de l'administrateur : vrais logos, fonds en mouvement, compteur, croix (masquées 24 h).
+- « À la une » : nouvelle carte « Convertissez vos cryptos ».
+- Chaque annonce ouvre une fonction qui existe ; aucun gain promis.
+
 # 20.1.1.77 — confort sur téléphone (27/12/2026)
 
 - Vitrine au vouvoiement ; onglets d'installation dans leur cadre sur petit écran.

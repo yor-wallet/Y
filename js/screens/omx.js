@@ -198,6 +198,7 @@ const OMX = (() => {
       '<div class="am-actions mq-actions">' + act3('deposit', 'plus', mqT('deposit')) + act3('withdraw', 'up', mqT('withdraw')) + act3('send-internal', 'send', mqT('send'), true) + act3('exchange', 'swap', mqT('swap')) + '</div>' +
       (typeof AdminConvert !== 'undefined' ? AdminConvert.html() : '') +     /* 20.1.1.42 : administrateur seulement — « Transférer vers le compte OMR » (js/features/admin-convert.js) ; la rangée ci-dessus reste à 4 boutons */
       /* 20.1.1.36 : cet accueil est celui de la ZONE CRYPTO (écran « crypto ») ; transferts, recharges et services sont dans la zone principale (js/screens/om-home.js) */
+      Ads.banner('crypto') +
       '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(mqT('myAssets')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="wallet">' + escapeHtml(mqT('seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
       '<div class="am-list" id="omx-home-cr">' + cryptoRows(hide) + '</div>' +
       (recentTx.length ? '<div class="am-sh mq-sec-h"><h3>' + escapeHtml(t('px.recent')) + '</h3><span class="am-link mq-link" role="button" tabindex="0" data-nav="history">' + escapeHtml(t('px.seeAll')) + mqI('chev', 'am-chev') + '</span></div>' +
@@ -309,7 +310,7 @@ const OMX = (() => {
   }
   function renderMarkets(){
     return top(t('omx.markets'), false) + '<div class="screen-body omx-page">' +
-      mkLinks() +
+      mkLinks() + Ads.banner('markets') +
       '<div class="field-box omx-search">' + icon('search', 18) + '<input type="search" id="omx-q" placeholder="' + escapeHtml(t('omx.search')) + '" value="' + escapeHtml(S.q) + '" autocomplete="off" aria-label="' + escapeHtml(t('omx.search')) + '"></div>' +
       '<div class="chips" role="group"><button class="chip" data-omx-tab="all" aria-pressed="' + (S.tab === 'all') + '">' + escapeHtml(t('omx.all')) + '</button><button class="chip" data-omx-tab="fav" aria-pressed="' + (S.tab === 'fav') + '">' + icon('star', 15) + ' ' + escapeHtml(t('omx.fav')) + '</button></div>' +
       statusLine() + '<section class="omx-card omx-sec"><div class="omx-list" id="omx-mk">' + marketRows() + '</div></section><p class="omx-src">' + escapeHtml(t('omx.source')) + '</p></div>';

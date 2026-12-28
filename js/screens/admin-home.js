@@ -151,7 +151,8 @@ const AdminHome = (() => {
           '<button type="button" class="ah-eye" data-action="toggle-balance" aria-pressed="' + (hide ? 'true' : 'false') + '" aria-label="' + E(t(hide ? 'px.showBal' : 'px.hideBal')) + '">' + ic(hide ? 'eyeoff' : 'eye', 18) + '</button></div>' +
         '<div class="ah-bal-v' + rv + '" data-om-bal>' + (hide ? '<span class="ah-amt ah-dots">••••••</span>' : '<span class="ah-amt">' + E(num3(omrAvail())) + '</span>') +
           '<span class="ah-omr" role="img" aria-label="' + E(LANG === 'ar' ? 'ريال عماني' : 'OMR') + '"></span></div>' +
-      '</section>' + services() +
+      '</section>' + Ads.line('admin') + services() +
+      Ads.banner('admin') +
       '<div class="ah-sh"><h2>' + E(t('ah.recent')) + '</h2><button type="button" data-nav="history">' + E(t('ah.all')) + '</button></div>' +
       '<div class="ah-list">' + (txs.length ? txs.map(row).join('') : '<p class="ah-empty">' + E(t('ah.empty')) + '</p>') + '</div>' +
     '</div>';

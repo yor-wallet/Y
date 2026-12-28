@@ -54,6 +54,7 @@ Object.assign(TR.en, {
   'om.p.cash':'Withdraw in rials', 'om.p.cashD':'To your bank in Oman', 'om.p.cashC':'Withdraw',
   'om.p.pay':'Payments', 'om.p.payD':'Bills and mobile money', 'om.p.payC':'View',
   'om.p.crypto':'Your crypto space', 'om.p.cryptoD':'Balances, deposit addresses and history, kept apart',
+  'om.p.swap':'Convert your crypto', 'om.p.swapD':'{n} assets at live prices',
   'om.p.vault':'Crypto vault', 'om.p.vaultD':'Set part of your crypto aside, take it back any time',
   'om.p.sec':'Account security', 'om.p.secD':'PIN code, two-step verification, devices', 'om.p.secC':'Review'
 });
@@ -64,6 +65,7 @@ Object.assign(TR.fr, {
   'om.p.cash':'Retirez en rials', 'om.p.cashD':'Vers votre banque à Oman', 'om.p.cashC':'Retirer',
   'om.p.pay':'Paiements', 'om.p.payD':'Factures et mobile money', 'om.p.payC':'Voir',
   'om.p.crypto':'Votre espace crypto', 'om.p.cryptoD':'Soldes, adresses de dépôt et historique, à part',
+  'om.p.swap':'Convertissez vos cryptos', 'om.p.swapD':'{n} actifs au cours en direct',
   'om.p.vault':'Coffre crypto', 'om.p.vaultD':'Mettez de côté une partie de vos cryptos, reprenez-la quand vous voulez',
   'om.p.sec':'Sécurité du compte', 'om.p.secD':'Code PIN, double vérification, appareils', 'om.p.secC':'Vérifier'
 });
@@ -74,6 +76,7 @@ Object.assign(TR.ar, {
   'om.p.cash':'اسحب بالريال العُماني', 'om.p.cashD':'إلى حسابك البنكي في عُمان', 'om.p.cashC':'اسحب',
   'om.p.pay':'المدفوعات', 'om.p.payD':'الفواتير والمحافظ المتنقلة', 'om.p.payC':'عرض',
   'om.p.crypto':'مساحتك للعملات الرقمية', 'om.p.cryptoD':'الأرصدة وعناوين الإيداع والسجل، في مساحة مستقلة',
+  'om.p.swap':'حوّل عملاتك الرقمية', 'om.p.swapD':'{n} عملة بالسعر المباشر',
   'om.p.vault':'خزنة العملات الرقمية', 'om.p.vaultD':'ضع جزءًا من عملاتك الرقمية جانبًا واسترجعه متى شئت',
   'om.p.sec':'أمان الحساب', 'om.p.secD':'رمز PIN، التحقق بخطوتين، الأجهزة', 'om.p.secC':'راجع'
 });
@@ -212,6 +215,7 @@ const OMHome = (() => {
     /* 20.1.1.76 : symbole officiel du rial. Jamais de photo de billets ici : la Banque centrale d'Oman exige son accord pour toute image de la
        monnaie dans une publicité (avis du 15/02/2026, article 43 de la loi bancaire, décret royal 2/2025). */
     l.push({ k: 'cash', th: 'wine', go: 'withdraw-bank', vis: '<i class="om-cash"></i>', cta: 'om.p.cashC' });
+    if (!admin) l.push({ k: 'swap', th: 'indigo', go: 'exchange', vis: coin('USDT') + coin('BTC') + coin('SOL'), cta: 'ad.swapC' });
     l.push({ k: 'crypto', th: 'ink', go: 'crypto', vis: coin('BTC') + coin('ETH') + coin('USDT'), cta: 'om.open' });
     l.push({ k: 'vault', th: 'lav', go: 'vault', vis: ic('lock'), cta: 'om.open' });
     l.push({ k: 'sec', th: 'white', go: 'settings#sec', vis: ic('shield'), cta: 'om.p.secC' });
@@ -224,7 +228,7 @@ const OMHome = (() => {
     return '<div class="om-sh"><h2>' + E(t('om.feat')) + '</h2></div>' +
       '<div class="om-prs" role="list" aria-label="' + E(t('om.feat')) + '">' + l.map((c, i) =>
         '<button type="button" role="listitem" class="om-pr t-' + c.th + '" data-om-go="' + E(c.go) + '" style="--i:' + i + '">' + (RB[c.th] ? Ribbons.html(RB[c.th], true) : '') +
-          '<span class="om-pr-tx"><b>' + E(t('om.p.' + c.k)) + '</b><small>' + E(t('om.p.' + c.k + 'D')) + '</small>' +
+          '<span class="om-pr-tx"><b>' + E(t('om.p.' + c.k)) + '</b><small>' + E(tf('om.p.' + c.k + 'D', { n: OMX_ASSETS.length })) + '</small>' +
             '<span class="om-pr-cta">' + E(t(c.cta)) + '<span class="om-pr-ar" aria-hidden="true">' + icon('chev', 14) + '</span></span></span>' +
           '<span class="om-pr-vis" aria-hidden="true">' + c.vis + '</span></button>').join('') + '</div>' +
       '<div class="om-pc" aria-hidden="true">' + l.map((c, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>';
@@ -258,7 +262,7 @@ const OMHome = (() => {
       '</section>' +
       '<button type="button" class="om-card" data-nav="crypto"><span class="om-card-ic">' + appSymbol(30) + '</span>' +
         '<span class="om-card-tx"><b>' + E(t('om.crypto')) + '</b><span class="om-card-v ltr" dir="ltr" data-omx-total>' + E(usd) + '</span></span>' +
-        '<span class="om-card-go dir-flip" aria-hidden="true">' + icon('chev', 20) + '</span></button>' +
+        '<span class="om-card-go dir-flip" aria-hidden="true">' + icon('chev', 20) + '</span></button>' + Ads.line('home') +
       (rc.length ? '<section class="om-sec"><div class="om-sh"><h2>' + E(t('om.recent')) + '</h2></div>' + circles(rc) + '</section>' : '') +
       '<section class="om-sec">' + news() + '</section>' +
       /* 20.1.1.37 : les services (des actions) passent avant « À la une » (des promotions) */
