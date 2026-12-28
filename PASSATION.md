@@ -31,6 +31,16 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
   (+ rollback), `supabase/functions/validation-notify/`, essai `tests/ux/validation-lib.test.mjs`. WhatsApp demande un
   compte expéditeur professionnel et un modèle approuvé ; le SMS est possible. Ne reprendre qu'à sa demande.
 
+## Prêt, pas encore en ligne : Tartaros 20.1.1.86 (28/12/2026)
+
+- Le site refait est terminé et essayé (24 essais Tartaros et 7 suites de l'application), mais sa migration n'est **pas appliquée** : Supabase
+  a posé une question de confirmation restée sans réponse. Ne pas la contourner (ni par `execute_sql`, ni en découpant le fichier).
+- Tout est dans `supabase/pending/20.1.1.86-tartaros.patch` (dossier non publié). Avec l'accord du propriétaire, dans cet ordre :
+  1. `git apply supabase/pending/20.1.1.86-tartaros.patch`, puis `node tools/build.mjs` ;
+  2. appliquer `supabase/migrations/20261228_explorer_scan.sql` par `apply_migration` (nom `explorer_scan`) : le propriétaire accepte la question ;
+  3. relancer `node tests/ux/tartaros.test.mjs`, supprimer le fichier `.patch` et cette section, commiter, pousser ;
+  4. vérifier en ligne. Ne jamais pousser le nouveau `tartaros/` sans la migration : les pages connectées tomberaient en panne.
+
 ## En attente du propriétaire
 
 - Texte de présentation de la société (aucun siège ni dirigeant à publier sans nom et numéro d'enregistrement exacts).
