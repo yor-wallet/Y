@@ -1,0 +1,3 @@
+/            https://y.amvora.workers.dev/tartaros/          302!
+/tartaros/*  https://y.amvora.workers.dev/tartaros/:splat    302!
+/*           https://y.amvora.workers.dev/:splat             302!
