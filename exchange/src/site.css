@@ -354,3 +354,11 @@ html[data-wait] .hlog,html[data-wait] .he>.b.pri,html[data-wait] .me-n,html[data
 .asc button{border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:999px;padding:6px 11px;font-size:13px;text-align:start;background:none;color:inherit}
 .asf{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
 .asf input{min-width:0;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:12px;padding:0 12px;min-height:44px;background:none;color:inherit;font-size:16px}
+
+/* bannière de l'accueil */
+.hl h1.pubt{font-size:64px;line-height:1.1;font-weight:800;margin-top:24px}.hl h1.pubt .g{background:linear-gradient(135deg,#6E8CFF,#35C9B6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pub{display:flex;align-items:center}.pub img{border-radius:50%;margin-inline-end:-8px;animation:pubf 4s ease-in-out infinite}.pub img:nth-child(2){animation-delay:-.8s}.pub img:nth-child(3){animation-delay:-1.6s;z-index:1}.pub img:nth-child(4){animation-delay:-2.4s}.pub img:nth-child(5){animation-delay:-3.2s}
+@keyframes pubf{50%{translate:0 -8px}}
+.hl .tagl{margin-bottom:28px}
+@media(max-width:767px){.pub{justify-content:center}.hl h1.pubt{font-size:38px;line-height:1.15;margin-top:18px}.hl .tagl{font-size:16px;line-height:24px;margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){.pub img{animation:none}}
