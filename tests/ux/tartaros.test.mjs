@@ -561,13 +561,13 @@ test('lien de portefeuille : on choisit, on masque, un visiteur voit le solde et
   await page.waitForSelector('#wl');
   await page.uncheck('#wl input[name=ops]'); await page.click('#wl button[type=submit]');
   await page.waitForSelector('.x-wlink');
-  const href = await page.getAttribute('.x-wlink > a', 'href'); assert.match(href, /^#\/w\/[0-9a-f]{32}$/);
-  assert.match(await page.textContent('.x-wlink > a'), /\/tartaros\/#\/w\/[0-9a-f]{32}$/);
+  const href = await page.getAttribute('.x-wlink > a', 'href'); assert.match(href, /^#\/w\/[0-9a-f]{16}$/);
+  assert.match(await page.textContent('.x-wlink > a'), /:\d+\/w\/[0-9a-f]{16}$/);
   if (process.env.WL) { await page.setViewportSize({ width: 390, height: 844 }); await page.locator('#wlc').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.WL + '/creer.png' }); }
   await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d; }; });
   await page.click('.x-wlink [data-act=share]'); await until(page, () => window.__shared);
   const shared = await page.evaluate(() => window.__shared);
-  assert.match(shared.url, /\/tartaros\/#\/w\/[0-9a-f]{32}$/); assert.equal(shared.title, 'Portefeuille · Amvora');
+  assert.match(shared.url, /:\d+\/w\/[0-9a-f]{16}$/); assert.equal(shared.title, 'Portefeuille · Amvora');
   const hide = page.locator('[data-act=wlhide]').first(), id = await hide.getAttribute('data-v');
   await hide.click(); await page.waitForSelector(`[data-act=wlhide][data-v="${id}"][aria-pressed=true]`);
   await page.evaluate(() => { sessionStorage.removeItem('mock-session'); });

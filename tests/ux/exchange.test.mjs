@@ -295,7 +295,9 @@ test('partager le portefeuille : on choisit, le lien est créé une fois, partag
   await page.waitForSelector('#wls');
   await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d; }; });
   await page.click('#wls'); await until(page, () => window.__shared);
-  const d = await page.evaluate(() => window.__shared); assert.match(d.url, /\/tartaros\/#\/w\/[0-9a-f]{32}$/); assert.equal(d.title, 'Portefeuille Amvora');
+  const d = await page.evaluate(() => window.__shared); assert.match(d.url, /:\d+\/w\/[0-9a-f]{16}$/); assert.equal(d.title, 'Portefeuille Amvora');
+  await page.click('.ov.shw [data-x][aria-label]'); await page.evaluate(() => history.pushState({}, '', '/exchange/my/dashboard/')); await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate'))); await page.waitForSelector('.ush ~ #shw, .my #shw'); await page.click('#shw'); await page.waitForSelector('.ov.in #wlf'); await page.click('.ov.in #wlf [data-x], .ov.shw [data-x][aria-label]'); await page.goBack(); await page.waitForSelector('#al'); await page.click('#shw'); await page.uncheck('.ov.in #wlf input[name=w]', { force: true }); await page.click('.ov.in #wlf [type=submit]'); await page.waitForSelector('.ov.in #wls');
+  await page.evaluate(() => { window.__shared = null; });
   if (process.env.SHW) await page.screenshot({ path: process.env.SHW });
   const made = () => page.evaluate(() => window.__calls.filter(c => c.n === 'wallet_link_create').map(c => c.a));
   assert.deepEqual(await made(), [{ p_balance: true, p_ops: true, p_withdrawals: false, p_days: 30 }]);

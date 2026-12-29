@@ -495,7 +495,7 @@ const VIEWS = {
 };
 
 /* ---------- lien vérifiable d'un portefeuille : ce que la personne a ouvert, rien d'autre (ni nom, ni adresse, ni référence) ---------- */
-const walletUrl = code => location.origin + '/tartaros/#/w/' + code;
+const walletUrl = code => location.origin + '/w/' + code;
 function walletRows(list, mine) {
   if (!list.length) return empty(t('wl.none'));
   const last = mine ? 'wl.shown' : 'wl.proof', end = x => mine ? `<button type="button" class="x-btn2 sm" data-act="wlhide" data-v="${esc(x.id)}" aria-pressed="${!!x.hidden}">${t(x.hidden ? 'wl.hidden' : 'wl.visible')}</button>`
