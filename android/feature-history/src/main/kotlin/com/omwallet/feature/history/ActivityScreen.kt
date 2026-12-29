@@ -23,12 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -39,6 +33,7 @@ import com.omwallet.core.design.EmptyState
 import com.omwallet.core.design.GlassCard
 import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.SkeletonRows
+import com.omwallet.core.design.cardSlice
 import com.omwallet.core.design.pressable
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.TxDetailSheet
@@ -131,15 +126,3 @@ fun ActivityScreen(contentPadding: PaddingValues) {
     }
     detail?.let { TxDetailSheet(it, s.hidden) { detail = null } }
 }
-
-/** One row of a card whose rows are separate lazy items: the first row carries the top corners, the last the bottom ones; the 1 dp edge runs round the whole card. */
-internal fun Modifier.cardSlice(first: Boolean, last: Boolean): Modifier = this.then(Modifier.drawBehind {
-    val r = com.omwallet.core.design.OmRadius.M.toPx(); val w = 1.dp.toPx()
-    /* the shape is drawn taller than the row on the sides where the card goes on, and cut to the row */
-    val top = if (first) 0f else -2 * r; val bottom = size.height + if (last) 0f else 2 * r
-    clipRect {
-        drawRoundRect(OmColors.Card, Offset(0f, top), Size(size.width, bottom - top), CornerRadius(r))
-        drawRoundRect(OmColors.Edge, Offset(w / 2, top + w / 2), Size(size.width - w, bottom - top - w), CornerRadius(r - w / 2), style = Stroke(w))
-        if (!first) drawLine(OmColors.Edge, Offset(64.dp.toPx(), 0f), Offset(size.width, 0f), w)
-    }
-})

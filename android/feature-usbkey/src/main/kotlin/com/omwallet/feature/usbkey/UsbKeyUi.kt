@@ -93,7 +93,7 @@ val LocalKeyStorage = staticCompositionLocalOf<KeyStorage?> { null }
 internal fun qty(b: BigDecimal, asset: String): String = java.text.DecimalFormat("#,##0.########", java.text.DecimalFormatSymbols(java.util.Locale.US)).format(b) + " " + asset
 
 @Composable
-internal fun Page(title: String, onBack: () -> Unit, step: Any? = null, content: LazyListScope.() -> Unit) = OmPage(title, onBack, step, "uk_page", content)
+internal fun Page(title: String, onBack: () -> Unit, step: Any? = null, content: LazyListScope.() -> Unit) = OmPage(title, onBack, step, "uk_page", content = content)
 internal val Side = Modifier.padding(horizontal = 16.dp)
 
 @Composable
@@ -118,7 +118,7 @@ internal fun CoinPicker(coins: List<Coin>, selected: String?, onPick: (String) -
 /* the amount, large, with « Max » and what is really available */
 @Composable
 internal fun AmountCard(asset: String, amount: String, max: BigDecimal, error: String?, onAmount: (String) -> Unit) {
-    GlassCard(Side, strong = true, spacing = 10.dp) {
+    GlassCard(Side, spacing = 10.dp) {
         OutlinedTextField(
             amount, onAmount, Modifier.fillMaxWidth().testTag("uk_amount"), label = { Text(stringResource(R.string.uk_amt)) }, singleLine = true, isError = error != null, shape = RoundedCornerShape(OmRadius.S),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), textStyle = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Ltr, fontWeight = FontWeight.Bold),

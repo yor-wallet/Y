@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -94,8 +95,14 @@ abstract class ScreenTestBase {
     /* every text on screen: what a failed wait says instead of only « timeout » */
     protected fun texts(): String = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
         .flatMap { n -> if (androidx.compose.ui.semantics.SemanticsProperties.Text in n.config) n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].map { it.text } else emptyList() }.joinToString(" | ")
+    protected fun waitCall(fn: String, times: Int = 1) =
+        try { compose.waitUntil(15_000) { backend.called(fn) == times } }
+        catch (e: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("$fn was called ${backend.called(fn)} time(s) instead of $times. On screen: " + texts() + " · calls: " + backend.snapshot().takeLast(6).map { it.first }, e) }
+    /* the 6-digit code, key by key */
+    protected fun code(c: String = "123456") { waitText("Saisissez votre code"); c.forEach { d -> compose.onAllNodesWithContentDescription(d.toString()).onLast().performClick() } }
     protected fun has(t: String, substring: Boolean = false) = compose.onAllNodesWithText(t, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    protected fun click(t: String, substring: Boolean = false) = compose.onAllNodesWithText(t, substring = substring).onLast().performClick()
+    /* like a person: the thing is brought into view, then touched */
+    protected fun click(t: String, substring: Boolean = false) { val n = compose.onAllNodesWithText(t, substring = substring).onLast(); runCatching { n.performScrollTo() }; n.performClick() }
     protected fun type(label: String, text: String) = compose.onAllNodes(hasSetTextAction() and hasText(label)).onFirst().performTextInput(text)
     protected fun idle(ms: Long) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); compose.waitForIdle() }
 
@@ -117,6 +124,8 @@ abstract class ScreenTestBase {
         val src = com.google.zxing.RGBLuminanceSource(w, h, px)
         return com.google.zxing.qrcode.QRCodeReader().decode(com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(src))).text
     }
+    protected fun bitmap(): Bitmap = capture()
+    protected fun runBlockingRefresh() = runBlocking { g.wallet.refresh("u-1") }
     private fun capture(): Bitmap {
         compose.waitForIdle(); idle(400)
         val wmg = Class.forName("android.view.WindowManagerGlobal").getMethod("getInstance").invoke(null)
@@ -178,27 +187,37 @@ open class ScreensFrTest : ScreenTestBase() {
         compose.onNodeWithTag("more_list").performScrollToNode(hasTestTag("more_spot")); compose.onNodeWithTag("more_spot").performClick()
         waitText("BTC/USDT"); waitText("Carnet d’ordres")
         compose.waitUntil(10_000) { has("Ordre au marché") }
-        assertTrue(has("Les ordres à cours limité ne sont pas proposés", substring = true))       /* no button that would not really execute */
+        assertTrue(!has("limité", substring = true))                      /* no button that would not really execute, and no lesson about it */
         compose.waitUntil(15_000) { has("91,243.50") }                    /* first ask of the order book (server snapshot) */
         idle(600); shot("15_spot")
         compose.onNodeWithTag("tab_swap").performClick()
         waitText("Vous payez", substring = true)
-        listOf("key_5", "key_0").forEach { compose.onNodeWithTag("swap").performScrollToNode(hasTestTag(it)); compose.onNodeWithTag(it).performClick() }      /* 14.7.0: the Convert keypad */
+        compose.onNodeWithTag("swap_amount").performTextInput("50")
         idle(400); shot("16_swap")
         compose.onNodeWithTag("swap").performScrollToNode(hasTestTag("swap_go")); compose.onNodeWithTag("swap_go").performClick()
         waitText("Vérifiez votre échange"); waitText("Prix valable", substring = true)
         assertTrue(has("0.000548", substring = true))
         shot("17_swap_review")
         compose.onNodeWithTag("review_confirm").performClick()
-        waitText("Saisissez votre code")
-        "123456".forEach { d -> compose.onAllNodesWithContentDescription(d.toString()).onLast().performClick() }
-        compose.waitUntil(15_000) { has("Terminé") }                       /* the result screen, not the « submitting » step */
+        compose.waitUntil(15_000) { has("Terminé") }                       /* 50 dollars: no code; the result screen, not the « submitting » step */
         assertTrue(has("En cours"))
         assertEquals(1, backend.called("swap_execute"))
         val body = backend.bodyOf("swap_execute")!!
-        assertTrue(body, body.contains("\"p_quote\":\"q-1\"") && body.contains("\"p_idempotency_key\":\"and-") && body.contains("\"p_pin_grant\":\"7d0e0c1e"))
+        assertTrue(body, body.contains("\"p_quote\":\"q-1\"") && body.contains("\"p_idempotency_key\":\"and-") && body.contains("\"p_pin_grant\":null"))
         assertTrue(!has("Échange confirmé"))                              /* nothing is credited before the administrator */
         shot("18_swap_pending")
+    }
+
+    /* owner's rule: the code only above 500 dollars; the value is the one the server fixed with the price */
+    @Test fun a_swap_worth_more_than_500_dollars_asks_for_the_code() {
+        backend.quoteUsd = 912.4
+        compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
+        waitText("Solde total"); compose.onNodeWithTag("tab_swap").performClick(); waitText("Vous payez")
+        compose.onNodeWithTag("swap_amount").performTextInput("50"); compose.onNodeWithTag("swap_go").performClick()
+        waitText("Vérifiez votre échange"); compose.onNodeWithTag("review_confirm").performClick()
+        waitText("Saisissez votre code"); assertEquals("nothing leaves before the code", 0, backend.called("swap_execute"))
+        code(); waitCall("swap_execute")
+        assertTrue(backend.bodyOf("swap_execute")!!.contains("\"p_pin_grant\":\"7d0e0c1e"))
     }
 
     @Test fun swap_not_activated_on_the_server_says_so_and_records_nothing() {
@@ -207,7 +226,7 @@ open class ScreensFrTest : ScreenTestBase() {
         waitText("Solde total")
         compose.onNodeWithTag("tab_swap").performClick()
         waitText("Vous payez", substring = true)
-        listOf("key_1", "key_0").forEach { compose.onNodeWithTag("swap").performScrollToNode(hasTestTag(it)); compose.onNodeWithTag(it).performClick() }
+        compose.onNodeWithTag("swap_amount").performTextInput("10")
         compose.onNodeWithTag("swap").performScrollToNode(hasTestTag("swap_go")); compose.onNodeWithTag("swap_go").performClick()
         waitText("L’échange n’est pas encore activé sur le serveur.")
         assertEquals(0, backend.called("swap_execute"))
@@ -338,8 +357,9 @@ open class ScreensFrTest : ScreenTestBase() {
         inApp { DepositScreen("USDT") {} }
         waitText("Choisissez le réseau")
         click("TRON")
-        waitText("TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY")
-        assertTrue(has("Copier l’adresse") && has("Partager"))
+        waitText("Copier l’adresse"); assertTrue(has("Partager"))
+        val shown = compose.onNodeWithTag("deposit_address", useUnmergedTree = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+        assertEquals("the whole address, on two lines", "TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY", shown.filter { it.isLetterOrDigit() })
         assertTrue(backend.snapshot().count { it.first.startsWith("/functions/v1/wallet-addresses") } == 1)   /* created once, on the first request */
         assertEquals(2, backend.called("get_receive_address"))
         /* 14.5.2: the QR code on screen is readable and gives exactly this address (it was drawn white on white in 14.5.0) */
@@ -352,9 +372,10 @@ open class ScreensFrTest : ScreenTestBase() {
         waitText("Adresse de destination")
         click("TRC20")
         type("Adresse de destination", "0x52908400098527886E0F7030069857D2E4169EE7")
-        type("Montant (USDT)", "200")
+        type("Montant", "200")
         waitText("Cette adresse n’est pas valide pour TRON.")
         waitText("Solde disponible insuffisant.")
+        compose.onNodeWithTag("withdraw").performScrollToNode(hasText("Vos demandes")); idle(200)
         waitText("Soumis")                                          /* the existing ETH request: submitted → in progress → completed */
         assertTrue(has("En cours") && !has("Autorisé admin"))
         shot("08_withdraw_errors")
@@ -374,6 +395,23 @@ open class ScreensFrTest : ScreenTestBase() {
         assertTrue(!has("24 à 48", substring = true))
     }
 
+    /* the same rule for a withdrawal to a bank: 100 rials (260 dollars) go without the code, 200 rials (520 dollars) ask for it */
+    @Test fun a_bank_withdrawal_worth_more_than_500_dollars_asks_for_the_code() {
+        backend.omr = 1000.0
+        inApp { WithdrawScreen(null) {} }
+        waitText("Titulaire du compte")
+        fun fill(amount: String) {
+            compose.onNodeWithTag("wd_amount").performTextReplacement(amount); compose.onNodeWithTag("wd_holder").performTextReplacement("Adam Toure"); compose.onNodeWithTag("wd_account").performTextReplacement("0123456789")
+            compose.onNodeWithTag("wd_bank").performClick(); waitText("National Bank of Oman"); click("National Bank of Oman"); idle(300)
+            compose.onNodeWithTag("wd_next").performClick(); waitText("Vérifiez votre retrait"); compose.onNodeWithTag("wd_confirm").performClick()
+        }
+        fill("200"); waitText("Saisissez votre code"); assertEquals("nothing leaves before the code", 0, backend.called("withdraw_request"))
+        code(); waitCall("withdraw_request")
+        waitText("Fermer"); click("Fermer"); idle(300)
+        fill("100"); waitCall("withdraw_request", 2)
+        assertEquals(1, backend.called("verify_pin"))
+    }
+
     @Test fun withdrawal_to_binance_is_a_plain_button_and_names_the_destination_in_the_review() {
         inApp { WithdrawScreen("USDT") {} }
         waitText("Adresse de destination")
@@ -381,8 +419,8 @@ open class ScreensFrTest : ScreenTestBase() {
         assertTrue(!has("Retirer vers votre compte Binance") && !has("MÊME réseau", substring = true))   /* no guide, no explanation */
         click("TRC20")
         type("Adresse de destination", "TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY")
-        type("Montant (USDT)", "1")
-        click("Vérifier")
+        type("Montant", "1")
+        click("Continuer")
         waitText("Confirmer le retrait")
         assertTrue(has("Destination") && has("Binance"))
         shot("08b_withdraw_binance_review")
@@ -390,14 +428,14 @@ open class ScreensFrTest : ScreenTestBase() {
 
     @Test fun internal_send_by_email_is_confirmed_at_once() {
         inApp { SendScreen(null, {}, {}) }
-        waitText("E-mail du destinataire")
-        type("E-mail du destinataire", "sara@example.com")
+        waitText("Crypto à envoyer")
+        type("Wallet ID ou e-mail du destinataire", "sara@example.com")
         idle(600)
-        waitText("Sara K.", substring = true); assertTrue(has("Compte trouvé", substring = true))
-        click("USDT · TRC20")
-        type("Montant (USDT)", "5")
-        click("Vérifier")
-        waitText("Confirmer l’envoi")
+        waitText("Sa###K.", substring = true); assertTrue("the name of another person is hidden", !has("Sara K.", substring = true))
+        compose.onNodeWithTag("tile_USDT").performClick()
+        type("Montant", "5")
+        click("Continuer")
+        waitText("Vérifiez votre envoi")
         shot("09_send_review")
         click("Envoyer")
         waitText("Saisissez votre code")
@@ -525,10 +563,10 @@ class ScreensArTest : ScreenTestBase() {
     }
     @Test fun arabic_send_and_withdraw() {
         inApp { SendScreen(null, {}, {}) }
-        waitText("بريد المستلم")
-        type("بريد المستلم", "sara@example.com")
+        waitText("العملة المراد إرسالها")
+        type("معرّف المحفظة أو بريد المستلم", "sara@example.com")
         idle(600)
-        waitText("Sara K.", substring = true); assertTrue(has("تم العثور على الحساب", substring = true))
+        waitText("Sa###K.", substring = true)
         shot("03_send")
     }
 }

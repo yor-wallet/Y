@@ -86,7 +86,7 @@ fun TopupPanel() {
     }
 
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        GlassCard(Modifier.fillMaxWidth(), strong = true) {
+        GlassCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.topup_title), style = MaterialTheme.typography.titleMedium, color = OmColors.Ink)
             when (step) {
                 0 -> {

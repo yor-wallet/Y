@@ -2,7 +2,6 @@ package com.omwallet.feature.markets
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,10 +17,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.omwallet.core.design.ChevronDown
+import com.omwallet.core.ui.FormCard
+import com.omwallet.core.ui.Line
+import com.omwallet.core.ui.Lines
+import com.omwallet.core.ui.SoftBand
+import com.omwallet.core.ui.amountStyle
+import com.omwallet.core.ui.ltr
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -39,12 +48,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -81,7 +86,6 @@ import com.omwallet.core.design.StatusSteps
 import com.omwallet.core.design.cascade
 import com.omwallet.core.design.StepState
 import com.omwallet.core.design.pressable
-import com.omwallet.core.design.rememberOmHaptics
 import com.omwallet.core.network.ApiException
 import com.omwallet.core.network.Book
 import com.omwallet.core.network.MarketTrade
@@ -93,6 +97,10 @@ import com.omwallet.core.ui.R
 import com.omwallet.core.ui.errorText
 import com.omwallet.core.ui.omGraph
 import com.omwallet.core.ui.omViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.first
+import com.omwallet.core.data.Candles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -119,7 +127,9 @@ object Trade {
     val SRV_NETS = mapOf("BTC" to listOf("bitcoin"), "ETH" to listOf("ethereum"), "USDT" to listOf("tron", "ethereum", "bsc", "polygon"),
         "USDC" to listOf("ethereum", "bsc", "polygon", "solana"), "BNB" to listOf("bsc"), "SOL" to listOf("solana"), "XRP" to listOf("xrp"), "LTC" to listOf("litecoin"))
     val DEF_NET = mapOf("BTC" to "bitcoin", "ETH" to "ethereum", "USDT" to "tron", "USDC" to "ethereum", "BNB" to "bsc", "SOL" to "solana", "XRP" to "xrp", "LTC" to "litecoin")
-    val TFS = linkedMapOf("15m" to "15m", "1H" to "1h", "4H" to "4h", "1D" to "1d")
+    val TFS = linkedMapOf("1m" to "1m", "15m" to "15m", "1H" to "1h", "4H" to "4h", "1D" to "1d", "1W" to "1w")
+    val BAR = mapOf("1m" to 60_000L, "15m" to 900_000L, "1H" to 3_600_000L, "4H" to 14_400_000L, "1D" to 86_400_000L, "1W" to 604_800_000L)
+    const val BARS = 300
     /* the live market reaches the screen at most every FEED_MS (same rhythm as the web app) */
     const val FEED_MS = 200L
     fun price(v: Double?): String = if (v == null || v <= 0) "—" else {
@@ -165,7 +175,7 @@ class TradeViewModel(private val g: OmGraph) : ViewModel() {
             finally { busy.value = false }
         }
     }
-    fun execute(q: MoneyRepository.SwapQuote, grant: String) {
+    fun execute(q: MoneyRepository.SwapQuote, grant: String?) {
         if (System.currentTimeMillis() >= q.expiresAt) { error.value = "quote_expired"; return }
         step.value = TradeStep.Submitting
         viewModelScope.launch {
@@ -184,12 +194,19 @@ class TradeViewModel(private val g: OmGraph) : ViewModel() {
 
 /* ---------- Spot live market ---------- */
 data class SpotState(val base: String = "BTC", val tf: String = "1H", val candles: List<Ohlc> = emptyList(), val book: Book = Book(emptyList(), emptyList()),
-                     val trades: List<MarketTrade> = emptyList(), val last: Double? = null, val dir: Int = 0, val mode: FeedMode = FeedMode.Idle, val at: Long = 0)
+                     val trades: List<MarketTrade> = emptyList(), val last: Double? = null, val dir: Int = 0, val mode: FeedMode = FeedMode.Idle, val at: Long = 0,
+                     /** what [candles] are the candles of; while another duration is being asked they stay on screen, dimmed */
+                     val of: String = "", val noChart: Boolean = false) { val key: String get() = "$base|$tf" }
 
 class SpotViewModel(private val g: OmGraph) : ViewModel() {
     private val _s = MutableStateFlow(SpotState())
     val state: StateFlow<SpotState> = _s.asStateFlow()
-    private var job: Job? = null
+    val prefs = MutableStateFlow(com.omwallet.core.data.ChartPrefs())
+    private var job: Job? = null; private var past: Job? = null; private var spent = false; private var healed = 0L
+    /* what the person chose last time (duration, line, averages) is read before the market is asked anything */
+    private val ready = viewModelScope.launch { val c = g.prefs.prefs.first().chart; prefs.value = c; if (c.tf in Trade.TFS) _s.update { it.copy(tf = c.tf) } }
+    fun chart(c: com.omwallet.core.data.ChartPrefs) { prefs.value = c; viewModelScope.launch { g.prefs.setChart(c) } }
+
     /* 14.5.1 — the feed runs only while the Spot screen is on screen (lifecycle STARTED): nothing is downloaded and no battery is
        spent in the background or on another tab. Paused, the figures stay, shown as « updated at … ». */
     private var active = false
@@ -202,41 +219,63 @@ class SpotViewModel(private val g: OmGraph) : ViewModel() {
         }
     }
     fun pair(base: String) { if (base != _s.value.base) { _s.value = SpotState(base = base, tf = _s.value.tf); if (active) open() } }
-    fun tf(tf: String) { if (tf != _s.value.tf) { _s.update { it.copy(tf = tf, candles = emptyList()) }; if (active) open() } }
+    fun tf(tf: String) { if (tf != _s.value.tf) { _s.update { it.copy(tf = tf, noChart = false) }; chart(prefs.value.copy(tf = tf)); if (active) open() } }
+    fun retry() { _s.update { it.copy(noChart = false) }; open() }
     private fun withLast(s: SpotState, p: Double) = s.copy(last = p, dir = s.last?.let { l -> if (p > l) 1 else if (p < l) -1 else s.dir } ?: 0)
-    private fun sane(c: Ohlc) = c.copy(open = if (c.open > 0) c.open else c.close, high = maxOf(c.high, c.open, c.close), low = listOf(c.low, c.open, c.close).filter { it > 0 }.minOrNull() ?: c.close)
     private fun applyEvent(s: SpotState, ev: PairEvent): SpotState = when (ev) {
         is PairEvent.BookEv -> s.copy(book = ev.book)
         is PairEvent.TradeEv -> withLast(s.copy(trades = (listOf(ev.trade) + s.trades).take(16)), ev.trade.price)
-        is PairEvent.CandleEv -> {
-            val k = sane(ev.candle); val l = s.candles.lastOrNull()
-            withLast(s.copy(candles = if (l != null && l.time == k.time) s.candles.dropLast(1) + k else (s.candles + k).takeLast(64)), k.close)
+        is PairEvent.CandleEv -> { val k = Candles.sane(ev.candle); withLast(if (s.of == s.key && !Candles.hole(s.candles, k, bar(s))) s.copy(candles = Candles.live(s.candles, k)) else s, k.close) }
+    }
+    private fun bar(s: SpotState) = Trade.BAR[s.tf] ?: 3_600_000L
+    private suspend fun series(s: SpotState, before: Long? = null) = g.marketApi.ohlc(s.base + "USDT", Trade.TFS[s.tf] ?: "1h", Trade.BARS, before).map(Candles::sane)
+    private fun SpotState.reread(fresh: List<Ohlc>) = copy(candles = if (of == key) Candles.reread(candles, fresh, bar(this)) else fresh, of = key, last = fresh.lastOrNull()?.close ?: last, noChart = false)
+
+    /** the chart is close to its first candle: the ones before are asked, once, and again only after a failure */
+    fun older() {
+        val s = _s.value; val first = s.candles.firstOrNull()?.time ?: return
+        if (past?.isActive == true || spent || s.of != s.key) return
+        past = viewModelScope.launch {
+            while (true) {
+                val more = try { series(s, first) } catch (e: CancellationException) { throw e } catch (e: Exception) { delay(4_000); continue }
+                if (more.none { it.time < first }) spent = true else _s.update { if (it.of == s.key) it.copy(candles = Candles.past(it.candles, more)) else it }
+                break
+            }
         }
     }
+    /* the candles, the book and the trades are asked together; each is shown as soon as it is there, and one that fails does not hide the others */
+    private suspend fun snapshot(st: SpotState): Boolean = coroutineScope {
+        val pair = st.base + "USDT"
+        suspend fun <T> ask(get: suspend () -> T, put: SpotState.(T) -> SpotState): Boolean = try {
+            val r = get(); _s.update { if (it.key == st.key) it.put(r).copy(mode = if (it.mode == FeedMode.Live) FeedMode.Live else FeedMode.Polling, at = System.currentTimeMillis()) else it }; true
+        } catch (e: CancellationException) { throw e } catch (e: Exception) { false }
+        val c = async { ask({ series(st) }) { reread(it) } }; val b = async { ask({ g.marketApi.depth(pair, 10) }) { copy(book = it) } }; val t = async { ask({ g.marketApi.trades(pair, 16) }) { copy(trades = it) } }
+        if (!c.await()) _s.update { if (it.key == st.key && it.candles.isEmpty()) it.copy(noChart = true) else it }
+        listOf(c, b, t).awaitAll().any { it }
+    }
     private fun open() {
-        job?.cancel()
-        val st = _s.value; val pair = st.base + "USDT"; val iv = Trade.TFS[st.tf] ?: "1h"
+        job?.cancel(); past?.cancel(); spent = false
         job = viewModelScope.launch {
-            var retry = 0
+            ready.join(); var retry = 0
             while (true) {
-                try {
-                    val c = g.marketApi.ohlc(pair, iv, 64).map(::sane); val b = g.marketApi.depth(pair, 10); val t = g.marketApi.trades(pair, 16)
-                    _s.update { it.copy(candles = c, book = b, trades = t, last = c.lastOrNull()?.close ?: it.last, mode = if (it.mode == FeedMode.Live) FeedMode.Live else FeedMode.Polling, at = System.currentTimeMillis()) }
-                } catch (e: CancellationException) { throw e } catch (e: Exception) { _s.update { it.copy(mode = FeedMode.Offline) } }
+                val st = _s.value
+                if (!snapshot(st)) _s.update { it.copy(mode = FeedMode.Offline) }
                 try {
                     /* every message is applied at once to a working copy; the screen receives it at most every FEED_MS
                        (a busy market sends dozens of messages a second: one recomposition per message is wasted work) */
                     coroutineScope {
-                        var buf = _s.value; var dirty = false
-                        val tick = launch { while (true) { delay(Trade.FEED_MS); if (dirty) { _s.value = buf; dirty = false } } }
+                        val news = ArrayDeque<PairEvent>()
+                        fun flush() { if (news.isEmpty()) return; val batch = news.toList(); news.clear(); _s.update { now -> if (now.key != st.key) now else batch.fold(now, ::applyEvent).copy(mode = FeedMode.Live, at = System.currentTimeMillis()) } }
+                        val tick = launch { while (true) { delay(Trade.FEED_MS); flush() } }
                         try {
-                            g.marketApi.pairStream(pair, iv).collect { ev ->
-                                val first = buf.mode != FeedMode.Live
-                                buf = applyEvent(buf, ev).copy(mode = FeedMode.Live, at = System.currentTimeMillis())
-                                if (first) { _s.value = buf; dirty = false } else dirty = true      /* « Live » is shown at once */
-                                retry = 0
+                            g.marketApi.pairStream(st.base + "USDT", Trade.TFS[st.tf] ?: "1h").collect { ev ->
+                                news += ev; if (_s.value.mode != FeedMode.Live) flush(); retry = 0          /* « Live » is shown at once */
+                                val now = System.currentTimeMillis()
+                                if (ev is PairEvent.CandleEv && now - healed > 8_000 && _s.value.let { it.of != it.key || Candles.hole(it.candles, ev.candle, bar(it)) }) {   /* candles are missing: the series is read again */
+                                    healed = now; launch { try { val r = series(st); _s.update { if (it.key == st.key) it.reread(r) else it } } catch (e: CancellationException) { throw e } catch (e: Exception) { } }
+                                }
                             }
-                        } finally { tick.cancel(); if (dirty) _s.value = buf }
+                        } finally { tick.cancel(); flush() }
                     }
                 } catch (e: CancellationException) { throw e } catch (e: Exception) { /* stream ended: fall back to snapshots, then reconnect */ }
                 if (_s.value.mode == FeedMode.Live) _s.update { it.copy(mode = if (it.at > 0) FeedMode.Polling else FeedMode.Offline) }
@@ -255,7 +294,7 @@ fun SpotScreen(contentPadding: PaddingValues) {
     val g = omGraph()
     val vm = omViewModel { SpotViewModel(it) }
     val tvm = omViewModel(key = "spot-trade") { TradeViewModel(it) }
-    val s by vm.state.collectAsStateWithLifecycle()
+    val s by vm.state.collectAsStateWithLifecycle(); val chartPrefs by vm.prefs.collectAsStateWithLifecycle()
     /* live feed only while this screen is visible: started on ON_START, stopped on ON_STOP and when the screen is left */
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner, vm) {
@@ -285,7 +324,7 @@ fun SpotScreen(contentPadding: PaddingValues) {
                     Row(Modifier.clip(RoundedCornerShape(18.dp)).background(androidx.compose.ui.graphics.SolidColor(OmColors.Card)).border(1.dp, OmColors.Edge, RoundedCornerShape(18.dp))
                         .pressable(role = Role.Button) { pickPair = true }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("spot_pair"),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AssetLogo(s.base, 28.dp); Text(s.base + "/USDT", style = MaterialTheme.typography.titleLarge, color = OmColors.Ink)
+                        AssetLogo(s.base, 28.dp); Text(s.base + "/USDT", style = MaterialTheme.typography.titleLarge, color = OmColors.Ink); ChevronDown()
                     }
                     LiveBadge(s.mode, s.at)
                 }
@@ -295,7 +334,7 @@ fun SpotScreen(contentPadding: PaddingValues) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
                 FlashPrice(s.last ?: q?.price, s.dir)
                 Text(Fmt.pct(q?.changePct), style = MaterialTheme.typography.titleMedium, color = pctColor(q?.changePct),
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(OmColors.Track).padding(horizontal = 10.dp, vertical = 5.dp))
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(if (q?.changePct == null) OmColors.Track else if (q.changePct!! >= 0) OmColors.ChipUp else OmColors.ChipDown).padding(horizontal = 10.dp, vertical = 5.dp))
             }
         }
         item {
@@ -306,12 +345,7 @@ fun SpotScreen(contentPadding: PaddingValues) {
                 }
             }
         }
-        item {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(18.dp)).background(OmColors.Track).border(1.dp, OmColors.Edge, RoundedCornerShape(18.dp)).padding(4.dp)) {
-                Trade.TFS.keys.forEach { k -> Seg(k, s.tf == k, Modifier.weight(1f).testTag("tf_$k")) { vm.tf(k) } }
-            }
-        }
-        item { GlassCard(Modifier.padding(horizontal = 16.dp), padding = 8.dp) { CandleChart(s.candles, s.last, Modifier.fillMaxWidth().height(200.dp)) } }
+        item(key = "chart") { ChartCard(s, chartPrefs, vm, Modifier.padding(horizontal = 16.dp)) }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GlassCard(Modifier.weight(1.08f), padding = 12.dp) {
@@ -336,7 +370,6 @@ fun SpotScreen(contentPadding: PaddingValues) {
                         tvm.quote(legFrom, legTo, amount.replace(',', '.').toDoubleOrNull() ?: 0.0, side)
                     }
                     err?.let { Text(errorTextTr(it), style = MaterialTheme.typography.bodySmall, color = OmColors.Error, modifier = Modifier.padding(top = 6.dp)) }
-                    Text(stringResource(R.string.tr_market_info), style = MaterialTheme.typography.labelSmall, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 6.dp))
                 }
                 GlassCard(Modifier.weight(1f), padding = 10.dp) { OrderBook(s.book, s.last, s.dir) }
             }
@@ -372,6 +405,7 @@ fun SwapScreen(contentPadding: PaddingValues) {
     var spin by remember { mutableStateOf(false) }
     val reduced = LocalOmMotion.current.reduced
     val turn by animateFloatAsState(if (spin && !reduced) 180f else 0f, OmSprings.spatial(), label = "flip")
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val f = remember(fromSym, wallet) { tvm.from(fromSym) }
     val t = remember(toSym, wallet) { tvm.to(toSym) }
     val pf = if (fromSym == "USDT") 1.0 else market.quotes[fromSym]?.price
@@ -380,66 +414,57 @@ fun SwapScreen(contentPadding: PaddingValues) {
 
     if (step !is TradeStep.Form) { TradeFlow(tvm, step, contentPadding, onDone = { tvm.reset(); amount = "" }); return }
 
-    /* 14.7.0 — « Convert » of the owner's reference image: you pay / you get, a dark round button that swaps the two, the live estimate,
-       « Preview conversion », and a numeric keypad. The flow behind it is unchanged: the server fixes the price (30 s), then review,
-       PIN, « In progress » until the administrator confirms. */
-    val fromName = com.omwallet.core.data.Catalog.asset(fromSym)?.name ?: fromSym
-    LazyColumn(Modifier.fillMaxSize().testTag("swap"), contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Column(Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                com.omwallet.core.design.ReferenceTitle(stringResource(R.string.convert_title, fromName), end = { com.omwallet.core.design.LogoMark() })
-                Text(stringResource(R.string.convert_balance, Trade.qty(f.available) + " " + f.asset), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
-            }
-        }
-        item {
-            Column(Modifier.padding(horizontal = 20.dp)) {
-                com.omwallet.core.design.IconLabel(OmIcons.Withdraw, stringResource(R.string.convert_pay), MaterialTheme.typography.labelMedium, OmColors.InkSecondary)
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AssetPick(f, Modifier.testTag("swap_from")) { pick = "from" }
-                    Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.headlineMedium, color = if (amount.isEmpty()) OmColors.InkSecondary else OmColors.Ink,
-                        textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.weight(1f).testTag("swap_amount"))
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.tr_avail, Trade.qty(f.available) + " " + f.asset), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary)
-                    Text(stringResource(R.string.tr_max), style = MaterialTheme.typography.labelLarge, color = OmColors.Blue600,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(OmColors.AccentSoft).pressable { amount = Trade.cut8(f.available).toPlainString() }.padding(horizontal = 12.dp, vertical = 5.dp).testTag("swap_max"))
-                }
-            }
-        }
-        item {
-            Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(1.dp).background(OmColors.Hairline))
-                Box(Modifier.size(48.dp).graphicsLayer { rotationZ = turn }.clip(CircleShape).background(com.omwallet.core.design.OmBrush.Primary)
-                    .pressable(role = Role.Button) { val x = fromSym; fromSym = toSym; toSym = x; amount = ""; spin = !spin }
-                    .semantics { contentDescription = "flip" }.testTag("swap_flip"), contentAlignment = Alignment.Center) {
-                    OmIcon(OmIcons.Swap, null, tint = OmColors.OnAccent, size = 24.dp)
-                }
-            }
-        }
-        item {
-            Column(Modifier.padding(horizontal = 20.dp)) {
-                com.omwallet.core.design.IconLabel(OmIcons.Deposit, stringResource(R.string.convert_get), MaterialTheme.typography.labelMedium, OmColors.InkSecondary)
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AssetPick(t, Modifier.testTag("swap_to")) { pick = "to" }
-                    val a = amount.replace(',', '.').toDoubleOrNull()
-                    Text(if (a != null && a > 0 && rate != null) Trade.qty(Trade.cut8(a * rate).toDouble()) else "—", style = MaterialTheme.typography.headlineMedium, color = OmColors.Ink,
-                        textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.weight(1f).testTag("swap_out"))
-                }
-                Text((rate?.let { stringResource(R.string.tr_rate_l) + " " + Trade.rate(fromSym, toSym, it, true) } ?: "—"), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 8.dp))
-                Column(Modifier.padding(top = 8.dp)) {
-                    Detail(stringResource(R.string.tr_fee), "0 $fromSym"); Detail(stringResource(R.string.tr_price_l), stringResource(R.string.tr_price_v))
-                    Detail(stringResource(R.string.tr_follow), stringResource(R.string.tr_follow_v)); Detail(stringResource(R.string.tr_src), "Binance")
-                }
-            }
-        }
+    /* 16.0.0 — the site's exchange: two cards, the round-cornered button that turns them over, what the price is made of, one button. The flow behind it is unchanged:
+       the server fixes the price (30 s), then the review and « In progress » until it is confirmed. */
+    val typed = com.omwallet.core.data.Validation.parseAmount(amount, 8)?.toDouble()
+    LazyColumn(Modifier.fillMaxSize().testTag("swap"), contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { RefHeader(stringResource(R.string.sw_t)) }
         item {
             Column(Modifier.padding(horizontal = 16.dp)) {
-                OmPrimaryButton(stringResource(R.string.convert_preview), Modifier.testTag("swap_go"), enabled = !busy) { tvm.quote(f, t, amount.replace(',', '.').toDoubleOrNull() ?: 0.0, null) }
-                err?.let { Text(errorTextTr(it), style = MaterialTheme.typography.bodyMedium, color = OmColors.Error, modifier = Modifier.padding(top = 8.dp).testTag("swap_error")) }
-                Text(stringResource(R.string.tr_rule), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 10.dp))
+                GlassCard(padding = 16.dp) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(R.string.convert_pay), style = MaterialTheme.typography.titleSmall, color = OmColors.Ink)
+                        Text(stringResource(R.string.tr_avail, ltr(Trade.qty(f.available) + " " + f.asset)), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, textAlign = TextAlign.End, maxLines = 1)
+                    }
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BigAmount(amount, Modifier.weight(1f)) { amount = it }
+                        CoinPill(fromSym, Modifier.testTag("swap_from")) { pick = "from" }
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(ltr("≈ " + (pf?.let { Fmt.money((typed ?: 0.0) * it) } ?: "—")), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
+                        Text(stringResource(R.string.tr_max), style = MaterialTheme.typography.labelLarge, color = OmColors.Blue600,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).pressable(role = Role.Button) { amount = Fmt.whole(f.available, 8) }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("swap_max"))
+                    }
+                }
+                Box(Modifier.fillMaxWidth().height(10.dp).zIndex(1f), contentAlignment = Alignment.Center) {
+                    val flip = stringResource(R.string.sw_flip)
+                    Box(Modifier.requiredSize(46.dp).clip(RoundedCornerShape(16.dp)).background(com.omwallet.core.design.OmBrush.Primary).border(3.dp, OmColors.Card, RoundedCornerShape(16.dp))
+                        .pressable(role = Role.Button) { val x = fromSym; fromSym = toSym; toSym = x; amount = ""; spin = !spin }.semantics { contentDescription = flip }.testTag("swap_flip"), contentAlignment = Alignment.Center) {
+                        OmIcon(OmIcons.Swap, null, Modifier.graphicsLayer { rotationZ = turn }, tint = OmColors.OnAccent, size = 22.dp)
+                    }
+                }
+                GlassCard(padding = 16.dp) {
+                    Text(stringResource(R.string.convert_get), style = MaterialTheme.typography.titleSmall, color = OmColors.Ink)
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        val out = if (typed != null && rate != null) Trade.qty(Trade.cut8(typed * rate).toDouble()) else "0"
+                        Text(out, Modifier.weight(1f).testTag("swap_out"), style = amountStyle(bigFigure(out), if (typed == null) OmColors.InkTertiary else OmColors.Blue600), maxLines = 1)
+                        CoinPill(toSym, Modifier.testTag("swap_to")) { pick = "to" }
+                    }
+                }
             }
         }
-        item { Keypad(Modifier.padding(horizontal = 12.dp)) { k -> amount = keypadInput(amount, k) } }
+        item { SoftBand(OmIcons.Activity, stringResource(R.string.sw_fixed), Modifier.padding(horizontal = 16.dp)) }
+        item {
+            FormCard {
+                Lines(listOf(Line(stringResource(R.string.sw_rate), ltr(rate?.let { Trade.rate(fromSym, toSym, it, true) } ?: "—")), Line(stringResource(R.string.sw_fees), ltr("0 $fromSym"), color = OmColors.Success), Line(stringResource(R.string.sw_min), ltr("1 USD"))))
+            }
+        }
+        item {
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                err?.let { Text(errorTextTr(it), Modifier.testTag("swap_error"), style = MaterialTheme.typography.bodyMedium, color = OmColors.Error) }
+                OmPrimaryButton(stringResource(R.string.sw_review), Modifier.testTag("swap_go"), enabled = !busy) { focus.clearFocus(); tvm.quote(f, t, typed ?: 0.0, null) }
+            }
+        }
     }
     pick?.let { which ->
         OmSheet(stringResource(R.string.tr_pick_a), onDismiss = { pick = null }) {
@@ -455,36 +480,20 @@ fun SwapScreen(contentPadding: PaddingValues) {
     }
 }
 
-/* Numeric keypad of the « Convert » screen (reference image): 1-9, the decimal point, 0 and delete. At most 8 decimals; one point. */
-fun keypadInput(cur: String, key: String): String = when (key) {
-    "del" -> cur.dropLast(1)
-    "." -> if (cur.contains('.')) cur else if (cur.isEmpty()) "0." else "$cur."
-    else -> {
-        val next = if (cur == "0") key else cur + key
-        val dec = next.substringAfter('.', "")
-        if (next.length > 18 || (next.contains('.') && dec.length > 8)) cur else next
-    }
-}
-
+/* the amount of the exchange: large figures typed with the phone's own keyboard, smaller when there are many of them */
+@Composable private fun bigFigure(text: String) = MaterialTheme.typography.displaySmall.copy(fontSize = when { text.length <= 9 -> 34.sp; text.length <= 13 -> 27.sp; else -> 20.sp }, fontWeight = FontWeight.Bold)
 @Composable
-private fun Keypad(modifier: Modifier, onKey: (String) -> Unit) {
-    val del = stringResource(R.string.keypad_delete)
-    /* 15.2.0 — a number pad is never mirrored: 1 2 3 stay left to right in Arabic (as on the PIN pad, on phones and on the web) */
-    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
-        Column(modifier.fillMaxWidth()) {
-            listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf(".", "0", "del")).forEach { row ->
-                Row(Modifier.fillMaxWidth()) {
-                    row.forEach { k ->
-                        Box(
-                            Modifier.weight(1f).height(62.dp).clip(RoundedCornerShape(16.dp)).pressable(role = Role.Button) { onKey(k) }
-                                .testTag(if (k == ".") "key_dot" else "key_$k").semantics { contentDescription = if (k == "del") del else k },
-                            contentAlignment = Alignment.Center,
-                        ) { if (k == "del") com.omwallet.core.design.OmIcon(com.omwallet.core.design.OmIcons.Delete, null, size = 26.dp) else Text(k, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink) }
-                    }
-                }
-            }
-        }
-    }
+private fun BigAmount(value: String, modifier: Modifier, onValue: (String) -> Unit) {
+    val label = stringResource(R.string.f_amount); val style = bigFigure(value)
+    BasicTextField(value, { onValue(com.omwallet.core.data.Validation.typed(it)) }, modifier.testTag("swap_amount").semantics { contentDescription = label }, singleLine = true, textStyle = amountStyle(style), cursorBrush = androidx.compose.ui.graphics.SolidColor(OmColors.Blue600),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), decorationBox = { field -> Box(contentAlignment = Alignment.CenterStart) { if (value.isEmpty()) Text("0", Modifier.fillMaxWidth(), style = amountStyle(style, OmColors.InkTertiary)); field() } })
+}
+/* the crypto of one side: its logo, its symbol, and the small arrow that says it can be changed */
+@Composable
+private fun CoinPill(sym: String, modifier: Modifier, onClick: () -> Unit) = Row(
+    modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(50)).background(OmColors.Track).border(1.dp, OmColors.Edge, RoundedCornerShape(50)).pressable(role = Role.Button, onClick = onClick).padding(start = 8.dp, end = 12.dp),
+    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    AssetLogo(sym, 30.dp); Text(sym, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = OmColors.Ink, maxLines = 1); ChevronDown()
 }
 
 /* ---------- review → PIN → « En cours » ---------- */
@@ -507,14 +516,12 @@ private fun TradeFlow(tvm: TradeViewModel, step: TradeStep, contentPadding: Padd
                         Text(stringResource(R.string.tr_get), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { AssetLogo(step.q.toAsset, 30.dp); Text(Trade.qty(step.q.toAmount) + " " + step.q.toAsset, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink, modifier = Modifier.testTag("review_get")) }
                         Spacer(Modifier.height(12.dp))
-                        Detail(stringResource(R.string.tr_price_l), Trade.rate(step.q.fromAsset, step.q.toAsset, step.q.price, false))
-                        Detail(stringResource(R.string.tr_fee), "0 " + step.q.fromAsset)
-                        Detail(stringResource(R.string.tr_src), step.q.source.replace(Regex("^binance:?", RegexOption.IGNORE_CASE), "Binance · ").trimEnd(' ', '·'))
+                        Lines(listOf(Line(stringResource(R.string.tr_price_l), com.omwallet.core.ui.ltr(Trade.rate(step.q.fromAsset, step.q.toAsset, step.q.price, false))), Line(stringResource(R.string.tr_fee), "0 " + step.q.fromAsset)))
                         Spacer(Modifier.height(8.dp))
                         Text(if (left > 0) stringResource(R.string.tr_valid, left.toInt()) else stringResource(R.string.tr_expired), style = MaterialTheme.typography.labelLarge,
                             color = if (left > 0) OmColors.InkSecondary else OmColors.Warning, modifier = Modifier.testTag("review_ttl"))
                         Spacer(Modifier.height(14.dp))
-                        if (left > 0) OmPrimaryButton(stringResource(R.string.tr_confirm), Modifier.testTag("review_confirm")) { pin = true }
+                        if (left > 0) OmPrimaryButton(stringResource(R.string.tr_confirm), Modifier.testTag("review_confirm")) { if (com.omwallet.core.data.CodeRule.asked(step.q.usd)) pin = true else tvm.execute(step.q, null) }
                         else OmSecondaryButton(stringResource(R.string.tr_refresh), Modifier.testTag("review_refresh")) { tvm.reset() }
                         err?.let { Text(errorTextTr(it), color = OmColors.Error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp)) }
                     }
@@ -582,16 +589,9 @@ fun errorTextTr(code: String): String = when (code) {
 }
 
 @Composable private fun Stat(a: String, b: String) = Column { Text(a, style = MaterialTheme.typography.labelSmall, color = OmColors.InkSecondary); Text(b, style = MaterialTheme.typography.titleSmall, color = OmColors.Ink) }
-@Composable private fun Detail(a: String, b: String) = Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-    Text(a, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary); Spacer(Modifier.width(12.dp))
-    Text(b, style = MaterialTheme.typography.bodyMedium, color = OmColors.Ink, textAlign = TextAlign.End, modifier = Modifier.weight(1f, fill = false))
-}
 /* Spot buy / sell fills: flat diagonal fills in the site's gain and loss hues, both ≥ 4.5 : 1 under white text. */
 private val BuyFill get() = Brush.linearGradient(listOf(Color(0xFF12A878), Color(0xFF04785A)))
 private val SellFill get() = Brush.linearGradient(listOf(Color(0xFFEF5D70), Color(0xFFC7243B)))
-@Composable private fun Seg(text: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) = Box(
-    modifier.clip(RoundedCornerShape(14.dp)).background(if (on) com.omwallet.core.design.OmBrush.Primary else androidx.compose.ui.graphics.SolidColor(Color.Transparent))
-        .pressable(role = Role.Tab, onClick = onClick).padding(vertical = 9.dp), contentAlignment = Alignment.Center) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) OmColors.OnAccent else OmColors.InkSecondary) }
 @Composable private fun SideSeg(text: String, on: Boolean, buy: Boolean, modifier: Modifier, onClick: () -> Unit) = Box(
     modifier.clip(RoundedCornerShape(11.dp)).background(if (!on) androidx.compose.ui.graphics.SolidColor(Color.Transparent) else if (buy) BuyFill else SellFill)
         .pressable(role = Role.Tab, onClick = onClick).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) OmColors.OnAccent else OmColors.InkSecondary) }
@@ -608,15 +608,6 @@ private val SellFill get() = Brush.linearGradient(listOf(Color(0xFFEF5D70), Colo
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), shape = RoundedCornerShape(14.dp),
     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = OmColors.Blue600, unfocusedBorderColor = OmColors.Edge, focusedContainerColor = OmColors.Track, unfocusedContainerColor = OmColors.Track, cursorColor = OmColors.Blue600),
 )
-@Composable private fun AssetPick(leg: Leg, modifier: Modifier, onClick: () -> Unit) = Row(
-    modifier.clip(RoundedCornerShape(18.dp)).pressable(role = Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 6.dp),
-    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-    AssetLogo(leg.asset, 40.dp)
-    Column {
-        Text((com.omwallet.core.data.Catalog.asset(leg.asset)?.name ?: leg.asset) + "  ⌄", style = MaterialTheme.typography.titleMedium, color = OmColors.Ink, maxLines = 1)
-        Text(leg.asset + " · " + (com.omwallet.core.data.Catalog.network(leg.network)?.name ?: leg.network), style = MaterialTheme.typography.labelSmall, color = OmColors.InkSecondary, maxLines = 1)
-    }
-}
 @Composable
 private fun LiveBadge(mode: FeedMode, at: Long) = FeedBadge(mode, at)
 
@@ -663,28 +654,5 @@ private fun Trades(list: List<MarketTrade>) = Column(Modifier.testTag("spot_trad
             Text(Trade.qty(x.qty), style = MaterialTheme.typography.labelMedium, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             Text(fmt.format(java.util.Date(x.time)), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary, textAlign = TextAlign.End, modifier = Modifier.weight(0.9f))
         }
-    }
-}
-
-/* candlesticks with the live last-price line (Canvas: no allocation per frame beyond the visible candles) */
-@Composable
-private fun CandleChart(cs: List<Ohlc>, last: Double?, modifier: Modifier) {
-    val pos = OmColors.Success; val neg = OmColors.Error
-    Canvas(modifier.testTag("spot_chart")) {
-        if (cs.isEmpty()) return@Canvas
-        val padR = 4f; val n = cs.size; val cw = (size.width - padR) / n
-        var lo = cs.minOf { it.low }; var hi = cs.maxOf { it.high }
-        if (last != null && last > 0) { lo = minOf(lo, last); hi = maxOf(hi, last) }
-        val span = (hi - lo).takeIf { it > 0 } ?: (hi * 0.002).coerceAtLeast(1e-9); lo -= span * 0.08; hi += span * 0.08
-        fun y(v: Double) = (8f + (1 - (v - lo) / (hi - lo)) * (size.height - 16f)).toFloat()
-        for (i in 0 until 4) { val yy = 8f + (size.height - 16f) * (i + 0.5f) / 4f; drawLine(OmColors.Hairline, Offset(0f, yy), Offset(size.width, yy), 1f) }
-        cs.forEachIndexed { i, c ->
-            val up = c.close >= c.open; val col = if (up) pos else neg; val x = i * cw + cw / 2
-            drawLine(col, Offset(x, y(c.high)), Offset(x, y(c.low)), 1.4f)
-            val t = y(maxOf(c.open, c.close)); val b = y(minOf(c.open, c.close)); val bw = (cw * 0.62f).coerceAtLeast(1.6f)
-            drawRoundRect(col, Offset(x - bw / 2, t), Size(bw, (b - t).coerceAtLeast(1.4f)), CornerRadius(1.5f, 1.5f))
-        }
-        val l = last ?: cs.last().close; val ly = y(l); val upL = l >= cs.last().open
-        drawLine(if (upL) pos else neg, Offset(0f, ly), Offset(size.width, ly), 1.2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f)))
     }
 }

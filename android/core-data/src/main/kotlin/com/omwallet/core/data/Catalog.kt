@@ -12,6 +12,8 @@ data class Asset(val sym: String, val name: String, val pair: String?, val dp: I
 data class Network(val id: String, val name: String, val std: String, val native: String, val explorerTx: String, val memo: Boolean = false)
 
 object Catalog {
+    /* the private network of every transfer between members (20.1.1.79): the server's name for it */
+    const val AMVORA = "Amvora"
     val assets = listOf(
         Asset("BTC", "Bitcoin", "BTCUSDT", 8, listOf("bitcoin")),
         Asset("ETH", "Ethereum", "ETHUSDT", 8, listOf("ethereum", "arbitrum", "base")),
@@ -77,6 +79,12 @@ object Fmt {
         val dp = minOf(a?.dp ?: 6, if (v >= 1000) 2 else if (v >= 1) 4 else 8)
         return df(0, dp).format(BigDecimal(v).setScale(dp, RoundingMode.DOWN)) + " " + sym.uppercase()
     }
+
+    /* the quantity alone (its crypto is written beside it) */
+    fun num(v: Double?, sym: String): String = qty(v, sym).removeSuffix(" " + sym.uppercase())
+
+    /* « Max »: all there is, written as the amount field takes it — no grouping, rounded down, empty when there is nothing */
+    fun whole(v: Double, dp: Int): String = if (!v.isFinite() || v <= 0) "" else BigDecimal.valueOf(v).setScale(dp, RoundingMode.DOWN).let { if (it.signum() == 0) "" else it.stripTrailingZeros().toPlainString() }
 
     /* Always a sign: + for a rise, − (minus) for a fall. */
     fun pct(p: Double?): String = if (p == null || p.isNaN()) "—" else (if (p >= 0) "+" else "−") + String.format(Locale.US, "%.2f", abs(p)) + "%"

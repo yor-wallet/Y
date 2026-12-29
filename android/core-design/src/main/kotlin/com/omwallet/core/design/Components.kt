@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -56,7 +57,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -72,19 +75,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/* Glass surface: translucent white over the sky background, hairline light border, very soft shadow.
-   Used on the dashboard, sheets and wallet cards; financial input screens use the stronger, calmer variant (strong = true). */
+/** The card of the app. */
 @Composable
-fun GlassCard(modifier: Modifier = Modifier, strong: Boolean = false, padding: Dp = OmSpace.L, fill: Boolean = true, rise: Int = 0, spacing: Dp = 0.dp, content: @Composable ColumnScope.() -> Unit) {
-    /* 14.8.0: a dark grey card on the black page with a hairline edge; the stronger variant (financial input screens) is one step lighter.
-       The card still rises into place when it first appears. */
+fun GlassCard(modifier: Modifier = Modifier, padding: Dp = OmSpace.L, fill: Boolean = true, rise: Int = 0, spacing: Dp = 0.dp, content: @Composable ColumnScope.() -> Unit) {
+    /* 16.0.0: the site's card, the same everywhere (white by day, night blue by night) with a hairline edge. It rises into place when it first appears. */
     val shape = RoundedCornerShape(OmRadius.M)
     Column(
         modifier
             .then(if (fill) Modifier.fillMaxWidth() else Modifier)
             .riseIn(rise)
             .clip(shape)
-            .background(if (strong) OmColors.Track else OmColors.Card)
+            .background(OmColors.Card)
             .border(BorderStroke(1.dp, OmColors.Edge), shape)
             .padding(padding),
         verticalArrangement = if (spacing > 0.dp) Arrangement.spacedBy(spacing) else Arrangement.Top,      /* 15.6.0: a card of result lines spaces them; the others keep their own gaps */
@@ -170,13 +171,12 @@ fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolea
 
 @Composable
 fun OmSecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    /* a violet-tinted pill with accent text (secondary action next to the primary pill) */
+    /* 16.0.0: the site's second button — a plain pill one step off the card, a hairline and dark words */
     val shape = RoundedCornerShape(50)
     Box(
-        modifier.heightIn(min = 50.dp).fillMaxWidth().clip(shape)
-            .background(OmColors.AccentSoft).pressable(enabled = enabled, onClick = onClick),
+        modifier.heightIn(min = 50.dp).fillMaxWidth().clip(shape).background(OmColors.Track).border(1.dp, OmColors.Edge, shape).pressable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) OmColors.Blue600 else OmColors.InkSecondary) }
+    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) OmColors.Ink else OmColors.InkTertiary, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 14.dp)) }
 }
 
 /* Icon tile (15.5.0): the site's soft-violet rounded square with an accent line icon. */
@@ -340,7 +340,7 @@ fun Sparkline(values: List<Double>, up: Boolean, modifier: Modifier = Modifier.w
    curve and a light tick for every point it passes — [onScrub] receives the index (null when the finger lifts) so the screen can show that point's
    figure in its header. Only horizontal drags are taken, so the page still scrolls vertically. Nothing is invented: the points are the real closes. */
 @Composable
-fun AreaChart(values: List<Double>, modifier: Modifier = Modifier, lineColor: Color = OmColors.Blue600, onScrub: ((Int?) -> Unit)? = null) {
+fun AreaChart(values: List<Double>, modifier: Modifier = Modifier, lineColor: Color = OmColors.Blue600, dot: Boolean = false, onScrub: ((Int?) -> Unit)? = null) {
     val reduced = LocalOmMotion.current.reduced
     val haptics = rememberOmHaptics()
     val reveal = remember { Animatable(if (reduced) 1f else 0f) }
@@ -350,10 +350,10 @@ fun AreaChart(values: List<Double>, modifier: Modifier = Modifier, lineColor: Co
     }
     var cursor by remember { mutableStateOf<Int?>(null) }
     val cursorA by animateFloatAsState(if (cursor != null) 1f else 0f, tween(140), label = "cursor")
-    var width by remember { mutableStateOf(1f) }
+    var width by remember { mutableStateOf(1f) }; val inset = with(androidx.compose.ui.platform.LocalDensity.current) { if (dot) 9.dp.toPx() else 0f }
     fun at(x: Float) {
         if (values.size < 2) return
-        val i = Math.round(x / width * (values.size - 1)).coerceIn(0, values.size - 1)
+        val i = Math.round(x / (width - inset) * (values.size - 1)).coerceIn(0, values.size - 1)
         if (i != cursor) { cursor = i; haptics.tick(); onScrub?.invoke(i) }
     }
     fun lift() { if (cursor != null) { cursor = null; onScrub?.invoke(null) } }
@@ -365,7 +365,8 @@ fun AreaChart(values: List<Double>, modifier: Modifier = Modifier, lineColor: Co
     ) {
         if (values.size < 2) return@Canvas
         val min = values.min(); val max = values.max(); val span = (max - min).takeIf { it > 0 } ?: 1.0
-        val pts = values.mapIndexed { i, v -> Offset(i / (values.size - 1f) * size.width, (1 - ((v - min) / span)).toFloat() * (size.height - 8f) + 4f) }
+        val room = size.width - if (dot) 9.dp.toPx() else 0f                               // the present is a dot at the end of the curve: it needs its room
+        val pts = values.mapIndexed { i, v -> Offset(i / (values.size - 1f) * room, (1 - ((v - min) / span)).toFloat() * (size.height - 8f) + 4f) }
         val line = Path().apply { pts.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) } }
         val area = Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
         val head = reveal.value
@@ -378,6 +379,7 @@ fun AreaChart(values: List<Double>, modifier: Modifier = Modifier, lineColor: Co
             val k = f - f.toInt(); val pen = Offset(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k)
             drawCircle(lineColor.copy(alpha = 0.25f), 8.dp.toPx(), pen); drawCircle(lineColor, 3.dp.toPx(), pen)
         }
+        if (dot && head >= 1f && cursor == null) { drawCircle(lineColor.copy(alpha = .18f), 9.dp.toPx(), pts.last()); drawCircle(lineColor, 4.5.dp.toPx(), pts.last()) }
         cursor?.let { i ->
             val p = pts[i.coerceIn(0, pts.size - 1)]
             drawLine(lineColor.copy(alpha = 0.55f * cursorA), Offset(p.x, 0f), Offset(p.x, size.height), 1.dp.toPx())
@@ -409,6 +411,7 @@ object OmIcons {
     val Menu = R.drawable.ic_om_menu; val More = R.drawable.ic_om_more; val Contrast = R.drawable.ic_om_contrast
     val Logout = R.drawable.ic_om_logout; val Mail = R.drawable.ic_om_mail; val Lock = R.drawable.ic_om_lock; val Globe = R.drawable.ic_om_globe
     val Bell = R.drawable.ic_om_bell; val Plus = R.drawable.ic_om_plus
+    val Candles = R.drawable.ic_om_candles; val Curve = R.drawable.ic_om_curve; val Minus = R.drawable.ic_om_minus; val Expand = R.drawable.ic_om_expand; val Latest = R.drawable.ic_om_latest
     val Key = R.drawable.ic_om_key; val Usb = R.drawable.ic_om_usb; val Finger = R.drawable.ic_om_finger
     val Delete = R.drawable.ic_om_delete; val Phone = R.drawable.ic_om_phone; val Warn = R.drawable.ic_om_warn; val Chip = R.drawable.ic_om_chip
 }
@@ -418,6 +421,36 @@ fun OmIcon(@DrawableRes res: Int, contentDescription: String?, modifier: Modifie
     androidx.compose.material3.Icon(painterResource(res), contentDescription, modifier.size(size), tint = tint)
 }
 
+
+/** The official logo of a bank on a small plate; a bank that publishes none keeps a plate with its initials, never an invented logo. */
+@Composable
+fun BankLogo(code: String?, name: String?, scale: Float = 1f, modifier: Modifier = Modifier) {
+    val mark = BANK_MARKS[code?.uppercase()]; val shape = RoundedCornerShape(11.dp * scale)
+    Box(modifier.size(width = 58.dp * scale, height = 38.dp * scale).clip(shape).background(if (mark == null) OmColors.AccentSoft2 else if (mark.dark) Color(0xFF14213D) else Color.White).border(1.dp, OmColors.Edge, shape).padding(horizontal = 6.dp * scale, vertical = 5.dp * scale), contentAlignment = Alignment.Center) {
+        if (mark != null) androidx.compose.foundation.Image(painterResource(mark.res), null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+        else Text(name.orEmpty().split(' ').filter { w -> w.firstOrNull()?.isLetter() == true }.take(2).joinToString("") { it.take(1).uppercase() }, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = OmColors.Blue600, maxLines = 1)
+    }
+}
+
+/** The small arrow of a list that opens downwards (the same in both reading directions). */
+@Composable
+fun ChevronDown(modifier: Modifier = Modifier, size: Dp = 16.dp, tint: Color = OmColors.InkSecondary) = Canvas(modifier.size(size)) {
+    val w = 2.dp.toPx(); val x = this.size.width; val y = this.size.height
+    drawLine(tint, Offset(x * .2f, y * .37f), Offset(x * .5f, y * .67f), w, androidx.compose.ui.graphics.StrokeCap.Round); drawLine(tint, Offset(x * .5f, y * .67f), Offset(x * .8f, y * .37f), w, androidx.compose.ui.graphics.StrokeCap.Round)
+}
+
+/** One row of a card whose rows are separate lazy items: the first row carries the top corners, the last the bottom ones; the 1 dp edge runs round the whole card. */
+fun Modifier.cardSlice(first: Boolean, last: Boolean, indent: Dp = 64.dp): Modifier = this.then(Modifier.drawBehind {
+    val r = OmRadius.M.toPx(); val w = 1.dp.toPx()
+    /* the shape is drawn taller than the row on the sides where the card goes on, and cut to the row */
+    val top = if (first) 0f else -2 * r; val bottom = size.height + if (last) 0f else 2 * r
+    clipRect {
+        drawRoundRect(OmColors.Card, Offset(0f, top), Size(size.width, bottom - top), CornerRadius(r))
+        drawRoundRect(OmColors.Edge, Offset(w / 2, top + w / 2), Size(size.width - w, bottom - top - w), CornerRadius(r - w / 2), style = Stroke(w))
+        val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl; val a = indent.toPx(); val b = 16.dp.toPx()
+        if (!first) drawLine(OmColors.Edge, Offset(if (rtl) b else a, 0f), Offset(size.width - if (rtl) a else b, 0f), w)
+    }
+})
 
 /** « A › B » with a real chevron icon (it mirrors in Arabic) instead of a text arrow. */
 @Composable

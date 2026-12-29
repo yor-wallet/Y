@@ -120,7 +120,7 @@ fun openUrl(ctx: Context, url: String) { runCatching { ctx.startActivity(Intent(
 fun FeedBadge(mode: FeedMode, lastSync: Long, modifier: Modifier = Modifier) {
     val (txt, color) = when (mode) {
         FeedMode.Live -> stringResource(R.string.feed_live) to OmColors.Success
-        FeedMode.Polling -> stringResource(R.string.feed_polling) to OmColors.Blue600
+        FeedMode.Polling -> stringResource(R.string.feed_polling, clock(lastSync)) to OmColors.Blue600
         FeedMode.Offline -> stringResource(R.string.feed_offline, relative(lastSync)) to OmColors.Warning
         FeedMode.Idle -> stringResource(R.string.feed_idle) to OmColors.InkSecondary
     }
@@ -137,9 +137,10 @@ fun FeedBadge(mode: FeedMode, lastSync: Long, modifier: Modifier = Modifier) {
             ring?.let { r -> drawCircle(color.copy(alpha = 0.45f * (1f - r.value)), radius = 4.dp.toPx() + 4.dp.toPx() * r.value, center = c) }
             drawCircle(color, radius = 4.dp.toPx() * (1f + 0.4f * beat.value), center = c)
         }
-        Text(txt, style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary)
+        Text(txt, style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+private fun clock(ms: Long): String = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date(ms))
 
 /* ---------- transactions ---------- */
 @Composable
@@ -205,9 +206,9 @@ fun signedQty(t: Tx): String {
 }
 
 @Composable
-fun TxItem(t: Tx, hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun TxItem(t: Tx, hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, inset: androidx.compose.ui.unit.Dp = 0.dp) {
     Row(
-        modifier.fillMaxWidth().pressable(onClick = onClick).padding(vertical = 10.dp),
+        modifier.fillMaxWidth().pressable(onClick = onClick).padding(horizontal = inset, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         AssetLogo(t.asset ?: "", 40.dp)
@@ -263,8 +264,8 @@ fun ltr(s: String) = "\u2066$s\u2069"
 
 /* Tabs with a sliding indicator (standard spring, draw-phase offset). */
 @Composable
-fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(50)).background(OmColors.Sky100).padding(4.dp)) {
+fun Tabs(labels: List<String>, selected: Int, inset: androidx.compose.ui.unit.Dp = 16.dp, onSelect: (Int) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = inset).clip(RoundedCornerShape(50)).background(OmColors.Sky100).padding(4.dp)) {
         /* up to four tabs share the width; with more (the administrator's five), each keeps a readable width and the row slides sideways */
         val w = maxOf(maxWidth / labels.size, if (labels.size > 4) 96.dp else 0.dp)
         val x by animateDpAsState(w * selected, OmSprings.standard(), label = "tab")

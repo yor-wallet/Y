@@ -23,7 +23,7 @@ data class Ticker(val pair: String, val price: Double, val open: Double, val hig
 }
 data class Candle(val time: Long, val close: Double)
 /* 14.5 — Spot: full candles, order book and market trades of one pair (Binance public data), plus their live stream */
-data class Ohlc(val time: Long, val open: Double, val high: Double, val low: Double, val close: Double)
+data class Ohlc(val time: Long, val open: Double, val high: Double, val low: Double, val close: Double, val volume: Double = 0.0)
 data class Book(val bids: List<Pair<Double, Double>>, val asks: List<Pair<Double, Double>>)
 data class MarketTrade(val price: Double, val qty: Double, val time: Long, val sell: Boolean)
 sealed interface PairEvent {
@@ -60,12 +60,13 @@ class MarketApi(
         }
     }
 
-    suspend fun ohlc(pair: String, interval: String, limit: Int): List<Ohlc> = withContext(Dispatchers.IO) {
-        http.newCall(Request.Builder().url("$rest/klines?symbol=$pair&interval=$interval&limit=$limit").build()).execute().use { r ->
+    /** [before]: only candles that opened before this moment (the chart goes back in time) */
+    suspend fun ohlc(pair: String, interval: String, limit: Int, before: Long? = null): List<Ohlc> = withContext(Dispatchers.IO) {
+        http.newCall(Request.Builder().url("$rest/klines?symbol=$pair&interval=$interval&limit=$limit" + (before?.let { "&endTime=${it - 1}" } ?: "")).build()).execute().use { r ->
             if (!r.isSuccessful) throw ApiException("market_unavailable", "http ${r.code}", r.code)
             (OmJson.parseToJsonElement(r.body!!.string()) as JsonArray).map { k ->
                 val a = k.jsonArray; fun d(i: Int) = a[i].jsonPrimitive.content.toDouble()
-                Ohlc(a[0].jsonPrimitive.content.toLong(), d(1), d(2), d(3), d(4))
+                Ohlc(a[0].jsonPrimitive.content.toLong(), d(1), d(2), d(3), d(4), a.getOrNull(5)?.jsonPrimitive?.content?.toDoubleOrNull() ?: 0.0)
             }.filter { it.close > 0 }
         }
     }
@@ -103,7 +104,7 @@ class MarketApi(
                         d["e"]?.jsonPrimitive?.content == "aggTrade" -> trySend(PairEvent.TradeEv(MarketTrade(d["p"]!!.jsonPrimitive.content.toDouble(), d["q"]!!.jsonPrimitive.content.toDouble(),
                             d["T"]!!.jsonPrimitive.content.toLong(), d["m"]?.jsonPrimitive?.content == "true")))
                         d["e"]?.jsonPrimitive?.content == "kline" -> { val k = d["k"]!!.jsonObject; fun n(x: String) = k[x]!!.jsonPrimitive.content.toDouble()
-                            trySend(PairEvent.CandleEv(Ohlc(k["t"]!!.jsonPrimitive.content.toLong(), n("o"), n("h"), n("l"), n("c")))) }
+                            trySend(PairEvent.CandleEv(Ohlc(k["t"]!!.jsonPrimitive.content.toLong(), n("o"), n("h"), n("l"), n("c"), n("v")))) }
                         else -> Unit
                     }
                 }

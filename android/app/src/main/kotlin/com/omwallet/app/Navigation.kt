@@ -277,6 +277,8 @@ fun androidx.compose.foundation.layout.BoxScope.BottomBar(current: Tab?, behind:
     val glide by androidx.compose.animation.core.animateFloatAsState(slot.toFloat(), if (reduced) androidx.compose.animation.core.snap() else OmSprings.standard(), label = "indicator")
     val shown by androidx.compose.animation.core.animateFloatAsState(if (current != null) 1f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "indicator-a")
     val lens = OmColors.AccentSoft2; val shade = if (dark) Color(0x66000000) else Color(0x52101C44)
+    /* the page fades out under the dock instead of being cut by the edge of the phone (drawn only: it takes no touch) */
+    val page = OmColors.Surface; Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().height(92.dp).drawBehind { drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(page.copy(alpha = 0f), page.copy(alpha = .9f)), endY = size.height * .8f), size = androidx.compose.ui.geometry.Size(size.width, size.height * 3)) })
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
         Row(
             Modifier.fillMaxWidth().height(66.dp).shadow(16.dp, dock, clip = false, ambientColor = shade, spotColor = shade)

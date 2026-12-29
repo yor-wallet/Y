@@ -17,6 +17,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.border
 
 import androidx.compose.animation.Crossfade
+import com.omwallet.core.network.Candle
+import androidx.compose.ui.platform.testTag
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
@@ -182,10 +185,11 @@ fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () ->
         }
         if (s.loading) item { SkeletonRows(4, Modifier.padding(horizontal = 20.dp)) }
         else if (s.lines.isEmpty()) item { EmptyState(stringResource(R.string.home_no_holdings_t), stringResource(R.string.home_no_holdings_b), Modifier.padding(16.dp), stringResource(R.string.action_deposit), onDeposit) }
-        itemsIndexed(s.lines, key = { _, l -> l.position.asset }) { i, l ->
+        if (s.lines.isNotEmpty()) item(key = "rows") { GlassCard(Modifier.padding(horizontal = 16.dp), padding = 0.dp) { s.lines.forEachIndexed { i, l -> androidx.compose.runtime.key(l.position.asset) {
+            if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 72.dp).height(1.dp).background(OmColors.Hairline))
             val up = (l.quote?.changePct ?: 0.0) >= 0
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(14.dp)).pressable { onAsset(l.position.asset) }.padding(vertical = 10.dp),
+                Modifier.fillMaxWidth().pressable { onAsset(l.position.asset) }.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 AssetLogo(l.position.asset, size = 44.dp)
@@ -200,22 +204,27 @@ fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () ->
                     Text(Fmt.masked(Fmt.qty(l.position.balance, l.position.asset), s.hidden), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, maxLines = 1)
                 }
             }
-        }
+        } } } }
     }
 }
 
+/** the curve of a period: real candles; [id] changes with each new series, so that only a new series crossfades (not every live price) */
+data class Curve(val period: Period = Period.D1, val points: List<Candle> = emptyList(), val id: Int = 0, val loading: Boolean = true, val failed: Boolean = false) {
+    /** the live price ends the curve, as long as its last candle is the one being made */
+    fun live(price: Double?, now: Long): List<Double> { val v = points.map { it.close }; val last = points.lastOrNull() ?: return v; return if (price != null && price > 0 && now - last.time < period.step * 3 / 2) v.dropLast(1) + price else v }
+}
+
 data class DetailUiState(
-    val sym: String, val quote: Quote? = null, val position: AssetPosition? = null, val chart: List<Double> = emptyList(), val chartLoading: Boolean = true,
-    val chartError: Boolean = false, val period: Period = Period.D1, val history: List<Tx> = emptyList(), val hidden: Boolean = false,
+    val sym: String, val quote: Quote? = null, val position: AssetPosition? = null, val curve: Curve = Curve(), val history: List<Tx> = emptyList(), val hidden: Boolean = false,
     val currency: DisplayCurrency = DisplayCurrency.USD, val mode: com.omwallet.core.data.FeedMode = com.omwallet.core.data.FeedMode.Idle, val lastSync: Long = 0,
     val fees: Map<String, Double> = emptyMap(),
 )
 
 class AssetDetailViewModel(private val g: OmGraph, private val sym: String) : ViewModel() {
-    private val chart = MutableStateFlow(Triple(Period.D1, emptyList<Double>(), 0))    /* period, values, 0 loading · 1 ok · 2 error */
+    private val chart = MutableStateFlow(Curve())
     private val fees = MutableStateFlow<Map<String, Double>>(emptyMap())
     val state: StateFlow<DetailUiState> = combine(g.wallet.state, g.market.state, g.prefs.prefs, chart, fees) { w, m, p, c, f ->
-        DetailUiState(sym, m.quotes[sym], w.positions.firstOrNull { it.asset == sym }, c.second, c.third == 0, c.third == 2, c.first,
+        DetailUiState(sym, m.quotes[sym], w.positions.firstOrNull { it.asset == sym }, c,
             w.transactions.filter { it.asset.equals(sym, true) }, p.hideBalance, p.currency, m.mode, m.lastSync, f)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState(sym))
     private var job: Job? = null
@@ -227,18 +236,20 @@ class AssetDetailViewModel(private val g: OmGraph, private val sym: String) : Vi
     /** pull to refresh: the price AND the curve of the chosen period are really read again */
     suspend fun reload() {
         g.market.refreshNow()
-        val p = chart.value.first
-        runCatching { g.market.history(sym, p).map { it.close } }.onSuccess { if (it.size > 1 && chart.value.first == p) chart.value = Triple(p, it, 1) }
+        val p = chart.value.period
+        runCatching { g.market.history(sym, p) }.onSuccess { if (it.size > 1 && chart.value.period == p) chart.value = chart.value.copy(points = it, loading = false, failed = false) }
     }
     fun load(p: Period) {
         job?.cancel()
-        chart.value = Triple(p, chart.value.second, 0)
+        chart.value = chart.value.copy(period = p, loading = true)                  /* the previous curve stays until the new one is there */
         job = viewModelScope.launch {
-            chart.value = runCatching { g.market.history(sym, p).map { it.close } }.fold({ Triple(p, it, if (it.size > 1) 1 else 2) }, { Triple(p, emptyList(), 2) })
+            val r = runCatching { g.market.history(sym, p) }.getOrDefault(emptyList())
+            chart.value = Curve(p, if (r.size > 1) r else emptyList(), chart.value.id + 1, loading = false, failed = r.size < 2)
         }
     }
 }
 
+@OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
 @Composable
 fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Unit, onWithdraw: (String) -> Unit, onSend: (String) -> Unit) {
     val vm = omViewModel(key = "asset-$sym") { AssetDetailViewModel(it, sym) }
@@ -249,12 +260,13 @@ fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Un
     /* 15.1.0 — a finger on the curve shows that point's price in the header (and its change since the start of the period); a live price rolls to its
        new value and flashes green / red for the direction of the move */
     var scrub by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(s.chart) { scrub = null }
+    LaunchedEffect(s.curve.id) { scrub = null }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
     val live = s.quote?.price
     val rolled = rememberCountedValue(live, resetKey = s.currency, ms = 450)
-    val scrubbed = scrub?.let { s.chart.getOrNull(it) }
+    val curve = remember(s.curve, live) { s.curve.live(live, System.currentTimeMillis()) }
+    val scrubbed = scrub?.let(curve::getOrNull)
     val priceTick = rememberLiveTick(live, Fmt.money(live, s.currency))
     OmPullRefresh(refreshing, { scope.launch { refreshing = true; try { holdRefresh { vm.reload() } } finally { refreshing = false } } }) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -264,9 +276,9 @@ fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Un
         item {
             Column(Modifier.padding(horizontal = 20.dp)) {
                 LiveText(Fmt.money(scrubbed ?: rolled, s.currency), priceTick, style = MaterialTheme.typography.displaySmall)
-                val ch = if (scrubbed != null && s.chart.firstOrNull()?.let { it > 0 } == true) (scrubbed / s.chart.first() - 1) * 100 else s.quote?.changePct
-                val span = if (scrubbed != null) stringResource(when (s.period) { Period.D1 -> R.string.period_d1; Period.W1 -> R.string.period_w1; Period.M1 -> R.string.period_m1; else -> R.string.period_y1 }) else "24 h"
-                Text(Fmt.pct(ch) + " · " + span, style = MaterialTheme.typography.labelLarge, color = if (ch == null) OmColors.InkSecondary else if (ch >= 0) OmColors.Success else OmColors.Error)
+                val ch = if (scrubbed != null && curve.first() > 0) (scrubbed / curve.first() - 1) * 100 else s.quote?.changePct
+                val said = scrub?.let(s.curve.points::getOrNull)?.time?.let { com.omwallet.core.ui.chart.chartTime(it, s.curve.period.step, androidx.compose.ui.platform.LocalConfiguration.current.locales[0]) } ?: "24 h"
+                Text(Fmt.pct(ch) + " · " + said, Modifier.testTag("asset_change"), style = MaterialTheme.typography.labelLarge, color = if (ch == null) OmColors.InkSecondary else if (ch >= 0) OmColors.Success else OmColors.Error)
                 if (s.quote?.derived == true) Text(stringResource(R.string.usdt_derived), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
             }
         }
@@ -275,18 +287,18 @@ fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Un
             0 -> {
                 item {
                     GlassCard(Modifier.padding(horizontal = 16.dp)) {
-                        /* periods switch with a crossfade; the previous curve stays until the new one is ready (no blank frame) */
-                        Crossfade(targetState = Triple(s.chart, s.chartLoading, s.chartError), animationSpec = OmSprings.fade(220), label = "chart") { (values, loading, error) ->
-                            Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
+                        /* periods switch with a crossfade; the previous curve stays until the new one is ready (no blank frame); a live price only moves its end */
+                        updateTransition(s.curve to curve, label = "chart").Crossfade(animationSpec = OmSprings.fade(220), contentKey = { (c, v) -> Triple(c.id, v.isEmpty(), c.failed) }) { (c, values) ->
+                            Box(Modifier.fillMaxWidth().height(196.dp), contentAlignment = Alignment.Center) {
                                 when {
-                                    values.size > 1 -> AreaChart(values, Modifier.fillMaxSize(), if (values.last() >= values.first()) OmColors.Success else OmColors.Error, onScrub = { scrub = it })
-                                    loading -> SkeletonRows(2)
-                                    error -> Text(stringResource(R.string.chart_unavailable), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
+                                    values.size > 1 -> AreaChart(values, Modifier.fillMaxSize().testTag("asset_chart"), if (values.last() >= values.first()) OmColors.Success else OmColors.Error, dot = true, onScrub = { scrub = it })
+                                    c.loading -> SkeletonRows(2)
+                                    else -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) { Text(stringResource(R.string.ch_none), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary); OmSecondaryButton(stringResource(R.string.retry)) { vm.load(c.period) } }
                                 }
                             }
                         }
                         val periods = listOf(Period.D1 to R.string.period_d1, Period.W1 to R.string.period_w1, Period.M1 to R.string.period_m1, Period.Y1 to R.string.period_y1)
-                        SlidingSegments(periods.map { stringResource(it.second) }, periods.indexOfFirst { it.first == s.period }.coerceAtLeast(0), { vm.load(periods[it].first) }, Modifier.fillMaxWidth().padding(top = 8.dp), spread = true)
+                        SlidingSegments(periods.map { stringResource(it.second) }, periods.indexOfFirst { it.first == s.curve.period }.coerceAtLeast(0), { vm.load(periods[it].first) }, Modifier.fillMaxWidth().padding(top = 8.dp), spread = true)
                     }
                 }
                 item {
@@ -315,13 +327,16 @@ fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Un
             }
             1 -> {
                 if (s.history.isEmpty()) item { EmptyState(stringResource(R.string.home_no_activity_t), stringResource(R.string.home_no_activity_b), Modifier.padding(16.dp)) }
-                items(s.history, key = { it.id }) { t -> TxItem(t, s.hidden, { detail = t }, Modifier.padding(horizontal = 20.dp)) }
+                if (s.history.isNotEmpty()) item(key = "history") { GlassCard(Modifier.padding(horizontal = 16.dp), padding = 0.dp) { s.history.forEachIndexed { i, t -> androidx.compose.runtime.key(t.id) {
+                    if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 68.dp).height(1.dp).background(OmColors.Hairline))
+                    TxItem(t, s.hidden, { detail = t }, inset = 16.dp)
+                } } } }
             }
             else -> {
                 if (asset == null || asset.nets.isEmpty()) item { EmptyState(stringResource(R.string.net_none_t), stringResource(R.string.net_none_b), Modifier.padding(16.dp)) }
-                items(asset?.nets ?: emptyList(), key = { it }) { id ->
-                    val n = Catalog.network(id) ?: return@items
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!asset?.nets.isNullOrEmpty()) item(key = "networks") { GlassCard(Modifier.padding(horizontal = 16.dp), padding = 0.dp) { asset!!.nets.mapNotNull(Catalog::network).forEachIndexed { i, n ->
+                    val id = n.id; if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 64.dp).height(1.dp).background(OmColors.Hairline))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         NetworkLogo(id, 36.dp)
                         Column(Modifier.weight(1f)) {
                             Text(n.name, style = MaterialTheme.typography.titleSmall, color = OmColors.Ink)
@@ -329,7 +344,7 @@ fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Un
                         }
                         s.fees[id]?.let { Text(stringResource(R.string.net_withdraw_fee, com.omwallet.core.ui.ltr(Fmt.qty(it, sym))), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary) }
                     }
-                }
+                } } }
             }
         }
     }

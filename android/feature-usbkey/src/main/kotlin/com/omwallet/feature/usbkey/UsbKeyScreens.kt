@@ -151,7 +151,7 @@ fun UsbNewScreen(onBack: () -> Unit, onLoad: (String) -> Unit) {
     Page(title, back, s.step) {
         when (s.step) {
             CreateStep.Form -> {
-                item { GlassCard(Side, strong = true, spacing = 10.dp) {
+                item { GlassCard(Side, spacing = 10.dp) {
                     KeyField(label, { label = it.take(40) }, stringResource(R.string.uk_label), "uk_f_label", bad = s.error == "label_required")
                     KeyField(pw, { pw = it }, stringResource(R.string.uk_pw), "uk_f_pw", secret = true, bad = s.error == "pw_short")
                     KeyField(pw2, { pw2 = it }, stringResource(R.string.uk_pw2), "uk_f_pw2", secret = true, bad = s.error == "pw_diff")
@@ -165,7 +165,7 @@ fun UsbNewScreen(onBack: () -> Unit, onLoad: (String) -> Unit) {
                 item { OmPrimaryButton(stringResource(R.string.uk_noted), Side.testTag("uk_noted")) { pw = ""; pw2 = ""; answers.clear(); vm.noted() } }
             }
             CreateStep.Check -> {
-                item { GlassCard(Side, strong = true, spacing = 10.dp) {
+                item { GlassCard(Side, spacing = 10.dp) {
                     s.ask.forEach { i -> KeyField(answers[i].orEmpty(), { answers[i] = it.trim().lowercase() }, stringResource(R.string.uk_word_n, i + 1), "uk_c_${i + 1}", words = true, bad = s.wrongWord == i + 1) }
                     FieldError(s.error?.let { e -> say(e) + (s.wrongWord?.let { " (" + stringResource(R.string.uk_word_n, it) + ")" } ?: "") })
                 } }
@@ -199,7 +199,7 @@ fun UsbNewScreen(onBack: () -> Unit, onLoad: (String) -> Unit) {
 @Composable
 private fun WordSheet(words: List<String>) {
     androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        GlassCard(Side, strong = true, spacing = 8.dp) {
+        GlassCard(Side, spacing = 8.dp) {
             words.chunked(2).forEachIndexed { r, pair -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEachIndexed { c, w -> val n = r * 2 + c + 1
                     Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(OmColors.Track).border(1.dp, OmColors.Edge, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -256,11 +256,11 @@ fun UsbUseScreen(onBack: () -> Unit, onWithdraw: (String) -> Unit) {
                 UseStep.Home -> home(s, vm)
                 UseStep.Form -> form(s, vm)
                 UseStep.Confirm -> {
-                    item { GlassCard(Side, strong = true, spacing = 14.dp) {
+                    item { GlassCard(Side, spacing = 14.dp) {
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { AssetLogo(s.asset, 56.dp) }
                         Text(ltr(qty(BigDecimal(s.amount), s.asset)), style = MaterialTheme.typography.displaySmall, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                         Line(stringResource(R.string.uk_from), s.info?.label.orEmpty())
-                        if (s.op == UseOp.Send) s.who.found?.let { Line(stringResource(R.string.uk_who), it.displayName, strong = true); Line(stringResource(R.string.acc_id), Names.shownId(it.yorId)) }
+                        if (s.op == UseOp.Send) s.who.found?.let { Line(stringResource(R.string.uk_who), it.displayName); Line(stringResource(R.string.acc_id), Names.shownId(it.yorId)) }
                         FieldError(say(s.error))
                     } }
                     item { SlideToConfirm(stringResource(if (s.op == UseOp.Send) R.string.uk_slide_send else R.string.uk_slide_rest), stringResource(R.string.uk_signing), s.busy, Side.testTag("uk_slide"), failed = s.error, onConfirm = vm::submit) }
@@ -317,7 +317,7 @@ private fun ByWords(s: UseState, vm: UseViewModel) {
     var text by remember { mutableStateOf("") }
     val typed = text.substringAfterLast(' ').lowercase(); val next = remember(typed) { if (typed.length < 2) emptyList() else UsbKey.suggest(typed) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        GlassCard(Side, strong = true, spacing = 10.dp) {
+        GlassCard(Side, spacing = 10.dp) {
             KeyField(text, { text = it }, stringResource(R.string.uk_words), "uk_words", words = true, lines = 5, bad = s.error == "words")
             /* the four words of the list that start like this: a tap finishes the word */
             if (next.isNotEmpty() && next != listOf(typed)) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { next.forEach { w -> Box(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(50)).background(OmColors.AccentSoft).pressable(role = Role.Button) { text = text.dropLast(typed.length) + w + " " }.heightIn(min = 40.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) { Text(w, style = MaterialTheme.typography.labelLarge, color = OmColors.Blue600, maxLines = 1) } } }
@@ -330,7 +330,7 @@ private fun ByWords(s: UseState, vm: UseViewModel) {
 
 private fun androidx.compose.foundation.lazy.LazyListScope.home(s: UseState, vm: UseViewModel) {
     val i = s.info ?: return
-    item { GlassCard(Side, strong = true, spacing = 14.dp) { Text(stringResource(R.string.uk_bal), style = MaterialTheme.typography.titleSmall, color = OmColors.InkSecondary, fontWeight = FontWeight.Bold); Balances(i.balances) } }
+    item { GlassCard(Side, spacing = 14.dp) { Text(stringResource(R.string.uk_bal), style = MaterialTheme.typography.titleSmall, color = OmColors.InkSecondary, fontWeight = FontWeight.Bold); Balances(i.balances) } }
     if (i.balances.isNotEmpty()) item { IosGroup {
         IosRow(stringResource(R.string.uk_restore), Modifier.testTag("uk_restore"), icon = OmIcons.Deposit, chevron = true) { vm.start(UseOp.Restore) }
         IosRow(stringResource(R.string.uk_send), Modifier.testTag("uk_send"), icon = OmIcons.Send, chevron = true, divider = true) { vm.start(UseOp.Send) }
@@ -343,7 +343,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.home(s: UseState, vm:
 private fun androidx.compose.foundation.lazy.LazyListScope.form(s: UseState, vm: UseViewModel) {
     val coins = vm.choices(); val c = coins.firstOrNull { it.asset == s.asset }
     item { CoinPicker(coins, s.asset, vm::asset) }
-    if (s.op == UseOp.Send) item { GlassCard(Side, strong = true, spacing = 8.dp) {
+    if (s.op == UseOp.Send) item { GlassCard(Side, spacing = 8.dp) {
         KeyField(s.who.typed, vm::to, stringResource(R.string.uk_to), "uk_to", words = true, bad = s.who.error != null)
         s.who.found?.let { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { OmIcon(OmIcons.Check, null, tint = OmColors.Success, size = 18.dp); Text(it.displayName, style = MaterialTheme.typography.titleSmall, color = OmColors.Success) } }
         FieldError(say(s.who.error))
@@ -356,11 +356,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.form(s: UseState, vm:
 /* the end of a movement confirmed by the server */
 @Composable
 private fun Result(text: String?, asset: String?, amount: String?, reference: String?, to: String? = null) {
-    GlassCard(Side, strong = true, spacing = 12.dp) {
+    GlassCard(Side, spacing = 12.dp) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SuccessMark(size = 84.dp) }
         if (amount != null) Row(Modifier.fillMaxWidth().cascade(0), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) { asset?.let { AssetLogo(it, 32.dp) }; Text(ltr(amount), style = MaterialTheme.typography.headlineMedium, color = OmColors.Ink) }
         text?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(0)) }
-        to?.let { Line(stringResource(R.string.uk_who), it, strong = true) }
+        to?.let { Line(stringResource(R.string.uk_who), it) }
         reference?.let { Line(stringResource(R.string.uk_ref), Names.shownId(it)) }
     }
 }

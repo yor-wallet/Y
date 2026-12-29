@@ -71,7 +71,6 @@ open class UsbKeyScreensTest : ScreenTestBase() {
     protected fun tap(tag: String) { waitTag(tag); runCatching { compose.onNodeWithTag("uk_page").performScrollToNode(hasTestTag(tag)) }; compose.onNodeWithTag(tag).performClick(); compose.waitForIdle() }
     protected fun put(tag: String, text: String) { waitTag(tag); runCatching { compose.onNodeWithTag("uk_page").performScrollToNode(hasTestTag(tag)) }; compose.onNode(hasTestTag(tag) and hasSetTextAction()).performTextInput(text); compose.waitForIdle() }
     protected fun slide() { waitTag("uk_slide"); compose.onNodeWithTag("uk_slide").performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
-    protected fun code() { waitText("Saisissez votre code"); "123456".forEach { click(it.toString()) } }
     /* a key already on the stick, known by the server, with money on it */
     protected fun readyKey(amount: String = "40") {
         val k = UsbKey.fromWords(words); val f = UsbKeyFile.seal(words, password, k.publicKey, "Coffre", iterations = 200_000)

@@ -58,6 +58,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -222,7 +223,7 @@ fun SlidingSegments(
     track: Color = OmColors.Sky100,
     pill: Brush = OmBrush.Primary,
     onPill: Color = OmColors.OnAccent, off: Color = OmColors.InkSecondary, spread: Boolean = false,
-    style: TextStyle = MaterialTheme.typography.labelLarge, hPad: Dp = 14.dp, vPad: Dp = 7.dp,
+    style: TextStyle = MaterialTheme.typography.labelLarge, hPad: Dp = 14.dp, vPad: Dp = 7.dp, tag: ((Int) -> String)? = null,
 ) {
     val state = rememberPill(selected)
     val haptics = rememberOmHaptics()
@@ -233,7 +234,7 @@ fun SlidingSegments(
             Box(
                 Modifier.then(if (spread) Modifier.weight(1f) else Modifier).pillItem(state, i).clip(RoundedCornerShape(50))
                     .pressable(role = Role.Tab) { if (!on) { haptics.tap(); onSelect(i) } }.padding(horizontal = hPad, vertical = vPad)
-                    .semantics { this.selected = on },
+                    .semantics { this.selected = on }.then(if (tag != null) Modifier.testTag(tag(i)) else Modifier),
                 contentAlignment = Alignment.Center,
             ) { Text(label, style = style, color = c, maxLines = 1) }
         }

@@ -104,4 +104,24 @@ class RulesTest {
         val a = Parse.adminTx(o)
         assertEquals("A B", a.senderName); assertEquals("C D", a.receiverName); assertTrue(a.receiverHasEmail); assertNull(a.emailStatus)
     }
+
+    /* 16.0.0 — whatever the keyboard writes becomes one plain amount: Arabic digits and separators, a comma for a point, never two points, never a letter */
+    @Test fun what_is_typed_becomes_a_plain_amount() {
+        listOf("12.5" to "12.5", "1,5" to "1.5", "\u0661\u0662\u066B\u0665" to "12.5", "1.2." to "1.2", "1.2.3" to "1.23", "." to "0.", "007" to "7", "0.5" to "0.5", "abc" to "", "5 USDT" to "5",
+            "0.123456789" to "0.12345678", "1,234.56" to "1234.56", "1.234,56" to "1234.56", "1,234,567" to "1234567", "-3" to "3").forEach { (typed, amount) -> assertEquals(typed, amount, Validation.typed(typed)) }
+    }
+
+    /* « Max » writes everything there is, never a crumb more than the balance, and never a figure the field would refuse */
+    @Test fun the_whole_balance_is_written_as_it_can_be_sent() {
+        listOf(Triple(137.75, 6, "137.75"), Triple(0.0123, 8, "0.0123"), Triple(0.1 + 0.2, 6, "0.3"), Triple(1234567.5, 2, "1234567.5"), Triple(0.00000001, 8, "0.00000001"), Triple(100.0, 6, "100"), Triple(1.23456789, 6, "1.234567"), Triple(0.0, 6, "")).forEach { (v, dp, t) ->
+            assertEquals(t, Fmt.whole(v, dp)); if (t.isNotEmpty()) assertNull("$t is refused", Validation.checkAmount(t, dp, v))
+        }
+    }
+
+    /* owner's rule (16.4.0): the 6-digit code only above 500 dollars, with a margin of 2 % under it for the rate; a value nobody knows always asks */
+    @Test fun the_code_is_only_asked_above_500_dollars() {
+        assertTrue(CodeRule.asked(null)); assertTrue(CodeRule.asked(Double.NaN)); assertTrue(CodeRule.asked(490.01)); assertTrue(CodeRule.asked(5000.0))
+        assertFalse(CodeRule.asked(490.0)); assertFalse(CodeRule.asked(50.0))
+        assertEquals(260.08, CodeRule.usdOfOmr(100.0), 1e-6)
+    }
 }

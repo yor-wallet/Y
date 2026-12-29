@@ -11,11 +11,26 @@ import kotlin.math.sin
 /* TEST FIXTURE ONLY: a local HTTP server answering like Supabase (PostgREST / GoTrue) and Binance REST, so screens can be
    exercised end-to-end on the JVM. None of these values is ever shipped in the app or shown to a real user. */
 class FakeBackend : Dispatcher() {
+    /* candles as the exchange gives them: any duration, any number, and the ones before a given moment */
+    @Volatile var chartOff = false
+    private val barMs = mapOf("1m" to 60_000L, "15m" to 900_000L, "1h" to 3_600_000L, "4h" to 14_400_000L, "1d" to 86_400_000L, "1w" to 604_800_000L)
+    fun close(i: Long) = 90000 + 900 * sin(i / 9.0) + 300 * sin(i / 2.0)
+    private fun klines(path: String): String {
+        fun q(k: String) = Regex("[?&]$k=([^&]+)").find(path)?.groupValues?.get(1)
+        val step = barMs[q("interval")] ?: 900_000L; val end = minOf(q("endTime")?.toLong() ?: Long.MAX_VALUE, NOW) / step; val n = q("limit")?.toInt() ?: 500
+        return (end - n + 1..end).joinToString(",", "[", "]") { i ->
+            val o = close(i - 1); val c = close(i); fun f(v: Double) = "%.2f".format(java.util.Locale.US, v)
+            "[${i * step},\"${f(o)}\",\"${f(maxOf(o, c) + 60)}\",\"${f(minOf(o, c) - 60)}\",\"${f(c)}\",\"${5 + i % 7}\"]"
+        }
+    }
     val calls: MutableList<Pair<String, String>> = Collections.synchronizedList(mutableListOf())
     @Volatile var admin = true
     @Volatile var confirmed = false
     @Volatile var sentNow = false                             /* 20.1.1.68: an internal send is confirmed at once by the server */
     @Volatile var paused = false
+    @Volatile var manyWallets = false                     /* the same crypto held on two networks */
+    @Volatile var omr = 20.5                              /* rials available for a withdrawal to a bank */
+    @Volatile var quoteUsd = 50.0                         /* what the server says an exchange is worth, in dollars */
     @Volatile var swapOff = false
     @Volatile var signup = "confirm"                          /* "confirm" · "session" · "exists" */
     /* deposit address: "unavailable" (server has none) · "pending" (created on first request) · "ok" */
@@ -49,7 +64,7 @@ class FakeBackend : Dispatcher() {
             path.startsWith("/rest/v1/accounts") -> ok("""[{"currency":"OMR","balance":"25.500","available_balance":"20.500","reserved_balance":"5.000"},{"currency":"XOF","balance":"120000","available_balance":"120000","reserved_balance":"0"}]""")
             path.startsWith("/rest/v1/crypto_wallets") -> ok("""[{"asset":"BTC","network":"bitcoin","balance":"0.0123","available_balance":"0.0123","locked_balance":"0"},
                 {"asset":"USDT","network":"tron","balance":"150.25","available_balance":"137.75","locked_balance":"12.5"},
-                {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"0.4","locked_balance":"0.1"}]""")
+                {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"0.4","locked_balance":"0.1"}${if (manyWallets) """,{"asset":"USDT","network":"bsc","balance":"50","available_balance":"50","locked_balance":"0"}""" else ""}]""")
             fn == "is_admin" -> ok(admin.toString())
             fn == "my_transactions" -> ok("""[""" + (if (sentNow) """{"id":"tx-new","reference":"OMW-25B7","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"5","fee":"0","total":"5","status":"CONFIRMED","meta":{"confirm":"AUTO"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(0)}"},""" else "") + """
                 {"id":"tx-send","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"12.5","fee":"0","total":"12.5","status":"PENDING","meta":{"confirm":"ADMIN"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(12)}"},
@@ -71,8 +86,11 @@ class FakeBackend : Dispatcher() {
                 "networks":[{"asset":"USDT","network":"tron","fee":1},{"asset":"USDT","network":"ethereum","fee":4},{"asset":"BTC","network":"bitcoin","fee":0.0002},{"asset":"ETH","network":"ethereum","fee":0.002}],
                 "balances":{"USDT":137.75,"BTC":0.0123,"ETH":0.4},
                 "items":[{"id":"cw-1","reference":"OMW-22C9","asset":"ETH","network":"ethereum","address":"0x52908400098527886E0F7030069857D2E4169EE7","amount":0.1,"fee":0.002,"status":"PROCESSING","created_at":"${ago(60 * 30)}","processing_at":"${ago(60 * 29)}"}]}""")
-            fn == "withdraw_overview" -> ok("""{"enabled":true,"min":10,"available":20.5,"reserved":5,"banks":[{"code":"BMCT","en":"Bank Muscat","fr":"Bank Muscat","ar":"بنك مسقط"},{"code":"NBO","en":"National Bank of Oman","fr":"National Bank of Oman","ar":"البنك الوطني العماني"}],
+            fn == "withdraw_overview" -> ok("""{"enabled":true,"min":10,"available":$omr,"reserved":5,"banks":[{"code":"BMUS","en":"Bank Muscat","fr":"Bank Muscat","ar":"بنك مسقط"},{"code":"NBO","en":"National Bank of Oman","fr":"National Bank of Oman","ar":"البنك الوطني العماني"}],
                 "items":[{"id":"bw-1","reference":"WD-1001","amount":5,"holder":"Amina Al Balushi","bank_name":"Bank Muscat","account_number":"0123456789","status":"PENDING","created_at":"${ago(90)}"}]}""")
+            /* exactly what the real functions return (read on the server, 29/12/2026) */
+            fn == "withdraw_request" -> ok("""{"ok":true,"id":"bw-2","reference":"WD-1002"}""")
+            fn == "crypto_withdraw_request" -> ok("""{"ok":true,"id":"cw-2","reference":"OMW-27D4","status":"PENDING","transaction_id":"tx-cw","amount":20,"fee":1,"total":21,"asset":"USDT","network":"tron"}""")
             fn == "find_user_by_email" -> if (body.contains("sara@example.com")) ok("""[{"yor_id":"OM2210","display_name":"Sara K.","self":false}]""") else ok("[]")
             fn == "transfer_crypto" -> { sentNow = true; ok("""{"ok":true,"transaction_id":"tx-new","reference":"OMW-25B7","status":"CONFIRMED","amount":5,"asset":"USDT","network":"tron","receiver":{"yor_id":"OM2210","name":"Sara K."}}""") }
             fn == "admin_tx_list" -> if (!admin) err(403, "forbidden") else ok(if (confirmed) "[]" else """[{"id":"atx-1","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","asset":"USDT","network":"tron","amount":12.5,"status":"PENDING","created_at":"${ago(12)}","note":"Loyer","paused":$paused,"sender":{"name":"Amina Al Balushi","yor_id":"OM7731"},"receiver":{"name":"Sara Khalid","yor_id":"OM2210","has_email":true},"email":null}]""")
@@ -90,9 +108,9 @@ class FakeBackend : Dispatcher() {
             path.startsWith("/api/v3/depth") -> ok("""{"lastUpdateId":1,"bids":[${(1..10).joinToString(",") { "[\"${91234.5 - it * 9}\",\"${0.1 * (it % 4 + 1)}\"]" }}],"asks":[${(1..10).joinToString(",") { "[\"${91234.5 + it * 9}\",\"${0.12 * (it % 3 + 1)}\"]" }}]}""")
             path.startsWith("/api/v3/trades") -> ok((0 until 16).joinToString(",", "[", "]") { i -> """{"id":$i,"price":"${91234.5 + (i % 5) * 3}","qty":"0.0${i % 9 + 1}","time":${1_790_000_000_000L + i * 1500},"isBuyerMaker":${i % 3 == 0}}""" })
             /* 14.5 — server-fixed quote (the Edge function), then swap_execute: PENDING, nothing credited */
-            path.startsWith("/functions/v1/crypto-swap") -> if (swapOff) MockResponse().setResponseCode(404).setBody("Requested function was not found") else ok("""{"ok":true,"fee":0,"ttl_s":30,"quote":{"id":"q-1","from_asset":"USDT","from_network":"tron","to_asset":"BTC","to_network":"bitcoin","from_amount":"50","to_amount":"0.00054803","price":"0.0000109607","source":"binance:data-api.binance.vision","side":null,"created_at":"${ago(0)}","expires_at":"${java.time.OffsetDateTime.now().plusSeconds(30)}"}}""")
+            path.startsWith("/functions/v1/crypto-swap") -> if (swapOff) MockResponse().setResponseCode(404).setBody("Requested function was not found") else ok("""{"ok":true,"fee":0,"ttl_s":30,"quote":{"id":"q-1","from_asset":"USDT","from_network":"tron","to_asset":"BTC","to_network":"bitcoin","from_amount":"50","to_amount":"0.00054803","price":"0.0000109607","source":"binance:data-api.binance.vision","side":null,"usd_value":$quoteUsd,"created_at":"${ago(0)}","expires_at":"${java.time.OffsetDateTime.now().plusSeconds(30)}"}}""")
             fn == "swap_execute" -> ok("""{"ok":true,"transaction_id":"tx-swap","reference":"OMW-26C1","status":"PENDING","from_asset":"USDT","from_amount":50,"to_asset":"BTC","to_amount":0.00054803}""")
-            path.startsWith("/api/v3/klines") -> ok((0 until 96).joinToString(",", "[", "]") { i -> "[${1_790_000_000_000L + i * 900_000L},\"0\",\"0\",\"0\",\"${"%.2f".format(java.util.Locale.US, 90000 + 900 * sin(i / 9.0) + i * 12)}\"]" })
+            path.startsWith("/api/v3/klines") -> if (chartOff) MockResponse().setResponseCode(503).setBody("{}") else ok(klines(path))
             else -> MockResponse().setResponseCode(404)
         }
     }
@@ -101,3 +119,6 @@ class FakeBackend : Dispatcher() {
     fun called(fn: String) = snapshot().count { it.first.startsWith("/rest/v1/rpc/$fn") }
     fun bodyOf(fn: String) = snapshot().lastOrNull { it.first.startsWith("/rest/v1/rpc/$fn") }?.second
 }
+
+/** the moment the fake market lives in */
+const val NOW = 1_790_085_600_000L

@@ -131,7 +131,7 @@ private fun LockPage(who: String, onOther: (() -> Unit)?, onOpen: () -> Unit) = 
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         BrandLockup(height = 32.dp, white = true)
         val card = RoundedCornerShape(OmRadius.XL)
-        Column(Modifier.padding(top = 26.dp).fillMaxWidth().clip(card).background(OmColors.Card.copy(alpha = .92f)).border(1.dp, OmColors.Edge, card).padding(horizontal = 22.dp, vertical = 28.dp),
+        Column(Modifier.padding(top = 26.dp).fillMaxWidth().clip(card).background(OmColors.Card).border(1.dp, OmColors.Edge, card).padding(horizontal = 22.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             if (who.isNotBlank()) {
                 val initials = who.trim().split(Regex("\\s+")).let { w -> (w.first().take(1) + if (w.size > 1) w.last().take(1) else "").uppercase() }

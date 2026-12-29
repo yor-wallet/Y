@@ -61,18 +61,23 @@ abstract class OmDatabase : RoomDatabase() {
 
 private val Context.omPrefs: DataStore<Preferences> by preferencesDataStore(name = "om_prefs")
 
-data class UserPrefs(val hideBalance: Boolean = false, val currency: DisplayCurrency = DisplayCurrency.USD, val favorites: Set<String> = setOf("BTC", "ETH", "USDT"))
+/** what the person chose on the Spot chart: duration of a candle, line instead of candles, moving averages */
+data class ChartPrefs(val tf: String = "1H", val line: Boolean = false, val averages: Set<Int> = setOf(7, 25))
+data class UserPrefs(val hideBalance: Boolean = false, val currency: DisplayCurrency = DisplayCurrency.USD, val favorites: Set<String> = setOf("BTC", "ETH", "USDT"), val chart: ChartPrefs = ChartPrefs())
 
 class PrefsStore(private val store: DataStore<Preferences>) {
     constructor(ctx: Context) : this(ctx.applicationContext.omPrefs)
     private val HIDE = booleanPreferencesKey("hide_balance")
     private val CUR = stringPreferencesKey("display_currency")
     private val FAV = stringSetPreferencesKey("favorites")
+    private val TF = stringPreferencesKey("chart_tf"); private val LINE = booleanPreferencesKey("chart_line"); private val AVERAGES = stringSetPreferencesKey("chart_averages")
 
     val prefs: Flow<UserPrefs> = store.data.map { p ->
-        UserPrefs(p[HIDE] ?: false, runCatching { DisplayCurrency.valueOf(p[CUR] ?: "USD") }.getOrDefault(DisplayCurrency.USD), p[FAV] ?: setOf("BTC", "ETH", "USDT"))
+        UserPrefs(p[HIDE] ?: false, runCatching { DisplayCurrency.valueOf(p[CUR] ?: "USD") }.getOrDefault(DisplayCurrency.USD), p[FAV] ?: setOf("BTC", "ETH", "USDT"),
+            ChartPrefs(p[TF] ?: "1H", p[LINE] ?: false, p[AVERAGES]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: setOf(7, 25)))
     }
     suspend fun setHidden(v: Boolean) { store.edit { it[HIDE] = v } }
+    suspend fun setChart(c: ChartPrefs) { store.edit { it[TF] = c.tf; it[LINE] = c.line; it[AVERAGES] = c.averages.map(Int::toString).toSet() } }
     suspend fun setCurrency(c: DisplayCurrency) { store.edit { it[CUR] = c.name } }
     /* last status seen per transaction ("id|status"), kept so a status change is told once: the worker compares the server's list with this */
     private val SEEN = stringSetPreferencesKey("seen_tx")

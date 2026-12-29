@@ -89,12 +89,28 @@ fun GlassSquare(@DrawableRes icon: Int, description: String, modifier: Modifier 
     ) { OmIcon(icon, null, tint = OmColors.Ink, size = 22.dp) }
 }
 
-/* Large centred page title between two equal sides (settings / assets references). */
+/* A line that keeps its words whole: the size goes down by half points until they fit the free width; below [min] it folds onto a second line instead. */
+@Composable
+fun FitText(text: String, modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.headlineSmall, color: Color = OmColors.Ink, min: Float = 15f, align: TextAlign = TextAlign.Center) {
+    val measure = androidx.compose.ui.text.rememberTextMeasurer()
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val room = constraints.maxWidth
+        val fit = remember(text, style, room) {
+            var size = style.fontSize.value
+            fun wide(v: Float) = measure.measure(text, style.copy(fontSize = v.sp, lineHeight = (v * 1.27f).sp), softWrap = false, maxLines = 1).size.width
+            while (size > min && wide(size) > room) size -= .5f
+            size to (wide(size) <= room)
+        }
+        Text(text, Modifier.fillMaxWidth(), style = style.copy(fontSize = fit.first.sp, lineHeight = (fit.first * 1.27f).sp), color = color, textAlign = align, maxLines = if (fit.second) 1 else 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/* Large centred page title between two equal sides (settings / assets references). A long title gets smaller, it never touches the button or the logo. */
 @Composable
 fun ReferenceTitle(title: String, modifier: Modifier = Modifier, start: (@Composable () -> Unit)? = null, end: (@Composable () -> Unit)? = null) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(46.dp)) { start?.invoke() }
-        Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        FitText(title, Modifier.weight(1f).padding(horizontal = 10.dp))
         Box(Modifier.width(46.dp), contentAlignment = Alignment.CenterEnd) { end?.invoke() }
     }
 }

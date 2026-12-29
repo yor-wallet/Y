@@ -39,6 +39,15 @@ object Validation {
     const val PASSWORD_MIN = 8
 
     /* Accepts "1,5" and "1.5"; refuses more decimals than the asset allows, negatives, zero and garbage. */
+    /* what a keyboard (or a paste) wrote → one plain amount: digits of any alphabet, one point, eight decimals at most */
+    fun typed(raw: String): String {
+        var t = raw.mapNotNull { c -> Character.digit(c, 10).takeIf { it >= 0 }?.digitToChar() ?: if (c == ',' || c == '.' || c == '\u066B') c.let { if (it == ',') ',' else '.' } else null }.joinToString("")
+        if (Regex("^\\d{1,3}(,\\d{3}){2,}$").matches(t)) t = t.replace(",", "")
+        if (t.contains(',') && t.contains('.')) { val point = maxOf(t.lastIndexOf(','), t.lastIndexOf('.')); t = t.filterIndexed { i, c -> i == point || c.isDigit() } }
+        t = t.replace(',', '.'); val at = t.indexOf('.')
+        if (at < 0) return t.trimStart('0').ifEmpty { if (t.isEmpty()) "" else "0" }.take(18)
+        return (t.substring(0, at).trimStart('0').ifEmpty { "0" } + "." + t.substring(at + 1).replace(".", "").take(8)).take(26)
+    }
     fun parseAmount(text: String, maxDecimals: Int): BigDecimal? {
         val t = text.trim().replace(',', '.').replace(" ", "")
         if (!Regex("^\\d+(\\.\\d+)?$").matches(t)) return null
@@ -122,4 +131,12 @@ object TxChanges {
         return now.filter { t -> seen[t.id] != t.status && Status.tx(t).let { it == Stage.Done || it == Stage.Failed || it == Stage.Cancelled } }
     }
     fun snapshot(now: List<Tx>): Map<String, String> = now.take(300).associate { it.id to it.status }
+}
+
+/* The 6-digit code of an operation (owner's rule, 16.4.0): asked only when it is worth more than 500 dollars. The SERVER decides and refuses without it; 2 % under the limit the app already asks,
+   the rate may differ a little. A value nobody knows (crypto leaving Amvora) always asks. */
+object CodeRule {
+    private const val LIMIT_USD = 500.0
+    fun asked(usd: Double?): Boolean = usd == null || usd.isNaN() || usd > LIMIT_USD * .98
+    fun usdOfOmr(omr: Double): Double = omr / Catalog.OMR_PER_USD
 }

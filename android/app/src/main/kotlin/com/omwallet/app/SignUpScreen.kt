@@ -135,7 +135,7 @@ fun SignUpScreen(onBack: () -> Unit) {
 
         val done = sentTo
         if (done != null) {
-            GlassCard(Modifier.fillMaxWidth(), strong = true, padding = 18.dp, rise = 2) {
+            GlassCard(Modifier.fillMaxWidth(), padding = 18.dp, rise = 2) {
                 OmIcon(OmIcons.Mail, null, tint = OmColors.Ink, size = 34.dp)
                 Text(stringResource(R.string.signup_done_title), style = MaterialTheme.typography.titleLarge, color = OmColors.Ink)
                 Text(stringResource(R.string.signup_done_body, done), style = MaterialTheme.typography.bodyLarge, color = OmColors.InkSecondary)

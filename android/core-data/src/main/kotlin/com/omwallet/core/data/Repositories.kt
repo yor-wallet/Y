@@ -141,7 +141,7 @@ class WalletRepository(private val api: SupabaseApi, private val db: OmDatabase)
 enum class FeedMode { Idle, Live, Polling, Offline }
 data class Quote(val sym: String, val price: Double, val changePct: Double?, val high: Double, val low: Double, val quoteVolume: Double, val at: Long, val derived: Boolean = false)
 data class MarketState(val mode: FeedMode = FeedMode.Idle, val quotes: Map<String, Quote> = emptyMap(), val lastSync: Long = 0)
-enum class Period(val interval: String, val limit: Int) { D1("15m", 96), W1("1h", 168), M1("4h", 180), Y1("1d", 365) }
+enum class Period(val interval: String, val limit: Int, val step: Long) { D1("15m", 96, 900_000L), W1("1h", 168, 3_600_000L), M1("4h", 180, 14_400_000L), Y1("1d", 365, 86_400_000L) }
 
 class MarketRepository(private val market: MarketApi, private val db: OmDatabase) {
     private val _state = MutableStateFlow(MarketState())
@@ -287,6 +287,8 @@ class MoneyRepository(private val api: SupabaseApi) {
     suspend fun cancelCrypto(id: String) { api.rpc("crypto_withdraw_cancel", buildJsonObject { put("p_id", id) }) }
 
     /* Internal send by e-mail: the server finds the account (masked name only) — the sender never sees the e-mail list. */
+    /* a member, found by e-mail or by Wallet ID; the name of another person is hidden here, once for every screen */
+    suspend fun findMember(typed: String): Recipient? = typed.trim().let { t -> if (t.contains('@')) findByEmail(t)?.let { it.copy(displayName = Names.mask(it.displayName)) } else api.memberByCode(t) }
     suspend fun findByEmail(email: String): Recipient? = api.rpc("find_user_by_email", buildJsonObject { put("p_email", email.trim()) }).arr().firstOrNull().obj()?.let {
         Recipient(it.str("yor_id") ?: return null, it.str("display_name") ?: "OM Wallet", it.bool("self"))
     }
@@ -296,7 +298,7 @@ class MoneyRepository(private val api: SupabaseApi) {
        2) swap_execute (PIN grant, idempotency key) holds the amount paid and records the operation IN PROGRESS. Nothing is credited here:
        only the administrator's confirmation credits the crypto bought. */
     data class SwapQuote(val id: String, val fromAsset: String, val fromNetwork: String, val toAsset: String, val toNetwork: String,
-                         val fromAmount: Double, val toAmount: Double, val price: Double, val source: String, val side: String?, val expiresAt: Long)
+                         val fromAmount: Double, val toAmount: Double, val price: Double, val source: String, val side: String?, val expiresAt: Long, val usd: Double? = null)
     suspend fun swapQuote(fromAsset: String, fromNetwork: String, toAsset: String, toNetwork: String, amount: BigDecimal, side: String?): SwapQuote {
         val o = api.function("crypto-swap", buildJsonObject {
             put("from_asset", fromAsset); put("from_network", fromNetwork); put("to_asset", toAsset); put("to_network", toNetwork)
@@ -305,9 +307,9 @@ class MoneyRepository(private val api: SupabaseApi) {
         if (!o.bool("ok")) throw ApiException(o.str("error") ?: "unknown", o.str("error") ?: "refused")
         val q = o["quote"].obj() ?: throw ApiException("unknown", "no quote")
         return SwapQuote(q.str("id") ?: "", q.str("from_asset") ?: fromAsset, q.str("from_network") ?: fromNetwork, q.str("to_asset") ?: toAsset, q.str("to_network") ?: toNetwork,
-            q.num("from_amount"), q.num("to_amount"), q.num("price"), q.str("source") ?: "binance", q.str("side"), q.time("expires_at"))
+            q.num("from_amount"), q.num("to_amount"), q.num("price"), q.str("source") ?: "binance", q.str("side"), q.time("expires_at"), q.str("usd_value")?.toDoubleOrNull())
     }
-    suspend fun swapExecute(quoteId: String, key: String, grant: String) = submitted(api.rpc("swap_execute", buildJsonObject {
+    suspend fun swapExecute(quoteId: String, key: String, grant: String?) = submitted(api.rpc("swap_execute", buildJsonObject {
         put("p_quote", quoteId); put("p_idempotency_key", key); put("p_pin_grant", grant)
     }).obj())
 

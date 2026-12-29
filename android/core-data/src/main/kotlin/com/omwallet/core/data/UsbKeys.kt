@@ -43,14 +43,7 @@ class UsbKeysRepository(private val api: SupabaseApi) {
         moved(accepted(api.rpc("usb_key_load", buildJsonObject { put("p_key_id", keyId); put("p_asset", asset); put("p_amount", amount); put("p_idempotency_key", idempotencyKey); put("p_pin_grant", grant) }).obj()))
 
     /* a member is found by their code only; the name of another person is masked before it is shown */
-    suspend fun recipient(typed: String): Recipient? {
-        val id = memberId(typed); if (id.length < 8) return null
-        val a = api.rpc("find_user_by_yor_id", buildJsonObject { put("p_yor_id", id) })
-        val o = a.arr().firstOrNull().obj() ?: a.obj() ?: return null
-        val yor = o.str("yor_id") ?: return null
-        val name = o.str("display_name")?.takeIf { it != yor }?.let(Names::mask) ?: Names.shownId(yor)
-        return Recipient(yor, name, o.bool("self"))
-    }
+    suspend fun recipient(typed: String): Recipient? = api.memberByCode(typed)
 
     /* reads the key on the server; the answer proves the key can sign */
     suspend fun open(key: UsbKey.Key, now: () -> Long = System::currentTimeMillis): UsbKeySession = UsbKeySession(this, key, uid(), read(key, now), now)
