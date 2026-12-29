@@ -509,7 +509,7 @@ async function walletManage() {
   return card(t('wl.h'), `<p class="x-text">${t('wl.p')}</p><form class="x-form x-wl" id="wl">${box('balance', 'wl.balance')}${box('ops', 'wl.ops')}${box('withdrawals', 'wl.withdrawals')}` +
       `<label>${t('wl.days')}<select name="days">${[[1, 'wl.d1'], [7, 'wl.d7'], [30, 'wl.d30'], [365, 'wl.d365']].map(([n, k]) => `<option value="${n}"${n === 30 ? ' selected' : ''}>${t(k)}</option>`).join('')}</select></label><p class="x-err" id="err" role="alert"></p><button type="submit" class="x-btn">${t('wl.create')}</button></form>` +
       links.map(l => { const u = walletUrl(l.code); return `<div class="x-wlink"><a href="#/w/${esc(l.code)}" dir="ltr">${esc(u)}</a><p class="x-soft">${esc(what(l))} · ${t('wl.until', { d: dateOf(l.expires) })}</p><div class="x-actions">` +
-        `<button type="button" class="x-btn2 sm" data-act="copy" data-v="${esc(u)}">${icon('copy')}${t('copy')}</button><button type="button" class="x-btn2 sm" data-act="wlrevoke" data-v="${esc(l.id)}">${icon('x')}${t('wl.revoke')}</button></div></div>`; }).join(''), { id: 'wlc' }) +
+        `<button type="button" class="x-btn sm" data-act="share" data-k="wl.title" data-v="${esc(u)}">${icon('share')}${t('share')}</button><button type="button" class="x-btn2 sm" data-act="copy" data-v="${esc(u)}">${icon('copy')}${t('copy')}</button><button type="button" class="x-btn2 sm" data-act="wlrevoke" data-v="${esc(l.id)}">${icon('x')}${t('wl.revoke')}</button></div></div>`; }).join(''), { id: 'wlc' }) +
     card(t('wl.mine'), `<p class="x-text">${t('wl.mine.p')}</p>` + walletRows(w.ops || [], true), { id: 'wlo' });
 }
 
@@ -665,7 +665,7 @@ const ACT = {
   theme() { const next = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = next; try { localStorage.setItem('amvora-explorer-theme', next); } catch (e) { /* rien */ } chrome(); },
   tab(b) { openTab(b.dataset.v); },
   async copy(b) { if (await copy(b.dataset.v) && b.matches('.x-copy')) { b.innerHTML = icon('check'); setTimeout(() => { b.innerHTML = icon('copy'); }, 1400); } },
-  async share(b) { try { await navigator.share({ title: t('share.title'), url: b.dataset.v }); } catch (e) { if (e && e.name !== 'AbortError') copy(b.dataset.v); } },
+  async share(b) { try { await navigator.share({ title: b.dataset.k ? t(b.dataset.k) + ' · Amvora' : t('share.title'), url: b.dataset.v }); } catch (e) { if (e && e.name !== 'AbortError') copy(b.dataset.v); } },
   async qr(b) {
     const box = $('#qr'); if (!box) return;
     if (box.firstChild) { box.innerHTML = ''; b.setAttribute('aria-expanded', 'false'); return; }
