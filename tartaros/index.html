@@ -16,7 +16,7 @@
 <script>(function(){var d=document.documentElement,q=location.search,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},
 t=(q.match(/[?&]theme=(dark|light)/)||[])[1]||g('amvora-explorer-theme')||g('fp_theme'),l=(q.match(/[?&]lang=(fr|en|ar)/)||[])[1]||g('amvora-explorer-lang');
 if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}
-if(l!=='fr'&&l!=='en'&&l!=='ar')l='en';
+if(l!=='fr'&&l!=='en'&&l!=='ar'){var a=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language],i,n;l='';for(i=0;i<a.length&&!l;i++){n=String(a[i]||'').slice(0,2).toLowerCase();if(n==='ar'||n==='fr'||n==='en')l=n}l=l||'en'}
 d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#121B2B'})();</script>
 <script src="/js/vendor/supabase-2.45.4/supabase.js" defer></script>
 <script src="/js/core/supabase-client.js" defer></script>

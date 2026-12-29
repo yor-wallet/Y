@@ -11,7 +11,7 @@
 
 /tartaros*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-JQqTguOgY7ow1MnZwjcDoOIxiw7n/eJG8ALCmAKa/v0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-Yl+F6BwUSrxWGfONZMPfviPuGq9Dv4/LKEGfJG7uxc0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
 /exchange*
   ! Content-Security-Policy
