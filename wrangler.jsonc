@@ -4,12 +4,6 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "yor-wallet",
   "compatibility_date": "2026-11-01",
-  // Domaine du propriétaire (zone Cloudflare). « workers_dev » reste vrai : les anciens liens continuent de marcher.
-  "workers_dev": true,
-  "routes": [
-    { "pattern": "amvora.app", "custom_domain": true },
-    { "pattern": "www.amvora.app", "custom_domain": true }
-  ],
   "assets": {
     "directory": ".",
     "html_handling": "auto-trailing-slash",
