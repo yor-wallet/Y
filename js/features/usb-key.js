@@ -104,6 +104,16 @@ const UsbKeys = (() => {
     "const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u(d.kdf.salt),iterations:d.kdf.iterations},b,{name:'AES-GCM',length:256},false,['decrypt']);" +
     "const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(d.cipher.iv),additionalData:E.encode(d.pub)},k,u(d.cipher.data));" +
     "for(const w of new TextDecoder().decode(t).split(' ')){const li=document.createElement('li');li.textContent=w;$('w').appendChild(li)}}catch(err){$('x').textContent=$('x').dataset.bad}}})()";
+  /* l'outil Windows voyage dans le fichier de la clé : un bouton l'enregistre à côté */
+  function toolPart(lang){
+    if (typeof SecureExport === 'undefined') return '';
+    const t = { fr: ['Outil Windows de déchiffrement', 'Enregistrer l’outil Windows', 'Installation : aucune. Enregistrez l’outil sur la clé, puis double-cliquez dessus : il s’ouvre dans Microsoft Edge (Windows 10 ou 11), hors ligne. Utilisation : créez vos clés une fois, donnez la clé publique à Amvora (console, Retraits, « Exporter chiffré »), puis déchiffrez le fichier exporté avec la clé privée et votre mot de passe.'],
+      en: ['Windows decryption tool', 'Save the Windows tool', 'Installation: none. Save the tool on the stick, then double-click it: it opens in Microsoft Edge (Windows 10 or 11), offline. Use: create your keys once, give the public key to Amvora (console, Withdrawals, “Encrypted export”), then decrypt the exported file with the private key and your password.'],
+      ar: ['أداة فك التشفير لويندوز', 'حفظ أداة ويندوز', 'التثبيت: لا يلزم. احفظ الأداة على الذاكرة ثم انقر عليها مرتين فتفتح في Microsoft Edge (ويندوز 10 أو 11) دون إنترنت. الاستعمال: أنشئ مفاتيحك مرة واحدة، وأعطِ المفتاح العام لـ Amvora (لوحة الإدارة، السحوبات، « تصدير مشفّر »)، ثم افتح الملف المصدَّر بالمفتاح الخاص وكلمة المرور.'] }[lang] || null;
+    if (!t) return toolPart('en');
+    const bytes = te.encode(SecureExport.toolHtml()); let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return '<hr><h2>' + t[0] + '</h2><p>' + t[2] + '</p><p><a id="tool" download="' + SecureExport.TOOL_NAME + '" href="data:text/html;charset=utf-8;base64,' + btoa(s) + '">' + t[1] + '</a></p>';
+  }
   function fileHtml(d, T){
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     return '<!doctype html>\n<html lang="' + esc(T.lang) + '" dir="' + esc(T.dir) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -113,7 +123,7 @@ const UsbKeys = (() => {
       'button{background:#2d4fe8;color:#fff;border:0;font-weight:600}form{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}ol{columns:2;direction:ltr;text-align:left;font:600 17px/2 ui-monospace,monospace}#x{color:#b3261e}</style></head><body>' +
       '<h1>' + esc(T.title) + ' · ' + esc(d.label) + '</h1><p>' + esc(T.intro) + '</p><p>' + esc(T.offline) + '</p><p><code dir="ltr">' + esc(d.pub) + '</code></p>' +
       '<form id="f"><input id="p" type="password" autocomplete="off" placeholder="' + esc(T.pass) + '" aria-label="' + esc(T.pass) + '"><button type="submit">' + esc(T.show) + '</button></form>' +
-      '<p id="x" role="alert" data-bad="' + esc(T.bad) + '"></p><ol id="w"></ol>' +
+      '<p id="x" role="alert" data-bad="' + esc(T.bad) + '"></p><ol id="w"></ol>' + toolPart(T.lang) +
       '<script type="application/json" id="amvora-key">' + JSON.stringify(d).replace(/</g, '\\u003c') + '</scr' + 'ipt><script>' + OFFLINE + '</scr' + 'ipt></body></html>\n';
   }
   function fileName(d){ return 'amvora-cle-' + (String(d.label).normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'usb') + '-' + d.created + '.html'; }
