@@ -36,7 +36,7 @@ class IosSettingsFrTest : ScreenTestBase() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
         waitText("Solde total")
         compose.onNodeWithTag("home_account").performClick()
-        waitText("Admin Control"); waitText("Masquer les soldes"); waitText("Langue"); waitText("Devise d’affichage")
+        waitText("Admin Control"); compose.onNodeWithTag("more_list").performScrollToNode(hasText("Devise d’affichage")); waitText("Masquer les soldes"); waitText("Langue"); waitText("Devise d’affichage")
         shot("ios_account")
         val hidden0 = runBlocking { g.prefs.prefs.first().hideBalance }
         val sw = compose.onAllNodes(switchRow).onFirst()

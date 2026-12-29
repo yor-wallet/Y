@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.omwallet.core.data.AssetPosition
@@ -57,6 +58,7 @@ import com.omwallet.core.data.DisplayCurrency
 import com.omwallet.core.data.FeedMode
 import com.omwallet.core.data.Fmt
 import com.omwallet.core.data.OmGraph
+import com.omwallet.core.data.NetState
 import com.omwallet.core.data.Quote
 import com.omwallet.core.data.Tx
 import com.omwallet.core.data.UserPrefs
@@ -80,12 +82,14 @@ import com.omwallet.core.design.rememberOmHaptics
 import com.omwallet.core.ui.AdBanner
 import com.omwallet.core.ui.FeedBadge
 import com.omwallet.core.ui.homeAds
+import com.omwallet.core.ui.NetCard
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.TxDetailSheet
 import com.omwallet.core.ui.TxItem
 import com.omwallet.core.ui.money
 import com.omwallet.core.ui.omViewModel
 import com.omwallet.core.ui.relative
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -136,6 +140,12 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
+    val net: StateFlow<NetState> = g.net.state
+    private var follow: Job? = null
+    /** the private network is followed only while the home page is on screen */
+    fun watch(on: Boolean) { follow?.cancel(); follow = if (on) viewModelScope.launch { g.net.follow() } else null }
+    fun readNet() = viewModelScope.launch { g.net.read(force = true) }
+
     fun refresh() = viewModelScope.launch { g.auth.userId?.let { g.wallet.refresh(it) } }
     /** pull to refresh: the account (balances, activity) AND the live prices are really read again */
     suspend fun reload() { g.auth.userId?.let { g.wallet.refresh(it) }; g.market.refreshNow() }
@@ -144,13 +154,15 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
 }
 
 data class HomeActions(val deposit: () -> Unit, val withdraw: () -> Unit, val crypto: () -> Unit, val markets: () -> Unit, val send: () -> Unit,
-                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null)
+                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null, val network: () -> Unit = {})
 
 @Composable
 fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
     val vm = omViewModel { HomeViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.refresh() }
+    val net by vm.net.collectAsStateWithLifecycle()
+    LifecycleStartEffect(Unit) { vm.watch(true); onStopOrDispose { vm.watch(false) } }
     var detail by remember { mutableStateOf<Tx?>(null) }
     val haptics = rememberOmHaptics()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -196,6 +208,8 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
                 else SkeletonRows(2, Modifier.padding(vertical = 8.dp))
             }
         }
+        /* the private network of Amvora: its last blocks, as on the site */
+        item { NetCard(net, { vm.readNet() }, Modifier.padding(horizontal = 16.dp).riseIn(2), actions.network) }
         /* biggest moves of the last 24 h (live market) */
         item {
             Column(Modifier.riseIn(2)) {

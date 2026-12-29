@@ -193,6 +193,7 @@ fun VaultScreen(onBack: () -> Unit) {
     }
 }
 
-/* a line icon in its soft round plate */
+/* a line icon in its soft plate: round for an operation, a rounded square for a place to go to */
 @Composable
-internal fun Mark(icon: Int, size: Int, tint: androidx.compose.ui.graphics.Color = OmColors.Blue600) = Box(Modifier.size(size.dp).clip(CircleShape).background(OmColors.AccentSoft), contentAlignment = Alignment.Center) { OmIcon(icon, null, tint = tint, size = (size * .46f).dp) }
+internal fun Mark(icon: Int, size: Int, tint: androidx.compose.ui.graphics.Color = OmColors.Blue600, square: Boolean = false) =
+    Box(Modifier.size(size.dp).clip(if (square) androidx.compose.foundation.shape.RoundedCornerShape(14.dp) else CircleShape).background(OmColors.AccentSoft), contentAlignment = Alignment.Center) { OmIcon(icon, null, tint = tint, size = (size * .46f).dp) }

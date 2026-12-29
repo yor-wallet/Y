@@ -48,6 +48,7 @@ import com.omwallet.core.design.OutcomeMark
 import com.omwallet.core.design.StatusChip
 import com.omwallet.core.design.StatusSteps
 import com.omwallet.core.design.cascade
+import com.omwallet.core.design.riseIn
 import com.omwallet.core.network.ApiException
 import com.omwallet.core.ui.AmountField
 import com.omwallet.core.ui.AmvoraTag
@@ -59,6 +60,7 @@ import com.omwallet.core.ui.OmTextField
 import com.omwallet.core.ui.PersonLine
 import com.omwallet.core.ui.PinSheet
 import com.omwallet.core.ui.R
+import com.omwallet.core.ui.SealCard
 import com.omwallet.core.ui.Tile
 import com.omwallet.core.ui.Tiles
 import com.omwallet.core.ui.errorText
@@ -159,9 +161,16 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
     val aErr = Validation.checkAmount(amount, dp, from?.available ?: 0.0)
     val found = (f.lookup as? Lookup.Found)?.r?.takeIf { !it.self }
     val sent = f.sent
+    val g = omGraph(); var sealed by remember(sent?.txId) { mutableStateOf<Long?>(null) }
+    LaunchedEffect(sent?.txId, s.sentStage) { if (s.sentStage == Stage.Done) sent?.txId?.let { id -> sealed = g.net.proof(id)?.block } }
 
     OmPage(stringResource(R.string.si_title), onBack, tag = "send") {
-        if (sent != null) { item { SentCard(sent, s.sentStage ?: Stage.Pending, onActivity) { vm.reset(); amount = ""; note = ""; tried = false } }; return@OmPage }
+        if (sent != null) {
+            item { SentCard(sent, s.sentStage ?: Stage.Pending, onActivity) { vm.reset(); amount = ""; note = ""; tried = false } }
+            /* confirmed: the block of the private network that has just sealed it */
+            sealed?.let { item(key = "sealed") { SealCard(it, Modifier.riseIn(1)) } }
+            return@OmPage
+        }
         if (s.sources.isEmpty()) { item { FormCard { EmptyState(stringResource(R.string.send_no_funds_t), stringResource(R.string.send_no_funds_b), Modifier.fillMaxWidth()) } }; return@OmPage }
         item {
             FormCard {

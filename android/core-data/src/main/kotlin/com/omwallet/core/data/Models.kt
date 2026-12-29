@@ -35,10 +35,36 @@ data class Tx(
     val id: String, val reference: String?, val kind: String, val direction: Direction, val asset: String?, val network: String?,
     val amount: Double, val fee: Double, val total: Double, val status: String, val note: String?,
     val counterpartyName: String?, val counterpartyId: String?, val createdAt: Long,
-    val adminConfirm: Boolean, val flow: String?, val address: String?,
+    val adminConfirm: Boolean, val flow: String?, val address: String?, val extra: TxExtra = TxExtra(),
 ) {
+    val type get() = OpType.of(kind, direction, flow, extra.serviceKind, extra.billReference)
     /* CFA (XOF) history stays on the server and in the archive view: it is never converted, never shown as a crypto balance. */
     val isLegacyCfa get() = asset.equals("XOF", true)
+}
+
+/* 16.0.0 — what the server wrote about an operation beyond its figures, read for its page and its receipt */
+data class TxExtra(val serviceKind: String? = null, val serviceName: String? = null, val billReference: String? = null, val operator: String? = null, val phone: String? = null, val account: String? = null,
+                   val person: String? = null, val bank: String? = null, val detail: String? = null, val tid: String? = null, val usbLabel: String? = null, val swap: TxSwap? = null)
+data class TxSwap(val fromAsset: String, val fromAmount: Double, val toAsset: String, val toAmount: Double, val price: Double)
+
+/* what an operation is: the site's names (opLabel) */
+enum class OpType {
+    CryptoTransfer, CryptoSend, CryptoWithdrawal, BankWithdrawal, Deposit, Buy, Sell, Swap, CryptoToBank, Bonus, Bill, MobileMoney, GiftCard, Topup, WalletTransfer, MoneyTransfer, UsbLoad, UsbRestore, UsbSpend, Other;
+    companion object {
+        fun of(kind: String, direction: Direction?, flow: String?, serviceKind: String?, billReference: String?): OpType = when {
+            flow == "USB_KEY" && kind == "VAULT_IN" -> UsbLoad
+            flow == "USB_KEY" && kind == "VAULT_OUT" -> UsbRestore
+            flow == "USB_KEY" && direction == Direction.OUT -> UsbSpend
+            flow == "CRYPTO_WITHDRAWAL" -> CryptoWithdrawal
+            flow == "SERVICE" && serviceKind != null -> when (serviceKind) { "MOBILE_MONEY" -> MobileMoney; "GIFT_CARD" -> GiftCard; else -> Bill }
+            flow == "ADMIN_BILL" || billReference != null -> Bill
+            else -> when (kind) {
+                "CRYPTO_TRANSFER" -> CryptoTransfer; "CRYPTO_SEND" -> CryptoSend; "BANK_WITHDRAWAL" -> BankWithdrawal; "ADMIN_DEPOSIT", "ADMIN_DEPOSIT_CRYPTO", "CRYPTO_DEPOSIT", "DEPOSIT" -> Deposit
+                "CRYPTO_BUY" -> Buy; "CRYPTO_SELL" -> Sell; "CRYPTO_SWAP" -> Swap; "CRYPTO_TO_BANK" -> CryptoToBank; "SIGNUP_BONUS" -> Bonus; "CREDIT_TOPUP" -> Topup; "FIAT_TRANSFER" -> WalletTransfer; "FIAT_EXTERNAL" -> MoneyTransfer
+                else -> Other
+            }
+        }
+    }
 }
 
 data class Recipient(val yorId: String, val displayName: String, val self: Boolean)
@@ -72,8 +98,16 @@ object Parse {
             counterpartyName = o.str("counterparty_name")?.let(Names::mask), counterpartyId = o.str("counterparty_yor_id"), createdAt = o.time("created_at"),
             /* confirmed by Amvora: by the administrator (ADMIN), or at once by the server for an internal crypto send (AUTO, 20.1.1.68) */
             adminConfirm = meta?.str("confirm") == "ADMIN" || (meta?.str("confirm") == "AUTO" && o.str("kind") == "CRYPTO_TRANSFER"),
-            flow = meta?.str("flow"), address = meta?.str("address"),
+            flow = meta?.str("flow"), address = meta?.str("address"), extra = meta?.let { extra(it, o) } ?: TxExtra(),
         )
+    }
+    private fun extra(m: JsonObject, o: JsonObject): TxExtra {
+        val top = m["topup"].obj(); val sw = m["swap"].obj(); val flow = m.str("flow"); val bill = m.str("billReference") != null || flow == "ADMIN_BILL"
+        /* the first exchanges kept their figures without a « swap » block (admin_omr_to_usdt, 06/12/2026) */
+        val swap = if (sw?.str("to_asset") != null) TxSwap((sw.str("from_asset") ?: o.str("asset") ?: "").uppercase(), sw.num("from_amount").takeIf { it > 0 } ?: o.num("amount"), sw.str("to_asset")!!.uppercase(), sw.num("to_amount"), sw.num("price"))
+            else if (o.str("kind") == "CRYPTO_SWAP" && m.str("from") != null && m.str("to") != null && m.num("toAmount") > 0) TxSwap(m.str("from")!!.uppercase(), o.num("amount"), m.str("to")!!.uppercase(), m.num("toAmount"), 0.0) else null
+        return TxExtra(m.str("serviceKind"), m.str("serviceName"), m.str("billReference"), top?.str("operatorName") ?: m.str("operator"), top?.str("phone") ?: m.str("phone"), m.str("accountRef") ?: m.str("accountMask") ?: m.str("account"),
+            m.str("recipientName")?.let { if (bill) it else Names.mask(it) }, m.str("bankName"), m.str("detail"), top?.str("tid") ?: m.str("tid"), m.str("usbLabel"), swap)
     }
     fun bankOverview(o: JsonObject) = BankOverview(
         enabled = o.bool("enabled"), min = o.num("min"), available = o.num("available"), reserved = o.num("reserved"),

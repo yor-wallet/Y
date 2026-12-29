@@ -44,6 +44,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.omwallet.core.data.Catalog
 import com.omwallet.core.data.Direction
+import com.omwallet.core.data.OpType
 import com.omwallet.core.data.DisplayCurrency
 import com.omwallet.core.data.FeedMode
 import com.omwallet.core.data.Fmt
@@ -153,21 +154,23 @@ fun FeedBadge(mode: FeedMode, lastSync: Long, modifier: Modifier = Modifier) {
 private fun clock(ms: Long): String = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date(ms))
 
 /* ---------- transactions ---------- */
+/* what an operation is called, the site's words */
 @Composable
-fun txTitle(t: Tx): String = stringResource(
-    when {
-        t.flow == "CRYPTO_WITHDRAWAL" -> R.string.tx_withdrawal_crypto
-        t.kind == "BANK_WITHDRAWAL" -> R.string.tx_withdrawal_bank
-        t.kind == "ADMIN_DEPOSIT" || t.kind == "ADMIN_DEPOSIT_CRYPTO" || t.kind == "CRYPTO_DEPOSIT" -> R.string.tx_deposit
-        t.kind == "CRYPTO_BUY" -> R.string.tx_buy
-        t.kind == "CRYPTO_SELL" -> R.string.tx_sell
-        t.kind == "CRYPTO_SWAP" -> R.string.tx_swap
-        t.kind == "SIGNUP_BONUS" -> R.string.tx_bonus
-        t.direction == Direction.IN -> R.string.tx_received
-        t.direction == Direction.OUT -> R.string.tx_sent
-        else -> R.string.tx_other
-    },
-)
+fun typeTitle(type: OpType): String = stringResource(when (type) {
+    OpType.CryptoTransfer -> R.string.op_transfer; OpType.CryptoSend -> R.string.op_send; OpType.CryptoWithdrawal -> R.string.tx_withdrawal_crypto; OpType.BankWithdrawal -> R.string.tx_withdrawal_bank
+    OpType.Deposit -> R.string.tx_deposit; OpType.Buy -> R.string.tx_buy; OpType.Sell -> R.string.tx_sell; OpType.Swap -> R.string.tx_swap; OpType.CryptoToBank -> R.string.op_to_bank; OpType.Bonus -> R.string.tx_bonus
+    OpType.Bill -> R.string.op_bill; OpType.MobileMoney -> R.string.op_momo; OpType.GiftCard -> R.string.op_gift; OpType.Topup -> R.string.op_topup; OpType.WalletTransfer -> R.string.op_wallet; OpType.MoneyTransfer -> R.string.op_money
+    OpType.UsbLoad -> R.string.op_usb_load; OpType.UsbRestore -> R.string.op_usb_restore; OpType.UsbSpend -> R.string.op_usb_spend; OpType.Other -> R.string.tx_other
+})
+
+/* in a list, a transfer between members says which way it went */
+@Composable
+fun txTitle(t: Tx): String = when {
+    t.type != OpType.CryptoTransfer && t.type != OpType.Other -> typeTitle(t.type)
+    t.direction == Direction.IN -> stringResource(R.string.tx_received)
+    t.direction == Direction.OUT -> stringResource(R.string.tx_sent)
+    else -> typeTitle(t.type)
+}
 
 fun isInProgress(s: Stage) = s == Stage.Pending || s == Stage.Approved
 fun stageTone(s: Stage) = when (s) { Stage.Done -> ChipTone.Success; Stage.Failed -> ChipTone.Failed; Stage.Cancelled -> ChipTone.Neutral; else -> ChipTone.Pending }

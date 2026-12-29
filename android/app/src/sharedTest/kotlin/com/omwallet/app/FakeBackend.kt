@@ -40,6 +40,7 @@ class FakeBackend : Dispatcher() {
     val account = FakeAccount()                               /* 16.0.0: code, two steps, password, other devices */
     val vault = FakeVault()                                   /* 16.0.0: the crypto vault and the external wallets */
     val kyc = FakeKyc()                                       /* 16.0.0: the identity check and its private photos */
+    val net = FakeNet()                                       /* 16.0.0: the private ledger, really sealed */
     @Volatile var kycRequired = false
     private fun ago(minutes: Long) = Instant.now().minus(minutes, ChronoUnit.MINUTES).toString()
     private fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
@@ -53,6 +54,7 @@ class FakeBackend : Dispatcher() {
         val fn = path.substringAfter("/rest/v1/rpc/", "").substringBefore('?')
         account.answer(request.method.orEmpty(), path, fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text).setHeadersDelay(if (fn == "pin_status") slowPin else 0L, java.util.concurrent.TimeUnit.MILLISECONDS) }
         kyc.answer(path, request.method, request.getHeader("Content-Type"), fn, bytes)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
+        net.answer(fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
         vault.answer(path, fn, body)?.let { (code, text) ->
             if (vault.loseAnswers > 0 && fn == "crypto_vault_move") { vault.loseAnswers--; return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST) }
             return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text)
@@ -100,7 +102,7 @@ class FakeBackend : Dispatcher() {
             fn == "withdraw_request" -> ok("""{"ok":true,"id":"bw-2","reference":"WD-1002"}""")
             fn == "crypto_withdraw_request" -> ok("""{"ok":true,"id":"cw-2","reference":"OMW-27D4","status":"PENDING","transaction_id":"tx-cw","amount":20,"fee":1,"total":21,"asset":"USDT","network":"tron"}""")
             fn == "find_user_by_email" -> if (body.contains("sara@example.com")) ok("""[{"yor_id":"OM2210","display_name":"Sara K.","self":false}]""") else ok("[]")
-            fn == "transfer_crypto" -> { sentNow = true; ok("""{"ok":true,"transaction_id":"tx-new","reference":"OMW-25B7","status":"CONFIRMED","amount":5,"asset":"USDT","network":"tron","receiver":{"yor_id":"OM2210","name":"Sara K."}}""") }
+            fn == "transfer_crypto" -> { sentNow = true; net.confirm(FakeNet.Op("tx-new", "OMW-25B7", "CRYPTO_TRANSFER", "USDT", "tron", "5", mine = true)); ok("""{"ok":true,"transaction_id":"tx-new","reference":"OMW-25B7","status":"CONFIRMED","amount":5,"asset":"USDT","network":"tron","receiver":{"yor_id":"OM2210","name":"Sara K."}}""") }
             fn == "admin_tx_list" -> if (!admin) err(403, "forbidden") else ok(if (confirmed) "[]" else """[{"id":"atx-1","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","asset":"USDT","network":"tron","amount":12.5,"status":"PENDING","created_at":"${ago(12)}","note":"Loyer","paused":$paused,"sender":{"name":"Amina Al Balushi","yor_id":"OM7731"},"receiver":{"name":"Sara Khalid","yor_id":"OM2210","has_email":true},"email":null}]""")
             fn == "admin_topup_send" -> if (!admin) err(403, "forbidden") else ok("""{"ok":true,"transaction_id":"tx-top","reference":"OMT0001","tid":"TID778899"}""")
             fn == "admin_tx_pause" -> { paused = true; ok("""{"ok":true,"status":"PENDING","paused":true}""") }

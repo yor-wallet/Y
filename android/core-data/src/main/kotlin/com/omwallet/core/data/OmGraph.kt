@@ -24,8 +24,9 @@ class OmGraph(
     val vault = VaultRepository(api)
     val extWallets = ExtWalletsRepository(api)
     val kyc = KycRepository(api)
+    val net = NetRepository(api)
     val security = SecurityRepository(api)
-    val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear() }
+    val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear(); net.clear() }
 
     companion object {
         @Volatile private var instance: OmGraph? = null

@@ -80,7 +80,7 @@ import com.omwallet.core.ui.R
 import com.omwallet.core.ui.omGraph
 import kotlinx.coroutines.launch
 
-class MoreActions(val deposit: () -> Unit, val withdraw: () -> Unit, val send: () -> Unit, val activity: () -> Unit, val spot: () -> Unit, val vault: () -> Unit, val wallets: () -> Unit, val usb: () -> Unit, val identity: () -> Unit, val security: () -> Unit, val admin: () -> Unit)
+class MoreActions(val deposit: () -> Unit, val withdraw: () -> Unit, val send: () -> Unit, val activity: () -> Unit, val spot: () -> Unit, val vault: () -> Unit, val wallets: () -> Unit, val usb: () -> Unit, val network: () -> Unit, val identity: () -> Unit, val security: () -> Unit, val admin: () -> Unit)
 
 /* one of the four shortcuts at the top of « More »: a full-colour disc and its name; the disc springs under the finger */
 @Composable
@@ -162,6 +162,7 @@ fun AccountScreen(isAdmin: Boolean, actions: MoreActions, contentPadding: Paddin
             IosRow(stringResource(R.string.vault_t), Modifier.testTag("more_vault"), icon = OmIcons.Lock, chevron = true, onClick = actions.vault)
             IosRow(stringResource(R.string.xw_t), Modifier.testTag("more_wallets"), icon = OmIcons.Wallet, chevron = true, divider = true, onClick = actions.wallets)
             IosRow(stringResource(R.string.uk_t), Modifier.testTag("more_usb"), icon = OmIcons.Usb, chevron = true, divider = true, onClick = actions.usb)
+            IosRow(stringResource(R.string.an_t), Modifier.testTag("more_network"), icon = OmIcons.Network, chevron = true, divider = true, onClick = actions.network)
         } }
         item { IosSectionHeader(stringResource(R.string.sec_account)) }
         item { IosGroup {

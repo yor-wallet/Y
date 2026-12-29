@@ -83,10 +83,10 @@ private fun rememberGlass(): Color {
 }
 private val GlassLine: Color @Composable get() = if (OmColors.IsDark) Color(0x24FFFFFF) else Color(0x8CFFFFFF)
 
-/* Bottom sheet: handle, title, content. It rises with a soft spring; a drag or a touch outside closes it. */
+/* Bottom sheet: handle, title, content. It rises with a soft spring; a drag or a touch outside closes it. [mark]: what the sheet is about, drawn before its title; [note]: a line under it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OmSheet(title: String, onDismiss: () -> Unit, dismissible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun OmSheet(title: String, onDismiss: () -> Unit, dismissible: Boolean = true, note: String? = null, mark: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     if (LocalCovered.current) return
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { dismissible })
     ModalBottomSheet(
@@ -102,7 +102,14 @@ fun OmSheet(title: String, onDismiss: () -> Unit, dismissible: Boolean = true, c
             Box(Modifier.align(Alignment.CenterHorizontally).size(width = 36.dp, height = 5.dp).clip(CircleShape).background(OmColors.InkTertiary.copy(alpha = .45f)))
             Spacer(Modifier.height(14.dp))
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink)
+                if (mark == null && note == null) Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink)
+                else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    mark?.invoke()
+                    Column(Modifier.weight(1f)) {
+                        Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink)
+                        if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
+                    }
+                }
                 content()
             }
         }

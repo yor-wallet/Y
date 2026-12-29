@@ -420,6 +420,7 @@ object OmIcons {
     val Bell = R.drawable.ic_om_bell; val Plus = R.drawable.ic_om_plus
     val Candles = R.drawable.ic_om_candles; val Curve = R.drawable.ic_om_curve; val Minus = R.drawable.ic_om_minus; val Expand = R.drawable.ic_om_expand; val Latest = R.drawable.ic_om_latest
     val Key = R.drawable.ic_om_key; val Usb = R.drawable.ic_om_usb; val Finger = R.drawable.ic_om_finger
+    val Network = R.drawable.ic_om_network; val Search = R.drawable.ic_om_search; val Download = R.drawable.ic_om_download
     val Delete = R.drawable.ic_om_delete; val Phone = R.drawable.ic_om_phone; val Camera = R.drawable.ic_om_camera; val Picture = R.drawable.ic_om_image; val IdCard = R.drawable.ic_om_idcard; val Warn = R.drawable.ic_om_warn; val Chip = R.drawable.ic_om_chip
 }
 

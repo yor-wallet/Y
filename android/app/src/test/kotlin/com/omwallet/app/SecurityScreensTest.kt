@@ -64,7 +64,7 @@ open class SecurityScreensTest : ScreenTestBase() {
     private fun openSecurity() {
         compose.setContent { OmTheme(reducedMotion = true) { androidx.compose.runtime.CompositionLocalProvider(LocalPhoneFacts provides { facts }) { OmRoot() } } }
         waitTag("tab_account"); compose.onNodeWithTag("tab_account").performClick(); waitTag("more_list")
-        compose.onNodeWithTag("more_list").performScrollToNode(hasTestTag("more_security")); compose.onNodeWithTag("more_security").performClick(); waitTag("sec_page")
+        tapOn("more_list", "more_security"); waitTag("sec_page")
     }
 
     /* ---- the 6-digit code ---- */

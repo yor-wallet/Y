@@ -87,6 +87,7 @@ import com.omwallet.feature.deposit.DepositScreen
 import com.omwallet.feature.history.ActivityScreen
 import com.omwallet.feature.markets.MarketsScreen
 import com.omwallet.feature.member.IdentityScreen
+import com.omwallet.feature.member.NetworkScreen
 import com.omwallet.feature.member.VaultScreen
 import com.omwallet.feature.member.WalletNewScreen
 import com.omwallet.feature.member.WalletProofScreen
@@ -132,7 +133,7 @@ internal fun tabDirection(from: String?, to: String?): Int {
 /* a page that is opened ON TOP of the tab it came from (asset, deposit, withdrawal, send, vault, external wallets, USB key, security, admin): it slides in from the end and the page below recedes */
 internal fun isDetail(route: String?): Boolean =
     route != null && (route.startsWith("asset/") || route.substringBefore('?').substringBefore('/') in DETAILS)
-private val DETAILS = setOf("deposit", "withdraw", "send", "vault", "wallets", "usb", "identity", "security", "admin")
+private val DETAILS = setOf("deposit", "withdraw", "send", "vault", "wallets", "usb", "network", "identity", "security", "admin")
 
 @Composable
 fun OmRoot() {
@@ -240,7 +241,7 @@ fun MainNav(isAdmin: Boolean) {
                 HomeScreen(HomeActions(
                     deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
                     markets = { nav.tab(Tab.Markets.route) }, send = { nav.navigate("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
-                    account = { nav.tab(Tab.More.route) }, swap = { nav.tab(Tab.Swap.route) }, usb = if (isAdmin) ({ nav.navigate("usb") }) else null,
+                    account = { nav.tab(Tab.More.route) }, swap = { nav.tab(Tab.Swap.route) }, usb = if (isAdmin) ({ nav.navigate("usb") }) else null, network = { nav.navigate("network") },
                 ), pad)
             }
             page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, onVault = { nav.navigate("vault") }, onWallets = { nav.navigate("wallets") }, contentPadding = pad) }
@@ -250,7 +251,7 @@ fun MainNav(isAdmin: Boolean) {
             page(ACTIVITY) { ActivityScreen(pad) }
             page(Tab.More.route) {
                 AccountScreen(isAdmin, MoreActions(deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, send = { nav.navigate("send") },
-                    activity = { nav.navigate(ACTIVITY) }, spot = { nav.navigate(SPOT) }, vault = { nav.navigate("vault") }, wallets = { nav.navigate("wallets") }, usb = { nav.navigate("usb") }, identity = { nav.navigate("identity") }, security = { nav.navigate("security") }, admin = { nav.navigate("admin") }), contentPadding = pad)
+                    activity = { nav.navigate(ACTIVITY) }, spot = { nav.navigate(SPOT) }, vault = { nav.navigate("vault") }, wallets = { nav.navigate("wallets") }, usb = { nav.navigate("usb") }, network = { nav.navigate("network") }, identity = { nav.navigate("identity") }, security = { nav.navigate("security") }, admin = { nav.navigate("admin") }), contentPadding = pad)
             }
             page("asset/{sym}", listOf(navArgument("sym") { type = NavType.StringType })) { e ->
                 val sym = e.arguments?.getString("sym").orEmpty()
@@ -265,6 +266,7 @@ fun MainNav(isAdmin: Boolean) {
                     onRegister = { n, to -> nav.navigate("wallets/new?network=$n&address=$to") }, onIdentity = { nav.navigate("identity") }, onBack = { nav.popBackStack() })
             }
             page("identity") { IdentityScreen(onBack = { nav.popBackStack() }) }
+            page("network") { NetworkScreen(onBack = { nav.popBackStack() }, onUsb = { nav.navigate("usb") }, onOperation = {}) }
             page("vault") { VaultScreen(onBack = { nav.popBackStack() }) }
             page("wallets") {
                 WalletsScreen(onBack = { nav.popBackStack() }, onAdd = { nav.navigate("wallets/new") }, onProve = { nav.navigate("wallets/prove/$it") },

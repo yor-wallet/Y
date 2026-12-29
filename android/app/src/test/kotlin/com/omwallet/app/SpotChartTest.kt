@@ -59,9 +59,11 @@ class SpotChartTest : ScreenTestBase() {
         open(); assertEquals(1, klines().size); assertTrue(!there("chart_now"))
         fun back() { compose.onNodeWithTag("spot_chart").performTouchInput { swipe(Offset(width * .05f, height * .4f), Offset(width * .8f, height * .4f), 300) }; idle(300) }
         back(); assertTrue(there("chart_now")); repeat(3) { back() }
-        until(10_000) { idle(50); klines().size == 2 }
-        val older = klines().last(); assertTrue(older, older.contains("endTime=${(NOW / hour - 299) * hour - 1}"))
-        idle(500); assertEquals("asked once", 2, klines().size)
+        /* only the requests for the past are counted: the page also re-reads the last candles from time to time */
+        fun past() = klines().filter { "endTime=" in it }
+        until(10_000) { idle(50); past().isNotEmpty() }
+        val older = past().last(); assertTrue(older, older.contains("endTime=${(NOW / hour - 299) * hour - 1}"))
+        idle(500); assertEquals("asked once", 1, past().size)
         compose.onNodeWithTag("chart_now").performClick(); idle(400); assertTrue(!there("chart_now"))
     }
     @Test fun a_vertical_finger_scrolls_the_page_not_the_chart() {
