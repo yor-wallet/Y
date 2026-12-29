@@ -343,3 +343,14 @@ html[data-wait] .hlog,html[data-wait] .he>.b.pri,html[data-wait] .me-n,html[data
 .wlc{display:grid;gap:12px}
 .wla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ov.shw .adr{word-break:break-all}
+
+/* assistant */
+.aslog{display:flex;flex-direction:column;gap:10px;max-height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain}
+.asm,.asu{padding:11px 13px;border-radius:14px;max-width:92%;overflow-wrap:anywhere}
+.asm{align-self:flex-start;border:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+.asu{align-self:flex-end;background:var(--fill);color:#fff}
+.asm p{margin:4px 0 0}.asm a{text-decoration:underline}
+.asc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.asc button{border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:999px;padding:6px 11px;font-size:13px;text-align:start;background:none;color:inherit}
+.asf{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.asf input{min-width:0;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:12px;padding:0 12px;min-height:44px;background:none;color:inherit;font-size:16px}

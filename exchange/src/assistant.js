@@ -1,0 +1,50 @@
+'use strict';
+/* ============================================================
+   Assistant d'aide : réponses écrites (celles du Centre d'aide + quelques cas), choisies d'après les mots de la question.
+   Tout se passe dans la page : aucun appel au serveur, aucune lecture du compte, rien n'est gardé. Il ne peut donc donner
+   aucune information personnelle ; quand il ne sait pas, il le dit et propose d'écrire à l'aide.
+   ============================================================ */
+const asWords = s => fold(s).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^a-z0-9ء-ي]+/g, ' ').trim().split(' ').map(w => w.replace(/^(وال|بال|ال)(?=..)/, '')).filter(w => w.length > 1 && !AS_STOP.has(w)).map(w => /^[a-z]{5,}$/.test(w) ? w.slice(0, 5) : w);
+const AS_STOP = new Set('je tu il elle on nous vous ils mon ma mes ton ta tes son sa ses le la les un une des du de au aux ce cette ces que qui quoi est suis et ou en dans sur pour pas ne plus avec comment pourquoi quand puis peux peut faire fait ai the is are am to of in on for my me it do does how why when can what an and or not with have has في من على هل ما ماذا كيف لماذا متى انا هو هي مع عن'.split(' '));
+/* mêmes idées, autres mots */
+const AS_SYN = [['mot passe password connexion connecter login log signin كلمه مرور دخول', 'password'], ['depot deposer deposit recu recevoir arrive ايداع اودع وصل استلم', 'deposit'], ['retrait retirer withdraw sortir سحب اسحب', 'withdraw'], ['envoyer envoi send transfert transferer ارسال ارسل تحويل', 'send'], ['code pin رمز', 'pin'], ['identite kyc verifier verification piece passeport identity هويه توثيق', 'identity'], ['frais fee cout coute prix gratuit رسوم تكلفه', 'fee'], ['bloque suspendu limite restreint blocked suspended محظور موقوف مقيد', 'blocked'], ['pirate vole arnaque escroc fraude hack stolen scam suspect احتيال سرقه اختراق نصب', 'fraud'], ['partager partage lien share link visiteur رابط مشاركه', 'share'], ['supprimer fermer delete close حذف اغلاق', 'delete'], ['bug erreur marche charge lent page blanche error broken slow خطا يعمل بطيء', 'bug'], ['bonjour salut bonsoir hello hi hey مرحبا سلام اهلا', 'hello']];
+const asKeys = s => { const w = asWords(s), k = new Set(w); for (const [list, key] of AS_SYN){ const l = new Set(asWords(list)); if (w.some(x => l.has(x))) k.add('#' + key); } return k; };
+const asExtra = () => {
+  const go = (t, p) => '<a href="' + u(p) + '">' + esc(t) + '</a>';
+  return [
+    ['hello bonjour', L('Hello', 'Bonjour', 'مرحباً'), L('Hello. Tell me your problem in a few words.', 'Bonjour. Dites-moi votre problème en quelques mots.', 'مرحباً. اكتب مشكلتك في بضع كلمات.')],
+    ['fraude arnaque vole pirate', L('I think someone used my account', 'Je pense qu’on a utilisé mon compte', 'أظن أن أحداً استخدم حسابي'), L('Change your password at once, turn on two-step verification, close the other sessions, then write to us. Amvora never asks for your password or your codes.', 'Changez tout de suite votre mot de passe, activez la double vérification, fermez les autres sessions, puis écrivez-nous. Amvora ne demande jamais votre mot de passe ni vos codes.', 'غيّر كلمة المرور فوراً، وفعّل التحقق بخطوتين، وأغلق الجلسات الأخرى ثم راسلنا. لا تطلب Amvora كلمة مرورك أو رموزك أبداً.') + ' ' + go(L('Security', 'Sécurité', 'الأمان'), 'my/security')],
+    ['bloque suspendu limite', L('My account is limited or suspended', 'Mon compte est limité ou suspendu', 'حسابي مقيّد أو موقوف'), L('A limited account can be read but cannot send or withdraw. Write to us to have it looked at.', 'Un compte limité se consulte mais ne peut ni envoyer ni retirer. Écrivez-nous pour le faire examiner.', 'يمكن تصفح الحساب المقيّد دون إرسال أو سحب. راسلنا لمراجعته.')],
+    ['partager lien portefeuille visiteur', L('How do I share my wallet?', 'Comment partager mon portefeuille ?', 'كيف أشارك محفظتي؟'), L('Open your assets and press “Share my wallet”. You choose what the link shows, and you can delete it at any time.', 'Ouvrez vos actifs et appuyez sur « Partager mon portefeuille ». Vous choisissez ce que le lien montre et pouvez le supprimer à tout moment.', 'افتح أصولك واضغط «مشاركة محفظتي». تختار ما يعرضه الرابط ويمكنك حذفه في أي وقت.') + ' ' + go(L('Assets', 'Mes actifs', 'أصولي'), 'my/assets')],
+    ['supprimer fermer compte', L('Can I close my account?', 'Puis-je fermer mon compte ?', 'هل يمكنني إغلاق حسابي؟'), L('Write to us from the e-mail of your account.', 'Écrivez-nous depuis l’adresse e-mail de votre compte.', 'راسلنا من بريد حسابك.')],
+    ['bug erreur page blanche lent marche pas', L('A page does not work', 'Une page ne marche pas', 'صفحة لا تعمل'), L('Check your connection, close the page and open it again. If it goes on, write to us with the name of the page and what you see. A send or a withdrawal whose answer did not arrive: look at your history before trying again.', 'Vérifiez la connexion, fermez la page et rouvrez-la. Si cela continue, écrivez-nous avec le nom de la page et ce que vous voyez. Envoi ou retrait resté sans réponse : regardez l’historique avant de recommencer.', 'تحقق من الاتصال ثم أغلق الصفحة وافتحها من جديد. إن استمر الأمر راسلنا باسم الصفحة وما تراه. إذا لم يصلك رد على إرسال أو سحب فراجع السجل قبل المحاولة من جديد.')]
+  ].map(x => ({ k: asKeys(x[0] + ' ' + x[1]), q: x[1], a: x[2] }));
+};
+const AS_PRIVATE = /(adresse|e-?mail|num[eé]ro|telephone|nom|solde|mot de passe|code|address|phone|name|balance|password|عنوان|رقم|اسم|رصيد|كلمه|رمز).{0,40}(d[ ’']un(e)? |d[ ’']autr|de (la|cette) personne|du client|d[ u]membre|du propri|admin|someone|somebody|another|other (user|member|person)|of the owner|شخص|عضو|المالك|المدير|غيري)|(liste|list|قائمه).{0,20}(client|membre|utilisateur|user|member|عملاء|مستخدم)/i;
+const AS_SECRET = /(\b\d{6}\b)|((mot de passe|password|code|pin)\s*(est|is|:|=)\s*\S+)|((\b[a-z]{3,8}\b\s+){11,}\b[a-z]{3,8}\b)/i;
+function asAnswer(text){
+  const plain = fold(text);
+  if (AS_PRIVATE.test(plain)) return { a: esc(L('I never give personal information: no name, address, number, balance or account of anyone.', 'Je ne donne jamais d’information personnelle : ni nom, ni adresse, ni numéro, ni solde, ni compte de qui que ce soit.', 'لا أقدّم أي معلومات شخصية: لا اسم ولا عنوان ولا رقم ولا رصيد ولا حساب لأي شخص.')) };
+  const keys = asKeys(text), all = asExtra().concat(HELP().flatMap(g => g[3]).map(x => ({ k: asKeys(x[0]), b: asKeys(x[1].replace(/<[^>]+>/g, ' ')), q: x[0], a: x[1] })));
+  const df = new Map(); all.forEach(x => x.k.forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+  const score = x => { let s = 0; keys.forEach(w => { if (x.k.has(w)) s += (w[0] === '#' ? 3 : 2) / Math.sqrt(df.get(w) || 1); else if (x.b && x.b.has(w)) s += .25; }); return s / Math.pow(x.k.size + 1, .2); };
+  const best = all.map(x => [score(x), x]).filter(x => x[0] > .45).sort((p, q) => q[0] - p[0]);
+  if (!best.length) return { a: esc(L('I do not have the answer to this one. Write to us and describe the problem, without your password or codes: ', 'Je n’ai pas la réponse à cette question. Écrivez-nous en décrivant le problème, sans mot de passe ni code : ', 'ليست لديّ إجابة على هذا. راسلنا وصف المشكلة دون كلمة المرور أو الرموز: ')) + '<a href="mailto:' + MAIL + '">' + MAIL + '</a>' };
+  return { q: best[0][1].q, a: best[0][1].a, more: best.slice(1, 3).map(x => x[1].q) };
+}
+function openAssistant(){
+  if (OV.some(m => m.el.classList.contains('asst'))) return;
+  const hello = L('Hello. I answer questions about Amvora. I cannot see your account and I never give personal information.', 'Bonjour. Je réponds aux questions sur Amvora. Je ne vois pas votre compte et je ne donne jamais d’information personnelle.', 'مرحباً. أجيب عن الأسئلة حول Amvora. لا أرى حسابك ولا أقدّم أي معلومات شخصية.');
+  const starts = [L('I forgot my password', 'J’ai oublié mon mot de passe', 'نسيت كلمة المرور'), L('When does my deposit appear?', 'Quand mon dépôt apparaît-il ?', 'متى يظهر إيداعي؟'), L('How do I withdraw crypto?', 'Comment retirer une crypto ?', 'كيف أسحب عملة رقمية؟'), L('How do I share my wallet?', 'Comment partager mon portefeuille ?', 'كيف أشارك محفظتي؟')];
+  const chips = l => l && l.length ? '<div class="asc">' + l.map(q => '<button type="button" data-ask="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>' : '';
+  modal({ t: L('Assistant', 'Assistant', 'المساعد'), cls: 'asst', quiet: true, b: '<div class="aslog" role="log" aria-live="polite"><div class="asm">' + esc(hello) + chips(starts) + '</div></div><form class="asf"><input type="text" maxlength="300" autocomplete="off" placeholder="' + esc(L('Write your question', 'Écrivez votre question', 'اكتب سؤالك')) + '" aria-label="' + esc(L('Your question', 'Votre question', 'سؤالك')) + '"><button type="submit" class="b pri">' + esc(L('Send', 'Envoyer', 'إرسال')) + '</button></form>',
+    on: (el, close) => {
+      const log = $('.aslog', el), inp = $('input', el), add = (cls, html) => { const d = D.createElement('div'); d.className = cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; };
+      const ask = t => { t = t.trim(); if (!t) return;
+        if (AS_SECRET.test(fold(t))){ add('asu', '•••'); add('asm', esc(L('Never write a password, a code or recovery words here or anywhere. Ask your question without them.', 'N’écrivez jamais un mot de passe, un code ou des mots de récupération, ni ici ni ailleurs. Posez la question sans eux.', 'لا تكتب أبداً كلمة مرور أو رمزاً أو كلمات استرداد هنا أو في أي مكان. اطرح سؤالك دونها.'))); return; }
+        const r = asAnswer(t); add('asu', esc(t)); add('asm', (r.q ? '<b>' + esc(r.q) + '</b>' : '') + '<p>' + r.a + '</p>' + chips(r.more)); };
+      $('.asf', el).onsubmit = e => { e.preventDefault(); ask(inp.value); inp.value = ''; };
+      log.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b) ask(b.dataset.ask); else if (e.target.closest('a[href]')) close(); });
+    } });
+}
+D.addEventListener('click', e => { if (e.target.closest('#chat')){ e.preventDefault(); e.stopPropagation(); openAssistant(); } }, true);

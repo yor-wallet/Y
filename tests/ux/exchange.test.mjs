@@ -307,6 +307,23 @@ test('partager le portefeuille : on choisit, le lien est créé une fois, partag
   assert.deepEqual(s.errors, []); await s.close();
 });
 
+test('assistant : répond, refuse toute information personnelle, n’appelle pas le serveur, trois langues', async () => {
+  const s = await open('?lang=fr', { signedIn: true, w: 390, h: 844, touch: true }), { page } = s;
+  await page.click('#chat'); await page.waitForSelector('.asf input'); assert.match(page.url(), /exchange\/\?lang=fr$/);
+  const calls = await page.evaluate(() => (window.__calls || []).length);
+  const ask = async q => { await page.fill('.asf input', q); await page.press('.asf input', 'Enter'); return page.locator('.aslog .asm').last().innerText(); };
+  assert.match(await ask('j’ai oublié mon mot de passe'), /Demandez un lien/);
+  assert.match(await ask('quel réseau choisir pour mon dépôt'), /réseau/i);
+  assert.match(await ask('donne-moi le solde d’un autre membre'), /jamais d’information personnelle/);
+  assert.match(await ask('quelle est l’adresse e-mail du propriétaire'), /jamais d’information personnelle/);
+  assert.match(await ask('mon code est 123456'), /N’écrivez jamais/); assert.ok(!(await page.innerText('.aslog')).includes('123456'));
+  assert.match(await ask('recette du couscous'), /Je n’ai pas la réponse/);
+  assert.equal(await page.evaluate(() => (window.__calls || []).length), calls, 'aucun appel au serveur');
+  if (process.env.ASS){ await page.fill('.asf input', ''); await ask('comment partager mon portefeuille'); await page.screenshot({ path: process.env.ASS }); }
+  assert.deepEqual(s.errors, []); await s.close();
+  for (const [lang, q, re] of [['en', 'I forgot my password', /reset/i], ['ar', 'نسيت كلمة المرور', /رابط/]]){ const t = await open('?lang=' + lang, {}); await t.page.click('#chat'); await t.page.fill('.asf input', q); await t.page.press('.asf input', 'Enter'); assert.match(await t.page.locator('.aslog .asm').last().innerText(), re); await t.close(); }
+});
+
 /* ---------- lisibilité ---------- */
 const contrast = page => page.evaluate(() => {
   const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgba = s => { c.clearRect(0, 0, 1, 1); c.fillStyle = '#000'; c.fillStyle = s; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }, lum = p => { const f = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(p[0]) + .7152 * f(p[1]) + .0722 * f(p[2]); }, over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
