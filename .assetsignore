@@ -19,3 +19,4 @@ vercel.json
 wrangler.jsonc
 .assetsignore
 **/__pycache__
+dist-netlify
