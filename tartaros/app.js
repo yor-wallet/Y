@@ -316,9 +316,14 @@ function closedHome(st) {
 /* ---------- écrans ---------- */
 const VIEWS = {
   async home(seq) {
+    /* au premier affichage, le titre et la recherche paraissent sans attendre le serveur ; si la liste était ouverte à la dernière visite, tout est demandé en même temps (les chiffres restent ceux du serveur, à l'instant) */
+    if ($('.x-hero > .x-wait', view)) view.innerHTML = hero(t('home.h')) + '<div class="x-wrap x-wait"></div>';
+    const ask = () => Promise.all([rpc('explorer_blocks', { p_limit: 6 }), rpc('explorer_feed', { p_limit: 6 }), rpc('explorer_stats', { p_days: 14, p_tz: TZ })]);
+    let early = null; try { if (localStorage.getItem('amvora-explorer-list') === '1') { early = ask(); early.catch(() => {}); } } catch (e) {}
     const st = await status(true); if (gone(seq)) return;
+    try { localStorage.setItem('amvora-explorer-list', canList(st) ? '1' : '0'); } catch (e) {}
     if (!canList(st)) { view.innerHTML = closedHome(st); return; }
-    const [bl, feed, stats] = await Promise.all([rpc('explorer_blocks', { p_limit: 6 }), rpc('explorer_feed', { p_limit: 6 }), rpc('explorer_stats', { p_days: 14, p_tz: TZ })]); if (gone(seq)) return;
+    const [bl, feed, stats] = await (early ? early.catch(ask) : ask()); if (gone(seq)) return;
     let blocks = bl.blocks || [], sums = stats; S.args = {}; S.feed = { compact: true }; S.total = feed.total ?? null;
     const [a, b] = facts(st, sums), all = (to, k) => `<a class="x-all" href="${to}">${t(k)}${icon('to')}</a>`;
     view.innerHTML = hero(t('home.h')) + `<div class="x-wrap x-page over"><div class="x-card x-sum${a.length ? '' : ' two'}">${a.length ? `<dl class="x-fg" id="numA">${a.join('')}</dl>` : ''}<dl class="x-fg${b.length > 2 ? ' pair' : ''}" id="numB">${b.join('')}</dl>` +
