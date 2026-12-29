@@ -835,6 +835,10 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.91. — 29/12/2026
+
+- Nouveaux comptes : envoi, retrait, conversion et services bloqués (serveur) tant que l'identité n'est pas vérifiée ; pièce scannée recto et verso à la caméra, visage filmé ; réponse au plus tôt 24 h après, décidée par le propriétaire (migration `20261230_kyc_gate`).
+
 ## 20.1.1.89 — Forme iPhone, page e-mail refaite, retrait depuis la clé (28/12/2026)
 
 - Toute l'application : boutons en pilule sans tranche, fenêtres en verre détachées des bords, barre du bas en capsule (`css/amvora-iphone.css`). Remplace l'échelle de relief de 20.1.1.75.

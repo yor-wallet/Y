@@ -22,7 +22,7 @@ const consts = 'const SB_URL=' + JSON.stringify(pick('SUPABASE_URL')) + ',SB_KEY
 
 /* JS */
 const files = ['core', 'live', 'pages', 'trade', 'session', 'account', 'wallet', 'safety', 'assistant'].map(f => 'exchange/src/' + f + '.js');
-const src = '(()=>{\n' + [read('js/crypto/qr-encoder.js'), read('js/crypto/pro-chart.js'), consts, ...files.map(read)].join('\n;\n') + '\n})();';
+const src = '(()=>{\n' + [read('js/crypto/qr-encoder.js'), read('js/crypto/pro-chart.js'), read('js/features/live-capture.js'), consts, ...files.map(read)].join('\n;\n') + '\n})();';
 const js = esbuild.transformSync(src, { loader: 'js', minify: true, target: 'es2020', legalComments: 'none', charset: 'utf8' }).code;
 fs.writeFileSync(path.join(OUT, 'app.js'), js);
 /* CSS */

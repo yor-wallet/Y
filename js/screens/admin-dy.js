@@ -245,7 +245,7 @@ const AdminDY = (() => {
   }
   function kycItem(x){
     const open = !!S.docs[x.id], pending = x.status === 'PENDING';
-    const docs = open ? (S.docs[x.id] === 'err' ? '<p class="wd-err">' + escapeHtml(t('ak.docErr')) + '</p>' : S.docs[x.id] === 'load' ? skeletonRows(1) : '<div class="ak-docs">' + ['front', 'back', 'selfie'].map(k => S.docs[x.id][k] ? '<a href="' + escapeHtml(S.docs[x.id][k]) + '" target="_blank" rel="noopener noreferrer"><img alt="' + k + '" src="' + escapeHtml(S.docs[x.id][k]) + '"></a>' : '').join('') + '</div>') : '';
+    const docs = open ? (S.docs[x.id] === 'err' ? '<p class="wd-err">' + escapeHtml(t('ak.docErr')) + '</p>' : S.docs[x.id] === 'load' ? skeletonRows(1) : '<div class="ak-docs">' + ['front', 'back', 'selfie'].map(k => S.docs[x.id][k] ? (/\.(mp4|webm)(\?|$)/.test(S.docs[x.id][k]) ? '<video controls playsinline preload="metadata" src="' + escapeHtml(S.docs[x.id][k]) + '"></video>' : '<a href="' + escapeHtml(S.docs[x.id][k]) + '" target="_blank" rel="noopener noreferrer"><img alt="' + k + '" src="' + escapeHtml(S.docs[x.id][k]) + '"></a>') : '').join('') + '</div>') : '';
     return '<article class="ad-item" data-kyc-item="' + x.id + '"><div class="ad-row">' + who(x) + '<div class="ad-amt">' + chipSt(x.status) + '</div></div>' +
       '<dl class="ad-dl"><div><dt>' + escapeHtml(t('ak.sent')) + '</dt><dd>' + escapeHtml(exact(x.created_at)) + '</dd></div>' + (x.reason ? '<div><dt>' + escapeHtml(t('wd.note')) + '</dt><dd>' + escapeHtml(x.reason) + '</dd></div>' : '') + '</dl>' +
       (pending && x.decision ? '<p class="tx-mail wait">' + icon('clock', 14) + escapeHtml(t(x.decision === 'APPROVED' ? 'ak.schedA' : 'ak.schedR') + ' · ' + tf('ak.sched', { t: exact(x.release_at) })) + '</p>' : '') +

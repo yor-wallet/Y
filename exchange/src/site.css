@@ -362,3 +362,6 @@ html[data-wait] .hlog,html[data-wait] .he>.b.pri,html[data-wait] .me-n,html[data
 .hl .tagl{margin-bottom:28px}
 @media(max-width:767px){.pub{justify-content:center}.hl h1.pubt{font-size:38px;line-height:1.15;margin-top:18px}.hl .tagl{font-size:16px;line-height:24px;margin-bottom:20px}}
 @media(prefers-reduced-motion:reduce){.pub img{animation:none}}
+
+/* compte non vérifié : les opérations d’argent sont grisées (le serveur les refuse aussi) */
+[data-kyc=need] a[href*="/my/withdraw"],[data-kyc=need] a[href*="/convert"],[data-kyc=need] a[href*="/buy"]{opacity:.4;pointer-events:none}
