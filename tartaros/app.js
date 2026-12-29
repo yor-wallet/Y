@@ -489,10 +489,20 @@ const VIEWS = {
     if (!data || !data.session || st.needs_code) { view.innerHTML = gate(t('signin')); return; }
     const owner = st.role === 'owner', sw = (id, on) => `<div class="x-switch"><div><h3 id="${id}h">${t(id + '.h')}</h3><p>${t(id + '.p')}</p></div><button type="button" role="switch" aria-checked="${!!on}" aria-labelledby="${id}h" data-act="switch" data-v="${id}"></button></div><div id="${id}sure"></div>`;
     view.innerHTML = page(heading(t('mine')) + grid([card(t(owner ? 'acc.owner' : 'acc.member'), `<div class="x-me">${D.mark(st.code)}<div><a href="${accHref(st.code)}">${ltr(esc(st.code))}</a><span class="x-soft">${ltr(esc(data.session.user && data.session.user.email || ''))}</span></div></div><div class="x-actions"><a class="x-btn2" href="${accHref(st.code)}">${t('nav.myaccount')}</a><button type="button" class="x-btn2" data-act="signout">${t('acc.out')}</button></div>`),
-      owner ? card(t('check.h'), `<p class="x-text">${t('check.p')}</p><div class="x-actions"><button type="button" class="x-btn" data-act="check">${t('check.go')}</button></div><p id="checked" class="x-result" role="status"></p>`) : '']) + (owner ? card(t('acc.see'), `<p class="x-text">${t('acc.see.p')}</p>` + sw('pub', st.public_feed) + sw('amt', st.public_amounts)) : '') + '<div id="wallet-links"></div>');
+      owner ? card(t('check.h'), `<p class="x-text">${t('check.p')}</p><div class="x-actions"><button type="button" class="x-btn" data-act="check">${t('check.go')}</button></div><p id="checked" class="x-result" role="status"></p>`) : '']) + (owner ? card(t('acc.see'), `<p class="x-text">${t('acc.see.p')}</p>` + sw('pub', st.public_feed) + sw('amt', st.public_amounts)) : '') + '<div id="wallet-links"></div><div id="visits"></div>');
+    if (owner) visitsCard().then(h => { if (!gone(seq) && $('#visits')) $('#visits').innerHTML = h; });
     const mine = await walletManage(); if (gone(seq)) return; $('#wallet-links').innerHTML = mine; fillPrices();
   }
 };
+
+/* journal des visites : le propriétaire seul (le serveur refuse tout autre compte) */
+const device = ua => (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /okhttp/.test(ua) ? 'Android (app)' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : /bot|crawl|spider|preview/i.test(ua) ? 'Robot' : '?')
+  + (/SamsungBrowser/.test(ua) ? ' · Samsung' : /Edg/.test(ua) ? ' · Edge' : /Firefox|FxiOS/.test(ua) ? ' · Firefox' : /CriOS|Chrome/.test(ua) ? ' · Chrome' : /Ddg/.test(ua) ? ' · DuckDuckGo' : /Safari/.test(ua) ? ' · Safari' : '');
+async function visitsCard() {
+  let list; try { list = await rpc('visit_list', { p_limit: 200 }, true); } catch (e) { return card(t('vis.h'), empty(t('vis.err'))); }
+  if (!list || !list.length) return card(t('vis.h'), empty(t('vis.none')));
+  return card(t('vis.h'), table('plain', ['d.date', 'vis.site', 'vis.dev', 'vis.ip', 'vis.who'].map(k => esc(t(k))), list.map(x => '<tr role="row">' + td('', timeTag(x.last_at), t('d.date')) + td('', ltr(esc(x.site + ' ' + x.path)), t('vis.site')) + td('', ltr(esc(device(x.ua || ''))), t('vis.dev')) + td('', ltr(esc(x.ip)), t('vis.ip')) + td('', ltr(esc(x.email || '—')), t('vis.who')) + '</tr>')));
+}
 
 /* ---------- lien vérifiable d'un portefeuille : ce que la personne a ouvert, rien d'autre (ni nom, ni adresse, ni référence) ---------- */
 const walletUrl = code => location.origin + '/w/' + code;
