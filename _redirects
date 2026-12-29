@@ -12,3 +12,4 @@
 /index.src.html / 307
 /explorer /tartaros/ 307
 /explorer/* /tartaros/:splat 307
+/exchange/src/* /exchange/ 307

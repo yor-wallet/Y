@@ -13,7 +13,7 @@ Lire d'abord `.claude/skills/om-wallet/SKILL.md` (règles non négociables du pr
 ```bash
 node tools/build.mjs                    # index.src.html -> index.html + js/app.js + css/app.css (minifiés). À relancer après toute modif JS/CSS/HTML
 node tests/ux/<nom>.test.mjs            # une suite (Chromium + Playwright, serveur statique local, faux Supabase) ; à lancer depuis la racine du dépôt
-ls tests/ux/*.test.mjs | xargs -P 3 -I{} node {}   # toutes les suites (91), 3 en parallèle (4 : les suites de mouvement mesurent des durées)
+ls tests/ux/*.test.mjs | xargs -P 3 -I{} node {}   # toutes les suites (92), 3 en parallèle (4 : les suites de mouvement mesurent des durées)
 python3 -I -W ignore brand/make_app_icon.py   # icônes, favicons, écrans de démarrage iOS, calques Android (emblème Amvora, 20.1.1.19) ; Pillow + numpy + Chromium
 ```
 
@@ -83,6 +83,15 @@ Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et ser
   - Une faute du code s'écrit dans la console (`render`) au lieu de se cacher derrière « Le serveur ne répond pas ». Tests : `tartaros.test.mjs` (25 essais ; `ONLY=`, `TIMES=1`, `SHOTS=`) sur le faux serveur `tartaros-fake.mjs` (monde calculé, vrais SHA-256, anomalies `tampered` / `broken` / `lied`, `clock` = horloge pilotée pour le direct).
 - **Forme iPhone (20.1.1.89, « applique ça sur tout », 28/12/2026)** : `css/amvora-iphone.css` (dernière feuille) remplace la tranche de 20.1.1.75 : pilules, fenêtres en verre détachées, barre en capsule. Ne pas remettre de tranche sous les boutons. Test : `relief.test.mjs`.
 - **Clé USB → autre plateforme (20.1.1.89)** : bouton « Retirer vers une autre plateforme » = restauration sur le compte puis `OMXWithdraw.startCrypto`. Les fonds de la clé sont le registre interne : l'autre plateforme ne reçoit qu'après un vrai paiement du retrait par le propriétaire (le dire).
+
+- **Site complet `/exchange/` (20.1.1.90, demande du propriétaire du 28/12/2026 : « me faire le site exactement comme Binance mais avec les couleurs et logo de Amvora, tout un site complet »)** : site à part, hors du paquet de l'application, même compte et mêmes RPC. On reprend la **mise en page et le fonctionnement** seulement, jamais le nom, le logo, les textes, les photos, les icônes ni la police de l'autre site (`BANNED` dans l'essai).
+  - Sources `exchange/src/` (`core.js` textes `L(en, fr, ar)`, routes, prix, cadre ; `pages.js` pages publiques ; `trade.js` Spot, Convertir, Acheter ; `session.js` connexion et appels au serveur ; `account.js`, `wallet.js`, `safety.js` espace membre ; `site.css`) → `node tools/build-exchange.mjs` → `exchange/app.js`, `app.css`, 47 pages, `404.html`, plan du site. **Relancer après toute modification** (l'essai compare les empreintes `?v=`). Liste des pages dans `P` du même outil. Images d'écran : `tools/exchange-shots.mjs`.
+  - Une seule page qui change d'adresse (`pushState`) : ajouter une page = une vue + une ligne dans `P`. Un visiteur ne charge jamais la bibliothèque Supabase.
+  - `M.usd` = valeur affichée en dollars (USDT = 1/USDC, comme l'application) ; `M.q` = valeur telle que le serveur la compte (USDT = 1) : toute estimation d'échange prend `M.q`. Le serveur attend `side` en majuscules.
+  - `js/crypto/pro-chart.js` et `qr-encoder.js` sont partagés avec l'application : ne pas les modifier pour ce site seul.
+  - Politique de sécurité dans `vercel.json` (`/exchange(.*)`, `script-src 'self'`) : aucun script ni gestionnaire écrit dans une page.
+  - Fonctions que l'autre site a et qu'Amvora n'a pas (terme, marge, P2P, épargne, NFT, carte) : absentes, jamais un bouton factice.
+  - Essai : `exchange.test.mjs` (`ONLY=`, `TIMES=1`) sur le banc `exchange-bench.mjs` (cours calculés, faux Supabase de l'application).
 
 ## Consignes permanentes du propriétaire (30/11/2026)
 

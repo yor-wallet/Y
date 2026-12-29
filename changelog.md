@@ -1,3 +1,14 @@
+# 20.1.1.90 — le site complet d'Amvora, organisé comme les grandes plateformes (29/12/2026)
+
+- Demande du propriétaire : « me faire le site exactement comme Binance mais avec les couleurs et logo de Amvora, tout un site complet ». Nouveau site à part : **https://y.amvora.workers.dev/exchange/**. La disposition et le fonctionnement seulement : ni nom, ni logo, ni texte, ni photo, ni icône, ni police de l'autre site.
+- **Pages publiques** : accueil, Marchés (vue d'ensemble, classements), une page par crypto (13), Trading Spot (7 paires, graphique, carnet d'ordres, dernières transactions du marché), Convertir, Acheter, Frais, Centre d'aide, Actualités, À propos, Téléchargement, conditions, confidentialité.
+- **Espace membre** : tableau de bord, actifs, dépôt (adresse et QR du serveur), retrait (crypto, banque, membre Amvora), carnet d'adresses, ordres, historique, notifications, réglages, identité, sécurité. Connexion, inscription, double vérification, mot de passe oublié. Même compte et mêmes règles que l'application ; chaque opération passe par les mêmes fonctions du serveur.
+- Cours, graphiques et carnet en direct ; sans réponse du marché, des tirets et une phrase, jamais un chiffre inventé. 13 cryptos ont un cours, 8 s'échangent et se gardent : le site le dit.
+- Français, anglais, arabe (de droite à gauche), clair et sombre, ordinateur, tablette et téléphone. Devise d'affichage au choix.
+- **Absent, parce qu'Amvora n'a pas la fonction** : contrats à terme, marge, P2P, épargne, NFT, carte bancaire. Aucun bouton factice à leur place.
+- Politique de sécurité propre à `/exchange/` : aucun script écrit dans la page ni site extérieur, sauf la base et les cours publics.
+- Construction : `node tools/build-exchange.mjs` (sources dans `exchange/src/`, non publiées). Essais : `tests/ux/exchange.test.mjs` (44 contrôles). Aucune migration.
+
 # 20.1.1.87 — Tartaros dans la mise en page des grands explorateurs (28/12/2026)
 
 - Demande du propriétaire : « même style, pas comme tu viens de le faire ». Le site est refait dans la mise en page de BscScan : barre fine, menu à droite, bandeau bleu nuit avec la grande recherche et son filtre, carte de chiffres posée dessus, « Derniers blocs » et « Dernières transactions » côte à côte, tableaux à pages, fiches « Détails de la transaction » en lignes, onglets, bulles d'aide. Ni nom, ni logo, ni texte, ni image de l'autre site.
