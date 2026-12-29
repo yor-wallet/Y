@@ -92,7 +92,6 @@ import com.omwallet.core.design.rememberLiveTick
 import com.omwallet.core.design.pressable
 import com.omwallet.core.ui.FeedBadge
 import com.omwallet.core.ui.R
-import com.omwallet.core.ui.TxDetailSheet
 import com.omwallet.core.ui.TxItem
 import com.omwallet.core.ui.Tabs
 import com.omwallet.core.ui.money
@@ -257,11 +256,10 @@ class AssetDetailViewModel(private val g: OmGraph, private val sym: String) : Vi
 
 @OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
 @Composable
-fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Unit, onWithdraw: (String) -> Unit, onSend: (String) -> Unit) {
+fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Unit, onWithdraw: (String) -> Unit, onSend: (String) -> Unit, onOperation: (String) -> Unit = {}) {
     val vm = omViewModel(key = "asset-$sym") { AssetDetailViewModel(it, sym) }
     val s by vm.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(0) }
-    var detail by remember { mutableStateOf<Tx?>(null) }
     val asset = Catalog.asset(sym)
     /* 15.1.0 — a finger on the curve shows that point's price in the header (and its change since the start of the period); a live price rolls to its
        new value and flashes green / red for the direction of the move */
@@ -335,7 +333,7 @@ fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Un
                 if (s.history.isEmpty()) item { EmptyState(stringResource(R.string.home_no_activity_t), stringResource(R.string.home_no_activity_b), Modifier.padding(16.dp)) }
                 if (s.history.isNotEmpty()) item(key = "history") { GlassCard(Modifier.padding(horizontal = 16.dp), padding = 0.dp) { s.history.forEachIndexed { i, t -> androidx.compose.runtime.key(t.id) {
                     if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 68.dp).height(1.dp).background(OmColors.Hairline))
-                    TxItem(t, s.hidden, { detail = t }, inset = 16.dp)
+                    TxItem(t, s.hidden, { onOperation(t.id) }, inset = 16.dp)
                 } } } }
             }
             else -> {
@@ -355,7 +353,6 @@ fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Un
         }
     }
     }
-    detail?.let { TxDetailSheet(it, s.hidden) { detail = null } }
 }
 
 @Composable

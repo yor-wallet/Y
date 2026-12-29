@@ -364,7 +364,7 @@ open class ScreensFrTest : ScreenTestBase() {
     }
 
     @Test fun activity_shows_honest_statuses_and_keeps_cfa_archived() {
-        inApp { ActivityScreen(androidx.compose.foundation.layout.PaddingValues()) }
+        val opened = mutableListOf<String>(); inApp { ActivityScreen(androidx.compose.foundation.layout.PaddingValues()) { opened += it } }
         waitText("En cours")                                           /* the pending send AND the withdrawal being handled: only « En cours » */
         assertTrue(has("Transfert confirmé"))                          /* the incoming, confirmed one */
         assertTrue(!has("Autorisé admin") && !has("À confirmer") && !has("administrateur", substring = true))
@@ -373,10 +373,7 @@ open class ScreensFrTest : ScreenTestBase() {
         shot("05_activity")
         assertTrue("the name of another person is hidden: " + texts(), !has("Sara", substring = true) && !has("Yusuf", substring = true))
         click("Sa###K.", substring = true)
-        waitText("Soumis")
-        assertTrue(has("En cours") && has("Confirmé"))
-        assertTrue(!has("Confirmé par admin") && !has("admin", substring = true) && !has("OM Wallet confirme", substring = true))
-        shot("06_tx_detail_pending")
+        assertEquals("a row opens its own page", listOf("tx-send"), opened)
     }
 
     @Test fun deposit_never_shows_an_address_the_server_did_not_give() {
@@ -487,8 +484,8 @@ open class ScreensFrTest : ScreenTestBase() {
         /* 15.6.0: the lines of the result breathe (the two buttons were 2 px apart and the text touched the first one) */
         val d = compose.activity.resources.displayMetrics.density
         fun box(t: String) = compose.onAllNodesWithText(t).onFirst().fetchSemanticsNode().boundsInWindow
-        assertTrue("the two buttons touch", box("Nouvel envoi").top - box("Activité").bottom >= 8 * d)
-        assertTrue("the text touches the button", box("Activité").top - box("Confirmé").bottom >= 8 * d)
+        assertTrue("the two buttons touch", box("Nouvel envoi").top - box("Voir le reçu").bottom >= 8 * d)
+        assertTrue("the text touches the button", box("Voir le reçu").top - box("Confirmé").bottom >= 8 * d)
         assertTrue(!has("À confirmer") && !has("administrateur", substring = true) && !has("OM Wallet confirme", substring = true) && !has("Confirmé par admin"))
         val body = backend.bodyOf("transfer_crypto")!!
         assertTrue(body, body.contains("\"p_to_yor_id\":\"OM2210\"") && body.contains("\"p_idempotency_key\":\"and-") && body.contains("\"p_pin_grant\":\"7d0e0c1e"))

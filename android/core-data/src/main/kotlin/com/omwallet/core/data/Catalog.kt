@@ -90,6 +90,15 @@ object Fmt {
     fun exact(v: BigDecimal): String = df(0, 18).format(v)
     fun exact(v: BigDecimal, sym: String): String = exact(v) + " " + sym.uppercase()
 
+    /* a receipt: at least the decimals one expects of that money, and all those the figure has */
+    private fun usual(sym: String) = when (sym.uppercase()) { "XOF" -> 0; "OMR", "SOL", "BNB" -> 3; "BTC" -> 5; "ETH", "LTC" -> 4; else -> 2 }
+    fun full(v: BigDecimal, sym: String): String = df(usual(sym), 18).format(v)
+    /* a price (« 1 BTC = 94,908.29 USDT »): rounded, with more decimals only when it would read 0.00 */
+    fun rate(v: Double, sym: String): String {
+        val n = usual(sym); val dp = if (v > 0 && v < Math.pow(10.0, -n.toDouble())) minOf(8, kotlin.math.ceil(-kotlin.math.log10(v)).toInt() + 1) else n
+        return df(dp, dp).format(BigDecimal.valueOf(v).setScale(dp, RoundingMode.HALF_UP))
+    }
+
     /* the quantity alone (its crypto is written beside it) */
     fun num(v: Double?, sym: String): String = qty(v, sym).removeSuffix(" " + sym.uppercase())
 

@@ -46,6 +46,19 @@ class FakeBackend : Dispatcher() {
     private fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun err(code: Int, msg: String) = MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody("""{"code":"P0001","message":"$msg"}""")
 
+    /* the operations of the person, the newest first; [more] = the ones the list no longer carries */
+    @Volatile var sendStatus = "PENDING"
+    @Volatile var refusal: String? = null                 /* why the last one was refused, as the server wrote it in the notification */
+    @Volatile var detailOff = false
+    val more: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
+    private fun rows(): List<String> = listOfNotNull(
+        if (sentNow) """{"id":"tx-new","reference":"OMW-25B7","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"5","fee":"0","total":"5","status":"CONFIRMED","meta":{"confirm":"AUTO"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(0)}"}""" else null,
+        """{"id":"tx-send","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"12.5","fee":"0","total":"12.5","status":"$sendStatus","meta":{"confirm":"ADMIN"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(12)}"}""",
+        """{"id":"tx-in","reference":"OMW-23F0","kind":"CRYPTO_TRANSFER","direction":"IN","asset":"BTC","network":"bitcoin","amount":"0.002","fee":"0","total":"0.002","status":"CONFIRMED","meta":{"confirm":"ADMIN"},"counterparty_name":"Yusuf R.","created_at":"${ago(60 * 26)}"}""",
+        """{"id":"tx-wd","reference":"OMW-22C9","kind":"CRYPTO_SEND","direction":"OUT","asset":"ETH","network":"ethereum","amount":"0.1","fee":"0.002","total":"0.102","status":"PROCESSING","meta":{"flow":"CRYPTO_WITHDRAWAL","address":"0x52908400098527886E0F7030069857D2E4169EE7"},"created_at":"${ago(60 * 30)}"}""",
+        """{"id":"tx-cfa","reference":"FP-0009","kind":"FIAT_TRANSFER","direction":"IN","asset":"XOF","amount":"50000","fee":"0","total":"50000","status":"CONFIRMED","meta":{},"created_at":"2025-03-02T09:00:00+00:00"}""",
+    )
+
     @Volatile var slowPin = 0L            /* a slow network: the state of the 6-digit code arrives late */
     override fun dispatch(request: RecordedRequest): MockResponse {
         val path = request.path ?: ""
@@ -76,11 +89,11 @@ class FakeBackend : Dispatcher() {
                 {"asset":"USDT","network":"tron","balance":"150.25","available_balance":"${vault.left("USDT", "tron")}","locked_balance":"12.5"},
                 {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"${vault.left("ETH", "ethereum")}","locked_balance":"0.1"}${if (manyWallets) """,{"asset":"USDT","network":"bsc","balance":"50","available_balance":"50","locked_balance":"0"}""" else ""}]""")
             fn == "is_admin" -> ok(admin.toString())
-            fn == "my_transactions" -> ok("""[""" + (if (sentNow) """{"id":"tx-new","reference":"OMW-25B7","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"5","fee":"0","total":"5","status":"CONFIRMED","meta":{"confirm":"AUTO"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(0)}"},""" else "") + """
-                {"id":"tx-send","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"12.5","fee":"0","total":"12.5","status":"PENDING","meta":{"confirm":"ADMIN"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(12)}"},
-                {"id":"tx-in","reference":"OMW-23F0","kind":"CRYPTO_TRANSFER","direction":"IN","asset":"BTC","network":"bitcoin","amount":"0.002","fee":"0","total":"0.002","status":"CONFIRMED","meta":{"confirm":"ADMIN"},"counterparty_name":"Yusuf R.","created_at":"${ago(60 * 26)}"},
-                {"id":"tx-wd","reference":"OMW-22C9","kind":"CRYPTO_SEND","direction":"OUT","asset":"ETH","network":"ethereum","amount":"0.1","fee":"0.002","total":"0.102","status":"PROCESSING","meta":{"flow":"CRYPTO_WITHDRAWAL","address":"0x52908400098527886E0F7030069857D2E4169EE7"},"created_at":"${ago(60 * 30)}"},
-                {"id":"tx-cfa","reference":"FP-0009","kind":"FIAT_TRANSFER","direction":"IN","asset":"XOF","amount":"50000","fee":"0","total":"50000","status":"CONFIRMED","meta":{},"created_at":"2025-03-02T09:00:00+00:00"}]""")
+            fn == "my_transactions" -> ok(rows().joinToString(",", "[", "]"))
+            /* one operation by itself, also one too old for the list: the same line, with the moment it was confirmed; nothing for the operation of somebody else */
+            fn == "my_transaction_detail" -> if (detailOff) MockResponse().setResponseCode(503).setBody("{}") else ok((rows() + more).filter { it.contains("\"id\":\"" + Regex("\"p_id\":\"([^\"]+)\"").find(body)?.groupValues?.get(1) + "\"") }
+                .joinToString(",", "[", "]") { it.dropLast(1) + ",\"confirmed_at\":" + (if (it.contains("\"CONFIRMED\"") || it.contains("\"COMPLETED\"")) "\"$CONFIRMED_AT\"" else "null") + "}" })
+            path.startsWith("/rest/v1/notifications") -> ok(refusal?.let { """[{"data":{"status":"REJECTED"}},{"data":{"status":"REJECTED","reason":"$it"}}]""" } ?: "[]")
             path.startsWith("/functions/v1/usb-key") -> { val a = usb.edge(body); if (usb.loseAnswers > 0 && !body.contains("\"info\"")) { usb.loseAnswers--; MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST) } else ok(a) }
             fn == "usb_key_list" -> ok(usb.list())
             fn == "usb_key_create" -> ok(usb.create(body))
@@ -130,5 +143,7 @@ class FakeBackend : Dispatcher() {
     fun bodyOf(fn: String) = snapshot().lastOrNull { it.first.startsWith("/rest/v1/rpc/$fn") }?.second
 }
 
+/** when the fake server confirmed what is confirmed */
+const val CONFIRMED_AT = "2026-12-28T10:42:07+00:00"
 /** the moment the fake market lives in */
 const val NOW = 1_790_085_600_000L

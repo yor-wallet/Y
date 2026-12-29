@@ -84,7 +84,6 @@ import com.omwallet.core.ui.FeedBadge
 import com.omwallet.core.ui.homeAds
 import com.omwallet.core.ui.NetCard
 import com.omwallet.core.ui.R
-import com.omwallet.core.ui.TxDetailSheet
 import com.omwallet.core.ui.TxItem
 import com.omwallet.core.ui.money
 import com.omwallet.core.ui.omViewModel
@@ -154,7 +153,7 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
 }
 
 data class HomeActions(val deposit: () -> Unit, val withdraw: () -> Unit, val crypto: () -> Unit, val markets: () -> Unit, val send: () -> Unit,
-                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null, val network: () -> Unit = {})
+                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null, val network: () -> Unit = {}, val operation: (String) -> Unit = {})
 
 @Composable
 fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
@@ -163,7 +162,6 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
     LaunchedEffect(Unit) { vm.refresh() }
     val net by vm.net.collectAsStateWithLifecycle()
     LifecycleStartEffect(Unit) { vm.watch(true); onStopOrDispose { vm.watch(false) } }
-    var detail by remember { mutableStateOf<Tx?>(null) }
     val haptics = rememberOmHaptics()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
@@ -172,7 +170,7 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
        actions overlapping its edge, the biggest market moves, the favourites, then the recent activity. Every figure comes from the
        server (balances) or the live market (prices, 24 h changes); nothing is invented. */
     OmPullRefresh(refreshing, { scope.launch { refreshing = true; try { holdRefresh { vm.reload() } } finally { refreshing = false } } }) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("home_page"), contentPadding = contentPadding, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             /* 15.5.0 — the site's crypto home: the logo between two round buttons, the balance card (gradient, white text), four round
                actions, then « My assets ». Every figure comes from the server (balances) or the live market (prices, 24 h changes). */
@@ -233,7 +231,7 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
             Column(Modifier.padding(horizontal = 16.dp).riseIn(4)) {
                 SectionTitle(stringResource(R.string.home_recent), Modifier, stringResource(R.string.see_all), actions.activity)
                 if (!s.loading && s.recent.isEmpty()) EmptyState(stringResource(R.string.home_no_activity_t), stringResource(R.string.home_no_activity_b), Modifier)
-                s.recent.forEach { t -> TxItem(t, s.prefs.hideBalance, onClick = { detail = t }) }
+                s.recent.forEach { t -> TxItem(t, s.prefs.hideBalance, onClick = { actions.operation(t.id) }) }
             }
         }
         if (s.omrAvailable != null) item {
@@ -245,7 +243,6 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
         }
     }
     }
-    detail?.let { TxDetailSheet(it, s.prefs.hideBalance) { detail = null } }
 }
 
 /* The balance card of the site: the black ribbons, always moving, under white text (the same in dark and light). « Total balance », the balance

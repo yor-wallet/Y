@@ -337,9 +337,9 @@ fun BlockSheet(height: Long, newest: Long?, onBlock: (Long) -> Unit, onClose: ()
     }
 }
 
-@Composable private fun Hair() = Box(Modifier.fillMaxWidth().height(1.dp).background(OmColors.Hairline))
+@Composable internal fun Hair() = Box(Modifier.fillMaxWidth().height(1.dp).background(OmColors.Hairline))
 @Composable
-private fun Fact(label: String, onClick: (() -> Unit)?, icon: Int?, modifier: Modifier = Modifier, value: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) = Row(modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).heightIn(min = 48.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+internal fun Fact(label: String, onClick: (() -> Unit)?, icon: Int?, modifier: Modifier = Modifier, value: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) = Row(modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).heightIn(min = 48.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
     Text(label, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { value(); if (icon != null) OmIcon(icon, null, tint = OmColors.InkSecondary, size = 16.dp) }
 }

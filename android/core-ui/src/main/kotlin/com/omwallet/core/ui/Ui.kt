@@ -236,39 +236,6 @@ fun TxItem(t: Tx, hidden: Boolean, onClick: () -> Unit, modifier: Modifier = Mod
     }
 }
 
-@Composable
-private fun DetailLine(label: String, value: String?) {
-    if (value.isNullOrBlank()) return
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = OmColors.Ink, modifier = Modifier.padding(start = 16.dp))
-    }
-}
-
-@Composable
-fun TxDetailSheet(t: Tx, hidden: Boolean, onDismiss: () -> Unit) {
-    OmSheet(title = txTitle(t), onDismiss = onDismiss) {
-        val stage = Status.tx(t)
-        Text(Fmt.masked(signedQty(t), hidden), style = MaterialTheme.typography.displaySmall, color = OmColors.Ink)
-        when {
-            t.flow == "CRYPTO_WITHDRAWAL" -> StatusSteps(withdrawalSteps(stage, bank = false))
-            t.adminConfirm -> {
-                StatusSteps(internalSteps(stage))
-                if (stage == Stage.Pending) Text(stringResource(R.string.explain_internal_pending), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
-            }
-            else -> StatusChip(stageText(t), stageTone(stage), animated = isInProgress(stage))
-        }
-        DetailLine(stringResource(R.string.detail_reference), t.reference)
-        DetailLine(stringResource(R.string.detail_date), dateTime(t.createdAt))
-        DetailLine(stringResource(R.string.detail_counterparty), t.counterpartyName)
-        DetailLine(stringResource(R.string.detail_network), Catalog.network(t.network)?.name ?: t.network)
-        DetailLine(stringResource(R.string.detail_address), t.address)
-        if (t.fee > 0) DetailLine(stringResource(R.string.detail_fee), Fmt.masked(Fmt.qty(t.fee, t.asset ?: ""), hidden))
-        DetailLine(stringResource(R.string.detail_note), t.note)
-        OmSecondaryButton(stringResource(R.string.close), onClick = onDismiss)
-    }
-}
-
 fun money(usd: Double?, cur: DisplayCurrency, hidden: Boolean) = Fmt.masked(Fmt.money(usd, cur), hidden)
 
 /* An amount placed inside a translated sentence is wrapped in a left-to-right isolate (U+2066 … U+2069) so that, in Arabic,

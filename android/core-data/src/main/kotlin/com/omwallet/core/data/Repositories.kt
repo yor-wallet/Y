@@ -134,7 +134,18 @@ class WalletRepository(private val api: SupabaseApi, private val db: OmDatabase)
         }
     }
 
-    fun clear() { _state.value = WalletState() }
+    /* 16.0.0 — one operation by itself, also one the list no longer carries, with the moment it was confirmed. null: it does not exist for this person. Once over, it is not asked again. */
+    private val over = java.util.concurrent.ConcurrentHashMap<String, Tx>()
+    suspend fun detail(id: String): Tx? = over[id] ?: run {
+        val who = api.session?.userId
+        api.rpc("my_transaction_detail", buildJsonObject { put("p_id", id) }).arr().firstNotNullOfOrNull { it.obj() }?.let(Parse::tx)?.also { if (Status.tx(it).over && who != null && who == api.session?.userId) over[id] = it }
+    }
+    /* why it was refused, as the person was told in the notification; null: nothing was written */
+    suspend fun reason(id: String): String? = try {
+        api.select("notifications", "select=data&transaction_id=eq.$id&order=created_at.desc&limit=10").firstNotNullOfOrNull { n -> n.obj()?.get("data")?.obj()?.str("reason")?.trim()?.ifEmpty { null } }
+    } catch (_: ApiException) { null }
+
+    fun clear() { _state.value = WalletState(); over.clear() }
 }
 
 /* ============================================================

@@ -72,13 +72,13 @@ object Validation {
    - blockchain (crypto withdrawal): « Demande reçue » → « Autorisé admin » → « Envoyé · hash enregistré ». The server records the hash typed by the
      administrator (format checked) but does NOT yet verify the network confirmation, so the app never writes « Confirmé blockchain »: it links the
      public explorer instead, where anyone can check it. */
-enum class Stage { Pending, Approved, Done, Failed, Cancelled }
+enum class Stage { Pending, Approved, Done, Failed, Cancelled; /* nothing more can happen to it */ val over: Boolean get() = this != Pending && this != Approved }
 
 object Status {
     fun internal(status: String): Stage = when (status.uppercase()) {
-        "CONFIRMED", "SUCCESS", "COMPLETED" -> Stage.Done
-        "REJECTED", "FAILED" -> Stage.Failed
-        "CANCELLED", "REVERSED" -> Stage.Cancelled
+        "CONFIRMED", "SUCCESS", "COMPLETED", "PAID" -> Stage.Done
+        "REJECTED", "FAILED", "DECLINED", "EXPIRED", "ERROR", "REFUNDED" -> Stage.Failed
+        "CANCELLED", "CANCELED", "REVERSED" -> Stage.Cancelled
         else -> Stage.Pending
     }
     fun cryptoWithdrawal(status: String): Stage = when (status.uppercase()) {

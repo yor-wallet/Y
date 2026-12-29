@@ -36,7 +36,6 @@ import com.omwallet.core.design.SkeletonRows
 import com.omwallet.core.design.cardSlice
 import com.omwallet.core.design.pressable
 import com.omwallet.core.ui.R
-import com.omwallet.core.ui.TxDetailSheet
 import com.omwallet.core.ui.TxItem
 import com.omwallet.core.ui.errorText
 import com.omwallet.core.ui.omViewModel
@@ -67,10 +66,9 @@ class ActivityViewModel(private val g: OmGraph) : ViewModel() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ActivityScreen(contentPadding: PaddingValues) {
+fun ActivityScreen(contentPadding: PaddingValues, onOperation: (String) -> Unit = {}) {
     val vm = omViewModel { ActivityViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
-    var detail by remember { mutableStateOf<Tx?>(null) }
     var showArchive by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { vm.refresh() }
     val w = s.wallet
@@ -109,7 +107,7 @@ fun ActivityScreen(contentPadding: PaddingValues) {
                 }
                 /* the operations of a day sit in one glass card (home / history references) */
                 itemsIndexed(txs, key = { _, t -> "t-" + t.id }, contentType = { _, _ -> "tx" }) { i, t ->
-                    TxItem(t, s.hidden, { detail = t }, Modifier.padding(horizontal = 16.dp).cardSlice(first = i == 0, last = i == txs.lastIndex).padding(horizontal = 12.dp))
+                    TxItem(t, s.hidden, { onOperation(t.id) }, Modifier.padding(horizontal = 16.dp).cardSlice(first = i == 0, last = i == txs.lastIndex).padding(horizontal = 12.dp))
                 }
             }
             /* CFA history: kept unchanged on the server, shown read-only — never converted, never counted in a crypto balance */
@@ -121,8 +119,7 @@ fun ActivityScreen(contentPadding: PaddingValues) {
                         modifier = Modifier.padding(top = 6.dp).pressable { showArchive = !showArchive })
                 }
             }
-            if (showArchive) items(w.archivedCfa, key = { "cfa-" + it.id }) { t -> TxItem(t, s.hidden, { detail = t }, Modifier.padding(horizontal = 20.dp)) }
+            if (showArchive) items(w.archivedCfa, key = { "cfa-" + it.id }) { t -> TxItem(t, s.hidden, { onOperation(t.id) }, Modifier.padding(horizontal = 20.dp)) }
         }
     }
-    detail?.let { TxDetailSheet(it, s.hidden) { detail = null } }
 }

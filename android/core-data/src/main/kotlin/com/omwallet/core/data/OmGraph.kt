@@ -26,9 +26,11 @@ class OmGraph(
     val kyc = KycRepository(api)
     val net = NetRepository(api)
     val security = SecurityRepository(api)
-    val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear(); net.clear() }
+    val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear(); net.clear(); receipts(ctx).deleteRecursively() }
 
     companion object {
+        /* the picture of a receipt being shared waits here for the application that receives it: one at a time, none after signing out */
+        fun receipts(ctx: Context) = java.io.File(ctx.cacheDir, "receipts")
         @Volatile private var instance: OmGraph? = null
         fun get(ctx: Context): OmGraph = instance ?: synchronized(this) { instance ?: OmGraph(ctx.applicationContext).also { instance = it } }
         fun install(graph: OmGraph) { instance = graph }       /* tests */

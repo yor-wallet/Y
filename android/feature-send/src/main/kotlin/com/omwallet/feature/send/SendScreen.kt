@@ -143,7 +143,7 @@ class SendViewModel(private val g: OmGraph) : ViewModel() {
 }
 
 @Composable
-fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit, initialTo: String? = null) {
+fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit, onReceipt: (String) -> Unit = {}, initialTo: String? = null) {
     val vm = omViewModel { SendViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     val f = s.form
@@ -166,7 +166,7 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
 
     OmPage(stringResource(R.string.si_title), onBack, tag = "send") {
         if (sent != null) {
-            item { SentCard(sent, s.sentStage ?: Stage.Pending, onActivity) { vm.reset(); amount = ""; note = ""; tried = false } }
+            item { SentCard(sent, s.sentStage ?: Stage.Pending, onActivity, onReceipt) { vm.reset(); amount = ""; note = ""; tried = false } }
             /* confirmed: the block of the private network that has just sealed it */
             sealed?.let { item(key = "sealed") { SealCard(it, Modifier.riseIn(1)) } }
             return@OmPage
@@ -244,13 +244,14 @@ private fun Review(sym: String, amount: Double, to: Recipient, note: String, f: 
 /* 15.6.0 — a large mark that tells the truth: an orbit while the transfer is on its way, the check ONLY when the server says it is done, a cross if it was refused;
    then the lines of the result come out one after the other */
 @Composable
-private fun SentCard(sent: Sent, stage: Stage, onActivity: () -> Unit, onAgain: () -> Unit) = FormCard {
+private fun SentCard(sent: Sent, stage: Stage, onActivity: () -> Unit, onReceipt: (String) -> Unit, onAgain: () -> Unit) = FormCard {
     Box(Modifier.fillMaxWidth().padding(bottom = 4.dp), contentAlignment = Alignment.Center) { OutcomeMark(stageOutcome(stage), size = 84.dp) }
     Text(stringResource(if (stage == Stage.Done) R.string.st_transfer_confirmed else R.string.send_done_t), style = MaterialTheme.typography.titleLarge, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(0))
     Box(Modifier.fillMaxWidth().cascade(1), contentAlignment = Alignment.Center) { FromTo(sent.amount, sent.to, MaterialTheme.typography.headlineSmall) }
     sent.reference?.let { Text(stringResource(R.string.detail_reference) + " " + ltr(it), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().cascade(2)) }
     StatusSteps(internalSteps(stage), Modifier.fillMaxWidth().cascade(3))
     if (isInProgress(stage)) Box(Modifier.fillMaxWidth().cascade(4), contentAlignment = Alignment.Center) { StatusChip(stringResource(R.string.st_internal_pending), ChipTone.Pending, animated = true) }
-    OmPrimaryButton(stringResource(R.string.nav_activity), Modifier.cascade(5), onClick = onActivity)
+    val id = sent.txId.takeIf { stage == Stage.Done }
+    if (id != null) OmPrimaryButton(stringResource(R.string.td_rcpt), Modifier.cascade(5).testTag("send_receipt")) { onReceipt(id) } else OmPrimaryButton(stringResource(R.string.nav_activity), Modifier.cascade(5), onClick = onActivity)
     OmSecondaryButton(stringResource(R.string.send_another), Modifier.cascade(6), onClick = onAgain)
 }
