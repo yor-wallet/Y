@@ -35,8 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [33], qualifiers = "fr-rFR-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
 class SpotChartTest : ScreenTestBase() {
     private val hour = 3_600_000L
-    private fun open() { startMarket(); inApp { SpotScreen(PaddingValues()) }; waitText("Ouv."); compose.waitUntil(10_000) { read("ohlc_c") != "—" }; compose.onNodeWithTag("spot").performScrollToNode(hasTestTag("chart_tools")); bitmap() }      /* drawn once, as on a phone: the finger lands on what is seen */
-    private fun read(tag: String): String { val n = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode(); return (listOf(n) + n.children).firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { t -> t.text } } ?: "—" }
+    private fun open() { startMarket(); inApp { SpotScreen(PaddingValues()) }; waitText("Ouv."); until(10_000) { read("ohlc_c") != "—" }; compose.onNodeWithTag("spot").performScrollToNode(hasTestTag("chart_tools")); bitmap() }      /* drawn once, as on a phone: the finger lands on what is seen */
     private fun klines() = backend.snapshot().map { it.first }.filter { it.startsWith("/api/v3/klines") && it.contains("limit=300") }
     private fun touch(x: Float, y: Float = .4f, twice: Boolean = false) {
         compose.onNodeWithTag("spot_chart").performTouchInput { down(Offset(width * x, height * y)); advanceEventTime(60); up(); if (twice) { advanceEventTime(100); down(Offset(width * x, height * y)); advanceEventTime(60); up() } }
@@ -61,7 +60,7 @@ class SpotChartTest : ScreenTestBase() {
         open(); assertEquals(1, klines().size); assertTrue(!there("chart_now"))
         fun back() { compose.onNodeWithTag("spot_chart").performTouchInput { swipe(Offset(width * .05f, height * .4f), Offset(width * .8f, height * .4f), 300) }; idle(300) }
         back(); assertTrue(there("chart_now")); repeat(3) { back() }
-        compose.waitUntil(10_000) { idle(50); klines().size == 2 }
+        until(10_000) { idle(50); klines().size == 2 }
         val older = klines().last(); assertTrue(older, older.contains("endTime=${(NOW / hour - 299) * hour - 1}"))
         idle(500); assertEquals("asked once", 2, klines().size)
         compose.onNodeWithTag("chart_now").performClick(); idle(400); assertTrue(!there("chart_now"))
@@ -82,8 +81,8 @@ class SpotChartTest : ScreenTestBase() {
         compose.onNodeWithTag("ma_7").assertIsOn(); compose.onNodeWithTag("ma_99").assertIsOff(); compose.onNodeWithTag("ma_99").performClick(); compose.onNodeWithTag("ma_99").assertIsOn()
         compose.onNodeWithContentDescription("Ligne").performClick()
         compose.onNodeWithTag("spot").performScrollToNode(hasTestTag("tf_1D")); click("1J")
-        compose.waitUntil(10_000) { klines().last().contains("interval=1d") }; compose.onNodeWithTag("tf_1D").assertIsSelected()
-        compose.waitUntil(5_000) { runBlocking { g.prefs.prefs.first().chart }.let { it.tf == "1D" && it.line && it.averages == setOf(7, 25, 99) } }
+        until(10_000) { klines().last().contains("interval=1d") }; compose.onNodeWithTag("tf_1D").assertIsSelected()
+        until(5_000) { runBlocking { g.prefs.prefs.first().chart }.let { it.tf == "1D" && it.line && it.averages == setOf(7, 25, 99) } }
         idle(600); shot("15c_spot_line")
     }
     @Test fun full_screen_shows_the_same_chart_and_leaves_with_its_button() {
@@ -94,6 +93,6 @@ class SpotChartTest : ScreenTestBase() {
     @Test fun without_an_answer_it_says_so_and_tries_again() {
         backend.chartOff = true; startMarket(); inApp { SpotScreen(PaddingValues()) }
         waitText("Graphique indisponible pour le moment."); backend.chartOff = false; click("Réessayer")
-        waitText("Ouv."); compose.waitUntil(10_000) { read("ohlc_c") != "—" }; assertTrue(!has("Graphique indisponible pour le moment."))
+        waitText("Ouv."); until(10_000) { read("ohlc_c") != "—" }; assertTrue(!has("Graphique indisponible pour le moment."))
     }
 }

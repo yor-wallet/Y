@@ -196,7 +196,7 @@ fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () ->
                 Column(Modifier.weight(1f)) {
                     Text(Catalog.asset(l.position.asset)?.name ?: l.position.asset, style = MaterialTheme.typography.titleSmall, color = OmColors.Ink, maxLines = 1)
                     Text(Fmt.pct(l.quote?.changePct) + " (24 h)", style = MaterialTheme.typography.bodySmall, color = if (up) OmColors.Success else OmColors.Error)
-                    if (l.position.locked > 0) Text(stringResource(R.string.assets_locked) + " " + Fmt.masked(Fmt.qty(l.position.locked, l.position.asset), s.hidden), style = MaterialTheme.typography.labelSmall, color = OmColors.Warning)
+                    if (l.position.locked > 0) Text(stringResource(R.string.assets_locked) + " " + Fmt.masked(Fmt.num(l.position.locked, l.position.asset), s.hidden), style = MaterialTheme.typography.labelSmall, color = OmColors.Warning, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
                 MiniSpark(l.position.asset, up)
                 Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(104.dp)) {

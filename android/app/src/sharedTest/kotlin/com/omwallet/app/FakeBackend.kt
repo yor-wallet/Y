@@ -86,7 +86,7 @@ class FakeBackend : Dispatcher() {
                 "networks":[{"asset":"USDT","network":"tron","fee":1},{"asset":"USDT","network":"ethereum","fee":4},{"asset":"BTC","network":"bitcoin","fee":0.0002},{"asset":"ETH","network":"ethereum","fee":0.002}],
                 "balances":{"USDT":137.75,"BTC":0.0123,"ETH":0.4},
                 "items":[{"id":"cw-1","reference":"OMW-22C9","asset":"ETH","network":"ethereum","address":"0x52908400098527886E0F7030069857D2E4169EE7","amount":0.1,"fee":0.002,"status":"PROCESSING","created_at":"${ago(60 * 30)}","processing_at":"${ago(60 * 29)}"}]}""")
-            fn == "withdraw_overview" -> ok("""{"enabled":true,"min":10,"available":$omr,"reserved":5,"banks":[{"code":"BMUS","en":"Bank Muscat","fr":"Bank Muscat","ar":"بنك مسقط"},{"code":"NBO","en":"National Bank of Oman","fr":"National Bank of Oman","ar":"البنك الوطني العماني"}],
+            fn == "withdraw_overview" -> ok("""{"enabled":true,"min":10,"available":$omr,"reserved":5,"banks":[{"code":"BMUS","en":"Bank Muscat","fr":"Bank Muscat","ar":"بنك مسقط"},{"code":"NBOB","en":"National Bank of Oman","fr":"National Bank of Oman","ar":"البنك الوطني العماني"}],
                 "items":[{"id":"bw-1","reference":"WD-1001","amount":5,"holder":"Amina Al Balushi","bank_name":"Bank Muscat","account_number":"0123456789","status":"PENDING","created_at":"${ago(90)}"}]}""")
             /* exactly what the real functions return (read on the server, 29/12/2026) */
             fn == "withdraw_request" -> ok("""{"ok":true,"id":"bw-2","reference":"WD-1002"}""")

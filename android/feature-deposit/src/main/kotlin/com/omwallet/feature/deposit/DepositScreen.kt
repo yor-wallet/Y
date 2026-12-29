@@ -4,7 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
@@ -98,10 +99,10 @@ fun DepositScreen(initialAsset: String?, onBack: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     val asset = Catalog.asset(s.asset)
     /* the page goes by itself to what the choice has just opened: the networks, then the address */
-    val list = androidx.compose.foundation.lazy.rememberLazyListState(); val still = com.omwallet.core.design.LocalOmMotion.current.reduced; val many = (asset?.nets?.size ?: 0) > 1
+    val list = androidx.compose.foundation.lazy.rememberLazyListState(); val still = com.omwallet.core.design.LocalOmMotion.current.reduced; val top = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.foundation.layout.WindowInsets.statusBars.getTop(this) + 12.dp.roundToPx() }; val many = (asset?.nets?.size ?: 0) > 1
     androidx.compose.runtime.LaunchedEffect(s.asset, s.network, s.address is AddressState.Ready) {
         val at = if (asset == null || (s.network == null && !many)) return@LaunchedEffect else if (s.network == null || !many) 2 else 3
-        if (still) list.scrollToItem(at, -40) else list.animateScrollToItem(at, -40)
+        if (still) list.scrollToItem(at, -top) else list.animateScrollToItem(at, -top)
     }
     OmPage(stringResource(R.string.deposit_title), onBack, tag = "deposit", state = list) {
         item {
@@ -123,7 +124,8 @@ private fun AddressCard(sym: String, network: String, st: AddressState, modifier
     val n = Catalog.network(network)!!
     val ctx = LocalContext.current
     val haptics = rememberOmHaptics()
-    AnimatedContent(st, modifier, label = "addr") { state ->
+    /* the card takes its whole height at once, so that the page can go to it */
+    Crossfade(st, modifier, com.omwallet.core.design.OmSprings.fade(220), label = "addr") { state ->
         when (state) {
             AddressState.Idle, AddressState.Loading -> FormCard { SkeletonRows(3) }
             AddressState.Unavailable -> FormCard { EmptyState(stringResource(R.string.deposit_unavailable_t), stringResource(R.string.deposit_unavailable_b, sym, n.name), Modifier.fillMaxWidth()) }

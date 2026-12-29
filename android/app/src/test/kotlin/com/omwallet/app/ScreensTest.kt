@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -89,6 +91,8 @@ abstract class ScreenTestBase {
     protected fun inApp(content: @androidx.compose.runtime.Composable () -> Unit) =
         compose.setContent { OmTheme(reducedMotion = true) { com.omwallet.core.design.SkyBackground(androidx.compose.ui.Modifier.fillMaxSize()) { content() } } }
     protected fun startMarket() { g.market.start(marketScope); compose.waitUntil(10_000) { g.market.state.value.quotes.isNotEmpty() } }
+    /* waits like a person: what the server answered is really handed to the screen before each look */
+    protected fun until(ms: Long = 10_000, ok: () -> Boolean) = compose.waitUntil(ms) { compose.waitForIdle(); ok() }
     protected fun waitText(t: String, substring: Boolean = false) =
         try { compose.waitUntil(10_000) { compose.onAllNodesWithText(t, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }
         catch (e: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("« $t » never came. On screen: " + texts(), e) }
@@ -96,10 +100,12 @@ abstract class ScreenTestBase {
     protected fun texts(): String = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
         .flatMap { n -> if (androidx.compose.ui.semantics.SemanticsProperties.Text in n.config) n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].map { it.text } else emptyList() }.joinToString(" | ")
     protected fun waitCall(fn: String, times: Int = 1) =
-        try { compose.waitUntil(15_000) { backend.called(fn) == times } }
+        try { until(15_000) { backend.called(fn) == times } }
         catch (e: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("$fn was called ${backend.called(fn)} time(s) instead of $times. On screen: " + texts() + " · calls: " + backend.snapshot().takeLast(6).map { it.first }, e) }
     /* the 6-digit code, key by key */
     protected fun code(c: String = "123456") { waitText("Saisissez votre code"); c.forEach { d -> compose.onAllNodesWithContentDescription(d.toString()).onLast().performClick() } }
+    /* what a tagged text says (a value that shrinks to fit has its text one level lower) */
+    protected fun read(tag: String): String { val n = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode(); val k = androidx.compose.ui.semantics.SemanticsProperties.Text; return (listOf(n) + n.children).first { k in it.config }.config[k].joinToString("") { it.text } }
     protected fun has(t: String, substring: Boolean = false) = compose.onAllNodesWithText(t, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     /* like a person: the thing is brought into view, then touched */
     protected fun click(t: String, substring: Boolean = false) { val n = compose.onAllNodesWithText(t, substring = substring).onLast(); runCatching { n.performScrollTo() }; n.performClick() }
@@ -197,6 +203,7 @@ open class ScreensFrTest : ScreenTestBase() {
         compose.onNodeWithTag("swap").performScrollToNode(hasTestTag("swap_go")); compose.onNodeWithTag("swap_go").performClick()
         waitText("Vérifiez votre échange"); waitText("Prix valable", substring = true)
         assertTrue(has("0.000548", substring = true))
+        assertTrue("the review names no provider of prices: " + texts(), has("Prix") && has("Frais") && !has("Binance", substring = true))
         shot("17_swap_review")
         compose.onNodeWithTag("review_confirm").performClick()
         compose.waitUntil(15_000) { has("Terminé") }                       /* 50 dollars: no code; the result screen, not the « submitting » step */
@@ -319,9 +326,16 @@ open class ScreensFrTest : ScreenTestBase() {
         startMarket()
         inApp { AssetDetailScreen("BTC", {}, {}, {}, {}) }
         waitText("Plus haut 24 h")
-        compose.waitUntil(10_000) { backend.snapshot().any { it.first.startsWith("/api/v3/klines") } }
+        until { backend.snapshot().any { it.first.startsWith("/api/v3/klines") } }
         idle(300)
         shot("04_asset_btc")
+        /* the present: the change over 24 h; under the finger: the date of the point, and the change since the start of the curve */
+        assertTrue(read("asset_change"), read("asset_change").endsWith("24 h"))
+        bitmap(); compose.onNodeWithTag("asset_chart").performTouchInput { down(androidx.compose.ui.geometry.Offset(width * .5f, height * .5f)); moveBy(androidx.compose.ui.geometry.Offset(60f, 0f)); moveBy(androidx.compose.ui.geometry.Offset(40f, 0f)) }; idle(100)
+        assertTrue("a date and a time: " + read("asset_change"), Regex("""\d{1,2} \S+ \d{2}:\d{2}$""").containsMatchIn(read("asset_change")))
+        shot("04b_asset_btc_read")
+        compose.onNodeWithTag("asset_chart").performTouchInput { up() }; idle(100)
+        assertTrue("the finger lifted, the present again: " + read("asset_change"), read("asset_change").endsWith("24 h"))
         click("Réseaux")
         waitText("Norme BTC")
         waitText("Frais", substring = true)
@@ -335,7 +349,8 @@ open class ScreensFrTest : ScreenTestBase() {
         waitText("Historique CFA (archivé)")
         assertTrue(!has("50,000", substring = true) && !has("50000", substring = true))     /* archived rows hidden until asked */
         shot("05_activity")
-        click("Sara K.", substring = true)
+        assertTrue("the name of another person is hidden: " + texts(), !has("Sara", substring = true) && !has("Yusuf", substring = true))
+        click("Sa###K.", substring = true)
         waitText("Soumis")
         assertTrue(has("En cours") && has("Confirmé"))
         assertTrue(!has("Confirmé par admin") && !has("admin", substring = true) && !has("OM Wallet confirme", substring = true))
@@ -357,7 +372,7 @@ open class ScreensFrTest : ScreenTestBase() {
         inApp { DepositScreen("USDT") {} }
         waitText("Choisissez le réseau")
         click("TRON")
-        waitText("Copier l’adresse"); assertTrue(has("Partager"))
+        waitText("Copier l’adresse"); assertTrue(has("Partager")); compose.onNodeWithTag("deposit_qr", useUnmergedTree = true).assertIsDisplayed()      /* the page went there by itself */
         val shown = compose.onNodeWithTag("deposit_address", useUnmergedTree = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
         assertEquals("the whole address, on two lines", "TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY", shown.filter { it.isLetterOrDigit() })
         assertTrue(backend.snapshot().count { it.first.startsWith("/functions/v1/wallet-addresses") } == 1)   /* created once, on the first request */
@@ -432,6 +447,7 @@ open class ScreensFrTest : ScreenTestBase() {
         type("Wallet ID ou e-mail du destinataire", "sara@example.com")
         idle(600)
         waitText("Sa###K.", substring = true); assertTrue("the name of another person is hidden", !has("Sara K.", substring = true))
+        assertEquals("the round mark carries the first letter", "S", read("person_mark"))
         compose.onNodeWithTag("tile_USDT").performClick()
         type("Montant", "5")
         click("Continuer")
@@ -462,7 +478,7 @@ open class ScreensFrTest : ScreenTestBase() {
         backend.sentNow = true
         runBlocking { g.wallet.refresh("u-1") }
         inApp { ActivityScreen(androidx.compose.foundation.layout.PaddingValues()) }
-        waitText("Sara K.", substring = true)
+        waitText("Sa###K.", substring = true)
         assertTrue(compose.onAllNodesWithText("Transfert confirmé", useUnmergedTree = true).fetchSemanticsNodes().size >= 2)   /* the incoming one and the new one */
     }
 

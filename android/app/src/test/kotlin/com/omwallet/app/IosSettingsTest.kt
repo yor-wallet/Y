@@ -7,6 +7,8 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasText
@@ -39,6 +41,7 @@ class IosSettingsFrTest : ScreenTestBase() {
         val hidden0 = runBlocking { g.prefs.prefs.first().hideBalance }
         val sw = compose.onAllNodes(switchRow).onFirst()
         if (hidden0) sw.assertIsOn() else sw.assertIsOff()
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).onLast().performTouchInput { swipeUp(startY = height * .7f, endY = height * .4f) }; idle(300)      /* clear of the dock, as with a finger */
         sw.performClick()
         compose.waitUntil(10_000) { runBlocking { g.prefs.prefs.first().hideBalance } == !hidden0 }      /* the preference is written asynchronously (DataStore) */
         idle(300)

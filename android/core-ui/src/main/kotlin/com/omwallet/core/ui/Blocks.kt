@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.omwallet.core.data.Validation
 import com.omwallet.core.design.ChevronDown
 import com.omwallet.core.design.FieldError
+import com.omwallet.core.design.FromTo
 import com.omwallet.core.design.GlassCard
 import com.omwallet.core.design.LogoMark
 import com.omwallet.core.design.OmColors
@@ -145,7 +147,8 @@ fun SelectField(label: String, value: String, chosen: Boolean, tag: String, modi
 }
 
 /* « label ……… value » lines, a hairline between two of them */
-data class Line(val label: String, val value: String, val strong: Boolean = false, val color: Color = Color.Unspecified, val tag: String? = null)
+/* [to]: the value goes from one thing to another (« Tron, then BNB Chain »): the chevron between them follows the reading direction */
+data class Line(val label: String, val value: String, val strong: Boolean = false, val color: Color = Color.Unspecified, val tag: String? = null, val to: String? = null)
 
 @Composable
 fun Lines(lines: List<Line>, modifier: Modifier = Modifier) = Column(modifier.fillMaxWidth()) {
@@ -154,7 +157,8 @@ fun Lines(lines: List<Line>, modifier: Modifier = Modifier) = Column(modifier.fi
         val style = if (l.strong) MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.bodyMedium
         Row(Modifier.fillMaxWidth().padding(vertical = 11.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(l.label, style = style, color = if (l.strong) OmColors.Ink else OmColors.InkSecondary)
-            Text(l.value, Modifier.weight(1f).then(if (l.tag != null) Modifier.testTag(l.tag) else Modifier), style = style.copy(textDirection = TextDirection.Content), color = if (l.color == Color.Unspecified) OmColors.Ink else l.color, textAlign = TextAlign.End)
+            if (l.to != null) Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { FromTo(l.value, l.to, style, if (l.tag != null) Modifier.testTag(l.tag) else Modifier) }
+            else Text(l.value, Modifier.weight(1f).then(if (l.tag != null) Modifier.testTag(l.tag) else Modifier), style = style.copy(textDirection = TextDirection.Content), color = if (l.color == Color.Unspecified) OmColors.Ink else l.color, textAlign = TextAlign.End)
         }
     }
 }
@@ -169,7 +173,7 @@ fun AmvoraTag(modifier: Modifier = Modifier) = Row(modifier, verticalAlignment =
 @Composable
 fun SoftBand(@DrawableRes icon: Int, text: String, modifier: Modifier = Modifier, warn: Boolean = false) {
     val shape = RoundedCornerShape(20.dp)
-    Row(modifier.fillMaxWidth().clip(shape).background(if (warn) OmColors.ChipWarn else OmColors.AccentSoft).border(1.dp, OmColors.Edge, shape).padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier.fillMaxWidth().clip(shape).background((if (warn) OmColors.ChipWarn else OmColors.AccentSoft).compositeOver(OmColors.Card)).border(1.dp, OmColors.Edge, shape).padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OmIcon(icon, null, tint = if (warn) OmColors.Warning else OmColors.Blue600, size = 20.dp)
         Text(text, style = MaterialTheme.typography.bodySmall, color = if (warn) OmColors.Ink else OmColors.InkSecondary, modifier = Modifier.weight(1f))
     }

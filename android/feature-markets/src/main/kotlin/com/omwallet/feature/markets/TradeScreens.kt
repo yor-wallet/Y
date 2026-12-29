@@ -93,6 +93,9 @@ import com.omwallet.core.network.Ohlc
 import com.omwallet.core.network.PairEvent
 import com.omwallet.core.ui.FeedBadge
 import com.omwallet.core.ui.PinSheet
+import com.omwallet.core.design.FitText
+import androidx.compose.foundation.shape.CircleShape
+import com.omwallet.core.data.Catalog
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.errorText
 import com.omwallet.core.ui.omGraph
@@ -130,6 +133,8 @@ object Trade {
     val TFS = linkedMapOf("1m" to "1m", "15m" to "15m", "1H" to "1h", "4H" to "4h", "1D" to "1d", "1W" to "1w")
     val BAR = mapOf("1m" to 60_000L, "15m" to 900_000L, "1H" to 3_600_000L, "4H" to 14_400_000L, "1D" to 86_400_000L, "1W" to 604_800_000L)
     const val BARS = 300
+    /** how long the server keeps a price */
+    const val QUOTE_MS = 30_000L
     /* the live market reaches the screen at most every FEED_MS (same rhythm as the web app) */
     const val FEED_MS = 200L
     fun price(v: Double?): String = if (v == null || v <= 0) "—" else {
@@ -497,6 +502,23 @@ private fun CoinPill(sym: String, modifier: Modifier, onClick: () -> Unit) = Row
 }
 
 /* ---------- review → PIN → « En cours » ---------- */
+/* one side of the exchange: what it is, its coin and its amount */
+@Composable
+private fun ReviewLeg(label: String, asset: String, amount: Double) = Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(label, style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { AssetLogo(asset, 32.dp); FitText(com.omwallet.core.ui.ltr(Trade.qty(amount) + " " + asset), Modifier.weight(1f), MaterialTheme.typography.headlineSmall, OmColors.Ink, align = TextAlign.Start) }
+}
+
+/* what is left of the time the price is kept for */
+@Composable
+private fun TimeRing(part: Float) {
+    val back = OmColors.Track; val ink = if (part > 0f) OmColors.Blue600 else OmColors.Warning
+    androidx.compose.foundation.Canvas(Modifier.size(30.dp)) {
+        val w = 3.dp.toPx(); val o = androidx.compose.ui.geometry.Offset(w, w); val z = androidx.compose.ui.geometry.Size(size.width - 2 * w, size.height - 2 * w)
+        drawArc(back, 0f, 360f, false, o, z, style = androidx.compose.ui.graphics.drawscope.Stroke(w)); drawArc(ink, -90f, 360f * part.coerceIn(0f, 1f), false, o, z, style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    }
+}
+
 @Composable
 private fun TradeFlow(tvm: TradeViewModel, step: TradeStep, contentPadding: PaddingValues, onDone: () -> Unit) {
     var pin by remember { mutableStateOf(false) }
@@ -509,24 +531,30 @@ private fun TradeFlow(tvm: TradeViewModel, step: TradeStep, contentPadding: Padd
                     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                     LaunchedEffect(step.q.id) { while (now < step.q.expiresAt) { delay(500); now = System.currentTimeMillis() } }
                     val left = ((step.q.expiresAt - now) / 1000).coerceAtLeast(0)
-                    GlassCard(Modifier.padding(horizontal = 16.dp), padding = 18.dp) {
-                        Text(stringResource(R.string.tr_pay), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { AssetLogo(step.q.fromAsset, 30.dp); Text(Trade.qty(step.q.fromAmount) + " " + step.q.fromAsset, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink) }
-                        Spacer(Modifier.height(10.dp))
-                        Text(stringResource(R.string.tr_get), style = MaterialTheme.typography.labelMedium, color = OmColors.InkSecondary)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { AssetLogo(step.q.toAsset, 30.dp); Text(Trade.qty(step.q.toAmount) + " " + step.q.toAsset, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink, modifier = Modifier.testTag("review_get")) }
-                        Spacer(Modifier.height(12.dp))
-                        Lines(listOf(Line(stringResource(R.string.tr_price_l), com.omwallet.core.ui.ltr(Trade.rate(step.q.fromAsset, step.q.toAsset, step.q.price, false))), Line(stringResource(R.string.tr_fee), "0 " + step.q.fromAsset)))
-                        Spacer(Modifier.height(8.dp))
-                        Text(if (left > 0) stringResource(R.string.tr_valid, left.toInt()) else stringResource(R.string.tr_expired), style = MaterialTheme.typography.labelLarge,
-                            color = if (left > 0) OmColors.InkSecondary else OmColors.Warning, modifier = Modifier.testTag("review_ttl"))
-                        Spacer(Modifier.height(14.dp))
-                        if (left > 0) OmPrimaryButton(stringResource(R.string.tr_confirm), Modifier.testTag("review_confirm")) { if (com.omwallet.core.data.CodeRule.asked(step.q.usd)) pin = true else tvm.execute(step.q, null) }
-                        else OmSecondaryButton(stringResource(R.string.tr_refresh), Modifier.testTag("review_refresh")) { tvm.reset() }
-                        err?.let { Text(errorTextTr(it), color = OmColors.Error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp)) }
+                    val net = { id: String -> Catalog.network(id)?.name ?: id }
+                    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GlassCard(padding = 18.dp) {
+                            ReviewLeg(stringResource(R.string.tr_pay), step.q.fromAsset, step.q.fromAmount)
+                            Box(Modifier.padding(vertical = 8.dp).size(38.dp).clip(CircleShape).background(OmColors.AccentSoft).border(1.dp, OmColors.Edge, CircleShape), contentAlignment = Alignment.Center) { OmIcon(OmIcons.Deposit, null, tint = OmColors.Blue600, size = 18.dp) }
+                            ReviewLeg(stringResource(R.string.tr_get), step.q.toAsset, step.q.toAmount)
+                            Spacer(Modifier.height(8.dp))
+                            Lines(listOf(
+                                Line(stringResource(R.string.tr_price_l), com.omwallet.core.ui.ltr(Trade.rate(step.q.fromAsset, step.q.toAsset, step.q.price, false))),
+                                Line(stringResource(R.string.tr_fee), com.omwallet.core.ui.ltr("0 " + step.q.fromAsset)),
+                                Line(stringResource(R.string.detail_network), net(step.q.fromNetwork), to = net(step.q.toNetwork).takeIf { step.q.toNetwork != step.q.fromNetwork }),
+                            ))
+                            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                TimeRing((step.q.expiresAt - now) / Trade.QUOTE_MS.toFloat())
+                                Text(if (left > 0) stringResource(R.string.tr_valid, left.toInt()) else stringResource(R.string.tr_expired), style = MaterialTheme.typography.labelLarge,
+                                    color = if (left > 0) OmColors.InkSecondary else OmColors.Warning, modifier = Modifier.testTag("review_ttl"))
+                            }
+                        }
+                        SoftBand(OmIcons.Shield, stringResource(R.string.tr_rule))
+                        err?.let { Text(errorTextTr(it), color = OmColors.Error, style = MaterialTheme.typography.bodySmall) }
+                        if (left > 0) OmPrimaryButton(stringResource(R.string.tr_confirm), Modifier.testTag("review_confirm"), icon = OmIcons.Lock) { if (com.omwallet.core.data.CodeRule.asked(step.q.usd)) pin = true else tvm.execute(step.q, null) }
+                        else OmSecondaryButton(stringResource(R.string.tr_refresh), Modifier.testTag("review_refresh"), icon = OmIcons.Refresh) { tvm.reset() }
                     }
                 }
-                item { Text(stringResource(R.string.tr_rule), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(horizontal = 20.dp)) }
             }
             TradeStep.Submitting -> item { RefHeader(stringResource(R.string.tr_swap)); StatusSteps(listOf(stringResource(R.string.tr_st_rec) to StepState.Current, stringResource(R.string.tr_st_wait) to StepState.Todo, stringResource(R.string.tr_st_done) to StepState.Todo), Modifier.padding(20.dp)) }
             is TradeStep.Done -> {

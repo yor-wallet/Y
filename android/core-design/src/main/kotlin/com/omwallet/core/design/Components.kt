@@ -144,7 +144,7 @@ fun LoadingDots(color: Color = Color.White) {
 }
 
 @Composable
-fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, loading: Boolean = false, successText: String? = null, onClick: () -> Unit) {
+fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, loading: Boolean = false, successText: String? = null, @DrawableRes icon: Int? = null, onClick: () -> Unit) {
     /* 15.5.0: the site's primary button — a violet-to-blue gradient capsule with white text.
        14.10.0: [successText] morphs the pill — it turns green and a check is written before the words (a copy, a saved choice…). */
     val shape = RoundedCornerShape(50)
@@ -165,18 +165,25 @@ fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolea
             CheckGlyph(OmColors.OnAccent)
             Text(successText, style = MaterialTheme.typography.labelLarge, color = OmColors.OnAccent, textAlign = TextAlign.Center)
         }
-        else Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) OmColors.OnAccent else OmColors.InkSecondary, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp))
+        else ButtonWords(text, icon, if (enabled) OmColors.OnAccent else OmColors.InkSecondary)
     }
 }
 
+/* the words of a button, with their icon when it has one */
 @Composable
-fun OmSecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+private fun ButtonWords(text: String, @DrawableRes icon: Int?, color: Color) = Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (icon != null) OmIcon(icon, null, tint = color, size = 18.dp)
+    Text(text, style = MaterialTheme.typography.labelLarge, color = color, textAlign = TextAlign.Center)
+}
+
+@Composable
+fun OmSecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, @DrawableRes icon: Int? = null, onClick: () -> Unit) {
     /* 16.0.0: the site's second button — a plain pill one step off the card, a hairline and dark words */
     val shape = RoundedCornerShape(50)
     Box(
         modifier.heightIn(min = 50.dp).fillMaxWidth().clip(shape).background(OmColors.Track).border(1.dp, OmColors.Edge, shape).pressable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) OmColors.Ink else OmColors.InkTertiary, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 14.dp)) }
+    ) { ButtonWords(text, icon, if (enabled) OmColors.Ink else OmColors.InkTertiary) }
 }
 
 /* Icon tile (15.5.0): the site's soft-violet rounded square with an accent line icon. */
@@ -368,7 +375,7 @@ fun AreaChart(values: List<Double>, modifier: Modifier = Modifier, lineColor: Co
         val room = size.width - if (dot) 9.dp.toPx() else 0f                               // the present is a dot at the end of the curve: it needs its room
         val pts = values.mapIndexed { i, v -> Offset(i / (values.size - 1f) * room, (1 - ((v - min) / span)).toFloat() * (size.height - 8f) + 4f) }
         val line = Path().apply { pts.forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) } }
-        val area = Path().apply { addPath(line); lineTo(size.width, size.height); lineTo(0f, size.height); close() }
+        val area = Path().apply { addPath(line); lineTo(pts.last().x, size.height); lineTo(0f, size.height); close() }
         val head = reveal.value
         clipRect(right = size.width * head) {
             drawPath(area, Brush.verticalGradient(listOf(lineColor.copy(alpha = 0.22f), Color.Transparent)))
