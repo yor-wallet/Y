@@ -6,7 +6,6 @@ plugins {
 android { namespace = "com.omwallet.feature.deposit" }
 dependencies {
     implementation(project(":core-ui"))
-    implementation(libs.zxing.core)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

@@ -46,7 +46,9 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     androidResources { localeFilters += listOf("en", "fr", "ar") }       /* only the app's three languages are packaged */
     testOptions { unitTests.isIncludeAndroidResources = true }
-    packaging { resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/versions/9/previous-compilation-data.bin") }
+    /* the local test server is used by the JVM tests and by the test on a real Android (RealStickTest) */
+    sourceSets { listOf("test", "androidTest").forEach { getByName(it).java.srcDir("src/sharedTest/kotlin") } }
+    packaging { resources.excludes += setOf("/META-INF/versions/9/OSGI-INF/MANIFEST.MF", "/META-INF/{AL2.0,LGPL2.1}", "/META-INF/versions/9/previous-compilation-data.bin") }
 }
 
 dependencies {
@@ -59,6 +61,8 @@ dependencies {
     implementation(project(":feature-send"))
     implementation(project(":feature-history"))
     implementation(project(":feature-admin"))
+    implementation(project(":feature-usbkey"))
+    implementation(project(":feature-security"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.splashscreen)
@@ -79,5 +83,14 @@ dependencies {
     testImplementation(libs.zxing.core)          /* reads the deposit QR code drawn on screen */
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.bouncycastle)
     debugImplementation(libs.compose.ui.test.manifest)
+    /* on a real Android: gradle :app:connectedDebugAndroidTest (the USB stick itself is driven by tools/android-stick.sh) */
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext)
+    androidTestImplementation(libs.androidx.uiautomator)
+    androidTestImplementation(libs.okhttp.mockwebserver)
+    androidTestImplementation(libs.bouncycastle)
 }

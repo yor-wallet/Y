@@ -11,5 +11,5 @@ include(
     ":app",
     ":core-design", ":core-ui", ":core-network", ":core-data", ":core-security",
     ":feature-dashboard", ":feature-assets", ":feature-markets", ":feature-deposit",
-    ":feature-withdraw", ":feature-send", ":feature-history", ":feature-admin",
+    ":feature-withdraw", ":feature-send", ":feature-history", ":feature-admin", ":feature-usbkey", ":feature-security",
 )

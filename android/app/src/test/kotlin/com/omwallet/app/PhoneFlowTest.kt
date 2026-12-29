@@ -3,6 +3,8 @@ package com.omwallet.app
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -42,12 +44,14 @@ class PhoneFlowTest : ScreenTestBase() {
         assertFalse(has("Continuer avec Google"))
     }
 
-    @Test fun the_account_has_the_fingerprint_lock_row_and_it_follows_what_the_phone_can_do() {
+    /* 16.0.0: the lock lives in More → Security */
+    @Test fun the_fingerprint_lock_is_in_security_and_it_follows_what_the_phone_can_do() {
         compose.setContent { OmTheme(reducedMotion = true) { OmRoot() } }
         waitText("Solde total")
         compose.onNodeWithTag("home_account").performClick()
-        compose.onNodeWithTag("more_list").performScrollToNode(androidx.compose.ui.test.hasText("Se déconnecter"))       /* the row clears the floating bar */
-        click("Verrouiller par empreinte ou visage")
+        compose.onNodeWithTag("more_list").performScrollToNode(androidx.compose.ui.test.hasText("Se déconnecter"))       /* the last row clears the floating bar */
+        compose.onNodeWithTag("more_list").performScrollToNode(androidx.compose.ui.test.hasTestTag("more_security")); compose.onNodeWithTag("more_security").performClick()
+        compose.onNodeWithTag("sec_page").performScrollToNode(androidx.compose.ui.test.hasTestTag("sec_lock")); compose.onAllNodesWithTag("sec_lock").onFirst().performClick()
         idle(600)
         /* the switch turns the lock on only when the phone really has a fingerprint / face / screen lock to ask */
         org.junit.Assert.assertEquals(AppLock.available(ctx), AppPrefs.lockOn(ctx))

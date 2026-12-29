@@ -41,7 +41,6 @@ import com.omwallet.core.design.StatusSteps
 import com.omwallet.core.design.StepState
 import com.omwallet.core.design.TileMotion
 import com.omwallet.core.design.cascade
-import com.omwallet.core.design.heroRings
 import com.omwallet.core.design.outcomeOf
 import com.omwallet.core.design.touchRings
 import org.junit.Assert.assertEquals
@@ -342,37 +341,6 @@ class MotionPackTest {
     }
 
     // ------------------------------------------------------------------------------------------------------------------ the balance card
-
-    @Test fun the_rings_grow_out_of_the_corner_once_then_hold_still_and_a_new_total_sends_one_more() {
-        var key by mutableStateOf("a")
-        compose.mainClock.autoAdvance = false
-        content(false) { Box(Modifier.size(300.dp, 200.dp).testTag("card").background(Color.Black).heroRings(key)) }
-        compose.mainClock.advanceTimeBy(50)
-        val start = pic("card").ink()
-        compose.mainClock.advanceTimeBy(3000)
-        val rest = pic("card").ink()
-        compose.mainClock.advanceTimeBy(4000)
-        assertTrue("the rings have grown: " + start + " → " + rest, rest > start * 2 && rest > 500)
-        assertEquals("a quiet card does not change", rest, pic("card").ink())
-        write { key = "b" }
-        compose.mainClock.advanceTimeBy(300)
-        val ping = pic("card").ink()
-        assertTrue("a new total sends one more ring out: " + rest + " → " + ping, ping > rest)
-        compose.mainClock.advanceTimeBy(3000)
-        assertEquals("and it is gone again", rest, pic("card").ink())
-    }
-
-    @Test fun under_remove_animations_the_rings_are_there_at_once_and_a_new_total_changes_nothing() {
-        var key by mutableStateOf("a")
-        compose.mainClock.autoAdvance = false
-        content(true) { Box(Modifier.size(300.dp, 200.dp).testTag("card").background(Color.Black).heroRings(key)) }
-        compose.mainClock.advanceTimeBy(40)
-        val rest = pic("card").ink()
-        assertTrue(rest > 500)
-        write { key = "b" }
-        compose.mainClock.advanceTimeBy(300)
-        assertEquals(rest, pic("card").ink())
-    }
 
     @Test fun a_finger_on_the_card_opens_rings_under_it_and_they_close_when_it_lifts_without_stealing_the_touch() {
         var clicks = 0

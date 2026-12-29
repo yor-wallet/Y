@@ -92,13 +92,10 @@ fun GlassCard(modifier: Modifier = Modifier, strong: Boolean = false, padding: D
     )
 }
 
-/* The page: the site's background colour with one very soft blue light at the top (dark and light). */
+/* The page: the site's moving ribbons behind everything (white by day, night blue by night). */
 @Composable
 fun SkyBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier.background(OmColors.Surface).drawBehind {
-        val g = OmColors.Glow
-        drawRect(Brush.radialGradient(listOf(g.copy(alpha = g.alpha * 0.55f), Color.Transparent), center = Offset(size.width * 0.5f, 0f), radius = size.width * 0.95f))
-    }) { content() }
+    Box(modifier.background(OmColors.Surface).countsTouches()) { Ribbons(RibbonTone.Sky, Modifier.matchParentSize()); content() }
 }
 
 /* Press feedback (14.4.0): the control springs to 0.96 and a soft light blooms from the exact point the finger touched, then fades.
@@ -412,6 +409,8 @@ object OmIcons {
     val Menu = R.drawable.ic_om_menu; val More = R.drawable.ic_om_more; val Contrast = R.drawable.ic_om_contrast
     val Logout = R.drawable.ic_om_logout; val Mail = R.drawable.ic_om_mail; val Lock = R.drawable.ic_om_lock; val Globe = R.drawable.ic_om_globe
     val Bell = R.drawable.ic_om_bell; val Plus = R.drawable.ic_om_plus
+    val Key = R.drawable.ic_om_key; val Usb = R.drawable.ic_om_usb; val Finger = R.drawable.ic_om_finger
+    val Delete = R.drawable.ic_om_delete; val Phone = R.drawable.ic_om_phone; val Warn = R.drawable.ic_om_warn; val Chip = R.drawable.ic_om_chip
 }
 
 @Composable

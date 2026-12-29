@@ -1,13 +1,17 @@
 package com.omwallet.core.security
 
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
 
 /* The session refresh token is encrypted with an AES-256-GCM key that never leaves the Android Keystore.
@@ -15,25 +19,46 @@ import javax.crypto.spec.GCMParameterSpec
 interface SecretStore {
     fun put(name: String, value: String?)
     fun get(name: String): String?
+    /* where the key that protects these secrets lives on this phone */
+    val keyPlace: KeyPlace get() = KeyPlace.Software
 }
+/* StrongBox: a separate security chip · Chip: the processor's secure zone · Software: the phone has neither */
+enum class KeyPlace { StrongBox, Chip, Software }
 
 class KeystoreSecretStore(context: Context) : SecretStore {
+    private val strongBox = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && context.packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
     private val prefs = context.getSharedPreferences("om_secure", Context.MODE_PRIVATE)
     private val alias = "om_wallet_session_key"
 
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getEntry(alias, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
+        /* 16.0.0 — in the phone's separate security chip when it has one, otherwise in the processor's secure zone */
+        if (strongBox) runCatching { return create(true) }
+        return create(false)
+    }
+    private fun create(inStrongBox: Boolean): SecretKey {
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         gen.init(
             KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256)
+                .apply { if (inStrongBox && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) setIsStrongBoxBacked(true) }
                 .build()
         )
         return gen.generateKey()
     }
+
+    /* read from the key itself, not assumed */
+    override val keyPlace: KeyPlace get() = runCatching {
+        val k = key(); val info = SecretKeyFactory.getInstance(k.algorithm, "AndroidKeyStore").getKeySpec(k, KeyInfo::class.java) as KeyInfo
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) when (info.securityLevel) {
+            KeyProperties.SECURITY_LEVEL_STRONGBOX -> KeyPlace.StrongBox
+            KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT, KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE -> KeyPlace.Chip
+            else -> KeyPlace.Software
+        } else @Suppress("DEPRECATION") (if (info.isInsideSecureHardware) KeyPlace.Chip else KeyPlace.Software)
+    }.getOrDefault(KeyPlace.Software)
 
     private fun encrypt(value: String): String {
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }

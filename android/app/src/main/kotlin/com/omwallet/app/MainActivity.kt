@@ -14,6 +14,7 @@ import androidx.metrics.performance.JankStats
 import com.omwallet.core.data.AuthState
 import com.omwallet.core.data.OmGraph
 import com.omwallet.core.design.OmTheme
+import com.omwallet.core.design.RibbonArt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -32,8 +33,16 @@ class MainActivity : AppCompatActivity() {
         )
         /* balances and addresses are not captured in screenshots / the recent-apps preview */
         if (!BuildConfig.DEBUG) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        /* 16.0.0 — another app cannot draw a window over this one (a false button over the real one)… */
+        if (android.os.Build.VERSION.SDK_INT >= 31) window.setHideOverlayWindows(true)
+        /* …and what is on screen is given only to real accessibility tools (screen readers), not to any app that asks for that right */
+        if (android.os.Build.VERSION.SDK_INT >= 34) window.decorView.setAccessibilityDataSensitive(android.view.View.ACCESSIBILITY_DATA_SENSITIVE_YES)
+        fastest()
         val g = OmGraph.get(this)
-        splash.setKeepOnScreenCondition { g.auth.state.value is AuthState.Loading }
+        /* the first page is complete when the start screen leaves: account read, moving background in memory (never more than a moment later than the account) */
+        RibbonArt.chip = true; var ready = false
+        lifecycleScope.launch { kotlinx.coroutines.withTimeoutOrNull(900) { RibbonArt.warm(this@MainActivity, AppPrefs.forcedDark(this@MainActivity) ?: (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES)) }; ready = true }
+        splash.setKeepOnScreenCondition { g.auth.state.value is AuthState.Loading || !ready }
         /* 15.6.0 — the start screen hands over to the app instead of cutting: the mark swells a little and dissolves while the screen fades behind it
            (ViewPropertyAnimator follows the system « animator duration scale », so under « remove animations » it ends at once). */
         splash.setOnExitAnimationListener { p ->
@@ -75,6 +84,13 @@ class MainActivity : AppCompatActivity() {
 
         /* JankStats: counts frames over budget on the real device refresh rate (debug log only). */
         jank = JankStats.createAndTrack(window) { f -> frames++; if (f.isJank) janky++ }
+    }
+
+    /* the screen's highest rate (90, 120, 144 images a second) at the same sharpness: many phones keep an app at 60 unless it asks */
+    private fun fastest() {
+        @Suppress("DEPRECATION") val screen = (if (android.os.Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay) ?: return
+        val now = screen.mode; val best = screen.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }.maxByOrNull { it.refreshRate } ?: return
+        if (best.modeId != now.modeId) window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
     }
 
     override fun onResume() { super.onResume(); jank?.isTrackingEnabled = true }

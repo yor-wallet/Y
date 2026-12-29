@@ -32,7 +32,13 @@ val OmJson = Json { ignoreUnknownKeys = true; explicitNulls = false; isLenient =
    A network failure is "uncertain": the request may have reached the server, so the same idempotency key is reused on retry. */
 class ApiException(val code: String, override val message: String, val http: Int = 0, val uncertain: Boolean = false) : Exception(message)
 
-@Serializable data class Session(val accessToken: String, val refreshToken: String, val userId: String, val email: String? = null, val expiresAt: Long = 0)
+/* [factor]: the account's two-step verification (its id at the server), null when the account has none. */
+@Serializable data class Session(val accessToken: String, val refreshToken: String, val userId: String, val email: String? = null, val expiresAt: Long = 0, val factor: String? = null) {
+    val mfa: Boolean get() = factor != null
+    /* « aal2 » once the two-step code was given for this session. Read from the server's signed token; the server checks it again at every call. */
+    val aal: String get() = runCatching { OmJson.parseToJsonElement(String(java.util.Base64.getUrlDecoder().decode(accessToken.split('.')[1]))).jsonObject["aal"]!!.jsonPrimitive.content }.getOrDefault("")
+    val needsCode: Boolean get() = mfa && aal != "aal2"
+}
 
 /* The backend is the source of authority for every balance and status. This client only calls it (auth, PostgREST tables, RPC functions). */
 class SupabaseApi(
@@ -89,31 +95,71 @@ class SupabaseApi(
             val text = r.text()
             if (!r.isSuccessful) throw parseError(r.code, text)
             val o = OmJson.parseToJsonElement(text).jsonObject
-            val access = o["access_token"]?.jsonPrimitive?.content ?: return@use null
-            val user = o["user"]?.jsonObject
-            Session(
-                accessToken = access, refreshToken = o["refresh_token"]!!.jsonPrimitive.content,
-                userId = user?.get("id")?.jsonPrimitive?.content.orEmpty(), email = user?.get("email")?.jsonPrimitive?.content,
-                expiresAt = (o["expires_at"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0L),
-            ).also { session = it; onSessionChanged(it) }
+            if (o["access_token"] == null) return@use null
+            sessionOf(o).also { session = it; onSessionChanged(it) }
         }
     }
 
-    private suspend fun auth(grant: String, body: JsonObject): Session = withContext(Dispatchers.IO) {
+    private fun sessionOf(o: JsonObject): Session {
+        val user = o["user"] as? JsonObject
+        return Session(
+            accessToken = o["access_token"]!!.jsonPrimitive.content, refreshToken = o["refresh_token"]!!.jsonPrimitive.content,
+            userId = user?.get("id")?.jsonPrimitive?.content.orEmpty(), email = user?.get("email")?.jsonPrimitive?.content,
+            expiresAt = (o["expires_at"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0L),
+            factor = factorsOf(user).firstOrNull { it.verified }?.id,
+        )
+    }
+    private suspend fun auth(grant: String, body: JsonObject): Session = grant(grant, body).also { session = it; onSessionChanged(it) }
+    private suspend fun grant(grant: String, body: JsonObject): Session = withContext(Dispatchers.IO) {
         val req = Request.Builder().url("$baseUrl/auth/v1/token?grant_type=$grant").header("apikey", anonKey)
             .post(body.toString().toRequestBody(JSON)).build()
         execute(req).use { r ->
             val text = r.text()
             if (!r.isSuccessful) throw parseError(r.code, text, auth = true)
-            val o = OmJson.parseToJsonElement(text).jsonObject
-            val user = o["user"]?.jsonObject
-            Session(
-                accessToken = o["access_token"]!!.jsonPrimitive.content, refreshToken = o["refresh_token"]!!.jsonPrimitive.content,
-                userId = user?.get("id")?.jsonPrimitive?.content.orEmpty(), email = user?.get("email")?.jsonPrimitive?.content,
-                expiresAt = (o["expires_at"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0L),
-            ).also { session = it; onSessionChanged(it) }
+            sessionOf(OmJson.parseToJsonElement(text).jsonObject)
         }
     }
+
+    /* ---------- account security (GoTrue): two-step verification, password, other devices ---------- */
+    data class Factor(val id: String, val type: String, val verified: Boolean)
+    private fun factorsOf(user: JsonObject?): List<Factor> = (user?.get("factors") as? JsonArray).orEmpty().mapNotNull { f ->
+        val o = f as? JsonObject ?: return@mapNotNull null
+        Factor(o["id"]?.jsonPrimitive?.content ?: return@mapNotNull null, o["factor_type"]?.jsonPrimitive?.content.orEmpty(), o["status"]?.jsonPrimitive?.content == "verified")
+    }.filter { it.type == "totp" }
+
+    private suspend fun account(method: String, path: String, body: JsonObject? = null, token: String? = null): JsonObject = withContext(Dispatchers.IO) {
+        if (token == null) ensureFresh()
+        val b = Request.Builder().url("$baseUrl/auth/v1/$path").header("apikey", anonKey).header("Authorization", "Bearer ${token ?: session?.accessToken ?: anonKey}")
+        execute(b.method(method, if (method == "GET") null else (body ?: JsonObject(emptyMap())).toString().toRequestBody(JSON)).build()).use { r ->
+            val text = r.text()
+            if (!r.isSuccessful) throw parseError(r.code, text)
+            runCatching { OmJson.parseToJsonElement(text).jsonObject }.getOrDefault(JsonObject(emptyMap()))
+        }
+    }
+    suspend fun factors(): List<Factor> = factorsOf(account("GET", "user"))
+    /* a new authenticator link: its id, the secret to type and the address the authenticator app reads (QR code). Nothing is active before [verifyFactor]. */
+    suspend fun enrollTotp(name: String): Triple<String, String, String> {
+        val o = account("POST", "factors", buildJsonObject { put("factor_type", "totp"); put("friendly_name", name); put("issuer", "Amvora") })
+        val t = o["totp"]!!.jsonObject
+        return Triple(o["id"]!!.jsonPrimitive.content, t["secret"]!!.jsonPrimitive.content, t["uri"]!!.jsonPrimitive.content)
+    }
+    /* the 6-digit code of the authenticator app: on success the server gives a stronger session (« aal2 ») */
+    suspend fun verifyFactor(id: String, code: String): Session {
+        val ch = account("POST", "factors/$id/challenge")["id"]!!.jsonPrimitive.content
+        val o = account("POST", "factors/$id/verify", buildJsonObject { put("challenge_id", ch); put("code", code) })
+        return sessionOf(o).let { if (it.factor == null) it.copy(factor = id) else it }.also { session = it; onSessionChanged(it) }
+    }
+    suspend fun removeFactor(id: String) { account("DELETE", "factors/$id") }
+    /* the present password, checked by the server on a separate session that is closed at once: the session in use is not touched */
+    suspend fun passwordIsRight(password: String): Boolean {
+        val email = session?.email ?: throw ApiException("unauthenticated", "not signed in", 401)
+        val check = try { grant("password", buildJsonObject { put("email", email); put("password", password) }) } catch (e: ApiException) { if (e.code == "invalid_credentials" || e.http == 400) return false; throw e }
+        runCatching { account("POST", "logout?scope=local", token = check.accessToken) }
+        return true
+    }
+    suspend fun setPassword(password: String) { account("PUT", "user", buildJsonObject { put("password", password) }) }
+    suspend fun sendPasswordLink(email: String, site: String) { account("POST", "recover?redirect_to=" + java.net.URLEncoder.encode(site, "UTF-8"), buildJsonObject { put("email", email) }, token = anonKey) }
+    suspend fun signOutOthers() { account("POST", "logout?scope=others") }
 
     suspend fun signOut() {
         val s = session ?: return

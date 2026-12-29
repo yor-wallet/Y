@@ -11,7 +11,7 @@ class OmGraph(
     ctx: Context,
     val api: SupabaseApi = SupabaseApi(),
     val marketApi: MarketApi = MarketApi(api.http),
-    secrets: SecretStore = KeystoreSecretStore(ctx.applicationContext),
+    val secrets: SecretStore = KeystoreSecretStore(ctx.applicationContext),
     val db: OmDatabase = OmDatabase.create(ctx.applicationContext),
     val prefs: PrefsStore = PrefsStore(ctx),
 ) {
@@ -20,6 +20,8 @@ class OmGraph(
     val market = MarketRepository(marketApi, db)
     val money = MoneyRepository(api)
     val admin = AdminRepository(api)
+    val usbKeys = UsbKeysRepository(api)
+    val security = SecurityRepository(api)
     val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear() }
 
     companion object {

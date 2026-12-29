@@ -30,6 +30,8 @@ import java.util.UUID
 sealed interface AuthState {
     data object Loading : AuthState
     data object SignedOut : AuthState
+    /* 16.0.0 — the password is right, the account also asks the 6-digit code of an authenticator app: nothing is read before it */
+    data class NeedsCode(val email: String?) : AuthState
     data class SignedIn(val profile: Profile, val isAdmin: Boolean) : AuthState
 }
 
@@ -45,7 +47,8 @@ class AuthRepository(private val api: SupabaseApi, private val sessions: Session
         api.session = s
         try { api.refresh(s.refreshToken); loadProfile() }
         catch (e: ApiException) {
-            if (e.uncertain) {                                   /* offline: keep the session, the screens show the last known state */
+            if (e.uncertain && s.needsCode) _state.value = AuthState.NeedsCode(s.email)
+            else if (e.uncertain) {                              /* offline: keep the session, the screens show the last known state */
                 _state.value = AuthState.SignedIn(Profile(s.userId, null, s.email, null, "", "", null), false)
             } else { sessions.save(null); api.session = null; _state.value = AuthState.SignedOut }
         }
@@ -65,7 +68,15 @@ class AuthRepository(private val api: SupabaseApi, private val sessions: Session
         loadProfile(); return s.accessToken.isNotEmpty()
     }
 
+    /* the 6-digit code of the authenticator app, checked by the server; false: wrong or expired */
+    suspend fun confirmCode(code: String): Boolean {
+        val id = api.session?.factor ?: throw ApiException("unauthenticated", "no session", 401)
+        try { api.verifyFactor(id, code) } catch (e: ApiException) { if (e.code.startsWith("mfa_")) return false; throw e }
+        loadProfile(); return true
+    }
+
     private suspend fun loadProfile() {
+        api.session?.let { if (it.needsCode) { _state.value = AuthState.NeedsCode(it.email); return } }
         val uid = api.session?.userId ?: throw ApiException("unauthenticated", "no session", 401)
         val row = api.select("profiles", "select=id,yor_id,email,role,first_name,last_name,status&id=eq.$uid").firstOrNull().obj()
             ?: throw ApiException("profile_missing", "profile missing")
@@ -221,11 +232,19 @@ class MoneyRepository(private val api: SupabaseApi) {
     suspend fun verifyPin(pin: String): PinResult {
         val o = api.rpc("verify_pin", buildJsonObject { put("p_pin", pin) }).obj() ?: return PinResult.Wrong(null)
         o.str("grant")?.let { if (o.bool("ok")) return PinResult.Granted(it) }
-        return when (o.str("error")) {
-            "pin_locked" -> PinResult.Locked(o.str("locked_until"))
-            "no_pin", "pin_not_set" -> PinResult.NoPin
-            else -> PinResult.Wrong(o.str("remaining")?.toIntOrNull())
-        }
+        return refusal(o)
+    }
+    private fun refusal(o: JsonObject): PinResult = when (o.str("error")) {
+        "pin_locked" -> PinResult.Locked(o.str("locked_until"))
+        "no_pin", "pin_not_set" -> PinResult.NoPin
+        else -> PinResult.Wrong(o.str("remaining")?.toIntOrNull())
+    }
+    /* 16.0.0 — the code is created and changed in the app too. The server keeps only its hash, refuses simple codes and counts the mistakes. */
+    suspend fun setPin(pin: String) { api.rpc("set_pin", buildJsonObject { put("p_pin", pin) }) }
+    /* null: changed; otherwise why the old code was refused */
+    suspend fun changePin(old: String, new: String): PinResult? {
+        val o = api.rpc("change_pin", buildJsonObject { put("p_old", old); put("p_new", new) }).obj() ?: return PinResult.Wrong(null)
+        return if (o.bool("ok")) null else refusal(o)
     }
 
     /* Deposit: the address comes ONLY from the server (the account's own address for this network, created by the server on the first request).

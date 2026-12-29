@@ -89,7 +89,11 @@ abstract class ScreenTestBase {
         compose.setContent { OmTheme(reducedMotion = true) { com.omwallet.core.design.SkyBackground(androidx.compose.ui.Modifier.fillMaxSize()) { content() } } }
     protected fun startMarket() { g.market.start(marketScope); compose.waitUntil(10_000) { g.market.state.value.quotes.isNotEmpty() } }
     protected fun waitText(t: String, substring: Boolean = false) =
-        compose.waitUntil(10_000) { compose.onAllNodesWithText(t, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        try { compose.waitUntil(10_000) { compose.onAllNodesWithText(t, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } }
+        catch (e: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("« $t » never came. On screen: " + texts(), e) }
+    /* every text on screen: what a failed wait says instead of only « timeout » */
+    protected fun texts(): String = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("any") { true }, useUnmergedTree = true).fetchSemanticsNodes()
+        .flatMap { n -> if (androidx.compose.ui.semantics.SemanticsProperties.Text in n.config) n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].map { it.text } else emptyList() }.joinToString(" | ")
     protected fun has(t: String, substring: Boolean = false) = compose.onAllNodesWithText(t, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     protected fun click(t: String, substring: Boolean = false) = compose.onAllNodesWithText(t, substring = substring).onLast().performClick()
     protected fun type(label: String, text: String) = compose.onAllNodes(hasSetTextAction() and hasText(label)).onFirst().performTextInput(text)
@@ -398,7 +402,7 @@ open class ScreensFrTest : ScreenTestBase() {
         click("Envoyer")
         waitText("Saisissez votre code")
         repeat(6) { compose.onAllNodesWithContentDescription("0").onLast().performClick() }
-        waitText("Code incorrect. 2 essais restants.")
+        waitText("Code incorrect. 4 essais restants.")                  /* the server allows five */
         "123456".forEach { d -> compose.onAllNodesWithContentDescription(d.toString()).onLast().performClick() }
         waitText("Transfert confirmé")                                  /* 20.1.1.68: the server confirms at once */
         assertTrue(has("Confirmé") && !has("Votre envoi est en cours.") && !has("Envoi enregistré"))

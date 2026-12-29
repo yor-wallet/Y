@@ -42,11 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.common.BitMatrix
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.omwallet.core.data.Catalog
 import com.omwallet.core.data.MoneyRepository
 import com.omwallet.core.data.OmGraph
@@ -162,10 +157,10 @@ private fun AddressCard(sym: String, network: String, st: AddressState, retry: (
             is AddressState.Failed -> ErrorState(errorText(state.code), stringResource(R.string.retry), Modifier.padding(16.dp), retry)
             is AddressState.Ready -> GlassCard(Modifier.padding(horizontal = 16.dp), strong = true) {
                 Text(stringResource(R.string.deposit_address, sym, n.name), style = MaterialTheme.typography.titleSmall, color = OmColors.Ink)
-                val matrix = remember(state.address) { qr(state.address) }
+                val matrix = remember(state.address) { com.omwallet.core.ui.qrMatrix(state.address) }
                 val qrLabel = stringResource(R.string.deposit_qr_desc, sym, n.name)
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    QrImage(matrix, Modifier.size(220.dp).clip(RoundedCornerShape(14.dp)).testTag("deposit_qr").semantics { contentDescription = qrLabel })
+                    com.omwallet.core.ui.QrCode(matrix, Modifier.size(220.dp).clip(RoundedCornerShape(14.dp)).testTag("deposit_qr").semantics { contentDescription = qrLabel })
                 }
                 Text(state.address, style = MaterialTheme.typography.bodyLarge, color = OmColors.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 Text(stringResource(R.string.deposit_warning, sym, n.name), style = MaterialTheme.typography.bodySmall, color = OmColors.Warning)
@@ -184,20 +179,4 @@ private fun AddressCard(sym: String, network: String, st: AddressState, retry: (
 
 private fun copy(ctx: Context, text: String) {
     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("address", text))
-}
-
-/* Real QR code (ZXing encoder, error correction M), drawn as squares on a white quiet zone. */
-fun qr(text: String): BitMatrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 2))
-
-/* 14.5.2 — the modules are ALWAYS dark on white, whatever the app theme: a scanner needs that contrast. (14.5.0 drew them with
-   the theme's text colour, which became white with the glass look: the code was invisible.) */
-val QR_DARK = Color(0xFF14110A)       // 15.1.0: warm black (the old navy is gone from the identity); still very dark on white = a scanner reads it
-
-@Composable
-private fun QrImage(m: BitMatrix, modifier: Modifier) {
-    Canvas(modifier) {
-        drawRect(Color.White)
-        val cell = size.minDimension / m.width
-        for (y in 0 until m.height) for (x in 0 until m.width) if (m[x, y]) drawRect(QR_DARK, Offset(x * cell, y * cell), Size(cell + 0.5f, cell + 0.5f))
-    }
 }

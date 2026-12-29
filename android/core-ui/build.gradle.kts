@@ -11,5 +11,7 @@ dependencies {
     api(libs.androidx.lifecycle.viewmodel)
     api(libs.androidx.lifecycle.runtime)
     api(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.ktx)
+    api(libs.zxing.core)
     testImplementation(libs.junit)
 }

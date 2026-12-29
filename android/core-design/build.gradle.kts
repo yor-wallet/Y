@@ -5,6 +5,7 @@ plugins {
 }
 android { namespace = "com.omwallet.core.design" }
 dependencies {
+    implementation(libs.androidx.core.ktx)
     api(platform(libs.compose.bom))
     api(libs.compose.ui)
     api(libs.compose.ui.graphics)

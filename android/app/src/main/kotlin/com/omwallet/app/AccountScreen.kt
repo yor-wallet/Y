@@ -80,7 +80,7 @@ import com.omwallet.core.ui.R
 import com.omwallet.core.ui.omGraph
 import kotlinx.coroutines.launch
 
-class MoreActions(val deposit: () -> Unit, val withdraw: () -> Unit, val send: () -> Unit, val activity: () -> Unit, val spot: () -> Unit, val admin: () -> Unit)
+class MoreActions(val deposit: () -> Unit, val withdraw: () -> Unit, val send: () -> Unit, val activity: () -> Unit, val spot: () -> Unit, val usb: () -> Unit, val security: () -> Unit, val admin: () -> Unit)
 
 /* one of the four shortcuts at the top of « More »: a full-colour disc and its name; the disc springs under the finger */
 @Composable
@@ -156,7 +156,12 @@ fun AccountScreen(isAdmin: Boolean, actions: MoreActions, contentPadding: Paddin
             item { IosGroup { IosRow(stringResource(R.string.acc_admin), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, onClick = actions.admin) } }
         }
         item { IosSectionHeader(stringResource(R.string.acc_sec_market)) }
-        item { IosGroup { IosRow(stringResource(R.string.nav_spot), Modifier.testTag("more_spot"), icon = OmIcons.Trend, chevron = true, onClick = actions.spot) } }
+        item { IosGroup {
+            IosRow(stringResource(R.string.nav_spot), Modifier.testTag("more_spot"), icon = OmIcons.Trend, chevron = true, onClick = actions.spot)
+            IosRow(stringResource(R.string.uk_t), Modifier.testTag("more_usb"), icon = OmIcons.Usb, chevron = true, divider = true, onClick = actions.usb)
+        } }
+        item { IosSectionHeader(stringResource(R.string.sec_account)) }
+        item { IosGroup { IosRow(stringResource(R.string.sec_t), Modifier.testTag("more_security"), icon = OmIcons.Shield, chevron = true, onClick = actions.security) } }
         item { IosSectionHeader(stringResource(R.string.acc_sec_prefs)) }
         item {
             IosGroup {
@@ -169,16 +174,6 @@ fun AccountScreen(isAdmin: Boolean, actions: MoreActions, contentPadding: Paddin
                 }
                 IosRow(stringResource(R.string.acc_hide), icon = OmIcons.Eye, divider = true,
                     checked = prefs.hideBalance, onCheckedChange = { v -> scope.launch { g.prefs.setHidden(v) } })
-            }
-        }
-        item { IosSectionHeader(stringResource(R.string.acc_sec_security)) }
-        item {
-            IosGroup {
-                var lockOn by remember { mutableStateOf(AppPrefs.lockOn(ctx)) }
-                IosRow(stringResource(R.string.lock_row), icon = OmIcons.Lock, tile = IosColors.Green, checked = lockOn, onCheckedChange = { v ->
-                    if (v && !AppLock.available(ctx)) android.widget.Toast.makeText(ctx, ctx.getString(R.string.lock_none), android.widget.Toast.LENGTH_LONG).show()
-                    else { AppPrefs.setLock(ctx, v); lockOn = v }
-                })
             }
         }
         item { IosSectionHeader(stringResource(R.string.acc_sec_about)) }

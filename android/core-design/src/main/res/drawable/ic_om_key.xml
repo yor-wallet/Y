@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Amvora line icon: key (same drawing as the website's, 24 dp grid, 1.8 stroke, round caps) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M4,15a4,4 0,1 0,8 0a4,4 0,1 0,-8 0z" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:fillColor="#00000000"/>
+    <path android:pathData="M11,12L20,3M17,6L20,9M15,8L17,10" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

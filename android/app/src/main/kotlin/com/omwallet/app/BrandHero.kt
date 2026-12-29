@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -21,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -40,10 +38,9 @@ import com.omwallet.core.design.OmIcons
 import kotlin.math.cos
 import kotlin.math.sin
 
-/* The opening art (15.5.0) — the site's hero card: a dark rounded square with a violet light behind the gradient symbol and two thin rings around it.
-   It is dark in the light theme too (as on the site). variant 0 = the symbol alone, 1 = three coins resting on the outer ring (the markets),
-   2 = a lock badge on the ring (the protection page). Alive but cheap: the rings breathe (3 %, 5 s) and the symbol floats (4 dp, 3.4 s), both moved in the
-   draw / layer phase only — nothing recomposes per frame. Under « remove animations » it is a still picture. */
+/* The opening art — over the film (16.0.0): the white symbol and two thin rings around it. variant 0 = the symbol alone, 1 = three coins resting on the outer ring
+   (the markets), 2 = a lock badge on the ring (the protection page). Alive but cheap: the rings breathe (3 %, 5 s) and the symbol floats (4 dp, 3.4 s), both moved
+   in the draw / layer phase only. Under « remove animations » it is a still picture. */
 @Composable
 fun BrandHero(modifier: Modifier = Modifier, variant: Int = 0) {
     val desc = stringResource(com.omwallet.core.ui.R.string.app_name)
@@ -54,27 +51,24 @@ fun BrandHero(modifier: Modifier = Modifier, variant: Int = 0) {
     HeroArt(modifier, variant, { float }, { breathe }, desc)
 }
 
-private val HeroBase = Color(0xFF070A12)
-private val HeroChip = Color(0xFF10172A)
+private val HeroChip = Color(0xFF0C1B45)
 
 @Composable
 private fun HeroArt(modifier: Modifier, variant: Int, float: () -> Float, breathe: () -> Float, desc: String) {
-    val shape = RoundedCornerShape(28.dp)
     BoxWithConstraints(
-        modifier.clip(shape).background(HeroBase).border(1.dp, Color(0x24FFFFFF), shape)
+        modifier
             .drawBehind {
                 val c = Offset(size.width / 2f, size.height / 2f)
                 val m = minOf(size.width, size.height)
-                drawCircle(Brush.radialGradient(listOf(Color(0x8C2A6AF0), Color(0x2E0B55E0), Color.Transparent), center = c, radius = m * 0.68f), radius = m * 0.68f, center = c)
                 val s = 1f + 0.03f * breathe()
-                drawCircle(Color(0x1AFFFFFF), radius = m * 0.30f * s, center = c, style = Stroke(1.dp.toPx()))
-                drawCircle(Color(0x12FFFFFF), radius = m * 0.46f * s, center = c, style = Stroke(1.dp.toPx()))
+                drawCircle(Color(0x40FFFFFF), radius = m * 0.30f * s, center = c, style = Stroke(1.dp.toPx()))
+                drawCircle(Color(0x2BFFFFFF), radius = m * 0.46f * s, center = c, style = Stroke(1.dp.toPx()))
             }
             .semantics { contentDescription = desc },
         contentAlignment = Alignment.Center,
     ) {
         val m = minOf(maxWidth, maxHeight)
-        LogoMark(Modifier.graphicsLayer { translationY = float() * 4.dp.toPx() }, size = m * 0.30f)
+        LogoMark(Modifier.graphicsLayer { translationY = float() * 4.dp.toPx() }, size = m * 0.30f, white = true)
         val ring = m * 0.46f
         val chip = (m * 0.13f).coerceIn(28.dp, 40.dp)
         when (variant) {

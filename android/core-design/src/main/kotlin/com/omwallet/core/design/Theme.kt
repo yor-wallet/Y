@@ -46,27 +46,26 @@ class OmPalette(
 )
 
 object OmPalettes {
-    /* 15.7.0 — the site's blue palette (css/amvora-26.css, 20.1.1.64): dark --n-bg #050608, cards #10131A, ink #6FA8FF, gain #34D9A0, loss #FF6B86 */
+    /* 16.0.0 — the site's palette of today (css/amvora-26.css, blocks @D and @L): night-blue pages and cards, blue accent. LookTest compares every line with the style sheet. */
     val Dark = OmPalette(
         dark = true,
-        surface = Color(0xFF050608), surfaceLow = Color(0xFF0A0C12), card = Color(0xFF10131A), track = Color(0xFF161A23), high = Color(0xFF1D2230), off = Color(0xFF232938),
-        accent = Color(0xFF6FA8FF), accentPressed = Color(0xFFA8CBFF), accentLight = Color(0xFFA8CBFF), fillHi = Color(0xFF2A6AF0), fillLo = Color(0xFF0B55E0),
-        ink = Color(0xFFF3F6FC), inkSecondary = Color(0xFF9AA6BC), inkTertiary = Color(0xFF8793AA),
-        success = Color(0xFF34D9A0), warning = Color(0xFFFFB85C), error = Color(0xFFFF6B86),
-        edge = Color(0x14FFFFFF), edge2 = Color(0x24FFFFFF), accentSoft = Color(0x2E2A6AF0), accentSoft2 = Color(0x472A6AF0),
-        nav = Color(0xFF0B0D14), chipUp = Color(0x2634D9A0), chipDown = Color(0x26FF6B86), chipWarn = Color(0x29FFB85C),
-        glow = Color(0x5C2A6AF0), glowB = Color(0x380B55E0), scrim = Color(0x99000000),
+        surface = Color(0xFF030A1F), surfaceLow = Color(0xFF06133A), card = Color(0xFF0C1B45), track = Color(0xFF142757), high = Color(0xFF1C3269), off = Color(0xFF243A70),
+        accent = Color(0xFF93BEFF), accentPressed = Color(0xFFBAD6FF), accentLight = Color(0xFFBAD6FF), fillHi = Color(0xFF2F6CF6), fillLo = Color(0xFF1243D6),
+        ink = Color(0xFFF5F8FF), inkSecondary = Color(0xFFBAC8E8), inkTertiary = Color(0xFF98A9D0),
+        success = Color(0xFF4AD9A6), warning = Color(0xFFFFC772), error = Color(0xFFFF909E),
+        edge = Color(0x2BA3C0FF), edge2 = Color(0x42A3C0FF), accentSoft = Color(0x382F6CF6), accentSoft2 = Color(0x522F6CF6),
+        nav = Color(0xE006133A), chipUp = Color(0x264AD9A6), chipDown = Color(0x26FF909E), chipWarn = Color(0x29FFC772),
+        glow = Color(0x5C2F6CF6), glowB = Color(0x382F6CF6), scrim = Color(0xA8010512),
     )
-    /* light: --n-bg #EDF2FC, white cards, ink #1456D6, gain #04785A, loss #C7243B */
     val Light = OmPalette(
         dark = false,
-        surface = Color(0xFFEDF2FC), surfaceLow = Color(0xFFE0E9F9), card = Color(0xFFFFFFFF), track = Color(0xFFF2F5FB), high = Color(0xFFE7ECF6), off = Color(0xFFDADAE2),
-        accent = Color(0xFF1456D6), accentPressed = Color(0xFF0B3FA8), accentLight = Color(0xFF0B3FA8), fillHi = Color(0xFF2A6AF0), fillLo = Color(0xFF0B55E0),
-        ink = Color(0xFF0F1A33), inkSecondary = Color(0xFF4C5B7A), inkTertiary = Color(0xFF5B6A89),
-        success = Color(0xFF04785A), warning = Color(0xFFB07A00), error = Color(0xFFC7243B),
-        edge = Color(0x140F1A33), edge2 = Color(0x240F1A33), accentSoft = Color(0x1A1456D6), accentSoft2 = Color(0x2B1456D6),
-        nav = Color(0xFFFFFFFF), chipUp = Color(0x1C04785A), chipDown = Color(0x1AC7243B), chipWarn = Color(0x29E0A014),
-        glow = Color(0x292A6AF0), glowB = Color(0x1A0B55E0), scrim = Color(0x61111113),
+        surface = Color(0xFFE6EEFC), surfaceLow = Color(0xFFD8E4FA), card = Color(0xFFFFFFFF), track = Color(0xFFEEF3FD), high = Color(0xFFE0E9FA), off = Color(0xFFDADAE2),
+        accent = Color(0xFF1148D8), accentPressed = Color(0xFF0A36A8), accentLight = Color(0xFF0A36A8), fillHi = Color(0xFF2F6CF6), fillLo = Color(0xFF1243D6),
+        ink = Color(0xFF07143A), inkSecondary = Color(0xFF3B4B76), inkTertiary = Color(0xFF52628C),
+        success = Color(0xFF056347), warning = Color(0xFF815000), error = Color(0xFFB91C38),
+        edge = Color(0x21143482), edge2 = Color(0x33143482), accentSoft = Color(0x1A1148D8), accentSoft2 = Color(0x2B1148D8),
+        nav = Color(0xEBFFFFFF), chipUp = Color(0x1C056347), chipDown = Color(0x1AB91C38), chipWarn = Color(0x29E0A014),
+        glow = Color(0x292F6CF6), glowB = Color(0x1A2F6CF6), scrim = Color(0x6B07143A),
     )
 }
 
@@ -97,8 +96,8 @@ object OmColors {
     val Sheet: Color get() = palette.card
     val PageMid: Color get() = palette.surface
     val PageBottom: Color get() = palette.surface
-    val FillHi: Color get() = palette.fillHi                  // start of the primary gradient (#2A6AF0)
-    val FillLo: Color get() = palette.fillLo                  // end of the primary gradient (#0B55E0)
+    val FillHi: Color get() = palette.fillHi                  // start of the primary gradient (#2F6CF6)
+    val FillLo: Color get() = palette.fillLo                  // end of the primary gradient (#1243D6)
     val Fill: Color get() = palette.fillHi                    // a solid fill where a gradient is too much (dots, small marks)
     val GradTop: Color get() = palette.fillHi
     val GradMid: Color get() = lerp(palette.fillHi, palette.fillLo, 0.5f)
@@ -122,14 +121,14 @@ object OmColors {
     val Scrim: Color get() = palette.scrim
 }
 
-/** The site's primary fill: blue (#2A6AF0) to blue (#0B55E0) at 135° — buttons, the balance card, the active segment. Read at draw time, so it follows dark / light. */
+/** The site's primary fill: blue (#2F6CF6) to blue (#1243D6) at 135° — buttons, the balance card, the active segment. Read at draw time, so it follows dark / light. */
 object OmBrush {
     val Primary: Brush get() = Brush.linearGradient(listOf(OmColors.FillHi, OmColors.FillLo))
     /* the balance card of the site (same in dark and light): deep blue at the top left, brighter blue at the bottom right; white text on it */
-    val Hero: Brush get() = Brush.linearGradient(listOf(Color(0xFF0A3FB4), Color(0xFF1456D6), Color(0xFF2A6AF0)))
+    val Hero: Brush get() = Brush.linearGradient(listOf(Color(0xFF0A3DBE), Color(0xFF0B49D6)))
 }
 
-object OmRadius { val S = 14.dp; val M = 22.dp; val L = 28.dp; val XL = 34.dp }
+object OmRadius { val S = 18.dp; val M = 24.dp; val L = 28.dp; val XL = 34.dp; val Sheet = 40.dp }
 object OmSpace { val Base = 4.dp; val S = 8.dp; val M = 12.dp; val L = 16.dp; val XL = 24.dp; val XXL = 32.dp }
 
 /* 15.3.0 — the iPhone's type (owner: « surtout les polices »). Inter for Latin text and figures, IBM Plex Sans Arabic for Arabic — both OFL,
@@ -213,7 +212,9 @@ fun OmTheme(reducedMotion: Boolean? = null, darkTheme: Boolean? = null, content:
     val dark = darkTheme ?: isSystemInDarkTheme()
     remember(dark) { OmColors.apply(dark); dark }
     val scheme = remember(dark) { schemeOf(if (dark) OmPalettes.Dark else OmPalettes.Light) }
-    CompositionLocalProvider(LocalOmMotion provides OmMotion(reduced)) {
+    val ambient = remember { Ambient() }
+    CompositionLocalProvider(LocalOmMotion provides OmMotion(reduced), LocalAmbient provides ambient) {
+        AmbientClock(ambient)
         val arabic = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "ar"
         MaterialTheme(colorScheme = scheme, typography = if (arabic) omTypography(OmArabicFont) else OmTypography, shapes = OmShapes, content = content)
     }

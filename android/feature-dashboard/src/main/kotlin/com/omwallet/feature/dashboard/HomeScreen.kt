@@ -2,36 +2,20 @@ package com.omwallet.feature.dashboard
 
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.draw.drawBehind
 import com.omwallet.core.ui.MiniSpark
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.offset
 import com.omwallet.core.design.LogoMark
 
-import androidx.compose.animation.core.animateFloat
-import kotlinx.coroutines.delay
 import com.omwallet.core.design.riseIn
-import com.omwallet.core.design.heroRings
+import com.omwallet.core.design.RibbonTone
+import com.omwallet.core.design.Ribbons
 import com.omwallet.core.design.touchRings
 import com.omwallet.core.design.TileMotion
-import com.omwallet.core.design.GlassSquare
-import com.omwallet.core.design.BrandLockup
 import com.omwallet.core.design.ActionTile
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -80,11 +63,9 @@ import com.omwallet.core.data.UserPrefs
 import com.omwallet.core.design.AssetLogo
 import com.omwallet.core.design.EmptyState
 import com.omwallet.core.design.GlassCard
-import com.omwallet.core.design.OmBrush
 import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
-import com.omwallet.core.design.OmRadius
 import com.omwallet.core.design.SectionTitle
 import com.omwallet.core.design.LiveText
 import com.omwallet.core.design.OmPullRefresh
@@ -96,7 +77,9 @@ import com.omwallet.core.design.rememberLiveTick
 import com.omwallet.core.design.shimmer
 import com.omwallet.core.design.pressable
 import com.omwallet.core.design.rememberOmHaptics
+import com.omwallet.core.ui.AdBanner
 import com.omwallet.core.ui.FeedBadge
+import com.omwallet.core.ui.homeAds
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.TxDetailSheet
 import com.omwallet.core.ui.TxItem
@@ -117,7 +100,7 @@ data class HomeUiState(
     val lines: List<Line> = emptyList(), val recent: List<Tx> = emptyList(), val feed: FeedMode = FeedMode.Idle, val lastSync: Long = 0,
     val syncedAt: Long = 0, val offline: Boolean = false,
     /* 14.7.0 (owner's reference image): biggest 24 h moves of the market, the person's favourites, and the 24 h change of the holdings */
-    val movers: List<Quote> = emptyList(), val watch: List<Quote> = emptyList(), val change24h: Double? = null,
+    val movers: List<Quote> = emptyList(), val watch: List<Quote> = emptyList(), val change24h: Double? = null, val btc: Quote? = null,
 )
 
 /* 24 h change of the crypto holdings, from the live prices and each asset's own 24 h change (Binance). Null when nothing is priced. */
@@ -149,7 +132,7 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
             lines = lines, recent = w.transactions.take(5), feed = m.mode, lastSync = m.lastSync, syncedAt = w.syncedAt, offline = w.offline,
             movers = m.quotes.values.filter { it.changePct != null && !it.derived && it.sym != "USDT" && it.sym != "USDC" }
                 .sortedByDescending { kotlin.math.abs(it.changePct!!) }.take(6),
-            watch = p.favorites.mapNotNull { m.quotes[it] }, change24h = change24h(lines),
+            watch = p.favorites.mapNotNull { m.quotes[it] }, change24h = change24h(lines), btc = m.quotes["BTC"],
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
@@ -161,7 +144,7 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
 }
 
 data class HomeActions(val deposit: () -> Unit, val withdraw: () -> Unit, val crypto: () -> Unit, val markets: () -> Unit, val send: () -> Unit,
-                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {})
+                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null)
 
 @Composable
 fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
@@ -191,13 +174,17 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
                     HeaderButton(OmIcons.Activity, stringResource(R.string.nav_activity), Modifier.testTag("home_activity"), actions.activity)
                 }
                 BalanceCard(s, { vm.toggleHidden() }, { haptics.tap(); vm.toggleCurrency() }, Modifier.padding(top = 14.dp).riseIn(0))
-                Row(Modifier.fillMaxWidth().padding(top = 20.dp).riseIn(1), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Row(Modifier.fillMaxWidth().padding(top = 14.dp).riseIn(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ActionTile(OmIcons.Deposit, stringResource(R.string.action_deposit), Modifier.weight(1f), motion = TileMotion.Down, onClick = actions.deposit)
                     ActionTile(OmIcons.Withdraw, stringResource(R.string.action_withdraw), Modifier.weight(1f), motion = TileMotion.Up, onClick = actions.withdraw)
                     ActionTile(OmIcons.Send, stringResource(R.string.action_send), Modifier.weight(1f), motion = TileMotion.Fly, onClick = actions.send)
                     ActionTile(OmIcons.Swap, stringResource(R.string.action_swap), Modifier.weight(1f), motion = TileMotion.Spin, onClick = actions.swap)
                 }
             }
+        }
+        /* the site's announcements: real functions only */
+        item {
+            AdBanner("home", homeAds(s.btc, s.prefs.currency, actions.swap, { actions.asset("BTC") }, actions.send, actions.deposit, actions.usb), Modifier.padding(horizontal = 16.dp).riseIn(2))
         }
         /* « My assets »: what the person holds, biggest first */
         item {
@@ -247,19 +234,16 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
     detail?.let { TxDetailSheet(it, s.prefs.hideBalance) { detail = null } }
 }
 
-/* The balance card of the site: deep-violet gradient with faint rings, white text only (the same in dark and light). « Total balance », the balance
+/* The balance card of the site: the black ribbons, always moving, under white text (the same in dark and light). « Total balance », the balance
    (counts up, rolls to every new value, flashes for a live move), the 24 h change and the USD / OMR switch, the eye at the end. */
 @Composable
 private fun BalanceCard(s: HomeUiState, onEye: () -> Unit, onCurrency: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(28.dp)
     val amber = Color(0xFFFFD9A0)
     val eyeDesc = stringResource(if (s.prefs.hideBalance) R.string.home_show else R.string.home_hide)
-    Column(
-        modifier.fillMaxWidth().clip(shape).background(OmBrush.Hero)
-            .heroRings(money(s.totalUsd, s.prefs.currency, s.prefs.hideBalance))
-            .touchRings()
-            .padding(start = 20.dp, top = 18.dp, end = 16.dp, bottom = 18.dp),
-    ) {
+    Box(modifier.fillMaxWidth().clip(shape).border(1.dp, if (OmColors.IsDark) OmColors.Edge2 else Color.Transparent, shape)) {
+    Ribbons(RibbonTone.Black, Modifier.matchParentSize())
+    Column(Modifier.fillMaxWidth().touchRings().padding(start = 20.dp, top = 20.dp, end = 16.dp, bottom = 20.dp)) {
         Text(stringResource(R.string.home_total), style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Color(0xE6FFFFFF))
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
@@ -286,6 +270,7 @@ private fun BalanceCard(s: HomeUiState, onEye: () -> Unit, onCurrency: () -> Uni
         if (s.unpriced > 0) Text(stringResource(R.string.home_incomplete), style = MaterialTheme.typography.bodySmall, color = amber, modifier = Modifier.padding(top = 8.dp))
         if (s.prefs.currency == DisplayCurrency.OMR) Text(stringResource(R.string.peg_note), style = MaterialTheme.typography.bodySmall, color = Color(0xB3FFFFFF), modifier = Modifier.padding(top = 6.dp))
         if (s.offline && s.syncedAt > 0) Text(stringResource(R.string.offline_since, relative(s.syncedAt)), style = MaterialTheme.typography.bodySmall, color = amber, modifier = Modifier.padding(top = 6.dp))
+    }
     }
 }
 
@@ -326,7 +311,7 @@ private fun HeaderButton(icon: Int, description: String, modifier: Modifier, onC
 /* « My assets » (the site's list card): flat card, 1 px lines between the rows. */
 @Composable
 private fun AssetsCard(lines: List<Line>, cur: DisplayCurrency, hidden: Boolean, onAsset: (String) -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(24.dp)
     Column(Modifier.fillMaxWidth().clip(shape).background(OmColors.Card).border(1.dp, OmColors.Edge, shape)) {
         lines.forEachIndexed { i, l ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(OmColors.Edge))
@@ -365,8 +350,8 @@ private fun AssetRow(l: Line, cur: DisplayCurrency, hidden: Boolean, index: Int,
 private fun MoverCard(q: Quote, hidden: Boolean, index: Int, onClick: () -> Unit) {
     val up = (q.changePct ?: 0.0) >= 0
     Column(
-        Modifier.width(168.dp).clip(RoundedCornerShape(18.dp)).background(OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(18.dp))
-            .pressable(onClick = onClick).padding(14.dp),
+        Modifier.width(168.dp).clip(RoundedCornerShape(24.dp)).background(OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(24.dp))
+            .pressable(onClick = onClick).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -406,7 +391,7 @@ private fun CurrencyPill(cur: DisplayCurrency, onClick: () -> Unit) {
     SlidingSegments(
         listOf(DisplayCurrency.USD.name, DisplayCurrency.OMR.name), if (cur == DisplayCurrency.USD) 0 else 1, { onClick() },
         Modifier.semantics { contentDescription = desc + " " + cur.name },
-        track = Color(0x29FFFFFF), pill = androidx.compose.ui.graphics.SolidColor(Color.White), onPill = Color(0xFF0A3FB4), off = Color(0xE6FFFFFF),
+        track = Color(0x29FFFFFF), pill = androidx.compose.ui.graphics.SolidColor(Color.White), onPill = Color(0xFF1148D8), off = Color(0xE6FFFFFF),
         style = MaterialTheme.typography.labelMedium, hPad = 10.dp, vPad = 4.dp,
     )
 }

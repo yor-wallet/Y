@@ -57,16 +57,24 @@ import androidx.compose.ui.unit.sp
 /* The Amvora symbol heading a page: the site's own artwork, with its violet-to-blue gradient already in the picture (res/drawable-nodpi/amvora_symbol.webp),
    so nothing is composited at run time. A free-standing glyph: no tile, no clipping. The rounded tile stays reserved for the launcher icon. */
 @Composable
-fun LogoMark(modifier: Modifier = Modifier, size: Dp = 34.dp) {
-    Image(painterResource(R.drawable.amvora_symbol), "Amvora", modifier.size(size), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+fun LogoMark(modifier: Modifier = Modifier, size: Dp = 34.dp, white: Boolean = false) {
+    Image(painterResource(R.drawable.amvora_symbol), "Amvora", modifier.size(size), contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+        colorFilter = if (white) androidx.compose.ui.graphics.ColorFilter.tint(Color.White) else null)
+}
+/* the name under the symbol, wide apart, in the site's gradient (violet, blue, turquoise) */
+@Composable
+fun BrandName(modifier: Modifier = Modifier) {
+    val dark = OmColors.IsDark
+    val colors = if (dark) listOf(Color(0xFFA99CFF), Color(0xFF7AAEFF), Color(0xFF2BE0C6)) else listOf(Color(0xFF5B45D6), Color(0xFF3D6FE0), Color(0xFF1EC6AE))
+    Text("AMVORA", modifier, style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, brush = Brush.horizontalGradient(0f to colors[0], .55f to colors[1], 1f to colors[2])))
 }
 
 /* The symbol and the name AMVORA side by side. */
 @Composable
-fun BrandLockup(modifier: Modifier = Modifier, height: Dp = 40.dp) {
+fun BrandLockup(modifier: Modifier = Modifier, height: Dp = 40.dp, white: Boolean = false) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        LogoMark(size = height)
-        Text("AMVORA", style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 3.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = OmColors.Ink)
+        LogoMark(size = height, white = white)
+        Text("AMVORA", style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 3.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = if (white) Color.White else OmColors.Ink)
     }
 }
 
@@ -91,7 +99,7 @@ fun ReferenceTitle(title: String, modifier: Modifier = Modifier, start: (@Compos
     }
 }
 
-/* Round action (15.5.0, the site's crypto home): a soft-violet circle with an accent line icon and a 1 px edge, the bold label under it.
+/* Action tile (16.0.0, the site's crypto home): a card with rounded corners, a round soft-blue icon and the bold label under it.
    15.6.0 — the icon answers the press in the direction of its own action (a spring with a little overshoot, back to rest on release):
    Deposit drops in, Withdraw lifts out, Send flies off to the corner, Swap turns half a circle. Nothing moves under « remove animations ». */
 enum class TileMotion { None, Down, Up, Fly, Spin }
@@ -103,9 +111,10 @@ fun ActionTile(@DrawableRes icon: Int, label: String, modifier: Modifier = Modif
     val reduced = LocalOmMotion.current.reduced
     val lean by animateFloatAsState(if (pressed && !reduced && motion != TileMotion.None) 1f else 0f, spring(dampingRatio = 0.42f, stiffness = 360f), label = "tile")
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    Column(modifier.clip(RoundedCornerShape(18.dp)).pressable(interactionSource = source, onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val card = RoundedCornerShape(24.dp)
+    Column(modifier.clip(card).background(OmColors.Card).border(1.dp, OmColors.Edge, card).pressable(interactionSource = source, onClick = onClick).padding(top = 14.dp, bottom = 12.dp, start = 4.dp, end = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(62.dp).clip(CircleShape).background(OmColors.AccentSoft).border(1.dp, OmColors.Edge2, CircleShape),
+            Modifier.size(50.dp).clip(CircleShape).background(OmColors.AccentSoft).border(1.dp, OmColors.Edge, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             OmIcon(

@@ -55,6 +55,7 @@ import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
 import com.omwallet.core.design.OmPrimaryButton
+import com.omwallet.core.design.OmRadius
 import com.omwallet.core.design.OmSheet
 import com.omwallet.core.design.pressable
 import com.omwallet.core.design.rememberOmHaptics
@@ -82,7 +83,7 @@ fun SignUpScreen(onBack: () -> Unit) {
     var email by rememberSaveable { mutableStateOf("") }
     var iso by rememberSaveable { mutableStateOf("OM") }
     var phone by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }; var reveal by androidx.compose.runtime.remember { mutableStateOf(false) }
     var tried by rememberSaveable { mutableStateOf(false) }
     var busy by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
@@ -147,15 +148,15 @@ fun SignUpScreen(onBack: () -> Unit) {
         Column(Modifier.fillMaxWidth().riseIn(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(first, { first = it; error = null }, placeholder = { Text(stringResource(R.string.signup_first)) }, singleLine = true,
-                    modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors)
+                    modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), shape = RoundedCornerShape(OmRadius.S), colors = colors)
                 OutlinedTextField(last, { last = it; error = null }, placeholder = { Text(stringResource(R.string.signup_last)) }, singleLine = true,
-                    modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors)
+                    modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), shape = RoundedCornerShape(OmRadius.S), colors = colors)
             }
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 email, { email = it.trim(); error = null }, placeholder = { Text(stringResource(R.string.email)) }, singleLine = true, isError = emailErr != null, modifier = Modifier.fillMaxWidth(),
                 leadingIcon = { OmIcon(OmIcons.Mail, null, tint = OmColors.InkSecondary) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), shape = RoundedCornerShape(OmRadius.S), colors = colors,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
             )
             FieldError(emailErr)
@@ -165,12 +166,12 @@ fun SignUpScreen(onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val pickLabel = stringResource(R.string.signup_country)
                     Text("${country.iso} ${country.dial}", style = MaterialTheme.typography.titleMedium, color = OmColors.Ink,
-                        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(16.dp))
+                        modifier = Modifier.clip(RoundedCornerShape(OmRadius.S)).background(OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(OmRadius.S))
                             .pressable { pickCountry = true }.heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 16.dp)
                             .semantics { contentDescription = "$pickLabel: ${country.name(lang)} ${country.dial}" }.testTag("signup_country"))
                     OutlinedTextField(
                         phone, { phone = it; error = null }, placeholder = { Text(stringResource(R.string.signup_phone)) }, singleLine = true, isError = phoneErr != null, modifier = Modifier.weight(1f),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next), shape = RoundedCornerShape(16.dp), colors = colors,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next), shape = RoundedCornerShape(OmRadius.S), colors = colors,
                     )
                 }
             }
@@ -182,8 +183,9 @@ fun SignUpScreen(onBack: () -> Unit) {
             OutlinedTextField(
                 password, { password = it; error = null }, placeholder = { Text(stringResource(R.string.password)) }, singleLine = true, isError = passErr != null, modifier = Modifier.fillMaxWidth(),
                 leadingIcon = { OmIcon(OmIcons.Lock, null, tint = OmColors.InkSecondary) },
-                visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { submit() }), shape = RoundedCornerShape(16.dp), colors = colors,
+                visualTransformation = if (reveal) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(), trailingIcon = { com.omwallet.core.ui.RevealEye(reveal) { reveal = !reveal } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { submit() }), shape = RoundedCornerShape(OmRadius.S), colors = colors,
             )
             FieldError(passErr ?: error?.let { errorText(it) })
             if (passErr == null && error == null) Text(stringResource(R.string.signup_password_hint), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary, modifier = Modifier.padding(top = 4.dp))

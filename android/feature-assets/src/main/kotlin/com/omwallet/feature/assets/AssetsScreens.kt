@@ -19,6 +19,7 @@ import androidx.compose.foundation.border
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -129,21 +130,19 @@ fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () ->
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                /* the crypto held only (the OMR account is on the home total): labelled as such, never « total balance » */
-                Text(stringResource(R.string.home_holdings), style = MaterialTheme.typography.titleSmall, color = OmColors.InkSecondary)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(if (s.loading) "…" else money(if (priced.isEmpty()) null else total, s.currency, s.hidden), style = MaterialTheme.typography.displaySmall, color = OmColors.Ink, maxLines = 1)
-                    pct?.let { c ->
-                        Text(Fmt.pct(c), style = MaterialTheme.typography.labelMedium, color = if (c >= 0) OmColors.Success else OmColors.Error,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (c >= 0) OmColors.ChipUp else OmColors.ChipDown).padding(horizontal = 10.dp, vertical = 3.dp))
+            com.omwallet.core.design.FilmCard(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))) {
+                Column(Modifier.fillMaxWidth().heightIn(min = 172.dp).padding(horizontal = 20.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
+                    /* the crypto held only (the OMR account is on the home total): labelled as such, never « total balance » */
+                    Text(stringResource(R.string.home_holdings), style = MaterialTheme.typography.titleSmall, color = Color(0xE6FFFFFF))
+                    Text(if (s.loading) "…" else money(if (priced.isEmpty()) null else total, s.currency, s.hidden), style = MaterialTheme.typography.displaySmall, color = Color.White, maxLines = 1)
+                    if (pct != null) {
+                        val diff = now - before; val tone = if (diff >= 0) Color(0xFF8DF5CF) else Color(0xFFFFB3C2)
+                        Text(Fmt.pct(pct), style = MaterialTheme.typography.labelMedium, color = tone,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x29FFFFFF)).padding(horizontal = 10.dp, vertical = 3.dp))
+                        com.omwallet.core.design.IconLabel(if (diff >= 0) OmIcons.Withdraw else OmIcons.Deposit,
+                            stringResource(R.string.wallet_change_24h, com.omwallet.core.ui.ltr(money(kotlin.math.abs(diff), s.currency, s.hidden).let { if (diff >= 0) "+$it" else "−$it" })),
+                            MaterialTheme.typography.bodyMedium, tone)
                     }
-                }
-                if (pct != null) {
-                    val diff = now - before
-                    com.omwallet.core.design.IconLabel(if (diff >= 0) OmIcons.Withdraw else OmIcons.Deposit,
-                        stringResource(R.string.wallet_change_24h, com.omwallet.core.ui.ltr(money(kotlin.math.abs(diff), s.currency, s.hidden).let { if (diff >= 0) "+$it" else "−$it" })),
-                        MaterialTheme.typography.bodyMedium, if (diff >= 0) OmColors.Success else OmColors.Error)
                 }
             }
         }

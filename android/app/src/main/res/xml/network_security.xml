@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 16.0.0: encrypted connections only, trusted by the system's authorities only. A certificate added by hand on the phone (or by a company, or by a « helper » app) cannot read the app's traffic. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors><certificates src="system" /></trust-anchors>
+    </base-config>
+</network-security-config>

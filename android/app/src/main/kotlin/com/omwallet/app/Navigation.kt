@@ -69,6 +69,8 @@ import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
 import com.omwallet.core.design.OmSprings
 import com.omwallet.core.design.SkyBackground
+import com.omwallet.core.design.backdrop
+import com.omwallet.core.design.glass
 import com.omwallet.core.design.pressable
 import com.omwallet.core.design.rememberOmHaptics
 import com.omwallet.core.ui.R
@@ -82,6 +84,16 @@ import com.omwallet.feature.deposit.DepositScreen
 import com.omwallet.feature.history.ActivityScreen
 import com.omwallet.feature.markets.MarketsScreen
 import com.omwallet.feature.send.SendScreen
+import com.omwallet.feature.security.LockChoice
+import com.omwallet.feature.security.PasswordScreen
+import com.omwallet.feature.security.SecurityScreen
+import com.omwallet.feature.security.TwoStepsGate
+import com.omwallet.feature.security.TwoStepsScreen
+import com.omwallet.feature.usbkey.UsbKeysScreen
+import com.omwallet.feature.usbkey.UsbLoadScreen
+import com.omwallet.feature.usbkey.UsbNewScreen
+import com.omwallet.feature.usbkey.UsbUseScreen
+import kotlinx.coroutines.launch
 import com.omwallet.feature.withdraw.WithdrawScreen
 
 enum class Tab(val route: String, val label: Int, val icon: Int) {
@@ -108,9 +120,9 @@ internal fun tabDirection(from: String?, to: String?): Int {
     return if (a < 0 || b < 0 || a == b) 0 else if (b > a) 1 else -1
 }
 
-/* a page that is opened ON TOP of the tab it came from (asset, deposit, withdrawal, send, admin): it slides in from the end and the page below recedes */
+/* a page that is opened ON TOP of the tab it came from (asset, deposit, withdrawal, send, USB key, security, admin): it slides in from the end and the page below recedes */
 internal fun isDetail(route: String?): Boolean =
-    route != null && (route.startsWith("asset/") || route.startsWith("deposit") || route.startsWith("withdraw") || route.startsWith("send") || route == "admin")
+    route != null && (route.startsWith("asset/") || route.startsWith("deposit") || route.startsWith("withdraw") || route.startsWith("send") || route.startsWith("usb") || route.startsWith("security") || route == "admin")
 
 @Composable
 fun OmRoot() {
@@ -132,9 +144,12 @@ fun OmRoot() {
                     else if (signUp) SignUpScreen(onBack = { signUp = false }) else LoginScreen(onSignUp = { signUp = true })
                 }
             }
+            /* the password was right, the account also asks the code of the authenticator app: nothing else is read before it */
+            is AuthState.NeedsCode -> { val scope = androidx.compose.runtime.rememberCoroutineScope(); TwoStepsGate(onLeave = { scope.launch { g.auth.signOut() } }) }
             is AuthState.SignedIn -> {
                 LaunchedEffect(a.profile.uid) { g.wallet.loadMirror(a.profile.uid); g.wallet.refresh(a.profile.uid) }
-                LockGate { NotifyGate { MainNav(a.isAdmin) } }
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                LockGate(who = a.profile.displayName, onOther = { scope.launch { g.auth.signOut() } }) { NotifyGate { MainNav(a.isAdmin) } }
             }
         }
     }
@@ -162,9 +177,10 @@ fun MainNav(isAdmin: Boolean) {
     val pad = PaddingValues(bottom = 112.dp)
     /* the side a page enters from: the end of the reading direction */
     val end = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
+    val behind = com.omwallet.core.design.rememberBackdrop()
     Box(Modifier.fillMaxSize()) {
         NavHost(
-            nav, startDestination = Tab.Home.route, modifier = Modifier.fillMaxSize(),
+            nav, startDestination = Tab.Home.route, modifier = Modifier.fillMaxSize().backdrop(behind),
             /* 14.4.0 « glass depth »: a new screen comes forward (from slightly behind and low), the old one recedes; back reverses it.
                15.6.0: the transition follows what the person did —
                · a tab → tab move slides a tenth of the width the way the bar moved (the page that leaves fades first, the new one follows: nothing is seen twice),
@@ -205,17 +221,17 @@ fun MainNav(isAdmin: Boolean) {
                 HomeScreen(HomeActions(
                     deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
                     markets = { nav.tab(Tab.Markets.route) }, send = { nav.navigate("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
-                    account = { nav.tab(Tab.More.route) }, swap = { nav.tab(Tab.Swap.route) },
+                    account = { nav.tab(Tab.More.route) }, swap = { nav.tab(Tab.Swap.route) }, usb = if (isAdmin) ({ nav.navigate("usb") }) else null,
                 ), pad)
             }
             page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, contentPadding = pad) }
-            page(Tab.Markets.route) { MarketsScreen(onAsset = { nav.navigate("asset/$it") }, contentPadding = pad) }
+            page(Tab.Markets.route) { MarketsScreen(onAsset = { nav.navigate("asset/$it") }, contentPadding = pad, onSpot = { nav.navigate(SPOT) }, onReceive = { nav.navigate("deposit") }, onSwap = { nav.tab(Tab.Swap.route) }) }
             page(SPOT) { com.omwallet.feature.markets.SpotScreen(pad) }
             page(Tab.Swap.route) { com.omwallet.feature.markets.SwapScreen(pad) }
             page(ACTIVITY) { ActivityScreen(pad) }
             page(Tab.More.route) {
                 AccountScreen(isAdmin, MoreActions(deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, send = { nav.navigate("send") },
-                    activity = { nav.navigate(ACTIVITY) }, spot = { nav.navigate(SPOT) }, admin = { nav.navigate("admin") }), contentPadding = pad)
+                    activity = { nav.navigate(ACTIVITY) }, spot = { nav.navigate(SPOT) }, usb = { nav.navigate("usb") }, security = { nav.navigate("security") }, admin = { nav.navigate("admin") }), contentPadding = pad)
             }
             page("asset/{sym}", listOf(navArgument("sym") { type = NavType.StringType })) { e ->
                 val sym = e.arguments?.getString("sym").orEmpty()
@@ -230,37 +246,48 @@ fun MainNav(isAdmin: Boolean) {
             page("send?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
                 SendScreen(e.arguments?.getString("asset"), onBack = { nav.popBackStack() }, onActivity = { nav.popBackStack(); nav.tab(ACTIVITY) })
             }
+            page("security") {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                SecurityScreen(LockChoice({ AppPrefs.lockOn(ctx) }, { AppPrefs.setLock(ctx, it) }, { AppLock.available(ctx) }, { AppPrefs.lockAfter(ctx) }, { AppPrefs.setLockAfter(ctx, it) }),
+                    onBack = { nav.popBackStack() }, onTwoSteps = { nav.navigate("security/two") }, onPassword = { nav.navigate("security/password") })
+            }
+            page("security/two") { TwoStepsScreen(onBack = { nav.popBackStack() }) }
+            page("security/password") { PasswordScreen(onBack = { nav.popBackStack() }) }
+            /* 16.0.0 — the USB key: one page per job, each with its own memory. Leaving a page forgets its passwords, its 24 words and the open key. */
+            page("usb") { UsbKeysScreen(onBack = { nav.popBackStack() }, onNew = { nav.navigate("usb/new") }, onLoad = { nav.navigate("usb/load/$it") }, onUse = { nav.navigate("usb/use") }) }
+            page("usb/new") { UsbNewScreen(onBack = { nav.popBackStack() }, onLoad = { nav.popBackStack(); nav.navigate("usb/load/$it") }) }
+            page("usb/load/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> UsbLoadScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }) }
+            page("usb/use") { UsbUseScreen(onBack = { nav.popBackStack() }, onWithdraw = { nav.popBackStack(); nav.navigate("withdraw?asset=$it") }) }
             /* the admin destination exists only for a server-confirmed administrator */
             if (isAdmin) page("admin") { AdminScreen(onBack = { nav.popBackStack() }) }
         }
-        if (current != null) BottomBar(current) { nav.openTab(it) }
+        if (current != null) BottomBar(current, behind) { nav.openTab(it) }
     }
 }
 
-/* Bottom bar — 15.5.0, same as the site: a floating capsule dock (flat, 1 dp hairline, no shadow) with the five destinations
-   Home · Markets · Swap · Wallet · More; a translucent lens glides (spring) under the active item, whose icon lifts and whose label turns bold.
+/* Bottom bar — 16.0.0, the site's of today: a glass capsule floating over the page (what passes behind it is seen blurred), a soft shadow, the five destinations
+   Home · Markets · Swap · Wallet · More; a tinted pill glides (spring) under the active item, whose icon lifts and whose label turns bold.
    Same destinations, same test tags and the same navigation as before: appearance only. */
 @Composable
-fun androidx.compose.foundation.layout.BoxScope.BottomBar(current: Tab?, onTab: (Tab) -> Unit) {
+fun androidx.compose.foundation.layout.BoxScope.BottomBar(current: Tab?, behind: com.omwallet.core.design.Backdrop? = null, onTab: (Tab) -> Unit) {
     val haptics = rememberOmHaptics()
     val reduced = com.omwallet.core.design.LocalOmMotion.current.reduced
-    val dock = RoundedCornerShape(50)
+    val dock = RoundedCornerShape(50); val dark = OmColors.IsDark
     val slot = Tab.entries.indexOf(current).coerceAtLeast(0)
     val glide by androidx.compose.animation.core.animateFloatAsState(slot.toFloat(), if (reduced) androidx.compose.animation.core.snap() else OmSprings.standard(), label = "indicator")
     val shown by androidx.compose.animation.core.animateFloatAsState(if (current != null) 1f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 180), label = "indicator-a")
-    val dark = OmColors.IsDark
-    val lens = if (dark) Color(0x29FFFFFF) else OmColors.AccentSoft2
-    val lensEdge = if (dark) Color(0x3DFFFFFF) else Color.Transparent
+    val lens = OmColors.AccentSoft2; val shade = if (dark) Color(0x66000000) else Color(0x52101C44)
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
         Row(
-            Modifier.fillMaxWidth().height(66.dp).clip(dock).background(OmColors.Nav).border(1.dp, OmColors.Edge, dock)
-                .padding(horizontal = 6.dp).drawLens(glide, shown, Tab.entries.size, lens, lensEdge),
+            Modifier.fillMaxWidth().height(66.dp).shadow(16.dp, dock, clip = false, ambientColor = shade, spotColor = shade)
+                .glass(behind, dock, tint = OmColors.Nav.copy(alpha = if (dark) .62f else .66f), dense = OmColors.Nav.copy(alpha = .97f)).border(1.dp, OmColors.Edge, dock)
+                .padding(horizontal = 6.dp).drawLens(glide, shown, Tab.entries.size, lens),
             horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
         ) {
             Tab.entries.forEach { t ->
                 val on = t == current
                 val lift by androidx.compose.animation.core.animateFloatAsState(if (on && !reduced) 1f else 0f, OmSprings.expressive(), label = "lift")
-                val color = when { !on -> OmColors.InkTertiary; dark -> OmColors.Ink; else -> OmColors.Blue600 }
+                val color = if (on) OmColors.Blue600 else OmColors.InkSecondary
                 Column(
                     Modifier.weight(1f).fillMaxHeight().clip(dock).testTag("tab_" + t.route).semantics { selected = on }
                         .pressable(role = Role.Tab) { if (!on) haptics.tap(); onTab(t) },
@@ -277,8 +304,8 @@ fun androidx.compose.foundation.layout.BoxScope.BottomBar(current: Tab?, onTab: 
 /** Horizontal centre of the indicator for a (possibly fractional) tab [slot] among [count] tabs in a bar [width] px wide; in a right-to-left layout the tabs are mirrored, so is the indicator. */
 internal fun indicatorX(slot: Float, count: Int, width: Float, rtl: Boolean): Float = (slot + 0.5f) / count * width.let { w -> if (rtl) -w else w } + (if (rtl) width else 0f)
 
-/** The gliding lens: a rounded capsule under the active item, drawn only (no layout), so it never moves the items. */
-private fun Modifier.drawLens(slot: Float, alpha: Float, count: Int, fill: Color, edge: Color) = this.then(Modifier.drawBehind {
+/** The gliding pill: a rounded capsule under the active item, drawn only (no layout), so it never moves the items. */
+private fun Modifier.drawLens(slot: Float, alpha: Float, count: Int, fill: Color) = this.then(Modifier.drawBehind {
     if (alpha <= 0.01f) return@drawBehind
     val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
     val cx = indicatorX(slot, count, size.width, rtl)
@@ -288,5 +315,4 @@ private fun Modifier.drawLens(slot: Float, alpha: Float, count: Int, fill: Color
     val box = androidx.compose.ui.geometry.Size(w, h)
     val corner = androidx.compose.ui.geometry.CornerRadius(h / 2f)
     drawRoundRect(fill.copy(alpha = fill.alpha * alpha), topLeft, box, corner)
-    if (edge.alpha > 0f) drawRoundRect(edge.copy(alpha = edge.alpha * alpha), topLeft, box, corner, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
 })

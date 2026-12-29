@@ -479,7 +479,7 @@ private fun Keypad(modifier: Modifier, onKey: (String) -> Unit) {
                             Modifier.weight(1f).height(62.dp).clip(RoundedCornerShape(16.dp)).pressable(role = Role.Button) { onKey(k) }
                                 .testTag(if (k == ".") "key_dot" else "key_$k").semantics { contentDescription = if (k == "del") del else k },
                             contentAlignment = Alignment.Center,
-                        ) { Text(if (k == "del") "⌫" else k, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink) }
+                        ) { if (k == "del") com.omwallet.core.design.OmIcon(com.omwallet.core.design.OmIcons.Delete, null, size = 26.dp) else Text(k, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink) }
                     }
                 }
             }

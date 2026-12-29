@@ -17,6 +17,7 @@ subprojects {
     tasks.withType<Test>().configureEach {
         systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
         maxHeapSize = "3g"
+        maxParallelForks = (findProperty("omForks") as String?)?.toInt() ?: 1          // -PomForks=3 : trois classes de test à la fois
     }
     plugins.withId("com.android.library") {
         extensions.configure<LibraryExtension> {

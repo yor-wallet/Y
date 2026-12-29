@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -38,16 +39,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.omwallet.core.design.BrandLockup
 import com.omwallet.core.design.LocalOmMotion
-import com.omwallet.core.design.OmBrush
-import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmPrimaryButton
 import com.omwallet.core.design.pressable
 import com.omwallet.core.ui.R
 import kotlinx.coroutines.launch
 
-/* Opening presentation, shown once before the first sign-in (15.5.0 — the site's look): the brand at the top, then for each page the dark hero card
-   (the symbol, the coins on its ring, the lock badge), the message, one button and the page dots. Every word and button is real and translated.
-   Depth: while the finger drags, the card moves at 35 % of the page speed and settles from a slight zoom; the text rises in.
+/* Opening presentation, shown once before the first sign-in. 16.0.0: the HD film fills the page; over it the brand, then for each page the symbol
+   (with the coins on its ring, the lock badge), the message, one button and the page dots. Every word and button is real and translated.
+   Depth: while the finger drags, the symbol moves at 35 % of the page speed and settles from a slight zoom; the text rises in.
    « Skip » on every page but the last. Nothing animates under « remove animations ». */
 object OnboardingPrefs {
     private const val FILE = "om_onboarding"; private const val KEY = "seen"
@@ -67,13 +66,14 @@ fun OnboardingScreen(onDone: () -> Unit) {
     val pager = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     val reduced = LocalOmMotion.current.reduced
+    com.omwallet.core.design.FilmPage {
     Column(Modifier.fillMaxSize().testTag("onboarding").statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            BrandLockup(Modifier.weight(1f), height = 30.dp)
+            BrandLockup(Modifier.weight(1f), height = 30.dp, white = true)
             /* Skip (not on the last page): goes straight to sign-in */
             if (pager.currentPage < pages.lastIndex) Text(
-                stringResource(R.string.onb_skip), style = MaterialTheme.typography.titleSmall, color = OmColors.Ink,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(OmColors.Card).border(1.dp, OmColors.Edge, RoundedCornerShape(50))
+                stringResource(R.string.onb_skip), style = MaterialTheme.typography.titleSmall, color = Color.White,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x29FFFFFF)).border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(50))
                     .pressable(role = Role.Button) { onDone() }.padding(horizontal = 18.dp, vertical = 10.dp).testTag("onb_skip"),
             )
         }
@@ -93,9 +93,9 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     variant = p.variant,
                 )
                 Spacer(Modifier.height(24.dp))
-                Text(stringResource(p.title), style = MaterialTheme.typography.headlineMedium, color = OmColors.Ink, modifier = Modifier.graphicsLayer { alpha = fade; translationY = rise.toPx() })
+                Text(stringResource(p.title), style = MaterialTheme.typography.headlineMedium, color = Color.White, modifier = Modifier.graphicsLayer { alpha = fade; translationY = rise.toPx() })
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(p.text), style = MaterialTheme.typography.bodyLarge, color = OmColors.InkSecondary, modifier = Modifier.graphicsLayer { alpha = fade; translationY = rise.toPx() * 1.4f })
+                Text(stringResource(p.text), style = MaterialTheme.typography.bodyLarge, color = Color(0xD9FFFFFF), modifier = Modifier.graphicsLayer { alpha = fade; translationY = rise.toPx() * 1.4f })
                 Spacer(Modifier.height(22.dp))
                 OmPrimaryButton(stringResource(p.cta), Modifier.testTag("onb_cta_$k")) {
                     if (k < pages.lastIndex) scope.launch { if (reduced) pager.scrollToPage(k + 1) else pager.animateScrollToPage(k + 1) } else onDone()
@@ -105,12 +105,13 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     pages.indices.forEach { j ->
                         val w by animateDpAsState(if (j == pager.currentPage) 26.dp else 8.dp, tween(380), label = "dot")
                         Box(Modifier.height(8.dp).width(w).clip(RoundedCornerShape(4.dp))
-                            .then(if (j == pager.currentPage) Modifier.background(OmBrush.Primary) else Modifier.background(OmColors.Edge2))
+                            .then(Modifier.background(if (j == pager.currentPage) Color.White else Color(0x4DFFFFFF)))
                             .semantics { contentDescription = "${j + 1} / ${pages.size}" })
                     }
                 }
                 Spacer(Modifier.height(20.dp))
             }
         }
+    }
     }
 }

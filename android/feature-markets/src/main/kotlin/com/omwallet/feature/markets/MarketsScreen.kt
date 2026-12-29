@@ -72,7 +72,7 @@ class MarketsViewModel(private val g: OmGraph) : ViewModel() {
 }
 
 @Composable
-fun MarketsScreen(onAsset: (String) -> Unit, contentPadding: PaddingValues) {
+fun MarketsScreen(onAsset: (String) -> Unit, contentPadding: PaddingValues, onSpot: (() -> Unit)? = null, onReceive: () -> Unit = {}, onSwap: () -> Unit = {}) {
     val vm = omViewModel { MarketsViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     var favOnly by rememberSaveable { mutableStateOf(false) }
@@ -88,6 +88,7 @@ fun MarketsScreen(onAsset: (String) -> Unit, contentPadding: PaddingValues) {
                 SlidingSegments(listOf(stringResource(R.string.filter_all), stringResource(R.string.filter_fav)), if (favOnly) 1 else 0, { favOnly = it == 1 })
             })
         }
+        if (onSpot != null) item { com.omwallet.core.ui.AdBanner("markets", com.omwallet.core.ui.marketAds(onSpot, onReceive, onSwap), Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
         if (s.mode == FeedMode.Idle && s.rows.all { it.quote == null }) item { SkeletonRows(6, Modifier.padding(horizontal = 20.dp)) }
         if (s.mode == FeedMode.Offline && s.rows.all { it.quote == null }) item {
             EmptyState(stringResource(R.string.markets_error), stringResource(R.string.markets_source), Modifier.padding(16.dp))

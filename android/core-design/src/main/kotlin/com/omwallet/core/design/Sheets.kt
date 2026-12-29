@@ -1,5 +1,16 @@
 package com.omwallet.core.design
 
+import android.os.Build
+import android.view.WindowManager
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.window.DialogWindowProvider
+import java.util.function.Consumer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -25,7 +36,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -54,22 +64,47 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
-/* Glass bottom sheet: handle, title, content. Opens with a soft spatial spring (Material 3), dims the background. */
+/* true while the app is locked: a sheet or a dialog is a window of its own and would show above the lock, so they are closed until it opens again */
+val LocalCovered = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/* 16.0.0 — the site's windows (css/amvora-iphone.css): a sheet of glass, 8 dp away from every side, corners of 40, a hairline of light. What is behind is really blurred by the
+   phone (Android 12 and later, off in battery saver); where the phone cannot, the glass is simply more opaque and the words stay as readable. */
+@Composable
+private fun rememberGlass(): Color {
+    val view = LocalView.current; val dark = OmColors.IsDark
+    val window = (view as? DialogWindowProvider ?: view.parent as? DialogWindowProvider)?.window
+    var blurred by remember { mutableStateOf(false) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DisposableEffect(window) {
+        val wm = view.context.getSystemService(WindowManager::class.java); val radius = (22 * view.resources.displayMetrics.density).toInt()
+        val on = Consumer<Boolean> { can -> blurred = can && window != null; if (can) window?.apply { addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND); attributes = attributes.apply { blurBehindRadius = radius } } }
+        wm.addCrossWindowBlurEnabledListener(on); onDispose { wm.removeCrossWindowBlurEnabledListener(on) }
+    }
+    return if (dark) Color(0xFF141C34).copy(alpha = if (blurred) .82f else .97f) else Color(0xFFFAFCFF).copy(alpha = if (blurred) .84f else .985f)
+}
+private val GlassLine: Color @Composable get() = if (OmColors.IsDark) Color(0x24FFFFFF) else Color(0x8CFFFFFF)
+
+/* Bottom sheet: handle, title, content. It rises with a soft spring; a drag or a touch outside closes it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OmSheet(title: String, onDismiss: () -> Unit, dismissible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+    if (LocalCovered.current) return
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { dismissible })
     ModalBottomSheet(
-        onDismissRequest = { if (dismissible) onDismiss() },
-        sheetState = state,
-        containerColor = OmColors.Sheet,
-        scrimColor = OmColors.Scrim,
-        shape = RoundedCornerShape(topStart = OmRadius.XL, topEnd = OmRadius.XL),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = OmColors.Sky300) },
+        onDismissRequest = { if (dismissible) onDismiss() }, sheetState = state,
+        containerColor = Color.Transparent, contentColor = OmColors.Ink, scrimColor = OmColors.Scrim, tonalElevation = 0.dp,
+        shape = RectangleShape, dragHandle = null, contentWindowInsets = { WindowInsets.statusBars },
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink)
-            content()
+        val shape = RoundedCornerShape(OmRadius.Sheet)
+        Column(
+            Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+                .clip(shape).background(rememberGlass()).border(1.dp, GlassLine, shape).testTag("sheet").padding(horizontal = 20.dp).padding(top = 10.dp, bottom = 22.dp),
+        ) {
+            Box(Modifier.align(Alignment.CenterHorizontally).size(width = 36.dp, height = 5.dp).clip(CircleShape).background(OmColors.InkTertiary.copy(alpha = .45f)))
+            Spacer(Modifier.height(14.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink)
+                content()
+            }
         }
     }
 }
@@ -77,65 +112,83 @@ fun OmSheet(title: String, onDismiss: () -> Unit, dismissible: Boolean = true, c
 /* Glass dialog: always a title, context and at least one action — never an empty window. */
 @Composable
 fun OmDialog(title: String, body: String, confirm: String, onConfirm: () -> Unit, dismiss: String? = null, onDismiss: () -> Unit, tone: ChipTone = ChipTone.Neutral) {
+    if (LocalCovered.current) return
     Dialog(onDismissRequest = onDismiss) {
         val reduced = LocalOmMotion.current.reduced
         var shown by remember { mutableStateOf(false) }
         val scale by animateFloatAsState(if (shown || reduced) 1f else 0.94f, OmSprings.spatial(), label = "dlg")
         androidx.compose.runtime.LaunchedEffect(Unit) { shown = true }
+        val shape = RoundedCornerShape(36.dp)
         Column(
-            Modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(OmRadius.L)).background(OmColors.Sheet)
-                .border(1.dp, OmColors.Edge, RoundedCornerShape(OmRadius.L)).padding(22.dp),
+            Modifier.graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(rememberGlass()).border(1.dp, GlassLine, shape).padding(horizontal = 22.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val dot = when (tone) { ChipTone.Success -> OmColors.Success; ChipTone.Failed -> OmColors.Error; ChipTone.Pending -> OmColors.Warning; ChipTone.Neutral -> OmColors.Blue600 }
-            Box(Modifier.size(12.dp).clip(CircleShape).background(dot))
+            val dot = when (tone) { ChipTone.Success -> OmColors.Success; ChipTone.Failed -> OmColors.Error; ChipTone.Pending -> OmColors.Warning; ChipTone.Neutral -> null }
+            if (dot != null) Box(Modifier.size(12.dp).clip(CircleShape).background(dot))
             Text(title, style = MaterialTheme.typography.titleLarge, color = OmColors.Ink, textAlign = TextAlign.Center)
             if (body.isNotBlank()) Text(body, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(2.dp))
             OmPrimaryButton(confirm, onClick = onConfirm)
             if (dismiss != null) OmSecondaryButton(dismiss, onClick = onDismiss)
         }
     }
 }
 
-/* 6-digit PIN pad. The code is checked by the SERVER (verify_pin → one-time grant); this only collects it. */
+/* 6-digit code pad. The code is checked by the SERVER (verify_pin → one-time grant); this only collects it.
+   16.0.0: round keys as on a phone, dots that fill with a spring, a short shake when the code is refused. The digits keep their order (1 2 3 left to right) in Arabic too. */
 @Composable
-fun PinPad(title: String, subtitle: String, error: String?, busy: Boolean, onComplete: (String) -> Unit, onCancel: () -> Unit, cancelLabel: String) {
+fun PinPad(title: String, subtitle: String, error: String?, busy: Boolean, onComplete: (String) -> Unit, onCancel: () -> Unit, cancelLabel: String, deleteLabel: String = "delete") {
     var code by remember { mutableStateOf("") }
-    val haptics = rememberOmHaptics()
-    if (error != null && code.length == 6 && !busy) { code = ""; haptics.warn() }
+    val haptics = rememberOmHaptics(); val reduced = LocalOmMotion.current.reduced
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(error, busy, code.length == 6) {
+        if (error == null || busy || code.length < 6) return@LaunchedEffect
+        haptics.warn()
+        if (!reduced) for (x in listOf(11f, -9f, 6f, -3f, 0f)) shake.animateTo(x, tween(52))
+        code = ""
+    }
+    /* four rows of keys must fit under the dots on a small phone too */
+    val key = ((androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp - 372) / 4 - 12).coerceIn(54, 76).dp
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink)
-        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, textAlign = TextAlign.Center)
-        /* 15.2.0 — the code dots fill from the left and the digits keep their order (1 2 3 left to right) in Arabic too: a PIN pad is never mirrored */
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.semantics { contentDescription = "${code.length} / 6" }) {
-                repeat(6) { i -> Box(Modifier.size(14.dp).clip(CircleShape).background(if (i < code.length) OmColors.Fill else OmColors.Sky100)) }
+        if (title.isNotEmpty()) Text(title, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink, textAlign = TextAlign.Center)
+        if (subtitle.isNotEmpty()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, textAlign = TextAlign.Center)
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.height(24.dp).graphicsLayer { translationX = shake.value * density }.semantics { contentDescription = "${code.length} / 6" }) {
+                repeat(6) { i ->
+                    val on by animateFloatAsState(if (i < code.length) 1f else 0f, if (reduced) tween(0) else OmSprings.expressive(), label = "dot")
+                    val fill = if (error != null) OmColors.Error else OmColors.Fill; val empty = OmColors.Sky300
+                    Box(Modifier.size(14.dp).drawBehind {
+                        drawCircle(empty, size.minDimension / 2f - 1.dp.toPx(), style = androidx.compose.ui.graphics.drawscope.Stroke(1.6.dp.toPx()))
+                        if (on > 0.01f) drawCircle(fill, size.minDimension / 2f * on.coerceAtMost(1.25f))
+                    })
+                }
             }
         }
         FieldError(error)
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫")
-                keys.chunked(3).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf("123", "456", "789", " 0<").forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                         row.forEach { k ->
-                            if (k.isEmpty()) Spacer(Modifier.width(72.dp))
-                            else Box(
-                                Modifier.width(72.dp).aspectRatio(1.25f).clip(RoundedCornerShape(OmRadius.M)).background(OmColors.GlassStrong)
-                                    .border(1.dp, OmColors.Sky100, RoundedCornerShape(OmRadius.M))
-                                    .pressable(enabled = !busy) {
-                                        if (k == "⌫") code = code.dropLast(1)
-                                        else if (code.length < 6) { code += k; if (code.length == 6) onComplete(code) }
-                                    }
-                                    .semantics { contentDescription = if (k == "⌫") "delete" else k },
-                                contentAlignment = Alignment.Center,
-                            ) { Text(k, style = MaterialTheme.typography.headlineSmall, color = OmColors.Ink) }
+                            if (k == ' ') Spacer(Modifier.size(key))
+                            else {
+                                val del = k == '<'; val can = !busy && (if (del) code.isNotEmpty() else code.length < 6)
+                                Box(
+                                    Modifier.size(key).clip(CircleShape).then(if (del) Modifier else Modifier.background(OmColors.GlassStrong).border(1.dp, OmColors.Edge, CircleShape))
+                                        .pressable(enabled = can) { if (del) code = code.dropLast(1) else { code += k; if (code.length == 6) onComplete(code) } }
+                                        .semantics { contentDescription = if (del) deleteLabel else k.toString() },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (del) OmIcon(OmIcons.Delete, null, tint = if (code.isEmpty()) OmColors.InkTertiary else OmColors.Ink, size = 28.dp)
+                                    else Text(k.toString(), style = MaterialTheme.typography.headlineMedium, color = OmColors.Ink)
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-        Spacer(Modifier.height(4.dp))
         OmSecondaryButton(cancelLabel, enabled = !busy, onClick = onCancel)
     }
 }

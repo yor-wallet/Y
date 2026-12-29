@@ -18,7 +18,7 @@ internal fun JsonObject.time(k: String): Long = str(k)?.let { runCatching { Offs
 
 /* ---------- domain ---------- */
 data class Profile(val uid: String, val yorId: String?, val email: String?, val role: String?, val firstName: String, val lastName: String, val status: String?) {
-    val displayName get() = listOf(firstName, lastName).filter { it.isNotBlank() }.joinToString(" ").ifBlank { email ?: "OM Wallet" }
+    val displayName get() = listOf(firstName, lastName).filter { it.isNotBlank() }.joinToString(" ").ifBlank { email ?: "Amvora" }
 }
 
 data class FiatAccount(val currency: String, val balance: Double, val available: Double, val reserved: Double)

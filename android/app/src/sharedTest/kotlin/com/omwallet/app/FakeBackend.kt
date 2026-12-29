@@ -21,15 +21,19 @@ class FakeBackend : Dispatcher() {
     /* deposit address: "unavailable" (server has none) · "pending" (created on first request) · "ok" */
     @Volatile var addr = "unavailable"
     @Volatile var addrCreated = false
+    val usb = FakeUsb()
+    val account = FakeAccount()                               /* 16.0.0: code, two steps, password, other devices */
     private fun ago(minutes: Long) = Instant.now().minus(minutes, ChronoUnit.MINUTES).toString()
     private fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun err(code: Int, msg: String) = MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody("""{"code":"P0001","message":"$msg"}""")
 
+    @Volatile var slowPin = 0L            /* a slow network: the state of the 6-digit code arrives late */
     override fun dispatch(request: RecordedRequest): MockResponse {
         val path = request.path ?: ""
         val body = request.body.readUtf8()
         calls += path to body
         val fn = path.substringAfter("/rest/v1/rpc/", "").substringBefore('?')
+        account.answer(request.method.orEmpty(), path, fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text).setHeadersDelay(if (fn == "pin_status") slowPin else 0L, java.util.concurrent.TimeUnit.MILLISECONDS) }
         return when {
             path.startsWith("/auth/v1/token") ->
                 if (body.contains("wrong")) MockResponse().setResponseCode(400).setBody("""{"error":"invalid_grant","error_description":"Invalid login credentials"}""")
@@ -47,12 +51,16 @@ class FakeBackend : Dispatcher() {
                 {"asset":"USDT","network":"tron","balance":"150.25","available_balance":"137.75","locked_balance":"12.5"},
                 {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"0.4","locked_balance":"0.1"}]""")
             fn == "is_admin" -> ok(admin.toString())
-            fn == "pin_status" -> ok("""{"has_pin":true,"locked_until":null}""")
             fn == "my_transactions" -> ok("""[""" + (if (sentNow) """{"id":"tx-new","reference":"OMW-25B7","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"5","fee":"0","total":"5","status":"CONFIRMED","meta":{"confirm":"AUTO"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(0)}"},""" else "") + """
                 {"id":"tx-send","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"12.5","fee":"0","total":"12.5","status":"PENDING","meta":{"confirm":"ADMIN"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(12)}"},
                 {"id":"tx-in","reference":"OMW-23F0","kind":"CRYPTO_TRANSFER","direction":"IN","asset":"BTC","network":"bitcoin","amount":"0.002","fee":"0","total":"0.002","status":"CONFIRMED","meta":{"confirm":"ADMIN"},"counterparty_name":"Yusuf R.","created_at":"${ago(60 * 26)}"},
                 {"id":"tx-wd","reference":"OMW-22C9","kind":"CRYPTO_SEND","direction":"OUT","asset":"ETH","network":"ethereum","amount":"0.1","fee":"0.002","total":"0.102","status":"PROCESSING","meta":{"flow":"CRYPTO_WITHDRAWAL","address":"0x52908400098527886E0F7030069857D2E4169EE7"},"created_at":"${ago(60 * 30)}"},
                 {"id":"tx-cfa","reference":"FP-0009","kind":"FIAT_TRANSFER","direction":"IN","asset":"XOF","amount":"50000","fee":"0","total":"50000","status":"CONFIRMED","meta":{},"created_at":"2025-03-02T09:00:00+00:00"}]""")
+            path.startsWith("/functions/v1/usb-key") -> { val a = usb.edge(body); if (usb.loseAnswers > 0 && !body.contains("\"info\"")) { usb.loseAnswers--; MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST) } else ok(a) }
+            fn == "usb_key_list" -> ok(usb.list())
+            fn == "usb_key_create" -> ok(usb.create(body))
+            fn == "usb_key_load" -> ok(usb.load(body))
+            fn == "find_user_by_yor_id" -> if (body.contains("YOR-ABC123")) ok("""[{"yor_id":"YOR-ABC123","display_name":"Sara Khalfan","self":false}]""") else ok("[]")
             path.startsWith("/functions/v1/wallet-addresses") -> { addrCreated = true; ok("""{"ok":true,"addresses":[]}""") }
             fn == "get_receive_address" -> when {
                 addr == "ok" || (addr == "pending" && addrCreated) -> ok("\"TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY\"")
@@ -66,7 +74,6 @@ class FakeBackend : Dispatcher() {
             fn == "withdraw_overview" -> ok("""{"enabled":true,"min":10,"available":20.5,"reserved":5,"banks":[{"code":"BMCT","en":"Bank Muscat","fr":"Bank Muscat","ar":"بنك مسقط"},{"code":"NBO","en":"National Bank of Oman","fr":"National Bank of Oman","ar":"البنك الوطني العماني"}],
                 "items":[{"id":"bw-1","reference":"WD-1001","amount":5,"holder":"Amina Al Balushi","bank_name":"Bank Muscat","account_number":"0123456789","status":"PENDING","created_at":"${ago(90)}"}]}""")
             fn == "find_user_by_email" -> if (body.contains("sara@example.com")) ok("""[{"yor_id":"OM2210","display_name":"Sara K.","self":false}]""") else ok("[]")
-            fn == "verify_pin" -> if (body.contains("\"123456\"")) ok("""{"ok":true,"grant":"7d0e0c1e-0000-4000-8000-000000000001"}""") else ok("""{"ok":false,"error":"wrong_pin","remaining":2}""")
             fn == "transfer_crypto" -> { sentNow = true; ok("""{"ok":true,"transaction_id":"tx-new","reference":"OMW-25B7","status":"CONFIRMED","amount":5,"asset":"USDT","network":"tron","receiver":{"yor_id":"OM2210","name":"Sara K."}}""") }
             fn == "admin_tx_list" -> if (!admin) err(403, "forbidden") else ok(if (confirmed) "[]" else """[{"id":"atx-1","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","asset":"USDT","network":"tron","amount":12.5,"status":"PENDING","created_at":"${ago(12)}","note":"Loyer","paused":$paused,"sender":{"name":"Amina Al Balushi","yor_id":"OM7731"},"receiver":{"name":"Sara Khalid","yor_id":"OM2210","has_email":true},"email":null}]""")
             fn == "admin_topup_send" -> if (!admin) err(403, "forbidden") else ok("""{"ok":true,"transaction_id":"tx-top","reference":"OMT0001","tid":"TID778899"}""")
