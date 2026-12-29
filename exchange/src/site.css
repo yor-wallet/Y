@@ -327,3 +327,11 @@ html[data-wait] .hlog,html[data-wait] .he>.b.pri,html[data-wait] .me-n,html[data
 @media(max-width:899px){.hlog{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{#hd,#ft,#chat,.mya,.tbs{display:none!important}}
+
+/* premier affichage, avant le programme : des bandes à la place du titre et du texte */
+#hd:empty{display:block;min-height:64px}
+.boot{display:grid;gap:16px;padding-top:56px}
+.boot i{display:block;height:20px;border-radius:999px;background:currentColor;opacity:.08;width:100%}
+.boot i:first-child{height:44px;width:72%}
+.boot i:nth-child(3){width:84%}
+.boot i:last-child{height:52px;width:180px;margin-top:8px}

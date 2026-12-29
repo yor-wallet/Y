@@ -71,7 +71,7 @@ ${hidden ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 <body>
 <a class="skip" href="#view" data-act="skip">Skip to content</a>
 <header id="hd"></header>
-<main id="view" tabindex="-1"><h1 class="sr">${h(t)}</h1>${d ? '<p class="sr">' + h(d) + '</p>' : ''}<noscript><div class="wrap none"><p>Amvora needs JavaScript. / Amvora a besoin de JavaScript. / يحتاج Amvora إلى JavaScript.</p></div></noscript></main>
+<main id="view" tabindex="-1"><h1 class="sr">${h(t)}</h1>${d ? '<p class="sr">' + h(d) + '</p>' : ''}<div class="boot wrap" aria-hidden="true"><i></i><i></i><i></i><i></i></div><noscript><div class="wrap none"><p>Amvora needs JavaScript. / Amvora a besoin de JavaScript. / يحتاج Amvora إلى JavaScript.</p></div></noscript></main>
 <footer id="ft"></footer>
 <a id="chat" href="/exchange/support/" aria-label="Support"><svg class="i" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4.500 14v-2a7.500 7.500 0 0 1 15 0v2"/><rect x="3.500" y="13" width="4" height="6" rx="1.600"/><rect x="16.500" y="13" width="4" height="6" rx="1.600"/><path d="M18.500 19c0 1.400-1.500 2-4 2"/></svg></a>
 </body>
