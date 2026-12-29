@@ -75,6 +75,7 @@ import com.omwallet.core.ui.Tile
 import com.omwallet.core.ui.Tiles
 import com.omwallet.core.ui.dateTime
 import com.omwallet.core.ui.errorText
+import com.omwallet.core.ui.loadError
 import com.omwallet.core.ui.isInProgress
 import com.omwallet.core.ui.ltr
 import com.omwallet.core.ui.omViewModel
@@ -99,7 +100,7 @@ fun WithdrawScreen(initialAsset: String?, to: Destination? = null, onRegister: (
         s.outcome?.let { o -> item(key = "outcome") { OutcomeCard(o, o.bank && vm.normalPerson, vm::dismissOutcome) } }
         when {
             s.loading -> item { FormCard { SkeletonRows(4) } }
-            s.loadError != null && s.bank == null -> item { ErrorState(errorText(s.loadError), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } }
+            s.loadError != null && s.bank == null -> item { ErrorState(loadError(s.loadError), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } }
             tab == 0 -> s.bank?.let { b ->
                 item(key = "bank") { BankForm(b, vm) }
                 item(key = "mine") { Mine(b.items.isEmpty()) }

@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import java.time.OffsetDateTime
+import java.math.BigDecimal
 
 /* ---------- small JSON helpers (the server answers with jsonb / PostgREST rows) ---------- */
 internal fun JsonElement?.obj(): JsonObject? = this as? JsonObject
@@ -87,12 +88,15 @@ data class BankOverview(val enabled: Boolean, val min: Double, val available: Do
 data class WithdrawNetwork(val asset: String, val network: String, val fee: Double)
 data class CryptoWithdrawal(val id: String, val reference: String?, val asset: String, val network: String, val address: String, val memo: String?, val amount: Double, val fee: Double,
                             val status: String, val txHash: String?, val adminNote: String?, val createdAt: Long, val processingAt: Long, val completedAt: Long,
-                            val userName: String? = null, val userYorId: String? = null)
+                            val userName: String? = null, val userYorId: String? = null, val userPhone: String? = null)
 data class CryptoOverview(val enabled: Boolean, val kycRequired: Boolean, val networks: List<WithdrawNetwork>, val balances: Map<String, Double>, val items: List<CryptoWithdrawal>)
 
+/* an exchange asked by a person: what they receive, at the price the server fixed */
+data class AdminSwap(val amount: Double, val asset: String, val network: String?, val price: BigDecimal)
 data class AdminTx(val id: String, val reference: String?, val kind: String, val asset: String?, val network: String?, val amount: Double, val status: String,
                    val createdAt: Long, val confirmedAt: Long, val note: String?, val senderName: String?, val senderId: String?,
-                   val receiverName: String?, val receiverId: String?, val receiverHasEmail: Boolean, val emailStatus: String?, val paused: Boolean = false)
+                   val receiverName: String?, val receiverId: String?, val receiverHasEmail: Boolean, val emailStatus: String?, val paused: Boolean = false,
+                   val swap: AdminSwap? = null, val emailAt: Long = 0)
 
 /* ---------- parsing ---------- */
 object Parse {
@@ -140,7 +144,7 @@ object Parse {
     fun cryptoWithdrawal(o: JsonObject) = CryptoWithdrawal(
         o.str("id") ?: "", o.str("reference"), o.str("asset") ?: "", o.str("network") ?: "", o.str("address") ?: "", o.str("memo"), o.num("amount"), o.num("fee"),
         o.str("status") ?: "PENDING", o.str("tx_hash"), o.str("admin_note"), o.time("created_at"), o.time("processing_at"), o.time("completed_at"),
-        o.str("full_name"), o.str("yor_id"),
+        o.str("full_name"), o.str("yor_id"), o.str("phone")?.let(Names::phone),
     )
     fun cryptoOverview(o: JsonObject) = CryptoOverview(
         enabled = o.bool("enabled"), kycRequired = o.bool("kyc_required"),
@@ -150,7 +154,8 @@ object Parse {
     )
     fun adminTx(o: JsonObject): AdminTx {
         val s = o["sender"].obj(); val r = o["receiver"].obj(); val e = o["email"].obj()
+        val swap = o["swap"].obj()?.let { w -> w.str("to_asset")?.let { AdminSwap(w.num("to_amount"), it, w.str("to_network"), w.dec("price")) } }
         return AdminTx(o.str("id") ?: "", o.str("reference"), o.str("kind") ?: "", o.str("asset"), o.str("network"), o.num("amount"), o.str("status") ?: "PENDING",
-            o.time("created_at"), o.time("confirmed_at"), o.str("note"), s?.str("name"), s?.str("yor_id"), r?.str("name"), r?.str("yor_id"), r?.bool("has_email") ?: false, e?.str("status"), o.bool("paused"))
+            o.time("created_at"), o.time("confirmed_at"), o.str("note"), s?.str("name"), s?.str("yor_id"), r?.str("name"), r?.str("yor_id"), r?.bool("has_email") ?: false, e?.str("status"), o.bool("paused"), swap, e?.time("sent_at") ?: 0)
     }
 }

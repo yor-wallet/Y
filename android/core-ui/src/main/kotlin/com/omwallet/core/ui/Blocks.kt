@@ -1,5 +1,6 @@
 package com.omwallet.core.ui
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.annotation.DrawableRes
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -132,7 +134,7 @@ fun Pick(text: String, modifier: Modifier = Modifier, on: Boolean = false, lead:
 fun amountStyle(style: TextStyle, color: Color = OmColors.Ink) = style.copy(color = color, textDirection = TextDirection.Ltr, textAlign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.Right else TextAlign.Left)
 
 @Composable
-fun AmountField(value: String, onValue: (String) -> Unit, label: String, unit: String, tag: String, modifier: Modifier = Modifier, error: String? = null, onMax: (() -> Unit)? = null) {
+fun AmountField(value: String, onValue: (String) -> Unit, label: String, unit: String, tag: String, modifier: Modifier = Modifier, error: String? = null, hint: String = "0", onMax: (() -> Unit)? = null) {
     var focused by remember { mutableStateOf(false) }
     val style = MaterialTheme.typography.headlineMedium
     Column(modifier) {
@@ -141,7 +143,7 @@ fun AmountField(value: String, onValue: (String) -> Unit, label: String, unit: S
                 Column {
                     if (label.isNotEmpty()) FieldLabel(label)
                     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).fieldBox(focused, error != null).padding(start = 16.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.weight(1f)) { if (value.isEmpty()) Text("0", Modifier.fillMaxWidth(), style = amountStyle(style, OmColors.InkTertiary)); field() }
+                        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { if (value.isEmpty()) Text(hint, Modifier.fillMaxWidth(), style = amountStyle(if (hint == "0") style else MaterialTheme.typography.titleMedium, OmColors.InkTertiary), maxLines = 1); field() }
                         Text(unit, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = OmColors.InkSecondary)
                         if (onMax != null) SoftAction(stringResource(R.string.tr_max), Modifier.testTag(tag + "_max"), onClick = onMax)
                     }
@@ -213,3 +215,18 @@ fun PasteAction(modifier: Modifier = Modifier, onText: (String) -> Unit) {
     val ctx = LocalContext.current
     SoftAction(stringResource(R.string.f_paste), modifier) { (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let(onText) }
 }
+
+/* one line of a page of details: what it is, then its value; it can be touched (to copy it, to open what it speaks of) */
+@Composable fun Hair() = Box(Modifier.fillMaxWidth().height(1.dp).background(OmColors.Hairline))
+@Composable
+fun Fact(label: String, onClick: (() -> Unit)?, icon: Int?, modifier: Modifier = Modifier, value: @Composable RowScope.() -> Unit) = Row(modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).heightIn(min = 48.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Text(label, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
+    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { value(); if (icon != null) OmIcon(icon, null, tint = OmColors.InkSecondary, size = 16.dp) }
+}
+
+/* what is copied is only the value: neither the invisible marks that keep it left to right, nor the spaces that make a phone number easier to read */
+fun copyText(ctx: Context, text: String) {
+    val bare = text.filter { it != '\u2066' && it != '\u2069' }
+    ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("", if (Regex("^\\+[\\d ]+$").matches(bare)) bare.replace(" ", "") else bare))
+}
+fun shortHash(h: String) = if (h.length > 14) h.take(6) + "…" + h.takeLast(6) else h

@@ -1,9 +1,6 @@
 package com.omwallet.feature.member
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.ContentResolver
-import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -84,6 +81,10 @@ import com.omwallet.core.design.rememberOmHaptics
 import com.omwallet.core.network.ApiException
 import com.omwallet.core.ui.CardRows
 import com.omwallet.core.ui.FormCard
+import com.omwallet.core.ui.Fact
+import com.omwallet.core.ui.Hair
+import com.omwallet.core.ui.copyText
+import com.omwallet.core.ui.shortHash
 import com.omwallet.core.ui.LocalNotices
 import com.omwallet.core.ui.NetCube
 import com.omwallet.core.ui.NetWaiting
@@ -117,7 +118,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.long
 import kotlinx.serialization.json.put
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -183,8 +183,6 @@ object NetCopy {
     }
 }
 
-fun copyText(ctx: Context, text: String) { ctx.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("", text)) }
-internal fun shortHash(h: String) = if (h.length > 14) h.take(6) + "…" + h.takeLast(6) else h
 private val Settle = CubicBezierEasing(.22f, 1f, .36f, 1f)
 
 /* 16.0.0 — « Amvora Network », the site's page: the private ledger of Amvora, block after block; the person's own operations with the block that sealed each; for the owner, the
@@ -337,9 +335,3 @@ fun BlockSheet(height: Long, newest: Long?, onBlock: (Long) -> Unit, onClose: ()
     }
 }
 
-@Composable internal fun Hair() = Box(Modifier.fillMaxWidth().height(1.dp).background(OmColors.Hairline))
-@Composable
-internal fun Fact(label: String, onClick: (() -> Unit)?, icon: Int?, modifier: Modifier = Modifier, value: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) = Row(modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier).heightIn(min = 48.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-    Text(label, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
-    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) { value(); if (icon != null) OmIcon(icon, null, tint = OmColors.InkSecondary, size = 16.dp) }
-}

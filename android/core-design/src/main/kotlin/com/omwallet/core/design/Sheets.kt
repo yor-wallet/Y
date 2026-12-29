@@ -135,8 +135,8 @@ fun OmDialog(title: String, body: String, confirm: String, onConfirm: () -> Unit
             Text(title, style = MaterialTheme.typography.titleLarge, color = OmColors.Ink, textAlign = TextAlign.Center)
             if (body.isNotBlank()) Text(body, style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary, textAlign = TextAlign.Center)
             Spacer(Modifier.height(2.dp))
-            OmPrimaryButton(confirm, onClick = onConfirm)
-            if (dismiss != null) OmSecondaryButton(dismiss, onClick = onDismiss)
+            OmPrimaryButton(confirm, Modifier.testTag("ask_yes"), onClick = onConfirm)
+            if (dismiss != null) OmSecondaryButton(dismiss, Modifier.testTag("ask_no"), onClick = onDismiss)
         }
     }
 }

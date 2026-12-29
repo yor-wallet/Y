@@ -71,6 +71,7 @@ import com.omwallet.core.ui.Tile
 import com.omwallet.core.ui.Tiles
 import com.omwallet.core.ui.dateTime
 import com.omwallet.core.ui.errorText
+import com.omwallet.core.ui.loadError
 import com.omwallet.core.ui.ltr
 import com.omwallet.core.ui.omViewModel
 import com.omwallet.core.ui.openUrl
@@ -127,7 +128,7 @@ fun WalletsScreen(onBack: () -> Unit, onAdd: () -> Unit, onProve: (String) -> Un
             FormCard(stringResource(R.string.xw_mine)) {
                 val l = s.list
                 when {
-                    l == null && s.failed != null -> ErrorState(errorText(s.failed), stringResource(R.string.retry)) { vm.load() }
+                    l == null && s.failed != null -> ErrorState(loadError(s.failed), stringResource(R.string.retry)) { vm.load() }
                     l == null -> SkeletonRows(2)
                     l.isEmpty() -> Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Mark(OmIcons.Wallet, 56); Text(stringResource(R.string.xw_none), style = MaterialTheme.typography.titleSmall, color = OmColors.Ink)
@@ -289,7 +290,7 @@ fun WalletProofScreen(id: String, onBack: () -> Unit) {
                     FieldLabel(stringResource(R.string.xw_p_msg))
                     SelectionContainer { Text(ltr(t), Modifier.fillMaxWidth().testTag("proof_text"), style = MaterialTheme.typography.bodyMedium, color = OmColors.Ink) }
                     SoftAction(stringResource(R.string.xw_copy), Modifier.testTag("proof_copy")) { clipboard.setText(AnnotatedString(t)); haptics.tap() }
-                } else if (s.failed != null) ErrorState(errorText(s.failed), stringResource(R.string.retry)) { vm.load() } else SkeletonRows(1)
+                } else if (s.failed != null) ErrorState(loadError(s.failed), stringResource(R.string.retry)) { vm.load() } else SkeletonRows(1)
             }
         }
         item(key = "sig") {

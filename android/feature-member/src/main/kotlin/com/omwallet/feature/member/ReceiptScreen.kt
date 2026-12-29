@@ -79,7 +79,6 @@ import androidx.core.content.FileProvider
 import androidx.core.graphics.PathParser
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.omwallet.core.data.OmGraph
 import com.omwallet.core.data.Receipt
 import com.omwallet.core.data.ReceiptState
 import com.omwallet.core.design.LocalOmMotion
@@ -90,6 +89,8 @@ import com.omwallet.core.design.OmPrimaryButton
 import com.omwallet.core.design.OmSecondaryButton
 import com.omwallet.core.design.pressable
 import com.omwallet.core.design.rememberOmHaptics
+import com.omwallet.core.ui.Hair
+import com.omwallet.core.ui.copyText
 import com.omwallet.core.ui.LocalNotices
 import com.omwallet.core.ui.OmPage
 import com.omwallet.core.ui.QrCode

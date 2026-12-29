@@ -63,6 +63,10 @@ import com.omwallet.core.design.pressable
 import com.omwallet.core.design.riseIn
 import com.omwallet.core.network.ApiException
 import com.omwallet.core.ui.AmvoraTag
+import com.omwallet.core.ui.Fact
+import com.omwallet.core.ui.Hair
+import com.omwallet.core.ui.copyText
+import com.omwallet.core.ui.shortHash
 import com.omwallet.core.ui.LocalNotices
 import com.omwallet.core.ui.OmPage
 import com.omwallet.core.ui.R

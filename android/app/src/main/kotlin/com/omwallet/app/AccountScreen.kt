@@ -154,7 +154,7 @@ fun AccountScreen(isAdmin: Boolean, actions: MoreActions, contentPadding: Paddin
         }
         if (isAdmin) {
             item { IosSectionHeader(stringResource(R.string.acc_sec_manage)) }
-            item { IosGroup { IosRow(stringResource(R.string.acc_admin), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, onClick = actions.admin) } }
+            item { IosGroup { IosRow(stringResource(R.string.acc_admin), Modifier.testTag("more_admin"), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, onClick = actions.admin) } }
         }
         item { IosSectionHeader(stringResource(R.string.acc_sec_market)) }
         item { IosGroup { IosRow(stringResource(R.string.nav_spot), Modifier.testTag("more_spot"), icon = OmIcons.Trend, chevron = true, onClick = actions.spot) } }

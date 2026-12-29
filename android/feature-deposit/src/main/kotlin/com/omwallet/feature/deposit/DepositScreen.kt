@@ -56,7 +56,7 @@ import com.omwallet.core.ui.R
 import com.omwallet.core.ui.SoftBand
 import com.omwallet.core.ui.Tile
 import com.omwallet.core.ui.Tiles
-import com.omwallet.core.ui.errorText
+import com.omwallet.core.ui.loadError
 import com.omwallet.core.ui.omViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -129,7 +129,7 @@ private fun AddressCard(sym: String, network: String, st: AddressState, modifier
         when (state) {
             AddressState.Idle, AddressState.Loading -> FormCard { SkeletonRows(3) }
             AddressState.Unavailable -> FormCard { EmptyState(stringResource(R.string.deposit_unavailable_t), stringResource(R.string.deposit_unavailable_b, sym, n.name), Modifier.fillMaxWidth()) }
-            is AddressState.Failed -> ErrorState(errorText(state.code), stringResource(R.string.retry), Modifier.padding(16.dp), retry)
+            is AddressState.Failed -> ErrorState(loadError(state.code), stringResource(R.string.retry), Modifier.padding(16.dp), retry)
             is AddressState.Ready -> FormCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     AssetLogo(sym, 34.dp)

@@ -64,7 +64,7 @@ import com.omwallet.core.ui.OmPage
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.SoftBand
 import com.omwallet.core.ui.dateTime
-import com.omwallet.core.ui.errorText
+import com.omwallet.core.ui.loadError
 import com.omwallet.core.ui.omViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -128,7 +128,7 @@ fun IdentityScreen(onBack: () -> Unit) {
 
     OmPage(stringResource(R.string.id_t), onBack, tag = "identity") {
         when (val st = s.state) {
-            null -> item { if (s.failed != null) ErrorState(errorText(s.failed), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } else FormCard { SkeletonRows(3) } }
+            null -> item { if (s.failed != null) ErrorState(loadError(s.failed), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } else FormCard { SkeletonRows(3) } }
             IdentityState.Verified -> item { StateCard(OmIcons.Shield, stringResource(R.string.id_ok_t), stringResource(R.string.id_ok_d)) }
             is IdentityState.InReview -> item { StateCard(OmIcons.Activity, stringResource(R.string.id_sent_t), stringResource(R.string.id_sent_d), st.answerFrom?.let { stringResource(R.string.id_sent_at, dateTime(it)) }) }
             is IdentityState.Waiting -> item { StateCard(OmIcons.Activity, stringResource(R.string.id_wait_t), stringResource(R.string.id_wait_d, dateTime(st.opensAt))) }

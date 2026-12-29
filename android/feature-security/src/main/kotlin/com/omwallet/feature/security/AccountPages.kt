@@ -64,6 +64,7 @@ import com.omwallet.core.ui.QrCode
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.copySecret
 import com.omwallet.core.ui.errorText
+import com.omwallet.core.ui.loadError
 import com.omwallet.core.ui.omGraph
 import com.omwallet.core.ui.omViewModel
 import com.omwallet.core.ui.qrMatrix
@@ -96,7 +97,7 @@ fun TwoStepsScreen(onBack: () -> Unit) {
                 item { Done(stringResource(R.string.two_done)) }
                 item { Column(Side) { FieldError(s.error?.let { errorText(it) }); OmSecondaryButton(stringResource(R.string.two_off), Modifier.testTag("two_stop"), enabled = !s.busy) { stop = true } } }
             }
-            set == null -> item { ErrorState(errorText(s.error ?: "uncertain"), stringResource(R.string.retry), Modifier.padding(16.dp)) { m.load() } }
+            set == null -> item { ErrorState(loadError(s.error ?: "uncertain"), stringResource(R.string.retry), Modifier.padding(16.dp)) { m.load() } }
             else -> {
                 item { Column(Side, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OmPrimaryButton(stringResource(R.string.two_app), Modifier.testTag("two_open")) { none = !openAuthenticator(ctx, set.uri) }

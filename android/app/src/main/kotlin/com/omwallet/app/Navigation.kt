@@ -87,6 +87,8 @@ import com.omwallet.core.ui.R
 import com.omwallet.core.ui.RestrictedBand
 import com.omwallet.core.ui.omGraph
 import com.omwallet.feature.admin.AdminScreen
+import com.omwallet.feature.admin.AdminSection
+import com.omwallet.feature.admin.PersonScreen
 import com.omwallet.feature.assets.AssetDetailScreen
 import com.omwallet.feature.assets.AssetsScreen
 import com.omwallet.feature.dashboard.HomeActions
@@ -319,7 +321,11 @@ fun MainNav(isAdmin: Boolean) {
             page("usb/load/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> UsbLoadScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }) }
             page("usb/use") { UsbUseScreen(onBack = { nav.popBackStack() }, onWithdraw = { nav.popBackStack(); money("withdraw?asset=$it") }) }
             /* the admin destination exists only for a server-confirmed administrator */
-            if (isAdmin) page("admin") { AdminScreen(onBack = { nav.popBackStack() }) }
+            if (isAdmin) {
+                page("admin") { AdminScreen(onBack = { nav.popBackStack() }) { nav.navigate("admin/$it") } }
+                page("admin/{section}", listOf(navArgument("section") { type = NavType.StringType })) { e -> AdminSection(e.arguments?.getString("section").orEmpty(), onBack = { nav.popBackStack() }) { nav.navigate("admin/$it") } }
+                page("admin/user/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> PersonScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }) }
+            }
         }
         if (current != null) BottomBar(current, behind) { nav.openTab(it) }
         if (standing.restricted) RestrictedBand(Modifier.align(Alignment.TopCenter).onSizeChanged { band = it.height })

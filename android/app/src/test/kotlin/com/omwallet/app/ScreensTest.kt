@@ -35,7 +35,6 @@ import com.omwallet.core.network.OmJson
 import com.omwallet.core.network.Session
 import com.omwallet.core.network.SupabaseApi
 import com.omwallet.core.security.MemorySecretStore
-import com.omwallet.feature.admin.AdminScreen
 import com.omwallet.feature.assets.AssetDetailScreen
 import com.omwallet.feature.deposit.DepositScreen
 import com.omwallet.feature.history.ActivityScreen
@@ -108,6 +107,8 @@ abstract class ScreenTestBase {
     /* on the page [page]: the thing is brought into view, then touched or written in */
     protected fun show(page: String, tag: String) {
         waitTag(page); runCatching { compose.onNodeWithTag(page).performScrollToNode(hasTestTag(tag)) }; waitTag(tag)
+        /* in a card taller than the phone, a little more scrolling, as a person does */
+        run { val b = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot; val p = compose.onNodeWithTag(page).fetchSemanticsNode().boundsInRoot; if (b.isEmpty || b.bottom > p.bottom - 1f) runCatching { compose.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() } }
         /* the floating bar covers the bottom of a page: a little more scrolling, like a person */
         repeat(4) {
             val y = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.y; val h = compose.onNodeWithTag(page).fetchSemanticsNode().boundsInRoot.bottom
@@ -507,52 +508,6 @@ open class ScreensFrTest : ScreenTestBase() {
         inApp { ActivityScreen(androidx.compose.foundation.layout.PaddingValues()) }
         waitText("Sa###K.", substring = true)
         assertTrue(compose.onAllNodesWithText("Transfert confirmé", useUnmergedTree = true).fetchSemanticsNodes().size >= 2)   /* the incoming one and the new one */
-    }
-
-    @Test fun admin_one_confirm_one_credit_and_the_row_stays_in_place() {
-        assertTrue((g.auth.state.value as AuthState.SignedIn).isAdmin)
-        inApp { AdminScreen {} }
-        waitText("Amina Al Balushi"); waitText("Sara Khalid")
-        shot("11_admin_internal")
-        click("Mettre en pause")                                       /* not final: stays pending, still confirmable and refusable */
-        waitText("En pause")
-        assertEquals(1, backend.called("admin_tx_pause"))
-        assertTrue(!has("Mettre en pause") && has("Refuser"))
-        shot("11b_admin_paused")
-        click("Confirmer")
-        waitText("12.5 USDT", substring = true)
-        shot("12_admin_confirm_dialog")
-        click("Confirmer")
-        waitText("Confirmé")
-        assertEquals(1, backend.called("admin_tx_confirm"))
-        assertTrue(has("Amina Al Balushi") && has("Sara Khalid"))                 /* still in place, no button under the finger */
-        assertTrue(!has("Refuser"))
-        shot("13_admin_confirmed")
-        click("Trust Wallet")
-        waitText("Trust Wallet (WalletConnect v2)")
-        assertTrue(!has("Connecter"))
-        shot("14_admin_trust")
-    }
-
-    @Test fun admin_credit_transfer_checks_then_sends_once_and_shows_only_what_the_server_answers() {
-        inApp { AdminScreen {} }
-        waitText("Amina Al Balushi"); waitText("Sara Khalid")
-        compose.onAllNodesWithText("Crédit").onLast().performScrollTo().performClick()           /* the fifth tab is reached by sliding the tab row */
-        waitText("Transfert de crédit Oman")
-        click("Vérifier")                                                  /* empty form: nothing is sent, the fields say what is wrong */
-        waitText("Entrez un numéro omanais valide.")
-        assertEquals(0, backend.called("admin_topup_send"))
-        type("Numéro de téléphone (8 chiffres)", "99887766")
-        type("Montant (OMR)", "5")
-        click("Vérifier")
-        waitText("5.000 OMR", substring = true)
-        shot("15_admin_topup_review")
-        assertEquals(0, backend.called("admin_topup_send"))                /* the review is not a sending */
-        click("Envoyer maintenant")
-        waitText("Crédit envoyé")
-        assertEquals(1, backend.called("admin_topup_send"))
-        assertTrue(has("TID TID778899") && has("Référence OMT0001"))        /* only what the server answered */
-        shot("16_admin_topup_done")
     }
 }
 

@@ -21,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
@@ -47,7 +46,9 @@ import java.util.Locale
 /* Oman credit transfer — in the administrator's screen only (the screen itself exists only for a server-confirmed administrator, and the server refuses anyone else).
    Form → review → the server's answer. Nothing is shown as sent unless the server says so; the idempotency key is kept when the answer is lost, so a second press can never send twice. */
 @Composable
-fun TopupPanel() {
+fun TopupPage(onBack: () -> Unit) = com.omwallet.core.ui.OmPage(stringResource(R.string.ad_credit), onBack, tag = "credit") { item { TopupPanel() } }
+@Composable
+private fun TopupPanel() {
     val g = omGraph()
     val scope = rememberCoroutineScope()
     val haptics = rememberOmHaptics()

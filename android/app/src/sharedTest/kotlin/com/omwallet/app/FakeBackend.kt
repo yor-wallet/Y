@@ -25,9 +25,7 @@ class FakeBackend : Dispatcher() {
     }
     val calls: MutableList<Pair<String, String>> = Collections.synchronizedList(mutableListOf())
     @Volatile var admin = true
-    @Volatile var confirmed = false
     @Volatile var sentNow = false                             /* 20.1.1.68: an internal send is confirmed at once by the server */
-    @Volatile var paused = false
     @Volatile var manyWallets = false                     /* the same crypto held on two networks */
     @Volatile var omr = 20.5                              /* rials available for a withdrawal to a bank */
     @Volatile var quoteUsd = 50.0                         /* what the server says an exchange is worth, in dollars */
@@ -41,6 +39,7 @@ class FakeBackend : Dispatcher() {
     val vault = FakeVault()                                   /* 16.0.0: the crypto vault and the external wallets */
     val kyc = FakeKyc()                                       /* 16.0.0: the identity check and its private photos */
     val net = FakeNet()                                       /* 16.0.0: the private ledger, really sealed */
+    val console = FakeConsole()                               /* 16.0.0: the administration */
     @Volatile var kycRequired = false
     /* how the account stands: my_account_status, the hour a pause of the transfers ends (transfers_paused_until), a closed account at sign-in, what the guards of the table answer to a send */
     @Volatile var standing = "ACTIVE"
@@ -75,6 +74,8 @@ class FakeBackend : Dispatcher() {
         if (banned && path.startsWith("/auth/v1/token")) return MockResponse().setResponseCode(400).setHeader("Content-Type", "application/json").setBody("""{"code":400,"error_code":"user_banned","msg":"User is banned"}""")
         account.answer(request.method.orEmpty(), path, fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text).setHeadersDelay(if (fn == "pin_status") slowPin else 0L, java.util.concurrent.TimeUnit.MILLISECONDS) }
         kyc.answer(path, request.method, request.getHeader("Content-Type"), fn, bytes)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
+        if (path.startsWith("/storage/v1/object/authenticated/kyc-docs/")) return if (!admin) err(400, "not_found") else console.document(path.removePrefix("/storage/v1/object/authenticated/kyc-docs/"))?.let { MockResponse().setBody(okio.Buffer().write(it)) } ?: MockResponse().setResponseCode(400).setBody("""{"statusCode":"404","error":"not_found","message":"Object not found"}""")
+        console.answer(path, request.method, fn, body)?.let { (code, text) -> return if (!admin && fn.startsWith("admin_")) err(403, "forbidden") else MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
         net.answer(fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
         vault.answer(path, fn, body)?.let { (code, text) ->
             if (vault.loseAnswers > 0 && fn == "crypto_vault_move") { vault.loseAnswers--; return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST) }
@@ -115,7 +116,7 @@ class FakeBackend : Dispatcher() {
                 addr == "pending" -> err(400, "address_pending")
                 else -> err(400, "deposit_address_unavailable")
             }
-            fn == "crypto_withdraw_overview" -> ok("""{"enabled":true,"kyc_required":$kycRequired,
+            fn == "crypto_withdraw_overview" -> ok("""{"enabled":${console.withdrawals},"kyc_required":$kycRequired,
                 "networks":[{"asset":"USDT","network":"tron","fee":1},{"asset":"USDT","network":"ethereum","fee":4},{"asset":"BTC","network":"bitcoin","fee":0.0002},{"asset":"ETH","network":"ethereum","fee":0.002}],
                 "balances":{"USDT":137.75,"BTC":0.0123,"ETH":0.4},
                 "items":[{"id":"cw-1","reference":"OMW-22C9","asset":"ETH","network":"ethereum","address":"0x52908400098527886E0F7030069857D2E4169EE7","amount":0.1,"fee":0.002,"status":"PROCESSING","created_at":"${ago(60 * 30)}","processing_at":"${ago(60 * 29)}"}]}""")
@@ -127,12 +128,6 @@ class FakeBackend : Dispatcher() {
             fn == "find_user_by_email" -> if (body.contains("sara@example.com")) ok("""[{"yor_id":"OM2210","display_name":"Sara K.","self":false}]""") else ok("[]")
             fn == "transfer_crypto" && refuseSend != null -> refuseSend!!.let { (code, why) -> err(code, why) }
             fn == "transfer_crypto" -> { sentNow = true; net.confirm(FakeNet.Op("tx-new", "OMW-25B7", "CRYPTO_TRANSFER", "USDT", "tron", "5", mine = true)); ok("""{"ok":true,"transaction_id":"tx-new","reference":"OMW-25B7","status":"CONFIRMED","amount":5,"asset":"USDT","network":"tron","receiver":{"yor_id":"OM2210","name":"Sara K."}}""") }
-            fn == "admin_tx_list" -> if (!admin) err(403, "forbidden") else ok(if (confirmed) "[]" else """[{"id":"atx-1","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","asset":"USDT","network":"tron","amount":12.5,"status":"PENDING","created_at":"${ago(12)}","note":"Loyer","paused":$paused,"sender":{"name":"Amina Al Balushi","yor_id":"OM7731"},"receiver":{"name":"Sara Khalid","yor_id":"OM2210","has_email":true},"email":null}]""")
-            fn == "admin_topup_send" -> if (!admin) err(403, "forbidden") else ok("""{"ok":true,"transaction_id":"tx-top","reference":"OMT0001","tid":"TID778899"}""")
-            fn == "admin_tx_pause" -> { paused = true; ok("""{"ok":true,"status":"PENDING","paused":true}""") }
-            fn == "admin_tx_confirm" -> { val already = confirmed; confirmed = true; ok(if (already) """{"ok":true,"already":true,"id":"atx-1"}""" else """{"ok":true,"id":"atx-1","status":"CONFIRMED","email":true}""") }
-            fn == "admin_crypto_withdrawal_list" -> ok("""[{"id":"cw-1","reference":"OMW-22C9","asset":"ETH","network":"ethereum","address":"0x52908400098527886E0F7030069857D2E4169EE7","amount":0.1,"fee":0.002,"status":"PROCESSING","created_at":"${ago(60 * 30)}","full_name":"Amina Al Balushi","yor_id":"OM7731"}]""")
-            fn == "admin_withdrawal_list" -> ok("[]")
             path.startsWith("/api/v3/ticker/24hr") -> ok("""[
                 {"symbol":"BTCUSDT","lastPrice":"91234.50","openPrice":"90000.00","highPrice":"92000","lowPrice":"89500","volume":"1","quoteVolume":"1500000000"},
                 {"symbol":"ETHUSDT","lastPrice":"3050.10","openPrice":"3120.00","highPrice":"3150","lowPrice":"3010","volume":"1","quoteVolume":"800000000"},

@@ -339,7 +339,7 @@ class MoneyRepository(private val api: SupabaseApi) {
    ADMIN — every call is refused by the server unless is_admin(). One Confirm per transaction; a repeated call returns "already".
    ============================================================ */
 data class BankAdminItem(val id: String, val reference: String?, val name: String?, val yorId: String?, val amount: Double, val holder: String?, val bankName: String?,
-                         val account: String?, val iban: String?, val status: String, val createdAt: Long)
+                         val account: String?, val iban: String?, val status: String, val createdAt: Long, val bankCode: String? = null, val phone: String? = null, val note: String? = null, val paidRef: String? = null)
 
 /* Oman credit transfer — administrator only (the server refuses anyone else). The answer is the server's: nothing is shown as sent unless it says so. */
 sealed interface TopupResult {
@@ -383,7 +383,7 @@ class AdminRepository(private val api: SupabaseApi) {
     suspend fun bankWithdrawals(status: String?): List<BankAdminItem> =
         api.rpc("admin_withdrawal_list", buildJsonObject { put("p_status", status); put("p_limit", 200) }).arr().mapNotNull { it.obj() }.map {
             BankAdminItem(it.str("id") ?: "", it.str("reference"), it.str("full_name"), it.str("yor_id"), it.num("amount"), it.str("holder"), it.str("bank_name"),
-                it.str("account_number"), it.str("iban"), it.str("status") ?: "PENDING", it.time("created_at"))
+                it.str("account_number"), it.str("iban"), it.str("status") ?: "PENDING", it.time("created_at"), it.str("bank_code"), it.str("phone")?.let(Names::phone), it.str("admin_note"), it.str("paid_ref"))
         }
     suspend fun bankDecide(id: String, approve: Boolean, note: String?) { api.rpc("admin_withdrawal_decide", buildJsonObject { put("p_id", id); put("p_approve", approve); put("p_note", note) }) }
     suspend fun bankMarkPaid(id: String, bankRef: String) { api.rpc("admin_withdrawal_mark_paid", buildJsonObject { put("p_id", id); put("p_bank_ref", bankRef.trim()) }) }

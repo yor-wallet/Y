@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Amvora line icon: play (24 dp grid, 1.8 stroke, round caps). It never mirrors: a film runs the same way in every language -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M7.2,4.7v14.6a0.9,0.9 0,0 0,1.36 0.77l11.9,-7.3a0.9,0.9 0,0 0,0 -1.54l-11.9,-7.3A0.9,0.9 0,0 0,7.2 4.7Z" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

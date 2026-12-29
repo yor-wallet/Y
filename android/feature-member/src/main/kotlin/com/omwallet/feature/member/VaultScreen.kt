@@ -50,7 +50,7 @@ import com.omwallet.core.ui.Tabs
 import com.omwallet.core.ui.Tile
 import com.omwallet.core.ui.Tiles
 import com.omwallet.core.ui.dateTime
-import com.omwallet.core.ui.errorText
+import com.omwallet.core.ui.loadError
 import com.omwallet.core.ui.ltr
 import com.omwallet.core.ui.omViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -139,7 +139,7 @@ fun VaultScreen(onBack: () -> Unit) {
 
     OmPage(stringResource(R.string.vault_t), onBack, tag = "vault") {
         when {
-            v == null && s.failed != null -> item { ErrorState(errorText(s.failed), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } }
+            v == null && s.failed != null -> item { ErrorState(loadError(s.failed), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } }
             v == null -> item { FormCard { SkeletonRows(4) } }
             else -> {
                 if (!v.enabled) item(key = "off") { SoftBand(OmIcons.Lock, stringResource(R.string.e_vault_off), Modifier.padding(horizontal = 16.dp), warn = true) }

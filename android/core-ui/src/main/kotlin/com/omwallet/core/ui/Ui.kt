@@ -74,6 +74,10 @@ import java.util.Date
     return viewModel(key = key) { create(g) }
 }
 
+/* a page that did not load moved nothing: it says so, and nothing about operations (what [errorRes] says when the answer to an operation is lost) */
+@Composable
+fun loadError(code: String?): String = stringResource(if (code == "network") R.string.e_load else errorRes(code))
+
 /* ---------- server error codes → words the person understands ---------- */
 @Composable fun errorText(code: String?): String = stringResource(errorRes(code))
 fun errorRes(code: String?): Int = when (code) {
