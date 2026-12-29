@@ -289,6 +289,22 @@ test('compte : solde total, comptes, menu ; session terminée par le serveur →
   await page.evaluate(() => { const c = window.supabase.createClient('', '', { auth: { storageKey: 'essai' } }); return c.auth.signOut({ scope: 'local' }); }); await until(page, () => location.pathname === '/exchange/login/'); assert.match(decodeURIComponent(await at(page)), /next=\/exchange\/my\/assets\//); await says(page, '#toasts', 'Your session has ended. Log in again.'); await end(s);
 });
 
+test('partager le portefeuille : on choisit, le lien est créé une fois, partagé, puis supprimé', async () => {
+  const s = await open('my/assets/?lang=fr', { signedIn: true, w: 390, h: 844, touch: true }), { page } = s;
+  await page.click('#shw'); await page.waitForSelector('#wlf'); await page.uncheck('#wlf input[name=w]', { force: true }); await page.click('#wlf [type=submit]');
+  await page.waitForSelector('#wls');
+  await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d; }; });
+  await page.click('#wls'); await until(page, () => window.__shared);
+  const d = await page.evaluate(() => window.__shared); assert.match(d.url, /\/tartaros\/#\/w\/[0-9a-f]{32}$/); assert.equal(d.title, 'Portefeuille Amvora');
+  if (process.env.SHW) await page.screenshot({ path: process.env.SHW });
+  const made = () => page.evaluate(() => window.__calls.filter(c => c.n === 'wallet_link_create').map(c => c.a));
+  assert.deepEqual(await made(), [{ p_balance: true, p_ops: true, p_withdrawals: false, p_days: 30 }]);
+  await page.click('.ov.shw [data-x][aria-label]'); await page.click('#shw'); await page.uncheck('.ov.in #wlf input[name=w]', { force: true }); await page.click('.ov.in #wlf [type=submit]');
+  await page.waitForSelector('.ov.in #wls'); assert.equal((await made()).length, 1, 'le même choix reprend le même lien');
+  await page.click('.ov.in #wld'); await until(page, () => window.__calls.some(c => c.n === 'wallet_link_revoke'));
+  assert.deepEqual(s.errors, []); await s.close();
+});
+
 /* ---------- lisibilité ---------- */
 const contrast = page => page.evaluate(() => {
   const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgba = s => { c.clearRect(0, 0, 1, 1); c.fillStyle = '#000'; c.fillStyle = s; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }, lum = p => { const f = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(p[0]) + .7152 * f(p[1]) + .0722 * f(p[2]); }, over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);

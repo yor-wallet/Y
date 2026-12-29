@@ -335,3 +335,11 @@ html[data-wait] .hlog,html[data-wait] .he>.b.pri,html[data-wait] .me-n,html[data
 .boot i:first-child{height:44px;width:72%}
 .boot i:nth-child(3){width:84%}
 .boot i:last-child{height:52px;width:180px;margin-top:8px}
+
+/* partager le portefeuille */
+.shwb{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 16px auto}
+@media (max-width:767px){.shwb{width:100%}}
+#wlf,.ov.shw .ov-c{display:grid;gap:14px}
+.wlc{display:grid;gap:12px}
+.wla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ov.shw .adr{word-break:break-all}
