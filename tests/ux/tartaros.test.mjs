@@ -570,7 +570,7 @@ test('lien de portefeuille : on choisit, on masque, un visiteur voit le solde et
   await go(page, href); await page.waitForSelector('#wallet');
   const s = await text(page);
   assert.match(s, /Solde/i); assert.match(s, /Retraits/i);
-  assert.ok(!/TXN\d/.test(s) && !s.includes(OWNER), s);
+  assert.ok(!/TXN\d/.test(s) && !s.includes(OWNER) && !s.includes(MEMBER) && s.includes('###'), s);
   assert.equal(await page.locator('#wallet .x-card h2', { hasText: 'Transactions' }).count(), 0, 'les transactions non cochées ne sont pas là');
   if (process.env.WL) { await page.waitForTimeout(2000); await page.screenshot({ path: process.env.WL + '/visiteur.png' }); }
   await go(page, '#/w/' + 'f'.repeat(32)); await h1(page, 'Ce lien ne montre rien');

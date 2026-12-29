@@ -109,7 +109,7 @@ export const MOCK = `(() => {
     wallet_link_view(a) {
       const l = JSON.parse(ss.getItem('mock-links') || '[]').find(x => x.code === a.p_code && !x.off); if (!l) return ok({ found: false });
       const p = W.accounts.find(x => x.code === W.member);
-      return ok(Object.assign({ found: true, code: W.member, now: Date.now(), expires: Date.now() + 864e5 }, l.balance ? { holdings: p.holdings } : {}, l.ops ? { ops: walletOps(false, false) } : {}, l.withdrawals ? { withdrawals: walletOps(true, false) } : {}));
+      return ok(Object.assign({ found: true, code: W.member.slice(0, 3) + '###' + W.member.slice(-3), now: Date.now(), expires: Date.now() + 864e5 }, l.balance ? { holdings: p.holdings } : {}, l.ops ? { ops: walletOps(false, false) } : {}, l.withdrawals ? { withdrawals: walletOps(true, false) } : {}));
     },
     wallet_link_mine() { return role() === 'visitor' ? err('sign_in') : ok({ links: JSON.parse(ss.getItem('mock-links') || '[]').filter(l => !l.off), ops: walletOps(true, true).concat(walletOps(false, true)) }); },
     wallet_link_create(a) { const l = JSON.parse(ss.getItem('mock-links') || '[]'), code = String(l.length + 1).padStart(32, 'a'); l.push({ id: 'L' + l.length, code, balance: a.p_balance, ops: a.p_ops, withdrawals: a.p_withdrawals, expires: Date.now() + a.p_days * 864e5 }); ss.setItem('mock-links', JSON.stringify(l)); return ok({ code }); },
