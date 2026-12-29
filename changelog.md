@@ -1,3 +1,9 @@
+# 20.1.1.91 — site complet : graphismes animés en temps réel (29/12/2026)
+
+- Demande du propriétaire : « je veux ça avec des graphismes animés en temps réel ». Sur `/exchange/`, avec les vrais cours seulement : courbe seconde par seconde et bulles des transactions à l'accueil (bouton pause), carte du marché, petites courbes de 24 heures et de 7 jours, chiffres qui défilent, onglet « Profondeur » du Spot, dernières transactions qui arrivent, valeur des avoirs sur 24 heures au tableau de bord.
+- Sans réponse du marché : un message, jamais une courbe inventée. Mouvement réduit du téléphone respecté, et arrêt quand la page n'est pas visible.
+- Essais : les contrôles existants de `tests/ux/exchange.test.mjs` ; pas encore d'essai propre aux nouveaux graphismes. Aucune migration.
+
 # 20.1.1.90 — le site complet d'Amvora, organisé comme les grandes plateformes (29/12/2026)
 
 - Demande du propriétaire : « me faire le site exactement comme Binance mais avec les couleurs et logo de Amvora, tout un site complet ». Nouveau site à part : **https://y.amvora.workers.dev/exchange/**. La disposition et le fonctionnement seulement : ni nom, ni logo, ni texte, ni photo, ni icône, ni police de l'autre site.

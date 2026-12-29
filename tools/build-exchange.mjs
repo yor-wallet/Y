@@ -21,7 +21,7 @@ for (const [code, id] of Object.entries(BL.codes)){ const f = BL.files[id]; if (
 const consts = 'const SB_URL=' + JSON.stringify(pick('SUPABASE_URL')) + ',SB_KEY=' + JSON.stringify(pick('SUPABASE_ANON_KEY')) + ',BANKS=' + JSON.stringify(BANKS) + ',BANKS_DARK=' + JSON.stringify(DARK) + ';';
 
 /* JS */
-const files = ['core', 'pages', 'trade', 'session', 'account', 'wallet', 'safety'].map(f => 'exchange/src/' + f + '.js');
+const files = ['core', 'live', 'pages', 'trade', 'session', 'account', 'wallet', 'safety'].map(f => 'exchange/src/' + f + '.js');
 const src = '(()=>{\n' + [read('js/crypto/qr-encoder.js'), read('js/crypto/pro-chart.js'), consts, ...files.map(read)].join('\n;\n') + '\n})();';
 const js = esbuild.transformSync(src, { loader: 'js', minify: true, target: 'es2020', legalComments: 'none', charset: 'utf8' }).code;
 fs.writeFileSync(path.join(OUT, 'app.js'), js);
