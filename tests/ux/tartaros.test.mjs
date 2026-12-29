@@ -40,6 +40,16 @@ const PRIVATE = /DEM-|TXN\d|\d\s?\$/;                                           
 const queue = [];
 const test = (name, fn) => { if (!ONLY || name.includes(ONLY)) queue.push([name, fn]); };
 
+test('tableau de bord des visites : le propriétaire seul, chiffres, appareils et dernières visites', async () => {
+  const { page, ctx, logs } = await open({ signed: true, hash: '#/visits' });
+  await page.waitForSelector('.x-tiles'); const t = await page.innerText('#view');
+  assert.match(t, /Tableau de bord des visites/); assert.match(t, /10\.0\.0\.1/); assert.match(t, /iPhone/); assert.match(t, /Android/);
+  assert.equal(await page.locator('#visdays svg').count() > 0, true); assert.equal(await page.locator('#navVis').isVisible() || (await page.locator('#navVis').evaluate(a => a.style.display)) === '', true);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/visites.png', fullPage: true });
+  assert.deepEqual(logs, []); await ctx.close();
+  const v = await open({ hash: '#/visits' }); assert.equal(await v.page.locator('.x-tiles').count(), 0); assert.equal(await v.page.locator('#navVis').evaluate(a => a.style.display), 'none'); await v.ctx.close();
+});
+
 test('visiteur, accueil : la même page que les autres, des lignes vides à la place des vraies ; rien de privé, connexion gardée dans l’onglet', async () => {
   const { page, ctx, logs } = await open();
   const s = await text(page);

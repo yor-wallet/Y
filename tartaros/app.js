@@ -315,6 +315,26 @@ function closedHome(st) {
 
 /* ---------- écrans ---------- */
 const VIEWS = {
+  /* tableau de bord des visites : le propriétaire seul (le serveur refuse tout autre compte) ; relu toutes les 30 s */
+  async visits(seq) {
+    const st = await status(); if (gone(seq)) return;
+    if (st.role !== 'owner') { view.innerHTML = gate(); return; }
+    const draw = async quiet => {
+      const list = (await rpc('visit_list', { p_limit: 500 }, quiet)) || []; if (gone(seq)) return;
+      const now = Date.now(), day = list.filter(x => now - Date.parse(x.last_at) < 864e5), live = list.filter(x => now - Date.parse(x.last_at) < 3e5);
+      const people = l => new Set(l.map(x => x.ip)).size;
+      const top = key => { const m = new Map(); list.forEach(x => { const k = key(x); m.set(k, (m.get(k) || 0) + 1); }); return [...m].map(([name, v]) => ({ name: esc(name), v, icon: '' })).sort((a, b) => b.v - a.v).slice(0, 8); };
+      const bars = key => list.length ? D.rank(top(key), x => int(x.v)) : empty(t('vis.none'));
+      const days = [...Array(14)].map((_, i) => { const d = new Date(now - (13 - i) * 864e5), k = d.toDateString(), v = people(list.filter(x => new Date(x.last_at).toDateString() === k)); return { v, short: String(d.getDate()), name: dayLong(d) }; });
+      view.innerHTML = page(heading(t('vis.h')) + tiles([tile(t('vis.now'), int(people(live))), tile(t('vis.today'), int(people(day))), tile(t('vis.all'), int(people(list))), tile(t('vis.hits'), int(list.reduce((n, x) => n + x.hits, 0)))])
+        + plot('visdays', t('vis.byday'))
+        + grid([card(t('vis.dev'), bars(x => device(x.ua || ''))), card(t('vis.site'), bars(x => x.site + ' ' + x.path))])
+        + card(t('vis.last'), list.length ? table('plain', ['d.date', 'vis.site', 'vis.dev', 'vis.ip', 'vis.who'].map(k => esc(t(k))), list.slice(0, 200).map(x => '<tr role="row">' + td('', timeTag(Date.parse(x.last_at)), t('d.date')) + td('', ltr(esc(x.site + ' ' + x.path)), t('vis.site')) + td('', ltr(esc(device(x.ua || ''))), t('vis.dev')) + td('', ltr(esc(x.ip)), t('vis.ip')) + td('', ltr(esc(x.email || '—')), t('vis.who')) + '</tr>')) : empty(t('vis.none')), { flush: list.length > 0 }));
+      setPlot('visdays', 'cols', { whole: true, fmt: int, axis: int, gap: 30, label: t('vis.byday'), data: days }, () => twin([t('d.date'), t('vis.today')], days.map(d => [d.name, int(d.v)])));
+    };
+    await draw(false);
+    if (!gone(seq)) S.timer = setInterval(() => draw(true).catch(() => {}), 30000);
+  },
   async home(seq) {
     /* au premier affichage, le titre et la recherche paraissent sans attendre le serveur ; si la liste était ouverte à la dernière visite, tout est demandé en même temps (les chiffres restent ceux du serveur, à l'instant) */
     if ($('.x-hero > .x-wait', view)) view.innerHTML = hero(t('home.h')) + '<div class="x-wrap x-wait"></div>';
@@ -489,8 +509,7 @@ const VIEWS = {
     if (!data || !data.session || st.needs_code) { view.innerHTML = gate(t('signin')); return; }
     const owner = st.role === 'owner', sw = (id, on) => `<div class="x-switch"><div><h3 id="${id}h">${t(id + '.h')}</h3><p>${t(id + '.p')}</p></div><button type="button" role="switch" aria-checked="${!!on}" aria-labelledby="${id}h" data-act="switch" data-v="${id}"></button></div><div id="${id}sure"></div>`;
     view.innerHTML = page(heading(t('mine')) + grid([card(t(owner ? 'acc.owner' : 'acc.member'), `<div class="x-me">${D.mark(st.code)}<div><a href="${accHref(st.code)}">${ltr(esc(st.code))}</a><span class="x-soft">${ltr(esc(data.session.user && data.session.user.email || ''))}</span></div></div><div class="x-actions"><a class="x-btn2" href="${accHref(st.code)}">${t('nav.myaccount')}</a><button type="button" class="x-btn2" data-act="signout">${t('acc.out')}</button></div>`),
-      owner ? card(t('check.h'), `<p class="x-text">${t('check.p')}</p><div class="x-actions"><button type="button" class="x-btn" data-act="check">${t('check.go')}</button></div><p id="checked" class="x-result" role="status"></p>`) : '']) + (owner ? card(t('acc.see'), `<p class="x-text">${t('acc.see.p')}</p>` + sw('pub', st.public_feed) + sw('amt', st.public_amounts)) : '') + '<div id="wallet-links"></div><div id="visits"></div>');
-    if (owner) visitsCard().then(h => { if (!gone(seq) && $('#visits')) $('#visits').innerHTML = h; });
+      owner ? card(t('check.h'), `<p class="x-text">${t('check.p')}</p><div class="x-actions"><button type="button" class="x-btn" data-act="check">${t('check.go')}</button></div><p id="checked" class="x-result" role="status"></p>`) : '']) + (owner ? card(t('acc.see'), `<p class="x-text">${t('acc.see.p')}</p>` + sw('pub', st.public_feed) + sw('amt', st.public_amounts)) : '') + '<div id="wallet-links"></div>' + (owner ? card(t('vis.h'), `<div class="x-actions"><a class="x-btn" href="#/visits">${t('vis.open')}</a></div>`) : ''));
     const mine = await walletManage(); if (gone(seq)) return; $('#wallet-links').innerHTML = mine; fillPrices();
   }
 };
@@ -498,12 +517,6 @@ const VIEWS = {
 /* journal des visites : le propriétaire seul (le serveur refuse tout autre compte) */
 const device = ua => (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /okhttp/.test(ua) ? 'Android (app)' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : /bot|crawl|spider|preview/i.test(ua) ? 'Robot' : '?')
   + (/SamsungBrowser/.test(ua) ? ' · Samsung' : /Edg/.test(ua) ? ' · Edge' : /Firefox|FxiOS/.test(ua) ? ' · Firefox' : /CriOS|Chrome/.test(ua) ? ' · Chrome' : /Ddg/.test(ua) ? ' · DuckDuckGo' : /Safari/.test(ua) ? ' · Safari' : '');
-async function visitsCard() {
-  let list; try { list = await rpc('visit_list', { p_limit: 200 }, true); } catch (e) { return card(t('vis.h'), empty(t('vis.err'))); }
-  if (!list || !list.length) return card(t('vis.h'), empty(t('vis.none')));
-  return card(t('vis.h'), table('plain', ['d.date', 'vis.site', 'vis.dev', 'vis.ip', 'vis.who'].map(k => esc(t(k))), list.map(x => '<tr role="row">' + td('', timeTag(x.last_at), t('d.date')) + td('', ltr(esc(x.site + ' ' + x.path)), t('vis.site')) + td('', ltr(esc(device(x.ua || ''))), t('vis.dev')) + td('', ltr(esc(x.ip)), t('vis.ip')) + td('', ltr(esc(x.email || '—')), t('vis.who')) + '</tr>')));
-}
-
 /* ---------- lien vérifiable d'un portefeuille : ce que la personne a ouvert, rien d'autre (ni nom, ni adresse, ni référence) ---------- */
 const walletUrl = code => location.origin + '/w/' + code;
 function walletRows(list, mine) {
@@ -778,7 +791,7 @@ document.addEventListener('submit', async e => {
 });
 
 /* ---------- habillage ---------- */
-function navRole() { const a = $('#nav [data-page=accounts]'), m = S.st && S.st.role === 'member'; a.textContent = t(m ? 'nav.myaccount' : 'nav.accounts'); a.href = m ? accHref(S.st.code) : '#/accounts'; $('#accountText').textContent = t(S.uid ? 'mine' : 'signin'); }
+function navRole() { const a = $('#nav [data-page=accounts]'), m = S.st && S.st.role === 'member'; a.textContent = t(m ? 'nav.myaccount' : 'nav.accounts'); a.href = m ? accHref(S.st.code) : '#/accounts'; $('#accountText').textContent = t(S.uid ? 'mine' : 'signin'); $('#navVis').style.display = S.st && S.st.role === 'owner' ? '' : 'none'; }
 function topFacts() {                                                                             /* la barre fine dit ce que le registre a de plus récent, seulement si le serveur l'a donné */
   $$('.x-topfind input').forEach(i => { i.placeholder = hint(); });
   const st = S.st || {}, a = (to, n) => `<a href="${to}">${int(n)}</a>`;
