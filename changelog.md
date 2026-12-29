@@ -835,6 +835,10 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.93 — 29/12/2026
+
+- Confidentialité et sécurité mises en avant : vidéo (fr/en/ar) sur la vitrine et l’accueil du site ; publicités de paiement des factures retirées.
+
 ## 20.1.1.92 — 29/12/2026
 
 - Journal des visites (Amvora et Tartaros) : adresse IP, appareil, page, heure ; lu par le propriétaire seul dans Tartaros → Mon accès (`site_visits`, migration `20261230_site_visits`).

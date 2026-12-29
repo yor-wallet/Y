@@ -23,8 +23,8 @@
     'title':'Amvora — Portefeuille crypto simple et sûr','skip':'Aller au contenu',
     'nav.services':'Services','nav.markets':'Marchés','nav.install':'Installer','nav.help':'Aide','nav.faq':'Questions','nav.support':'Assistance',
     'cta.login':'Se connecter','cta.signup':'Créer un compte','cta.install':'Installer l’application','cta.discover':'Découvrir les services',
-    'hero.eyebrow':'Votre compte en quelques minutes','hero.title':'Votre wallet crypto, <em>simple et sûr.</em>',
-    'hero.lead':'Déposez, échangez et suivez vos cryptos au même endroit. Chaque opération est vérifiée avant d’être créditée.','hero.skip':'Passer l’intro','live.now':'En direct','live.stale':'Dernier cours','mb':'Mo',
+    'hero.eyebrow':'Votre compte en quelques minutes','hero.title':'Un portefeuille privé, <em>sécurisé.</em>','pv.title':'Votre confidentialité d’abord','pv.lead':'Votre nom reste caché aux autres membres, un lien de portefeuille partagé ne montre aucune identité, et vos pièces restent dans un dossier privé.',
+    'hero.lead':'Discrétion et sécurité pour vos cryptos : votre nom reste caché, chaque opération est vérifiée.','hero.skip':'Passer l’intro','live.now':'En direct','live.stale':'Dernier cours','mb':'Mo',
     'menu':'Menu','lang':'Langue','facts':'Amvora en bref','screens':'Écrans','device':'Appareil',
     'fx.1.t':'Arabe, français, anglais','fx.1.p':'L’application et ses e-mails dans votre langue',
     'fx.2.t':'Cours en direct, 24 h/24','fx.2.p':'Données publiques des marchés, en temps réel',
@@ -79,7 +79,7 @@
     'q10':'Comment contacter le support ?','a10':'Par e-mail à yordigitalefinance@gmail.com, ou depuis l’écran Aide de l’application.',
     'su.title':'Une question ? Écrivez-nous.','su.p':'Le support répond par e-mail. Les guides répondent aux questions les plus courantes.','su.btn':'Écrire au support',
     'fn.title':'Prêt à commencer ?','fn.p':'Créez votre compte en quelques minutes.',
-    'ftr.p':'Factures, mobile money et cryptos, en arabe, français et anglais.','ftr.contact':'Nous contacter','ftr.privacy':'Confidentialité','ftr.terms':'Conditions','ftr.explorer':'Explorateur Tartaros',
+    'ftr.p':'Confidentialité et sécurité, en arabe, français et anglais.','ftr.contact':'Nous contacter','ftr.privacy':'Confidentialité','ftr.terms':'Conditions','ftr.explorer':'Explorateur Tartaros',
     'ftr.risk':'Les cryptomonnaies sont des actifs volatils : leur valeur peut baisser. N’investissez que ce que vous pouvez vous permettre de perdre. Cours affichés : API publique de Binance.',
     'alt.hero':'Une femme sourit en regardant son téléphone près d’une fenêtre, à Mascate','alt.shot':'L’application Amvora sur un téléphone',
     'alt.bills':'Un homme sert le café dans un majlis, son téléphone à la main','alt.home':'Un homme au téléphone dans une rue de Mascate',
@@ -90,8 +90,8 @@
     'title':'Amvora — محفظة عملات رقمية بسيطة وآمنة','skip':'انتقل إلى المحتوى',
     'nav.services':'الخدمات','nav.markets':'الأسواق','nav.install':'التثبيت','nav.help':'المساعدة','nav.faq':'الأسئلة','nav.support':'الدعم',
     'cta.login':'تسجيل الدخول','cta.signup':'إنشاء حساب','cta.install':'ثبّت التطبيق','cta.discover':'استكشاف الخدمات',
-    'hero.eyebrow':'حسابك جاهز في دقائق','hero.title':'محفظتك للعملات الرقمية، <em>بسيطة وآمنة.</em>',
-    'hero.lead':'أودِع عملاتك الرقمية وبادِلها وتابِعها في مكان واحد. نتحقّق من كل عملية قبل إضافتها إلى رصيدك.','hero.skip':'تخطّي المقدّمة','live.now':'مباشر','live.stale':'آخر سعر','mb':'ميغابايت',
+    'hero.eyebrow':'حسابك جاهز في دقائق','hero.title':'محفظة خاصة، <em>مؤمَّنة.</em>','pv.title':'خصوصيتك أولاً','pv.lead':'اسمك مخفي عن بقية الأعضاء، ورابط المحفظة المشترك لا يُظهر أي هوية، ووثائقك تبقى في مجلد خاص.',
+    'hero.lead':'الكتمان والأمان لعملاتك الرقمية: اسمك يبقى مخفياً، وكل عملية يتم التحقق منها.','hero.skip':'تخطّي المقدّمة','live.now':'مباشر','live.stale':'آخر سعر','mb':'ميغابايت',
     'menu':'القائمة','lang':'اللغة','facts':'Amvora باختصار','screens':'الشاشات','device':'الجهاز',
     'fx.1.t':'العربية والفرنسية والإنجليزية','fx.1.p':'التطبيق ورسائله البريدية بلغتك',
     'fx.2.t':'أسعار مباشرة على مدار الساعة','fx.2.p':'بيانات الأسواق العامة لحظة بلحظة',
@@ -146,7 +146,7 @@
     'q10':'كيف أتواصل مع الدعم؟','a10':'عبر البريد الإلكتروني yordigitalefinance@gmail.com أو من شاشة المساعدة في التطبيق.',
     'su.title':'لديك سؤال؟ راسلنا.','su.p':'يردّ الدعم عبر البريد الإلكتروني. وتجيب الأدلّة عن الأسئلة الأكثر شيوعاً.','su.btn':'راسل الدعم',
     'fn.title':'جاهز للبدء؟','fn.p':'أنشئ حسابك في دقائق.',
-    'ftr.p':'الفواتير والمحافظ المتنقلة والعملات الرقمية، بالعربية والفرنسية والإنجليزية.','ftr.contact':'تواصل معنا','ftr.privacy':'الخصوصية','ftr.terms':'الشروط','ftr.explorer':'مستكشف Tartaros',
+    'ftr.p':'الخصوصية والأمان، بالعربية والفرنسية والإنجليزية.','ftr.contact':'تواصل معنا','ftr.privacy':'الخصوصية','ftr.terms':'الشروط','ftr.explorer':'مستكشف Tartaros',
     'ftr.risk':'العملات الرقمية أصول متقلبة: قد تنخفض قيمتها. لا تستثمر إلا ما يمكنك تحمّل خسارته. الأسعار المعروضة: واجهة Binance العامة.',
     'alt.hero':'امرأة تبتسم وهي تنظر إلى هاتفها بجانب نافذة في مسقط','alt.shot':'تطبيق Amvora على هاتف',
     'alt.bills':'رجل يصبّ القهوة في مجلس وهاتفه في يده','alt.home':'رجل يتحدث في الهاتف في أحد شوارع مسقط',
@@ -329,3 +329,6 @@
   const yr = $('#yr'); if (yr) yr.textContent = String(new Date().getFullYear());
   apply();
 })();
+
+/* la vidéo « confidentialité » suit la langue de la page */
+(() => { const v = document.getElementById('pv-v'); if (!v) return; const set = () => { const l = (document.documentElement.lang || 'en').slice(0, 2), k = /^(fr|ar)$/.test(l) ? l : 'en', src = '/welcome/video/privacy-' + k + '.mp4'; if (v.getAttribute('src') !== src){ v.poster = '/welcome/video/privacy-' + k + '.jpg'; v.src = src; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {}); } }; if (matchMedia('(prefers-reduced-motion: reduce)').matches){ v.autoplay = false; v.pause(); } new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); set(); })();

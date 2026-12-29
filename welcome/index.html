@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Amvora — Simple and safe crypto wallet</title>
-<meta name="description" content="Amvora: pay Ooredoo, Omantel and Awasr bills, send to Orange Money or Wave, and follow your crypto live, in Arabic, English and French. On Android, iPhone and computer.">
+<meta name="description" content="Amvora: a private, secured crypto wallet in Arabic, English and French. On Android, iPhone and computer.">
 <meta name="theme-color" content="#F4F3FB">
 <meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://y.amvora.workers.dev/welcome">
@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="Amvora">
 <meta property="og:url" content="https://y.amvora.workers.dev/welcome">
 <meta property="og:title" content="Amvora — Simple and safe crypto wallet">
-<meta property="og:description" content="Bills, mobile money and crypto in one app, in Arabic, English and French.">
+<meta property="og:description" content="A private, secured wallet, in Arabic, English and French.">
 <meta property="og:image" content="https://y.amvora.workers.dev/assets/share/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -68,8 +68,8 @@
     <div class="wrap hx-in">
       <div class="hx-copy">
         <p class="hx-eyebrow"><span class="hx-dot" aria-hidden="true"></span><span data-i="hero.eyebrow">Your account in minutes</span></p>
-        <h1 id="hx-t" data-i="hero.title" data-html>Your crypto wallet, <em>simple and safe.</em></h1>
-        <p class="lead" data-i="hero.lead">Deposit, swap and track your crypto in one place. Every operation is checked before it is credited.</p>
+        <h1 id="hx-t" data-i="hero.title" data-html>A private wallet, <em>secured.</em></h1>
+        <p class="lead" data-i="hero.lead">Discretion and security for your crypto: your name stays hidden, every operation is checked.</p>
         <div class="ctas hx-ctas">
           <a class="btn btn-primary" href="/#/signup" data-i="cta.signup">Create account</a>
           <a class="btn btn-ghost" href="/#/login" data-i="cta.login">Sign in</a>
@@ -94,6 +94,15 @@
     </div>
   </section>
 
+  <!-- CONFIDENTIALITÉ — demande du propriétaire : le site met la discrétion et la sécurité en avant -->
+  <section class="pv" id="privacy" aria-labelledby="pv-t">
+    <div class="wrap">
+      <h2 id="pv-t" data-i="pv.title">Your privacy comes first</h2>
+      <p class="lead" data-i="pv.lead">Your name stays hidden from other members, a shared wallet link shows no identity, and your documents stay in a private folder.</p>
+      <video class="pv-v" id="pv-v" autoplay muted loop playsinline controls preload="metadata" poster="/welcome/video/privacy-en.jpg" src="/welcome/video/privacy-en.mp4"></video>
+    </div>
+  </section>
+
   <!-- FACTS — only what is true today -->
   <section class="facts" aria-label="Amvora" data-aria="facts">
     <div class="wrap"><ul class="facts-in">
@@ -112,13 +121,6 @@
         <p class="lead" data-i="sv.lead">Every service below exists in the app today.</p>
       </div>
       <div class="stories" role="list">
-        <article class="story" role="listitem" id="st-bills">
-          <figure class="story-ph"><img src="/welcome/img/p-bills-480.webp" srcset="/welcome/img/p-bills-480.webp 480w, /welcome/img/p-bills-928.webp 928w" sizes="(min-width:1024px) 280px, (min-width:641px) 45vw, 80vw" width="928" height="1152" alt="" data-alt="alt.bills" loading="lazy" decoding="async"></figure>
-          <h3 data-i="st.bills.t">Pay your bills</h3>
-          <p data-i="st.bills.p">Ooredoo, Omantel and Awasr, straight from your balance in rials. You follow each payment until it is confirmed.</p>
-          <div class="st-logos" aria-hidden="true"><span><img src="/assets/logos/om-ooredoo.svg" alt="" loading="lazy"></span><span><img src="/assets/logos/om-omantel.svg" alt="" loading="lazy"></span><span><img src="/assets/logos/om-awasr.png" alt="" loading="lazy"></span></div>
-          <a class="st-a" href="/welcome/aide/#bills" data-i="st.bills.a">How to pay a bill</a>
-        </article>
         <article class="story" role="listitem" id="st-mm">
           <figure class="story-ph"><img src="/welcome/img/p-home-480.webp" srcset="/welcome/img/p-home-480.webp 480w, /welcome/img/p-home-928.webp 928w" sizes="(min-width:1024px) 280px, (min-width:641px) 45vw, 80vw" width="928" height="1152" alt="" data-alt="alt.home" loading="lazy" decoding="async"></figure>
           <h3 data-i="st.mm.t">Send to mobile money</h3>
@@ -133,15 +135,6 @@
           <div class="st-logos round" aria-hidden="true"><span><img src="/assets/crypto/kit/dark/BTC.svg" alt="" loading="lazy"></span><span><img src="/assets/crypto/kit/dark/ETH.svg" alt="" loading="lazy"></span><span><img src="/assets/crypto/kit/dark/USDT.svg" alt="" loading="lazy"></span></div>
           <a class="st-a" href="/welcome/aide/#deposit" data-i="st.cr.a">How to deposit and swap</a>
         </article>
-      </div>
-
-      <div class="svc-pay" id="svc-pay">
-        <div class="pay-head">
-          <h3 data-i="sv.pay.t">All payment services</h3>
-          <p data-i="sv.pay.p">Choose the service, enter the number and the amount, then check the summary. The request shows “In progress”, then “Confirmed” or “Declined”; the amount is set aside meanwhile and comes back if it is declined.</p>
-        </div>
-        <ul class="pay-grid"><li><a class="pay-btn" href="/#/signup" data-pay="OOREDOO"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/om-ooredoo.svg" alt="" loading="lazy" decoding="async"></span><b>Ooredoo</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="OMANTEL"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/om-omantel.svg" alt="" loading="lazy" decoding="async"></span><b>Omantel</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="AWASR"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/om-awasr.png" alt="" loading="lazy" decoding="async"></span><b>Awasr</b><small data-i="sv.pay.bill">Bill</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="ORANGE_MONEY"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/wiki/ci-orange.png" alt="" loading="lazy" decoding="async"></span><b>Orange Money</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="WAVE"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/ci-wave.png" alt="" loading="lazy" decoding="async"></span><b>Wave</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="OPAY"><span class="pay-logo pm pm-opay" aria-hidden="true"><img src="/assets/logos/svc/opay.svg" alt="" loading="lazy" decoding="async"></span><b>OPay</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="PALMPAY"><span class="pay-logo pm pm-palmpay" aria-hidden="true"><img src="/assets/logos/svc/palmpay.svg" alt="" loading="lazy" decoding="async"></span><b>PalmPay</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="PAGA"><span class="pay-logo pm pm-paga" aria-hidden="true"><img src="/assets/logos/svc/paga.svg" alt="" loading="lazy" decoding="async"></span><b>Paga</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MONIEPOINT"><span class="pay-logo pm pm-moniepoint" aria-hidden="true"><img src="/assets/logos/svc/moniepoint.svg" alt="" loading="lazy" decoding="async"></span><b>Moniepoint</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="KUDA"><span class="pay-logo pm pm-kuda" aria-hidden="true"><img src="/assets/logos/svc/kuda.svg" alt="" loading="lazy" decoding="async"></span><b>Kuda</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MTN_MOMO"><span class="pay-logo pm pm-mtn-momo" aria-hidden="true"><img src="/assets/logos/svc/mtn-momo.svg" alt="" loading="lazy" decoding="async"></span><b>MTN MoMo</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="AIRTEL_MONEY"><span class="pay-logo" aria-hidden="true"><img src="/assets/logos/ng-airtel.svg" alt="" loading="lazy" decoding="async"></span><b>Airtel Money</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="ZELLE"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/us-zelle.png" alt="" loading="lazy" decoding="async"></span><b>Zelle</b><small data-i="sv.pay.mm">Mobile money</small></a></li><li><a class="pay-btn" href="/#/signup" data-pay="MONEYGRAM"><span class="pay-logo sq" aria-hidden="true"><img src="/assets/logos/mg-moneygram.png" alt="" loading="lazy" decoding="async"></span><b>MoneyGram</b><small data-i="sv.pay.mm">Mobile money</small></a></li></ul>
-        <p class="pay-k" data-i="sv.pay.k">Names and logos belong to their owners and only name the service.</p>
       </div>
     </div>
   </section>
@@ -268,7 +261,6 @@
         <li><a href="/welcome/aide/#start"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"/></svg></span><b data-i="gd.1.t">Get started</b><small data-i="gd.1.p">Create your account and protect it.</small></a></li>
         <li><a href="/welcome/aide/#install"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><b data-i="gd.2.t">Install the app</b><small data-i="gd.2.p">Android, iPhone or computer.</small></a></li>
         <li><a href="/welcome/aide/#deposit"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z"/></svg></span><b data-i="gd.3.t">Deposit crypto</b><small data-i="gd.3.p">Your address, its QR code and the right network.</small></a></li>
-        <li><a href="/welcome/aide/#bills"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span><b data-i="gd.4.t">Pay a bill</b><small data-i="gd.4.p">Ooredoo, Omantel and Awasr.</small></a></li>
         <li><a href="/welcome/aide/#swap"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><b data-i="gd.5.t">Swap</b><small data-i="gd.5.p">A price fixed for 30 seconds.</small></a></li>
         <li><a href="/welcome/aide/#security"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><b data-i="gd.6.t">Security</b><small data-i="gd.6.p">Your 6-digit code and two-step verification.</small></a></li>
       </ul>
@@ -317,7 +309,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div><span class="vt-brand vt-foot" role="img" aria-label="Amvora"><span class="amv-sym" aria-hidden="true" style="width:31px;height:40px"><i class="amv-sym-p amv-sym-body"></i><i class="amv-sym-p amv-sym-wl"></i><i class="amv-sym-p amv-sym-wr"></i></span><span class="vt-name" aria-hidden="true">AMVORA</span></span>
-      <p data-i="ftr.p">Bills, mobile money and crypto, in Arabic, English and French.</p></div>
+      <p data-i="ftr.p">Privacy and security, in Arabic, English and French.</p></div>
     <nav class="foot-links" aria-label="Amvora">
       <a href="/#/login" data-i="cta.login">Sign in</a>
       <a href="/#/signup" data-i="cta.signup">Create account</a>
