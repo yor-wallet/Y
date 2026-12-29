@@ -52,6 +52,12 @@ object Catalog {
         return n.explorerTx.replace("{h}", h)
     }
 
+    /* the networks a crypto can leave on (same order as the site) and the public page of an address on each */
+    private val addressPages = linkedMapOf("bitcoin" to "https://mempool.space/address/", "litecoin" to "https://litecoinspace.org/address/", "ethereum" to "https://etherscan.io/address/", "bsc" to "https://bscscan.com/address/",
+        "polygon" to "https://polygonscan.com/address/", "tron" to "https://tronscan.org/#/address/", "solana" to "https://solscan.io/account/", "xrp" to "https://xrpscan.com/account/")
+    val outNetworks: List<Network> = addressPages.keys.mapNotNull(::network)
+    fun addressUrl(network: String?, address: String?): String? = addressPages[network?.lowercase()]?.takeIf { address != null && Regex("^[0-9A-Za-z]{20,100}$").matches(address) }?.plus(address)
+
     /* Official peg: 1 OMR = 2.6008 USD (Central Bank of Oman). A fixed rate, shown as such — not a market quote. */
     const val OMR_PER_USD = 1 / 2.6008
 }
@@ -77,8 +83,12 @@ object Fmt {
         if (v == null || v.isNaN()) return "—"
         val a = Catalog.asset(sym)
         val dp = minOf(a?.dp ?: 6, if (v >= 1000) 2 else if (v >= 1) 4 else 8)
-        return df(0, dp).format(BigDecimal(v).setScale(dp, RoundingMode.DOWN)) + " " + sym.uppercase()
+        return df(0, dp).format(BigDecimal.valueOf(v).setScale(dp, RoundingMode.DOWN)) + " " + sym.uppercase()
     }
+
+    /* an exact figure (a vault, a key): written whole, never rounded, so that « Max » is what one sees */
+    fun exact(v: BigDecimal): String = df(0, 18).format(v)
+    fun exact(v: BigDecimal, sym: String): String = exact(v) + " " + sym.uppercase()
 
     /* the quantity alone (its crypto is written beside it) */
     fun num(v: Double?, sym: String): String = qty(v, sym).removeSuffix(" " + sym.uppercase())

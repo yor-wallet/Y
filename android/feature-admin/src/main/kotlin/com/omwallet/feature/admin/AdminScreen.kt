@@ -139,8 +139,8 @@ fun AdminScreen(onBack: () -> Unit) {
     val vm = omViewModel { AdminViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(0) }
-    val ctx = LocalContext.current
-    s.toast?.let { val msg = stringResource(it); androidx.compose.runtime.LaunchedEffect(it) { android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show(); vm.toastShown() } }
+    val notices = com.omwallet.core.ui.LocalNotices.current
+    s.toast?.let { val msg = stringResource(it); androidx.compose.runtime.LaunchedEffect(it) { notices.say(msg); vm.toastShown() } }
     var confirmTx by remember { mutableStateOf<AdminTx?>(null) }
     var reasonFor by remember { mutableStateOf<Pair<String, (String) -> Unit>?>(null) }
     var hashFor by remember { mutableStateOf<CryptoWithdrawal?>(null) }

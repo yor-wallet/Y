@@ -41,7 +41,6 @@ class SpotChartTest : ScreenTestBase() {
         compose.onNodeWithTag("spot_chart").performTouchInput { down(Offset(width * x, height * y)); advanceEventTime(60); up(); if (twice) { advanceEventTime(100); down(Offset(width * x, height * y)); advanceEventTime(60); up() } }
         compose.mainClock.advanceTimeBy(400); idle(50)
     }
-    private fun there(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     @Test fun it_reads_the_last_candle_then_the_one_that_is_touched() {
         open(); val last = NOW / hour

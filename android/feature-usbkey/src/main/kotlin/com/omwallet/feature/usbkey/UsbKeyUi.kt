@@ -90,7 +90,7 @@ val LocalKeyStorage = staticCompositionLocalOf<KeyStorage?> { null }
 }?.let { stringResource(it) }
 
 /* a key's figures are shown whole, never rounded: « Max » is exactly what one sees */
-internal fun qty(b: BigDecimal, asset: String): String = java.text.DecimalFormat("#,##0.########", java.text.DecimalFormatSymbols(java.util.Locale.US)).format(b) + " " + asset
+internal fun qty(b: BigDecimal, asset: String): String = com.omwallet.core.data.Fmt.exact(b, asset)
 
 @Composable
 internal fun Page(title: String, onBack: () -> Unit, step: Any? = null, content: LazyListScope.() -> Unit) = OmPage(title, onBack, step, "uk_page", content = content)

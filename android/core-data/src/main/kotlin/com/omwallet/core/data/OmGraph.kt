@@ -21,6 +21,9 @@ class OmGraph(
     val money = MoneyRepository(api)
     val admin = AdminRepository(api)
     val usbKeys = UsbKeysRepository(api)
+    val vault = VaultRepository(api)
+    val extWallets = ExtWalletsRepository(api)
+    val kyc = KycRepository(api)
     val security = SecurityRepository(api)
     val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear() }
 

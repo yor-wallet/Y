@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -62,6 +61,7 @@ import com.omwallet.core.security.PhoneCheck
 import com.omwallet.core.security.PhoneFacts
 import com.omwallet.core.security.Point
 import com.omwallet.core.security.PointState
+import com.omwallet.core.ui.LocalNotices
 import com.omwallet.core.ui.OmPage
 import com.omwallet.core.ui.PinChangeSheet
 import com.omwallet.core.ui.R
@@ -87,7 +87,7 @@ private val delays = listOf(0L to R.string.sec_now, 30_000L to R.string.sec_s30,
 fun SecurityScreen(lock: LockChoice, onBack: () -> Unit, onTwoSteps: () -> Unit, onPassword: () -> Unit) {
     val m = omViewModel("security") { SecurityModel(it) }
     val s by m.state.collectAsStateWithLifecycle()
-    val ctx = LocalContext.current; val g = omGraph(); val given = LocalPhoneFacts.current
+    val ctx = LocalContext.current; val g = omGraph(); val given = LocalPhoneFacts.current; val notices = LocalNotices.current; val noLock = stringResource(R.string.lock_none)
     fun look() = PhoneCheck.points((given ?: { PhoneCheck.read(ctx, g.secrets.keyPlace) })(), LocalDate.now(), AMVORA_SIGNATURES)
     var points by remember { mutableStateOf(look()) }
     var lockOn by remember { mutableStateOf(lock.on()) }; var after by remember { mutableStateOf(lock.after()) }
@@ -100,7 +100,7 @@ fun SecurityScreen(lock: LockChoice, onBack: () -> Unit, onTwoSteps: () -> Unit,
             IosSectionHeader(stringResource(R.string.sec_open))
             IosGroup {
                 IosRow(stringResource(R.string.lock_row), Modifier.testTag("sec_lock"), icon = OmIcons.Finger, checked = lockOn, onCheckedChange = { v ->
-                    if (v && !lock.possible()) Toast.makeText(ctx, ctx.getString(R.string.lock_none), Toast.LENGTH_LONG).show() else { lock.set(v); lockOn = v }
+                    if (v && !lock.possible()) notices.say(noLock, bad = true) else { lock.set(v); lockOn = v }
                 })
                 if (lockOn) IosRow(stringResource(R.string.sec_after), Modifier.testTag("sec_after"), icon = OmIcons.Activity, divider = true, chevron = true,
                     value = stringResource(delays.firstOrNull { it.first == after }?.second ?: R.string.sec_s30)) { sheet = "after" }

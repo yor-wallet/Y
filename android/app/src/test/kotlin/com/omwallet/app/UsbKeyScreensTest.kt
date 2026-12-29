@@ -67,7 +67,6 @@ open class UsbKeyScreensTest : ScreenTestBase() {
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("more_list")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("more_list").performScrollToNode(hasTestTag("more_usb")); compose.onNodeWithTag("more_usb").performClick()
     }
-    protected fun waitTag(t: String) = compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag(t), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     protected fun tap(tag: String) { waitTag(tag); runCatching { compose.onNodeWithTag("uk_page").performScrollToNode(hasTestTag(tag)) }; compose.onNodeWithTag(tag).performClick(); compose.waitForIdle() }
     protected fun put(tag: String, text: String) { waitTag(tag); runCatching { compose.onNodeWithTag("uk_page").performScrollToNode(hasTestTag(tag)) }; compose.onNode(hasTestTag(tag) and hasSetTextAction()).performTextInput(text); compose.waitForIdle() }
     protected fun slide() { waitTag("uk_slide"); compose.onNodeWithTag("uk_slide").performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }

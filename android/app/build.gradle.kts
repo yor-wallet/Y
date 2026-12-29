@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":feature-admin"))
     implementation(project(":feature-usbkey"))
     implementation(project(":feature-security"))
+    implementation(project(":feature-member"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.splashscreen)

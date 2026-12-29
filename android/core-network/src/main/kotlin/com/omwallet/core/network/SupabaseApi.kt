@@ -223,6 +223,12 @@ class SupabaseApi(
         }
     }
 
+    /* ---------- private files (storage): a new file in the person's own folder, never over another one ---------- */
+    suspend fun upload(bucket: String, path: String, bytes: ByteArray, type: String) = withContext(Dispatchers.IO) {
+        ensureFresh()
+        execute(authed("/storage/v1/object/$bucket/$path").header("x-upsert", "false").post(bytes.toRequestBody(type.toMediaType())).build()).use { if (!it.isSuccessful) throw parseError(it.code, it.text()) }
+    }
+
     /* ---------- tables (row-level security: each user reads only their own rows) ---------- */
     suspend fun select(table: String, query: String): JsonArray = withContext(Dispatchers.IO) {
         ensureFresh()

@@ -55,7 +55,6 @@ open class SecurityScreensTest : ScreenTestBase() {
     private var facts = healthy
     @Before fun cleanPhone() { ctx.getSharedPreferences("om_app", Context.MODE_PRIVATE).edit().clear().commit(); AppPrefs.markNotifyAsked(ctx); LockState.reset() }
 
-    private fun waitTag(t: String) = try { compose.waitUntil(15_000) { compose.onAllNodes(hasTestTag(t), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() } } catch (e: Throwable) { throw AssertionError("[$t] never came. On screen: " + texts(), e) }
     private fun tap(t: String) { waitTag(t); runCatching { compose.onNodeWithTag("sec_page").performScrollToNode(hasTestTag(t)) }; compose.onNodeWithTag(t).performClick(); compose.waitForIdle() }
     private fun put(t: String, v: String) { waitTag(t); runCatching { compose.onNodeWithTag("sec_page").performScrollToNode(hasTestTag(t)) }; compose.onNode(hasTestTag(t) and hasSetTextAction()).performSemanticsAction(SemanticsActions.SetText) { it(AnnotatedString(v)) }; compose.waitForIdle() }
     private fun pin(code: String) { compose.waitForIdle(); code.forEach { click(it.toString()) }; compose.waitForIdle() }

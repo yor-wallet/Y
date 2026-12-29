@@ -24,7 +24,6 @@ data class KeyMoved(val transactionId: String?, val reference: String?, val asse
 /* [sure]: the server clearly said no, nothing moved. Otherwise the outcome is unknown. */
 class KeyRefused(val code: String, val sure: Boolean) : Exception(code)
 
-private fun JsonObject.dec(k: String): BigDecimal = str(k)?.toBigDecimalOrNull() ?: BigDecimal.ZERO
 private fun balancesOf(o: JsonObject) = o["balances"].arr().mapNotNull { it.obj() }.map { KeyBalance(it.str("asset") ?: "", it.dec("amount")) }.filter { it.amount.signum() > 0 }
 private fun opsOf(o: JsonObject) = o["ops"].arr().mapNotNull { it.obj() }.map { KeyOp(it.str("op") ?: "", it.str("asset") ?: "", it.dec("amount"), it.str("reference"), it.time("created_at")) }
 

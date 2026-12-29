@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +65,7 @@ import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
 import com.omwallet.core.design.OmSecondaryButton
+import com.omwallet.core.design.OmSpinner
 import com.omwallet.core.design.SlidingSegments
 import com.omwallet.core.design.pressable
 import com.omwallet.core.network.Ohlc
@@ -129,7 +129,7 @@ private fun ChartBody(s: SpotState, prefs: ChartPrefs, vm: SpotViewModel, chart:
         if (s.candles.isEmpty()) {
             if (s.noChart) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.ch_none), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary); OmSecondaryButton(stringResource(R.string.retry)) { vm.retry() }
-            } else CircularProgressIndicator(Modifier.size(26.dp), color = OmColors.Blue600, strokeWidth = 2.5.dp, trackColor = OmColors.Edge2)
+            } else OmSpinner()
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

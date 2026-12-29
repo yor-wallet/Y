@@ -71,6 +71,10 @@ class RulesTest {
         assertEquals("$64,000.50", Fmt.money(64000.5))
         assertEquals("1.000 OMR", Fmt.money(2.6008, DisplayCurrency.OMR))
         assertEquals("0.5 BTC", Fmt.qty(0.5, "BTC"))
+        /* a decimal that a computer keeps a hair below itself is still written as it is */
+        assertEquals("0.29 BTC", Fmt.qty(0.29, "BTC")); assertEquals("0.07 ETH", Fmt.qty(0.07, "ETH")); assertEquals("1,005.55 USDT", Fmt.qty(1005.55, "USDT"))
+        /* an exact figure is written whole, without the zeros the server keeps */
+        assertEquals("1,234.00000001 BTC", Fmt.exact(java.math.BigDecimal("1234.00000001"), "BTC")); assertEquals("40 USDT", Fmt.exact(java.math.BigDecimal("40.00000000"), "USDT")); assertEquals("0 USDT", Fmt.exact(java.math.BigDecimal("0E-8"), "USDT"))
         assertEquals("••••••", Fmt.masked("$1.00", true))
     }
 

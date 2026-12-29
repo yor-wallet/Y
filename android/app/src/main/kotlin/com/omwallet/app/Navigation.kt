@@ -73,6 +73,9 @@ import com.omwallet.core.design.backdrop
 import com.omwallet.core.design.glass
 import com.omwallet.core.design.pressable
 import com.omwallet.core.design.rememberOmHaptics
+import com.omwallet.core.ui.LocalNotices
+import com.omwallet.core.ui.NoticeHost
+import com.omwallet.core.ui.Notices
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.omGraph
 import com.omwallet.feature.admin.AdminScreen
@@ -83,6 +86,11 @@ import com.omwallet.feature.dashboard.HomeScreen
 import com.omwallet.feature.deposit.DepositScreen
 import com.omwallet.feature.history.ActivityScreen
 import com.omwallet.feature.markets.MarketsScreen
+import com.omwallet.feature.member.IdentityScreen
+import com.omwallet.feature.member.VaultScreen
+import com.omwallet.feature.member.WalletNewScreen
+import com.omwallet.feature.member.WalletProofScreen
+import com.omwallet.feature.member.WalletsScreen
 import com.omwallet.feature.send.SendScreen
 import com.omwallet.feature.security.LockChoice
 import com.omwallet.feature.security.PasswordScreen
@@ -93,6 +101,7 @@ import com.omwallet.feature.usbkey.UsbKeysScreen
 import com.omwallet.feature.usbkey.UsbLoadScreen
 import com.omwallet.feature.usbkey.UsbNewScreen
 import com.omwallet.feature.usbkey.UsbUseScreen
+import com.omwallet.feature.withdraw.Destination
 import kotlinx.coroutines.launch
 import com.omwallet.feature.withdraw.WithdrawScreen
 
@@ -120,14 +129,22 @@ internal fun tabDirection(from: String?, to: String?): Int {
     return if (a < 0 || b < 0 || a == b) 0 else if (b > a) 1 else -1
 }
 
-/* a page that is opened ON TOP of the tab it came from (asset, deposit, withdrawal, send, USB key, security, admin): it slides in from the end and the page below recedes */
+/* a page that is opened ON TOP of the tab it came from (asset, deposit, withdrawal, send, vault, external wallets, USB key, security, admin): it slides in from the end and the page below recedes */
 internal fun isDetail(route: String?): Boolean =
-    route != null && (route.startsWith("asset/") || route.startsWith("deposit") || route.startsWith("withdraw") || route.startsWith("send") || route.startsWith("usb") || route.startsWith("security") || route == "admin")
+    route != null && (route.startsWith("asset/") || route.substringBefore('?').substringBefore('/') in DETAILS)
+private val DETAILS = setOf("deposit", "withdraw", "send", "vault", "wallets", "usb", "identity", "security", "admin")
 
 @Composable
 fun OmRoot() {
     val g = omGraph()
     val auth by g.auth.state.collectAsStateWithLifecycle()
+    /* the short message after an action belongs to the whole app: it stays while the page that said it closes */
+    val notices = androidx.compose.runtime.remember { Notices() }
+    androidx.compose.runtime.CompositionLocalProvider(LocalNotices provides notices) { Box(Modifier.fillMaxSize()) { Pages(g, auth); NoticeHost() } }
+}
+
+@Composable
+private fun Pages(g: com.omwallet.core.data.OmGraph, auth: AuthState) {
     SkyBackground(Modifier.fillMaxSize()) {
         when (val a = auth) {
             AuthState.Loading -> Box(Modifier.fillMaxSize())
@@ -163,6 +180,8 @@ private fun NavHostController.tab(route: String) = navigate(route) {
 /* a tap on the bar: back to the tab's own page when it is under the current one (Activity over « More »), otherwise to the tab. « More » always opens on its list,
    never on the page that was left open above it. */
 private fun NavHostController.openTab(t: Tab) { if (!popBackStack(t.route, inclusive = false)) tab(t.route) }
+
+private fun optional(vararg names: String) = names.map { navArgument(it) { type = NavType.StringType; nullable = true; defaultValue = null } }
 
 /* every destination paints its own opaque background (15.6.0): a page that slides over another one hides it instead of showing it through */
 private fun NavGraphBuilder.page(route: String, arguments: List<NamedNavArgument> = emptyList(), content: @Composable (NavBackStackEntry) -> Unit) =
@@ -224,14 +243,14 @@ fun MainNav(isAdmin: Boolean) {
                     account = { nav.tab(Tab.More.route) }, swap = { nav.tab(Tab.Swap.route) }, usb = if (isAdmin) ({ nav.navigate("usb") }) else null,
                 ), pad)
             }
-            page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, contentPadding = pad) }
+            page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, onVault = { nav.navigate("vault") }, onWallets = { nav.navigate("wallets") }, contentPadding = pad) }
             page(Tab.Markets.route) { MarketsScreen(onAsset = { nav.navigate("asset/$it") }, contentPadding = pad, onSpot = { nav.navigate(SPOT) }, onReceive = { nav.navigate("deposit") }, onSwap = { nav.tab(Tab.Swap.route) }) }
             page(SPOT) { com.omwallet.feature.markets.SpotScreen(pad) }
             page(Tab.Swap.route) { com.omwallet.feature.markets.SwapScreen(pad) }
             page(ACTIVITY) { ActivityScreen(pad) }
             page(Tab.More.route) {
                 AccountScreen(isAdmin, MoreActions(deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, send = { nav.navigate("send") },
-                    activity = { nav.navigate(ACTIVITY) }, spot = { nav.navigate(SPOT) }, usb = { nav.navigate("usb") }, security = { nav.navigate("security") }, admin = { nav.navigate("admin") }), contentPadding = pad)
+                    activity = { nav.navigate(ACTIVITY) }, spot = { nav.navigate(SPOT) }, vault = { nav.navigate("vault") }, wallets = { nav.navigate("wallets") }, usb = { nav.navigate("usb") }, identity = { nav.navigate("identity") }, security = { nav.navigate("security") }, admin = { nav.navigate("admin") }), contentPadding = pad)
             }
             page("asset/{sym}", listOf(navArgument("sym") { type = NavType.StringType })) { e ->
                 val sym = e.arguments?.getString("sym").orEmpty()
@@ -240,9 +259,19 @@ fun MainNav(isAdmin: Boolean) {
             page("deposit?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
                 DepositScreen(e.arguments?.getString("asset"), onBack = { nav.popBackStack() })
             }
-            page("withdraw?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
-                WithdrawScreen(e.arguments?.getString("asset"), onBack = { nav.popBackStack() })
+            page("withdraw?asset={asset}&network={network}&address={address}&memo={memo}", optional("asset", "network", "address", "memo")) { e ->
+                val a = e.arguments; val network = a?.getString("network"); val address = a?.getString("address")
+                WithdrawScreen(a?.getString("asset"), if (network != null && address != null) Destination(network, address, a.getString("memo")) else null,
+                    onRegister = { n, to -> nav.navigate("wallets/new?network=$n&address=$to") }, onIdentity = { nav.navigate("identity") }, onBack = { nav.popBackStack() })
             }
+            page("identity") { IdentityScreen(onBack = { nav.popBackStack() }) }
+            page("vault") { VaultScreen(onBack = { nav.popBackStack() }) }
+            page("wallets") {
+                WalletsScreen(onBack = { nav.popBackStack() }, onAdd = { nav.navigate("wallets/new") }, onProve = { nav.navigate("wallets/prove/$it") },
+                    onSend = { asset, w -> nav.navigate("withdraw?asset=$asset&network=${w.network}&address=${w.address}" + (w.memo?.let { "&memo=$it" } ?: "")) })
+            }
+            page("wallets/new?network={network}&address={address}", optional("network", "address")) { e -> WalletNewScreen(e.arguments?.getString("network"), e.arguments?.getString("address"), onBack = { nav.popBackStack() }) }
+            page("wallets/prove/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> WalletProofScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }) }
             page("send?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
                 SendScreen(e.arguments?.getString("asset"), onBack = { nav.popBackStack() }, onActivity = { nav.popBackStack(); nav.tab(ACTIVITY) })
             }

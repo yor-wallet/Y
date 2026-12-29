@@ -56,7 +56,7 @@ class MoreMenuTest : ScreenTestBase() {
         AppPrefs.setTheme(ctx, "auto")
         try {
             open()
-            compose.onNodeWithTag("more_list").performScrollToNode(hasTestTag("more_theme")); compose.onNodeWithTag("more_theme").performClick()
+            tapOn("more_list", "more_theme")
             waitText("Sombre"); shot("21_theme"); click("Sombre"); idle(900)
             assertEquals("dark", ctx.getSharedPreferences("om_app", 0).getString("theme", null))
             assertTrue("the palette really changed", OmColors.IsDark); shot("22_more_dark")

@@ -92,6 +92,16 @@ fun errorRes(code: String?): Int = when (code) {
     "kyc_required" -> R.string.e_kyc_required
     "too_many_open" -> R.string.e_too_many_open
     "invalid_address" -> R.string.e_invalid_address
+    "internal_address_not_allowed" -> R.string.e_internal_address
+    "invalid_memo" -> R.string.e_memo
+    "recipient_not_member" -> R.string.e_not_member
+    "wallet_waiting" -> R.string.e_wallet_waiting
+    "over_limit" -> R.string.e_over_limit
+    "wallet_exists" -> R.string.e_wallet_exists
+    "wallet_limit" -> R.string.e_wallet_limit
+    "invalid_label" -> R.string.xw_e_name
+    "proof_invalid" -> R.string.e_proof_invalid
+    "proof_expired" -> R.string.e_proof_expired
     "forbidden" -> R.string.e_forbidden
     "invalid_state", "already_processed" -> R.string.e_invalid_state
     "invalid_hash", "invalid_tx_hash" -> R.string.e_invalid_hash

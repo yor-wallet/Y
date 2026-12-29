@@ -2,12 +2,17 @@ package com.omwallet.feature.withdraw
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.omwallet.core.data.AddressVerdict
 import com.omwallet.core.data.AuthState
 import com.omwallet.core.data.BankOverview
 import com.omwallet.core.data.CodeRule
 import com.omwallet.core.data.CryptoOverview
+import com.omwallet.core.data.ExtWallet
 import com.omwallet.core.data.OmGraph
+import com.omwallet.core.data.Validation
 import com.omwallet.core.network.ApiException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,12 +30,18 @@ data class Outcome(val ok: Boolean, val reference: String?, val error: String?, 
 data class WithdrawUiState(
     val loading: Boolean = true, val loadError: String? = null, val bank: BankOverview? = null, val crypto: CryptoOverview? = null,
     val review: Review? = null, val submitting: Boolean = false, val outcome: Outcome? = null, val busyId: String? = null,
+    val wallets: List<ExtWallet> = emptyList(), val who: Who? = null, val checking: Boolean = false,
 )
+/* whose wallet the address [address] of [network] is, as the server said it */
+data class Who(val network: String, val address: String, val verdict: AddressVerdict)
+
+/* where a crypto goes, when one comes from a saved wallet */
+data class Destination(val network: String, val address: String, val memo: String?)
 
 class WithdrawViewModel(private val g: OmGraph) : ViewModel() {
     private val _s = MutableStateFlow(WithdrawUiState())
     val state: StateFlow<WithdrawUiState> = _s.asStateFlow()
-    init { load() }
+    init { load(); loadWallets() }
 
     /* 20.1.1.68 — a normal person's bank withdrawal is validated within 24 to 48 hours (nothing for the administrator) */
     val normalPerson get() = (g.auth.state.value as? AuthState.SignedIn)?.isAdmin != true
@@ -42,6 +53,23 @@ class WithdrawViewModel(private val g: OmGraph) : ViewModel() {
             _s.update { it.copy(loading = false, bank = b, crypto = c) }
         } catch (e: ApiException) { _s.update { it.copy(loading = false, loadError = e.code) } }
     }
+    /* back from another page: the identity may be verified, a wallet may have been saved */
+    fun back() { load(); loadWallets() }
+    fun loadWallets() = viewModelScope.launch { runCatching { g.extWallets.list() }.getOrNull()?.let { l -> _s.update { it.copy(wallets = l) } } }
+
+    /* the wallets saved outside Amvora, and the question asked to the server about the address being typed (once the typing pauses). No answer: nothing is said, the
+       server judges the request itself. */
+    private var asking: Job? = null
+    private suspend fun ask(network: String, address: String): AddressVerdict? {
+        /* only a favourable answer is kept: the others can change at any moment (a member joins, a wallet is saved, its time comes) */
+        _s.value.who?.takeIf { it.network == network && it.address == address && it.verdict.passes }?.let { return it.verdict }
+        val v = try { g.extWallets.check(network, address) } catch (e: ApiException) { null } ?: return null
+        _s.update { it.copy(who = Who(network, address, v)) }; return v
+    }
+    fun look(network: String?, address: String) { asking?.cancel(); if (network != null && Validation.addressOk(network, address)) asking = viewModelScope.launch { delay(350); ask(network, address) } }
+    /* a wallet the rules do not let receive yet stops here, before the code is asked */
+    fun reviewCrypto(r: Review) { if (_s.value.checking) return; asking?.cancel(); _s.update { it.copy(checking = true) }
+        viewModelScope.launch { val v = ask(r.network, r.address); _s.update { it.copy(checking = false) }; if (v == null || v.passes) review(r) } }
 
     /* One idempotency key per reviewed operation, reused if the person retries after an uncertain network failure. */
     fun review(r: Review) { _s.update { it.copy(review = r, outcome = null) } }

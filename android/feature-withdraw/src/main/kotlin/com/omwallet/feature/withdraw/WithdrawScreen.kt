@@ -3,6 +3,8 @@ package com.omwallet.feature.withdraw
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -11,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,7 +28,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omwallet.core.data.AddressVerdict
 import com.omwallet.core.data.BankOverview
 import com.omwallet.core.data.Catalog
 import com.omwallet.core.data.CryptoOverview
@@ -38,8 +43,10 @@ import com.omwallet.core.design.BankLogo
 import com.omwallet.core.design.EmptyState
 import com.omwallet.core.design.ErrorState
 import com.omwallet.core.design.FieldError
+import com.omwallet.core.design.IconLabel
 import com.omwallet.core.design.NetworkLogo
 import com.omwallet.core.design.OmColors
+import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
 import com.omwallet.core.design.OmPrimaryButton
 import com.omwallet.core.design.OmSecondaryButton
@@ -57,9 +64,11 @@ import com.omwallet.core.ui.Lines
 import com.omwallet.core.ui.OmPage
 import com.omwallet.core.ui.OmTextField
 import com.omwallet.core.ui.PasteAction
+import com.omwallet.core.ui.Pick
 import com.omwallet.core.ui.PinSheet
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.SelectField
+import com.omwallet.core.ui.SoftAction
 import com.omwallet.core.ui.SoftBand
 import com.omwallet.core.ui.Tabs
 import com.omwallet.core.ui.Tile
@@ -77,11 +86,13 @@ import java.util.Locale
 /* Withdrawals (16.0.0, the site's page): to a bank account in rials, or a crypto to an address outside Amvora. One card per question, the total before the button,
    the person's requests with their real state underneath. */
 @Composable
-fun WithdrawScreen(initialAsset: String?, onBack: () -> Unit) {
+fun WithdrawScreen(initialAsset: String?, to: Destination? = null, onRegister: (network: String, address: String) -> Unit = { _, _ -> }, onIdentity: () -> Unit = {}, onBack: () -> Unit) {
     val vm = omViewModel { WithdrawViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(if (initialAsset != null) 1 else 0) }
     var pin by remember { mutableStateOf(false) }
+    var away by rememberSaveable { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) { if (away) { away = false; vm.back() }; onPauseOrDispose { away = true } }
 
     OmPage(stringResource(R.string.withdraw_title), onBack, tag = "withdraw") {
         item { Tabs(listOf(stringResource(R.string.wd_tab_bank), stringResource(R.string.wd_tab_crypto)), tab) { tab = it } }
@@ -100,7 +111,7 @@ fun WithdrawScreen(initialAsset: String?, onBack: () -> Unit) {
                 }
             }
             else -> s.crypto?.let { c ->
-                item(key = "crypto") { CryptoForm(c, initialAsset, vm) }
+                item(key = "crypto") { CryptoForm(c, s, initialAsset, to, vm, onRegister, onIdentity) }
                 item(key = "mine") { Mine(c.items.isEmpty()) }
                 items(c.items, key = { "c-" + it.id }) { w ->
                     val st = Status.cryptoWithdrawal(w.status); val ctx = LocalContext.current; val url = Catalog.explorerUrl(w.network, w.txHash)
@@ -201,16 +212,21 @@ private fun BankForm(b: BankOverview, vm: WithdrawViewModel) {
 }
 
 /* ---------------- crypto to an address outside Amvora ---------------- */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CryptoForm(c: CryptoOverview, initialAsset: String?, vm: WithdrawViewModel) {
-    if (!c.enabled || c.kycRequired) { SoftBand(OmIcons.Warn, stringResource(if (!c.enabled) R.string.wd_disabled else R.string.wd_kyc), Modifier.padding(horizontal = 16.dp), warn = true); return }
+private fun CryptoForm(c: CryptoOverview, s: WithdrawUiState, initialAsset: String?, to: Destination?, vm: WithdrawViewModel, onRegister: (String, String) -> Unit, onIdentity: () -> Unit) {
+    if (!c.enabled || c.kycRequired) {
+        SoftBand(OmIcons.Warn, stringResource(if (!c.enabled) R.string.wd_disabled else R.string.wd_kyc), Modifier.padding(horizontal = 16.dp), warn = true)
+        if (c.enabled) OmPrimaryButton(stringResource(R.string.id_open), Modifier.padding(horizontal = 16.dp).testTag("wd_identity"), icon = OmIcons.IdCard, onClick = onIdentity)
+        return
+    }
     val assets = remember(c) { c.networks.map { it.asset }.distinct().filter { Catalog.asset(it) != null }.sortedByDescending { (c.balances[it] ?: 0.0) > 0 } }
     if (assets.isEmpty()) { FormCard { EmptyState(stringResource(R.string.wd_none_t), stringResource(R.string.wd_none_b), Modifier.fillMaxWidth()) }; return }
     var asset by rememberSaveable { mutableStateOf(initialAsset?.takeIf { it in assets } ?: assets.first()) }
     val nets = c.networks.filter { it.asset == asset }
-    var network by rememberSaveable(asset) { mutableStateOf(nets.singleOrNull()?.network) }
-    var address by rememberSaveable { mutableStateOf("") }
-    var memo by rememberSaveable { mutableStateOf("") }
+    var network by rememberSaveable(asset) { mutableStateOf(nets.singleOrNull()?.network ?: to?.network?.takeIf { t -> nets.any { it.network == t } }) }
+    var address by rememberSaveable { mutableStateOf(to?.address.orEmpty()) }
+    var memo by rememberSaveable { mutableStateOf(to?.memo.orEmpty()) }
     var amount by rememberSaveable { mutableStateOf("") }
     var tried by rememberSaveable { mutableStateOf(false) }
     var toBinance by rememberSaveable { mutableStateOf(false) }
@@ -220,6 +236,7 @@ private fun CryptoForm(c: CryptoOverview, initialAsset: String?, vm: WithdrawVie
     val aErr = Validation.checkAmount(amount, dp, avail, fee)
     val n = Catalog.network(network)
     val addrOk = network?.let { Validation.addressOk(it, address) } == true
+    LaunchedEffect(network, address) { vm.look(network, address) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FormCard(stringResource(R.string.f_choose_crypto)) { Tiles(assets.map { x -> Tile(x, x, ltr(Fmt.num(c.balances[x] ?: 0.0, x))) { AssetLogo(x, 38.dp) } }, asset) { if (it != asset) { asset = it; amount = "" } } }
         if (nets.size > 1) FormCard(stringResource(R.string.f_choose_net)) {
@@ -230,6 +247,11 @@ private fun CryptoForm(c: CryptoOverview, initialAsset: String?, vm: WithdrawVie
             Tabs(listOf(stringResource(R.string.wd_dest_ext), stringResource(R.string.wd_dest_bn)), if (toBinance) 1 else 0, inset = 0.dp) { toBinance = it == 1 }
             OmTextField(address, { address = it.trim() }, stringResource(R.string.wd_address), "wd_address", hint = stringResource(R.string.f_paste_addr), ltr = true,
                 error = if ((tried || address.length > 6) && !addrOk && network != null) stringResource(R.string.e_address, n?.name ?: "") else null, trailing = { PasteAction { address = it } })
+            val saved = s.wallets.filter { it.network == network && it.ready() }
+            if (saved.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                saved.forEach { w -> Pick(w.label, Modifier.testTag("pick_" + w.id), on = w.address == address, lead = { OmIcon(OmIcons.Wallet, null, tint = OmColors.Blue600, size = 18.dp) }) { address = w.address; memo = w.memo.orEmpty() } }
+            }
+            if (addrOk) s.who?.takeIf { it.network == network && it.address == address }?.let { w -> Whose(w.verdict) { onRegister(w.network, w.address) } }
             if (n?.memo == true) OmTextField(memo, { memo = it.filter(Char::isDigit).take(10) }, stringResource(R.string.wd_memo), "wd_memo", keyboard = KeyboardType.Number, ltr = true)
         }
         FormCard {
@@ -238,13 +260,24 @@ private fun CryptoForm(c: CryptoOverview, initialAsset: String?, vm: WithdrawVie
             if (network != null) { val v = Validation.parseAmount(amount, dp)?.toDouble() ?: 0.0
                 Lines(listOf(Line(stringResource(R.string.f_net_fee), ltr(Fmt.qty(fee, asset))), Line(stringResource(R.string.f_received), ltr(Fmt.qty(v, asset))), Line(stringResource(R.string.f_debited), ltr(Fmt.qty(if (v > 0) v + fee else 0.0, asset)), strong = true))) }
         }
-        OmPrimaryButton(stringResource(R.string.f_continue), Modifier.padding(horizontal = 16.dp).testTag("wd_next")) {
+        OmPrimaryButton(stringResource(R.string.f_continue), Modifier.padding(horizontal = 16.dp).testTag("wd_next"), loading = s.checking) {
             tried = true
             val v = Validation.parseAmount(amount, dp); val net = network
             if (net != null && addrOk && aErr == null && v != null)
-                vm.review(Review(false, vm.newKey(), v, Fmt.qty(v.toDouble(), asset), listOf(R.string.wd_network to (n?.name ?: net), R.string.wd_address to address) + (if (toBinance) listOf(R.string.wd_dest to "Binance") else emptyList()) +
+                vm.reviewCrypto(Review(false, vm.newKey(), v, Fmt.qty(v.toDouble(), asset), listOf(R.string.wd_network to (n?.name ?: net), R.string.wd_address to address) + (if (toBinance) listOf(R.string.wd_dest to "Binance") else emptyList()) +
                     (if (memo.isNotBlank()) listOf(R.string.wd_memo to memo) else emptyList()) + listOf(R.string.wd_fee to Fmt.qty(fee, asset), R.string.f_debited to Fmt.qty(v.toDouble() + fee, asset)), asset = asset, network = net, address = address, memo = memo.ifBlank { null }))
         }
+    }
+}
+
+/* whose wallet the address is, as the server says it; nothing when no rule applies */
+@Composable
+private fun Whose(v: AddressVerdict, onRegister: () -> Unit) { val style = MaterialTheme.typography.bodyMedium
+    if (v.open) return
+    when (v.status) {
+        "READY" -> IconLabel(OmIcons.Check, stringResource(if (v.mine) R.string.xw_ok_mine else R.string.xw_ok_member), style, OmColors.Success)
+        "WAITING" -> IconLabel(OmIcons.Activity, stringResource(R.string.xw_waiting, dateTime(v.opensAt)), style, OmColors.Warning)
+        "UNKNOWN" -> { IconLabel(OmIcons.Warn, stringResource(R.string.xw_unk), style, OmColors.Error); SoftAction(stringResource(R.string.xw_reg), Modifier.testTag("wd_register"), onClick = onRegister) }
     }
 }
 

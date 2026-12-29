@@ -80,7 +80,7 @@ import com.omwallet.core.ui.R
 import com.omwallet.core.ui.omGraph
 import kotlinx.coroutines.launch
 
-class MoreActions(val deposit: () -> Unit, val withdraw: () -> Unit, val send: () -> Unit, val activity: () -> Unit, val spot: () -> Unit, val usb: () -> Unit, val security: () -> Unit, val admin: () -> Unit)
+class MoreActions(val deposit: () -> Unit, val withdraw: () -> Unit, val send: () -> Unit, val activity: () -> Unit, val spot: () -> Unit, val vault: () -> Unit, val wallets: () -> Unit, val usb: () -> Unit, val identity: () -> Unit, val security: () -> Unit, val admin: () -> Unit)
 
 /* one of the four shortcuts at the top of « More »: a full-colour disc and its name; the disc springs under the finger */
 @Composable
@@ -156,12 +156,18 @@ fun AccountScreen(isAdmin: Boolean, actions: MoreActions, contentPadding: Paddin
             item { IosGroup { IosRow(stringResource(R.string.acc_admin), icon = OmIcons.Shield, tile = IosColors.Green, chevron = true, onClick = actions.admin) } }
         }
         item { IosSectionHeader(stringResource(R.string.acc_sec_market)) }
+        item { IosGroup { IosRow(stringResource(R.string.nav_spot), Modifier.testTag("more_spot"), icon = OmIcons.Trend, chevron = true, onClick = actions.spot) } }
+        item { IosSectionHeader(stringResource(R.string.nav_wallet)) }
         item { IosGroup {
-            IosRow(stringResource(R.string.nav_spot), Modifier.testTag("more_spot"), icon = OmIcons.Trend, chevron = true, onClick = actions.spot)
+            IosRow(stringResource(R.string.vault_t), Modifier.testTag("more_vault"), icon = OmIcons.Lock, chevron = true, onClick = actions.vault)
+            IosRow(stringResource(R.string.xw_t), Modifier.testTag("more_wallets"), icon = OmIcons.Wallet, chevron = true, divider = true, onClick = actions.wallets)
             IosRow(stringResource(R.string.uk_t), Modifier.testTag("more_usb"), icon = OmIcons.Usb, chevron = true, divider = true, onClick = actions.usb)
         } }
         item { IosSectionHeader(stringResource(R.string.sec_account)) }
-        item { IosGroup { IosRow(stringResource(R.string.sec_t), Modifier.testTag("more_security"), icon = OmIcons.Shield, chevron = true, onClick = actions.security) } }
+        item { IosGroup {
+            IosRow(stringResource(R.string.id_t), Modifier.testTag("more_identity"), icon = OmIcons.IdCard, value = stringResource(if (profile?.verified == true) R.string.id_verified else R.string.id_not_verified), chevron = true, onClick = actions.identity)
+            IosRow(stringResource(R.string.sec_t), Modifier.testTag("more_security"), icon = OmIcons.Shield, chevron = true, divider = true, onClick = actions.security)
+        } }
         item { IosSectionHeader(stringResource(R.string.acc_sec_prefs)) }
         item {
             IosGroup {

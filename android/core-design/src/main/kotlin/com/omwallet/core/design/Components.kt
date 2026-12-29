@@ -420,8 +420,12 @@ object OmIcons {
     val Bell = R.drawable.ic_om_bell; val Plus = R.drawable.ic_om_plus
     val Candles = R.drawable.ic_om_candles; val Curve = R.drawable.ic_om_curve; val Minus = R.drawable.ic_om_minus; val Expand = R.drawable.ic_om_expand; val Latest = R.drawable.ic_om_latest
     val Key = R.drawable.ic_om_key; val Usb = R.drawable.ic_om_usb; val Finger = R.drawable.ic_om_finger
-    val Delete = R.drawable.ic_om_delete; val Phone = R.drawable.ic_om_phone; val Warn = R.drawable.ic_om_warn; val Chip = R.drawable.ic_om_chip
+    val Delete = R.drawable.ic_om_delete; val Phone = R.drawable.ic_om_phone; val Camera = R.drawable.ic_om_camera; val Picture = R.drawable.ic_om_image; val IdCard = R.drawable.ic_om_idcard; val Warn = R.drawable.ic_om_warn; val Chip = R.drawable.ic_om_chip
 }
+
+/* waiting: one thin circle, the same everywhere */
+@Composable
+fun OmSpinner(size: Dp = 26.dp, modifier: Modifier = Modifier) = CircularProgressIndicator(modifier.size(size), color = OmColors.Blue600, strokeWidth = 2.5.dp, trackColor = OmColors.Edge2)
 
 @Composable
 fun OmIcon(@DrawableRes res: Int, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = OmColors.Ink, size: Dp = 22.dp) {
@@ -438,6 +442,9 @@ fun BankLogo(code: String?, name: String?, scale: Float = 1f, modifier: Modifier
         else Text(name.orEmpty().split(' ').filter { w -> w.firstOrNull()?.isLetter() == true }.take(2).joinToString("") { it.take(1).uppercase() }, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = OmColors.Blue600, maxLines = 1)
     }
 }
+
+/** The common cold wallets, with their own marks (any other name can be typed). */
+val COLD_WALLETS = linkedMapOf("Ledger" to R.drawable.ic_cold_ledger, "Trezor" to R.drawable.ic_cold_trezor, "BitBox" to R.drawable.ic_cold_bitbox, "Cypherock" to R.drawable.ic_cold_cypherock)
 
 /** The small arrow of a list that opens downwards (the same in both reading directions). */
 @Composable

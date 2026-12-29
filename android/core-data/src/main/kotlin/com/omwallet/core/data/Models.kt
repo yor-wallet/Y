@@ -13,11 +13,12 @@ internal fun JsonElement?.obj(): JsonObject? = this as? JsonObject
 internal fun JsonElement?.arr(): List<JsonElement> = (this as? JsonArray)?.toList() ?: emptyList()
 internal fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content?.takeIf { it.isNotEmpty() }
 internal fun JsonObject.num(k: String): Double = str(k)?.toDoubleOrNull() ?: 0.0
+internal fun JsonObject.dec(k: String): java.math.BigDecimal = str(k)?.toBigDecimalOrNull() ?: java.math.BigDecimal.ZERO
 internal fun JsonObject.bool(k: String): Boolean = (this[k] as? JsonPrimitive)?.booleanOrNull ?: false
 internal fun JsonObject.time(k: String): Long = str(k)?.let { runCatching { OffsetDateTime.parse(it.replace(" ", "T").let { s -> if (Regex("[+-]\\d\\d$").containsMatchIn(s)) "$s:00" else s }).toInstant().toEpochMilli() }.getOrNull() } ?: 0L
 
 /* ---------- domain ---------- */
-data class Profile(val uid: String, val yorId: String?, val email: String?, val role: String?, val firstName: String, val lastName: String, val status: String?) {
+data class Profile(val uid: String, val yorId: String?, val email: String?, val role: String?, val firstName: String, val lastName: String, val status: String?, val verified: Boolean = false) {
     val displayName get() = listOf(firstName, lastName).filter { it.isNotBlank() }.joinToString(" ").ifBlank { email ?: "Amvora" }
 }
 
@@ -59,7 +60,7 @@ data class AdminTx(val id: String, val reference: String?, val kind: String, val
 
 /* ---------- parsing ---------- */
 object Parse {
-    fun profile(o: JsonObject) = Profile(o.str("id") ?: "", o.str("yor_id"), o.str("email"), o.str("role"), o.str("first_name") ?: "", o.str("last_name") ?: "", o.str("status"))
+    fun profile(o: JsonObject) = Profile(o.str("id") ?: "", o.str("yor_id"), o.str("email"), o.str("role"), o.str("first_name") ?: "", o.str("last_name") ?: "", o.str("status"), o.str("kyc").equals("VERIFIED", true))
     fun account(o: JsonObject) = FiatAccount(o.str("currency") ?: "", o.num("balance"), o.num("available_balance"), o.num("reserved_balance"))
     fun holding(o: JsonObject) = Holding(o.str("asset") ?: "", o.str("network"), o.num("balance"), o.num("available_balance"), o.num("locked_balance"))
     fun tx(o: JsonObject): Tx {

@@ -49,6 +49,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.omwallet.core.data.Validation
@@ -104,11 +105,27 @@ fun FieldLabel(text: String, modifier: Modifier = Modifier) = Text(text, modifie
 @Composable
 fun Modifier.fieldBox(focused: Boolean, bad: Boolean = false): Modifier { val shape = RoundedCornerShape(18.dp); return clip(shape).background(OmColors.Track).border(if (focused || bad) 1.5.dp else 1.dp, if (bad) OmColors.Error else if (focused) OmColors.Blue600 else OmColors.Edge, shape) }
 
-/* a word that acts, inside or beside a field: « Max », « Paste » */
+/* a word that acts, inside or beside a field, or under a line: « Max », « Paste », « Remove » (in red) */
 @Composable
-fun SoftAction(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) = Box(
-    modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(14.dp)).background(OmColors.AccentSoft).pressable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center,
-) { Text(text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = OmColors.Blue600, maxLines = 1) }
+fun SoftAction(text: String, modifier: Modifier = Modifier, danger: Boolean = false, onClick: () -> Unit) = Box(
+    modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(14.dp)).background(if (danger) OmColors.ChipDown else OmColors.AccentSoft).pressable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center,
+) { Text(text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = if (danger) OmColors.Error else OmColors.Blue600, maxLines = 1) }
+
+/* the lines of a card, a hairline between two of them (starting under the text when [inset] is the width of the logo) */
+@Composable
+fun <T> CardRows(items: List<T>, key: (T) -> Any, inset: Dp = 0.dp, row: @Composable (T) -> Unit) = Column(Modifier.fillMaxWidth()) {
+    items.forEachIndexed { i, x -> androidx.compose.runtime.key(key(x)) {
+        if (i > 0) Box(Modifier.fillMaxWidth().padding(start = inset).height(1.dp).background(OmColors.Hairline))
+        row(x)
+    } }
+}
+
+/* a choice already known, one touch away: a pill with its mark; the chosen one has a blue edge */
+@Composable
+fun Pick(text: String, modifier: Modifier = Modifier, on: Boolean = false, lead: @Composable () -> Unit, onClick: () -> Unit) { val shape = RoundedCornerShape(14.dp)
+    Row(modifier.heightIn(min = 44.dp).clip(shape).background(if (on) OmColors.AccentSoft else OmColors.Card).border(if (on) 1.5.dp else 1.dp, if (on) OmColors.Blue600 else OmColors.Edge, shape).semantics { selected = on }.pressable(role = Role.RadioButton, onClick = onClick)
+        .padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { lead(); Text(text, style = MaterialTheme.typography.labelLarge, color = OmColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+}
 
 /* the figures of an amount are always read from left to right, and sit on the side where the line begins */
 @Composable
@@ -122,11 +139,11 @@ fun AmountField(value: String, onValue: (String) -> Unit, label: String, unit: S
         BasicTextField(value, { onValue(Validation.typed(it)) }, Modifier.fillMaxWidth().testTag(tag).onFocusChanged { focused = it.isFocused }, singleLine = true, textStyle = amountStyle(style), cursorBrush = SolidColor(OmColors.Blue600),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), decorationBox = { field ->
                 Column {
-                    FieldLabel(label)
+                    if (label.isNotEmpty()) FieldLabel(label)
                     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).fieldBox(focused, error != null).padding(start = 16.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.weight(1f)) { if (value.isEmpty()) Text("0", Modifier.fillMaxWidth(), style = amountStyle(style, OmColors.InkTertiary)); field() }
                         Text(unit, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = OmColors.InkSecondary)
-                        if (onMax != null) SoftAction(stringResource(R.string.tr_max), Modifier.testTag(tag + "_max"), onMax)
+                        if (onMax != null) SoftAction(stringResource(R.string.tr_max), Modifier.testTag(tag + "_max"), onClick = onMax)
                     }
                 }
             })
@@ -137,7 +154,7 @@ fun AmountField(value: String, onValue: (String) -> Unit, label: String, unit: S
 /* a choice made in a sheet, drawn like the other fields */
 @Composable
 fun SelectField(label: String, value: String, chosen: Boolean, tag: String, modifier: Modifier = Modifier, error: String? = null, lead: (@Composable () -> Unit)? = null, onClick: () -> Unit) = Column(modifier) {
-    FieldLabel(label)
+    if (label.isNotEmpty()) FieldLabel(label)
     Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).fieldBox(false, error != null).testTag(tag).pressable(role = Role.DropdownList, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         lead?.invoke()
         Text(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (chosen) OmColors.Ink else OmColors.InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)

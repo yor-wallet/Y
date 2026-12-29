@@ -38,6 +38,9 @@ class FakeBackend : Dispatcher() {
     @Volatile var addrCreated = false
     val usb = FakeUsb()
     val account = FakeAccount()                               /* 16.0.0: code, two steps, password, other devices */
+    val vault = FakeVault()                                   /* 16.0.0: the crypto vault and the external wallets */
+    val kyc = FakeKyc()                                       /* 16.0.0: the identity check and its private photos */
+    @Volatile var kycRequired = false
     private fun ago(minutes: Long) = Instant.now().minus(minutes, ChronoUnit.MINUTES).toString()
     private fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun err(code: Int, msg: String) = MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody("""{"code":"P0001","message":"$msg"}""")
@@ -45,10 +48,15 @@ class FakeBackend : Dispatcher() {
     @Volatile var slowPin = 0L            /* a slow network: the state of the 6-digit code arrives late */
     override fun dispatch(request: RecordedRequest): MockResponse {
         val path = request.path ?: ""
-        val body = request.body.readUtf8()
+        val bytes = request.body.readByteArray(); val body = String(bytes)
         calls += path to body
         val fn = path.substringAfter("/rest/v1/rpc/", "").substringBefore('?')
         account.answer(request.method.orEmpty(), path, fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text).setHeadersDelay(if (fn == "pin_status") slowPin else 0L, java.util.concurrent.TimeUnit.MILLISECONDS) }
+        kyc.answer(path, request.method, request.getHeader("Content-Type"), fn, bytes)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
+        vault.answer(path, fn, body)?.let { (code, text) ->
+            if (vault.loseAnswers > 0 && fn == "crypto_vault_move") { vault.loseAnswers--; return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST) }
+            return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text)
+        }
         return when {
             path.startsWith("/auth/v1/token") ->
                 if (body.contains("wrong")) MockResponse().setResponseCode(400).setBody("""{"error":"invalid_grant","error_description":"Invalid login credentials"}""")
@@ -62,9 +70,9 @@ class FakeBackend : Dispatcher() {
             }
             path.startsWith("/rest/v1/profiles") -> ok("""[{"id":"u-1","yor_id":"OM7731","email":"amina@example.com","role":"user","first_name":"Amina","last_name":"Al Balushi","status":"ACTIVE"}]""")
             path.startsWith("/rest/v1/accounts") -> ok("""[{"currency":"OMR","balance":"25.500","available_balance":"20.500","reserved_balance":"5.000"},{"currency":"XOF","balance":"120000","available_balance":"120000","reserved_balance":"0"}]""")
-            path.startsWith("/rest/v1/crypto_wallets") -> ok("""[{"asset":"BTC","network":"bitcoin","balance":"0.0123","available_balance":"0.0123","locked_balance":"0"},
-                {"asset":"USDT","network":"tron","balance":"150.25","available_balance":"137.75","locked_balance":"12.5"},
-                {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"0.4","locked_balance":"0.1"}${if (manyWallets) """,{"asset":"USDT","network":"bsc","balance":"50","available_balance":"50","locked_balance":"0"}""" else ""}]""")
+            path.startsWith("/rest/v1/crypto_wallets") -> ok("""[{"asset":"BTC","network":"bitcoin","balance":"0.0123","available_balance":"${vault.left("BTC", "bitcoin")}","locked_balance":"0"},
+                {"asset":"USDT","network":"tron","balance":"150.25","available_balance":"${vault.left("USDT", "tron")}","locked_balance":"12.5"},
+                {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"${vault.left("ETH", "ethereum")}","locked_balance":"0.1"}${if (manyWallets) """,{"asset":"USDT","network":"bsc","balance":"50","available_balance":"50","locked_balance":"0"}""" else ""}]""")
             fn == "is_admin" -> ok(admin.toString())
             fn == "my_transactions" -> ok("""[""" + (if (sentNow) """{"id":"tx-new","reference":"OMW-25B7","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"5","fee":"0","total":"5","status":"CONFIRMED","meta":{"confirm":"AUTO"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(0)}"},""" else "") + """
                 {"id":"tx-send","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"12.5","fee":"0","total":"12.5","status":"PENDING","meta":{"confirm":"ADMIN"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(12)}"},
@@ -82,7 +90,7 @@ class FakeBackend : Dispatcher() {
                 addr == "pending" -> err(400, "address_pending")
                 else -> err(400, "deposit_address_unavailable")
             }
-            fn == "crypto_withdraw_overview" -> ok("""{"enabled":true,"kyc_required":false,
+            fn == "crypto_withdraw_overview" -> ok("""{"enabled":true,"kyc_required":$kycRequired,
                 "networks":[{"asset":"USDT","network":"tron","fee":1},{"asset":"USDT","network":"ethereum","fee":4},{"asset":"BTC","network":"bitcoin","fee":0.0002},{"asset":"ETH","network":"ethereum","fee":0.002}],
                 "balances":{"USDT":137.75,"BTC":0.0123,"ETH":0.4},
                 "items":[{"id":"cw-1","reference":"OMW-22C9","asset":"ETH","network":"ethereum","address":"0x52908400098527886E0F7030069857D2E4169EE7","amount":0.1,"fee":0.002,"status":"PROCESSING","created_at":"${ago(60 * 30)}","processing_at":"${ago(60 * 29)}"}]}""")

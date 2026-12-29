@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -102,6 +103,27 @@ abstract class ScreenTestBase {
     protected fun waitCall(fn: String, times: Int = 1) =
         try { until(15_000) { backend.called(fn) == times } }
         catch (e: androidx.compose.ui.test.ComposeTimeoutException) { throw AssertionError("$fn was called ${backend.called(fn)} time(s) instead of $times. On screen: " + texts() + " · calls: " + backend.snapshot().takeLast(6).map { it.first }, e) }
+    protected fun there(tag: String) = compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    protected fun waitTag(tag: String) = try { until(20_000) { there(tag) } } catch (e: Throwable) { throw AssertionError("[$tag] never came. On screen: " + texts(), e) }
+    /* on the page [page]: the thing is brought into view, then touched or written in */
+    protected fun show(page: String, tag: String) {
+        waitTag(page); runCatching { compose.onNodeWithTag(page).performScrollToNode(hasTestTag(tag)) }; waitTag(tag)
+        /* the floating bar covers the bottom of a page: a little more scrolling, like a person */
+        repeat(4) {
+            val y = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.y; val h = compose.onNodeWithTag(page).fetchSemanticsNode().boundsInRoot.bottom
+            if (!there("tab_home") || y < h - 330f) return
+            compose.onNodeWithTag(page).performTouchInput { swipe(center, androidx.compose.ui.geometry.Offset(centerX, centerY - 330f), 400) }; idle(400)
+        }
+    }
+    protected fun tapOn(page: String, tag: String) { show(page, tag); compose.onNodeWithTag(tag).performClick(); pause() }
+    protected fun writeIn(page: String, tag: String, text: String) { show(page, tag); val n = compose.onNode(hasTestTag(tag) and hasSetTextAction()); n.performTextReplacement(text); pause() }
+    /* what a person does after a touch: a moment passes */
+    protected fun pause() { compose.waitForIdle(); idle(400) }
+    protected fun typed(tag: String) = compose.onNode(hasTestTag(tag) and hasSetTextAction()).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
+    /* the real app, « Plus », then that row */
+    protected open val phone: androidx.activity.result.ActivityResultRegistryOwner? = null       /* its camera and its photos, when a test plays them */
+    protected fun openFromMenu(row: String) {
+        compose.setContent { OmTheme(reducedMotion = true) { phone?.let { androidx.compose.runtime.CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides it) { OmRoot() } } ?: OmRoot() } }; waitTag("tab_account"); compose.onNodeWithTag("tab_account").performClick(); tapOn("more_list", row) }
     /* the 6-digit code, key by key */
     protected fun code(c: String = "123456") { waitText("Saisissez votre code"); c.forEach { d -> compose.onAllNodesWithContentDescription(d.toString()).onLast().performClick() } }
     /* what a tagged text says (a value that shrinks to fit has its text one level lower) */
@@ -428,6 +450,7 @@ open class ScreensFrTest : ScreenTestBase() {
     }
 
     @Test fun withdrawal_to_binance_is_a_plain_button_and_names_the_destination_in_the_review() {
+        backend.vault.save("tron", "TZ2nw5y4azp1wkY89kPTBqUPtRhCguWhjY", "Binance", -1)      /* the owner's rule: crypto leaves only to a saved wallet */
         inApp { WithdrawScreen("USDT") {} }
         waitText("Adresse de destination")
         click("Binance")

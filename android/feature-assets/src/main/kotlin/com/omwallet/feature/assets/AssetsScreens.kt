@@ -1,6 +1,8 @@
 package com.omwallet.feature.assets
 
 import androidx.compose.foundation.lazy.LazyRow
+import com.omwallet.core.design.IosGroup
+import com.omwallet.core.design.IosRow
 import com.omwallet.core.ui.MiniSpark
 import com.omwallet.core.design.LogoMark
 
@@ -114,7 +116,7 @@ class AssetsViewModel(g: OmGraph) : ViewModel() {
 }
 
 @Composable
-fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () -> Unit, contentPadding: PaddingValues) {
+fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () -> Unit, onVault: () -> Unit, onWallets: () -> Unit, contentPadding: PaddingValues) {
     val vm = omViewModel { AssetsViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     /* 14.7.0 — « Your wallet » and « My Assets » of the owner's reference image, with the real content: the balance of the crypto held at
@@ -205,6 +207,10 @@ fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () ->
                 }
             }
         } } } }
+        item(key = "doors") { IosGroup {
+            IosRow(stringResource(R.string.vault_t), Modifier.testTag("assets_vault"), subtitle = stringResource(R.string.vault_d), icon = OmIcons.Lock, chevron = true, onClick = onVault)
+            IosRow(stringResource(R.string.xw_t), Modifier.testTag("assets_wallets"), subtitle = stringResource(R.string.xw_d), icon = OmIcons.Wallet, chevron = true, divider = true, onClick = onWallets)
+        } }
     }
 }
 

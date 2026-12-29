@@ -75,10 +75,12 @@ class AuthRepository(private val api: SupabaseApi, private val sessions: Session
         loadProfile(); return true
     }
 
+    /* after something the server changed about the person (identity verified) */
+    suspend fun reloadProfile() = loadProfile()
     private suspend fun loadProfile() {
         api.session?.let { if (it.needsCode) { _state.value = AuthState.NeedsCode(it.email); return } }
         val uid = api.session?.userId ?: throw ApiException("unauthenticated", "no session", 401)
-        val row = api.select("profiles", "select=id,yor_id,email,role,first_name,last_name,status&id=eq.$uid").firstOrNull().obj()
+        val row = api.select("profiles", "select=id,yor_id,email,role,first_name,last_name,status,kyc&id=eq.$uid").firstOrNull().obj()
             ?: throw ApiException("profile_missing", "profile missing")
         val admin = runCatching { (api.rpc("is_admin") as? JsonPrimitive)?.content == "true" }.getOrDefault(false)
         _state.value = AuthState.SignedIn(Parse.profile(row), admin)
