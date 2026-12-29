@@ -37,7 +37,7 @@
         }
       ]
     },
-    {"source": "/tartaros(.*)", "headers": [{"key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self' 'sha256-GV2ByANLyiSBOUsK7zMBH3jjIDE1U6501SGIW407Ydw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}]},
+    {"source": "/tartaros(.*)", "headers": [{"key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self' 'sha256-JQqTguOgY7ow1MnZwjcDoOIxiw7n/eJG8ALCmAKa/v0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}]},
     {"source": "/exchange(.*)", "headers": [{"key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision wss://data-stream.binance.vision; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}]},
     {"source": "/exchange/(app\\.js|app\\.css|boot\\.js)", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=604800"}]},
     {"source": "/exchange/img/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]},

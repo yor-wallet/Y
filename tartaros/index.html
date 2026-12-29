@@ -14,9 +14,9 @@
 <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tartaros/site.css">
 <script>(function(){var d=document.documentElement,q=location.search,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},
-t=(q.match(/[?&]theme=(dark|light)/)||[])[1]||g('amvora-explorer-theme')||g('fp_theme'),l=(q.match(/[?&]lang=(fr|en|ar)/)||[])[1]||g('amvora-explorer-lang')||g('yor_device_lang');
+t=(q.match(/[?&]theme=(dark|light)/)||[])[1]||g('amvora-explorer-theme')||g('fp_theme'),l=(q.match(/[?&]lang=(fr|en|ar)/)||[])[1]||g('amvora-explorer-lang');
 if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}
-if(l!=='fr'&&l!=='en'&&l!=='ar'){var n=String(navigator.language||'').slice(0,2).toLowerCase();l=n==='ar'||n==='fr'?n:'en'}
+if(l!=='fr'&&l!=='en'&&l!=='ar')l='en';
 d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#121B2B'})();</script>
 <script src="/js/vendor/supabase-2.45.4/supabase.js" defer></script>
 <script src="/js/core/supabase-client.js" defer></script>
