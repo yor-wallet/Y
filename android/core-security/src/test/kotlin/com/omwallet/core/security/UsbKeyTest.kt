@@ -51,6 +51,9 @@ class UsbKeyTest {
         @Suppress("UNCHECKED_CAST") val t = site["texts"] as Map<String, String>
         assertEquals(site["html"], f.html(UsbKeyFile.Texts(t["lang"]!!, t["dir"]!!, t["title"]!!, t["intro"]!!, t["offline"]!!, t["pass"]!!, t["show"]!!, t["bad"]!!)))
         assertEquals(site["fileName"], f.fileName)
+        /* the Windows tool that travels in the page speaks the language of the page */
+        @Suppress("UNCHECKED_CAST") val other = site["other"] as Map<String, String>
+        for ((lang, html) in other) assertEquals(lang, html, f.html(UsbKeyFile.Texts(lang, if (lang == "ar") "rtl" else "ltr", t["title"]!!, t["intro"]!!, t["offline"]!!, t["pass"]!!, t["show"]!!, t["bad"]!!)))
     }
     @Test fun `sealing then opening gives the key back, with a new salt each time`() {
         val words = UsbKey.newWords(); val k = UsbKey.fromWords(words)

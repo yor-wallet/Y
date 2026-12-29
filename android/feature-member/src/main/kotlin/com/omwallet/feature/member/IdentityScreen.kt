@@ -1,13 +1,7 @@
 package com.omwallet.feature.member
 
-import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.graphics.BitmapFactory
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -59,8 +52,6 @@ import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
 import com.omwallet.core.design.OmPrimaryButton
-import com.omwallet.core.design.OmSecondaryButton
-import com.omwallet.core.design.OmSheet
 import com.omwallet.core.design.OmSpinner
 import com.omwallet.core.design.SkeletonRows
 import com.omwallet.core.design.pressable
@@ -95,12 +86,13 @@ class IdentityViewModel(private val g: OmGraph, ctx: Context) : ViewModel() {
     init { load() }
 
     fun load() = viewModelScope.launch { _s.update { it.copy(failed = null) }; try { read() } catch (e: ApiException) { _s.update { it.copy(failed = e.code) } } }
-    private suspend fun read() { val st = g.kyc.state(); _s.update { it.copy(state = st) } }
+    private suspend fun read() { val st = g.standing.identity(); _s.update { it.copy(state = st) } }
 
-    fun add(photo: IdPhoto, uri: Uri) {
+    /* what the camera has just written becomes that photo, or that film */
+    fun add(photo: IdPhoto) {
         _s.update { it.copy(reading = photo, problem = null) }
         viewModelScope.launch {
-            val f = withContext(Dispatchers.IO) { shelf.put(photo, uri) }
+            val f = withContext(Dispatchers.IO) { shelf.put(photo) }
             if (f != null) arrived.remove(photo)
             _s.update { it.copy(reading = null, photos = if (f == null) it.photos else it.photos + (photo to f), problem = if (f == null) "invalid_media" else null) }
         }
@@ -125,29 +117,14 @@ class IdentityViewModel(private val g: OmGraph, ctx: Context) : ViewModel() {
     override fun onCleared() { shelf.clear() }
 }
 
-/* the selfie asks for the camera on the side of the screen (every camera application reads one of these) */
-private class TakeSelfie : ActivityResultContracts.TakePicture() {
-    override fun createIntent(context: Context, input: Uri): Intent = super.createIntent(context, input).putExtra("android.intent.extras.CAMERA_FACING", 1).putExtra("android.intent.extras.LENS_FACING_FRONT", 1).putExtra("android.intent.extra.USE_FRONT_CAMERA", true)
-}
-
-/* 16.0.0 — « Identity verification », the site's page: what the server says of this person; when photos can be sent, the three of them and one button. */
+/* 16.0.0 — « Identity verification », the site's page: what the server says of this person; when it is time to send them: the document scanned on both sides, the face filmed, one button. */
 @Composable
 fun IdentityScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current; val vm = omViewModel { IdentityViewModel(it, ctx) }
     val s by vm.state.collectAsStateWithLifecycle()
-    var asking by rememberSaveable { mutableStateOf<IdPhoto?>(null) }             /* the photo being chosen: kept while the camera is in front */
-    var sheet by rememberSaveable { mutableStateOf(false) }
-    val notices = LocalNotices.current; val haptics = rememberOmHaptics(); val sent = stringResource(R.string.id_sent_toast); val noCamera = stringResource(R.string.id_no_camera)
+    var asking by rememberSaveable { mutableStateOf<IdPhoto?>(null) }             /* the camera is open for this one */
+    val notices = LocalNotices.current; val haptics = rememberOmHaptics(); val sent = stringResource(R.string.id_sent_toast)
     LaunchedEffect(s.sent) { if (s.sent) { haptics.confirm(); notices.say(sent); vm.seen() } }
-
-    fun taken(ok: Boolean) { val p = asking; if (ok && p != null) vm.add(p, Uri.fromFile(vm.shot)) }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> val p = asking; if (uri != null && p != null) vm.add(p, uri) }
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture(), ::taken)
-    val selfie = rememberLauncherForActivityResult(TakeSelfie(), ::taken)
-    fun photograph(p: IdPhoto) {
-        val to = FileProvider.getUriForFile(ctx, ctx.packageName + ".photos", vm.shot)
-        try { (if (p == IdPhoto.Selfie) selfie else camera).launch(to) } catch (_: ActivityNotFoundException) { notices.say(noCamera, bad = true); sheet = p == IdPhoto.Selfie } catch (_: SecurityException) { notices.say(noCamera, bad = true) }
-    }
 
     OmPage(stringResource(R.string.id_t), onBack, tag = "identity") {
         when (val st = s.state) {
@@ -157,10 +134,12 @@ fun IdentityScreen(onBack: () -> Unit) {
             is IdentityState.Waiting -> item { StateCard(OmIcons.Activity, stringResource(R.string.id_wait_t), stringResource(R.string.id_wait_d, dateTime(st.opensAt))) }
             is IdentityState.Open -> {
                 if (st.refused) item(key = "no") { SoftBand(OmIcons.Warn, stringResource(R.string.id_rej_t) + ". " + stringResource(R.string.id_rej_d) + (st.reason?.let { "\n" + stringResource(R.string.id_reason) + " : " + it } ?: ""), Modifier.padding(horizontal = 16.dp), warn = true) }
-                item(key = "lead") { Text(stringResource(R.string.id_lead), Modifier.padding(horizontal = 20.dp), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary) }
+                item(key = "lead") { Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.id_scan_t), style = MaterialTheme.typography.titleMedium, color = OmColors.Ink); Text(stringResource(R.string.id_scan_d), style = MaterialTheme.typography.bodyMedium, color = OmColors.InkSecondary)
+                } }
                 item(key = "photos") {
                     FormCard {
-                        CardRows(IdPhoto.entries, { it.id }) { p -> Slot(p, s.photos[p], s.reading == p, enabled = !s.busy) { asking = p; if (p == IdPhoto.Selfie) photograph(p) else sheet = true } }
+                        CardRows(IdPhoto.entries, { it.id }) { p -> Slot(p, s.photos[p], s.reading == p, enabled = !s.busy) { asking = p } }
                         FieldError(when (s.problem) { null -> null; "photos" -> stringResource(R.string.e_id_photos); "invalid_media" -> stringResource(R.string.e_id_media); "upload", "network" -> stringResource(R.string.e_id_upload); else -> stringResource(R.string.e_id_generic) })
                     }
                 }
@@ -168,31 +147,26 @@ fun IdentityScreen(onBack: () -> Unit) {
             }
         }
     }
-    asking?.takeIf { sheet }?.let { p ->
-        OmSheet(name(p), { sheet = false }) {
-            if (p != IdPhoto.Selfie) OmPrimaryButton(stringResource(R.string.id_take), Modifier.testTag("id_take"), icon = OmIcons.Camera) { sheet = false; photograph(p) }
-            OmSecondaryButton(stringResource(R.string.id_choose), Modifier.testTag("id_choose"), icon = OmIcons.Picture) { sheet = false; pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-        }
-    }
+    asking?.let { p -> Capture(name(p), face = p == IdPhoto.Selfie, vm.shot, onDone = { asking = null; vm.add(p) }) { asking = null } }
 }
 
 @Composable
 private fun name(p: IdPhoto) = stringResource(when (p) { IdPhoto.Front -> R.string.id_front; IdPhoto.Back -> R.string.id_back; IdPhoto.Selfie -> R.string.id_selfie })
 
-/* one photo: its frame (dotted while it is empty, the photo once it is there), its name, what a touch does */
+/* one of the three: its frame (dotted while it is empty, the photo once it is there), its name, what a touch does */
 @Composable
 private fun Slot(p: IdPhoto, file: File?, reading: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp); val line = OmColors.Edge
-    val view by produceState<ImageBitmap?>(null, file) { value = file?.let { f -> withContext(Dispatchers.IO) { BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap() } } }
+    val view by produceState<ImageBitmap?>(null, file) { value = file?.takeIf { p != IdPhoto.Selfie }?.let { f -> withContext(Dispatchers.IO) { BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap() } } }
     Row(Modifier.fillMaxWidth().testTag("photo_" + p.id).pressable(enabled = enabled, role = Role.Button, onClick = onClick).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.width(88.dp).height(58.dp).clip(shape).background(OmColors.Track).then(if (file != null) Modifier else Modifier.drawBehind {
+        Box(Modifier.width(88.dp).height(58.dp).clip(shape).background(OmColors.Track).then(if (file != null) (if (p == IdPhoto.Selfie) Modifier.background(OmColors.AccentSoft) else Modifier) else Modifier.drawBehind {
             val w = 1.5.dp.toPx(); drawRoundRect(line, style = Stroke(w * 2, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))), cornerRadius = CornerRadius(14.dp.toPx())) }), contentAlignment = Alignment.Center) {
             val v = view
             if (file != null && v != null) Image(v, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else OmIcon(if (p == IdPhoto.Selfie) OmIcons.User else OmIcons.IdCard, null, tint = OmColors.Blue600, size = 26.dp)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(name(p), style = MaterialTheme.typography.titleSmall, color = OmColors.Ink)
-            Text(stringResource(if (file != null) R.string.id_change else R.string.id_pick), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
+            Text(stringResource(if (p == IdPhoto.Selfie) (if (file != null) R.string.id_film_again else R.string.id_film) else if (file != null) R.string.id_scan_again else R.string.id_scan), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary)
         }
         if (reading) OmSpinner(22.dp) else if (file != null) OmIcon(OmIcons.Check, null, Modifier.testTag("photo_${p.id}_ok"), tint = OmColors.Success, size = 24.dp) else OmIcon(OmIcons.Camera, null, tint = OmColors.InkSecondary, size = 22.dp)
     }

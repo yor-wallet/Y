@@ -12,8 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,6 +59,7 @@ import com.omwallet.core.ui.Line
 import com.omwallet.core.ui.Lines
 import com.omwallet.core.ui.OmPage
 import com.omwallet.core.ui.OmTextField
+import com.omwallet.core.ui.PauseSheet
 import com.omwallet.core.ui.PersonLine
 import com.omwallet.core.ui.PinSheet
 import com.omwallet.core.ui.R
@@ -123,9 +126,10 @@ class SendViewModel(private val g: OmGraph) : ViewModel() {
     fun forgetKey() { form.update { it.copy(key = null, error = null, uncertain = false) } }
 
     fun submit(to: Recipient, asset: String, amount: BigDecimal, note: String, grant: String) {
-        val key = form.value.key ?: return
         if (form.value.submitting) return
-        form.update { it.copy(submitting = true, error = null) }
+        /* after a refusal the next try is a new send; after a lost answer it is still the same one (its key was kept) */
+        val key = form.value.key ?: g.money.newIdempotencyKey()
+        form.update { it.copy(submitting = true, error = null, key = key) }
         viewModelScope.launch {
             try {
                 val r = g.money.sendInternal(to.yorId, asset, Catalog.AMVORA, amount, note, key, grant)
@@ -162,6 +166,9 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
     val found = (f.lookup as? Lookup.Found)?.r?.takeIf { !it.self }
     val sent = f.sent
     val g = omGraph(); var sealed by remember(sent?.txId) { mutableStateOf<Long?>(null) }
+    /* the transfers are in pause: said as soon as the recipient is there, and nothing leaves */
+    val scope = rememberCoroutineScope(); var paused by remember { mutableLongStateOf(0L) }; var asking by remember { mutableStateOf(false) }
+    LaunchedEffect(found?.yorId) { if (found != null) paused = g.standing.pause() }
     LaunchedEffect(sent?.txId, s.sentStage) { if (s.sentStage == Stage.Done) sent?.txId?.let { id -> sealed = g.net.proof(id)?.block } }
 
     OmPage(stringResource(R.string.si_title), onBack, tag = "send") {
@@ -207,13 +214,17 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
             }
         }
         item {
-            OmPrimaryButton(stringResource(R.string.f_continue), Modifier.padding(horizontal = 16.dp).testTag("send_go")) {
+            OmPrimaryButton(stringResource(R.string.f_continue), Modifier.padding(horizontal = 16.dp).testTag("send_go"), loading = asking) {
                 tried = true
-                if (found != null && from != null && aErr == null && Validation.parseAmount(amount, dp) != null) { vm.prepare(); review = true }
+                if (!asking && found != null && from != null && aErr == null && Validation.parseAmount(amount, dp) != null) scope.launch {
+                    asking = true; paused = try { g.standing.pause(force = true) } finally { asking = false }
+                    if (paused == 0L) { vm.prepare(); review = true }
+                }
             }
         }
     }
 
+    if (paused > 0) PauseSheet(paused) { paused = 0 }
     if (review && found != null && from != null) {
         val v = Validation.parseAmount(amount, dp)
         if (!pin && v != null) OmSheet(stringResource(R.string.si_review), { if (!f.submitting) review = false }, dismissible = !f.submitting) { Review(sym, v.toDouble(), found, note, f, onSend = { pin = true }) { review = false } }

@@ -92,6 +92,8 @@ import com.omwallet.core.network.MarketTrade
 import com.omwallet.core.network.Ohlc
 import com.omwallet.core.network.PairEvent
 import com.omwallet.core.ui.FeedBadge
+import com.omwallet.core.ui.LocalMoneyGate
+import com.omwallet.core.ui.moneyButton
 import com.omwallet.core.ui.PinSheet
 import com.omwallet.core.design.FitText
 import androidx.compose.foundation.shape.CircleShape
@@ -296,7 +298,7 @@ private fun pctColor(v: Double?) = if (v == null) OmColors.InkSecondary else if 
 
 @Composable
 fun SpotScreen(contentPadding: PaddingValues) {
-    val g = omGraph()
+    val g = omGraph(); val gate = LocalMoneyGate.current
     val vm = omViewModel { SpotViewModel(it) }
     val tvm = omViewModel(key = "spot-trade") { TradeViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle(); val chartPrefs by vm.prefs.collectAsStateWithLifecycle()
@@ -371,9 +373,9 @@ fun SpotScreen(contentPadding: PaddingValues) {
                     val a = amount.replace(',', '.').toDoubleOrNull(); val p = s.last ?: q?.price
                     if (a != null && a > 0 && p != null) Text("≈ " + Trade.qty(if (buy) a / p else a * p) + " " + (if (buy) s.base else "USDT"), style = MaterialTheme.typography.labelMedium, color = OmColors.Ink)
                     Spacer(Modifier.height(8.dp))
-                    TradeButton(if (buy) stringResource(R.string.tr_buy_x, s.base) else stringResource(R.string.tr_sell_x, s.base), buy, busy, Modifier.testTag("spot_go")) {
+                    TradeButton(if (buy) stringResource(R.string.tr_buy_x, s.base) else stringResource(R.string.tr_sell_x, s.base), buy, busy, Modifier.testTag("spot_go").moneyButton(), gate.pass {
                         tvm.quote(legFrom, legTo, amount.replace(',', '.').toDoubleOrNull() ?: 0.0, side)
-                    }
+                    })
                     err?.let { Text(errorTextTr(it), style = MaterialTheme.typography.bodySmall, color = OmColors.Error, modifier = Modifier.padding(top = 6.dp)) }
                 }
                 GlassCard(Modifier.weight(1f), padding = 10.dp) { OrderBook(s.book, s.last, s.dir) }
@@ -396,7 +398,7 @@ fun SpotScreen(contentPadding: PaddingValues) {
 /* ---------- Swap ---------- */
 @Composable
 fun SwapScreen(contentPadding: PaddingValues) {
-    val g = omGraph()
+    val g = omGraph(); val gate = LocalMoneyGate.current
     val tvm = omViewModel(key = "swap-trade") { TradeViewModel(it) }
     val market by g.market.state.collectAsStateWithLifecycle()
     val wallet by g.wallet.state.collectAsStateWithLifecycle()
@@ -467,7 +469,7 @@ fun SwapScreen(contentPadding: PaddingValues) {
         item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 err?.let { Text(errorTextTr(it), Modifier.testTag("swap_error"), style = MaterialTheme.typography.bodyMedium, color = OmColors.Error) }
-                OmPrimaryButton(stringResource(R.string.sw_review), Modifier.testTag("swap_go"), enabled = !busy) { focus.clearFocus(); tvm.quote(f, t, typed ?: 0.0, null) }
+                OmPrimaryButton(stringResource(R.string.sw_review), Modifier.testTag("swap_go").moneyButton(), enabled = !busy, onClick = gate.pass { focus.clearFocus(); tvm.quote(f, t, typed ?: 0.0, null) })
             }
         }
     }

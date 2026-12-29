@@ -15,7 +15,9 @@ internal fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.t
 internal fun JsonObject.num(k: String): Double = str(k)?.toDoubleOrNull() ?: 0.0
 internal fun JsonObject.dec(k: String): java.math.BigDecimal = str(k)?.toBigDecimalOrNull() ?: java.math.BigDecimal.ZERO
 internal fun JsonObject.bool(k: String): Boolean = (this[k] as? JsonPrimitive)?.booleanOrNull ?: false
-internal fun JsonObject.time(k: String): Long = str(k)?.let { runCatching { OffsetDateTime.parse(it.replace(" ", "T").let { s -> if (Regex("[+-]\\d\\d$").containsMatchIn(s)) "$s:00" else s }).toInstant().toEpochMilli() }.getOrNull() } ?: 0L
+/* a moment as the database writes it, in milliseconds; 0 when it is not one */
+internal fun moment(it: String): Long = runCatching { OffsetDateTime.parse(it.replace(" ", "T").let { s -> if (Regex("[+-]\\d\\d$").containsMatchIn(s)) "$s:00" else s }).toInstant().toEpochMilli() }.getOrNull() ?: 0L
+internal fun JsonObject.time(k: String): Long = str(k)?.let(::moment) ?: 0L
 
 /* ---------- domain ---------- */
 data class Profile(val uid: String, val yorId: String?, val email: String?, val role: String?, val firstName: String, val lastName: String, val status: String?, val verified: Boolean = false) {

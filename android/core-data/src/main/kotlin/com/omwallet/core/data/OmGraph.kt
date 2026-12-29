@@ -24,9 +24,10 @@ class OmGraph(
     val vault = VaultRepository(api)
     val extWallets = ExtWalletsRepository(api)
     val kyc = KycRepository(api)
+    val standing = StandingRepository(api, kyc)
     val net = NetRepository(api)
     val security = SecurityRepository(api)
-    val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear(); net.clear(); receipts(ctx).deleteRecursively() }
+    val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear(); net.clear(); standing.clear(); receipts(ctx).deleteRecursively() }
 
     companion object {
         /* the picture of a receipt being shared waits here for the application that receives it: one at a time, none after signing out */

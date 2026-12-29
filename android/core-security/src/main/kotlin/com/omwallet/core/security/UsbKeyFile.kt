@@ -16,7 +16,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 /* The file written on the USB key: the website's page (usb-key-page.html is taken from its code) with one data block — the 24 words encrypted by the
-   password (PBKDF2-SHA256, 600 000 rounds, then AES-256-GCM bound to the public key). No balance in it. Only the data block is read back:
+   password (PBKDF2-SHA256, 600 000 rounds, then AES-256-GCM bound to the public key), and the site's Windows tool. No balance in it. Only the data block is read back:
    the page itself is never run by the app. */
 class UsbKeyFile private constructor(val label: String, val created: String, val publicKey: String, val iterations: Int, val salt: String, val iv: String, val data: String) {
     class Texts(val lang: String, val dir: String, val title: String, val intro: String, val offline: String, val pass: String, val show: String, val bad: String) {
@@ -32,7 +32,7 @@ class UsbKeyFile private constructor(val label: String, val created: String, val
 
     fun html(t: Texts): String {
         val values = mapOf("LANG" to esc(t.lang), "DIR" to esc(t.dir), "TITLE" to esc(t.title), "INTRO" to esc(t.intro), "OFFLINE" to esc(t.offline), "PASS" to esc(t.pass), "SHOW" to esc(t.show), "BAD" to esc(t.bad),
-            "LABEL" to esc(label), "PUB" to publicKey, "DATA" to json())
+            "LABEL" to esc(label), "PUB" to publicKey, "DATA" to json(), "TOOL" to tool(t.lang))
         return Regex("@@([A-Z]+)@@").replace(page) { values.getValue(it.groupValues[1]) }      /* one pass: a value is never read again as a mark */
     }
     val fileName: String get() = "amvora-cle-" + Normalizer.normalize(label, Normalizer.Form.NFKD).replace(Regex("[^A-Za-z0-9]+"), "-").trim('-').lowercase().ifEmpty { "usb" } + "-" + created + ".html"
@@ -52,7 +52,10 @@ class UsbKeyFile private constructor(val label: String, val created: String, val
     companion object {
         const val ITERATIONS = 600_000
         const val MAX_BYTES = 200_000
-        private val page: String by lazy { UsbKeyFile::class.java.getResourceAsStream("/amvora/usb-key-page.html")!!.bufferedReader().readText() }
+        private fun text(name: String) = UsbKeyFile::class.java.getResourceAsStream("/amvora/$name.html")!!.bufferedReader().use { it.readText() }
+        private val page: String by lazy { text("usb-key-page") }
+        /* the Windows tool of the website travels in the page (it reads the encrypted exports of the withdrawals), in the language of the page */
+        private fun tool(lang: String) = text("usb-key-tool-" + if (lang in setOf("fr", "ar")) lang else "en")
         private val block = Regex("<script type=\"application/json\" id=\"amvora-key\">([\\s\\S]*?)</script>")
         private fun esc(s: String) = buildString { s.forEach { append(when (it) { '&' -> "&amp;"; '<' -> "&lt;"; '>' -> "&gt;"; '"' -> "&quot;"; '\'' -> "&#39;"; else -> it }) } }
 

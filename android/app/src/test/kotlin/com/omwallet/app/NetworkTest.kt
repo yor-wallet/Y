@@ -81,7 +81,7 @@ class NetworkTest : ScreenTestBase() {
 
     @Test fun a_block_opens_and_leads_to_the_one_before() {
         open(); waitTag("block_37"); compose.onNodeWithTag("block_37").performClick(); waitTag("block_hash"); assertEquals(net.blocks[37].hash, read("block_hash"))
-        assertTrue(has("Bloc 37")); assertTrue(has("OMW-23F0")); assertTrue(has("0.002 BTC")); assertFalse("what others did is not there", has("OMW-X37")); assertTrue(there("intact_tx-in")); shot("51_block")
+        waitText("OMW-23F0"); assertTrue(has("Bloc 37")); assertTrue(has("0.002 BTC")); assertFalse("what others did is not there", has("OMW-X37")); assertTrue(there("intact_tx-in")); shot("51_block")
         compose.onNodeWithTag("block_prev").performClick(); until { has("Bloc 36") }; until { read("block_hash") == net.blocks[36].hash }; assertEquals(net.blocks[37].prev, net.blocks[36].hash); assertFalse(has("OMW-23F0"))
     }
 

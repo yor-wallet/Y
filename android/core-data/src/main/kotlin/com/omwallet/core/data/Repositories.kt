@@ -41,6 +41,9 @@ class AuthRepository(private val api: SupabaseApi, private val sessions: Session
 
     init { api.onSessionChanged = { sessions.save(it) } }
 
+    /* why the server closed the last session (« user_banned »: the account is blocked), said by the sign-in page */
+    @Volatile var closedFor: String? = null; private set
+
     suspend fun restore() {
         val s = sessions.load()
         if (s == null) { _state.value = AuthState.SignedOut; return }
@@ -50,7 +53,7 @@ class AuthRepository(private val api: SupabaseApi, private val sessions: Session
             if (e.uncertain && s.needsCode) _state.value = AuthState.NeedsCode(s.email)
             else if (e.uncertain) {                              /* offline: keep the session, the screens show the last known state */
                 _state.value = AuthState.SignedIn(Profile(s.userId, null, s.email, null, "", "", null), false)
-            } else { sessions.save(null); api.session = null; _state.value = AuthState.SignedOut }
+            } else { closedFor = e.code.takeIf { it == "user_banned" }; sessions.save(null); api.session = null; _state.value = AuthState.SignedOut }
         }
     }
 
@@ -83,11 +86,11 @@ class AuthRepository(private val api: SupabaseApi, private val sessions: Session
         val row = api.select("profiles", "select=id,yor_id,email,role,first_name,last_name,status,kyc&id=eq.$uid").firstOrNull().obj()
             ?: throw ApiException("profile_missing", "profile missing")
         val admin = runCatching { (api.rpc("is_admin") as? JsonPrimitive)?.content == "true" }.getOrDefault(false)
-        _state.value = AuthState.SignedIn(Parse.profile(row), admin)
+        closedFor = null; _state.value = AuthState.SignedIn(Parse.profile(row), admin)
     }
 
-    suspend fun signOut() {
-        val uid = api.session?.userId
+    suspend fun signOut(why: String? = null) {
+        val uid = api.session?.userId; closedFor = why
         api.signOut(); sessions.save(null)
         if (uid != null) onSignedOut(uid)
         _state.value = AuthState.SignedOut

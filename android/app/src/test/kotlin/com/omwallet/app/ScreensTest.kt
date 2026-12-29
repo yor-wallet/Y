@@ -122,12 +122,19 @@ abstract class ScreenTestBase {
     protected fun typed(tag: String) = compose.onNode(hasTestTag(tag) and hasSetTextAction()).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
     /* the real app, « Plus », then that row */
     protected open val phone: androidx.activity.result.ActivityResultRegistryOwner? = null       /* its camera and its photos, when a test plays them */
+    protected open val camera: com.omwallet.feature.member.CameraSource? = null
+    protected fun startApp() = compose.setContent {
+        val with = listOfNotNull(phone?.let { androidx.activity.compose.LocalActivityResultRegistryOwner provides it }, camera?.let { com.omwallet.feature.member.LocalCamera provides it })
+        OmTheme(reducedMotion = true) { androidx.compose.runtime.CompositionLocalProvider(*with.toTypedArray()) { OmRoot() } }
+    }
     protected fun openFromMenu(row: String) {
-        compose.setContent { OmTheme(reducedMotion = true) { phone?.let { androidx.compose.runtime.CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides it) { OmRoot() } } ?: OmRoot() } }; waitTag("tab_account"); compose.onNodeWithTag("tab_account").performClick(); tapOn("more_list", row) }
+        startApp(); waitTag("tab_account"); compose.onNodeWithTag("tab_account").performClick(); tapOn("more_list", row) }
     /* the 6-digit code, key by key */
     protected fun code(c: String = "123456") { waitText("Saisissez votre code"); c.forEach { d -> compose.onAllNodesWithContentDescription(d.toString()).onLast().performClick() } }
     /* what a tagged text says (a value that shrinks to fit has its text one level lower) */
     protected fun read(tag: String): String { val n = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode(); val k = androidx.compose.ui.semantics.SemanticsProperties.Text; return (listOf(n) + n.children).first { k in it.config }.config[k].joinToString("") { it.text } }
+    /* on how many lines a tagged text is written */
+    protected fun lines(tag: String): Int = mutableListOf<androidx.compose.ui.text.TextLayoutResult>().also { compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(it) }.first().lineCount
     protected fun has(t: String, substring: Boolean = false) = compose.onAllNodesWithText(t, substring = substring, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     /* like a person: the thing is brought into view, then touched */
     protected fun click(t: String, substring: Boolean = false) { val n = compose.onAllNodesWithText(t, substring = substring).onLast(); runCatching { n.performScrollTo() }; n.performClick() }

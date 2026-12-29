@@ -77,6 +77,7 @@ import com.omwallet.core.design.OmSecondaryButton
 import com.omwallet.core.design.OmSheet
 import com.omwallet.core.design.pressable
 import com.omwallet.core.ui.R
+import com.omwallet.core.ui.moneyButton
 import com.omwallet.core.ui.omGraph
 import kotlinx.coroutines.launch
 
@@ -84,10 +85,10 @@ class MoreActions(val deposit: () -> Unit, val withdraw: () -> Unit, val send: (
 
 /* one of the four shortcuts at the top of « More »: a full-colour disc and its name; the disc springs under the finger */
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.Shortcut(icon: Int, label: String, tag: String, onClick: () -> Unit) {
+private fun androidx.compose.foundation.layout.RowScope.Shortcut(icon: Int, label: String, tag: String, onClick: () -> Unit, money: Boolean = false) {
     val shape = RoundedCornerShape(20.dp)
     Column(
-        Modifier.weight(1f).clip(shape).background(OmColors.Card).border(1.dp, OmColors.Edge, shape).testTag(tag).pressable(role = Role.Button, onClick = onClick).padding(vertical = 14.dp, horizontal = 4.dp),
+        Modifier.weight(1f).then(if (money) Modifier.moneyButton() else Modifier).clip(shape).background(OmColors.Card).border(1.dp, OmColors.Edge, shape).testTag(tag).pressable(role = Role.Button, onClick = onClick).padding(vertical = 14.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(OmBrush.Primary), contentAlignment = Alignment.Center) { OmIcon(icon, null, tint = OmColors.OnAccent, size = 22.dp) }
@@ -146,8 +147,8 @@ fun AccountScreen(isAdmin: Boolean, actions: MoreActions, contentPadding: Paddin
         item {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Shortcut(OmIcons.Deposit, stringResource(R.string.action_deposit), "more_deposit", actions.deposit)
-                Shortcut(OmIcons.Withdraw, stringResource(R.string.action_withdraw), "more_withdraw", actions.withdraw)
-                Shortcut(OmIcons.Send, stringResource(R.string.action_send), "more_send", actions.send)
+                Shortcut(OmIcons.Withdraw, stringResource(R.string.action_withdraw), "more_withdraw", actions.withdraw, money = true)
+                Shortcut(OmIcons.Send, stringResource(R.string.action_send), "more_send", actions.send, money = true)
                 Shortcut(OmIcons.Activity, stringResource(R.string.nav_activity), "more_activity", actions.activity)
             }
         }

@@ -37,18 +37,19 @@ object Photos {
     }
 }
 
-/* The three photos, ready to go, in a private corner of the application: there while the page is open (even if Android closes the application while the camera is in front), wiped when the
+/* The two photos and the film, ready to go, in a private corner of the application: there while the page is open (even if Android closes the application meanwhile), wiped when the
    page is left or once they are sent. */
 internal class IdShelf(private val ctx: Context) {
     private val dir get() = File(ctx.cacheDir, "identity").apply { mkdirs() }
-    /* where the camera writes; the photo is then read, made lighter and that file goes */
-    val shot: File get() = File(dir, "shot.jpg")
+    /* where the camera writes; a photo is then read, made lighter and that file goes */
+    val shot: File get() = File(dir, "shot.tmp")
     fun found(): Map<IdPhoto, File> {
         val old = System.currentTimeMillis() - 30 * 60_000; dir.listFiles().orEmpty().forEach { if (it.lastModified() < old) it.delete() }
         return IdPhoto.entries.mapNotNull { k -> dir.listFiles().orEmpty().firstOrNull { it.name.startsWith(k.id + "-") }?.let { k to it } }.toMap()
     }
-    fun put(photo: IdPhoto, uri: Uri): File? {
-        val jpeg = Photos.lighter(ctx, uri); shot.delete(); if (jpeg == null) return null
+    fun put(photo: IdPhoto): File? {
+        if (photo == IdPhoto.Selfie) { if (shot.length() == 0L) return null; drop(photo); return File(dir, "${photo.id}-${System.nanoTime()}.mp4").takeIf { shot.renameTo(it) } }
+        val jpeg = Photos.lighter(ctx, Uri.fromFile(shot)); shot.delete(); if (jpeg == null) return null
         drop(photo); return File(dir, "${photo.id}-${System.nanoTime()}.jpg").apply { writeBytes(jpeg) }
     }
     private fun drop(photo: IdPhoto) = dir.listFiles().orEmpty().filter { it.name.startsWith(photo.id + "-") }.forEach { it.delete() }

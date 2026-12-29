@@ -91,6 +91,7 @@ import com.omwallet.core.design.rememberCountedValue
 import com.omwallet.core.design.rememberLiveTick
 import com.omwallet.core.design.pressable
 import com.omwallet.core.ui.FeedBadge
+import com.omwallet.core.ui.moneyButton
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.TxItem
 import com.omwallet.core.ui.Tabs
@@ -169,7 +170,7 @@ fun AssetsScreen(onAsset: (String) -> Unit, onDeposit: () -> Unit, onSend: () ->
         }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OmPrimaryButton(stringResource(R.string.action_send), Modifier.weight(1f), onClick = onSend)
+                OmPrimaryButton(stringResource(R.string.action_send), Modifier.weight(1f).moneyButton(), onClick = onSend)
                 OmPrimaryButton(stringResource(R.string.action_receive), Modifier.weight(1f), onClick = onDeposit)
             }
         }
@@ -324,8 +325,8 @@ fun AssetDetailScreen(sym: String, onBack: () -> Unit, onDeposit: (String) -> Un
                 if (asset != null && asset.nets.isNotEmpty()) item {
                     Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         OmPrimaryButton(stringResource(R.string.action_deposit), Modifier.weight(1f)) { onDeposit(sym) }
-                        OmSecondaryButton(stringResource(R.string.action_withdraw), Modifier.weight(1f)) { onWithdraw(sym) }
-                        OmSecondaryButton(stringResource(R.string.action_send), Modifier.weight(1f)) { onSend(sym) }
+                        OmSecondaryButton(stringResource(R.string.action_withdraw), Modifier.weight(1f).moneyButton()) { onWithdraw(sym) }
+                        OmSecondaryButton(stringResource(R.string.action_send), Modifier.weight(1f).moneyButton()) { onSend(sym) }
                     }
                 }
             }

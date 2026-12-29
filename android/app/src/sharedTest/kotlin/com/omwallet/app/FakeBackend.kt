@@ -42,6 +42,12 @@ class FakeBackend : Dispatcher() {
     val kyc = FakeKyc()                                       /* 16.0.0: the identity check and its private photos */
     val net = FakeNet()                                       /* 16.0.0: the private ledger, really sealed */
     @Volatile var kycRequired = false
+    /* how the account stands: my_account_status, the hour a pause of the transfers ends (transfers_paused_until), a closed account at sign-in, what the guards of the table answer to a send */
+    @Volatile var standing = "ACTIVE"
+    @Volatile var pausedUntil: Instant? = null
+    @Volatile var banned = false
+    @Volatile var silent: Set<String> = emptySet()            /* functions that get no answer: the line drops */
+    @Volatile var refuseSend: Pair<Int, String>? = null
     private fun ago(minutes: Long) = Instant.now().minus(minutes, ChronoUnit.MINUTES).toString()
     private fun ok(body: String) = MockResponse().setHeader("Content-Type", "application/json").setBody(body)
     private fun err(code: Int, msg: String) = MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody("""{"code":"P0001","message":"$msg"}""")
@@ -65,6 +71,8 @@ class FakeBackend : Dispatcher() {
         val bytes = request.body.readByteArray(); val body = String(bytes)
         calls += path to body
         val fn = path.substringAfter("/rest/v1/rpc/", "").substringBefore('?')
+        if (fn in silent) return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST)
+        if (banned && path.startsWith("/auth/v1/token")) return MockResponse().setResponseCode(400).setHeader("Content-Type", "application/json").setBody("""{"code":400,"error_code":"user_banned","msg":"User is banned"}""")
         account.answer(request.method.orEmpty(), path, fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text).setHeadersDelay(if (fn == "pin_status") slowPin else 0L, java.util.concurrent.TimeUnit.MILLISECONDS) }
         kyc.answer(path, request.method, request.getHeader("Content-Type"), fn, bytes)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
         net.answer(fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
@@ -89,6 +97,8 @@ class FakeBackend : Dispatcher() {
                 {"asset":"USDT","network":"tron","balance":"150.25","available_balance":"${vault.left("USDT", "tron")}","locked_balance":"12.5"},
                 {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"${vault.left("ETH", "ethereum")}","locked_balance":"0.1"}${if (manyWallets) """,{"asset":"USDT","network":"bsc","balance":"50","available_balance":"50","locked_balance":"0"}""" else ""}]""")
             fn == "is_admin" -> ok(admin.toString())
+            fn == "my_account_status" -> ok("\"$standing\"")
+            fn == "transfers_paused_until" -> ok(pausedUntil?.takeIf { it > Instant.now() }?.let { "\"$it\"" } ?: "null")
             fn == "my_transactions" -> ok(rows().joinToString(",", "[", "]"))
             /* one operation by itself, also one too old for the list: the same line, with the moment it was confirmed; nothing for the operation of somebody else */
             fn == "my_transaction_detail" -> if (detailOff) MockResponse().setResponseCode(503).setBody("{}") else ok((rows() + more).filter { it.contains("\"id\":\"" + Regex("\"p_id\":\"([^\"]+)\"").find(body)?.groupValues?.get(1) + "\"") }
@@ -115,6 +125,7 @@ class FakeBackend : Dispatcher() {
             fn == "withdraw_request" -> ok("""{"ok":true,"id":"bw-2","reference":"WD-1002"}""")
             fn == "crypto_withdraw_request" -> ok("""{"ok":true,"id":"cw-2","reference":"OMW-27D4","status":"PENDING","transaction_id":"tx-cw","amount":20,"fee":1,"total":21,"asset":"USDT","network":"tron"}""")
             fn == "find_user_by_email" -> if (body.contains("sara@example.com")) ok("""[{"yor_id":"OM2210","display_name":"Sara K.","self":false}]""") else ok("[]")
+            fn == "transfer_crypto" && refuseSend != null -> refuseSend!!.let { (code, why) -> err(code, why) }
             fn == "transfer_crypto" -> { sentNow = true; net.confirm(FakeNet.Op("tx-new", "OMW-25B7", "CRYPTO_TRANSFER", "USDT", "tron", "5", mine = true)); ok("""{"ok":true,"transaction_id":"tx-new","reference":"OMW-25B7","status":"CONFIRMED","amount":5,"asset":"USDT","network":"tron","receiver":{"yor_id":"OM2210","name":"Sara K."}}""") }
             fn == "admin_tx_list" -> if (!admin) err(403, "forbidden") else ok(if (confirmed) "[]" else """[{"id":"atx-1","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","asset":"USDT","network":"tron","amount":12.5,"status":"PENDING","created_at":"${ago(12)}","note":"Loyer","paused":$paused,"sender":{"name":"Amina Al Balushi","yor_id":"OM7731"},"receiver":{"name":"Sara Khalid","yor_id":"OM2210","has_email":true},"email":null}]""")
             fn == "admin_topup_send" -> if (!admin) err(403, "forbidden") else ok("""{"ok":true,"transaction_id":"tx-top","reference":"OMT0001","tid":"TID778899"}""")

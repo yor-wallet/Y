@@ -11,6 +11,7 @@ class FakeKyc {
     class Photo(val path: String, val type: String?, val bytes: ByteArray)
     @Volatile var status = "UNVERIFIED"
     @Volatile var last: String? = null                       /* PENDING, REJECTED */
+    @Volatile var required = false                           /* an account opened since the 29/12/2026: nothing moves before it is verified (migration 20261230_kyc_gate) */
     @Volatile var reason: String? = null
     @Volatile var opensAt: Instant? = null                   /* the wait after a first crypto withdrawal was held */
     @Volatile var answerFrom: Instant? = null
@@ -19,7 +20,7 @@ class FakeKyc {
     val sent = CopyOnWriteArrayList<List<String>>()
 
     private fun json(s: String?) = s?.let { "\"$it\"" } ?: "null"
-    private fun status() = """{"status":"$status","last":${last?.let { """{"id":"k-1","status":"$it","reason":${json(reason)},"created_at":"${Instant.now()}","decided_at":null}""" }},"hold":${opensAt?.let { """{"started_at":"${Instant.now()}","opens_at":"$it","can_submit":${it <= Instant.now()}}""" }},"verdict_not_before":${json(answerFrom?.toString())}}"""
+    private fun status() = """{"status":"$status","required":${required && status != "VERIFIED"},"last":${last?.let { """{"id":"k-1","status":"$it","reason":${json(reason)},"created_at":"${Instant.now()}","decided_at":null}""" }},"hold":${opensAt?.let { """{"started_at":"${Instant.now()}","opens_at":"$it","can_submit":${it <= Instant.now()}}""" }},"verdict_not_before":${json(answerFrom?.toString())}}"""
     private fun refuse(code: String) = 400 to """{"code":"22023","message":"$code"}"""
     fun answer(path: String, method: String?, type: String?, fn: String, body: ByteArray): Pair<Int, String>? = when {
         fn == "kyc_status" -> 200 to status()

@@ -107,8 +107,8 @@ fun Modifier.fieldBox(focused: Boolean, bad: Boolean = false): Modifier { val sh
 
 /* a word that acts, inside or beside a field, or under a line: « Max », « Paste », « Remove » (in red) */
 @Composable
-fun SoftAction(text: String, modifier: Modifier = Modifier, danger: Boolean = false, onClick: () -> Unit) = Box(
-    modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(14.dp)).background(if (danger) OmColors.ChipDown else OmColors.AccentSoft).pressable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center,
+fun SoftAction(text: String, modifier: Modifier = Modifier, danger: Boolean = false, fill: Color = if (danger) OmColors.ChipDown else OmColors.AccentSoft, onClick: () -> Unit) = Box(
+    modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(14.dp)).background(fill).pressable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center,
 ) { Text(text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = if (danger) OmColors.Error else OmColors.Blue600, maxLines = 1) }
 
 /* the lines of a card, a hairline between two of them (starting under the text when [inset] is the width of the logo) */

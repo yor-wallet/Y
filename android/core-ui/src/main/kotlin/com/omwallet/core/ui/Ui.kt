@@ -91,6 +91,9 @@ fun errorRes(code: String?): Int = when (code) {
     "invalid_amount", "amount_below_minimum", "below_minimum" -> R.string.e_invalid_amount
     "withdraw_disabled", "withdrawals_disabled" -> R.string.e_withdraw_disabled
     "kyc_required" -> R.string.e_kyc_required
+    "account_restricted" -> R.string.acc_restricted
+    "user_banned" -> R.string.acc_blocked
+    "transfers_paused" -> R.string.uk_e_transfers_paused
     "too_many_open" -> R.string.e_too_many_open
     "invalid_address" -> R.string.e_invalid_address
     "internal_address_not_allowed" -> R.string.e_internal_address
