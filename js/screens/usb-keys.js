@@ -16,7 +16,7 @@ Object.assign(TR.fr, {
   'uk.loadT':'Charger la clé','uk.asset':'Crypto','uk.amt':'Montant','uk.max':'Max','uk.avail':'Disponible','uk.loadGo':'Charger la clé','uk.loaded':'{a} sont sur la clé « {l} ».','uk.noBal':'Aucune crypto disponible à charger.',
   'uk.openT':'Ouvrir une clé','uk.pass':'Mot de passe de la clé','uk.byWords':'Utiliser les 24 mots','uk.byFile':'Utiliser le fichier','uk.words':'Les 24 mots, dans l’ordre','uk.open':'Ouvrir la clé',
   'uk.bal':'Sur la clé','uk.hist':'Historique','uk.op.LOAD':'Chargement','uk.op.SPEND':'Envoi','uk.op.RESTORE':'Restauration',
-  'uk.restore':'Restaurer sur mon compte','uk.send':'Envoyer à un membre','uk.close':'Fermer la clé','uk.to':'ID Amvora du destinataire','uk.who':'Destinataire','uk.from':'Depuis la clé',
+  'uk.restore':'Restaurer sur mon compte','uk.out':'Retirer vers une autre plateforme','uk.send':'Envoyer à un membre','uk.close':'Fermer la clé','uk.to':'ID Amvora du destinataire','uk.who':'Destinataire','uk.from':'Depuis la clé',
   'uk.next':'Continuer','uk.slideSend':'Glisser pour envoyer','uk.slideRest':'Glisser pour restaurer','uk.signing':'Signature…','uk.sent':'Envoyé depuis la clé','uk.restored':'Restauré sur votre compte','uk.ref':'Référence','uk.ok':'Terminé','uk.locked':'Clé refermée après 3 minutes sans geste.',
   'uk.ftitle':'Clé Amvora','uk.fintro':'Ce fichier contient la clé chiffrée par son mot de passe. Aucun solde n’y est écrit. Pour l’utiliser : ouvrez Amvora, « Clé USB », « Utiliser une clé », et choisissez ce fichier.','uk.foffline':'Le mot de passe affiche aussi les 24 mots, sans connexion. Sans le serveur Amvora, la clé seule ne déplace rien.','uk.fshow':'Afficher les 24 mots','uk.fbad':'Mot de passe incorrect.',
   'uk.e.pw_short':'Mot de passe trop court (8 caractères au moins).','uk.e.pw_diff':'Les deux mots de passe sont différents.','uk.e.label_required':'Donnez un nom à la clé.','uk.e.words':'Ces mots ne forment pas une clé valide (24 mots, dans l’ordre).','uk.e.check':'Ce n’est pas le bon mot.',
@@ -38,7 +38,7 @@ Object.assign(TR.en, {
   'uk.loadT':'Load the key','uk.asset':'Crypto','uk.amt':'Amount','uk.max':'Max','uk.avail':'Available','uk.loadGo':'Load the key','uk.loaded':'{a} are on the key “{l}”.','uk.noBal':'No crypto available to load.',
   'uk.openT':'Open a key','uk.pass':'Key password','uk.byWords':'Use the 24 words','uk.byFile':'Use the file','uk.words':'The 24 words, in order','uk.open':'Open the key',
   'uk.bal':'On the key','uk.hist':'History','uk.op.LOAD':'Load','uk.op.SPEND':'Send','uk.op.RESTORE':'Restore',
-  'uk.restore':'Restore to my account','uk.send':'Send to a member','uk.close':'Close the key','uk.to':'Recipient’s Amvora ID','uk.who':'Recipient','uk.from':'From the key',
+  'uk.restore':'Restore to my account','uk.out':'Withdraw to another platform','uk.send':'Send to a member','uk.close':'Close the key','uk.to':'Recipient’s Amvora ID','uk.who':'Recipient','uk.from':'From the key',
   'uk.next':'Continue','uk.slideSend':'Slide to send','uk.slideRest':'Slide to restore','uk.signing':'Signing…','uk.sent':'Sent from the key','uk.restored':'Restored to your account','uk.ref':'Reference','uk.ok':'Done','uk.locked':'Key closed after 3 minutes without a touch.',
   'uk.ftitle':'Amvora key','uk.fintro':'This file holds the key, encrypted with its password. No balance is written in it. To use it: open Amvora, “USB key”, “Use a key”, and pick this file.','uk.foffline':'The password also shows the 24 words, offline. Without the Amvora server, the key alone moves nothing.','uk.fshow':'Show the 24 words','uk.fbad':'Wrong password.',
   'uk.e.pw_short':'Password too short (at least 8 characters).','uk.e.pw_diff':'The two passwords are different.','uk.e.label_required':'Give the key a name.','uk.e.words':'These words are not a valid key (24 words, in order).','uk.e.check':'That is not the right word.',
@@ -60,7 +60,7 @@ Object.assign(TR.ar, {
   'uk.loadT':'شحن المفتاح','uk.asset':'العملة','uk.amt':'المبلغ','uk.max':'الكل','uk.avail':'المتاح','uk.loadGo':'شحن المفتاح','uk.loaded':'{a} على المفتاح «{l}».','uk.noBal':'لا توجد عملة متاحة للشحن.',
   'uk.openT':'فتح مفتاح','uk.pass':'كلمة مرور المفتاح','uk.byWords':'استخدام الكلمات الـ24','uk.byFile':'استخدام الملف','uk.words':'الكلمات الـ24 بالترتيب','uk.open':'فتح المفتاح',
   'uk.bal':'على المفتاح','uk.hist':'السجل','uk.op.LOAD':'شحن','uk.op.SPEND':'إرسال','uk.op.RESTORE':'استرجاع',
-  'uk.restore':'استرجاع إلى حسابي','uk.send':'إرسال إلى عضو','uk.close':'إغلاق المفتاح','uk.to':'معرّف Amvora للمستلم','uk.who':'المستلم','uk.from':'من المفتاح',
+  'uk.restore':'استرجاع إلى حسابي','uk.out':'سحب إلى منصة أخرى','uk.send':'إرسال إلى عضو','uk.close':'إغلاق المفتاح','uk.to':'معرّف Amvora للمستلم','uk.who':'المستلم','uk.from':'من المفتاح',
   'uk.next':'متابعة','uk.slideSend':'اسحب للإرسال','uk.slideRest':'اسحب للاسترجاع','uk.signing':'جارٍ التوقيع…','uk.sent':'أُرسل من المفتاح','uk.restored':'استُرجع إلى حسابك','uk.ref':'المرجع','uk.ok':'تم','uk.locked':'أُغلق المفتاح بعد 3 دقائق دون لمس.',
   'uk.ftitle':'مفتاح Amvora','uk.fintro':'يحتوي هذا الملف على المفتاح مشفّرًا بكلمة مروره. لا يُكتب فيه أي رصيد. لاستخدامه: افتح Amvora، «مفتاح USB»، «استخدام مفتاح»، واختر هذا الملف.','uk.foffline':'تُظهر كلمة المرور الكلمات الـ24 أيضًا دون اتصال. بدون خادم Amvora لا يحرّك المفتاح وحده أي شيء.','uk.fshow':'إظهار الكلمات الـ24','uk.fbad':'كلمة المرور غير صحيحة.',
   'uk.e.pw_short':'كلمة المرور قصيرة (8 أحرف على الأقل).','uk.e.pw_diff':'كلمتا المرور مختلفتان.','uk.e.label_required':'سمِّ المفتاح.','uk.e.words':'هذه الكلمات لا تكوّن مفتاحًا صحيحًا (24 كلمة بالترتيب).','uk.e.check':'ليست هذه الكلمة.',
@@ -219,6 +219,8 @@ const UsbScreens = (() => {
   /* ---------- ouvrir une clé : restaurer ou envoyer ---------- */
   const freshUse = expect => ({ step: 'open', mode: 'file', data: null, name: '', pass: '', words: '', key: null, info: null, op: '', to: '', who: null, look: 0, asset: '', amount: '', req: null, pending: 0, result: null, expect: expect || '', busy: false });
   const held = () => (S.u.info.balances || []).map(x => ({ asset: x.asset, max: Number(x.amount) }));
+  const COINS = ['BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'LTC', 'USDT', 'USDC'];   /* ce qu'un retrait externe sait envoyer */
+  const coins = () => held().filter(x => COINS.includes(x.asset));
   const history = ops => ops && ops.length ? '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + E(t('uk.hist')) + '</h2></div><ul class="uk-ops">' + ops.map(o => '<li><span><b>' + E(t('uk.op.' + o.op)) + '</b><small>' + E(dt(o.created_at)) + ' · ' + apId(dispId(String(o.reference || ''))) + '</small></span><b class="ltr" dir="ltr">' + (o.op === 'LOAD' ? '+' : '−') + E(qty(o.amount, o.asset)) + '</b></li>').join('') + '</ul></section>' : '';
   function renderUse(){
     const u = S.u || (S.u = freshUse());
@@ -227,12 +229,12 @@ const UsbScreens = (() => {
         : '<label for="uku-words">' + E(t('uk.words')) + '</label><textarea id="uku-words" class="input ltr" dir="ltr" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false">' + E(u.words) + '</textarea>') + err('uku-e') + '</section>' +
       btn('open', 'btn-primary', 'uk.open', 'key') + btn('mode', 'btn-secondary', u.mode === 'file' ? 'uk.byWords' : 'uk.byFile'));
     if (u.step === 'home') return page('uk.t', '<section class="omx-card uk-key"><div class="uk-kh"><span class="uk-ic">' + icon('key', 22) + '</span><span class="uk-n"><b><bdi>' + E(u.info.label) + '</bdi></b><small class="uk-muted">' + E(t('uk.bal')) + '</small></span></div>' + balances(u.info.balances) + '</section>' +
-      ((u.info.balances || []).length ? btn('restore', 'btn-primary', 'uk.restore', 'download') + btn('send', 'btn-secondary', 'uk.send', 'send') : '') + history(u.info.ops) + btn('close', 'btn-secondary', 'uk.close', 'lock'));
-    const list = held(), cur = list.find(x => x.asset === u.asset) || list[0];
-    if (u.step === 'form') return page(u.op === 'spend' ? 'uk.send' : 'uk.restore', (u.op === 'spend' ? '<section class="omx-card wd-fields"><label for="uku-to">' + E(t('uk.to')) + '</label><input id="uku-to" class="input ltr" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + E(u.to) + '"><div id="uku-who" aria-live="polite">' + whoHtml() + '</div></section>' : '') +
+      ((u.info.balances || []).length ? btn('restore', 'btn-primary', 'uk.restore', 'download') + btn('send', 'btn-secondary', 'uk.send', 'send') + (coins().length ? btn('out', 'btn-secondary', 'uk.out', 'globe') : '') : '') + history(u.info.ops) + btn('close', 'btn-secondary', 'uk.close', 'lock'));
+    const list = u.out ? coins() : held(), cur = list.find(x => x.asset === u.asset) || list[0];
+    if (u.step === 'form') return page(u.op === 'spend' ? 'uk.send' : u.out ? 'uk.out' : 'uk.restore', (u.op === 'spend' ? '<section class="omx-card wd-fields"><label for="uku-to">' + E(t('uk.to')) + '</label><input id="uku-to" class="input ltr" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + E(u.to) + '"><div id="uku-who" aria-live="polite">' + whoHtml() + '</div></section>' : '') +
       '<section class="omx-card omx-sec"><div class="omx-sh"><h2>' + E(t('uk.asset')) + '</h2></div>' + picker(list, u.asset, 'data-uk-use') + '</section>' + amountCard('uku', u.amount, cur) + btn('next', 'btn-primary', 'uk.next'));
     const line = (k, v) => '<div><dt>' + E(t(k)) + '</dt><dd>' + v + '</dd></div>';
-    if (u.step === 'confirm') return page(u.op === 'spend' ? 'uk.send' : 'uk.restore', '<section class="omx-card wd-review"><div class="wd-rv-amt ltr" dir="ltr">' + E(qty(u.amount, u.asset)) + '</div><dl class="wd-sum">' + line('uk.from', '<bdi>' + E(u.info.label) + '</bdi>') +
+    if (u.step === 'confirm') return page(u.op === 'spend' ? 'uk.send' : u.out ? 'uk.out' : 'uk.restore', '<section class="omx-card wd-review"><div class="wd-rv-amt ltr" dir="ltr">' + E(qty(u.amount, u.asset)) + '</div><dl class="wd-sum">' + line('uk.from', '<bdi>' + E(u.info.label) + '</bdi>') +
       (u.op === 'spend' ? line('uk.who', E(u.who.name) + ' · ' + apId(dispId(u.who.id))) : '') + '</dl>' + err('uku-e') + '</section>' + SlideConfirm.html('uku-slide', t(u.op === 'spend' ? 'uk.slideSend' : 'uk.slideRest'), t('uk.signing')));
     const r = u.result;
     return page(u.op === 'spend' ? 'uk.send' : 'uk.restore', '<section class="omx-card uk-done"><span class="uk-ok">' + icon('check', 34) + '</span><p>' + E(t(u.op === 'spend' ? 'uk.sent' : 'uk.restored')) + '</p><b class="ltr" dir="ltr">' + E(qty(r.amount, r.asset)) + '</b><small>' + E(t('uk.ref')) + ' ' + apId(dispId(String(r.reference || ''))) + '</small></section>' + btn('back-home', 'btn-primary', 'uk.ok'));
@@ -307,7 +309,11 @@ const UsbScreens = (() => {
       if (code(fail) !== 'network') u.req = null;
       SlideConfirm.reset(el); setErr('uku-e', say(fail)); return;
     }
-    u.result = res; u.info.balances = res.balances || []; u.info.last_nonce = u.req.nonce; u.req = null; u.pending = 0; u.step = 'done'; S.at = 0; redraw('usb-use');
+    u.result = res; u.info.balances = res.balances || []; u.info.last_nonce = u.req.nonce; u.req = null; u.pending = 0; S.at = 0;
+    if (u.out){   /* « dans d'autres plateformes » : les fonds sont sur le compte, le retrait externe prend la suite (adresse, code, validation) */
+      u.out = false; u.step = 'home'; toast(t('uk.restored'), 'success'); await OMXWithdraw.load(); OMXWithdraw.startCrypto(res.asset, ''); return;
+    }
+    u.step = 'done'; redraw('usb-use');
     try { await AuthEngine.hydrateRuntime(); } catch(e){}
   }
   async function refreshInfo(){
@@ -356,7 +362,7 @@ const UsbScreens = (() => {
     else if (k === 'load') doLoad(b);
     else if (k === 'mode'){ S.u.mode = S.u.mode === 'file' ? 'words' : 'file'; S.u.data = null; S.u.name = ''; redraw('usb-use'); }
     else if (k === 'open') openKey(b);
-    else if (k === 'restore' || k === 'send'){ const u = S.u; Object.assign(u, { op: k === 'send' ? 'spend' : 'restore', step: 'form', amount: '', who: null, to: '', asset: (held()[0] || {}).asset || '' }); if (u.op === 'restore') u.amount = UsbKeys.amount((held()[0] || { max: 0 }).max.toFixed(8)); redraw('usb-use'); }
+    else if (k === 'restore' || k === 'send' || k === 'out'){ const u = S.u, first = (k === 'out' ? coins() : held())[0] || { asset: '', max: 0 }; Object.assign(u, { op: k === 'send' ? 'spend' : 'restore', out: k === 'out', step: 'form', amount: '', who: null, to: '', asset: first.asset }); if (u.op === 'restore') u.amount = UsbKeys.amount(first.max.toFixed(8)); redraw('usb-use'); }
     else if (k === 'next') next();
     else if (k === 'back-home'){ S.u.step = 'home'; redraw('usb-use'); refreshInfo(); }
     else if (k === 'close'){ dropUse(); R.go('usb'); }

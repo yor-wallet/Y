@@ -90,6 +90,23 @@
 @P body .omx-retry.omx-retry{min-height:44px;padding:0 18px!important;border:1px solid var(--n-line2)!important;background:var(--n-soft)!important;color:var(--n-t1)!important}
 
 /* 20.1.1.80 — « Vérifiez votre e-mail » : la feuille générée (`.mq button`) retirait la largeur et les marges des deux boutons ; l'icône était restée jaune. */
-@P .ce-card{padding:26px 20px 20px !important}
-@P .ce-card .btn{width:100% !important;min-width:0 !important;max-width:none !important;padding:0 20px !important}
-@P .ce-ic{background:var(--n-soft2) !important;color:var(--n-ink) !important}
+/* 20.1.1.89 — « une page plus soignée, propre… de la manière des nouveaux iPhone, les boutons s'affichent et puis les fenêtres » :
+   panneau qui monte du bas avec un léger ressort, coins très ronds, verre dépoli, boutons en pilule, sans reflet ni tranche. */
+@P .ce-wrap{display:flex;flex-direction:column;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px);margin-bottom:-8px}
+@P .ce-brand{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:14px;font-weight:700;letter-spacing:.46em;padding:24px 0 24px .46em;color:var(--n-t2)}
+@P .ce-card{display:flex !important;flex-direction:column;align-items:center;gap:0;text-align:center;width:100%;max-width:480px;margin:0 auto !important;padding:14px 20px 18px !important;border-radius:44px !important;border:1px solid rgba(255,255,255,.55) !important;background:rgba(255,255,255,.74) !important;box-shadow:0 8px 28px rgba(16,28,68,.16) !important;animation:ceUp .55s cubic-bezier(.2,.9,.25,1.12) both}
+@P .ce-card:not(#_){-webkit-backdrop-filter:blur(30px) saturate(1.8) !important;backdrop-filter:blur(30px) saturate(1.8) !important}
+@D .ce-card{border-color:rgba(255,255,255,.12) !important;background:rgba(22,30,54,.72) !important;box-shadow:0 8px 28px rgba(0,0,0,.22) !important}
+@P .ce-card::before{content:'';width:38px;height:5px;border-radius:99px;background:var(--n-line2);margin:0 0 22px}
+@P .ce-mid{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+@P .ce-ic{width:72px !important;height:72px !important;border-radius:22px !important;display:grid;place-items:center;margin:0 0 10px !important;background-color:#2D4FE8 !important;background-image:linear-gradient(135deg,#3F68F5,#2440C9) !important;color:#fff !important}
+@P .ce-t{font-size:27px !important;line-height:1.18;font-weight:700;letter-spacing:-.02em;margin:0 !important;text-wrap:balance}
+@P .ce-p{font-size:16px !important;line-height:1.45;margin:0 !important;color:var(--n-t2) !important;max-width:32ch;text-wrap:balance}
+@P .ce-p.small{font-size:13px !important}
+@P .ce-mail{margin:0 !important;max-width:100%;overflow-wrap:anywhere;font-size:17px;line-height:1.35;font-weight:600;color:var(--n-t1)}
+html[dir="rtl"] :is(#_) .ce-brand,html[dir="rtl"] :is(#_) .ce-t{letter-spacing:0}
+@P .ce-card #ce-msg{min-height:20px;margin:12px 0 10px !important}
+@P .ce-card .btn.btn.btn:not(#_){width:100% !important;min-width:0 !important;max-width:none !important;min-height:54px !important;padding:0 20px !important;margin:0 !important;border-radius:999px !important;border:0 !important;box-shadow:none !important;font-size:17px !important;font-weight:600}
+@P .ce-card .btn.ce-alt.ce-alt:not(#_){background:rgba(63,104,245,.12) !important;color:var(--n-ink) !important;margin-top:10px !important}
+@keyframes ceUp{from{opacity:0;transform:translateY(56px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){@P .ce-card{animation:none}}

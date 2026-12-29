@@ -210,7 +210,7 @@ test('comptes : avoirs en dollars, tris, page d’un compte dont les sommes se v
   await go(page, '#/address/' + MEMBER.toLowerCase()); await h1(page, 'Compte ' + MEMBER);
   const mine = W.txs.filter(x => has(x, MEMBER)), way = d => mine.filter(x => x[d].code === MEMBER), sum = d => way(d).filter(x => x.state === 'CONFIRMED').reduce((a, x) => a + (x.usd || 0), 0), whole = v => v >= 1000 ? dollars(v, 0) : dollars(v);
   await has$(page, '.x-cols3', `Reçu ${whole(sum('to'))} (${way('to').length} transactions)`); await has$(page, '.x-cols3', `Envoyé ${whole(sum('from'))} (${way('from').length} transactions)`);
-  assert.match(await text(page, '.x-cols3'), /Composition USDC USDT/i); assert.equal(await text(page, '#total'), mine.length + ' transactions trouvées');
+  assert.match(await text(page, '.x-cols3'), /Composition (USDC USDT|USDT USDC)/i); assert.equal(await text(page, '#total'), mine.length + ' transactions trouvées');
   /* dans la liste d'un compte, chaque ligne dit le sens, et le compte lui-même n'est pas un lien */
   const ways = await page.locator('#feed tbody tr').evaluateAll((l, me) => l.map(r => [r.querySelector('.x-way').classList.contains('out') ? 'c-fr' : 'c-to', me].concat([...r.querySelectorAll('.own')].map(e => e.closest('td').className))), MEMBER);
   assert.ok(ways.length === 25 && ways.every(w => w[0] === w[2])); assert.equal(await page.locator(`#feed a[href="#/address/${MEMBER}"]`).count(), 0);

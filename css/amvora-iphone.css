@@ -1,0 +1,29 @@
+/* 20.1.1.89 — « les nouveaux iPhone, de la manière les boutons s'affichent et puis les fenêtres… applique ça sur tout » (propriétaire, 28/12/2026).
+   Une seule couche, chargée en dernier : boutons en pilule sans tranche ni reflet, fenêtres en verre détachées des bords qui montent avec un léger ressort, barre du bas qui flotte. */
+
+/* ── boutons ── */
+@P body .screen:not(#_):not(#_):not(#_).screen.screen :is(.btn-primary,.btn-secondary,.btn-danger,.mq-btn-primary,.bl-cta,.tr-buy,.omx-act.p,.om-next),
+@P body .ov:not(#_):not(#_) :is(.btn-primary,.btn-secondary,.btn-danger,.mq-btn-primary,.om-next){border-radius:999px!important;box-shadow:none!important;margin-bottom:0;translate:none;transition:scale .35s cubic-bezier(.2,.9,.25,1.35),opacity .2s!important}
+@P body .screen:not(#_):not(#_):not(#_).screen.screen :is(.btn-primary,.btn-secondary,.btn-danger,.mq-btn-primary,.bl-cta,.tr-buy):not(:disabled):active,
+@P body .ov:not(#_):not(#_) :is(.btn-primary,.btn-secondary,.btn-danger,.om-next):not(:disabled):active{box-shadow:none!important;translate:none;scale:.96}
+/* tuiles, lignes d'action : plus de tranche, coins continus */
+@P body .screen:not(#_):not(#_):not(#_).screen.screen :is(.ac-btn,.om-tile,.omx-act:not(.p),.mk-tile,.at-svc,.bl-op,.xp-tile,.omx-pick,.wd-method,.om-add,.om-row):not(:disabled){box-shadow:none!important;margin-bottom:0;border-radius:24px!important}
+@P body .screen:not(#_):not(#_):not(#_).screen.screen :is(.ac-btn,.om-tile,.omx-act:not(.p),.mk-tile,.at-svc,.bl-op,.xp-tile,.omx-pick,.wd-method,.om-add,.om-row):not(:disabled):active{box-shadow:none!important;translate:none;scale:.97}
+@P body .screen:not(#_):not(#_):not(#_).screen.screen :is(.om-chip,.tp-chip,.hx-m,.chip,.ah-ib,.ah-eye,.topbar-back,.topbar-action,.am-bell,.mq-eye,.omx-star,.tr-pairbtn){box-shadow:none!important;margin-bottom:0;border-radius:999px!important}
+
+/* ── champs ── */
+@P body .screen:not(#_):not(#_):not(#_).screen.screen :is(input.input,select.input,textarea.input,.field input:not([type="checkbox"]):not([type="radio"]),.input-wrap),
+@P body .ov:not(#_):not(#_) :is(input.input,select.input,textarea.input,.om-field){border-radius:18px!important}
+
+/* ── fenêtres : feuille de verre détachée des bords ── */
+@P body .ov:not(.mc-ov):not(#_):not(#_) .ov-panel{margin:0 8px calc(8px + env(safe-area-inset-bottom, 0px))!important;width:calc(100% - 16px)!important;max-width:520px!important;border-radius:40px!important;border:1px solid rgba(255,255,255,.55)!important;background:rgba(250,252,255,.82)!important;-webkit-backdrop-filter:blur(30px) saturate(1.8)!important;backdrop-filter:blur(30px) saturate(1.8)!important;box-shadow:0 10px 34px rgba(16,28,68,.18)!important;overflow-x:hidden}
+@D body .ov:not(.mc-ov):not(#_):not(#_) .ov-panel{border-color:rgba(255,255,255,.14)!important;background:rgba(20,28,52,.80)!important;box-shadow:0 10px 34px rgba(0,0,0,.22)!important}
+@media (min-width:700px){@P body .ov:not(.mc-ov):not(#_):not(#_) .ov-panel{margin-inline:auto!important}}
+@P body .ov:not(#_):not(#_) .ov-backdrop{-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+
+/* ── barre du bas : capsule qui flotte ── */
+@P body #bottom-nav:not(#_) .nav-dock{border-radius:999px!important;box-shadow:0 8px 28px rgba(16,28,68,.16)!important}
+@D body #bottom-nav:not(#_) .nav-dock{box-shadow:0 8px 28px rgba(0,0,0,.22)!important}
+@P body #bottom-nav:not(#_) :is(.nav-item,.nav-ind){border-radius:999px!important}
+
+@media (prefers-reduced-motion:reduce){@P body .screen:not(#_):not(#_):not(#_).screen.screen :is(button,a),@P body .ov:not(#_):not(#_) button{transition:none!important}}

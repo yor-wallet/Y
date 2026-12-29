@@ -81,6 +81,8 @@ Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et ser
   - **Dollars seulement, dans Tartaros seulement** : le serveur envoie `usd`, sinon la crypto et sa quantité, que le navigateur chiffre au cours Binance de la minute (« ≈ », aussi sur un total qui en contient ; seuls le symbole et l'heure sortent) ; jamais OMR, AED ni XOF à l'écran, dans aucune langue. Comptes par leur code (`yor_id`), jamais un nom.
   - La connexion est gardée en `sessionStorage` (clé `amvora-explorer`) et se ferme avec `scope: 'local'` : ne jamais partager la session de l'application ni la fermer. Ne jamais l'appeler « blockchain publique », ne jamais tracer une courbe sans données. Après un clic, lire `e.target.closest(…)` avant l'action : elle peut redessiner l'icône touchée.
   - Une faute du code s'écrit dans la console (`render`) au lieu de se cacher derrière « Le serveur ne répond pas ». Tests : `tartaros.test.mjs` (25 essais ; `ONLY=`, `TIMES=1`, `SHOTS=`) sur le faux serveur `tartaros-fake.mjs` (monde calculé, vrais SHA-256, anomalies `tampered` / `broken` / `lied`, `clock` = horloge pilotée pour le direct).
+- **Forme iPhone (20.1.1.89, « applique ça sur tout », 28/12/2026)** : `css/amvora-iphone.css` (dernière feuille) remplace la tranche de 20.1.1.75 : pilules, fenêtres en verre détachées, barre en capsule. Ne pas remettre de tranche sous les boutons. Test : `relief.test.mjs`.
+- **Clé USB → autre plateforme (20.1.1.89)** : bouton « Retirer vers une autre plateforme » = restauration sur le compte puis `OMXWithdraw.startCrypto`. Les fonds de la clé sont le registre interne : l'autre plateforme ne reçoit qu'après un vrai paiement du retrait par le propriétaire (le dire).
 
 ## Consignes permanentes du propriétaire (30/11/2026)
 

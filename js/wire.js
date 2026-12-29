@@ -1120,15 +1120,19 @@ function wireLogin(){
 /* 16.2.0 — after sign-up: « check your e-mail » with a real « send again » (Supabase resend), on the sign-up screen itself */
 function showCheckEmail(email){
   const body = document.querySelector('#signup .screen-body') || document.querySelector('#login .screen-body'); if (!body) return;
-  body.innerHTML = '<section class="glass w-auth-card ce-card" role="status">' +
-      '<div class="ce-ic" aria-hidden="true">' + icon('mail', 30) + '</div>' +
-      '<h2 class="ce-t">' + escapeHtml(t('auth.ce.title')) + '</h2>' +
-      '<p class="ce-p">' + escapeHtml(t('auth.ce.body')) + ' <b class="ltr" dir="ltr">' + escapeHtml(email) + '</b></p>' +
-      '<p class="ce-p small">' + escapeHtml(t('auth.ce.spam')) + '</p>' +
+  body.innerHTML = '<div class="ce-wrap"><div class="ce-brand">' + appSymbol(64) + '<span>AMVORA</span></div>' +
+    '<section class="ce-card" role="status">' +
+      '<div class="ce-mid">' +
+        '<div class="ce-ic" aria-hidden="true">' + icon('mail', 34) + '</div>' +
+        '<h2 class="ce-t">' + escapeHtml(t('auth.ce.title')) + '</h2>' +
+        '<p class="ce-p">' + escapeHtml(t('auth.ce.body')) + '</p>' +
+        '<p class="ce-mail ltr" dir="ltr">' + escapeHtml(email) + '</p>' +
+        '<p class="ce-p small">' + escapeHtml(t('auth.ce.spam')) + '</p>' +
+      '</div>' +
       '<div class="field-err" id="ce-msg" role="alert"></div>' +
-      '<button class="btn btn-secondary" id="ce-resend" type="button">' + escapeHtml(t('auth.ce.resend')) + '</button>' +
       '<button class="btn btn-primary" id="ce-login" type="button">' + escapeHtml(t('auth.signin')) + '</button>' +
-    '</section>';
+      '<button class="btn ce-alt" id="ce-resend" type="button">' + escapeHtml(t('auth.ce.resend')) + '</button>' +
+    '</section></div>';
   const msg = document.getElementById('ce-msg');
   document.getElementById('ce-login').onclick = () => R.go('login');
   const rb = document.getElementById('ce-resend');

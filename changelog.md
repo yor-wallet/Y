@@ -818,6 +818,12 @@ loupe, et correction de ce que les captures ont montré.
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
 
+## 20.1.1.89 — Forme iPhone, page e-mail refaite, retrait depuis la clé (28/12/2026)
+
+- Toute l'application : boutons en pilule sans tranche, fenêtres en verre détachées des bords, barre du bas en capsule (`css/amvora-iphone.css`). Remplace l'échelle de relief de 20.1.1.75.
+- « Vérifiez votre e-mail » : panneau en verre qui monte du bas, symbole Amvora, textes plus courts.
+- Clé USB : « Retirer vers une autre plateforme » (les fonds reviennent sur le compte, puis le retrait externe s'ouvre sur la même crypto).
+
 ## 20.1.1.88 — Tartaros comme un explorateur de blockchain : la crypto seulement, sans bandeau, protégé
 
 - Plus de bandeau « Authentique » sur une transaction normale : les détails, l'état, le bloc et ses confirmations. L'alerte rouge reste quand une empreinte ne correspond pas.

@@ -165,6 +165,19 @@ await ok('réponse perdue : rejouer la même demande ne débite qu’une fois', 
   assert.equal(log.length, 2); assert.equal(log[0].signature, log[1].signature); assert.equal(left, 20); await ctx.close();
 });
 
+/* « mettre ça aussi dans d'autres plateformes » : la clé rend les fonds au compte, puis le retrait vers une adresse externe s'ouvre */
+await ok('retirer vers une autre plateforme : la clé rend les fonds, puis le retrait externe s’ouvre sur la même crypto', async () => {
+  const { page: p, ctx, logs } = await openApp(b, url, { admin: true, lang: 'fr', theme: 'light', width: 390 }); p.setDefaultTimeout(9000);
+  const words = await p.evaluate(async () => { const w = await UsbKeys.newWords(), k = await UsbKeys.keyFromWords(w); window.__usb.keys.push({ id: 'usb-s', label: 'Secours', public_key: k.pub, status: 'ACTIVE', proven: true, bal: { USDT: 30 }, ops: [], last_nonce: 0, created_at: new Date().toISOString() }); return w.join(' '); });
+  await go(p, 'usb-use'); await tap(p, '#usb-use [data-uk="mode"]'); await p.fill('#uku-words', words); await tap(p, '#usb-use [data-uk="open"]'); await p.waitForSelector('#usb-use [data-uk="out"]', { timeout: 15000 });
+  await tap(p, '#usb-use [data-uk="out"]'); await p.waitForSelector('#uku-amt'); await p.fill('#uku-amt', '10'); await tap(p, '#usb-use [data-uk="next"]'); await p.waitForSelector('#uku-slide');
+  await slide(p, '#uku-slide'); await p.waitForFunction(() => R.current() === 'withdraw-crypto', null, { timeout: 20000 }); await wait(700);
+  assert.match(await text(p, '#withdraw-crypto [data-wd-asset].on'), /USDT/);
+  assert.equal(await p.evaluate(() => window.__usbLog.filter(x => x.op === 'restore').length), 1);
+  assert.equal((await calls(p, 'crypto_withdraw_request')).length, 0, 'rien ne part sans que la personne donne l’adresse et son code');
+  assert.deepEqual(logs.filter(l => !/Failed to load resource/.test(l)), []); await ctx.close();
+});
+
 /* une réponse perdue ne doit jamais mener à un second débit, quel que soit le détour */
 async function lostRestore(fx){
   const { page: p, ctx } = await openApp(b, url, { admin: true, lang: 'fr', theme: 'light', width: 390, fx }); p.setDefaultTimeout(9000);

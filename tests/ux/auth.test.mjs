@@ -50,6 +50,12 @@ for (const lang of ['fr', 'en', 'ar']){
     assert.ok(r.icon[2] > r.icon[0], 'icône jaune : ' + r.icon);
     assert.ok(r.marge >= 14, 'contenu collé au bord de la carte (' + r.marge + ' px)');
   });
+  await ok('comme sur les nouveaux iPhone : panneau posé en bas, coins très ronds, verre dépoli, boutons en pilule', async () => {
+    await wait(800);
+    const r = await page.evaluate(() => { const c = document.querySelector('.ce-card'), k = c.getBoundingClientRect(), cs = getComputedStyle(c), b = document.getElementById('ce-login'), bs = getComputedStyle(b);
+      return { bas: innerHeight - k.bottom, rond: parseFloat(cs.borderTopLeftRadius), verre: cs.backdropFilter || cs.webkitBackdropFilter || '', pilule: parseFloat(bs.borderTopLeftRadius) >= b.getBoundingClientRect().height / 2 }; });
+    assert.ok(r.bas >= 0 && r.bas <= 40, 'panneau à ' + Math.round(r.bas) + ' px du bas'); assert.ok(r.rond >= 32, 'coins ' + r.rond); assert.match(r.verre, /blur/); assert.ok(r.pilule, 'bouton en pilule');
+  });
   await ok('renvoyer le lien : vrai appel resend (type signup), confirmation affichée, bouton bloqué 60 s', async () => {
     await page.locator('#ce-resend').evaluate(b => { b.scrollIntoView({ block: 'center' }); b.click(); }); await wait(500);
     const r = await page.evaluate(() => window.__authLog.find(x => x.fn === 'resend').args);
