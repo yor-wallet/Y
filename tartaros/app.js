@@ -144,7 +144,7 @@ function findForm(mini) {
 const copyBtn = v => `<button type="button" class="x-copy" data-act="copy" data-v="${esc(v)}" aria-label="${esc(t('copy'))}" title="${esc(t('copy'))}">${icon('copy')}</button>`;
 const empty = msg => `<p class="x-empty">${msg}</p>`;
 const page = html => `<div class="x-wrap x-page">${html}</div>`;
-const hero = (h, p) => `<section class="x-hero"><div class="x-wrap"><h1>${h}</h1>${findForm()}<p class="x-hero-n">${p || t('foot')}</p></div></section>`;
+const hero = (h, p) => `<section class="x-hero"><div class="x-wrap"><h1>${h}</h1>${findForm()}${p ? `<p class="x-hero-n">${p}</p>` : ''}</div></section>`;
 const heading = (h, side = '') => `<div class="x-h"><h1>${h}</h1>${side}</div>`;
 const card = (h, body, o = {}) => `<section class="x-card ${o.cls || ''}"${o.id ? ` id="${o.id}"` : ''}><header><h2${o.hid ? ` id="${o.hid}"` : ''}>${h}</h2>${o.side || ''}</header>${o.flush ? body : `<div class="x-body">${body}</div>`}${o.foot || ''}</section>`;
 const hintBtn = (q, k) => `<button type="button" class="x-q" data-q="${q}" aria-label="${esc(t('help', { k }))}">${icon('help')}</button>`;
@@ -372,7 +372,7 @@ const VIEWS = {
       ['i.block', t('d.block'), last ? `<a href="${at(last)}" aria-label="${esc(t('blockN', { n }))}">${n}</a>${deep}` : `<span class="x-soft">${t('unsealed')}</span>`], ['i.date', t('d.date'), fullTime(x.at)], ['i.type', t('d.type'), typeTag(x.type)]])}` +
       (pv.from || pv.to ? rows([pv.from ? ['i.from', t('d.from'), party(pv.from)] : null, pv.to ? ['i.to', t('d.to'), party(pv.to)] : null]) : '') + (val ? rows([['i.value', t('d.value'), value(val)], fees ? ['i.fee', t('d.fee'), fee(val)] : null]) : '') +
       (pv.reference || x.check ? rows([pv.reference ? ['i.ref', t('d.ref'), ltr(esc(pv.reference)) + copyBtn(pv.reference)] : null, x.check ? ['i.pos', t('d.pos'), t('d.posn', { i: int(x.check.idx), n: int(x.check.n) })] : null]) : '') + '</section>' +
-      (last && !broken ? tipLine('bulb', t('means.p')) : '') + (x.private ? (st.role === 'owner' && x.sealed ? tipLine('eye', `${t(st.public_amounts ? 'tx.vis1' : 'tx.vis0')} <a href="#/account">${t('tx.vis')}</a>`) : '') : tipLine('eye', t(val ? 'tx.privacc' : 'tx.private')));
+      (x.private ? (st.role === 'owner' && x.sealed ? tipLine('eye', `${t(st.public_amounts ? 'tx.vis1' : 'tx.vis0')} <a href="#/account">${t('tx.vis')}</a>`) : '') : '');
     const proof = last ? card(t('proof.h'), proofHtml(last, local, open), { flush: true }) + (hist.length > 1 ? card(t('history.h'), `<ul class="x-hist">${hist.map(e => `<li>${badge(e.state)}<a href="${at(e)}">${t('blockN', { n: Number(e.height) })}</a>${timeTag(e.at)}</li>`).join('')}</ul>`, { flush: true }) : '') : '';
     view.innerHTML = page(heading(t('d.title')) + (last ? `<div class="x-bar2">${tabs([['o', t('tab.over')], ['p', t('tab.proof')]], t('d.title'))}${url ? `<div class="x-tools">${tool('copy', 'link', 'copylink')}${navigator.share ? tool('share', 'share', 'share') : ''}${tool('qr', 'qr', 'qr', ' aria-expanded="false"')}</div>` : ''}<div id="qr"></div></div>` : '') +
       (broken ? notice('bad', t('v.bad.h'), t('v.bad.p')) : '') + (last ? pane('o', over, true) + pane('p', proof) : over));
@@ -463,7 +463,20 @@ const VIEWS = {
     const st = await status().catch(() => ({})); if (gone(seq)) return;
     const see = [['v', st.public_amounts ? 'about.v1' : 'about.v0'], ['m', 'about.m'], ['o', 'about.o']];
     view.innerHTML = page(heading(t('about.h')) + steps() + card(t('about.who.h'), `<dl class="x-dl">${see.map(([k, p]) => `<div><dt>${t(`about.${k}.h`)}</dt><dd>${t(p)}</dd></div>`).join('')}</dl>`, { flush: true }) +
-      grid([card(t('about.usd.h'), `<p class="x-text">${t('about.usd.p')}</p>`), card(t('about.not.h'), `<p class="x-text">${t('about.not.p')}</p>`)]));
+      card(t('about.usd.h'), `<p class="x-text">${t('about.usd.p')}</p>`));
+  },
+
+  async w(seq, r) {
+    const show = async () => {
+      const w = await rpc('wallet_link_view', { p_code: r.arg.toLowerCase() }, !!$('#wallet')); if (gone(seq)) return;
+      if (!w.found) { view.innerHTML = miss(t('wl.gone.h'), t('wl.gone.p')); return; }
+      const bal = w.holdings ? await held(w.holdings) : null; if (gone(seq)) return;
+      view.innerHTML = page(`<div id="wallet">${heading(t('wl.title') + ` <span class="x-tag">${ltr(esc(w.code))}</span>`, liveTag())}<p class="x-text">${t('wl.read', { d: when(w.now), e: dateOf(w.expires) })}</p>` +
+        (bal ? tiles([tile(t('wl.balance'), about(bal.est) + counter('wl', bal.total, true)), tile(t('wl.assets'), counter('wa', w.holdings.length))]) : '') +
+        (w.ops ? card(t('wl.ops'), walletRows(w.ops)) : '') + (w.withdrawals ? card(t('wl.withdrawals'), walletRows(w.withdrawals)) : '') + `</div>`);
+      runCounters(); fillPrices();
+    };
+    await show(); if (!gone(seq) && $('#wallet')) poll(seq, () => show().catch(() => liveState(false)), 30000);
   },
 
   async account(seq) {
@@ -471,9 +484,29 @@ const VIEWS = {
     if (!data || !data.session || st.needs_code) { view.innerHTML = gate(t('signin')); return; }
     const owner = st.role === 'owner', sw = (id, on) => `<div class="x-switch"><div><h3 id="${id}h">${t(id + '.h')}</h3><p>${t(id + '.p')}</p></div><button type="button" role="switch" aria-checked="${!!on}" aria-labelledby="${id}h" data-act="switch" data-v="${id}"></button></div><div id="${id}sure"></div>`;
     view.innerHTML = page(heading(t('mine')) + grid([card(t(owner ? 'acc.owner' : 'acc.member'), `<div class="x-me">${D.mark(st.code)}<div><a href="${accHref(st.code)}">${ltr(esc(st.code))}</a><span class="x-soft">${ltr(esc(data.session.user && data.session.user.email || ''))}</span></div></div><div class="x-actions"><a class="x-btn2" href="${accHref(st.code)}">${t('nav.myaccount')}</a><button type="button" class="x-btn2" data-act="signout">${t('acc.out')}</button></div>`),
-      owner ? card(t('check.h'), `<p class="x-text">${t('check.p')}</p><div class="x-actions"><button type="button" class="x-btn" data-act="check">${t('check.go')}</button></div><p id="checked" class="x-result" role="status"></p>`) : '']) + (owner ? card(t('acc.see'), `<p class="x-text">${t('acc.see.p')}</p>` + sw('pub', st.public_feed) + sw('amt', st.public_amounts)) : ''));
+      owner ? card(t('check.h'), `<p class="x-text">${t('check.p')}</p><div class="x-actions"><button type="button" class="x-btn" data-act="check">${t('check.go')}</button></div><p id="checked" class="x-result" role="status"></p>`) : '']) + (owner ? card(t('acc.see'), `<p class="x-text">${t('acc.see.p')}</p>` + sw('pub', st.public_feed) + sw('amt', st.public_amounts)) : '') + '<div id="wallet-links"></div>');
+    const mine = await walletManage(); if (gone(seq)) return; $('#wallet-links').innerHTML = mine; fillPrices();
   }
 };
+
+/* ---------- lien vérifiable d'un portefeuille : ce que la personne a ouvert, rien d'autre (ni nom, ni adresse, ni référence) ---------- */
+const walletUrl = code => location.origin + '/tartaros/#/w/' + code;
+function walletRows(list, mine) {
+  if (!list.length) return empty(t('wl.none'));
+  const last = mine ? 'wl.shown' : 'wl.proof', end = x => mine ? `<button type="button" class="x-btn2 sm" data-act="wlhide" data-v="${esc(x.id)}" aria-pressed="${!!x.hidden}">${t(x.hidden ? 'wl.hidden' : 'wl.visible')}</button>`
+    : x.digest ? `<a href="${txHref(x.digest)}">${cutHash(x.digest, 8)}</a>` : `<span class="x-soft">${t('unsealed')}</span>`;
+  return table('wal', [esc(t('d.date')), esc(t('d.type')), ['n', esc(t('d.value'))], esc(t('d.state')), ['n', esc(t(last))]], list.map(x => '<tr role="row">' + td('c-d', timeTag(x.at)) + td('c-t', typeTag(x.type)) +
+    td('n c-v', ltr(x.dir === 'out' ? '−' : '+') + ' ' + value(Object.assign({ at: x.at }, x.value))) + td('c-s', badge(x.state)) + td('n c-p', end(x)) + '</tr>'));
+}
+async function walletManage() {
+  const w = await rpc('wallet_link_mine'), links = w.links || [], what = l => [l.balance && t('wl.balance'), l.ops && t('wl.ops'), l.withdrawals && t('wl.withdrawals')].filter(Boolean).join(', ');
+  const box = (name, k) => `<label class="x-tick"><input type="checkbox" name="${name}" checked> ${t(k)}</label>`;
+  return card(t('wl.h'), `<p class="x-text">${t('wl.p')}</p><form class="x-form x-wl" id="wl">${box('balance', 'wl.balance')}${box('ops', 'wl.ops')}${box('withdrawals', 'wl.withdrawals')}` +
+      `<label>${t('wl.days')}<select name="days">${[[1, 'wl.d1'], [7, 'wl.d7'], [30, 'wl.d30'], [365, 'wl.d365']].map(([n, k]) => `<option value="${n}"${n === 30 ? ' selected' : ''}>${t(k)}</option>`).join('')}</select></label><p class="x-err" id="err" role="alert"></p><button type="submit" class="x-btn">${t('wl.create')}</button></form>` +
+      links.map(l => { const u = walletUrl(l.code); return `<div class="x-wlink"><a href="#/w/${esc(l.code)}" dir="ltr">${esc(u)}</a><p class="x-soft">${esc(what(l))} · ${t('wl.until', { d: dateOf(l.expires) })}</p><div class="x-actions">` +
+        `<button type="button" class="x-btn2 sm" data-act="copy" data-v="${esc(u)}">${icon('copy')}${t('copy')}</button><button type="button" class="x-btn2 sm" data-act="wlrevoke" data-v="${esc(l.id)}">${icon('x')}${t('wl.revoke')}</button></div></div>`; }).join(''), { id: 'wlc' }) +
+    card(t('wl.mine'), `<p class="x-text">${t('wl.mine.p')}</p>` + walletRows(w.ops || [], true), { id: 'wlo' });
+}
 
 /* ---------- preuve ----------
    Le propriétaire reçoit de quoi tout recalculer : la ligne de l'opération, les empreintes voisines et l'en-tête du bloc. Le navigateur refait les trois
@@ -635,6 +668,13 @@ const ACT = {
     catch (e) { say(t('err.generic')); }
   },
   retry() { forget(); render(); },
+  async wlrevoke(b) { b.disabled = true; try { await rpc('wallet_link_revoke', { p_id: b.dataset.v }); render(); } catch (e) { b.disabled = false; say(t('err.generic')); } },
+  async wlhide(b) {
+    b.disabled = true;
+    try { await rpc('wallet_hide', { p_tx: b.dataset.v, p_hidden: b.getAttribute('aria-pressed') !== 'true' }); const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.textContent = t(on ? 'wl.hidden' : 'wl.visible'); }
+    catch (e) { say(t('err.generic')); }
+    b.disabled = false;
+  },
   async page(b) {
     const seq = S.seq, to = Number(b.dataset.v), at = [...b.parentNode.children].indexOf(b), foot = !!b.closest('footer'); b.disabled = true;
     for (let i = 0; i < 4 && S.pager.short(to); i++) if (!await S.pager.more(seq)) { if (!gone(seq)) paintPager(), b.disabled = false; return; }
@@ -701,6 +741,14 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target;
   if (f.matches('.x-find')) return find(f);
+  if (f.id === 'wl') {
+    const err = $('#err'), btn = f.querySelector('button[type=submit]'), on = n => f.elements[n].checked; err.textContent = '';
+    if (!(on('balance') || on('ops') || on('withdrawals'))) { err.textContent = t('wl.pick'); return; }
+    btn.disabled = true;
+    try { await rpc('wallet_link_create', { p_balance: on('balance'), p_ops: on('ops'), p_withdrawals: on('withdrawals'), p_days: Number(f.elements.days.value) }); render(); }
+    catch (e) { err.textContent = t(/too_many/.test(e.message) ? 'wl.many' : 'err.generic'); btn.disabled = false; }
+    return;
+  }
   const err = $('#err'), btn = f.querySelector('button[type=submit]');
   btn.disabled = true; if (err) err.textContent = '';
   try {
@@ -721,7 +769,7 @@ function navRole() { const a = $('#nav [data-page=accounts]'), m = S.st && S.st.
 function topFacts() {                                                                             /* la barre fine dit ce que le registre a de plus récent, seulement si le serveur l'a donné */
   $$('.x-topfind input').forEach(i => { i.placeholder = hint(); });
   const st = S.st || {}, a = (to, n) => `<a href="${to}">${int(n)}</a>`;
-  $('#facts').innerHTML = `<span>${t('reg')}</span>` + (st.last ? `<span>${t('top.block', { n: a(blockHref(st.last.height), st.last.height) })}</span>` : '') + (st.pending != null ? `<span>${t('top.wait', { n: a(href('transactions', { state: 'PENDING' }), st.pending) })}</span>` : '');
+  $('#facts').innerHTML = (st.last ? `<span>${t('top.block', { n: a(blockHref(st.last.height), st.last.height) })}</span>` : '') + (st.pending != null ? `<span>${t('top.wait', { n: a(href('transactions', { state: 'PENDING' }), st.pending) })}</span>` : '');
 }
 function chrome() {
   root.lang = L; root.dir = L === 'ar' ? 'rtl' : 'ltr';

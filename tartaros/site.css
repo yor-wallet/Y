@@ -611,3 +611,21 @@ html[data-theme="dark"] .x-tip{background:#E4EAF2;color:#121B2B}
 @keyframes x-pulse{50%{opacity:.35}}
 @keyframes x-run{from{translate:-100% 0}to{translate:300% 0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* lien vérifiable d'un portefeuille */
+.x-wl{grid-template-columns:1fr;max-width:420px}
+.x-form label.x-tick{display:flex;align-items:center;gap:10px;min-height:32px}
+.x-form label.x-tick input{width:20px;height:20px;flex:none}
+.x-wl select{height:46px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
+.x-wlink{display:grid;gap:8px;padding:14px 0;margin-top:14px;border-top:1px solid var(--line)}
+.x-wlink>a{overflow-wrap:anywhere}
+#wallet-links>.x-card,#wallet>.x-card{margin-top:16px}
+#wlc,#wlo{padding-bottom:4px}
+@media (max-width:900px){
+  .x-table.wal .c-d{grid-column:1;grid-row:1}
+  .x-table.wal .c-v{grid-column:2;grid-row:1;font-weight:500}
+  .x-table.wal .c-t{grid-column:1;grid-row:2}
+  .x-table.wal .c-s{grid-column:2;grid-row:2;text-align:end}
+  .x-table.wal .c-p{grid-column:1/-1;grid-row:3;text-align:start}
+  .x-body .x-table.wal tr{padding-inline:0}
+}
