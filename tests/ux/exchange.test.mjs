@@ -291,18 +291,17 @@ test('compte : solde total, comptes, menu ; session terminée par le serveur →
 
 test('partager le portefeuille : on choisit, le lien est créé une fois, partagé, puis supprimé', async () => {
   const s = await open('my/assets/?lang=fr', { signedIn: true, w: 390, h: 844, touch: true }), { page } = s;
-  await page.click('#shw'); await page.waitForSelector('#wlf'); await page.uncheck('#wlf input[name=w]', { force: true }); await page.click('#wlf [type=submit]');
-  await page.waitForSelector('#wls');
+  await page.click('#shw'); await page.waitForSelector('#wls');
   await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d; }; });
   await page.click('#wls'); await until(page, () => window.__shared);
   const d = await page.evaluate(() => window.__shared); assert.match(d.url, /:\d+\/w\/[0-9a-f]{16}$/); assert.equal(d.title, 'Portefeuille Amvora');
-  await page.click('.ov.shw [data-x][aria-label]'); await page.evaluate(() => history.pushState({}, '', '/exchange/my/dashboard/')); await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate'))); await page.waitForSelector('.ush ~ #shw, .my #shw'); await page.click('#shw'); await page.waitForSelector('.ov.in #wlf'); await page.click('.ov.in #wlf [data-x], .ov.shw [data-x][aria-label]'); await page.goBack(); await page.waitForSelector('#al'); await page.click('#shw'); await page.uncheck('.ov.in #wlf input[name=w]', { force: true }); await page.click('.ov.in #wlf [type=submit]'); await page.waitForSelector('.ov.in #wls');
+  await page.click('.ov.shw [data-x][aria-label]'); await page.evaluate(() => history.pushState({}, '', '/exchange/my/dashboard/')); await page.evaluate(() => dispatchEvent(new PopStateEvent('popstate'))); await page.waitForSelector('.ush ~ #shw, .my #shw'); await page.click('#shw'); await page.waitForSelector('.ov.in #wls'); await page.click('.ov.shw [data-x][aria-label]'); await page.goBack(); await page.waitForSelector('#al'); await page.click('#shw'); await page.waitForSelector('.ov.in #wls');
   await page.evaluate(() => { window.__shared = null; });
   if (process.env.SHW) await page.screenshot({ path: process.env.SHW });
   const made = () => page.evaluate(() => window.__calls.filter(c => c.n === 'wallet_link_create').map(c => c.a));
-  assert.deepEqual(await made(), [{ p_balance: true, p_ops: true, p_withdrawals: false, p_days: 30 }]);
-  await page.click('.ov.shw [data-x][aria-label]'); await page.click('#shw'); await page.uncheck('.ov.in #wlf input[name=w]', { force: true }); await page.click('.ov.in #wlf [type=submit]');
-  await page.waitForSelector('.ov.in #wls'); assert.equal((await made()).length, 1, 'le même choix reprend le même lien');
+  assert.deepEqual(await made(), [{ p_balance: true, p_ops: true, p_withdrawals: true, p_days: 30 }]);
+  await page.click('.ov.shw [data-x][aria-label]'); await page.click('#shw'); assert.equal(await page.locator('.ov.shw input').count(), 0, 'aucun choix');
+  await page.waitForSelector('.ov.in #wls'); assert.equal((await made()).length, 1, 'le même lien est repris');
   await page.click('.ov.in #wld'); await until(page, () => window.__calls.some(c => c.n === 'wallet_link_revoke'));
   assert.deepEqual(s.errors, []); await s.close();
 });

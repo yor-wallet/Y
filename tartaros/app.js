@@ -504,11 +504,10 @@ function walletRows(list, mine) {
     td('n c-v', ltr(x.dir === 'out' ? '−' : '+') + ' ' + value(Object.assign({ at: x.at }, x.value))) + td('c-s', badge(x.state)) + td('n c-p', end(x)) + '</tr>'));
 }
 async function walletManage() {
-  const w = await rpc('wallet_link_mine'), links = w.links || [], what = l => [l.balance && t('wl.balance'), l.ops && t('wl.ops'), l.withdrawals && t('wl.withdrawals')].filter(Boolean).join(', ');
-  const box = (name, k) => `<label class="x-tick"><input type="checkbox" name="${name}" checked> ${t(k)}</label>`;
-  return card(t('wl.h'), `<p class="x-text">${t('wl.p')}</p><form class="x-form x-wl" id="wl">${box('balance', 'wl.balance')}${box('ops', 'wl.ops')}${box('withdrawals', 'wl.withdrawals')}` +
+  const w = await rpc('wallet_link_mine'), links = w.links || [];
+  return card(t('wl.h'), `<p class="x-text">${t('wl.p')}</p><form class="x-form x-wl" id="wl">` +
       `<label>${t('wl.days')}<select name="days">${[[1, 'wl.d1'], [7, 'wl.d7'], [30, 'wl.d30'], [365, 'wl.d365']].map(([n, k]) => `<option value="${n}"${n === 30 ? ' selected' : ''}>${t(k)}</option>`).join('')}</select></label><p class="x-err" id="err" role="alert"></p><button type="submit" class="x-btn">${t('wl.create')}</button></form>` +
-      links.map(l => { const u = walletUrl(l.code); return `<div class="x-wlink"><a href="#/w/${esc(l.code)}" dir="ltr">${esc(u)}</a><p class="x-soft">${esc(what(l))} · ${t('wl.until', { d: dateOf(l.expires) })}</p><div class="x-actions">` +
+      links.map(l => { const u = walletUrl(l.code); return `<div class="x-wlink"><a href="#/w/${esc(l.code)}" dir="ltr">${esc(u)}</a><p class="x-soft">${t('wl.until', { d: dateOf(l.expires) })}</p><div class="x-actions">` +
         `<button type="button" class="x-btn sm" data-act="share" data-k="wl.title" data-v="${esc(u)}">${icon('share')}${t('share')}</button><button type="button" class="x-btn2 sm" data-act="copy" data-v="${esc(u)}">${icon('copy')}${t('copy')}</button><button type="button" class="x-btn2 sm" data-act="wlrevoke" data-v="${esc(l.id)}">${icon('x')}${t('wl.revoke')}</button></div></div>`; }).join(''), { id: 'wlc' }) +
     card(t('wl.mine'), `<p class="x-text">${t('wl.mine.p')}</p>` + walletRows(w.ops || [], true), { id: 'wlo' });
 }
@@ -748,9 +747,8 @@ document.addEventListener('submit', async e => {
   if (f.matches('.x-find')) return find(f);
   if (f.id === 'wl') {
     const err = $('#err'), btn = f.querySelector('button[type=submit]'), on = n => f.elements[n].checked; err.textContent = '';
-    if (!(on('balance') || on('ops') || on('withdrawals'))) { err.textContent = t('wl.pick'); return; }
     btn.disabled = true;
-    try { await rpc('wallet_link_create', { p_balance: on('balance'), p_ops: on('ops'), p_withdrawals: on('withdrawals'), p_days: Number(f.elements.days.value) }); render(); }
+    try { await rpc('wallet_link_create', { p_balance: true, p_ops: true, p_withdrawals: true, p_days: Number(f.elements.days.value) }); render(); }
     catch (e) { err.textContent = t(/too_many/.test(e.message) ? 'wl.many' : 'err.generic'); btn.disabled = false; }
     return;
   }

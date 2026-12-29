@@ -559,7 +559,7 @@ test('le service worker de l’application laisse ce site au réseau ; anciens l
 test('lien de portefeuille : on choisit, on masque, un visiteur voit le solde et les retraits, jamais un nom ni une référence', async () => {
   const { page, ctx, logs } = await open({ signed: true, as: 'member', hash: '#/account' });
   await page.waitForSelector('#wl');
-  await page.uncheck('#wl input[name=ops]'); await page.click('#wl button[type=submit]');
+  assert.equal(await page.locator('#wl input').count(), 0, 'aucun choix'); await page.click('#wl button[type=submit]');
   await page.waitForSelector('.x-wlink');
   const href = await page.getAttribute('.x-wlink > a', 'href'); assert.match(href, /^#\/w\/[0-9a-f]{16}$/);
   assert.match(await page.textContent('.x-wlink > a'), /:\d+\/w\/[0-9a-f]{16}$/);
@@ -575,7 +575,7 @@ test('lien de portefeuille : on choisit, on masque, un visiteur voit le solde et
   const s = await text(page);
   assert.match(s, /Solde/i); assert.match(s, /Retraits/i);
   assert.ok(!/TXN\d/.test(s) && !s.includes(OWNER) && !s.includes(MEMBER) && s.includes('###'), s);
-  assert.equal(await page.locator('#wallet .x-card h2', { hasText: 'Transactions' }).count(), 0, 'les transactions non cochées ne sont pas là');
+  assert.equal(await page.locator('#wallet .x-card h2', { hasText: 'Transactions' }).count(), 1); assert.match(s, /\$/, 'la valeur du portefeuille');
   if (process.env.WL) { await page.waitForTimeout(2000); await page.screenshot({ path: process.env.WL + '/visiteur.png' }); }
   await go(page, '#/w/' + 'f'.repeat(32)); await h1(page, 'Ce lien ne montre rien');
   noLogs(logs); await ctx.close();

@@ -2,7 +2,7 @@
 window.TARTAROS_TEXT = {
   'title': ['Tartaros, the Amvora network explorer', 'Tartaros, l’explorateur du réseau Amvora', 'Tartaros، مستكشف شبكة Amvora'],
   'wl.h': ['Verifiable wallet link', 'Lien vérifiable de mon portefeuille', 'رابط محفظتي القابل للتحقّق'],
-  'wl.p': ['Anyone who has the link sees what you tick here. Never your name, addresses or references.', 'Toute personne qui a le lien voit ce que vous cochez. Jamais votre nom, vos adresses ni vos références.', 'كل من لديه الرابط يرى ما تختاره هنا. لا يظهر اسمك ولا عناوينك ولا مراجعك أبدًا.'],
+  'wl.p': ['Anyone who has the link sees your crypto wallet, its value and its crypto movements. Never your name, addresses or references.', 'Toute personne qui a le lien voit votre portefeuille crypto, sa valeur et ses mouvements crypto. Jamais votre nom, vos adresses ni vos références.', 'كل من يملك الرابط يرى محفظتك الرقمية وقيمتها وحركاتها. لا يظهر اسمك ولا عناوينك ولا مراجعك.'],
   'wl.balance': ['Balance', 'Solde', 'الرصيد'],
   'wl.ops': ['Transactions', 'Transactions', 'المعاملات'],
   'wl.withdrawals': ['Withdrawals', 'Retraits', 'السحوبات'],
@@ -12,7 +12,6 @@ window.TARTAROS_TEXT = {
   'wl.d30': ['30 days', '30 jours', '30 يومًا'],
   'wl.d365': ['1 year', '1 an', 'سنة'],
   'wl.create': ['Create the link', 'Créer le lien', 'إنشاء الرابط'],
-  'wl.pick': ['Tick at least one box.', 'Cochez au moins une case.', 'اختر خيارًا واحدًا على الأقل.'],
   'wl.many': ['Too many active links. Delete one first.', 'Trop de liens actifs. Supprimez-en un d’abord.', 'روابط نشطة كثيرة. احذف واحدًا أولًا.'],
   'wl.until': ['until {d}', 'jusqu’au {d}', 'حتى {d}'],
   'wl.revoke': ['Delete the link', 'Supprimer le lien', 'حذف الرابط'],

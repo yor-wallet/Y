@@ -97,30 +97,26 @@ PAGES['my/dashboard'] = { auth: 1, t: () => L('Dashboard', 'Tableau de bord', '�
   } };
 
 /* ---------- actifs ---------- */
-/* partager son portefeuille : un lien que n'importe qui peut ouvrir, avec seulement ce que la personne coche. Un lien actif identique est réutilisé. */
+/* partager son portefeuille : aucun choix (demande du propriétaire). Le lien montre toujours le portefeuille crypto, sa valeur et ses
+   mouvements crypto ; jamais le nom, une adresse ni une référence. Un lien actif complet est réutilisé. */
 const walletUrl = code => (location.hostname === 'amvora-wallet-app.netlify.app' ? 'https://tartaros-amvora.netlify.app' : location.origin) + '/w/' + code;
 function shareWallet(){
   const name = L('Amvora wallet', 'Portefeuille Amvora', 'محفظة Amvora');
-  const box = (n, t) => '<label class="chk"><input type="checkbox" name="' + n + '" checked><i>' + ic('check', 14) + '</i><span>' + esc(t) + '</span></label>';
   const send = async url => { try { await navigator.share({ title: name, url }); } catch(e){ if (!e || e.name !== 'AbortError') copy(url); } };
-  modal({ t: L('Share my wallet', 'Partager mon portefeuille', 'مشاركة محفظتي'), cls: 'shw', b: '<form id="wlf"><p class="lead">' + esc(L('Anyone who has the link sees what you tick here, for 30 days. Never your name, addresses or references.', 'Toute personne qui a le lien voit ce que vous cochez, pendant 30 jours. Jamais votre nom, vos adresses ni vos références.', 'كل من يملك الرابط يرى ما تختاره هنا لمدة 30 يومًا. لا يظهر اسمك ولا عناوينك ولا مراجعك.')) + '</p><div class="wlc">' +
-      box('b', L('Balance', 'Solde', 'الرصيد')) + box('o', L('Transactions', 'Transactions', 'المعاملات')) + box('w', L('Withdrawals', 'Retraits', 'السحوبات')) + '</div><p class="err" role="alert"></p><button type="submit" class="b pri">' + esc(L('Create the link', 'Créer le lien', 'إنشاء الرابط')) + '</button></form>',
-    on: (el, close) => { $('#wlf', el).onsubmit = async ev => {
-      ev.preventDefault(); const f = ev.target, go = $('[type=submit]', f), err = $('.err', f), want = { balance: f.b.checked, ops: f.o.checked, withdrawals: f.w.checked };
-      if (!want.balance && !want.ops && !want.withdrawals){ err.textContent = L('Tick at least one box.', 'Cochez au moins une case.', 'اختر خيارًا واحدًا على الأقل.'); return; }
-      go.disabled = true; err.textContent = '';
+  modal({ t: L('Share my wallet', 'Partager mon portefeuille', 'مشاركة محفظتي'), cls: 'shw', b: '<div id="wlf"><p class="lead">' + esc(L('Creating your link…', 'Création de votre lien…', 'جارٍ إنشاء رابطك…')) + '</p></div>',
+    on: async (el, close) => {
       try {
-        const same = l => !!l.balance === want.balance && !!l.ops === want.ops && !!l.withdrawals === want.withdrawals && l.expires > Date.now() + 864e5;
-        const mine = async () => (await rpc('wallet_link_mine')).links || [];
-        let link = (await mine()).find(same);
-        if (!link){ const made = await rpc('wallet_link_create', { p_balance: want.balance, p_ops: want.ops, p_withdrawals: want.withdrawals, p_days: 30 }); link = (await mine()).find(l => l.code === made.code) || made; }
+        const full = l => l.balance && l.ops && l.withdrawals && l.expires > Date.now() + 864e5, mine = async () => (await rpc('wallet_link_mine')).links || [];
+        let link = (await mine()).find(full);
+        if (!link){ const made = await rpc('wallet_link_create', { p_balance: true, p_ops: true, p_withdrawals: true, p_days: 30 }); link = (await mine()).find(l => l.code === made.code) || made; }
         const url = walletUrl(link.code);
-        el.innerHTML = '<p class="adr"><bdi dir="ltr">' + esc(url) + '</bdi></p><div class="wla"><button type="button" class="b pri" id="wls">' + esc(L('Share', 'Partager', 'مشاركة')) + '</button><button type="button" class="b" data-copy="' + esc(url) + '">' + esc(L('Copy', 'Copier', 'نسخ')) + '</button></div>' + (link.id ? '<button type="button" class="lnk" id="wld">' + esc(L('Delete the link', 'Supprimer le lien', 'حذف الرابط')) + '</button>' : '');
+        el.innerHTML = '<p class="lead">' + esc(L('Your crypto wallet, its value and its crypto movements, for 30 days. Never your name, addresses or references.', 'Votre portefeuille crypto, sa valeur et ses mouvements crypto, pendant 30 jours. Jamais votre nom, vos adresses ni vos références.', 'محفظتك الرقمية وقيمتها وحركاتها لمدة 30 يومًا. لا يظهر اسمك ولا عناوينك ولا مراجعك.')) + '</p><p class="adr"><bdi dir="ltr">' + esc(url) + '</bdi></p><div class="wla"><button type="button" class="b pri" id="wls">' + esc(L('Share', 'Partager', 'مشاركة')) + '</button><button type="button" class="b" data-copy="' + esc(url) + '">' + esc(L('Copy', 'Copier', 'نسخ')) + '</button></div>' + (link.id ? '<button type="button" class="lnk" id="wld">' + esc(L('Delete the link', 'Supprimer le lien', 'حذف الرابط')) + '</button>' : '');
         $('#wls', el).onclick = () => send(url); const del = $('#wld', el);
         if (del) del.onclick = async () => { del.disabled = true; try { await rpc('wallet_link_revoke', { p_id: link.id }); close(); toast(L('Link deleted', 'Lien supprimé', 'تم حذف الرابط'), 'ok'); } catch(e){ del.disabled = false; toast(sayErr(e), 'err'); } };
-      } catch(e){ go.disabled = false; err.textContent = sayErr(e); }
-    }; } });
+      } catch(e){ const b = $('#wlf', el); if (b) b.innerHTML = '<p class="err" role="alert">' + esc(sayErr(e)) + '</p>'; }
+    } });
 }
+
 PAGES['my/assets'] = { auth: 1, t: () => L('Assets', 'Actifs', 'الأصول'), html: () => my('my/assets', '<h1 class="sr">' + esc(L('Assets', 'Actifs', 'الأصول')) + '</h1>' + balCard(true) + '<button type="button" class="b pri shwb" id="shw">' + ic('share', 18) + esc(L('Share my wallet', 'Partager mon portefeuille', 'مشاركة محفظتي')) + '</button>' + '<section class="cd"><div class="ch1"><h2>' + esc(L('My Assets', 'Mes actifs', 'أصولي')) + '</h2><div class="flt"><label class="inp sm">' + ic('search', 16) + '<input id="as" type="search" autocomplete="off" placeholder="' + esc(L('Search', 'Rechercher', 'بحث')) + '" aria-label="' + esc(L('Search a coin', 'Chercher une crypto', 'ابحث عن عملة')) + '"></label><label class="chk"><input type="checkbox" id="small"' + (pref.get('small') === '1' ? ' checked' : '') + '><i>' + ic('check', 14) + '</i><span>' + esc(L('Hide assets under 1 USD', 'Masquer sous 1 USD', 'إخفاء ما دون 1 دولار')) + '</span></label></div></div><div id="al"></div></section>'),
   on: el => {
     let last = ''; const s = $('#as', el), c = $('#small', el); $('#shw', el).onclick = shareWallet;
