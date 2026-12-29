@@ -30,9 +30,9 @@ class ExtWalletsRepository(private val api: SupabaseApi) {
     suspend fun rules(): VaultRules? = api.rpc("vault_rules").obj()?.let { VaultRules((it["member_only"] as? JsonPrimitive)?.booleanOrNull != false, it.num("wait_hours").toInt(), it.bool("free")) }
 
     suspend fun add(network: String, address: String, label: String, memo: String?, grant: String) {
-        accepted(api.rpc("ext_wallet_add", buildJsonObject { put("p_network", network); put("p_address", address.trim()); put("p_label", label.trim()); put("p_memo", memo?.ifBlank { null }); put("p_pin_grant", grant) }).obj())
+        api.rpc("ext_wallet_add", buildJsonObject { put("p_network", network); put("p_address", address.trim()); put("p_label", label.trim()); put("p_memo", memo?.ifBlank { null }); put("p_pin_grant", grant) }).obj().accepted()
     }
-    suspend fun remove(id: String) { accepted(api.rpc("ext_wallet_remove", buildJsonObject { put("p_id", id) }).obj()) }
+    suspend fun remove(id: String) { api.rpc("ext_wallet_remove", buildJsonObject { put("p_id", id) }).obj().accepted() }
 
     /* the text to sign, good for one hour and one proof */
     suspend fun challenge(id: String): String = api.rpc("ext_wallet_challenge", buildJsonObject { put("p_id", id) }).obj()?.str("message") ?: throw ApiException("unknown", "no text")
@@ -43,6 +43,4 @@ class ExtWalletsRepository(private val api: SupabaseApi) {
     }
     suspend fun check(network: String, address: String): AddressVerdict? = api.rpc("ext_wallet_check", buildJsonObject { put("p_network", network); put("p_address", address.trim()) }).obj()
         ?.let { AddressVerdict(it.str("status") ?: "", it.bool("mine"), it.bool("open"), it.time("opens_at")) }
-
-    private fun accepted(o: kotlinx.serialization.json.JsonObject?) { if ((o?.get("ok") as? JsonPrimitive)?.booleanOrNull != true) throw ApiException(o?.str("error") ?: "unknown", "refused") }
 }

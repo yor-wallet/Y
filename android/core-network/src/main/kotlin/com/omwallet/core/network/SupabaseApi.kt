@@ -229,6 +229,15 @@ class SupabaseApi(
         execute(authed("/storage/v1/object/$bucket/$path").header("x-upsert", "false").post(bytes.toRequestBody(type.toMediaType())).build()).use { if (!it.isSuccessful) throw parseError(it.code, it.text()) }
     }
 
+    /* a private file, read with the session of the person: no address that opens by itself is ever made */
+    suspend fun download(bucket: String, path: String): ByteArray = withContext(Dispatchers.IO) {
+        ensureFresh()
+        execute(authed("/storage/v1/object/authenticated/$bucket/$path").get().build()).use {
+            if (!it.isSuccessful) { val text = it.text(); throw if (text.contains("not_found")) ApiException("not_found", path, it.code) else parseError(it.code, text) }
+            try { it.body?.bytes() ?: ByteArray(0) } catch (e: IOException) { throw ApiException("network", e.message ?: "network", uncertain = true) }
+        }
+    }
+
     /* ---------- tables (row-level security: each user reads only their own rows) ---------- */
     suspend fun select(table: String, query: String): JsonArray = withContext(Dispatchers.IO) {
         ensureFresh()
@@ -237,5 +246,10 @@ class SupabaseApi(
             if (!it.isSuccessful) throw parseError(it.code, text)
             OmJson.parseToJsonElement(text) as? JsonArray ?: JsonArray(emptyList())
         }
+    }
+    /* one row of the person, written over the one with the same key when there is one */
+    suspend fun upsert(table: String, conflict: String, row: JsonObject) = withContext(Dispatchers.IO) {
+        ensureFresh()
+        execute(authed("/rest/v1/$table?on_conflict=$conflict").header("Prefer", "resolution=merge-duplicates,return=minimal").post(row.toString().toRequestBody(JSON)).build()).use { if (!it.isSuccessful) throw parseError(it.code, it.text()) }
     }
 }

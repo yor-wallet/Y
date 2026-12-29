@@ -19,6 +19,12 @@ internal fun JsonObject.bool(k: String): Boolean = (this[k] as? JsonPrimitive)?.
 internal fun moment(it: String): Long = runCatching { OffsetDateTime.parse(it.replace(" ", "T").let { s -> if (Regex("[+-]\\d\\d$").containsMatchIn(s)) "$s:00" else s }).toInstant().toEpochMilli() }.getOrNull() ?: 0L
 internal fun JsonObject.time(k: String): Long = str(k)?.let(::moment) ?: 0L
 
+/* a figure sent as a figure, all its digits written */
+@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+internal fun java.math.BigDecimal.figure(): JsonPrimitive = kotlinx.serialization.json.JsonUnquotedLiteral(toPlainString())
+/* an answer that does not say « ok » is not a yes */
+internal fun JsonObject?.accepted(): JsonObject { if (this?.bool("ok") != true) throw com.omwallet.core.network.ApiException(this?.str("error") ?: "unknown", "refused"); return this }
+
 /* ---------- domain ---------- */
 data class Profile(val uid: String, val yorId: String?, val email: String?, val role: String?, val firstName: String, val lastName: String, val status: String?, val verified: Boolean = false) {
     val displayName get() = listOf(firstName, lastName).filter { it.isNotBlank() }.joinToString(" ").ifBlank { email ?: "Amvora" }
