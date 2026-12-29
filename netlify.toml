@@ -1,3 +1,4 @@
+# Netlify : publie les mêmes fichiers publics que Cloudflare (voir tools/netlify-build.mjs)
 [build]
-  publish = "."
-  command = ""
+  command = "node tools/netlify-build.mjs"
+  publish = "dist-netlify"

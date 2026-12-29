@@ -203,14 +203,11 @@ const OMHome = (() => {
   const opLogo = id => BrandMarks.plate(id, 'om-pl');
   function promoCards(admin) {
     const coin = s => { try { return '<span class="om-pl om-pl-c">' + omxLogo(s, 30) + '</span>'; } catch (e) { return ''; } };
-    const svcLogos = () => ['ORANGE_MONEY', 'WAVE', 'OOREDOO'].map(opLogo).join('');
     const ic = n => '<span class="om-pr-ic" aria-hidden="true">' + icon(n, 30) + '</span>';
     const l = [];
     if (admin) {
       l.push({ k: 'bills', th: 'indigo', go: 'admin-bills', vis: opLogo('OMANTEL') + opLogo('OOREDOO') + opLogo('AWASR'), cta: 'om.p.billsC' });
       l.push({ k: 'credit', th: 'white', go: 'topup', vis: opLogo('OOREDOO') + opLogo('OMANTEL') + opLogo('VODAFONE'), cta: 'om.p.creditC' });
-    } else if (typeof SvcHub !== 'undefined') {
-      l.push({ k: 'pay', th: 'indigo', go: 'svc', vis: svcLogos(), cta: 'om.p.payC' });
     }
     /* 20.1.1.76 : symbole officiel du rial. Jamais de photo de billets ici : la Banque centrale d'Oman exige son accord pour toute image de la
        monnaie dans une publicité (avis du 15/02/2026, article 43 de la loi bancaire, décret royal 2/2025). */

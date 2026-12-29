@@ -20,7 +20,7 @@ async function site(opts = {}){
   return { ctx, page, errs };
 }
 
-const T = { fr: ['Votre compte en quelques minutes', 'Votre wallet crypto, simple et sûr.', 'Créer un compte', 'Se connecter', /En direct/, /Version 15\.8\.0 · 10,7 Mo/], en: ['Your account in minutes', 'Your crypto wallet, simple and safe.', 'Create account', 'Sign in', /Live/, /Version 15\.8\.0 · 10\.7 MB/], ar: ['حسابك جاهز في دقائق', 'محفظتك للعملات الرقمية، بسيطة وآمنة.', 'إنشاء حساب', 'تسجيل الدخول', /مباشر/, /الإصدار 15\.8\.0/] };
+const T = { fr: ['Votre compte en quelques minutes', 'Un portefeuille privé, sécurisé.', 'Créer un compte', 'Se connecter', /En direct/, /Version 15\.8\.0 · 10,7 Mo/], en: ['Your account in minutes', 'A private wallet, secured.', 'Create account', 'Sign in', /Live/, /Version 15\.8\.0 · 10\.7 MB/], ar: ['حسابك جاهز في دقائق', 'محفظة خاصة، مؤمَّنة.', 'إنشاء حساب', 'تسجيل الدخول', /مباشر/, /الإصدار 15\.8\.0/] };
 for (const [loc, lang] of [['fr-FR', 'fr'], ['en-US', 'en'], ['ar-OM', 'ar']]) {
   console.log('\n[vitrine 20.1.1.59 — ' + lang + ']');
   const { ctx, page, errs } = await site({ locale: loc });
@@ -58,14 +58,12 @@ for (const [loc, lang] of [['fr-FR', 'fr'], ['en-US', 'en'], ['ar-OM', 'ar']]) {
     assert.match(await page.locator('.in-qr img').getAttribute('src'), new RegExp('qr-' + lang + '\\.svg$'));
     const f = await page.evaluate(async () => (await fetch('/downloads/amvora.apk', { method: 'HEAD' })).status); assert.equal(f, 200);
   });
-  await ok(lang + ' : quatre histoires avec une photo chargée, 15 boutons de services vers l’inscription, 10 questions, 6 guides', async () => {
-    assert.equal(await page.locator('.story').count(), 3);
-    assert.equal(await page.locator('.story .story-ph img').count(), 3);
-    assert.equal(await page.locator('.pay-btn').count(), 14); assert.equal(await page.locator('.pay-btn .pay-logo:not(:has(img))').count(), 0, 'chaque service a son logo');
-    assert.equal(await page.locator('.pay-btn:not([href="/#/signup"])').count(), 0);
+  await ok(lang + ' : deux histoires avec photo, vidéo « confidentialité », 10 questions, 5 guides', async () => {
+    assert.equal(await page.locator('.story').count(), 2);
+    assert.equal(await page.locator('.story .story-ph img').count(), 2);
+    assert.equal(await page.locator('.pay-btn, #svc-pay, #st-bills').count(), 0); assert.match(await page.locator('#pv-v').getAttribute('src'), new RegExp('privacy-' + lang + '\\.mp4$'));
     assert.equal(await page.locator('.faq details').count(), 10);
-    assert.equal(await page.locator('.gd-grid > *').count(), 6);
-    assert.doesNotMatch(await page.locator('#svc-pay, .pay-grid').first().innerText(), /administrat/i, 'le mot « administrateur » n’apparaît pas côté public');
+    assert.equal(await page.locator('.gd-grid > *').count(), 5);
   });
   await ok(lang + ' : fond #F4F3FB, aucune ancienne couleur (lime, jaune, teal) dessinée, symbole du logo en trois pièces chargées', async () => {
     assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(244, 243, 251)');

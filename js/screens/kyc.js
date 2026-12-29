@@ -56,11 +56,21 @@ const OMXKyc = (() => {
   const card = (ic, title, body, extra) => '<section class="omx-card omx-block big">' + icon(ic, 40) + '<b>' + escapeHtml(title) + '</b>' + (body ? '<p>' + escapeHtml(body) + '</p>' : '') + (extra || '') + '</section>';
   const homeBtn = () => '<div class="omx-btns"><button class="btn btn-secondary" data-nav="withdraw">' + escapeHtml(t('kv.back2')) + '</button></div>';
 
+  const L3 = (en, fr, ar) => LANG === 'ar' ? ar : LANG === 'fr' ? fr : en;
   function slot(k){
     const f = S.files[k];
-    return '<label class="kv-slot' + (f ? ' has' : '') + '" for="kv-' + k + '"><span class="kv-ic">' + (f ? '<img alt="" src="' + escapeHtml(f.url) + '">' : icon('user', 28)) + '</span>' +
-      '<span class="kv-tx"><b>' + escapeHtml(t('kv.' + k)) + '</b><small>' + escapeHtml(t(f ? 'kv.change' : 'kv.pick')) + '</small></span>' +
-      '<input id="kv-' + k + '" type="file" accept="image/*"' + (k === 'selfie' ? ' capture="user"' : '') + ' data-kv="' + k + '" hidden></label>';
+    return '<button type="button" class="kv-slot' + (f ? ' has' : '') + '" id="kv-' + k + '" data-kv="' + k + '"><span class="kv-ic">' + (f ? (k === 'selfie' ? icon('check', 28) : '<img alt="" src="' + escapeHtml(f.url) + '">') : icon('user', 28)) + '</span>' +
+      '<span class="kv-tx"><b>' + escapeHtml(t('kv.' + k)) + '</b><small>' + escapeHtml(k === 'selfie' ? L3(f ? 'Film again' : 'Film your face', f ? 'Filmer à nouveau' : 'Filmer votre visage', f ? 'أعد التصوير' : 'صوّر وجهك بالفيديو') : L3(f ? 'Scan again' : 'Scan with the camera', f ? 'Scanner à nouveau' : 'Scanner avec la caméra', f ? 'أعد المسح' : 'امسح بالكاميرا')) + '</small></span></button>';
+  }
+  async function capture(k){
+    const face = k === 'selfie';
+    const blob = await LiveCapture.open({ kind: face ? 'face' : 'doc', title: t('kv.' + k),
+      hint: face ? L3('Put your face in the oval, then start. Turn your head slowly.', 'Placez votre visage dans l’ovale, puis lancez. Tournez lentement la tête.', 'ضع وجهك داخل الإطار ثم ابدأ. أدر رأسك ببطء.') : L3('Put the whole document in the frame and hold still: it is taken by itself.', 'Placez toute la pièce dans le cadre et ne bougez plus : la prise est automatique.', 'ضع الوثيقة كاملة داخل الإطار وثبّت يدك: تُلتقط تلقائياً.'),
+      shot: face ? L3('Start filming', 'Filmer', 'ابدأ التصوير') : L3('Capture now', 'Prendre maintenant', 'التقط الآن'), cancel: L3('Cancel', 'Annuler', 'إلغاء'), rec: L3('Filming', 'Enregistrement', 'جارٍ التصوير'),
+      denied: L3('The camera cannot be used. Allow it in your browser, then try again.', 'La caméra ne peut pas être utilisée. Autorisez-la dans le navigateur, puis réessayez.', 'تعذّر استخدام الكاميرا. اسمح بها في المتصفح ثم أعد المحاولة.') });
+    if (!blob) return;
+    if (S.files[k]) try { URL.revokeObjectURL(S.files[k].url); } catch(x){}
+    S.files[k] = { file: blob, url: URL.createObjectURL(blob) }; S.msg = ''; R.go('verify', { force: true });
   }
   function render(){
     if (!S.st){
@@ -82,21 +92,6 @@ const OMXKyc = (() => {
     return refTop(t('kv.t')) + '<div class="screen-body omx-page kv-page">' + body + '</div>';
   }
 
-  /* a photo → JPEG of at most 1600 px (smaller upload, no metadata, always the same type) */
-  function shrink(file){
-    return new Promise((resolve, reject) => {
-      const img = new Image(), url = URL.createObjectURL(file);
-      img.onload = () => {
-        const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(b => b ? resolve(b) : reject(new Error('invalid_media')), 'image/jpeg', 0.85);
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('invalid_media')); };
-      img.src = url;
-    });
-  }
   async function send(){
     if (S.busy) return;
     if (!KINDS.every(k => S.files[k])){ S.msg = t('kv.err.photos'); R.go('verify', { force: true }); return; }
@@ -107,8 +102,8 @@ const OMXKyc = (() => {
       if (!uid) throw new Error('unauthenticated');
       const stamp = Date.now(), paths = {};
       for (const k of KINDS){
-        const blob = await shrink(S.files[k].file), path = uid + '/' + k + '-' + stamp + '.jpg';
-        const up = await sb.storage.from('kyc-docs').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+        const blob = S.files[k].file, type = blob.type || 'image/jpeg', path = uid + '/' + k + '-' + stamp + (type === 'video/mp4' ? '.mp4' : type === 'video/webm' ? '.webm' : '.jpg');
+        const up = await sb.storage.from('kyc-docs').upload(path, blob, { contentType: type, upsert: false });
         if (up.error){ const e = new Error('upload'); e.cause = up.error; throw e; }
         paths[k] = path;
       }
@@ -129,15 +124,9 @@ const OMXKyc = (() => {
       const el = info.el; if (!el) return;
       if (!el.__kvBound){
         el.__kvBound = true;
-        el.addEventListener('change', e => {
-          const i = e.target.closest && e.target.closest('[data-kv]'); if (!i || !i.files || !i.files[0]) return;
-          const f = i.files[0], k = i.getAttribute('data-kv');
-          if (!/^image\//.test(f.type)){ S.msg = t('kv.err.type'); R.go('verify', { force: true }); return; }
-          if (S.files[k]) try { URL.revokeObjectURL(S.files[k].url); } catch(x){}
-          S.files[k] = { file: f, url: URL.createObjectURL(f) }; S.msg = ''; R.go('verify', { force: true });
-        });
         el.addEventListener('click', e => {
           if (e.target.closest && e.target.closest('#kv-send')) return send();
+          const c = e.target.closest && e.target.closest('[data-kv]'); if (c) return capture(c.getAttribute('data-kv'));
           const g = e.target.closest && e.target.closest('[data-kv-go]');
           if (g && g.getAttribute('data-kv-go') === 'reload'){ S.err = false; S.st = null; R.go('verify', { force: true }); }
         });
@@ -148,4 +137,25 @@ const OMXKyc = (() => {
   }
   init();
   return { state: S };
+})();
+
+/* Nouveau compte non vérifié : les boutons d'argent sont grisés et mènent à la vérification (le serveur refuse de toute façon). */
+(() => {
+  const MONEY = '[data-nav="send-internal"],[data-nav="withdraw"],[data-nav="svc"]';
+  let uid = null, need = false, at = 0;
+  const mark = () => { document.querySelectorAll(MONEY).forEach(el => { el.style.opacity = need ? '0.45' : ''; if (need) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); }); };
+  async function check(){
+    try {
+      const g = await sb.auth.getSession(), id = g && g.data && g.data.session && g.data.session.user.id;
+      if (!id){ uid = null; need = false; return; }
+      if (id !== uid || (need && Date.now() - at > 30000)){ uid = id; at = Date.now(); const r = await sb.rpc('kyc_status'); need = !!(r && r.data && r.data.required); }
+    } catch(e){}
+    mark();
+  }
+  R.on(() => { check(); });
+  document.addEventListener('click', e => {
+    if (!need || !e.target.closest || !e.target.closest(MONEY)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    toast(LANG === 'ar' ? 'وثّق هويتك أولاً' : LANG === 'fr' ? 'Vérifiez d’abord votre identité' : 'Verify your identity first', 'error'); R.go('verify');
+  }, true);
 })();

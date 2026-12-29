@@ -63,7 +63,7 @@ async function startWithdraw(page){
     await page.evaluate(() => R.go('verify', { force: true })); await page.waitForSelector('#verify.active #kv-send', { timeout: 8000 }); await wait(400);
     await page.click('#kv-send'); await wait(300);
     assert.match(await page.locator('#kv-err').innerText(), /three photos/);
-    for (const k of ['front', 'back', 'selfie']){ await page.setInputFiles('#kv-' + k, { name: k + '.png', mimeType: 'image/png', buffer: PNG }); await wait(250); }
+    for (const k of ['front', 'back', 'selfie']){ await page.evaluate(b => { window.LiveCapture.open = async () => new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: 'image/png' }); }, PNG.toString('base64')); await page.click('#kv-' + k); await wait(250); }
     assert.equal(await page.locator('#verify .kv-slot.has').count(), 3);
     await page.click('#kv-send'); await page.waitForSelector('#verify .omx-block', { timeout: 10000 }); await wait(500);
     const up = await page.evaluate(() => window.__kyc.uploads);

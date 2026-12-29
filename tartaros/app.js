@@ -144,7 +144,7 @@ function findForm(mini) {
 const copyBtn = v => `<button type="button" class="x-copy" data-act="copy" data-v="${esc(v)}" aria-label="${esc(t('copy'))}" title="${esc(t('copy'))}">${icon('copy')}</button>`;
 const empty = msg => `<p class="x-empty">${msg}</p>`;
 const page = html => `<div class="x-wrap x-page">${html}</div>`;
-const hero = (h, p) => `<section class="x-hero"><div class="x-wrap"><h1>${h}</h1>${findForm()}<p class="x-hero-n">${p || t('foot')}</p></div></section>`;
+const hero = (h, p) => `<section class="x-hero"><div class="x-wrap"><h1>${h}</h1>${findForm()}${p ? `<p class="x-hero-n">${p}</p>` : ''}</div></section>`;
 const heading = (h, side = '') => `<div class="x-h"><h1>${h}</h1>${side}</div>`;
 const card = (h, body, o = {}) => `<section class="x-card ${o.cls || ''}"${o.id ? ` id="${o.id}"` : ''}><header><h2${o.hid ? ` id="${o.hid}"` : ''}>${h}</h2>${o.side || ''}</header>${o.flush ? body : `<div class="x-body">${body}</div>`}${o.foot || ''}</section>`;
 const hintBtn = (q, k) => `<button type="button" class="x-q" data-q="${q}" aria-label="${esc(t('help', { k }))}">${icon('help')}</button>`;
@@ -315,10 +315,35 @@ function closedHome(st) {
 
 /* ---------- écrans ---------- */
 const VIEWS = {
+  /* tableau de bord des visites : le propriétaire seul (le serveur refuse tout autre compte) ; relu toutes les 30 s */
+  async visits(seq) {
+    const st = await status(); if (gone(seq)) return;
+    if (st.role !== 'owner') { view.innerHTML = gate(); return; }
+    const draw = async quiet => {
+      const list = (await rpc('visit_list', { p_limit: 500 }, quiet)) || []; if (gone(seq)) return;
+      const now = Date.now(), day = list.filter(x => now - Date.parse(x.last_at) < 864e5), live = list.filter(x => now - Date.parse(x.last_at) < 3e5);
+      const people = l => new Set(l.map(x => x.ip)).size;
+      const top = key => { const m = new Map(); list.forEach(x => { const k = key(x); m.set(k, (m.get(k) || 0) + 1); }); return [...m].map(([name, v]) => ({ name: esc(name), v, icon: '' })).sort((a, b) => b.v - a.v).slice(0, 8); };
+      const bars = key => list.length ? D.rank(top(key), x => int(x.v)) : empty(t('vis.none'));
+      const days = [...Array(14)].map((_, i) => { const d = new Date(now - (13 - i) * 864e5), k = d.toDateString(), v = people(list.filter(x => new Date(x.last_at).toDateString() === k)); return { v, short: String(d.getDate()), name: dayLong(d) }; });
+      view.innerHTML = page(heading(t('vis.h')) + tiles([tile(t('vis.now'), int(people(live))), tile(t('vis.today'), int(people(day))), tile(t('vis.all'), int(people(list))), tile(t('vis.hits'), int(list.reduce((n, x) => n + x.hits, 0)))])
+        + plot('visdays', t('vis.byday'))
+        + grid([card(t('vis.dev'), bars(x => device(x.ua || ''))), card(t('vis.site'), bars(x => x.site + ' ' + x.path))])
+        + card(t('vis.last'), list.length ? table('plain', ['d.date', 'vis.site', 'vis.dev', 'vis.ip', 'vis.who'].map(k => esc(t(k))), list.slice(0, 200).map(x => '<tr role="row">' + td('', timeTag(Date.parse(x.last_at)), t('d.date')) + td('', ltr(esc(x.site + ' ' + x.path)), t('vis.site')) + td('', ltr(esc(device(x.ua || ''))), t('vis.dev')) + td('', ltr(esc(x.ip)), t('vis.ip')) + td('', ltr(esc(x.email || '—')), t('vis.who')) + '</tr>')) : empty(t('vis.none')), { flush: list.length > 0 }));
+      setPlot('visdays', 'cols', { whole: true, fmt: int, axis: int, gap: 30, label: t('vis.byday'), data: days }, () => twin([t('d.date'), t('vis.today')], days.map(d => [d.name, int(d.v)])));
+    };
+    await draw(false);
+    if (!gone(seq)) S.timer = setInterval(() => draw(true).catch(() => {}), 30000);
+  },
   async home(seq) {
+    /* au premier affichage, le titre et la recherche paraissent sans attendre le serveur ; si la liste était ouverte à la dernière visite, tout est demandé en même temps (les chiffres restent ceux du serveur, à l'instant) */
+    if ($('.x-hero > .x-wait', view)) view.innerHTML = hero(t('home.h')) + '<div class="x-wrap x-wait"></div>';
+    const ask = () => Promise.all([rpc('explorer_blocks', { p_limit: 6 }), rpc('explorer_feed', { p_limit: 6 }), rpc('explorer_stats', { p_days: 14, p_tz: TZ })]);
+    let early = null; try { if (localStorage.getItem('amvora-explorer-list') === '1') { early = ask(); early.catch(() => {}); } } catch (e) {}
     const st = await status(true); if (gone(seq)) return;
+    try { localStorage.setItem('amvora-explorer-list', canList(st) ? '1' : '0'); } catch (e) {}
     if (!canList(st)) { view.innerHTML = closedHome(st); return; }
-    const [bl, feed, stats] = await Promise.all([rpc('explorer_blocks', { p_limit: 6 }), rpc('explorer_feed', { p_limit: 6 }), rpc('explorer_stats', { p_days: 14, p_tz: TZ })]); if (gone(seq)) return;
+    const [bl, feed, stats] = await (early ? early.catch(ask) : ask()); if (gone(seq)) return;
     let blocks = bl.blocks || [], sums = stats; S.args = {}; S.feed = { compact: true }; S.total = feed.total ?? null;
     const [a, b] = facts(st, sums), all = (to, k) => `<a class="x-all" href="${to}">${t(k)}${icon('to')}</a>`;
     view.innerHTML = hero(t('home.h')) + `<div class="x-wrap x-page over"><div class="x-card x-sum${a.length ? '' : ' two'}">${a.length ? `<dl class="x-fg" id="numA">${a.join('')}</dl>` : ''}<dl class="x-fg${b.length > 2 ? ' pair' : ''}" id="numB">${b.join('')}</dl>` +
@@ -372,7 +397,7 @@ const VIEWS = {
       ['i.block', t('d.block'), last ? `<a href="${at(last)}" aria-label="${esc(t('blockN', { n }))}">${n}</a>${deep}` : `<span class="x-soft">${t('unsealed')}</span>`], ['i.date', t('d.date'), fullTime(x.at)], ['i.type', t('d.type'), typeTag(x.type)]])}` +
       (pv.from || pv.to ? rows([pv.from ? ['i.from', t('d.from'), party(pv.from)] : null, pv.to ? ['i.to', t('d.to'), party(pv.to)] : null]) : '') + (val ? rows([['i.value', t('d.value'), value(val)], fees ? ['i.fee', t('d.fee'), fee(val)] : null]) : '') +
       (pv.reference || x.check ? rows([pv.reference ? ['i.ref', t('d.ref'), ltr(esc(pv.reference)) + copyBtn(pv.reference)] : null, x.check ? ['i.pos', t('d.pos'), t('d.posn', { i: int(x.check.idx), n: int(x.check.n) })] : null]) : '') + '</section>' +
-      (last && !broken ? tipLine('bulb', t('means.p')) : '') + (x.private ? (st.role === 'owner' && x.sealed ? tipLine('eye', `${t(st.public_amounts ? 'tx.vis1' : 'tx.vis0')} <a href="#/account">${t('tx.vis')}</a>`) : '') : tipLine('eye', t(val ? 'tx.privacc' : 'tx.private')));
+      (x.private ? (st.role === 'owner' && x.sealed ? tipLine('eye', `${t(st.public_amounts ? 'tx.vis1' : 'tx.vis0')} <a href="#/account">${t('tx.vis')}</a>`) : '') : '');
     const proof = last ? card(t('proof.h'), proofHtml(last, local, open), { flush: true }) + (hist.length > 1 ? card(t('history.h'), `<ul class="x-hist">${hist.map(e => `<li>${badge(e.state)}<a href="${at(e)}">${t('blockN', { n: Number(e.height) })}</a>${timeTag(e.at)}</li>`).join('')}</ul>`, { flush: true }) : '') : '';
     view.innerHTML = page(heading(t('d.title')) + (last ? `<div class="x-bar2">${tabs([['o', t('tab.over')], ['p', t('tab.proof')]], t('d.title'))}${url ? `<div class="x-tools">${tool('copy', 'link', 'copylink')}${navigator.share ? tool('share', 'share', 'share') : ''}${tool('qr', 'qr', 'qr', ' aria-expanded="false"')}</div>` : ''}<div id="qr"></div></div>` : '') +
       (broken ? notice('bad', t('v.bad.h'), t('v.bad.p')) : '') + (last ? pane('o', over, true) + pane('p', proof) : over));
@@ -463,7 +488,20 @@ const VIEWS = {
     const st = await status().catch(() => ({})); if (gone(seq)) return;
     const see = [['v', st.public_amounts ? 'about.v1' : 'about.v0'], ['m', 'about.m'], ['o', 'about.o']];
     view.innerHTML = page(heading(t('about.h')) + steps() + card(t('about.who.h'), `<dl class="x-dl">${see.map(([k, p]) => `<div><dt>${t(`about.${k}.h`)}</dt><dd>${t(p)}</dd></div>`).join('')}</dl>`, { flush: true }) +
-      grid([card(t('about.usd.h'), `<p class="x-text">${t('about.usd.p')}</p>`), card(t('about.not.h'), `<p class="x-text">${t('about.not.p')}</p>`)]));
+      card(t('about.usd.h'), `<p class="x-text">${t('about.usd.p')}</p>`));
+  },
+
+  async w(seq, r) {
+    const show = async () => {
+      const w = await rpc('wallet_link_view', { p_code: r.arg.toLowerCase() }, !!$('#wallet')); if (gone(seq)) return;
+      if (!w.found) { view.innerHTML = miss(t('wl.gone.h'), t('wl.gone.p')); return; }
+      const bal = w.holdings ? await held(w.holdings) : null; if (gone(seq)) return;
+      view.innerHTML = page(`<div id="wallet">${heading(t('wl.title') + ` <span class="x-tag">${ltr(esc(w.code))}</span>`, liveTag())}<p class="x-text">${t('wl.read', { d: when(w.now), e: dateOf(w.expires) })}</p>` +
+        (bal ? tiles([tile(t('wl.balance'), about(bal.est) + counter('wl', bal.total, true)), tile(t('wl.assets'), counter('wa', w.holdings.length))]) : '') +
+        (w.ops ? card(t('wl.ops'), walletRows(w.ops)) : '') + (w.withdrawals ? card(t('wl.withdrawals'), walletRows(w.withdrawals)) : '') + `</div>`);
+      runCounters(); fillPrices();
+    };
+    await show(); if (!gone(seq) && $('#wallet')) poll(seq, () => show().catch(() => liveState(false)), 30000);
   },
 
   async account(seq) {
@@ -471,9 +509,31 @@ const VIEWS = {
     if (!data || !data.session || st.needs_code) { view.innerHTML = gate(t('signin')); return; }
     const owner = st.role === 'owner', sw = (id, on) => `<div class="x-switch"><div><h3 id="${id}h">${t(id + '.h')}</h3><p>${t(id + '.p')}</p></div><button type="button" role="switch" aria-checked="${!!on}" aria-labelledby="${id}h" data-act="switch" data-v="${id}"></button></div><div id="${id}sure"></div>`;
     view.innerHTML = page(heading(t('mine')) + grid([card(t(owner ? 'acc.owner' : 'acc.member'), `<div class="x-me">${D.mark(st.code)}<div><a href="${accHref(st.code)}">${ltr(esc(st.code))}</a><span class="x-soft">${ltr(esc(data.session.user && data.session.user.email || ''))}</span></div></div><div class="x-actions"><a class="x-btn2" href="${accHref(st.code)}">${t('nav.myaccount')}</a><button type="button" class="x-btn2" data-act="signout">${t('acc.out')}</button></div>`),
-      owner ? card(t('check.h'), `<p class="x-text">${t('check.p')}</p><div class="x-actions"><button type="button" class="x-btn" data-act="check">${t('check.go')}</button></div><p id="checked" class="x-result" role="status"></p>`) : '']) + (owner ? card(t('acc.see'), `<p class="x-text">${t('acc.see.p')}</p>` + sw('pub', st.public_feed) + sw('amt', st.public_amounts)) : ''));
+      owner ? card(t('check.h'), `<p class="x-text">${t('check.p')}</p><div class="x-actions"><button type="button" class="x-btn" data-act="check">${t('check.go')}</button></div><p id="checked" class="x-result" role="status"></p>`) : '']) + (owner ? card(t('acc.see'), `<p class="x-text">${t('acc.see.p')}</p>` + sw('pub', st.public_feed) + sw('amt', st.public_amounts)) : '') + '<div id="wallet-links"></div>' + (owner ? card(t('vis.h'), `<div class="x-actions"><a class="x-btn" href="#/visits">${t('vis.open')}</a></div>`) : ''));
+    const mine = await walletManage(); if (gone(seq)) return; $('#wallet-links').innerHTML = mine; fillPrices();
   }
 };
+
+/* journal des visites : le propriétaire seul (le serveur refuse tout autre compte) */
+const device = ua => (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /okhttp/.test(ua) ? 'Android (app)' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : /bot|crawl|spider|preview/i.test(ua) ? 'Robot' : '?')
+  + (/SamsungBrowser/.test(ua) ? ' · Samsung' : /Edg/.test(ua) ? ' · Edge' : /Firefox|FxiOS/.test(ua) ? ' · Firefox' : /CriOS|Chrome/.test(ua) ? ' · Chrome' : /Ddg/.test(ua) ? ' · DuckDuckGo' : /Safari/.test(ua) ? ' · Safari' : '');
+/* ---------- lien vérifiable d'un portefeuille : ce que la personne a ouvert, rien d'autre (ni nom, ni adresse, ni référence) ---------- */
+const walletUrl = code => location.origin + '/w/' + code;
+function walletRows(list, mine) {
+  if (!list.length) return empty(t('wl.none'));
+  const last = mine ? 'wl.shown' : 'wl.proof', end = x => mine ? `<button type="button" class="x-btn2 sm" data-act="wlhide" data-v="${esc(x.id)}" aria-pressed="${!!x.hidden}">${t(x.hidden ? 'wl.hidden' : 'wl.visible')}</button>`
+    : x.digest ? `<a href="${txHref(x.digest)}">${cutHash(x.digest, 8)}</a>` : `<span class="x-soft">${t('unsealed')}</span>`;
+  return table('wal', [esc(t('d.date')), esc(t('d.type')), ['n', esc(t('d.value'))], esc(t('d.state')), ['n', esc(t(last))]], list.map(x => '<tr role="row">' + td('c-d', timeTag(x.at)) + td('c-t', typeTag(x.type)) +
+    td('n c-v', ltr(x.dir === 'out' ? '−' : '+') + ' ' + value(Object.assign({ at: x.at }, x.value))) + td('c-s', badge(x.state)) + td('n c-p', end(x)) + '</tr>'));
+}
+async function walletManage() {
+  const w = await rpc('wallet_link_mine'), links = w.links || [];
+  return card(t('wl.h'), `<p class="x-text">${t('wl.p')}</p><form class="x-form x-wl" id="wl">` +
+      `<label>${t('wl.days')}<select name="days">${[[1, 'wl.d1'], [7, 'wl.d7'], [30, 'wl.d30'], [365, 'wl.d365']].map(([n, k]) => `<option value="${n}"${n === 30 ? ' selected' : ''}>${t(k)}</option>`).join('')}</select></label><p class="x-err" id="err" role="alert"></p><button type="submit" class="x-btn">${t('wl.create')}</button></form>` +
+      links.map(l => { const u = walletUrl(l.code); return `<div class="x-wlink"><a href="#/w/${esc(l.code)}" dir="ltr">${esc(u)}</a><p class="x-soft">${t('wl.until', { d: dateOf(l.expires) })}</p><div class="x-actions">` +
+        `<button type="button" class="x-btn sm" data-act="share" data-k="wl.title" data-v="${esc(u)}">${icon('share')}${t('share')}</button><button type="button" class="x-btn2 sm" data-act="copy" data-v="${esc(u)}">${icon('copy')}${t('copy')}</button><button type="button" class="x-btn2 sm" data-act="wlrevoke" data-v="${esc(l.id)}">${icon('x')}${t('wl.revoke')}</button></div></div>`; }).join(''), { id: 'wlc' }) +
+    card(t('wl.mine'), `<p class="x-text">${t('wl.mine.p')}</p>` + walletRows(w.ops || [], true), { id: 'wlo' });
+}
 
 /* ---------- preuve ----------
    Le propriétaire reçoit de quoi tout recalculer : la ligne de l'opération, les empreintes voisines et l'en-tête du bloc. Le navigateur refait les trois
@@ -627,7 +687,7 @@ const ACT = {
   theme() { const next = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = next; try { localStorage.setItem('amvora-explorer-theme', next); } catch (e) { /* rien */ } chrome(); },
   tab(b) { openTab(b.dataset.v); },
   async copy(b) { if (await copy(b.dataset.v) && b.matches('.x-copy')) { b.innerHTML = icon('check'); setTimeout(() => { b.innerHTML = icon('copy'); }, 1400); } },
-  async share(b) { try { await navigator.share({ title: t('share.title'), url: b.dataset.v }); } catch (e) { if (e && e.name !== 'AbortError') copy(b.dataset.v); } },
+  async share(b) { try { await navigator.share({ title: b.dataset.k ? t(b.dataset.k) + ' · Amvora' : t('share.title'), url: b.dataset.v }); } catch (e) { if (e && e.name !== 'AbortError') copy(b.dataset.v); } },
   async qr(b) {
     const box = $('#qr'); if (!box) return;
     if (box.firstChild) { box.innerHTML = ''; b.setAttribute('aria-expanded', 'false'); return; }
@@ -635,6 +695,13 @@ const ACT = {
     catch (e) { say(t('err.generic')); }
   },
   retry() { forget(); render(); },
+  async wlrevoke(b) { b.disabled = true; try { await rpc('wallet_link_revoke', { p_id: b.dataset.v }); render(); } catch (e) { b.disabled = false; say(t('err.generic')); } },
+  async wlhide(b) {
+    b.disabled = true;
+    try { await rpc('wallet_hide', { p_tx: b.dataset.v, p_hidden: b.getAttribute('aria-pressed') !== 'true' }); const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); b.textContent = t(on ? 'wl.hidden' : 'wl.visible'); }
+    catch (e) { say(t('err.generic')); }
+    b.disabled = false;
+  },
   async page(b) {
     const seq = S.seq, to = Number(b.dataset.v), at = [...b.parentNode.children].indexOf(b), foot = !!b.closest('footer'); b.disabled = true;
     for (let i = 0; i < 4 && S.pager.short(to); i++) if (!await S.pager.more(seq)) { if (!gone(seq)) paintPager(), b.disabled = false; return; }
@@ -701,6 +768,13 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target;
   if (f.matches('.x-find')) return find(f);
+  if (f.id === 'wl') {
+    const err = $('#err'), btn = f.querySelector('button[type=submit]'), on = n => f.elements[n].checked; err.textContent = '';
+    btn.disabled = true;
+    try { await rpc('wallet_link_create', { p_balance: true, p_ops: true, p_withdrawals: true, p_days: Number(f.elements.days.value) }); render(); }
+    catch (e) { err.textContent = t(/too_many/.test(e.message) ? 'wl.many' : 'err.generic'); btn.disabled = false; }
+    return;
+  }
   const err = $('#err'), btn = f.querySelector('button[type=submit]');
   btn.disabled = true; if (err) err.textContent = '';
   try {
@@ -717,11 +791,11 @@ document.addEventListener('submit', async e => {
 });
 
 /* ---------- habillage ---------- */
-function navRole() { const a = $('#nav [data-page=accounts]'), m = S.st && S.st.role === 'member'; a.textContent = t(m ? 'nav.myaccount' : 'nav.accounts'); a.href = m ? accHref(S.st.code) : '#/accounts'; $('#accountText').textContent = t(S.uid ? 'mine' : 'signin'); }
+function navRole() { const a = $('#nav [data-page=accounts]'), m = S.st && S.st.role === 'member'; a.textContent = t(m ? 'nav.myaccount' : 'nav.accounts'); a.href = m ? accHref(S.st.code) : '#/accounts'; $('#accountText').textContent = t(S.uid ? 'mine' : 'signin'); $('#navVis').style.display = S.st && S.st.role === 'owner' ? '' : 'none'; }
 function topFacts() {                                                                             /* la barre fine dit ce que le registre a de plus récent, seulement si le serveur l'a donné */
   $$('.x-topfind input').forEach(i => { i.placeholder = hint(); });
   const st = S.st || {}, a = (to, n) => `<a href="${to}">${int(n)}</a>`;
-  $('#facts').innerHTML = `<span>${t('reg')}</span>` + (st.last ? `<span>${t('top.block', { n: a(blockHref(st.last.height), st.last.height) })}</span>` : '') + (st.pending != null ? `<span>${t('top.wait', { n: a(href('transactions', { state: 'PENDING' }), st.pending) })}</span>` : '');
+  $('#facts').innerHTML = (st.last ? `<span>${t('top.block', { n: a(blockHref(st.last.height), st.last.height) })}</span>` : '') + (st.pending != null ? `<span>${t('top.wait', { n: a(href('transactions', { state: 'PENDING' }), st.pending) })}</span>` : '');
 }
 function chrome() {
   root.lang = L; root.dir = L === 'ar' ? 'rtl' : 'ltr';

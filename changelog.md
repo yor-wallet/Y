@@ -1,3 +1,20 @@
+# 20.1.1.91 — site complet : graphismes animés en temps réel (29/12/2026)
+
+- Demande du propriétaire : « je veux ça avec des graphismes animés en temps réel ». Sur `/exchange/`, avec les vrais cours seulement : courbe seconde par seconde et bulles des transactions à l'accueil (bouton pause), carte du marché, petites courbes de 24 heures et de 7 jours, chiffres qui défilent, onglet « Profondeur » du Spot, dernières transactions qui arrivent, valeur des avoirs sur 24 heures au tableau de bord.
+- Sans réponse du marché : un message, jamais une courbe inventée. Mouvement réduit du téléphone respecté, et arrêt quand la page n'est pas visible.
+- Essais : les contrôles existants de `tests/ux/exchange.test.mjs` ; pas encore d'essai propre aux nouveaux graphismes. Aucune migration.
+
+# 20.1.1.90 — le site complet d'Amvora, organisé comme les grandes plateformes (29/12/2026)
+
+- Demande du propriétaire : « me faire le site exactement comme Binance mais avec les couleurs et logo de Amvora, tout un site complet ». Nouveau site à part : **https://y.amvora.workers.dev/exchange/**. La disposition et le fonctionnement seulement : ni nom, ni logo, ni texte, ni photo, ni icône, ni police de l'autre site.
+- **Pages publiques** : accueil, Marchés (vue d'ensemble, classements), une page par crypto (13), Trading Spot (7 paires, graphique, carnet d'ordres, dernières transactions du marché), Convertir, Acheter, Frais, Centre d'aide, Actualités, À propos, Téléchargement, conditions, confidentialité.
+- **Espace membre** : tableau de bord, actifs, dépôt (adresse et QR du serveur), retrait (crypto, banque, membre Amvora), carnet d'adresses, ordres, historique, notifications, réglages, identité, sécurité. Connexion, inscription, double vérification, mot de passe oublié. Même compte et mêmes règles que l'application ; chaque opération passe par les mêmes fonctions du serveur.
+- Cours, graphiques et carnet en direct ; sans réponse du marché, des tirets et une phrase, jamais un chiffre inventé. 13 cryptos ont un cours, 8 s'échangent et se gardent : le site le dit.
+- Français, anglais, arabe (de droite à gauche), clair et sombre, ordinateur, tablette et téléphone. Devise d'affichage au choix.
+- **Absent, parce qu'Amvora n'a pas la fonction** : contrats à terme, marge, P2P, épargne, NFT, carte bancaire. Aucun bouton factice à leur place.
+- Politique de sécurité propre à `/exchange/` : aucun script écrit dans la page ni site extérieur, sauf la base et les cours publics.
+- Construction : `node tools/build-exchange.mjs` (sources dans `exchange/src/`, non publiées). Essais : `tests/ux/exchange.test.mjs` (44 contrôles). Aucune migration.
+
 # 20.1.1.87 — Tartaros dans la mise en page des grands explorateurs (28/12/2026)
 
 - Demande du propriétaire : « même style, pas comme tu viens de le faire ». Le site est refait dans la mise en page de BscScan : barre fine, menu à droite, bandeau bleu nuit avec la grande recherche et son filtre, carte de chiffres posée dessus, « Derniers blocs » et « Dernières transactions » côte à côte, tableaux à pages, fiches « Détails de la transaction » en lignes, onglets, bulles d'aide. Ni nom, ni logo, ni texte, ni image de l'autre site.
@@ -817,6 +834,19 @@ loupe, et correction de ce que les captures ont montré.
 # Amvora 20.9.0 — la maquette « Liquid Glass » appliquée, la charte refermée
 
 - **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
+
+## 20.1.1.94 — 29/12/2026
+
+- Retraits externes : « Exporter chiffré » (AES-256-GCM, clé enveloppée RSA-OAEP 3072) et outil Windows autonome (hors ligne, dans Edge), inclus dans le fichier de la clé USB avec son mode d’emploi.
+
+## 20.1.1.93 — 29/12/2026
+
+- Confidentialité et sécurité mises en avant : vidéo (fr/en/ar) sur la vitrine et l’accueil du site ; publicités de paiement des factures retirées.
+
+## 20.1.1.92 — 29/12/2026
+
+- Journal des visites (Amvora et Tartaros) : adresse IP, appareil, page, heure ; lu par le propriétaire seul dans Tartaros → Mon accès (`site_visits`, migration `20261230_site_visits`).
+- Nouveaux comptes : envoi, retrait, conversion et services bloqués (serveur) tant que l'identité n'est pas vérifiée ; pièce scannée recto et verso à la caméra, visage filmé ; réponse au plus tôt 24 h après, décidée par le propriétaire (migration `20261230_kyc_gate`).
 
 ## 20.1.1.89 — Forme iPhone, page e-mail refaite, retrait depuis la clé (28/12/2026)
 

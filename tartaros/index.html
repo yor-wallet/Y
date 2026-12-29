@@ -4,32 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tartaros, the Amvora network explorer</title>
-<meta name="description" content="Tartaros, the Amvora network explorer: check a transaction of the private Amvora ledger with its link or fingerprint.">
+<meta name="description" content="Tartaros, the Amvora network explorer: check a transaction of the Amvora network with its link or fingerprint.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon-180.png">
+<link rel="preconnect" href="https://gebjmguoauvutiqvoswl.supabase.co" crossorigin>
+<link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tartaros/site.css">
 <script>(function(){var d=document.documentElement,q=location.search,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},
-t=(q.match(/[?&]theme=(dark|light)/)||[])[1]||g('amvora-explorer-theme')||g('fp_theme'),l=(q.match(/[?&]lang=(fr|en|ar)/)||[])[1]||g('amvora-explorer-lang')||g('yor_device_lang');
+t=(q.match(/[?&]theme=(dark|light)/)||[])[1]||g('amvora-explorer-theme')||g('fp_theme'),l=(q.match(/[?&]lang=(fr|en|ar)/)||[])[1]||g('amvora-explorer-lang');
 if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}
-if(l!=='fr'&&l!=='en'&&l!=='ar'){var n=String(navigator.language||'').slice(0,2).toLowerCase();l=n==='ar'||n==='fr'?n:'en'}
+if(l!=='fr'&&l!=='en'&&l!=='ar'){var a=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language],i,n;l='';for(i=0;i<a.length&&!l;i++){n=String(a[i]||'').slice(0,2).toLowerCase();if(n==='ar'||n==='fr'||n==='en')l=n}l=l||'en'}
 d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#121B2B'})();</script>
 <script src="/js/vendor/supabase-2.45.4/supabase.js" defer></script>
 <script src="/js/core/supabase-client.js" defer></script>
 <script src="/tartaros/text.js" defer></script>
 <script src="/tartaros/draw.js" defer></script>
 <script src="/tartaros/app.js" defer></script>
+<script src="/js/features/visit.js" defer></script>
 </head>
 <body data-page="home">
 <a class="x-skip" href="#view" data-act="skip" data-t="skip">Skip to content</a>
 <!-- la barre fine : ce que le registre a de plus récent, la recherche, la langue et le thème (absente sur téléphone, où tout est dans le menu) -->
 <div class="x-top">
   <div class="x-wrap x-top-in">
-    <p class="x-facts" id="facts"><span data-t="reg">Amvora private ledger</span></p>
+    <p class="x-facts" id="facts"></p>
     <div class="x-topfind"></div>
     <select class="x-lang"><option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option></select>
     <button type="button" class="x-ib" data-act="theme"></button>
@@ -52,6 +55,7 @@ d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=documen
             <a href="#/accounts" data-page="accounts" data-t="nav.accounts">Accounts</a>
           </div></div>
         <a href="#/stats" data-page="stats" data-t="nav.stats">Statistics</a>
+        <a href="#/visits" data-page="visits" data-t="vis.nav" id="navVis" style="display:none">Visits</a>
         <div class="x-drop"><button type="button" data-act="drop" aria-expanded="false" aria-controls="drop2" data-tabs="verify about"><span data-t="nav.more">More</span></button>
           <div class="x-drop-m" id="drop2">
             <a href="#/verify" data-page="verify" data-t="nav.verify">Verify a transaction</a>
@@ -70,7 +74,7 @@ d.setAttribute('data-theme',t);d.lang=l;d.dir=l==='ar'?'rtl':'ltr';var m=documen
 <p class="x-say" id="say" role="status"></p>
 <footer class="x-foot">
   <div class="x-wrap x-foot-in">
-    <div class="x-foot-a"><p class="x-name">Tartaros</p><p data-t="foot">Amvora private ledger. It is not a public blockchain.</p><p data-t="foot.usd">Amounts are shown in US dollars.</p></div>
+    <div class="x-foot-a"><p class="x-name">Tartaros</p></div>
     <div><h2 data-t="nav.reg">Ledger</h2><a href="#/transactions" data-page="transactions" data-t="nav.tx">Transactions</a><a href="#/blocks" data-page="blocks" data-t="nav.blocks">Blocks</a><a href="#/stats" data-page="stats" data-t="nav.stats">Statistics</a></div>
     <div><h2>Tartaros</h2><a href="#/verify" data-page="verify" data-t="nav.verify">Verify a transaction</a><a href="#/about" data-page="about" data-t="nav.about">How it works</a></div>
     <div><h2>Amvora</h2><a href="/" data-t="foot.app">Open the app</a><a href="/welcome" data-t="foot.site">About Amvora</a></div>

@@ -4,3 +4,6 @@ __pycache__/
 
 # scratch de la CLI Supabase
 supabase/.temp/
+
+# sortie de la construction Netlify
+dist-netlify/

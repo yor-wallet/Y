@@ -5,13 +5,33 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=(), usb=()
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.reown.com; img-src 'self' data: blob: https://gebjmguoauvutiqvoswl.supabase.co https://api.web3modal.com https://api.web3modal.org https://walletconnect.com https://walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org https://ipfs.io; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://gebjmguoauvutiqvoswl.supabase.co wss://gebjmguoauvutiqvoswl.supabase.co https://nile.trongrid.io https://api.nileex.io https://rpc.walletconnect.com https://rpc.walletconnect.org https://relay.walletconnect.com https://relay.walletconnect.org https://pulse.walletconnect.com https://pulse.walletconnect.org https://keys.walletconnect.com https://keys.walletconnect.org https://notify.walletconnect.com https://notify.walletconnect.org https://echo.walletconnect.com https://echo.walletconnect.org https://push.walletconnect.com https://push.walletconnect.org wss://relay.walletconnect.com wss://relay.walletconnect.org https://api.web3modal.com https://api.web3modal.org; worker-src 'self'; frame-src https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; media-src 'self' blob: https://gebjmguoauvutiqvoswl.supabase.co; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://fonts.reown.com; img-src 'self' data: blob: https://gebjmguoauvutiqvoswl.supabase.co https://api.web3modal.com https://api.web3modal.org https://walletconnect.com https://walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org https://ipfs.io; connect-src 'self' https://data-api.binance.vision wss://data-stream.binance.vision https://gebjmguoauvutiqvoswl.supabase.co wss://gebjmguoauvutiqvoswl.supabase.co https://nile.trongrid.io https://api.nileex.io https://rpc.walletconnect.com https://rpc.walletconnect.org https://relay.walletconnect.com https://relay.walletconnect.org https://pulse.walletconnect.com https://pulse.walletconnect.org https://keys.walletconnect.com https://keys.walletconnect.org https://notify.walletconnect.com https://notify.walletconnect.org https://echo.walletconnect.com https://echo.walletconnect.org https://push.walletconnect.com https://push.walletconnect.org wss://relay.walletconnect.com wss://relay.walletconnect.org https://api.web3modal.com https://api.web3modal.org; worker-src 'self'; frame-src https://verify.walletconnect.com https://verify.walletconnect.org https://secure.walletconnect.com https://secure.walletconnect.org; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /tartaros*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-GV2ByANLyiSBOUsK7zMBH3jjIDE1U6501SGIW407Ydw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-Yl+F6BwUSrxWGfONZMPfviPuGq9Dv4/LKEGfJG7uxc0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+/exchange*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gebjmguoauvutiqvoswl.supabase.co https://data-api.binance.vision wss://data-stream.binance.vision; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+/exchange/app.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/exchange/app.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/exchange/boot.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/exchange/img/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /sw.js
   ! Cache-Control

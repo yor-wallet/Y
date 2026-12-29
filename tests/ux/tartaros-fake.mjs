@@ -60,6 +60,7 @@ export const MOCK = `(() => {
   const sorted = () => W.txs.filter(x => role() === 'owner' || mine(x)).sort((p, q) => q.at - p.at || (q.id < p.id ? -1 : 1));
   const usd = l => Math.round(l.reduce((a, x) => a + (x.usd || 0), 0) * 100) / 100, vol = x => x.state === 'CONFIRMED' && x.type !== 'deposit' && x.type !== 'bonus';
   const F = {
+    visit_list() { if (role() !== 'owner') return err('forbidden'); const t = Date.now(); return ok([{ site: 'amvora', path: '/exchange/', ip: '10.0.0.1', ua: 'Mozilla/5.0 (iPhone) Safari', hits: 3, last_at: new Date(t - 6e4).toISOString(), email: null }, { site: 'tartaros', path: '/tartaros/', ip: '10.0.0.2', ua: 'Mozilla/5.0 (Linux; Android 10) Chrome/1', hits: 1, last_at: new Date(t - 2 * 864e5).toISOString(), email: 'a@b.test' }]); },
     explorer_status() {
       const r = role(), o = { role: r, public_feed: open(), public_amounts: pays(), needs_code: signed() && !!X.mfa && aal() !== 'aal2', now: Date.now() };
       if (r !== 'visitor' || open()) o.last = { height: last().height, hash: last().hash, at: last().at };
@@ -106,6 +107,15 @@ export const MOCK = `(() => {
       o.items = W.entries.filter(e => e.block === b.height).map(e => [e, W.txs.find(x => x.id === e.tx)]).filter(p => r !== 'member' || mine(p[1])).map(([e, x]) => Object.assign({ key: e.digest, type: x.type, state: e.state, digest: e.digest, at: x.at, block: b.height, idx: e.idx, intact: X.tampered !== e.digest }, sees(x) ? full(x, r === 'member' ? me() : null) : pays() ? value(x) : {}));
       return ok(o);
     },
+    wallet_link_view(a) {
+      const l = JSON.parse(ss.getItem('mock-links') || '[]').find(x => x.code === a.p_code && !x.off); if (!l) return ok({ found: false });
+      const p = W.accounts.find(x => x.code === W.member);
+      return ok(Object.assign({ found: true, code: W.member.slice(0, 3) + '###' + W.member.slice(-3), now: Date.now(), expires: Date.now() + 864e5 }, l.balance ? { holdings: p.holdings } : {}, l.ops ? { ops: walletOps(false, false) } : {}, l.withdrawals ? { withdrawals: walletOps(true, false) } : {}));
+    },
+    wallet_link_mine() { return role() === 'visitor' ? err('sign_in') : ok({ links: JSON.parse(ss.getItem('mock-links') || '[]').filter(l => !l.off), ops: walletOps(true, true).concat(walletOps(false, true)) }); },
+    wallet_link_create(a) { const l = JSON.parse(ss.getItem('mock-links') || '[]'), code = String(l.length + 1).padStart(16, 'a'); l.push({ id: 'L' + l.length, code, balance: a.p_balance, ops: a.p_ops, withdrawals: a.p_withdrawals, expires: Date.now() + a.p_days * 864e5 }); ss.setItem('mock-links', JSON.stringify(l)); return ok({ code }); },
+    wallet_link_revoke(a) { const l = JSON.parse(ss.getItem('mock-links') || '[]'); l.find(x => x.id === a.p_id).off = true; ss.setItem('mock-links', JSON.stringify(l)); return ok({ ok: true }); },
+    wallet_hide(a) { const h = JSON.parse(ss.getItem('mock-hidden') || '[]').filter(x => x !== a.p_tx); if (a.p_hidden) h.push(a.p_tx); ss.setItem('mock-hidden', JSON.stringify(h)); return ok({ ok: true }); },
     explorer_account(a) {
       if (role() === 'visitor') return err('sign_in');
       const c = a.p_code.trim().toUpperCase(), p = W.accounts.find(x => x.code === c); if (!p || (role() !== 'owner' && c !== me())) return ok({ found: false });
@@ -131,6 +141,11 @@ export const MOCK = `(() => {
     explorer_public_set(a) { if (role() !== 'owner') return err('forbidden'); if (a.p_on != null) ss.setItem('mock-open', a.p_on ? '1' : '0'); if (a.p_amounts != null) ss.setItem('mock-pays', a.p_amounts ? '1' : '0'); return ok({ public_feed: open(), public_amounts: pays() }); },
     amvora_verify() { return role() !== 'owner' ? err('forbidden') : ok({ ok: true, blocks: W.blocks.length, entries: W.entries.length, bad_block: null, altered: [] }); }
   };
+  function walletOps(out, own) {
+    const hidden = JSON.parse(ss.getItem('mock-hidden') || '[]');
+    return W.txs.filter(x => has(x, W.member) && (x.type === 'withdraw') === out && (own || !hidden.includes(x.id))).sort((p, q) => q.at - p.at).slice(0, 25)
+      .map(x => Object.assign({ at: x.at, type: x.type, state: x.state, dir: dir(x, W.member), value: value(x), digest: x.digest || null }, own ? { id: x.id, hidden: hidden.includes(x.id) } : {}));
+  }
   const session = () => signed() ? { user: { id: 'u-' + X.as, email: ss.getItem('mock-session') } } : null, emit = ev => listeners.forEach(f => f(ev, session()));
   window.supabase = { createClient: (url, key, opts) => {
     window.__clientOpts = { storageKey: opts.auth.storageKey, sessionOnly: opts.auth.storage === window.sessionStorage };

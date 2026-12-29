@@ -40,10 +40,20 @@ const PRIVATE = /DEM-|TXN\d|\d\s?\$/;                                           
 const queue = [];
 const test = (name, fn) => { if (!ONLY || name.includes(ONLY)) queue.push([name, fn]); };
 
+test('tableau de bord des visites : le propriétaire seul, chiffres, appareils et dernières visites', async () => {
+  const { page, ctx, logs } = await open({ signed: true, hash: '#/visits' });
+  await page.waitForSelector('.x-tiles'); const t = await page.innerText('#view');
+  assert.match(t, /Tableau de bord des visites/); assert.match(t, /10\.0\.0\.1/); assert.match(t, /iPhone/); assert.match(t, /Android/);
+  assert.equal(await page.locator('#visdays svg').count() > 0, true); assert.equal(await page.locator('#navVis').isVisible() || (await page.locator('#navVis').evaluate(a => a.style.display)) === '', true);
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/visites.png', fullPage: true });
+  assert.deepEqual(logs, []); await ctx.close();
+  const v = await open({ hash: '#/visits' }); assert.equal(await v.page.locator('.x-tiles').count(), 0); assert.equal(await v.page.locator('#navVis').evaluate(a => a.style.display), 'none'); await v.ctx.close();
+});
+
 test('visiteur, accueil : la même page que les autres, des lignes vides à la place des vraies ; rien de privé, connexion gardée dans l’onglet', async () => {
   const { page, ctx, logs } = await open();
   const s = await text(page);
-  assert.match(s, /^L’explorateur du réseau Amvora.*Registre privé Amvora\. Ce n’est pas une blockchain publique\..*Une empreinte.*Un bloc.*Une chaîne.*Derniers blocs Connectez-vous pour voir les blocs\. Se connecter Dernières transactions Connectez-vous pour voir vos transactions\. Se connecter$/);
+  assert.match(s, /^L’explorateur du réseau Amvora.*Une empreinte.*Un bloc.*Une chaîne.*Derniers blocs Connectez-vous pour voir les blocs\. Se connecter Dernières transactions Connectez-vous pour voir vos transactions\. Se connecter$/);
   assert.equal(await page.locator('.x-lock').count(), 2);
   assert.deepEqual(await page.locator('.x-lock ul').evaluateAll(l => l.map(e => [e.getAttribute('aria-hidden'), e.children.length, e.textContent.trim()])), [['true', 6, ''], ['true', 6, '']], 'des formes, aucun faux chiffre');
   assert.equal(await page.locator('#feed, #last, #numA, #numB, #days').count(), 0, 'ni fil, ni blocs, ni compteurs');
@@ -52,7 +62,7 @@ test('visiteur, accueil : la même page que les autres, des lignes vides à la p
   assert.deepEqual(await page.evaluate(() => window.__clientOpts), { storageKey: 'amvora-explorer', sessionOnly: true });
   assert.equal(await text(page, '#accountText'), 'Se connecter');
   assert.equal(await text(page, '.x-brand .x-name'), 'Tartaros');
-  assert.equal(await text(page, '#facts'), 'Registre privé Amvora', 'la barre fine ne donne que ce que le serveur a donné');
+  assert.equal(await text(page, '#facts'), '', 'la barre fine ne donne que ce que le serveur a donné');
   assert.match(await page.title(), /^Tartaros, /);
   for (const h of ['#/transactions', '#/blocks', '#/accounts', '#/stats', '#/address/' + OWNER]) {
     await go(page, h);
@@ -74,7 +84,7 @@ test('visiteur : un lien collé montre l’état, le bloc et la preuve, sans ban
   assert.equal(await page.locator('.x-alert').count(), 0, 'une transaction normale n’a pas de bandeau');
   assert.ok(!/Authentique|inchangée/.test(s), s);
   assert.match(s, /^Détails de la transaction Aperçu Preuve .*Empreinte de la transaction : [0-9a-f]{64} État : Confirmée Bloc : \d+.*Type : Envoi/);
-  assert.match(s, /Les montants et les comptes restent privés/);
+  assert.ok(!/restent privés|preuve de paiement|blockchain publique/.test(s), s);
   assert.ok(!PRIVATE.test(s), 'rien de privé : ' + s);
   await page.click('#tab-p');
   assert.equal(await page.locator('#pane-o').isVisible(), false); assert.equal(await page.locator('.x-proof li').count(), 4); assert.equal(await page.locator('.x-proof li.no').count(), 0);
@@ -118,7 +128,7 @@ test('propriétaire, accueil : chiffres vrais, derniers blocs, dernières transa
   await until(page, n => [...document.querySelectorAll('#numB .x-count')].at(-1).textContent.replace(/\D/g, '') === n, String(W.entries.length));
   assert.match(await text(page, '#numB'), new RegExp(`^Transactions ${W.txs.length} En cours ${wait} Dernier bloc ${last.height} \\(.*\\) Transactions scellées ${W.entries.length}$`, 'i'));
   assert.match(await text(page, '#numA'), /^Volume \(14 jours\) [\d ]+ \$ \([+-]?\d+ %\) Montant moyen [\d ]+(,\d\d)? \$$/i);
-  assert.match(await text(page, '#facts'), new RegExp(`^Registre privé Amvora Dernier bloc : ${last.height} En cours : ${wait}$`));
+  assert.match(await text(page, '#facts'), new RegExp(`^Dernier bloc : ${last.height} En cours : ${wait}$`));
   assert.equal(await page.locator('#days .line').count(), 1); assert.equal(await page.locator('.x-top .x-topfind').isVisible(), false, 'une seule recherche visible sur l’accueil');
   assert.deepEqual(await page.locator('#last li .x-open').evaluateAll(l => l.map(a => a.hash)), [...W.blocks].reverse().slice(0, 6).map(b => '#/block/' + b.height));
   assert.match(await text(page, '#last li'), new RegExp(`^${last.height} .*Empreinte ${last.hash.slice(0, 12)}… ${last.n} transactions .*\\$$`));
@@ -336,7 +346,7 @@ test('membre : ses transactions et son compte seulement ; la transaction d’un 
   await go(page, '#/tx/' + own.digest); assert.match(await text(page), new RegExp('Référence : ' + own.reference));
   assert.equal(await page.locator(`#pane-o a[href^="#/address/"]:not([href="#/address/${MEMBER}"])`).count(), 0, 'le compte de l’autre n’est pas un lien');
   await go(page, '#/tx/' + send.digest);
-  const o = await text(page); assert.match(o, /État : Confirmée.*Les montants et les comptes restent privés/); assert.ok(!PRIVATE.test(o), o);
+  const o = await text(page); assert.match(o, /État : Confirmée/); assert.ok(!PRIVATE.test(o), o);
   await go(page, '#/address/' + OWNER); assert.match(await text(page), /^Compte introuvable/);
   await go(page, '#/accounts'); await h1(page, 'Compte ' + MEMBER + ' Vous'); assert.equal(await page.title(), 'Compte ' + MEMBER + ' | Tartaros');
   await go(page, '#/stats'); assert.match(await text(page), /^Vos statistiques/);
@@ -407,7 +417,7 @@ test('connexion : mauvais mot de passe, double vérification, puis déconnexion 
   await go(page, '#/account'); assert.match(await text(page), /Propriétaire du réseau DEM-OWNER1 proprio@example\.com/);
   await page.click('[data-act=signout]'); await page.waitForSelector('#login');
   assert.deepEqual(await page.evaluate(() => window.__signOut), { scope: 'local' }, 'la session de l’application n’est pas fermée');
-  assert.equal(await text(page, '#facts'), 'Registre privé Amvora', 'la barre fine oublie aussi');
+  assert.equal(await text(page, '#facts'), '', 'la barre fine oublie aussi');
   await go(page, '#/transactions'); assert.match(await text(page), /^Connectez-vous pour voir cette page/);
   noLogs(logs); await ctx.close();
 });
@@ -438,7 +448,7 @@ test('ce que voit un visiteur quand le propriétaire ouvre la liste, puis les mo
   await go(a.page, '#/transactions'); await a.page.waitForSelector('#feed tbody tr'); assert.equal(await a.page.locator('[data-f]').count(), 0, 'pas de filtre que le serveur n’a pas pour lui'); assert.equal(await text(a.page, '#total'), 'Dernières transactions : 50');
   await go(a.page, '#/accounts'); assert.match(await text(a.page), /^Connectez-vous/); noLogs(a.logs); await a.ctx.close();
   const b = await open({ pays: true, hash: '#/tx/' + send.digest }); await b.page.waitForSelector('#pane-o');
-  s = await all(b.page); assert.ok(s.includes('Valeur : ' + dollars(send.usd)), s); assert.ok(!/DEM-|TXN\d/.test(s), s); assert.match(s, /Les comptes restent privés/);
+  s = await all(b.page); assert.ok(s.includes('Valeur : ' + dollars(send.usd)), s); assert.ok(!/DEM-|TXN\d/.test(s), s);
   await go(b.page, '#/transactions'); assert.match(await text(b.page), /^Connectez-vous/, 'montrer les montants n’ouvre pas la liste');
   noLogs(b.logs); await b.ctx.close();
 });
@@ -554,6 +564,31 @@ test('le service worker de l’application laisse ce site au réseau ; anciens l
   const code = src['app.js'] + src['index.html'], cited = new Set([...code.matchAll(/['"`]([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)*)['"`]/g)].map(m => m[1])), asked = [...code.matchAll(/\bt\('([^']+)'[,)]/g), ...code.matchAll(/data-t="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(asked.filter(k => !T[k]), [], 'texte demandé mais absent');
   assert.deepEqual(Object.keys(T).filter(k => !cited.has(k) && !/^(st|ty|f|who|how|about|k|home|lock|pub|amt)\.|^(count|found)\.1$/.test(k)), [], 'texte écrit mais jamais affiché');
+});
+
+test('lien de portefeuille : on choisit, on masque, un visiteur voit le solde et les retraits, jamais un nom ni une référence', async () => {
+  const { page, ctx, logs } = await open({ signed: true, as: 'member', hash: '#/account' });
+  await page.waitForSelector('#wl');
+  assert.equal(await page.locator('#wl input').count(), 0, 'aucun choix'); await page.click('#wl button[type=submit]');
+  await page.waitForSelector('.x-wlink');
+  const href = await page.getAttribute('.x-wlink > a', 'href'); assert.match(href, /^#\/w\/[0-9a-f]{16}$/);
+  assert.match(await page.textContent('.x-wlink > a'), /:\d+\/w\/[0-9a-f]{16}$/);
+  if (process.env.WL) { await page.setViewportSize({ width: 390, height: 844 }); await page.locator('#wlc').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.WL + '/creer.png' }); }
+  await page.evaluate(() => { window.__shared = null; navigator.share = async d => { window.__shared = d; }; });
+  await page.click('.x-wlink [data-act=share]'); await until(page, () => window.__shared);
+  const shared = await page.evaluate(() => window.__shared);
+  assert.match(shared.url, /:\d+\/w\/[0-9a-f]{16}$/); assert.equal(shared.title, 'Portefeuille · Amvora');
+  const hide = page.locator('[data-act=wlhide]').first(), id = await hide.getAttribute('data-v');
+  await hide.click(); await page.waitForSelector(`[data-act=wlhide][data-v="${id}"][aria-pressed=true]`);
+  await page.evaluate(() => { sessionStorage.removeItem('mock-session'); });
+  await go(page, href); await page.waitForSelector('#wallet');
+  const s = await text(page);
+  assert.match(s, /Solde/i); assert.match(s, /Retraits/i);
+  assert.ok(!/TXN\d/.test(s) && !s.includes(OWNER) && !s.includes(MEMBER) && s.includes('###'), s);
+  assert.equal(await page.locator('#wallet .x-card h2', { hasText: 'Transactions' }).count(), 1); assert.match(s, /\$/, 'la valeur du portefeuille');
+  if (process.env.WL) { await page.waitForTimeout(2000); await page.screenshot({ path: process.env.WL + '/visiteur.png' }); }
+  await go(page, '#/w/' + 'f'.repeat(32)); await h1(page, 'Ce lien ne montre rien');
+  noLogs(logs); await ctx.close();
 });
 
 const out = [], times = []; let failed = 0, next = 0, printed = 0;

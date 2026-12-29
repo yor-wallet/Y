@@ -106,6 +106,21 @@ const AdminDY = (() => {
   const card = (ic, k, v) => '<div class="adm-stat"><span class="adm-si">' + icon(ic, 22) + '</span><span class="adm-sl">' + bi(k) + '</span><span class="adm-sv ltr" dir="ltr">' + v + '</span></div>';
   const head = (ic, k) => '<section class="adm-card adm-head"><span class="dy-ico">' + icon(ic, 22) + '</span><div class="adm-ht">' + bi(k) + '</div></section>';
   const errBox = k => '<section class="adm-card">' + emptyState('warn', S.err[k] || t('ad.err'), '', '<button type="button" class="btn btn-secondary" data-ad="reload">' + escapeHtml(t('ad.retry')) + '</button>') + '</section>';
+  /* retraits externes : export chiffré pour l'outil Windows du propriétaire */
+  const XL = (en, fr, ar) => LANG === 'ar' ? ar : LANG === 'fr' ? fr : en;
+  const secureBar = () => '<section class="adm-card"><div class="omx-btns"><button type="button" class="btn btn-primary" data-ad="x-export">' + escapeHtml(XL('Encrypted export', 'Exporter chiffré', 'تصدير مشفّر')) + '</button>' +
+    '<button type="button" class="btn btn-secondary" data-ad="x-tool">' + escapeHtml(XL('Windows tool', 'Outil Windows', 'أداة ويندوز')) + '</button>' +
+    (SecureExport.stored() ? '<button type="button" class="btn btn-secondary" data-ad="x-key">' + escapeHtml(XL('Change key', 'Changer de clé', 'تغيير المفتاح')) + '</button>' : '') + '</div>' +
+    '<p class="dy-desc">' + escapeHtml(XL('The exported file can only be read with your private key.', 'Le fichier exporté ne se lit qu’avec votre clé privée.', 'الملف المصدَّر لا يُقرأ إلا بمفتاحك الخاص.')) + '</p></section>';
+  async function secureExport(ask){
+    try {
+      const bank = (await rpc('admin_withdrawal_list', { p_status: null, p_limit: 200 })) || [], cr = (await rpc('admin_crypto_withdrawal_list', { p_status: null, p_limit: 200 })) || [];
+      const rows = cr.map(x => Object.assign({ type: 'crypto' }, x)).concat(bank.map(x => Object.assign({ type: 'bank' }, x)));
+      const id = await SecureExport.exportRows(rows, ask);
+      if (!id) return toast(XL('Choose your PUBLIC key file (made by the Windows tool).', 'Choisissez votre fichier de clé PUBLIQUE (créé par l’outil Windows).', 'اختر ملف المفتاح العام (الذي أنشأته أداة ويندوز).'), 'error');
+      toast(rows.length + ' · ' + XL('encrypted for key ', 'chiffré pour la clé ', 'مشفّر للمفتاح ') + id, 'success'); R.go(R.current, { force: true });
+    } catch(e){ console.warn('[admin] export', e); toast(errText(e), 'error'); }
+  }
   const filters = (kind, list) => '<div class="chips" role="group">' + list.map(f => '<button class="chip" data-ad-f="' + kind + ':' + f[0] + '" aria-pressed="' + (S.filter[kind] === f[0]) + '">' + escapeHtml(f[1]) + '</button>').join('') + '</div>';
   function secDash(){
     const openB = (S.bank || []).filter(x => x.status === 'PENDING' || x.status === 'APPROVED').length, openC = (S.crypto || []).filter(x => x.status === 'PENDING' || x.status === 'PROCESSING').length;
@@ -195,14 +210,14 @@ const AdminDY = (() => {
     if (S.err.wdBank) return head('bank', 'adm.wdBank') + errBox('wdBank');
     if (!S.bank) return head('bank', 'adm.wdBank') + '<section class="adm-card">' + skeletonRows(3) + '</section>';
     const f = S.filter.bank, l = S.bank.filter(x => f === 'all' || (f === 'open' ? (x.status === 'PENDING' || x.status === 'APPROVED') : x.status === f));
-    return head('bank', 'adm.wdBank') + filters('bank', [['open', t('adm.open')], ['PAID', 'PAID'], ['REJECTED', 'REJECTED'], ['CANCELLED', 'CANCELLED'], ['all', t('ad.all')]]) +
+    return head('bank', 'adm.wdBank') + secureBar() + filters('bank', [['open', t('adm.open')], ['PAID', 'PAID'], ['REJECTED', 'REJECTED'], ['CANCELLED', 'CANCELLED'], ['all', t('ad.all')]]) +
       '<section class="adm-card">' + (l.length ? l.map(bankItem).join('') : '<p class="dy-desc">' + escapeHtml(t('ad.none')) + '</p>') + '</section>';
   }
   function secCrypto(){
     if (S.err.wdCrypto) return head('crypto', 'adm.wdCrypto') + errBox('wdCrypto');
     if (!S.crypto) return head('crypto', 'adm.wdCrypto') + '<section class="adm-card">' + skeletonRows(3) + '</section>';
     const f = S.filter.crypto, l = S.crypto.filter(x => f === 'all' || (f === 'open' ? (x.status === 'PENDING' || x.status === 'PROCESSING') : x.status === f));
-    return head('crypto', 'adm.wdCrypto') + filters('crypto', [['open', t('adm.open')], ['COMPLETED', 'COMPLETED'], ['REJECTED', 'REJECTED'], ['CANCELLED', 'CANCELLED'], ['all', t('ad.all')]]) +
+    return head('crypto', 'adm.wdCrypto') + secureBar() + filters('crypto', [['open', t('adm.open')], ['COMPLETED', 'COMPLETED'], ['REJECTED', 'REJECTED'], ['CANCELLED', 'CANCELLED'], ['all', t('ad.all')]]) +
       '<section class="adm-card">' + (l.length ? l.map(cryptoItem).join('') : '<p class="dy-desc">' + escapeHtml(t('ad.none')) + '</p>') + '</section>';
   }
   function secUsers(){
@@ -245,7 +260,7 @@ const AdminDY = (() => {
   }
   function kycItem(x){
     const open = !!S.docs[x.id], pending = x.status === 'PENDING';
-    const docs = open ? (S.docs[x.id] === 'err' ? '<p class="wd-err">' + escapeHtml(t('ak.docErr')) + '</p>' : S.docs[x.id] === 'load' ? skeletonRows(1) : '<div class="ak-docs">' + ['front', 'back', 'selfie'].map(k => S.docs[x.id][k] ? '<a href="' + escapeHtml(S.docs[x.id][k]) + '" target="_blank" rel="noopener noreferrer"><img alt="' + k + '" src="' + escapeHtml(S.docs[x.id][k]) + '"></a>' : '').join('') + '</div>') : '';
+    const docs = open ? (S.docs[x.id] === 'err' ? '<p class="wd-err">' + escapeHtml(t('ak.docErr')) + '</p>' : S.docs[x.id] === 'load' ? skeletonRows(1) : '<div class="ak-docs">' + ['front', 'back', 'selfie'].map(k => S.docs[x.id][k] ? (/\.(mp4|webm)(\?|$)/.test(S.docs[x.id][k]) ? '<video controls playsinline preload="metadata" src="' + escapeHtml(S.docs[x.id][k]) + '"></video>' : '<a href="' + escapeHtml(S.docs[x.id][k]) + '" target="_blank" rel="noopener noreferrer"><img alt="' + k + '" src="' + escapeHtml(S.docs[x.id][k]) + '"></a>') : '').join('') + '</div>') : '';
     return '<article class="ad-item" data-kyc-item="' + x.id + '"><div class="ad-row">' + who(x) + '<div class="ad-amt">' + chipSt(x.status) + '</div></div>' +
       '<dl class="ad-dl"><div><dt>' + escapeHtml(t('ak.sent')) + '</dt><dd>' + escapeHtml(exact(x.created_at)) + '</dd></div>' + (x.reason ? '<div><dt>' + escapeHtml(t('wd.note')) + '</dt><dd>' + escapeHtml(x.reason) + '</dd></div>' : '') + '</dl>' +
       (pending && x.decision ? '<p class="tx-mail wait">' + icon('clock', 14) + escapeHtml(t(x.decision === 'APPROVED' ? 'ak.schedA' : 'ak.schedR') + ' · ' + tf('ak.sched', { t: exact(x.release_at) })) + '</p>' : '') +
@@ -349,6 +364,9 @@ const AdminDY = (() => {
     if (a === 's-confirm') return ask(t('as.confirm'), { label: t('as.extRef') }, async v => { await rpc('admin_service_decide', { p_id: id, p_confirm: true, p_note: null, p_ext_ref: v || null }); await reload('svc'); });
     if (a === 's-refuse') return ask(t('as.refuse'), { label: t('ad.reason'), min: 3 }, async v => { await rpc('admin_service_decide', { p_id: id, p_confirm: false, p_note: v, p_ext_ref: null }); await reload('svc'); });
     if (a === 't-confirm') return confirmTx(id, b);
+    if (a === 'x-export') return secureExport(false);
+    if (a === 'x-key') return secureExport(true);
+    if (a === 'x-tool') return SecureExport.downloadTool();
     if (a === 't-pause'){ try { await rpc('admin_tx_pause', { p_tx: id }); toast(t('tx.pausedDone'), 'success'); } catch(e){ console.warn('[admin] pause refused', e); toast(errText(e), 'error'); } return reload('txs'); }
     if (a === 't-reject') return ask(t('tx.reject'), { label: t('ad.reason'), min: 3 }, async v => { await rpc('admin_tx_reject', { p_tx: id, p_reason: v }); await reload('txs'); });
     if (a === 'b-approve') ask(t('ad.approve'), null, async () => { await rpc('admin_withdrawal_decide', { p_id: id, p_approve: true, p_note: null }); await reload('wdBank'); });
