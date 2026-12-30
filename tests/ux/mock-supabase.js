@@ -114,6 +114,7 @@
   var chainHex = function(v){ var h = 2166136261, o = ''; for (var i = 0; i < 8; i++){ for (var j = 0; j < v.length; j++){ h ^= v.charCodeAt(j) + i; h = Math.imul(h, 16777619) >>> 0; } o += ('0000000' + h.toString(16)).slice(-8); } return o; };
   var chain = [], chainBlock = function(items, at){ var n = chain.length, b = { height: n, prev: n ? chain[n - 1].hash : chainHex('0').replace(/./g, '0'), at: at || Date.now(), items: items }; b.hash = chainHex('b' + n + b.prev); return b; };
   var chainMine = function(x){ return txs.some(function(y){ return y.id === x.id; }); }, chainN = function(){ return chain.reduce(function(n, b){ return n + b.items.length; }, 0); };
+  var mail = { on: !!FX.mailOn };
   var isOwn = function(){ return !!FX.admin && !FX.notOwner; }, netOff = function(){ if (FX.netOff) throw { message: 'Failed to fetch' }; };
   (function(){ var ok = txs.filter(function(x){ return x.status === 'CONFIRMED'; }).slice().reverse(), o = function(i){ return { id: 'other-' + i, reference: 'OMTX' + i, kind: 'CRYPTO_TRANSFER', asset: 'USDT', amount: 12 + i }; }, mk = function(x){ return { id: x.id, reference: x.reference, kind: x.kind, asset: x.asset, amount: x.amount }; };
     chain.push(chainBlock([], NOW - 90 * 864e5)); for (var i = 1; i < 30; i++) chain.push(chainBlock([o(i)].concat(ok[i - 1] && i < 8 ? [mk(ok[i - 1])] : []), NOW - (30 - i) * 7 * 60e3)); })();
@@ -484,6 +485,8 @@
       var t = usbTx('VAULT_IN', 'OUT', a.p_asset, n, k);
       return (usb.idem[a.p_idempotency_key] = { ok: true, transaction_id: t.id, reference: t.ref, asset: a.p_asset, amount: n, balances: usbBal(k) }); },
     vault_rules: function(){ return { enabled: wdEnabled, member_only: !!rules.ext_wallet_required, wait_hours: rules.ext_wallet_wait_hours, max_open: rules.ext_max_open, owner: isOwn(), free: isOwn() && rules.owner_free }; },
+    /* 20.1.1.100 — e-mails d'Amvora : l'état de la boîte, jamais sa clé. FX.mailWait = e-mails en attente, FX.mailOn = boîte déjà ouverte */
+    mail_route_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return { on: mail.on, from: 'yordigitalefinance@gmail.com', since: mail.on ? new Date().toISOString() : null, waiting: mail.on ? 0 : (FX.mailWait || 0), members: 0 }; },
     owner_rules_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return JSON.parse(JSON.stringify(rules)); },
     owner_rules_set: function(a){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
       Object.keys(a.p_rules).forEach(function(k){ if (k !== 'exits') rules[k] = a.p_rules[k]; }); (a.p_rules.exits || []).forEach(function(x){ rules.exits = rules.exits.map(function(y){ return y.asset === x.asset && y.network === x.network ? x : y; }); });
@@ -638,6 +641,11 @@
       /* 20.1.1.38 — bill-lookup: no provider configured yet, like the real function (503 service_unavailable) -> the screen falls back to the manual amount */
       if (name === 'wallet-proof'){ (window.__proofLog = window.__proofLog || []).push(o.body); var pw = xw.filter(function(x){ return x.id === o.body.id; })[0];
         if (o.body.signature !== 'BONNE') return Promise.resolve({ data: { ok: false, error: 'proof_invalid' }, error: null }); pw.proven_at = new Date().toISOString(); return Promise.resolve({ data: { ok: true }, error: null }); }
+      if (name === 'send-email' && o.body && o.body.route){ (window.__mailLog = window.__mailLog || []).push(o.body);
+        var mk = String(o.body.route.key).replace(/\s/g, ''), no = function(st, e){ return Promise.resolve({ data: null, error: { name: 'FunctionsHttpError', message: 'Edge Function returned a non-2xx status code', context: { status: st, json: function(){ return Promise.resolve({ ok: false, error: e }); } } } }); };
+        if (FX.mailDown){ FX.mailDown = false; return Promise.resolve({ data: null, error: { name: 'FunctionsFetchError', message: 'Failed to send a request to the Edge Function' } }); }
+        if (!isOwn()) return no(403, 'forbidden'); if (mk === 'zzzzzzzzzzzzzzzz') return no(422, 'key_refused'); if (/^xkeysib-/.test(mk)) return no(422, 'provider_blocked');
+        return new Promise(function(r){ setTimeout(function(){ mail.on = true; r({ data: { ok: true, provider: 'smtp' }, error: null }); }, 250); }); }
       if (name === 'bill-lookup') return Promise.resolve({ data: null, error: { message: 'service_unavailable', context: { status: 503, json: function(){ return Promise.resolve({ ok: false, error: 'service_unavailable' }); } } } });
       /* 20.1.1.83 — usb-key : FX.usbDrop = la première dépense est faite mais la réponse se perd (la même demande rejouée ne débite pas deux fois) */
       /* FX.usbLost = la première dépense n'arrive jamais au serveur (rien n'est fait) */

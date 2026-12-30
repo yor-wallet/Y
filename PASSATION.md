@@ -48,7 +48,7 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 ## En attente du propriétaire
 
 - Texte de présentation de la société (aucun siège ni dirigeant à publier sans nom et numéro d'enregistrement exacts).
-- Brevo : envoi transactionnel désactivé sur le compte, donc les e-mails automatiques n'arrivent pas.
+- E-mails (20.1.1.100) : l'ancien compte Brevo « DOoM » est éteint ; tout attend la clé de la boîte d'Amvora, à poser par le propriétaire dans « Mes règles » → « E-mails d'Amvora ».
 
 ---
 

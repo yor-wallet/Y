@@ -1,3 +1,12 @@
+# 20.1.1.100 — tous les e-mails partent d'Amvora (30/12/2026)
+
+- Demande du propriétaire : « Désactive Doom. Et puis, renvoie tous les emails vers Amvora maintenant ». Brevo a coupé les envois du compte « DOoM » le 13/12/2026 mais répondait encore « accepté » : l'application notait « envoyé » pour des e-mails perdus (73), et les inscriptions ne recevaient plus leur confirmation.
+- **DOoM est éteint** (`app_settings.mail_off`) ; sa clé reste dans le coffre, rien n'est supprimé. Un compte dont l'envoi est coupé ne compte plus jamais comme « envoyé ».
+- **La boîte d'Amvora** (`yordigitalefinance@gmail.com`, Gmail, port 465) envoie tout. Sa clé se pose dans « Mes règles », carte « E-mails d'Amvora », par le propriétaire seul : le serveur l'essaie pour de vrai avant de la garder, l'écran ne la garde jamais.
+- **Tant qu'elle n'est pas posée, les e-mails attendent** au lieu de se perdre. Dès qu'elle l'est, ils partent, et les inscriptions jamais confirmées reçoivent un nouveau lien.
+- **E-mails de compte** (inscription, mot de passe, changement d'adresse) : même expéditeur, même présentation, dans la langue de la personne (`hook_send_email`). Plus aucune mention « DYT » ni d'adresse personnelle.
+- Serveur : migration `20261231_amvora_mail.sql` (retour arrière fourni), fonction `send-email` version 75. Essais : `mail-route.test.mjs`, `owner-mail.test.mjs`.
+
 # 20.1.1.99 — l'adresse principale ouvre le site web (30/12/2026)
 
 - Demande du propriétaire : « je préfère qu'il n'y ait pas d'application iOS… celle qui était affichée hier, en version web ». Son iPhone arrivait sur `/welcome/` (vitrine, images de téléphones) ou dans l'application, jamais sur le site complet.
