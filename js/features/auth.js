@@ -120,7 +120,7 @@ const AuthEngine = (() => {
         const ctx = await loadContextFromUser(user);
         if (ctx){
           UserContext.set(ctx);
-          await hydrateRuntime();
+          await Promise.all([hydrateRuntime(), typeof KycLock !== 'undefined' ? KycLock.ready() : null]);   /* 20.1.1.98 — compte neuf : fermé avant le premier écran */
           startRealtime(user.id);
           try { if (typeof Mfa !== 'undefined') Mfa.refresh(); } catch(e){}
           try { if (typeof Push !== 'undefined'){ Push.sync(); Push.autoAsk(); } } catch(e){}           /* 12.13.0 : réenregistre l'appareil des alertes (adresse de livraison renouvelée, autre personne) */

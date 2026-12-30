@@ -1,3 +1,11 @@
+# 20.1.1.98 — nouveau compte : l'identité d'abord, rien d'autre (30/12/2026)
+
+- Demande du propriétaire : « la page reste sur attente, il ne peut pas ouvrir une autre section jusqu'à ce que ce soit validé ». Un compte créé depuis le 29/12/2026 (`kyc_gate_since`) n'ouvre que la vérification (recto, verso, visage, par la caméra), puis la page d'attente.
+- **Application** : `KycLock` (`js/screens/kyc.js`) + garde dans `R.go`, retour du téléphone et geste ; menus masqués ; seule sortie, se déconnecter. L'état est gardé par personne (fermé même sans réseau).
+- **Site `/exchange/`** : même règle dans `go()` et `lockNow()`.
+- L'état est relu toutes les 20 s : compte ouvert tout seul à la validation, formulaire rouvert avec le motif en cas de refus. Les anciens comptes et l'administrateur ne changent pas. L'application Android n'a pas cet écran ; le serveur y refuse les opérations d'argent.
+- Essai : `kyc-lock.test.mjs`.
+
 # 20.1.1.97 — site Amvora : les graphiques de chaque membre (30/12/2026)
 
 - Troisième des six phases demandées par le propriétaire (« augmentation des graphiques au maximum »). Tout vient des soldes, des opérations confirmées et des cours en direct ; sans donnée, le bloc ne s'affiche pas.

@@ -123,10 +123,10 @@
   var HR = 3600e3, hold = null, kycMe = null, kycQ = FX.kycQueue ? [
     { id: 'kyc-1', user_id: 'u-new', yor_id: 'YOR-NW0001', full_name: 'Nadia Al Habsi', phone: '+96895551111', email: 'nadia@example.com', status: 'PENDING', reason: null, front_path: 'u-new/front-1.jpg', back_path: 'u-new/back-1.jpg', selfie_path: 'u-new/selfie-1.jpg', created_at: new Date(NOW - 2 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: true },
     { id: 'kyc-2', user_id: 'u-old', yor_id: 'YOR-OL0002', full_name: 'Said Al Kindi', phone: '+96895552222', email: null, status: 'PENDING', reason: null, front_path: 'u-old/front-2.jpg', back_path: 'u-old/back-2.jpg', selfie_path: 'u-old/selfie-2.jpg', created_at: new Date(NOW - 5 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: false }] : [];
-  if (FX.hold){ profile.kyc = { status: 'UNVERIFIED', level: 0 }; }
+  if (FX.hold || FX.kycNew){ profile.kyc = { status: 'UNVERIFIED', level: 0 }; }
   var kycNeeded = function(){ return !!FX.hold && profile.kyc.status !== 'VERIFIED'; };
   var holdOut = function(){ return hold && { started_at: hold.started_at, opens_at: hold.opens_at, can_submit: Date.now() >= new Date(hold.opens_at).getTime() }; };
-  window.__kyc = { subs: function(){ return kycMe || []; }, queue: function(){ return kycQ; }, hold: function(){ return hold; }, uploads: [] };
+  window.__kyc = { decide: function(ok, why){ kycMe[0].status = ok ? 'APPROVED' : 'REJECTED'; kycMe[0].reason = why || null; profile.kyc = { status: ok ? 'VERIFIED' : 'REJECTED' }; }, subs: function(){ return kycMe || []; }, queue: function(){ return kycQ; }, hold: function(){ return hold; }, uploads: [] };
   /* 20.1.1.83 — clé USB : comme usb_key_list / usb_key_create / usb_key_load et la fonction Edge usb-key (signature vérifiée ici aussi) */
   var usb = window.__usb = { keys: [], done: {}, idem: {}, n: 0 };
   var usbBal = function(k){ return Object.keys(k.bal).filter(function(a){ return k.bal[a] > 0; }).sort().map(function(a){ return { asset: a, amount: Math.round(k.bal[a] * 1e8) / 1e8 }; }); };
@@ -181,7 +181,8 @@
       { id: 37, kind: 'IP_QUARANTINED', sev: 2, email: 'x@temp.io', ip: '198.51.100.7', yorId: null, detail: { reason: 'domain_attempts' }, seen: true, at: iso(10 * 864e5) }]; }
   var rpcs = {
     kyc_status: function(){ var last = (kycMe || [])[0] || null, h = holdOut();
-      return { status: profile.kyc.status, last: last && { id: last.id, status: last.status, reason: last.reason, created_at: last.created_at, decided_at: null }, hold: profile.kyc.status === 'VERIFIED' ? null : h,
+      if (FX.kycDown) throw { message: 'network' };
+      return { status: profile.kyc.status, required: !!FX.kycNew && profile.kyc.status !== 'VERIFIED', last: last && { id: last.id, status: last.status, reason: last.reason, created_at: last.created_at, decided_at: null }, hold: profile.kyc.status === 'VERIFIED' ? null : h,
         verdict_not_before: hold && last && last.status === 'PENDING' ? new Date(new Date(last.created_at).getTime() + 24 * HR).toISOString() : null }; },
     kyc_submit: function(a){ if (profile.kyc.status === 'VERIFIED') throw { message: 'already_verified' }; if (hold && Date.now() < new Date(hold.opens_at).getTime()) throw { message: 'kyc_not_open' };
       if ((kycMe || []).some(function(x){ return x.status === 'PENDING'; })) throw { message: 'request_pending' };

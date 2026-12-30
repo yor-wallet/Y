@@ -15,6 +15,7 @@ Object.assign(TR.en, {
   'kv.waitT':'The verification opens soon','kv.waitD':'For your security the verification opens on {t}. We also sent you an e-mail.','kv.back2':'Back',
   'kv.err.photos':'Add the three photos.','kv.err.type':'Choose an image file.','kv.load':'Loading…','kv.loadErr':'Could not load. Try again.','kv.retry':'Try again',
   'kv.e.kyc_not_open':'The verification is not open yet.','kv.e.request_pending':'A verification is already being reviewed.','kv.e.already_verified':'Your identity is already verified.','kv.e.invalid_media':'The photos are not valid. Try again.','kv.e.upload':'A photo could not be uploaded. Check your connection and try again.','kv.e.generic':'The verification could not be sent.',
+  'kv.lockDo':'Finish this step to open your account. The other pages open once your identity is verified.','kv.lockWait':'Your account opens by itself once your identity is verified. Until then, this page stays on hold.',
   'kv.sentToast':'Documents sent','px.kycOpen':'Verify my identity'
 });
 Object.assign(TR.fr, {
@@ -26,6 +27,7 @@ Object.assign(TR.fr, {
   'kv.waitT':'La vérification s’ouvre bientôt','kv.waitD':'Pour votre sécurité, la vérification s’ouvre le {t}. Nous vous avons aussi envoyé un e-mail.','kv.back2':'Retour',
   'kv.err.photos':'Ajoutez les trois photos.','kv.err.type':'Choisissez un fichier image.','kv.load':'Chargement…','kv.loadErr':'Chargement impossible. Réessayez.','kv.retry':'Réessayer',
   'kv.e.kyc_not_open':'La vérification n’est pas encore ouverte.','kv.e.request_pending':'Une vérification est déjà en cours d’examen.','kv.e.already_verified':'Votre identité est déjà vérifiée.','kv.e.invalid_media':'Les photos ne sont pas valides. Réessayez.','kv.e.upload':'Une photo n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.','kv.e.generic':'La vérification n’a pas pu être envoyée.',
+  'kv.lockDo':'Terminez cette étape pour ouvrir votre compte. Les autres pages s’ouvrent une fois votre identité vérifiée.','kv.lockWait':'Votre compte s’ouvrira tout seul une fois votre identité vérifiée. D’ici là, cette page reste en attente.',
   'kv.sentToast':'Documents envoyés','px.kycOpen':'Vérifier mon identité'
 });
 Object.assign(TR.ar, {
@@ -37,6 +39,7 @@ Object.assign(TR.ar, {
   'kv.waitT':'سيُفتح التحقق قريباً','kv.waitD':'لأمانك، يُفتح التحقق في {t}. أرسلنا لك أيضاً رسالة بريد إلكتروني.','kv.back2':'رجوع',
   'kv.err.photos':'أضف الصور الثلاث.','kv.err.type':'اختر ملف صورة.','kv.load':'جارٍ التحميل…','kv.loadErr':'تعذّر التحميل. حاول مرة أخرى.','kv.retry':'إعادة المحاولة',
   'kv.e.kyc_not_open':'التحقق غير مفتوح بعد.','kv.e.request_pending':'يوجد تحقق قيد المراجعة بالفعل.','kv.e.already_verified':'تم التحقق من هويتك بالفعل.','kv.e.invalid_media':'الصور غير صالحة. حاول مرة أخرى.','kv.e.upload':'تعذّر رفع صورة. تحقق من اتصالك وحاول مرة أخرى.','kv.e.generic':'تعذّر إرسال التحقق.',
+  'kv.lockDo':'أكمل هذه الخطوة لفتح حسابك. تُفتح بقية الصفحات بعد توثيق هويتك.','kv.lockWait':'يُفتح حسابك تلقائياً بعد توثيق هويتك. وحتى ذلك الحين تبقى هذه الصفحة قيد الانتظار.',
   'kv.sentToast':'تم إرسال الوثائق','px.kycOpen':'التحقق من هويتي'
 });
 
@@ -54,7 +57,8 @@ const OMXKyc = (() => {
     finally { S.loading = false; }
   }
   const card = (ic, title, body, extra) => '<section class="omx-card omx-block big">' + icon(ic, 40) + '<b>' + escapeHtml(title) + '</b>' + (body ? '<p>' + escapeHtml(body) + '</p>' : '') + (extra || '') + '</section>';
-  const homeBtn = () => '<div class="omx-btns"><button class="btn btn-secondary" data-nav="withdraw">' + escapeHtml(t('kv.back2')) + '</button></div>';
+  const locked = () => typeof KycLock !== 'undefined' && KycLock.on();
+  const homeBtn = () => locked() ? '' : '<div class="omx-btns"><button class="btn btn-secondary" data-nav="withdraw">' + escapeHtml(t('kv.back2')) + '</button></div>';
 
   const L3 = (en, fr, ar) => LANG === 'ar' ? ar : LANG === 'fr' ? fr : en;
   function slot(k){
@@ -75,7 +79,7 @@ const OMXKyc = (() => {
   function render(){
     if (!S.st){
       setTimeout(() => { load().then(() => { if (R.current() === 'verify') R.go('verify', { force: true }); }); }, 0);
-      return refTop(t('kv.t')) + '<div class="screen-body omx-page">' + (S.err ? '<div class="omx-block">' + icon('warn', 28) + '<p>' + escapeHtml(t('kv.loadErr')) + '</p><button class="omx-retry" data-kv-go="reload">' + escapeHtml(t('kv.retry')) + '</button></div>' : skeletonRows(3)) + '</div>';
+      return refTop(t('kv.t'), locked() ? false : undefined) + '<div class="screen-body omx-page">' + (S.err ? '<div class="omx-block">' + icon('warn', 28) + '<p>' + escapeHtml(t('kv.loadErr')) + '</p><button class="omx-retry" data-kv-go="reload">' + escapeHtml(t('kv.retry')) + '</button></div>' : skeletonRows(3)) + '</div>';
     }
     const st = S.st, status = String(st.status || 'UNVERIFIED').toUpperCase(), last = st.last, pend = last && last.status === 'PENDING';
     let body;
@@ -89,7 +93,9 @@ const OMXKyc = (() => {
         '<p class="wd-err" id="kv-err" role="alert">' + escapeHtml(S.msg || '') + '</p>' +
         '<button class="btn btn-primary btn-block" id="kv-send"' + (S.busy ? ' disabled' : '') + '>' + escapeHtml(t(S.busy ? 'kv.sending' : 'kv.send')) + '</button>';
     }
-    return refTop(t('kv.t')) + '<div class="screen-body omx-page kv-page">' + body + '</div>';
+    const lock = locked();
+    return refTop(t('kv.t'), lock ? false : undefined) + '<div class="screen-body omx-page kv-page">' + (lock ? '<p class="kv-lock">' + icon('lock', 18) + '<span>' + escapeHtml(t(pend ? 'kv.lockWait' : 'kv.lockDo')) + '</span></p>' : '') + body +
+      (lock ? '<div class="omx-btns"><button type="button" class="btn btn-secondary" data-action="sign-out">' + escapeHtml(t('ac.logout')) + '</button></div>' : '') + '</div>';
   }
 
   async function send(){
@@ -139,23 +145,28 @@ const OMXKyc = (() => {
   return { state: S };
 })();
 
-/* Nouveau compte non vérifié : les boutons d'argent sont grisés et mènent à la vérification (le serveur refuse de toute façon). */
-(() => {
-  const MONEY = '[data-nav="send-internal"],[data-nav="withdraw"],[data-nav="svc"]';
-  let uid = null, need = false, at = 0;
-  const mark = () => { document.querySelectorAll(MONEY).forEach(el => { el.style.opacity = need ? '0.45' : ''; if (need) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); }); };
+/* 20.1.1.98 — NOUVEAU COMPTE : la vérification d'abord, rien d'autre (demande du propriétaire, 30/12/2026 : « il ne peut pas ouvrir une autre section »).
+   kyc_status().required (serveur) ferme toute l'application sauf « verify » : le routeur (R.go, retour, geste) y ramène toujours. Le dernier état connu est gardé
+   par personne, pour que la page fermée le reste sans réseau ; l'argent, lui, est refusé par le serveur (trg_kyc_gate). Seule sortie : se déconnecter. */
+const KycLock = (() => {
+  const KEY = 'fp.kyclock', me = () => { const c = UserContext.get(); return (c && c.uid) || null; };
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ return {}; } };
+  let uid = null, need = false, known = false, timer = 0;
+  const sync = () => { const u = me(); if (u !== uid){ uid = u; const v = u ? read()[u] : undefined; known = v !== undefined; need = v === 1; } return u; };
+  const on = () => { sync(); return !!uid && need; };
+  const paint = () => { document.documentElement.classList.toggle('kyc-lock', on()); clearInterval(timer); timer = on() ? setInterval(() => { if (!document.hidden) check(); }, 20000) : 0; };
+  function set(v){ const was = need; need = !!v; known = true; try { const m = read(); m[uid] = need ? 1 : 0; localStorage.setItem(KEY, JSON.stringify(m)); } catch(e){}
+    paint();
+    if (need && R.current() && R.current() !== 'verify' && R.current() !== 'boot') R.go('verify', { reset: true, force: true });
+    else if (was && !need && R.current() === 'verify'){ toast(t('kv.okT'), 'success'); R.go('home', { reset: true, force: true }); } }
   async function check(){
-    try {
-      const g = await sb.auth.getSession(), id = g && g.data && g.data.session && g.data.session.user.id;
-      if (!id){ uid = null; need = false; return; }
-      if (id !== uid || (need && Date.now() - at > 30000)){ uid = id; at = Date.now(); const r = await sb.rpc('kyc_status'); need = !!(r && r.data && r.data.required); }
-    } catch(e){}
-    mark();
+    const u = sync(); if (!u || !supabaseReady) return;
+    try { const r = await sb.rpc('kyc_status'); if (r.error || !r.data || me() !== u) return; const before = JSON.stringify(OMXKyc.state.st), busy = OMXKyc.state.busy; OMXKyc.state.st = r.data; set(r.data.required);
+      if (need && !busy && R.current() === 'verify' && before !== JSON.stringify(r.data) && !document.querySelector('.lc')) R.go('verify', { force: true }); } catch(e){ /* l'état gardé reste */ }
   }
-  R.on(() => { check(); });
-  document.addEventListener('click', e => {
-    if (!need || !e.target.closest || !e.target.closest(MONEY)) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    toast(LANG === 'ar' ? 'وثّق هويتك أولاً' : LANG === 'fr' ? 'Vérifiez d’abord votre identité' : 'Verify your identity first', 'error'); R.go('verify');
-  }, true);
+  /* première ouverture sur cet appareil : l'état est demandé avant d'afficher l'accueil (2,5 s au plus) ; ensuite, aucune attente */
+  async function ready(){ const u = sync(); if (!u) return; if (known){ paint(); check(); return; } await Promise.race([check(), new Promise(r => setTimeout(r, 2500))]); }
+  let last = 0; R.on(() => { paint(); if (!me() || known && !need || Date.now() - last < 15000) return; last = Date.now(); check(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && on()) check(); });
+  return { on, ready, check };
 })();

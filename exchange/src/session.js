@@ -78,12 +78,12 @@ const A = {
   hold: () => { const m = new Map(); A.w.forEach(x => { const o = m.get(x.asset) || { s: x.asset, total: 0, avail: 0, lock: 0 }; o.total += x.balance; o.avail += x.available_balance; o.lock += x.locked_balance; m.set(x.asset, o); }); return [...m.values()].filter(x => x.total > 0 && coin(x.s)).map(x => Object.assign(x, { usd: x.total * (M.usd(x.s) || 0) })).sort((a, b) => b.usd - a.usd); },
   async load(){
     if (!S.sb || !A.uid) return; const uid = A.uid, n = v => Number(v) || 0;
-    try { const k = await rpc('kyc_status'); if (uid !== A.uid) return; A.need = !!(k && k.required); } catch(e){ A.need = false; } if (A.need) ROOT.dataset.kyc = 'need'; else delete ROOT.dataset.kyc;
+    try { const k = await rpc('kyc_status'); if (uid !== A.uid) return; A.need = !!(k && k.required); try { localStorage.setItem('amvora-kyc-' + uid, A.need ? '1' : '0'); } catch(e){} } catch(e){ try { A.need = localStorage.getItem('amvora-kyc-' + uid) === '1'; } catch(x){} } if (A.need) ROOT.dataset.kyc = 'need'; else delete ROOT.dataset.kyc;
     try {
       const [p, w, c, k] = await Promise.all([rows(S.sb.from('profiles').select('*').eq('id', uid).maybeSingle()), rows(S.sb.from('crypto_wallets').select('*').eq('user_id', uid)), rows(S.sb.from('accounts').select('*').eq('user_id', uid)), rows(S.sb.from('notifications').select('*').eq('user_id', uid).eq('read', false).limit(100))]);
       if (uid !== A.uid) return; A.p = p; A.w = (w || []).map(x => ({ asset: String(x.asset).toUpperCase(), network: x.network, balance: n(x.balance), available_balance: n(x.available_balance), locked_balance: n(x.locked_balance) })); A.acc = (c || []).filter(x => String(x.currency).toUpperCase() !== 'XOF').map(x => ({ currency: String(x.currency).toUpperCase(), balance: n(x.balance), available: n(x.available_balance), reserved: n(x.reserved_balance) })); A.unread = (k || []).filter(x => !x.read).length; A.err = false;
     } catch(e){ A.err = true; console.warn('[account]', e); }
-    const b = $('#bell'); if (b) b.hidden = !A.unread; D.dispatchEvent(new Event('account'));
+    const b = $('#bell'); if (b) b.hidden = !A.unread; D.dispatchEvent(new Event('account')); lockNow();
   },
   async tx(n){ return ((await rpc('my_transactions', { p_limit: n || 200 })) || []).map(flat); },
   async orders(){ return (await A.tx(300)).filter(t => t.kind === 'CRYPTO_SWAP' && t.meta && t.meta.to_asset).map(orderOf); }
@@ -98,6 +98,9 @@ function flat(t){
 /* une conversion lue comme un ordre : la paire est notée en rials ou en dollars quand il y en a */
 function orderOf(t){ const m = t.meta, f = String(t.asset).toUpperCase(), x = String(m.to_asset).toUpperCase(), a = Number(t.amount), b = Number(m.to_amount), cash = s => !coin(s), usd = s => !cash(s) && coin(s).tag[0] === 'usd', sell = cash(x) || (usd(x) && !usd(f) && !cash(f)), pair = sell ? f : x; return { id: t.id, ref: t.reference, from: f, to: x, paid: a, got: b, pair, quote: sell ? x : f, buy: !sell, qty: sell ? a : b, total: sell ? b : a, price: sell ? b / a : a / b, status: t.status, at: t.created_at, t }; }
 
+/* 20.1.1.98 — compte neuf : la page « Identité » seule est ouverte ; l'état est relu toutes les 20 s et le compte s'ouvre tout seul une fois l'identité vérifiée */
+function lockNow(){ if (S.user && A.need && NOW.name !== 'my/identification'){ OV.slice().forEach(m => m.close()); go(u('my/identification'), { swap: true }); } }
+setInterval(async () => { if (!S.user || !A.need || D.hidden) return; const id = A.uid; try { const k = await rpc('kyc_status'); if (A.uid !== id || !k) return; D.dispatchEvent(new CustomEvent('kyc', { detail: k })); if (!k.required){ await A.load(); if (A.need) return; toast(L('Your identity is verified', 'Votre identité est vérifiée', 'هويتك موثّقة'), 'ok'); shell(); go(u('my/dashboard'), { swap: true }); } } catch(e){} }, 2e4);
 /* ouvre la session gardée ; renvoie ok | code (double vérification à faire) | none | blocked */
 async function enter(){
   const g = await S.sb.auth.getSession(), s = g.data && g.data.session; if (!s) return 'none';
@@ -111,10 +114,10 @@ async function session(){
     if (LINK && LINK.at){ const r = await S.sb.auth.setSession({ access_token: LINK.at, refresh_token: LINK.rt || '' }); if (r.error) LINK.err = 'otp_expired'; }
     S.step = await enter();
   } catch(e){ console.warn('[session]', e); if (box.getItem(SKEY)) toast(NONET(), 'err'); }
-  finally { delete ROOT.dataset.wait; S.done(); if (S.user){ shell(); D.dispatchEvent(new Event('account')); } }
+  finally { delete ROOT.dataset.wait; S.done(); if (S.user){ shell(); D.dispatchEvent(new Event('account')); lockNow(); } }
 }
 /* fin de session : ici seulement (l'application garde la sienne) */
-async function leave(msg){ const me = S.user; S.user = null; S.step = ''; A.p = null; A.w = []; A.acc = []; A.unread = 0; A.uid = null; delete ROOT.dataset.me; try { localStorage.removeItem(KEEP); } catch(e){} box.removeItem(SKEY); OV.slice().forEach(m => m.close()); shell(); if (msg) toast(msg); const a = PAGES[NOW.name] && PAGES[NOW.name].auth; go(a ? u('login') + '?next=' + encodeURIComponent(location.pathname + location.search) : location.pathname + location.search, { swap: true, stay: !a }); return me; }
+async function leave(msg){ const me = S.user; S.user = null; S.step = ''; A.p = null; A.w = []; A.acc = []; A.unread = 0; A.uid = null; A.need = false; delete ROOT.dataset.kyc; delete ROOT.dataset.me; try { localStorage.removeItem(KEEP); } catch(e){} box.removeItem(SKEY); OV.slice().forEach(m => m.close()); shell(); if (msg) toast(msg); const a = PAGES[NOW.name] && PAGES[NOW.name].auth; go(a ? u('login') + '?next=' + encodeURIComponent(location.pathname + location.search) : location.pathname + location.search, { swap: true, stay: !a }); return me; }
 async function logout(){ const c = S.sb; try { S.user = null; if (c) await c.auth.signOut({ scope: 'local' }); } catch(e){} await leave(); go(BASE); toast(L('You are logged out.', 'Vous êtes déconnecté.', 'تم تسجيل خروجك.'), 'ok'); }
 let IDLE_AT = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(k => addEventListener(k, () => { IDLE_AT = Date.now(); }, { passive: true, capture: true }));
 setInterval(() => { if (S.user && !box.keep() && Date.now() - IDLE_AT > IDLE){ const c = S.sb; S.user = null; c.auth.signOut({ scope: 'local' }).catch(() => {}); leave(L('Logged out after 30 minutes without activity.', 'Déconnexion après 30 minutes sans activité.', 'تم تسجيل الخروج بعد 30 دقيقة دون نشاط.')); } }, 2e4);
