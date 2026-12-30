@@ -104,6 +104,12 @@ class PauseTest : ScreenTestBase() {
         /* it ends by itself, at the hour given by the server */
         compose.onNodeWithTag("pause_ok").performClick(); until { !there("pause") }; backend.pausedUntil = null; tapOn("send", "send_go"); waitTag("send_confirm")
     }
+    /* a slow server, and the amount is changed while it is being asked: no review opens by itself with a figure half typed */
+    @Test fun what_is_changed_while_the_server_is_asked_opens_no_review() {
+        home(); recipient(); writeIn("send", "send_amount", "5"); backend.slow = mapOf("transfers_paused_until" to 1_500); tapOn("send", "send_go"); writeIn("send", "send_amount", "50")
+        Thread.sleep(1_900); idle(400); assertFalse("nothing opens by itself", there("send_confirm"))
+        backend.slow = emptyMap(); tapOn("send", "send_go"); waitTag("send_confirm"); assertTrue(has("50 USDT", substring = true))
+    }
     @Test fun what_the_server_refuses_is_said_in_words() {
         fun said(code: Int, why: String, text: String) { backend.refuseSend = code to why; compose.onNodeWithTag("send_confirm").performClick(); code(); waitText(text, substring = true) }
         home(); recipient(); writeIn("send", "send_amount", "5"); tapOn("send", "send_go"); waitTag("send_confirm")

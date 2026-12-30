@@ -68,8 +68,11 @@ class WithdrawViewModel(private val g: OmGraph) : ViewModel() {
     }
     fun look(network: String?, address: String) { asking?.cancel(); if (network != null && Validation.addressOk(network, address)) asking = viewModelScope.launch { delay(350); ask(network, address) } }
     /* a wallet the rules do not let receive yet stops here, before the code is asked */
+    private var leaving: Job? = null
     fun reviewCrypto(r: Review) { if (_s.value.checking) return; asking?.cancel(); _s.update { it.copy(checking = true) }
-        viewModelScope.launch { val v = ask(r.network, r.address); _s.update { it.copy(checking = false) }; if (v == null || v.passes) review(r) } }
+        leaving = viewModelScope.launch { val v = ask(r.network, r.address); _s.update { it.copy(checking = false) }; if (v == null || v.passes) review(r) } }
+    /* something was changed in the form meanwhile: what was on its way is dropped, the review only ever shows what is written now */
+    fun edited() { leaving?.cancel(); leaving = null; _s.update { it.copy(checking = false) } }
 
     /* One idempotency key per reviewed operation, reused if the person retries after an uncertain network failure. */
     fun review(r: Review) { _s.update { it.copy(review = r, outcome = null) } }

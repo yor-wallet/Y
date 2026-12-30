@@ -91,7 +91,7 @@ open class SecurityScreensTest : ScreenTestBase() {
     }
 
     @Test fun a_tap_before_the_server_has_answered_still_opens_the_code() {
-        backend.slowPin = 1_200; openSecurity(); assertFalse("the state of the code is not known yet", has("Modifier")); tap("sec_pin"); waitText("Votre code actuel")
+        backend.slow = mapOf("pin_status" to 1_200); openSecurity(); assertFalse("the state of the code is not known yet", has("Modifier")); tap("sec_pin"); waitText("Votre code actuel")
     }
 
     /* ---- two steps ---- */

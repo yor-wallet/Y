@@ -98,6 +98,18 @@ class WithdrawWalletsTest : ScreenTestBase() {
         backend.vault.members += "tron" to other
         writeIn("withdraw", "wd_address", tron); writeIn("withdraw", "wd_address", other); tapOn("withdraw", "wd_next"); waitText("Vérifiez votre retrait")
     }
+    /* a slow server, and the person changes something while the first address is still being looked at: the button answers for what is written now */
+    @Test fun what_is_changed_during_the_check_is_what_gets_reviewed() {
+        backend.vault.members += "tron" to other; backend.vault.members += "tron" to tron; backend.slow = mapOf("ext_wallet_check" to 1_500)
+        open(); writeIn("withdraw", "wd_amount", "5"); writeIn("withdraw", "wd_address", other); tapOn("withdraw", "wd_next")
+        writeIn("withdraw", "wd_address", tron); tapOn("withdraw", "wd_next"); waitText("Vérifiez votre retrait"); assertTrue("the address of the field, not the one before", has(tron, substring = true) && !has(other, substring = true))
+    }
+    @Test fun an_amount_changed_during_the_check_opens_no_review_of_the_old_one() {
+        backend.vault.members += "tron" to other; backend.slow = mapOf("ext_wallet_check" to 1_500)
+        open(); writeIn("withdraw", "wd_amount", "5"); writeIn("withdraw", "wd_address", other); tapOn("withdraw", "wd_next"); writeIn("withdraw", "wd_amount", "7")
+        Thread.sleep(1_900); idle(400); assertTrue("nothing opens by itself", !has("Vérifiez votre retrait"))
+        tapOn("withdraw", "wd_next"); waitText("Vérifiez votre retrait"); assertTrue("7 and the fee, not 5 and the fee", has("8 USDT", substring = true) && !has("6 USDT", substring = true))
+    }
     @Test fun a_member_or_a_waiting_wallet_is_said_as_it_is() {
         backend.vault.members += "tron" to other; backend.vault.save("tron", tron, "Ledger", 7)
         open(); writeIn("withdraw", "wd_address", other); waitText("Membre Amvora vérifié")

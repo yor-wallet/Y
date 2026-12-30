@@ -237,6 +237,7 @@ private fun CryptoForm(c: CryptoOverview, s: WithdrawUiState, initialAsset: Stri
     val aErr = Validation.checkAmount(amount, dp, avail, fee)
     val n = Catalog.network(network)
     val addrOk = network?.let { Validation.addressOk(it, address) } == true
+    LaunchedEffect(asset, network, address, memo, amount, toBinance) { vm.edited() }
     LaunchedEffect(network, address) { vm.look(network, address) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FormCard(stringResource(R.string.f_choose_crypto)) { Tiles(assets.map { x -> Tile(x, x, ltr(Fmt.num(c.balances[x] ?: 0.0, x))) { AssetLogo(x, 38.dp) } }, asset) { if (it != asset) { asset = it; amount = "" } } }

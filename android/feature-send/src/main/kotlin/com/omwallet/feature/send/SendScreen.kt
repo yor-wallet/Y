@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 
@@ -169,6 +170,9 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
     /* the transfers are in pause: said as soon as the recipient is there, and nothing leaves */
     val scope = rememberCoroutineScope(); var paused by remember { mutableLongStateOf(0L) }; var asking by remember { mutableStateOf(false) }
     LaunchedEffect(found?.yorId) { if (found != null) paused = g.standing.pause() }
+    /* something changed while the server was being asked: what was on its way is dropped, no review opens by itself */
+    var going by remember { mutableStateOf<Job?>(null) }
+    LaunchedEffect(f.to, pick, amount, note) { going?.cancel(); going = null; asking = false }
     LaunchedEffect(sent?.txId, s.sentStage) { if (s.sentStage == Stage.Done) sent?.txId?.let { id -> sealed = g.net.proof(id)?.block } }
 
     OmPage(stringResource(R.string.si_title), onBack, tag = "send") {
@@ -216,9 +220,9 @@ fun SendScreen(initialAsset: String?, onBack: () -> Unit, onActivity: () -> Unit
         item {
             OmPrimaryButton(stringResource(R.string.f_continue), Modifier.padding(horizontal = 16.dp).testTag("send_go"), loading = asking) {
                 tried = true
-                if (!asking && found != null && from != null && aErr == null && Validation.parseAmount(amount, dp) != null) scope.launch {
-                    asking = true; paused = try { g.standing.pause(force = true) } finally { asking = false }
-                    if (paused == 0L) { vm.prepare(); review = true }
+                if (!asking && found != null && from != null && aErr == null && Validation.parseAmount(amount, dp) != null) going = scope.launch {
+                    asking = true; val until = g.standing.pause(force = true); ensureActive()
+                    asking = false; paused = until; if (until == 0L) { vm.prepare(); review = true }
                 }
             }
         }

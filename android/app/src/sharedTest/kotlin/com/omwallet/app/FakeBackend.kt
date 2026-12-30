@@ -64,15 +64,16 @@ class FakeBackend : Dispatcher() {
         """{"id":"tx-cfa","reference":"FP-0009","kind":"FIAT_TRANSFER","direction":"IN","asset":"XOF","amount":"50000","fee":"0","total":"50000","status":"CONFIRMED","meta":{},"created_at":"2025-03-02T09:00:00+00:00"}""",
     )
 
-    @Volatile var slowPin = 0L            /* a slow network: the state of the 6-digit code arrives late */
-    override fun dispatch(request: RecordedRequest): MockResponse {
+    @Volatile var slow: Map<String, Long> = emptyMap()        /* a slow network: these functions answer after so many milliseconds */
+    override fun dispatch(request: RecordedRequest): MockResponse = reply(request).also { r -> slow[request.path.orEmpty().substringAfter("/rest/v1/rpc/", "").substringBefore('?')]?.let { r.setHeadersDelay(it, java.util.concurrent.TimeUnit.MILLISECONDS) } }
+    private fun reply(request: RecordedRequest): MockResponse {
         val path = request.path ?: ""
         val bytes = request.body.readByteArray(); val body = String(bytes)
         calls += path to body
         val fn = path.substringAfter("/rest/v1/rpc/", "").substringBefore('?')
         if (fn in silent) return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST)
         if (banned && path.startsWith("/auth/v1/token")) return MockResponse().setResponseCode(400).setHeader("Content-Type", "application/json").setBody("""{"code":400,"error_code":"user_banned","msg":"User is banned"}""")
-        account.answer(request.method.orEmpty(), path, fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text).setHeadersDelay(if (fn == "pin_status") slowPin else 0L, java.util.concurrent.TimeUnit.MILLISECONDS) }
+        account.answer(request.method.orEmpty(), path, fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
         kyc.answer(path, request.method, request.getHeader("Content-Type"), fn, bytes)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
         if (path.startsWith("/storage/v1/object/authenticated/kyc-docs/")) return if (!admin) err(400, "not_found") else console.document(path.removePrefix("/storage/v1/object/authenticated/kyc-docs/"))?.let { MockResponse().setBody(okio.Buffer().write(it)) } ?: MockResponse().setResponseCode(400).setBody("""{"statusCode":"404","error":"not_found","message":"Object not found"}""")
         console.answer(path, request.method, fn, body)?.let { (code, text) -> return if (!admin && fn.startsWith("admin_")) err(403, "forbidden") else MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
