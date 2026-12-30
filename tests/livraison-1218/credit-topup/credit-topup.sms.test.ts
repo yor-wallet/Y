@@ -19,8 +19,8 @@ state.tx.set(A, { id: A, kind: "CREDIT_TOPUP", status: "CONFIRMED", amount: 5, s
 let r = await call(A);
 assert.equal(r.s, 200); assert.equal(r.b.status, "accepted"); assert.equal(r.b.recipient, "accepted"); assert.equal(sent.length, 2);
 const mine = sent.find(x => x.to === "96872639411"), theirs = sent.find(x => x.to === "96890952664");
-assert.equal(mine.text, "تم تحويل 5.000 ر.ع بنجاح إلى 96890952664 (TID: 872639411538822430)");
-assert.equal(theirs.text, "تم استقبال 5.000 ر.ع بنجاح من 96872639411 (TID: 872639411538822430)");
+assert.equal(mine.text, "تم تحويل 5 ر.ع إلى 90952664 (TID: 872639411538822430)");
+assert.equal(theirs.text, "تم استقبال 5 ر.ع من 72639411 (TID: 872639411538822430)");
 assert.ok(sent.every(x => x.from === "AMVORA"));
 assert.equal(state.smsLog.get("topup-to:" + A).template, "topup_received"); assert.equal(state.smsLog.get("topup-to:" + A).to_masked, "9689****664");
 assert.deepEqual(state.rpc.filter((x: any) => x[0] === "topup_note_sms").map((x: any) => x[1].p_status), ["accepted"]);
@@ -41,18 +41,18 @@ r = await call(A, "nope"); assert.equal(r.s, 401);
 state.profiles.set("admin2", { phone: "" }); const D = "55555555-5555-4555-8555-555555555555";
 state.tx.set(D, { id: D, kind: "CREDIT_TOPUP", status: "CONFIRMED", amount: 2, sender_id: "admin2", meta: { topup: { phone: "96890952664", tid: "123456789012345678" } } });
 r = await call(D); assert.equal(r.b.recipient, "accepted"); assert.equal(r.b.status, "failed");
-assert.equal(sent.at(-1).text, "تم استقبال 2.000 ر.ع بنجاح (TID: 123456789012345678)");
+assert.equal(sent.at(-1).text, "تم استقبال 2 ر.ع (TID: 123456789012345678)");
 console.log("credit-topup : 6 scénarios vérifiés");
 // ---------- 20.1.1.43 : transferts par numéro, accusés de livraison ----------
 const row = (k: string) => state.smsLog.get(k);
-const mkT = (id: string, over: any = {}, meta: any = {}) => state.tx.set(id, { id, kind: "FIAT_EXTERNAL", status: "CONFIRMED", amount: 12.5, sender_id: "admin", reference: "OMT0383" + id.slice(0, 4), confirmed_at: "2026-12-18T10:00:00Z", meta: { flow: "ADMIN_DIRECT", channel: "NUMBER", phone: "96890952664", ...meta }, ...over });
+const mkT = (id: string, over: any = {}, meta: any = {}) => state.tx.set(id, { id, kind: "FIAT_EXTERNAL", status: "CONFIRMED", amount: 12.5, sender_id: "admin", reference: "OMT0383" + id.slice(0, 4), confirmed_at: "2026-12-18T10:00:00Z", meta: { flow: "ADMIN_DIRECT", channel: "NUMBER", phone: "96890952664", tid: "FT26364AB7781", ...meta }, ...over });
 // 7. transfert par numéro : destinataire (avec « من الرقم ») ET copie à l'expéditeur (sans), un accusé de livraison demandé pour chacun
 const T1 = "66666666-6666-4666-8666-666666666666"; mkT(T1);
 let n0 = sent.length; r = await callK(T1, "transfer");
 assert.equal(r.s, 200); assert.equal(r.b.status, "accepted"); assert.equal(r.b.admin, "accepted"); assert.equal(sent.length, n0 + 2);
 const rec = sent.slice(n0).find(x => x.to === "96890952664"), adm = sent.slice(n0).find(x => x.to === "96872639411");
-assert.equal(rec.text, "تم تحويل 12.500 ر.ع إلى 96890952664 من 96872639411. المرجع OMT03836666");
-assert.equal(adm.text, "تم تحويل 12.500 ر.ع إلى 96890952664. المرجع OMT03836666");
+assert.equal(rec.text, "نود إعلامكم: 12.5 ر.ع من 72639411 إلى 90952664، قد يتأخر البنك");
+assert.equal(adm.text, "تم تحويل 12.5 ر.ع إلى 90952664. المرجع OMT03836666");
 assert.ok(sent.slice(n0).every(x => x.from === "AMVORA" && x.auth === "App ib" && x.url === "https://abc123.api.infobip.com/sms/2/text/advanced"));
 for (const x of [rec, adm]) { assert.equal(x.msg.notifyUrl, "https://x/functions/v1/sms-dlr?t=" + hex("sms-dlr")); assert.equal(x.msg.notifyContentType, "application/json"); assert.equal(x.msg.intermediateReport, true); }
 assert.equal(row("transfer:" + T1).template, "transfer_sent"); assert.equal(row("transfer-admin:" + T1).template, "transfer_sent_admin");
@@ -86,10 +86,13 @@ n0 = sent.length; r = await callK(F1, "transfer"); assert.equal(r.b.status, "acc
 assert.equal(row("transfer:" + F1).template, "bill_paid"); assert.equal(row("transfer-admin:" + F1).template, "bill_paid_admin");
 assert.ok(sent.slice(n0).every(x => x.text.includes("فاتورة عُمانتل") && x.text.length <= 70));
 const F2 = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"; mkT(F2, {}, { flow: "ADMIN_BILL", operator: "AWASR", accountRef: "400000030384", phone: undefined });
-n0 = sent.length; r = await callK(F2, "transfer"); assert.equal(sent.length, n0 + 1); assert.equal(sent.at(-1).to, "96872639411"); assert.ok(sent.at(-1).text.includes("للحساب 400000030384"));
+n0 = sent.length; r = await callK(F2, "transfer"); assert.equal(sent.length, n0 + 1); assert.equal(sent.at(-1).to, "96872639411"); assert.ok(sent.at(-1).text.includes("حساب 400000030384"));
 // 13. opération non confirmée ou d'un autre genre : aucun SMS
 const N1 = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"; mkT(N1, { status: "PENDING" }); n0 = sent.length;
 r = await callK(N1, "transfer"); assert.equal(r.b.skip, "not_sms_transfer"); assert.equal(sent.length, n0);
 r = await callK("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", "transfer"); assert.equal(r.b.skip, "not_a_transfer"); assert.equal(sent.length, n0);
-console.log("credit-topup 20.1.1.43 : 7 scénarios supplémentaires vérifiés");
+// 14. sans la référence de la banque : aucun SMS, à personne (20.1.1.102)
+const N2 = "ffffffff-ffff-4fff-8fff-ffffffffffff"; mkT(N2, {}, { tid: undefined }); n0 = sent.length;
+r = await callK(N2, "transfer"); assert.equal(r.b.skip, "no_bank_reference"); assert.equal(sent.length, n0);
+console.log("credit-topup 20.1.1.43 : 8 scénarios supplémentaires vérifiés");
 

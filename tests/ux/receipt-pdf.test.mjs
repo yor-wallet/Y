@@ -71,6 +71,11 @@ async function ecriture(){
     for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], v = Math.min(a.y + a.size * .2, b.y + b.size * .2) - Math.max(a.y - a.size * .72, b.y - b.size * .72), h = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x); assert.ok(!(v > .6 && h > .4), who + ' : « ' + a.t + ' » touche « ' + b.t + ' »'); }
     for (const l of r.rules) for (const p of P) assert.ok(l.y > p.y + p.size * .22 || l.y < p.y - p.size * .74, who + ' : un trait traverse « ' + p.t + ' »');
   };
+  await ok('code vers la vérification en ligne (/r/…) : le bon lien, ses mots dans les trois langues, rien ne se touche', async () => {
+    const link = 'https://y.amvora.workers.dev/r/a1b2c3d4e5f60718', o = { link, check: true };
+    for (const [lang, w] of [['fr', ['Vérifier en ligne', 'Scannez ou touchez le code']], ['en', ['Verify online', 'Scan or tap the code']], ['ar', ['Verify online']]]) { const r = read(await make(D, Object.assign({ lang }, o))); assert.ok(r.page.includes('/URI(' + link + ')'), lang); for (const x of w.concat(flip('تحقق عبر الإنترنت'), flip('امسح الرمز أو المسه'))) assert.ok(r.text.includes(x), lang + ' : ' + x); tidy(r, 'lien ' + lang); }
+    assert.ok(!read(await make(D)).text.includes('Verify online'), 'sans ce lien, le texte d’avant');
+  });
   await ok('chaque type d’opération, dans les trois langues : pas de ligne vide, rien ne dépasse, rien ne se touche, une page de téléphone', async () => {
     const H = '5a1e9c7b3f0d2e8a4c6b1f9e7d3a5c2b8e0f4a6d1c3b5e7f9a2d4c6e8b0a1f3e', A = '0x' + '8f3C9a1b5e2D7c40'.repeat(2) + 'A61f9B2e';
     const S = [{ type: 'withdraw_crypto', amount: 120.25, asset: 'USDT', decimals: 2, fee: 1, feeAsset: 'USDT', account: 'FRD-ABC123', network: 'Ethereum (ERC-20)', to: A, hash: H }, { type: 'withdraw_bank', amount: 200, asset: 'OMR', decimals: 3, account: 'FRD-ABC123', beneficiary: 'ESSAI EXEMPLE', bank: 'Sohar International', iban: 'OM81 •••• •••• 4821', proof: 'BM998120', proofKind: 'bank' },
@@ -161,6 +166,30 @@ let seen = ''; for (let i = 0; i < 24 && !/référence de la banque/.test(seen);
   await ctx.close();
 }
 
+/* 20.1.1.106 — le lien de vérification donné par le serveur : dans le PDF, sur le reçu à l'écran et dans le site */
+async function lien(){
+  const CODE = 'a1b2c3d4e5f60718', URL1 = 'https://y.amvora.workers.dev/r/' + CODE, { ctx, page, logs } = await openApp(browser, base, { lang: 'fr', admin: true, fx: { rlink: CODE } });
+  await ok('lien de vérification : le PDF et le QR à l’écran ouvrent la page publique, au toucher aussi', async () => {
+    await page.evaluate(() => { window.__o = []; window.open = (...a) => { window.__o.push(a); return null; }; });
+    await opener(page)(TR('tx-p1021', '199275195989578')); await page.waitForFunction(() => { const q = document.querySelector('#rcx').shadowRoot.querySelector('.rc-qr'); return q && q.getAttribute('role') === 'link'; }, null, { timeout: 6000 });
+    const r = read((await saver(page)()).buf); assert.ok(r.page.includes('/URI(' + URL1 + ')'), 'adresse dans le PDF'); assert.ok(r.text.includes('Vérifier en ligne') && r.text.includes('Scannez ou touchez le code'));
+    await page.locator('#rcx .rc-qr').click(); assert.deepEqual(await page.evaluate(() => window.__o), [[URL1, '_blank', 'noopener']]);
+    assert.match(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.querySelector('.rc-seal').textContent), /vérifier cette opération en ligne/);
+  });
+  await ok('lien refusé par le serveur : le reçu garde son ancien code, sans un mot de trop', async () => {
+    await page.evaluate(() => { window.__FX.rlink = null; }); await page.evaluate(() => R.go('home')); await wait(500); await opener(page)(TR('tx-p1022', '199275195989579')); await wait(900);
+    assert.equal(await page.evaluate(() => document.querySelector('#rcx').shadowRoot.querySelector('.rc-qr').getAttribute('role')), 'img'); const r = read((await saver(page)()).buf); assert.ok(r.page.includes('/URI(https://y.amvora.workers.dev/#/receipt/OMT00001022)')); assert.ok(!r.text.includes('Vérifier en ligne'));
+    assert.deepEqual(logs.filter(l => !/receipt|ERR_FAILED|Failed to load/.test(l)), []);
+  });
+  await ctx.close();
+  const w = await serveSite(), s = await openSite(browser, w.url, '/exchange/my/history/', { signedIn: true, lang: 'fr', w: 390, h: 844, touch: true, fx: { tx: ROWS, wd: WD, txAt: new Date(NOW).toISOString(), rlink: CODE }, receipts: { [CODE]: { confirmed: true, ref: 'OMT00002001', type: 'transfer', amount: 100, asset: 'OMR', fee: 0, at: NOW, done: NOW, from: ['Amvora'], to: ['ESS###EXEMPLE'], service: 'Bank Muscat', proof: '199275195989578', proof_kind: 'bank' } } });
+  await ok('site : « Vérifier en ligne » ouvre la page publique du reçu, dans la même fenêtre', async () => {
+    const p = s.page; p.setDefaultTimeout(9000); await p.waitForSelector('#hl tbody tr'); await p.locator('#hl tr[data-op="' + ROWS[0].id + '"]').click(); await p.locator('[role=dialog] [data-rc=check]').click();
+    await p.waitForSelector('.rcv[data-st="ok"]'); assert.match(p.url(), new RegExp('/exchange/receipt/#' + CODE + '$')); assert.equal(await p.locator('[role=dialog]').count(), 0); assert.match(await p.innerText('.rcv'), /OMT00002001/); assert.deepEqual(s.errors, []);
+  });
+  await s.close(); w.srv.close();
+}
+
 async function secours(){
   const { ctx, page } = await openApp(browser, base, { lang: 'fr', admin: true });
   await ok('modèle introuvable : les deux boutons gardent l’image et le résumé', async () => {
@@ -190,7 +219,7 @@ async function site(){
     assert.equal(await page.locator('#hl tbody tr').count(), ROWS.length); const t = (await page.locator('#hl tr[data-op="' + ROWS[4].id + '"]').innerText()).replace(/\s+/g, ' '); assert.match(t, /Retrait bancaire/); assert.equal((await page.innerText('#hl')).includes('WD-00000001'), false);
   });
   await ok('site : les boutons du PDF là où l’application en donne un, rien pour un solde saisi à la main ni une opération en cours', async () => {
-    const got = []; for (let n = 1; n <= ROWS.length; n++){ await win(n); if (await page.locator('[role=dialog] [data-rc]').count() === 2) got.push(n); const why = await page.locator('[role=dialog] .rcn').allInnerTexts(); assert.deepEqual(why, n === 2 ? ['Reçu PDF : il manque la référence de la banque.'] : [], 'opération ' + n); await out(); }
+    const got = []; for (let n = 1; n <= ROWS.length; n++){ await win(n); if (await page.locator('[role=dialog] [data-rc]').count() === 3) got.push(n); const why = await page.locator('[role=dialog] .rcn').allInnerTexts(); assert.deepEqual(why, n === 2 ? ['Reçu PDF : il manque la référence de la banque.'] : [], 'opération ' + n); await out(); }
     assert.deepEqual(got, PDFS);
   });
   await ok('site : le PDF s’enregistre, avec la référence de la banque, le numéro du destinataire et l’heure de confirmation du serveur', async () => {
@@ -218,7 +247,7 @@ async function pareil(){
   await ctx.close(); return Object.fromEntries(Object.entries(mine).map(([n, v]) => [n, v.length < 9 ? v : read(Buffer.from(v, 'base64')).text]));
 }
 
-const [, , , fromSite, fromApp] = await Promise.all([ecriture(), application(), secours(), site(), ONLY && !/site/.test(ONLY) ? {} : pareil()]);
+const [, , , , fromSite, fromApp] = await Promise.all([ecriture(), application(), secours(), lien(), site(), ONLY && !/site/.test(ONLY) ? {} : pareil()]);
 await ok('l’application et le site décident pareil et écrivent la même chose (type, montant, preuve, numéro)', async () => {
   assert.deepEqual(Object.entries(fromApp).filter(e => e[1] !== 'ref').map(e => Number(e[0])), PDFS); assert.equal(fromApp[2], 'ref');
   const facts = t => { const l = t.split('\n'), i = l.findIndex(x => /^Émis/.test(x)); return l.filter((_, k) => k !== i && k !== i + 1); };      /* sans la ligne « émis le », qui suit l'horloge */

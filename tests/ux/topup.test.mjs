@@ -13,7 +13,7 @@ const cur = page => page.evaluate(() => R.current());
 /* the receipt (kit, 19.3.0) lives in a shadow root */
 const rcTxt = page => page.evaluate(() => { const h = document.querySelector('#rcx'); const r = h && h.shadowRoot && h.shadowRoot.getElementById('rc-root'); return r ? r.innerText : ''; });
 const known = page => page.evaluate(async () => { const u = (await sb.auth.getUser()).data.user; for (const [i, n, d] of [['K1', 'OMAR TEST', '92888435'], ['K2', 'SARA TEST', '71234567']]) window.__tables.user_items.push({ user_id: u.id, collection: 'contacts', item_id: 'CT-' + i, data: { id: 'CT-' + i, name: n, fullName: n, digits: d, number: d, country: 'OM' } }); await AuthEngine.hydrateRuntime(); });
-const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح إلى الرقم 96892888435. (TID: 872499275195989578).';
+const owner = 'تم تحويل 1 ر.ع إلى 92888435 (TID: 872499275195989578)';
 {
   console.log('\n[administrateur — français]');
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', settle: 900, admin: true });
@@ -60,7 +60,7 @@ const owner = 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح �
     assert.equal(await cur(page), 'topup-done');
     assert.match(await page.locator('#topup-done .bl-ok').innerText(), /Crédit envoyé/);   /* 20.1.1.44 : écran de la maquette (08) */
     await page.waitForSelector('#tp-msg', { timeout: 8000 });   /* le texte exact du SMS, dans la carte du SMS réel (sms_log) */
-    assert.equal(await page.locator('#tp-msg').innerText(), 'تمت عملية تحويل مبلغ 1.000 ريال بنجاح إلى الرقم 96892888435. (TID: 872499275195989578).');
+    assert.equal(await page.locator('#tp-msg').innerText(), 'تم تحويل 1 ر.ع إلى 92888435 (TID: 872499275195989578)');
     assert.match(await page.locator('#topup-done .bl-ok').innerText(), /TID\s+872499275195989578/);
     const c = await page.evaluate(() => window.__topupCalls);
     assert.equal(c.length, 1);

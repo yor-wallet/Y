@@ -135,8 +135,9 @@ const OMXTopup = (() => {
     R.go('topup-done', { reset: true });
   }
   /* le texte exact des deux SMS, construit comme credit-topup/lib.ts (buildSmsText / buildRecipientSmsText) */
-  const smsAdmin = (a, p, tid) => 'تمت عملية تحويل مبلغ ' + Number(a).toFixed(3) + ' ريال بنجاح إلى الرقم ' + p + '. (TID: ' + tid + ').';
-  const smsLine = (a, from, tid) => 'تم استقبال مبلغ ' + Number(a).toFixed(3) + ' ريال بنجاح' + (from ? ' من الرقم ' + from : '') + ' (TID: ' + tid + ').';
+  const smsAmt = a => Number(a).toFixed(3).replace(/\.?0+$/, ''), smsNum = p => String(p).replace(/^\+?968(?=\d{8}$)/, '');
+  const smsAdmin = (a, p, tid) => 'تم تحويل ' + smsAmt(a) + ' ر.ع إلى ' + smsNum(p) + ' (TID: ' + tid + ')';
+  const smsLine = (a, from, tid) => 'تم استقبال ' + smsAmt(a) + ' ر.ع' + (from ? ' من ' + smsNum(from) : '') + ' (TID: ' + tid + ')';
   const myPhone = () => { try { return phoneOf(Runtime.profile && Runtime.profile.phone || ''); } catch (e) { return ''; } };
   function renderDone(){
     const d = S.done; if (!d){ setTimeout(() => R.go('home', { replace: true }), 0); return ''; }

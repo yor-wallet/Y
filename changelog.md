@@ -1,3 +1,15 @@
+# 20.1.1.106 — SMS plus courts, référence de la banque après le transfert, reçu animé vérifiable en ligne (30/12/2026)
+
+- Demandes du propriétaire : « correction des SMS et réduire pour qu'il puisse repartir », « reçu ultra HD, animé en temps réel », « vérification de la transaction en ligne ».
+- **Pourquoi le SMS ne partait plus** : les deux transferts de 19 h 25 et 19 h 36 n'avaient pas de référence de la banque. La longueur n'était pas en cause. Sans cette référence, l'application ne peut pas dire à quelqu'un que son argent arrive : elle ne déplace pas l'argent.
+- **Textes raccourcis** (fonction Edge `credit-topup` 17) : « نود إعلامكم: 100 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك » (61 caractères), copie de l'administrateur 49, crédit 53 et 54, facture 70 au plus. Plus de « .000 » inutile. Le texte montré dans l'écran du crédit est celui qui part.
+- **Référence ajoutée après coup** (`js/ui/bank-ref.js`, RPC `admin_transfer_reference`) : dernier écran du transfert et reçu du transfert, pour le compte qui l'a fait. Le SMS part aussitôt, une seule fois, et son état réel s'affiche (« Remis 21:09 »). Un numéro d'Amvora (OMT + 8 chiffres) est refusé partout comme référence de la banque. Une référence enregistrée ne se remplace pas.
+- **Vérifier un reçu en ligne** : `/r/<code>` → `/exchange/receipt/`, ouverte par le code du PDF, le QR du reçu à l'écran, ou « Vérifier en ligne » dans le site. Sans compte, sur toute machine, jamais dans un moteur de recherche. Elle montre ce que le serveur donne (déjà masqué), redemande toutes les 20 secondes, et une transaction qui n'est plus confirmée perd ses montants. Elle dit ce qu'Amvora a enregistré ; l'arrivée à la banque, seule la banque la confirme.
+- **Le dessin vit** : les quarante lignes du reçu ondulent, des points vont de l'expéditeur au destinataire, elles suivent le doigt ; « Comparer au PDF » les arrête sur le dessin imprimé. Trait au plus fin de l'écran.
+- Le code n'est donné qu'à l'expéditeur ou au destinataire (`my_receipt_link`), et seulement là où un PDF existe : jamais pour un solde saisi à la main.
+- Base : `20261230_transfer_reference`, `20261230_transfer_reference_own`, `20261230_receipt_links`, chacune avec son `_rollback.sql`.
+- Essais : `bank-ref.test.mjs`, `receipt-check.test.mjs`, et ceux des SMS et du PDF complétés.
+
 # 20.1.1.105 — reçu PDF au format téléphone (30/12/2026)
 
 - Demande du propriétaire : « je veux un reçu PDF version mobile, une autre apparence que celle-ci, chiffres plus petits ». Remplace la page A5 de 20.1.1.103.

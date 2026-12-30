@@ -21,8 +21,8 @@ for (const [code, id] of Object.entries(BL.codes)){ const f = BL.files[id]; if (
 const consts = 'const SB_URL=' + JSON.stringify(pick('SUPABASE_URL')) + ',SB_KEY=' + JSON.stringify(pick('SUPABASE_ANON_KEY')) + ',BANKS=' + JSON.stringify(BANKS) + ',BANKS_DARK=' + JSON.stringify(DARK) + ',DRAWV=' + JSON.stringify(hash(read('tartaros/draw.js'))) + ',PDFV=' + JSON.stringify(hash(read('js/receipt-pdf.js') + read('js/receipt-flow.js'))) + ';';
 
 /* JS */
-const files = ['core', 'live', 'pages', 'trade', 'session', 'figures', 'receipt', 'account', 'wallet', 'safety', 'assistant'].map(f => 'exchange/src/' + f + '.js');
-const src = '(()=>{\n' + [read('js/core/phone.js'), read('js/crypto/qr-encoder.js'), read('js/crypto/pro-chart.js'), read('js/features/live-capture.js'), read('js/features/visit.js'), consts, read('js/features/receipt-file.js'), ...files.map(read)].join('\n;\n') + '\n})();';
+const files = ['core', 'live', 'pages', 'trade', 'session', 'figures', 'receipt', 'check', 'account', 'wallet', 'safety', 'assistant'].map(f => 'exchange/src/' + f + '.js');
+const src = '(()=>{\n' + [read('js/core/phone.js'), read('js/crypto/qr-encoder.js'), read('js/crypto/pro-chart.js'), read('js/features/live-capture.js'), read('js/features/visit.js'), consts, read('js/receipt-flow.js'), read('js/features/receipt-file.js'), ...files.map(read)].join('\n;\n') + '\n})();';
 const js = esbuild.transformSync(src, { loader: 'js', minify: true, target: 'es2020', legalComments: 'none', charset: 'utf8' }).code;
 fs.writeFileSync(path.join(OUT, 'app.js'), js);
 /* CSS */
@@ -43,7 +43,7 @@ const P = [
   ['support', 'Support Center', 'Clear answers about your account, deposits, withdrawals and security.'],
   ['news', 'News', 'What has changed on Amvora.'], ['about', 'About Amvora', 'What Amvora is and how it protects your account.'],
   ['download', 'Download Amvora', 'Amvora on Android and iPhone.'], ['terms', 'Terms of use', 'The terms of use of Amvora.'], ['privacy', 'Privacy notice', 'How Amvora uses and protects your data.'],
-  ['login', 'Log In', '', 1], ['register', 'Sign Up', 'Create your Amvora account.', 1], ['reset', 'Reset my password', '', 1],
+  ['receipt', 'Check a receipt', '', 1], ['login', 'Log In', '', 1], ['register', 'Sign Up', 'Create your Amvora account.', 1], ['reset', 'Reset my password', '', 1],
   ...['dashboard:Dashboard', 'assets:Assets', 'deposit:Deposit crypto', 'withdraw:Withdraw', 'addresses:Withdrawal addresses', 'orders:Orders', 'history:Transaction History', 'notifications:Notifications', 'settings:Settings', 'identification:Identity', 'security:Security'].map(x => ['my/' + x.split(':')[0], x.split(':')[1], '', 1]),
   ...COINS.map(c => ['price/' + c[1], c[2] + ' price (' + c[0] + '): live chart', 'The live ' + c[2] + ' (' + c[0] + ') price, its chart, 24-hour range, volume and history on Amvora.']),
   ...['BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'LTC', 'USDC'].map(s => ['trade/' + s + '_USDT', s + '/USDT Spot', 'Trade ' + s + '/USDT on Amvora with the chart, the live order book and the last market trades.'])

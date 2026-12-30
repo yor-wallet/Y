@@ -5,7 +5,7 @@
    car Amvora ne déplace pas cet argent. Un solde saisi à la main n'est pas un paiement : jamais de document.
    pdfData(t) : les données du reçu, ou { why: 'ref' } quand il manque la référence, ou null.
    ============================================================ */
-const bankRef = v => { const s = String(v == null ? '' : v).replace(/\s+/g, ''); return /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/\d/g) || []).length >= 4 && new Set(s).size >= 3 ? s : ''; };
+const bankRef = v => { const s = String(v == null ? '' : v).replace(/\s+/g, ''); return /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/\d/g) || []).length >= 4 && new Set(s).size >= 3 && !/^OMT\d{8}$/i.test(s) ? s : ''; };
 const phoneOf = v => { const d = String(v == null ? '' : v).replace(/\D/g, ''), o = /^(?:968)?([279]\d{7})$/.exec(d); return o ? '+968 ' + o[1].slice(0, 4) + ' ' + o[1].slice(4) : d ? '+' + d : ''; };
 const maskAcc = v => { const s = String(v || '').replace(/\s+/g, ''); return !s ? '' : s.length > 10 ? s.slice(0, 4) + ' •••• •••• ' + s.slice(-4) : '•••• ' + s.slice(-4); };
 const OPERATOR = { OMANTEL: 'Omantel', OOREDOO: 'Ooredoo', VODAFONE: 'Vodafone', AWASR: 'Awasr' };
@@ -38,13 +38,14 @@ function pdfData(t){
 }
 /* sous le détail d'une opération : enregistrer ou partager le PDF */
 const rcBar = d => !d ? '' : d.why ? '<p class="mu rcn">' + esc(L('PDF receipt: the bank reference is missing.', 'Reçu PDF : il manque la référence de la banque.', 'إيصال PDF: مرجع البنك غير مسجّل.')) + '</p>'
-  : '<div class="two"><button type="button" class="b gry" data-rc="save">' + ic('download', 18) + esc(L('PDF receipt', 'Reçu PDF', 'إيصال PDF')) + '</button><button type="button" class="b pri" data-rc="share">' + ic('share', 18) + esc(L('Share', 'Partager', 'مشاركة')) + '</button></div>';
+  : '<div class="two"><button type="button" class="b gry" data-rc="save">' + ic('download', 18) + esc(L('PDF receipt', 'Reçu PDF', 'إيصال PDF')) + '</button><button type="button" class="b pri" data-rc="share">' + ic('share', 18) + esc(L('Share', 'Partager', 'مشاركة')) + '</button></div><button type="button" class="b gry full rcl" data-rc="check">' + ic('shield', 18) + esc(L('Verify online', 'Vérifier en ligne', 'تحقق عبر الإنترنت')) + '</button>';
 function rcWire(box, d, t){
   if (!d || d.why) return; const own = !/^w/.test(String(t.id));
   /* l'heure de la confirmation vient du serveur ; sans réponse, le reçu garde la date de l'opération. Le fichier est prêt avant le toucher : le menu de partage s'ouvre tout de suite */
   const ready = own ? rpc('my_transaction_detail', { p_id: t.id, p_reference: null }).then(r => { const c = r && r[0] && r[0].confirmed_at; if (c) d.times[2] = new Date(c).getTime(); }).catch(() => {}) : Promise.resolve(); ready.then(() => ReceiptPdf.soon(d));
   box.addEventListener('click', async e => {
     const b = e.target.closest('[data-rc]'); if (!b || b.disabled) return; b.disabled = true;
+    if (b.dataset.rc === 'check'){ const l = await ReceiptPdf.link(d.ref); b.disabled = false; if (l){ OV.slice().forEach(m => m.close()); go(u('receipt') + '#' + l.split('/').pop()); } else toast(NONET(), 'err'); return; }
     try { if (await ReceiptPdf.give(d, b.dataset.rc === 'share') === 'saved') toast(L('PDF receipt saved', 'Reçu PDF enregistré', 'تم حفظ إيصال PDF'), 'ok'); } catch(x){ console.warn('[receipt]', x); toast(NONET(), 'err'); }
     b.disabled = false;
   });

@@ -314,7 +314,7 @@ function rcResolve(){
 /* 20.1.1.103 — le reçu PDF (demande du propriétaire du 30/12/2026) : seulement pour une opération que le serveur a CONFIRMÉE. L'application ne déplace pas l'argent d'un transfert vers une
    banque ou un numéro : sans la référence de ce paiement, pas de document (un PDF de virement sans virement tromperait celui qui le reçoit) ; un solde saisi à la main n'est pas un
    paiement : pas de document non plus. Rend les données du PDF, ou { why: 'ref' } quand il manque la référence, ou null. */
-const rcBankRef = v => { const s = String(v == null ? '' : v).replace(/\s+/g, ''); return /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/\d/g) || []).length >= 4 && new Set(s).size >= 3 ? s : ''; };   /* même règle que refOk (omx-transfer.js) et bankReference (credit-topup/lib.ts) */
+const rcBankRef = v => { const s = String(v == null ? '' : v).replace(/\s+/g, ''); return /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/\d/g) || []).length >= 4 && new Set(s).size >= 3 && !/^OMT\d{8}$/i.test(s) ? s : ''; };   /* même règle que refOk (omx-transfer.js) et bankReference (credit-topup/lib.ts) */
 function rcPdfData(op, r){
   if (!op || !r || op.status !== 'confirmed' || !op.ref || !(Number(op.amount) > 0)) return null;
   const kind = String(r.kind || r.type || '').toUpperCase(), d = Object.assign({}, op), p = Runtime.profile || {};
@@ -370,7 +370,7 @@ function renderReceipt(){
   if (!m){ R.go('home'); return ''; }
   RCX.cur = m;
   if (m.r){ window.__YOR_LAST_RECEIPT__ = m.r; window.__YOR_LAST_RECEIPT_VIEW__ = null; }
-  return '<div class="rcx"><div id="rcx" data-ref="' + escapeHtml(m.ref || m.gone || '') + '"></div><div id="rcx-gone"></div><div id="receipt-notice" class="rcx-notice" style="display:none" aria-live="polite"></div></div>';
+  return '<div class="rcx"><div id="rcx" data-ref="' + escapeHtml(m.ref || m.gone || '') + '"></div><div id="rcx-ref"></div><div id="rcx-gone"></div><div id="receipt-notice" class="rcx-notice" style="display:none" aria-live="polite"></div></div>';
 }
 
 function rcGoneHtml(){
@@ -417,7 +417,11 @@ async function rcMount(info){
   if (pdf && !pdf.why) ReceiptPdf.soon(pdf);                                     /* prêt avant le toucher : le menu de partage du téléphone s'ouvre tout de suite */
   const onFile = !pdf ? null : pdf.why ? (act, say, plain) => plain(act, () => say(t('rc.pdfRef')))      /* dit après « Image téléchargée », même si l'image est lente à faire */
     : (act, say, plain) => ReceiptPdf.give(pdf, act === 'share').then(s => { if (s === 'saved') say(t('rc.pdfSaved')); }, () => plain(act));
-  DYTReceipt.mount(root, op, { lang: LANG, theme: rcTheme(), entrance: 'rise', animate, onFile, onBack: () => { const b = RCX.sel && RCX.sel.override && RCX.sel.override.backTo; if (b) R.go(b, { back: true }); else R.back(); } });
+  const view = DYTReceipt.mount(root, op, { lang: LANG, theme: rcTheme(), entrance: 'rise', animate, onFile, onBack: () => { const b = RCX.sel && RCX.sel.override && RCX.sel.override.backTo; if (b) R.go(b, { back: true }); else R.back(); } });
+  if (pdf && !pdf.why) ReceiptPdf.link(pdf.ref).then(l => { if (l && alive()) view.setLink(l); });
+  /* 20.1.1.106 — sous le reçu d'un transfert de l'administrateur sans référence de la banque : le champ pour la donner (le SMS part, le PDF et la vérification s'ouvrent) */
+  const rf = el.querySelector('#rcx-ref'), rid = r.transactionId || r.id;
+  if (rf){ rf.innerHTML = r.flow === 'ADMIN_DIRECT' && Runtime.ctx && Runtime.ctx.role === 'admin' && ((pdf && pdf.why === 'ref') || BankRef.tidOf(rid)) ? BankRef.html({ id: rid, sms: BankRef.smsTo(r.phone || (r.beneficiary && r.beneficiary.phone)), at: 'rc' }) : ''; BankRef.watch(rid); }
   try { const h = '#/receipt/' + encodeURIComponent(op.ref); if (op.ref && location.hash !== h) history.replaceState(history.state, '', h); } catch(e){}   /* the address of the page is the link of the receipt (a reload reopens it: dyt-maquette.js §7) */
   try { wireReceiptNotice(r); } catch(e){}
   /* still « En cours »: look again every 10 s while the screen is open ; the new status replays the badge */

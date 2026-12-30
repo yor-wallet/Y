@@ -3,7 +3,7 @@
    puis « un reçu PDF version mobile, une autre apparence, chiffres plus petits »). Une page de la largeur d'un téléphone, dont la hauteur suit le contenu.
    Le fond et la marque viennent d'Adobe Express (brand/receipt/, tools/receipt/) ; les valeurs et le motif (js/receipt-flow.js) sont écrits ICI, sur l'appareil : aucune donnée
    d'une personne ne part chez Adobe. Ni adresse du site, ni « reçu, pas une facture fiscale », ni montant en lettres (demandes du propriétaire).
-   Chargé à la demande (jamais dans le paquet) :  AmvReceiptPdf.build(op, { lang, link }) -> Promise<Uint8Array>
+   Chargé à la demande (jamais dans le paquet) :  AmvReceiptPdf.build(op, { lang, link, check }) -> Promise<Uint8Array>
    op = les données du reçu à l'écran (rcOperation) + { account, sender, proof, proofKind } ; une valeur absente n'a pas de ligne, rien n'est inventé.
    ===================================================================== */
 (function (G) {
@@ -27,6 +27,7 @@
     withdraw_crypto: ['سحب عملة رقمية', 'Crypto withdrawal', 'Retrait crypto'], topup: ['تحويل رصيد', 'Credit transfer', 'Transfert de crédit'], transfer: ['تحويل أموال', 'Money transfer', 'Transfert d’argent'], bill: ['دفع فاتورة', 'Bill payment', 'Paiement de facture'], gift: ['بطاقة هدية', 'Gift card', 'Carte cadeau'],
     late: ['قد يتأخر البنك في إيداع المبلغ. تحقق من حسابك باستخدام مرجع البنك.', 'The bank may take time to credit the amount. Check your account with the bank reference.', 'La banque peut mettre du temps à verser le montant. Vérifiez votre compte avec la référence de la banque.'],
     open: ['افتح هذا الإيصال', 'Open this receipt', 'Ouvrir ce reçu'], same: ['من الحساب نفسه', 'From the same account', 'Depuis le même compte'],
+    check: ['تحقق عبر الإنترنت', 'Verify online', 'Vérifier en ligne'], tap: ['امسح الرمز أو المسه', 'Scan or tap the code', 'Scannez ou touchez le code'],
     cr: ['السجل التجاري', 'C.R. No.', 'N° de registre (C.R.)'], vat: ['الرقم الضريبي', 'VAT No.', 'N° de TVA'], licence: ['الترخيص', 'Licence', 'Licence'],
     issued: ['صدر إلكترونيا', 'Issued electronically', 'Émis par voie électronique']
   };
@@ -182,12 +183,12 @@
       wide.forEach(function (r) { y += 32 + fact(r, X0, FULL) * 14; rule(y); });
       if (m.late) { y += 18; y += lines(t('late'), X0, y, 13.5, 9.8, {}, FULL) * 13.5 + 2; y += lines(a('late'), X1, y, 13.5, 9.8, { color: SOFT, at: 'e' }, FULL) * 13.5 - 1; rule(y); }
 
-      /* code : il ouvre ce reçu, pour la personne connectée au même compte */
+      /* code : il ouvre la vérification en ligne, pour tout le monde (o.check) ; sans ce lien, le reçu dans l'application, pour la personne connectée au même compte */
       var box = null; if (link && typeof G.qrcode === 'function') {
         y += 20; var q = G.qrcode(0, 'M'), B = 88, bx = rtl ? X1 - B : X0, r = 11, z = r * .4477; q.addData(link); q.make(); var qn = q.getModuleCount(), u = (B - 18) / qn, p = [];
         out.push('1 1 1 rg ' + [[bx + r, y, 'm'], [bx + B - r, y, 'l'], [bx + B - z, y, bx + B, y + z, bx + B, y + r, 'c'], [bx + B, y + B - r, 'l'], [bx + B, y + B - z, bx + B - z, y + B, bx + B - r, y + B, 'c'], [bx + r, y + B, 'l'], [bx + z, y + B, bx, y + B - z, bx, y + B - r, 'c'], [bx, y + r, 'l'], [bx, y + z, bx + z, y, bx + r, y, 'c']].map(function (g) { return g.map(function (v, i) { return typeof v === 'string' ? v : f2(i % 2 ? H - v : v); }).join(' '); }).join(' ') + ' f');
         for (i = 0; i < qn; i++) for (k = 0; k < qn; k++) if (q.isDark(i, k)) { var e = k; while (e < qn && q.isDark(i, e)) e++; p.push(f2(bx + 9 + k * u) + ' ' + f2(H - y - 9 - (i + 1) * u) + ' ' + f2((e - k) * u) + ' ' + f2(u) + ' re'); k = e; } out.push(DARK + ' rg ' + p.join(' ') + ' f');
-        var tx = X0 + B + 16; text(t('open'), tx, y + 28, 12, { bold: 1 }); text(t('same'), tx, y + 43, 9.8, { color: SOFT }); text(a('open'), tx, y + 63, 11, {}); text(a('same'), tx, y + 77, 9.6, { color: SOFT });
+        var tx = X0 + B + 16; var w1 = o.check ? 'check' : 'open', w2 = o.check ? 'tap' : 'same'; text(t(w1), tx, y + 28, 12, { bold: 1 }); text(t(w2), tx, y + 43, 9.8, { color: SOFT }); text(a(w1), tx, y + 63, 11, {}); text(a(w2), tx, y + 77, 9.6, { color: SOFT });
         box = [X0, y, X1, y + B]; y += B;
       }
       /* émetteur */

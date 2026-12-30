@@ -24,14 +24,14 @@ await ok('sans référence de la banque : aucun SMS, à personne, et l’opérat
 await ok('avec elle : le destinataire est prévenu du délai de la banque, l’administrateur reçoit sa copie', async () => {
   const r = await call({ tid: '872499275195989578' }); assert.equal(r.ok, true); assert.equal(sent.length, 2);
   const dest = sent.find(s => s.to === '96892888435'), copie = sent.find(s => s.to === '96872636044');
-  assert.equal(dest.text, 'نود إعلامكم بتحويل 100 ر.ع من 72636044 إلى 92888435، وقد يتأخر البنك');
-  assert.match(copie.text, /^تم تحويل 100\.000 ر\.ع إلى 96892888435/); assert.ok(copie.text.includes('OMT06196005'));
+  assert.equal(dest.text, 'نود إعلامكم: 100 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك');
+  assert.equal(copie.text, 'تم تحويل 100 ر.ع إلى 92888435. المرجع OMT06196005');
   for (const s of sent) assert.ok(s.text.length <= 70, s.text.length + ' : ' + s.text);
   assert.ok(sent.every(s => s.url.startsWith('https://essai.api.infobip.com/')));
 });
 await ok('administrateur sans numéro : le destinataire reçoit le texte sans expéditeur', async () => {
   phone = null; await call({ tid: 'FT26364AB7781' }); phone = '72636044';
-  assert.deepEqual(sent.map(s => s.text), ['نود إعلامكم بتحويل 100 ر.ع إلى 92888435، وقد يتأخر إيداع البنك']);
+  assert.deepEqual(sent.map(s => s.text), ['نود إعلامكم: 100 ر.ع إلى 92888435، قد يتأخر البنك']);
 });
 await ok('non confirmé, vers une banque, numéro étranger ou mauvais secret : aucun SMS', async () => {
   const tid = '872499275195989578';

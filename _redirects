@@ -1,5 +1,6 @@
 # Généré par tools/vercel-to-cloudflare.mjs depuis vercel.json — ne pas éditer à la main.
 /w/:code /tartaros/#/w/:code 307
+/r/:code /exchange/receipt/#:code 307
 /tools/* / 307
 /brand/* / 307
 /supabase/* / 307

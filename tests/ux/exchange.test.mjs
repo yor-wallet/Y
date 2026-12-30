@@ -63,7 +63,7 @@ for (const [lang, w] of [['en', 1440], ['fr', 1440], ['ar', 1440], ['en', 390], 
 test('fichiers : titre, description et adresse propres à chaque page ; espace privé hors des moteurs ; aucun script écrit dans la page ; versions à jour', async () => {
   const v = f => crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 10), titles = new Map(), ver = { 'app.js': v('app.js'), 'app.css': v('app.css'), 'boot.js': v('boot.js') };
   for (const p of LIST) {
-    const h = fs.readFileSync(path.join(OUT, p, 'index.html'), 'utf8'), t = /<title>([^<]+)<\/title>/.exec(h)[1], hidden = p.startsWith('my/') || DOOR.includes(p);
+    const h = fs.readFileSync(path.join(OUT, p, 'index.html'), 'utf8'), t = /<title>([^<]+)<\/title>/.exec(h)[1], hidden = p.startsWith('my/') || DOOR.includes(p) || p === 'receipt/';      /* receipt/ : ouverte par le code d'un reçu */
     assert.ok(!titles.has(t), 'titre en double : ' + p + ' et ' + titles.get(t)); titles.set(t, p); assert.match(t, /Amvora/);
     assert.equal(/<meta name="robots" content="noindex/.test(h), hidden, 'moteurs de recherche : ' + p); if (!hidden){ assert.match(h, /<meta name="description" content="[^"]{20,}"/, p); assert.ok(h.includes('<link rel="canonical" href="https://y.amvora.workers.dev/exchange/' + p + '"'), 'adresse : ' + p); }
     assert.ok([...h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].every(m => /\bsrc=/.test(m[1]) && !m[2].trim()), 'script dans la page : ' + p); assert.ok(!/\son\w+=/.test(h), 'geste écrit dans la page : ' + p);
@@ -82,7 +82,7 @@ test('branchement : politique de sécurité stricte en ligne, hors du mode hors 
   { const v = JSON.parse(read('vercel.json')), all = h.split('\n\n').slice(1); for (const r of v.headers.filter(x => x.source.includes('/exchange'))) for (const x of r.headers) for (const p of r.source.replace(/\(\.\*\)/, '*').replace(/\\/g, '').replace(/^(.*)\((.*)\)$/, (m, a, b) => b.split('|').map(q => a + q).join('|')).split('|')) assert.ok(all.some(b => b.startsWith(p + '\n') && b.includes('  ' + x.key + ': ' + x.value)), p + ' ' + x.key + ' : relancer node tools/vercel-to-cloudflare.mjs'); }
   const skip = /if \((\/\^[^\n]+?\/)\.test\(url\.pathname\)\) return;/.exec(read('sw.js').split('\n').find(l => l.includes('exchange')))[1], re = new RegExp(skip.slice(1, -1).replace(/\\\//g, '/')); assert.ok(re.test('/exchange/') && re.test('/exchange') && re.test('/exchange/trade/BTC_USDT/') && !re.test('/') && !re.test('/js/app.js') && !re.test('/exchanges'));
   assert.match(read('.assetsignore'), /^\/exchange\/src$/m); assert.match(read('_redirects'), /^\/exchange\/src\/\* \/exchange\/ 307$/m); assert.equal(/version:'([\d.]+)'/.exec(read('js/data/reference-data.js'))[1], /fp-shell-v([\d.]+)'/.exec(read('sw.js'))[1]);
-  const map = [...read('sitemap.xml').matchAll(/<loc>https:\/\/y\.amvora\.workers\.dev\/exchange\/([^<]*)<\/loc>/g)].map(m => m[1]).sort(); assert.deepEqual(map, OPEN.filter(p => !['privacy/', 'terms/'].includes(p)).sort(), 'plan du site : relancer node tools/build-exchange.mjs');
+  const map = [...read('sitemap.xml').matchAll(/<loc>https:\/\/y\.amvora\.workers\.dev\/exchange\/([^<]*)<\/loc>/g)].map(m => m[1]).sort(); assert.deepEqual(map, OPEN.filter(p => !['privacy/', 'terms/', 'receipt/'].includes(p)).sort(), 'plan du site : relancer node tools/build-exchange.mjs');
 });
 
 test('adresse inconnue : la page « 404 » du site, sans invention', async () => {
