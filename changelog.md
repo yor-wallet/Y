@@ -1,3 +1,13 @@
+# 20.1.1.97 — site Amvora : les graphiques de chaque membre (30/12/2026)
+
+- Troisième des six phases demandées par le propriétaire (« augmentation des graphiques au maximum »). Tout vient des soldes, des opérations confirmées et des cours en direct ; sans donnée, le bloc ne s'affiche pas.
+- **Tableau de bord** (`exchange/src/figures.js`) : valeur des actifs sur 24 heures, 7, 30, 90 jours ou un an, dont le dernier point suit les cours ; « Ce qui a fait bouger votre solde » (effet de chaque crypto en 24 heures) ; « Où est votre valeur » ; « Votre activité » (entrées et sorties sur 30 jours, 90 jours ou un an, pour tout ou pour une seule crypto, opérations par type, tableau des mêmes chiffres).
+- **Actifs** : la même courbe de valeur, et la courbe du jour de chaque crypto dans la liste (aussi dans « Marchés »).
+- Soldes masqués : plus aucun montant, graduations comprises. Cours indisponibles : un tiret et « Réessayer », jamais un total faux.
+- Le moteur de dessin est celui de Tartaros (`/tartaros/draw.js`, nouvelle forme `flow` : entrées au-dessus de l'axe, sorties au-dessous), chargé seulement quand le bloc approche de l'écran ; un visiteur ne charge rien de plus.
+- **Textes mis à jour** (aide, assistant, premiers pas) : l'identité est obligatoire pour un nouveau compte avant d'envoyer, de retirer ou de convertir, pièce scannée et visage filmé, réponse en 24 heures au moins ; le lien de portefeuille ne demande plus aucun choix.
+- Essais : deux de plus dans `exchange.test.mjs` (les chiffres affichés sont recalculés à part).
+
 # 20.1.1.96 — outil Windows : graphiques et contrôles avant de payer (30/12/2026)
 
 - Deuxième des six phases demandées par le propriétaire (« amélioration et correction totale, augmentation des graphiques au maximum »).

@@ -91,6 +91,19 @@ function cols(el, o) {
       at: i => ({ value: o.fmt(data[i].v), name: data[i].name, sub: data[i].sub, href: data[i].href, open: data[i].open, x: x(i), y: Math.min(A.y(data[i].v), A.y(0) - 24) }), mark: i => { hov.classList.toggle('on', i >= 0); if (i >= 0) hov.setAttribute('x', (x(i) - sw / 2).toFixed(1)); } });
   });
 }
+/* entrées au-dessus de l'axe, sorties au-dessous : deux valeurs par période, une seule échelle */
+const hang = (x, y, w, h) => { const r = Math.min(4, w / 2, h); return `M${x.toFixed(1)} ${y.toFixed(1)}V${(y + h - r).toFixed(1)}q0 ${r} ${r} ${r}h${(w - 2 * r).toFixed(1)}q${r} 0 ${r}-${r}V${y.toFixed(1)}z`; };
+function flow(el, o) {
+  fit(el, (w, h) => {
+    const data = typeof o.data === 'function' ? o.data(w) : o.data, up = Math.max(0, ...data.map(d => d.up)), dn = Math.max(0, ...data.map(d => d.down)), st = scale(Math.max(up, dn), o.whole, up && dn)[1], hi = Math.ceil(up / st - 1e-9) * st, lo = Math.ceil(dn / st - 1e-9) * st, ticks = []; for (let v = -lo; v <= hi + st * 1e-6; v += st) ticks.push(+v.toPrecision(12));
+    const text = ticks.map(v => o.axis(Math.abs(v), st)), left = Math.ceil(Math.max(...text.map(s => wide(s)))) + 10, top = 9, ph = h - top - 26, y = v => top + (hi - v) / (hi + lo || 1) * ph, sw = (w - left - 4) / data.length, bw = Math.max(1.6, Math.min(24, sw - 2, sw * .74)), x = i => left + sw * (i + .5);
+    const s = svg(el, w, h, ticks.map((v, i) => `<path class="${v ? 'g' : 'g0'}" d="M${left} ${y(v).toFixed(1)}H${w}"/><text class="ax" x="${left - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(text[i])}</text>`).join('') + `<rect class="hov" width="${sw.toFixed(1)}" height="${ph}" y="${top}" rx="4"/>` +
+      data.map((d, i) => { const k = `style="--i:${Math.round(i / data.length * 30)}"`, a = x(i) - bw / 2; return (d.up > 0 ? `<path class="bar in" ${k} d="${column(a, y(d.up), bw, Math.max(1.5, y(0) - y(d.up)))}"/>` : '') + (d.down > 0 ? `<path class="bar out" ${k} d="${hang(a, y(0), bw, Math.max(1.5, y(-d.down) - y(0)))}"/>` : ''); }).join('') + under(data, x, w, h, o.gap || 62));
+    const hov = s.querySelector('.hov');
+    react(el, { n: data.length, first: data.length - 1, label: o.label, pick: (px, py) => px < left || py < 0 || py > h ? -1 : clamp(Math.floor((px - left) / sw), 0, data.length - 1),
+      at: i => ({ value: o.fmt(data[i]), name: data[i].name, sub: data[i].sub, href: data[i].href, open: data[i].open, x: x(i), y: Math.min(y(data[i].up), y(0) - 20) }), mark: i => { hov.classList.toggle('on', i >= 0); if (i >= 0) hov.setAttribute('x', (x(i) - sw / 2).toFixed(1)); } });
+  });
+}
 /* courbe : une valeur par jour, ou un total qui s'additionne */
 function area(el, o) {
   fit(el, (w, h) => {
@@ -158,5 +171,5 @@ function net(el, o) {
   });
 }
 
-return { mark, note, cols, area, heat, spark, rank, net, hide, still, setup(f, text) { go = f; openText = text; } };
+return { mark, note, cols, flow, area, heat, spark, rank, net, hide, still, setup(f, text) { go = f; openText = text; } };
 })();
