@@ -110,14 +110,19 @@
 </script>
 <script>(function(){try{if(localStorage.getItem("dyt_remember")==="0"&&!sessionStorage.getItem("dyt_alive")){Object.keys(localStorage).filter(function(k){return /^sb-.*-auth-token/.test(k)}).forEach(function(k){localStorage.removeItem(k)})}sessionStorage.setItem("dyt_alive","1")}catch(e){}})()</script>
 <script>
-/* 19.1.1 — a NEW visitor (never came through, no session, no link to a precise screen) goes to the showcase site at once, before the app
-   (~450 KB and the opening animation) is even downloaded. Same rule as boot.js, which stays as a fallback. */
+/* 20.1.1.99 (propriétaire, 30/12/2026 : « la page affichée hier, en version web ») — dans un navigateur, l'adresse nue ouvre le site complet (/exchange/).
+   L'application garde : son icône installée, tout lien vers un écran précis (/#/…), les liens des e-mails de connexion, un rechargement de sa page,
+   l'ouverture sans réseau. La page reste cachée pendant le passage (aucun éclair de l'application). 19.1.1 — sinon, une personne jamais venue va à la vitrine avant que l'application (~450 Ko) ne soit chargée ; boot.js garde
+   la même règle en secours. */
 (function(){try{
-  var ls=localStorage,h=location.hash||'',q=location.search||'';
-  if(ls.getItem('yor_onboarded')==='1')return;
-  if(Object.keys(ls).some(function(k){return /^sb-.*-auth-token/.test(k)}))return;
+  var ls=localStorage,n=navigator,h=location.hash||'',q=location.search||'',m=function(d){return matchMedia('(display-mode: '+d+')').matches};
+  var tab=window.AMV_TAB=!(n.standalone===true||m('standalone')||m('minimal-ui'));
   if(h&&h!=='#'&&h!=='#/')return;
   if(/[?&](code|token|token_hash|type|error|error_description|access_token)=/.test(q))return;
+  var t=(performance.getEntriesByType('navigation')[0]||{}).type;
+  if(tab&&location.pathname==='/'&&t!=='reload'&&t!=='back_forward'&&n.onLine!==false){document.documentElement.style.visibility='hidden';location.replace('/exchange/'+q);return}
+  if(ls.getItem('yor_onboarded')==='1')return;
+  if(Object.keys(ls).some(function(k){return /^sb-.*-auth-token/.test(k)}))return;
   location.replace('/welcome'+q);
 }catch(e){}})();
 </script>

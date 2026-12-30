@@ -68,7 +68,7 @@ async function open(ctx, { unlock = true } = {}) {
   const seen = { loads: 0, errors: [] };
   page.on('load', () => { seen.loads++; });
   page.on('pageerror', e => seen.errors.push(e.message));
-  await page.goto(base);
+  await page.goto(base + '#/login');
   if (deploy.signedOut) await page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 });
   else if (unlock) {
     await page.waitForSelector('.yl', { timeout: 15000 }); await wait(300);

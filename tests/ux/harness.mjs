@@ -134,7 +134,7 @@ export async function openApp(browser, base, opts = {}){
     /* 17.4.0: a first visit is sent to the showcase site; tests start as a returning visitor unless opts.firstRun */
     if (!o.firstRun) localStorage.setItem('yor_onboarded', '1'); } catch (e) {} }, opts);
   if (opts.net){ const c = await ctx.newCDPSession(page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', opts.net); }
-  await page.goto(base + (opts.hash || ''), { waitUntil: 'load' });      /* opts.hash: open the app on an address such as #/receipt/<ref> (a QR, an e-mail button) */
+  await page.goto(base + (opts.hash || (opts.firstRun ? '' : '#/login')), { waitUntil: 'load' });      /* 20.1.1.99 : l'adresse nue ouvre le site ; l'application s'ouvre par un lien d'écran (« #/login » = accueil si la personne est connectée) */      /* opts.hash: open the app on an address such as #/receipt/<ref> (a QR, an e-mail button) */
   /* 17.4.0: signed out, the app now goes straight to sign-in (no presentation waiting for a tap): wait for it, so a test's own R.go() is not overridden */
   if (opts.signedOut && !opts.firstRun){ await page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(300); }
   if (!opts.signedOut && opts.unlock !== false){

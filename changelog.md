@@ -1,3 +1,11 @@
+# 20.1.1.99 — l'adresse principale ouvre le site web (30/12/2026)
+
+- Demande du propriétaire : « je préfère qu'il n'y ait pas d'application iOS… celle qui était affichée hier, en version web ». Son iPhone arrivait sur `/welcome/` (vitrine, images de téléphones) ou dans l'application, jamais sur le site complet.
+- **Dans un navigateur, `https://y.amvora.workers.dev/` ouvre `/exchange/`** (et donc `amvora-wallet-app.netlify.app`, qui y renvoie). Petit script au début de `index.src.html` ; `boot.js` suit la même règle.
+- L'application reste entière : icône installée, liens d'écran (`/#/login`, `/#/signup`, `/#/receipt/…`), notifications, liens des e-mails de connexion, rechargement de sa page, ouverture sans réseau. « Ouvrir l'application » (site) et « Ouvrir Admin Control » (e-mails) mènent à `/#/login`.
+- Netlify : publication refusée le 30/12/2026 (« account credit usage exceeded »), d'où la correction côté Cloudflare. Si ses crédits manquent, Netlify peut suspendre l'adresse : l'adresse sûre est `y.amvora.workers.dev`.
+- Essai : `entry.test.mjs`.
+
 # 20.1.1.98 — nouveau compte : l'identité d'abord, rien d'autre (30/12/2026)
 
 - Demande du propriétaire : « la page reste sur attente, il ne peut pas ouvrir une autre section jusqu'à ce que ce soit validé ». Un compte créé depuis le 29/12/2026 (`kyc_gate_since`) n'ouvre que la vérification (recto, verso, visage, par la caméra), puis la page d'attente.

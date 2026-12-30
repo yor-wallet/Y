@@ -93,7 +93,7 @@ a.app{display:block;margin-top:16px;text-align:center;color:var(--sky);font-weig
     if (t.created_at) { try { d.push([T.f.date, new Date(t.created_at).toLocaleString(lang === 'ar' ? 'ar-OM-u-nu-latn' : lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Muscat' }) + ' (UTC+4)']); } catch (e) { /* ignore */ } }
     return '<dl>' + d.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd dir="auto">' + (r[0] === T.f.amount ? r[1] : esc(r[1])) + '</dd>'; }).join('') + '</dl>';
   }
-  var appLink = '<a class="app" href="/">' + esc(T.open) + '</a>';
+  var appLink = '<a class="app" href="/#/login">' + esc(T.open) + '</a>';
   function fail(code) { card.innerHTML = msg('err', T.e[code] || T.e.server_error) + appLink; }
 
   if (!token) { fail('invalid_link'); return; }

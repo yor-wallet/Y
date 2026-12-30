@@ -15,17 +15,16 @@ const cur = page => page.evaluate(() => R.current());
 
 {
   console.log('\n[ouverture et connexion]');
-  /* 17.4.0 (owner): a new visitor sees the showcase site first; its buttons come back to the app's sign-up / sign-in */
+  /* 20.1.1.99 (propriétaire) : dans un navigateur, l'adresse nue ouvre le site complet ; les liens d'écran ouvrent l'application (détail : entry.test.mjs) */
   {
     const fr = await openApp(browser, url, { lang: 'ar', signedOut: true, firstRun: true, settle: 700 });
-    await fr.page.waitForURL(/\/welcome$/, { timeout: 15000 }).catch(() => {});
-    await ok('première ouverture : le site de présentation s’affiche (et non un écran de l’application)', async () => {
-      assert.match(fr.page.url(), /\/welcome$/);
-      assert.ok(await fr.page.locator('a[href="/#/signup"]').count() >= 1, 'un bouton « créer mon compte » vers l’application');
+    await fr.page.waitForURL(/\/exchange\/$/, { timeout: 15000 }).catch(() => {});
+    await ok('première ouverture : le site complet s’affiche (et non un écran de l’application)', async () => {
+      assert.match(fr.page.url(), /\/exchange\/$/); await fr.page.waitForSelector('#hd .brand');
     });
-    await ok('« Créer mon compte » du site ouvre l’inscription ; la visite suivante va à la connexion', async () => {
+    await ok('un lien « créer mon compte » ouvre l’inscription ; le lien de l’application va à la connexion', async () => {
       await fr.page.evaluate(() => { location.href = '/#/signup'; }); await fr.page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'signup', null, { timeout: 15000 });
-      await fr.page.evaluate(() => { location.href = '/'; }); await fr.page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 });
+      await fr.page.goto('about:blank'); await fr.page.goto(url + '#/login'); await fr.page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 });
     });
     await fr.ctx.close();
   }

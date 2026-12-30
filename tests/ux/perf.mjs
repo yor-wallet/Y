@@ -29,7 +29,7 @@ for (const m of MODES){
     { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const page = await ctx.newPage();
       const seen = []; page.on('response', async res => { if (res.url().startsWith(url)) { try { const b = await res.body(); seen.push([res.url(), b.length, zlib.brotliCompressSync(b).length]); } catch (e) {} } });
       await page.route('**/*', route => { const u = route.request().url(); if (u.startsWith(url)) return route.continue(); if (/jsdelivr.*supabase/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.supabase={createClient:()=>({auth:{onAuthStateChange(){return{data:{subscription:{}}}}},from(){},rpc(){return Promise.resolve({})}})};' }); return route.abort(); });
-      await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+      await page.goto(url + '#/login', { waitUntil: 'load' }); await page.waitForTimeout(1500);
       const urls = new Set(); for (const [u, raw, br] of seen){ if (urls.has(u)) continue; urls.add(u); rawBytes += raw; bytes += br; } reqs.push(urls.size); await ctx.close(); }
     rows.push({ mode: m.name, net: netName, requests: reqs[0], rawKB: (rawBytes / 1024) | 0, brotliKB: (bytes / 1024) | 0, readyMs: Math.round(med(t)) });
   }

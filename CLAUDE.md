@@ -93,6 +93,8 @@ Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et ser
   - Fonctions que l'autre site a et qu'Amvora n'a pas (terme, marge, P2P, épargne, NFT, carte) : absentes, jamais un bouton factice.
   - Essai : `exchange.test.mjs` (`ONLY=`, `TIMES=1`) sur le banc `exchange-bench.mjs` (cours calculés, faux Supabase de l'application).
 
+- **Adresse principale = le site web (20.1.1.99, demande du propriétaire du 30/12/2026 : « je préfère qu'il n'y ait pas d'application iOS… la page affichée hier, en version web »)** : dans un navigateur, `https://y.amvora.workers.dev/` (et `amvora-wallet-app.netlify.app`, qui y renvoie) ouvre `/exchange/` ; petit script au début de `index.src.html`, même règle dans `boot.js` (`window.AMV_TAB`). L'application s'ouvre par son icône installée ou par un lien d'écran : tout lien vers l'application s'écrit `/#/login` (accueil si la personne est connectée), **jamais `/`** ; `openApp` (essais) fait de même. `/welcome` ne s'ouvre plus tout seul dans un navigateur. Test : `entry.test.mjs`. Netlify ne publie plus rien quand ses crédits du mois sont épuisés (30/12/2026) : ne pas y redéployer sans nécessité.
+
 ## Consignes permanentes du propriétaire (30/11/2026)
 
 - **Ne jamais attendre une confirmation pour finir** : ce qui est commencé se termine (code, tests, version, déploiement, vérification en ligne) dans le même tour. Pas de « dites-moi lequel » sur un choix que des valeurs par défaut raisonnables règlent : choisir, faire, dire ce qui a été choisi.
