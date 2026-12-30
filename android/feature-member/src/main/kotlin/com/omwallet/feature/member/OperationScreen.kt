@@ -104,7 +104,7 @@ data class OperationState(
 class OperationViewModel(private val g: OmGraph, private val id: String, private val receipt: Boolean) : ViewModel() {
     private val local = MutableStateFlow(OperationState())
     private var watching: Job? = null
-    private fun known(): Tx? = g.wallet.state.value.let { w -> (w.transactions.asSequence() + w.archivedCfa.asSequence()).firstOrNull { it.id == id } }
+    private fun known(): Tx? = g.wallet.state.value.let { w -> (w.transactions.asSequence() + w.archivedCfa.asSequence()).firstOrNull { it.id == id || it.reference == id } }
     val state: StateFlow<OperationState> = combine(g.wallet.state, g.prefs.prefs, local) { _, p, l -> l.copy(tx = l.tx ?: known(), hidden = p.hideBalance) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OperationState())
 
     init { if (receipt) viewModelScope.launch { val q = g.market.state.first { it.quotes.isNotEmpty() }.quotes; local.update { it.copy(prices = q.mapValues { e -> e.value.price }) } } }

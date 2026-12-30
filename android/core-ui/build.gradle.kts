@@ -13,5 +13,9 @@ dependencies {
     api(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     api(libs.zxing.core)
+    /* 16.0.1: the live camera of the QR reader */
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
     testImplementation(libs.junit)
 }

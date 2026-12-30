@@ -258,10 +258,12 @@ fun MainNav(isAdmin: Boolean) {
             },
         ) {
             page(Tab.Home.route) {
+                val uri = androidx.compose.ui.platform.LocalUriHandler.current
                 HomeScreen(HomeActions(
                     deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
                     markets = { nav.tab(Tab.Markets.route) }, send = { nav.navigate("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
                     account = { nav.tab(Tab.More.route) }, swap = { nav.tab(Tab.Swap.route) }, usb = if (isAdmin) ({ nav.navigate("usb") }) else null, network = { nav.navigate("network") }, operation = { nav.navigate("op/$it") },
+                    receipt = { nav.navigate("receipt/$it") }, page = { uri.openUri(it) },
                 ), pad) { if (isAdmin) ConvertDesk(back = false, Modifier.padding(top = 14.dp)) }
             }
             page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, onVault = { nav.navigate("vault") }, onWallets = { nav.navigate("wallets") }, contentPadding = pad) }

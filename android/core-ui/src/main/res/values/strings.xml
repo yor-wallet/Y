@@ -1119,4 +1119,11 @@
     <string name="ph_only">Amvora accounts open on smartphones only.</string>
     <string name="id_lock_do">Finish this step to open your account. The other pages open once your identity is verified.</string>
     <string name="id_lock_wait">Your account opens by itself once your identity is verified. Until then, this page stays on hold.</string>
+    <string name="scan_t">Scan a QR code</string>
+    <string name="scan_hint">Fit the code in the frame</string>
+    <string name="scan_denied">Camera refused or missing. Allow the camera for this application.</string>
+    <string name="scan_result">Code content</string>
+    <string name="scan_copy">Copy</string>
+    <string name="scan_close">Close</string>
+    <string name="scan_short">Scan</string>
 </resources>

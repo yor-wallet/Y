@@ -1122,4 +1122,11 @@
     <string name="ph_only">تُفتح حسابات Amvora على الهواتف الذكية فقط.</string>
     <string name="id_lock_do">أكمل هذه الخطوة لفتح حسابك. تُفتح بقية الصفحات بعد توثيق هويتك.</string>
     <string name="id_lock_wait">يُفتح حسابك تلقائياً بعد توثيق هويتك. وحتى ذلك الحين تبقى هذه الصفحة قيد الانتظار.</string>
+    <string name="scan_t">مسح رمز QR</string>
+    <string name="scan_hint">ضع الرمز داخل الإطار</string>
+    <string name="scan_denied">الكاميرا مرفوضة أو غير موجودة. اسمح للتطبيق باستخدام الكاميرا.</string>
+    <string name="scan_result">محتوى الرمز</string>
+    <string name="scan_copy">نسخ</string>
+    <string name="scan_close">إغلاق</string>
+    <string name="scan_short">مسح</string>
 </resources>

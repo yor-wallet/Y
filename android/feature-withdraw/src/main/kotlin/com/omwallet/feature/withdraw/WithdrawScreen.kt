@@ -63,6 +63,7 @@ import com.omwallet.core.ui.Line
 import com.omwallet.core.ui.Lines
 import com.omwallet.core.ui.OmPage
 import com.omwallet.core.ui.OmTextField
+import com.omwallet.core.ui.ScanAction
 import com.omwallet.core.ui.PasteAction
 import com.omwallet.core.ui.Pick
 import com.omwallet.core.ui.PinSheet
@@ -248,7 +249,7 @@ private fun CryptoForm(c: CryptoOverview, s: WithdrawUiState, initialAsset: Stri
         FormCard {
             Tabs(listOf(stringResource(R.string.wd_dest_ext), stringResource(R.string.wd_dest_bn)), if (toBinance) 1 else 0, inset = 0.dp) { toBinance = it == 1 }
             OmTextField(address, { address = it.trim() }, stringResource(R.string.wd_address), "wd_address", hint = stringResource(R.string.f_paste_addr), ltr = true,
-                error = if ((tried || address.length > 6) && !addrOk && network != null) stringResource(R.string.e_address, n?.name ?: "") else null, trailing = { PasteAction { address = it } })
+                error = if ((tried || address.length > 6) && !addrOk && network != null) stringResource(R.string.e_address, n?.name ?: "") else null, trailing = { Row { ScanAction { address = it }; PasteAction { address = it } } })
             val saved = s.wallets.filter { it.network == network && it.ready() }
             if (saved.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 saved.forEach { w -> Pick(w.label, Modifier.testTag("pick_" + w.id), on = w.address == address, lead = { OmIcon(OmIcons.Wallet, null, tint = OmColors.Blue600, size = 18.dp) }) { address = w.address; memo = w.memo.orEmpty() } }

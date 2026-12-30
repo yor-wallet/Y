@@ -1119,4 +1119,11 @@
     <string name="ph_only">Les comptes Amvora s’ouvrent uniquement sur smartphone.</string>
     <string name="id_lock_do">Terminez cette étape pour ouvrir votre compte. Les autres pages s’ouvrent une fois votre identité vérifiée.</string>
     <string name="id_lock_wait">Votre compte s’ouvrira tout seul une fois votre identité vérifiée. D’ici là, cette page reste en attente.</string>
+    <string name="scan_t">Scanner un QR code</string>
+    <string name="scan_hint">Placez le code dans le cadre</string>
+    <string name="scan_denied">Caméra refusée ou absente. Autorisez la caméra pour cette application.</string>
+    <string name="scan_result">Contenu du code</string>
+    <string name="scan_copy">Copier</string>
+    <string name="scan_close">Fermer</string>
+    <string name="scan_short">Scanner</string>
 </resources>

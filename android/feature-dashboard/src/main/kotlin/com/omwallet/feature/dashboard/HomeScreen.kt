@@ -2,6 +2,8 @@ package com.omwallet.feature.dashboard
 
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.sp
+import com.omwallet.core.ui.ScanDialog
+import com.omwallet.core.ui.Scanned
 import com.omwallet.core.ui.MiniSpark
 import androidx.compose.foundation.border
 import com.omwallet.core.design.LogoMark
@@ -153,7 +155,7 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
 }
 
 data class HomeActions(val deposit: () -> Unit, val withdraw: () -> Unit, val crypto: () -> Unit, val markets: () -> Unit, val send: () -> Unit,
-                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null, val network: () -> Unit = {}, val operation: (String) -> Unit = {})
+                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null, val network: () -> Unit = {}, val operation: (String) -> Unit = {}, val receipt: (String) -> Unit = {}, val page: (String) -> Unit = {})
 
 /* [desk]: what the administrator has here besides (nothing for anyone else) */
 @Composable
@@ -179,11 +181,16 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues, desk: @Compo
                 Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    HeaderButton(OmIcons.Menu, stringResource(R.string.nav_account), Modifier.testTag("home_account"), actions.account)
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogoMark(size = 40.dp) }
-                    HeaderButton(OmIcons.Activity, stringResource(R.string.nav_activity), Modifier.testTag("home_activity"), actions.activity)
+                var scan by remember { mutableStateOf(false) }
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    LogoMark(size = 40.dp)
+                    Box(Modifier.align(Alignment.CenterStart)) { HeaderButton(OmIcons.Menu, stringResource(R.string.nav_account), Modifier.testTag("home_account"), actions.account) }
+                    Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        HeaderButton(OmIcons.Scan, stringResource(R.string.scan_t), Modifier.testTag("home_scan")) { scan = true }
+                        HeaderButton(OmIcons.Activity, stringResource(R.string.nav_activity), Modifier.testTag("home_activity"), actions.activity)
+                    }
                 }
+                if (scan) ScanDialog({ scan = false }) { r -> when (r) { is Scanned.Receipt -> { actions.receipt(r.reference); true }; is Scanned.Page -> { actions.page(r.url); true }; else -> false } }
                 BalanceCard(s, { vm.toggleHidden() }, { haptics.tap(); vm.toggleCurrency() }, Modifier.padding(top = 14.dp).riseIn(0))
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp).riseIn(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ActionTile(OmIcons.Deposit, stringResource(R.string.action_deposit), Modifier.weight(1f).testTag("home_deposit"), motion = TileMotion.Down, onClick = actions.deposit)
