@@ -483,6 +483,7 @@ html[data-theme="dark"] .x-tip{background:#E4EAF2;color:#121B2B}
 @media (hover:hover) and (min-width:1001px){.x-drop:hover .x-drop-m{display:block}.x-drop.shut .x-drop-m{display:none}}
 @media (max-width:1180px){
   .x-table.ops .c-fe{display:none}
+  .x-table.ops .x-id{flex-wrap:wrap;gap:3px 7px}
   .x-ty{min-width:0}
 }
 @media (max-width:1000px){
@@ -509,7 +510,6 @@ html[data-theme="dark"] .x-tip{background:#E4EAF2;color:#121B2B}
   .x-sum-c .x-plot{min-height:130px}
   .x-cols2{grid-template-columns:minmax(0,1fr)}
   .x-table.ops .c-bl{display:none}
-  .x-table.ops .x-id{flex-wrap:wrap;gap:3px 7px}
   .x-foot-in{grid-template-columns:repeat(3,minmax(0,1fr))}
   .x-foot-a{grid-column:1/-1}
 }
