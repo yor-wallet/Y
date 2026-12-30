@@ -1,3 +1,7 @@
+# 20.1.1.104 — un lien ouvre « Mes règles » (30/12/2026)
+
+- Demande du propriétaire : « Active les mails maintenant ». La clé Brevo se pose dans la case « E-mails d'Amvora » de « Mes règles » ; `https://y.amvora.workers.dev/#/owner-rules` y mène directement (connexion d'abord). Pour toute autre personne, le serveur ferme l'écran. Essai : `entry.test.mjs`.
+
 # 20.1.1.103 — reçu PDF dessiné dans Adobe, et la clé Brevo d'Amvora (30/12/2026)
 
 - Demande du propriétaire : « Intègre Adobe pour les reçus PDF, bien designés, avec la forme légale d'Oman, qu'on peut partager, générés chaque fois ». Le dessin vient d'Adobe Express (modèle A5 modifiable dans son compte, `tools/receipt/`) ; les valeurs sont écrites **sur l'appareil** (`js/receipt-pdf.js`), aucune donnée d'une personne ne part chez Adobe. Arabe toujours, avec le français ou l'anglais ; montants `1,250.500`, dates `30/12/2026 14:05 (GMT+4)`.

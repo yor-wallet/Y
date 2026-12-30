@@ -40,4 +40,12 @@ await ok('« Ouvrir l’application » du site ouvre bien l’application', asyn
   const s = await open(), p = s.page; await go(p, 'exchange/download/?lang=fr'); await p.waitForSelector('#iphone a'); assert.equal(await p.locator('#view a[href="/"]').count(), 0);
   await p.click('#iphone a'); await app(p, 'login'); await s.ctx.close();
 });
+/* 20.1.1.104 : le lien donné au propriétaire pour activer les e-mails (« /#/owner-rules ») mène à la connexion, puis à « Mes règles » ; pour toute autre personne, l'écran ne s'ouvre pas */
+await ok('« /#/owner-rules » : connexion, puis « Mes règles » pour le propriétaire seul', async () => {
+  for (const [o, want] of [[{ admin: true }, 'owner-rules'], [{ admin: true, fx: { notOwner: true } }, 'account']]) {
+    const s = await openApp(browser, url, { lang: 'fr', signedOut: true, firstRun: true, hash: '#/owner-rules', settle: 0, ...o }), p = s.page;
+    await app(p, 'login'); await p.waitForTimeout(900); await p.fill('#au-email', 'damyst1@gmail.com'); await p.fill('#au-pass', 'bon-mot-de-passe'); await p.click('#login .mq-btn'); await app(p, want);
+    if (want === 'owner-rules') await p.waitForSelector('#owner-rules [data-ml="open"]'); await s.ctx.close();
+  }
+});
 await browser.close(); srv.close(); console.log(failed ? failed + ' échec(s)' : 'tout passe'); process.exit(failed ? 1 : 0);

@@ -20,7 +20,7 @@ function bootFails(delta){
 /* Raccourcis de l'icône (« Envoyer », « Cartes », « Historique ») : le lien d'ouverture est lu AVANT que le routeur ne réécrive l'adresse ;
    l'écran demandé s'ouvre une fois le compte ouvert (et le code saisi), par-dessus l'accueil. Liste blanche : jamais d'écran sensible ou d'étape au milieu d'un parcours. */
 const LAUNCH_HASH = (() => { try { return location.hash || ''; } catch(e){ return ''; } })();
-const DEEP_OK = ['wallet', 'markets', 'spot', 'deposit', 'withdraw', 'exchange', 'history', 'notifications', 'profile', 'settings', 'services', 'account', 'crypto', 'svc'];   /* 20.1.1.36 : « crypto » = accueil de la zone crypto (plus lié à FEATURES.crypto), « svc » = Paiements */
+const DEEP_OK = ['wallet', 'markets', 'spot', 'deposit', 'withdraw', 'exchange', 'history', 'notifications', 'profile', 'settings', 'services', 'account', 'crypto', 'svc', 'owner-rules'];   /* 20.1.1.36 : « crypto » = accueil de la zone crypto (plus lié à FEATURES.crypto), « svc » = Paiements ; 20.1.1.104 : « owner-rules » = Mes règles (lien donné au propriétaire pour activer les e-mails ; rien ne s'y change sans son code, et le serveur ferme l'écran à toute autre personne) */
 let _deepUsed = false;
 function openHome(){
   R.go('home', { reset:true, force:true });
@@ -187,7 +187,7 @@ function boot(){
           const markSeen = () => { try { localStorage.setItem('yor_onboarded', '1'); } catch(e){ /* private mode: the site is shown again next time, harmless */ } };
           const afterLang = () => {
             if (want === 'signup'){ markSeen(); toSignup(); }
-            else if (want === 'login'){ markSeen(); toLogin(); }
+            else if (want === 'login' || want === 'owner-rules'){ markSeen(); toLogin(); }
             else if (!Onboarding.seen()){ try { location.replace(window.AMV_TAB ? '/exchange/' : '/welcome'); } catch(e){ toSignup(); }   /* 20.1.1.99 : dans un navigateur, le site complet */ }
             else toLogin();
           };
