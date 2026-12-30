@@ -18,6 +18,7 @@ const IC = {
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
   wallet:'<path d="M3 7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v3M3 7v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6M3 7h16M20 13h-3a2 2 0 0 0 0 4h3"/>',
   pin:'<path d="M12 21s-7-6.1-7-11.2a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="10" r="2.6"/>',
+  scan:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
   globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/>',
   cards:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>',
   crypto:'<circle cx="12" cy="12" r="9"/><path d="M9 9h4a2 2 0 0 1 0 4H9v2h4M11 7v2M11 15v2"/>',

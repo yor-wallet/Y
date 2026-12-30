@@ -246,6 +246,7 @@ const OMHome = (() => {
     return '<div class="screen-body om-home">' + mini(hide, unread) +
       '<section class="om-hero">' + Ribbons.html('blue') +
         '<div class="om-top"><h1 class="om-hello">' + E(tf('om.hello', { n: name })) + '</h1>' +
+          '<button type="button" class="om-bell om-scan" data-scan="" aria-label="' + E(QrScan.label()) + '">' + icon('scan', 24) + '</button>' +
           '<button type="button" class="om-bell" data-action="notifications" aria-label="' + E(t('px.notifs')) + '">' + icon('bell', 24) + (unread ? '<i class="mq-bell-dot om-dot" data-n="' + (Number(unread) || 1) + '" aria-hidden="true"></i>' : '') + '</button></div>' +
         '<div class="om-bal"><span class="om-bal-l">' + E(t('om.balance')) + '</span>' +
           '<div class="om-bal-r"><span class="om-bal-v ltr' + rv + '" dir="ltr" data-om-bal>' + (hide ? '<span class="rv-cur" data-cur="OMR">OMR</span><span class="om-dots">•••••</span>' : money(omrAvail())) + '</span>' +

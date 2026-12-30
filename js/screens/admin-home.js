@@ -50,6 +50,7 @@ const AdminHome = (() => {
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
+    scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/>',
     bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',
     out: '<path d="M7 17 17 7M9 7h8v8"/>', in: '<path d="M17 7 7 17M15 17H7V9"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
@@ -142,6 +143,7 @@ const AdminHome = (() => {
       '<header class="ah-hello">' +
         '<button type="button" class="ah-av" data-nav="account" aria-label="' + E(t('ah.me')) + '">' + E(initials(p)) + '</button>' +
         '<div class="ah-hello-t"><small>' + E(t('ah.hello')) + '</small><b>' + E(name) + '</b></div>' +
+        '<button type="button" class="ah-ib" data-scan="" aria-label="' + E(QrScan.label()) + '">' + ic('scan', 20) + '</button>' +
         '<button type="button" class="ah-ib" data-ah-more aria-haspopup="dialog" aria-label="' + E(t('ah.more')) + '">' + ic('grid', 20) + '</button>' +
         '<button type="button" class="ah-ib" data-action="notifications" aria-label="' + E(t('px.notifs')) + '">' + ic('bell', 20) + (unread ? '<i class="ah-dot" aria-hidden="true"></i>' : '') + '</button>' +
         '<button type="button" class="ah-ib" data-ah-lang aria-haspopup="dialog" aria-label="' + E(t('ah.lang')) + '">' + ic('globe', 20) + '</button>' +
