@@ -367,6 +367,8 @@ html[data-wait] .hlog,html[data-wait] .he>.b.pri,html[data-wait] .me-n,html[data
 .pv{padding:40px 16px;text-align:center}.pv video{display:block;width:min(100%,960px);aspect-ratio:16/9;margin:20px auto 0;border-radius:18px;background:#05070F}
 /* 20.1.1.98 — compte neuf : seule la page « Identité » est ouverte, les menus disparaissent (go() y ramène de toute façon) */
 [data-kyc=need] :is(.mya,#ft,#chat,.fqs){display:none!important}
+[data-kyc=need] :is(.my,.dw){display:block}
+[data-kyc=need] .my{max-width:760px;margin-inline:auto}
 [data-kyc=need] #hd :is(nav,a:not(.brand),[data-act=search],[data-act=menu],.nd){display:none!important}
 
 /* 20.1.1.97 — les graphiques de la personne (figures.js) ; les colonnes sont dessinées par /tartaros/draw.js. --mark = entrées et mesures, --mark2 = sorties :
