@@ -1,7 +1,7 @@
 /* Crédit téléphonique (service Edge credit-topup) — règles pures : message exact du propriétaire, lecture de la réponse du fournisseur,
    nom d'expéditeur, erreurs, adresse Infobip. Aucune réponse inconnue ne doit jamais valoir « réussi ». */
 import assert from 'node:assert/strict';
-import { bankReference, buildBillSmsText, buildRecipientSmsText, buildSmsText, buildTransferNoticeText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, normalizeOperator, parseProvider, senderName } from '../../supabase/functions/credit-topup/lib.ts';
+import { TRANSFER_DELAY_TEXT, bankReference, buildBillSmsText, buildRecipientSmsText, buildSmsText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, normalizeOperator, parseProvider, senderName } from '../../supabase/functions/credit-topup/lib.ts';
 let failed = 0;
 const ok = (n, f) => { try { f(); console.log('  ok  ', n); } catch (e) { failed++; console.log('  FAIL', n, '\n      ', String(e.message).split('\n').slice(0, 3).join(' | ')); } };
 
@@ -18,7 +18,7 @@ ok('tous les SMS tiennent en un seul morceau, même avec les plus longues valeur
     buildBillSmsText({ operator: 'VODAFONE', amount: 99999.999, target: { account: '400000030384400000030384' }, reference: ref, date: '01/12/2026', sender: '96872636044' }),
   ];
   for (const s of all) assert.ok(s.length <= 70, s.length + ' : ' + s);
-  for (const [n, s] of [[56, all[1]], [56, all[3]], [62, buildTransferNoticeText({ amount: 100, recipient: '96892888435', sender: '96872636044', bankRef: '872499275195989578' })], [50, buildTransferSmsText({ amount: 100, recipient: '96892888435', reference: 'OMT06196005' })]]) assert.ok(s.length <= n, 'court : ' + s.length + ' : ' + s);
+  for (const [n, s] of [[56, all[1]], [56, all[3]], [50, buildTransferSmsText({ amount: 100, recipient: '96892888435', reference: 'OMT06196005' })]]) assert.ok(s.length <= n, 'court : ' + s.length + ' : ' + s);
   assert.ok(buildSmsText(99999.999, '96892888435', tid).includes(tid), 'le TID reste entier');
 });
 ok('le SMS du destinataire et du transfert gardent l\'essentiel', () => {
@@ -27,18 +27,12 @@ ok('le SMS du destinataire et du transfert gardent l\'essentiel', () => {
   assert.equal(buildTransferSmsText({ amount: 5, recipient: '96892888435', reference: 'OMT06196005' }), 'تم تحويل 5 ر.ع إلى 92888435. المرجع OMT06196005');
   for (const [n, x] of [[0.5, '0.5'], [10, '10'], [100, '100'], [1250.05, '1250.05'], [99.999, '99.999']]) assert.ok(buildSmsText(n, '96892888435', 'AB-1234').startsWith('تم تحويل ' + x + ' ر.ع '), 'montant exact : ' + n);
 });
-ok('transfert par numéro : « Nous tenons à vous informer… », les deux numéros et le délai de la banque, seulement avec la référence du paiement', () => {
-  const n = (o = {}) => buildTransferNoticeText({ amount: 100, recipient: '96892888435', sender: '96872636044', bankRef: '872499275195989578', ...o });
-  assert.equal(n(), 'نود إعلامكم: 100 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك');
-  assert.equal(n({ amount: 99.5 }), 'نود إعلامكم: 99.5 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك');
-  assert.equal(n({ sender: null }), 'نود إعلامكم: 100 ر.ع إلى 92888435، قد يتأخر البنك');
-  for (const amount of [0.5, 1, 20, 45.25, 99.5, 125.75, 999, 1250.5, 3000, 1250.555, 99999.999]) for (const sender of ['96872636044', null]) {
-    const x = n({ amount, sender }), nb = x.match(/إعلامكم: ([0-9.]+) /)[1];
-    assert.ok(x.length <= 70 && x.startsWith('نود إعلامكم') && x.includes('البنك'), x.length + ' : ' + x); assert.equal(Number(nb), amount, 'montant exact');
-    if (sender) assert.ok(x.includes('72636044'), x); assert.ok(x.includes('92888435'), 'numéro du destinataire : ' + x);
-  }
-  for (const bankRef of [null, '', '1234', '0000000', '111222', 'abcdefgh', 'AB 12', 'x'.repeat(33)]) assert.equal(n({ bankRef }), null, String(bankRef));
-  assert.equal(bankReference(' FT2636 4AB 7781 '), 'FT26364AB7781'); assert.throws(() => n({ amount: 0 })); assert.throws(() => n({ recipient: '22376123456' }));
+ok('transfert par numéro : un premier message normal avec l’identifiant, sans rien sur un problème ; le second dit le délai', () => {
+  assert.equal(buildSmsText(100, '96892888435', 'OMT06196005'), 'تم تحويل 100 ر.ع إلى 92888435 (TID: OMT06196005)');
+  assert.ok(!/يتأخر|البنك/.test(buildSmsText(100, '96892888435', 'OMT06196005')));
+  assert.equal(TRANSFER_DELAY_TEXT, 'قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم');
+  assert.ok(TRANSFER_DELAY_TEXT.length <= 70);
+  assert.equal(bankReference(' FT2636 4AB 7781 '), 'FT26364AB7781');
 });
 ok('pas de message sur un numéro ou un TID invalide', () => {
   assert.throws(() => buildSmsText(1, '12345', '872499275195989578'));

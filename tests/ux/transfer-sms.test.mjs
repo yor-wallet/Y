@@ -1,5 +1,5 @@
-/* 20.1.1.102 — SMS d'un transfert par numéro : la vraie fonction `credit-topup` (index.ts) tourne ici avec une fausse base et un faux Infobip.
-   Sans la référence de la banque, personne ne reçoit rien ; avec elle, le destinataire est prévenu du délai de la banque et l'administrateur reçoit sa copie. */
+/* 20.1.1.107 — SMS d'un transfert par numéro : la vraie fonction `credit-topup` (index.ts) tourne ici avec une fausse base et un faux Infobip.
+   Rien à saisir : le destinataire reçoit un message normal avec l'identifiant puis l'explication du délai ; l'administrateur sa copie avec la référence. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 let failed = 0; const ok = (n, f) => Promise.resolve().then(f).then(() => console.log('  ok  ', n), e => { failed++; console.log('  FAIL', n, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
@@ -17,21 +17,21 @@ const call = async (meta, over = {}, secret = SECRET) => { sent = []; log = new 
   tx = { id: ID, kind: 'FIAT_EXTERNAL', status: 'CONFIRMED', amount: 100, sender_id: 'a', reference: 'OMT06196005', confirmed_at: '2026-12-30T12:31:00Z', meta: { flow: 'ADMIN_DIRECT', channel: 'NUMBER', country: 'OM', phone: '96892888435', confirmedAt: '2026-12-30T12:31:00Z', ...meta }, ...over };
   const r = await handler(new Request('https://essai/credit-topup', { method: 'POST', headers: { 'x-webhook-secret': secret }, body: JSON.stringify({ tx_id: ID, kind: 'transfer' }) })); return { http: r.status, ...(await r.json()) }; };
 
-await ok('sans référence de la banque : aucun SMS, à personne, et l’opération le dit', async () => {
-  for (const tid of [undefined, null, '', '   ', '1234', '0000000', '111222', 'abcdefgh']) { const r = await call({ tid }); assert.equal(r.skip, 'no_bank_reference', String(tid)); assert.equal(sent.length, 0, String(tid)); assert.equal(log.size, 0);
-    assert.deepEqual([patches.length, patches[0].status, patches[0].detail], [1, 'NOT_SENT', 'no_bank_reference']); }
-});
-await ok('avec elle : le destinataire est prévenu du délai de la banque, l’administrateur reçoit sa copie', async () => {
-  const r = await call({ tid: '872499275195989578' }); assert.equal(r.ok, true); assert.equal(sent.length, 2);
-  const dest = sent.find(s => s.to === '96892888435'), copie = sent.find(s => s.to === '96872636044');
-  assert.equal(dest.text, 'نود إعلامكم: 100 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك');
-  assert.equal(copie.text, 'تم تحويل 100 ر.ع إلى 92888435. المرجع OMT06196005');
-  for (const s of sent) assert.ok(s.text.length <= 70, s.text.length + ' : ' + s.text);
+const ONE = 'تم تحويل 100 ر.ع إلى 92888435 (TID: OMT06196005)', TWO = 'قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم';
+const got = () => sent.filter(s => s.to === '96892888435').map(s => s.text);
+await ok('rien à saisir : deux messages au destinataire, dans l’ordre, et la copie de l’administrateur avec la référence', async () => {
+  for (const tid of [undefined, null, '', 'FT26364AB7781']) { const r = await call({ tid }); assert.equal(r.ok, true, String(tid)); assert.equal(sent.length, 3); assert.deepEqual(got(), [tid ? ONE.replace('OMT06196005', tid) : ONE, TWO]); }
+  assert.ok(sent.find(s => s.to === '96872636044').text.includes('OMT06196005'));
+  for (const s of sent) assert.ok(s.text.length <= 70, s.text);
   assert.ok(sent.every(s => s.url.startsWith('https://essai.api.infobip.com/')));
+  sent = []; await handler(new Request('https://essai/credit-topup', { method: 'POST', headers: { 'x-webhook-secret': SECRET }, body: JSON.stringify({ tx_id: ID, kind: 'transfer' }) })); assert.equal(sent.length, 0, 'jamais deux fois');
 });
-await ok('administrateur sans numéro : le destinataire reçoit le texte sans expéditeur', async () => {
-  phone = null; await call({ tid: 'FT26364AB7781' }); phone = '72636044';
-  assert.deepEqual(sent.map(s => s.text), ['نود إعلامكم: 100 ر.ع إلى 92888435، قد يتأخر البنك']);
+await ok('administrateur sans numéro : le destinataire reçoit les mêmes deux messages', async () => {
+  phone = null; await call({}); phone = '72636044';
+  assert.deepEqual(sent.map(s => s.text), [ONE, TWO]);
+});
+await ok('référence de la banque trop longue pour un seul SMS : celle de l’application est écrite', async () => {
+  await call({ tid: '12345678901234567890123456789012' }); assert.deepEqual(got(), [ONE, TWO]);
 });
 await ok('non confirmé, vers une banque, numéro étranger ou mauvais secret : aucun SMS', async () => {
   const tid = '872499275195989578';

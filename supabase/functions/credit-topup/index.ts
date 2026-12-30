@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { buildBillSmsText, buildRecipientSmsText, buildSmsText, buildTransferNoticeText, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, muscatDate, normalizeOmPhone, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
+import { bankReference, buildBillSmsText, buildRecipientSmsText, buildSmsText, TRANSFER_DELAY_TEXT, buildTransferSmsText, formatAmount, infobipResult, infobipUrl, mapDbError, muscatDate, normalizeOmPhone, normalizeOperator, parseProvider, senderName, type Outcome } from "./lib.ts";
 
 // ============================================================
 // credit-topup (15.1.0 — SMS aussi au numéro crédité ; 20.1.1.43 — accusés de livraison Infobip + copie à l'expéditeur des transferts par numéro)
@@ -89,8 +89,8 @@ async function smsForConfirmed(req: Request): Promise<Response> {
 }
 
 /** A2. the administrator's transfer by number, or a bill he paid: SMS with amount, date, reference.
- *  A transfer: one SMS to the receiving number (with the sender's number) AND a copy to the administrator's own number (20.1.1.43), only when the
- *  administrator wrote the bank's reference of the payment (20.1.1.100): without it there is no payment to announce, nobody gets an SMS. A BILL (« bill paid », not a transfer): the same text plus the explanation of the delivery time,
+ *  A transfer: two SMS to the receiving number (the normal message with its identifier, then a short word on the delay, 20.1.1.107) AND a copy to the administrator's own number.
+ *  A BILL (« bill paid », not a transfer): the same text plus the explanation of the delivery time,
  *  to the number of the bill when there is one AND to the administrator's own number (his main number in his profile); a bill by account reference goes to the administrator only.
  *  The recorded status is what the provider said (accepted / delivered / failed / processing); never « sent » without its acknowledgement. */
 async function sendOnce(key: string, to: string, text: string, template: string): Promise<{ status: string; id: string | null; detail: Record<string, unknown> } | null> {
@@ -119,14 +119,12 @@ async function smsForTransfer(txId: string): Promise<Response> {
   let main: { status: string; id: string | null; detail: Record<string, unknown> } | null = null, adminCopy: typeof main = null, target = to ?? adminPhone ?? "";
   if (!isBill) {
     if (!to) return json({ ok: false, skip: "invalid_recipient" }, 200);
-    const notice = buildTransferNoticeText({ amount: tx.amount, recipient: to, sender: adminPhone, bankRef: m.tid });
-    if (!notice) {
-      await sb.rpc("_transfer_sms_done", { p_tx: txId, p_patch: { status: "NOT_SENT", at: new Date().toISOString(), detail: "no_bank_reference" } });
-      return json({ ok: false, skip: "no_bank_reference" }, 200);
-    }
+    const known = bankReference(m.tid);                                  // la référence de la banque si elle est déjà connue et tient dans un SMS, sinon celle de l'application
+    const notice = buildSmsText(tx.amount, to, known && known.length <= 24 ? known : reference);
     // « SMS pour les deux » (demande du propriétaire) : le destinataire (avec le numéro de l'expéditeur) ET l'expéditeur lui-même, sur son numéro principal (sa copie : numéro, date, référence)
     const [toMain, toAdmin] = await Promise.all([
-      sendOnce(`transfer:${txId}`, to, notice, "transfer_sent"),
+      // deux messages au destinataire, dans l'ordre : l'annonce, puis l'explication du délai (rien de plus si l'annonce a échoué ou était déjà partie)
+      sendOnce(`transfer:${txId}`, to, notice, "transfer_sent").then(async r => { if (r && r.status !== "failed") await sendOnce(`transfer-delay:${txId}`, to, TRANSFER_DELAY_TEXT, "transfer_delay"); return r; }),
       adminPhone && adminPhone !== to ? sendOnce(`transfer-admin:${txId}`, adminPhone, buildTransferSmsText({ amount: tx.amount, recipient: to, reference }), "transfer_sent_admin") : Promise.resolve(null),
     ]);
     main = toMain; adminCopy = toAdmin;

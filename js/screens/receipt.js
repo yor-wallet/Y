@@ -421,7 +421,7 @@ async function rcMount(info){
   if (pdf && !pdf.why) ReceiptPdf.link(pdf.ref).then(l => { if (l && alive()) view.setLink(l); });
   /* 20.1.1.106 — sous le reçu d'un transfert de l'administrateur sans référence de la banque : le champ pour la donner (le SMS part, le PDF et la vérification s'ouvrent) */
   const rf = el.querySelector('#rcx-ref'), rid = r.transactionId || r.id;
-  if (rf){ rf.innerHTML = r.flow === 'ADMIN_DIRECT' && Runtime.ctx && Runtime.ctx.role === 'admin' && ((pdf && pdf.why === 'ref') || BankRef.tidOf(rid)) ? BankRef.html({ id: rid, sms: BankRef.smsTo(r.phone || (r.beneficiary && r.beneficiary.phone)), at: 'rc' }) : ''; BankRef.watch(rid); }
+  if (rf){ rf.innerHTML = r.flow === 'ADMIN_DIRECT' && Runtime.ctx && Runtime.ctx.role === 'admin' && ((pdf && pdf.why === 'ref') || BankRef.tidOf(rid)) ? BankRef.html({ id: rid, sms: false, at: 'rc' }) : ''; BankRef.watch(rid); }
   try { const h = '#/receipt/' + encodeURIComponent(op.ref); if (op.ref && location.hash !== h) history.replaceState(history.state, '', h); } catch(e){}   /* the address of the page is the link of the receipt (a reload reopens it: dyt-maquette.js §7) */
   try { wireReceiptNotice(r); } catch(e){}
   /* still « En cours »: look again every 10 s while the screen is open ; the new status replays the badge */

@@ -238,9 +238,9 @@
       if (!FX.admin) throw { message: 'forbidden', code: '42501' };
       if (window.__smsRows) return window.__smsRows;
       var at = new Date().toISOString();
-      /* 20.1.1.106 : un transfert par numéro n'a de SMS qu'avec la référence de la banque (credit-topup) */
+      /* 20.1.1.107 : un transfert par numéro a toujours ses SMS (référence créée par l'application) */
       var at0 = String(a.p_tx || '').indexOf('tx-at') === 0 ? txs.filter(function(x){ return x.id === a.p_tx; })[0] : null;
-      if (at0) return at0.meta.tid && at0.meta.channel === 'NUMBER' ? [{ role: 'admin', template: 'transfer_sent_admin', to: '9687****044', status: 'accepted', at: at }, { role: 'line', template: 'transfer_sent', to: '9689****435', status: 'delivered', at: at, done_at: at }] : [];
+      if (at0) return at0.meta.channel === 'NUMBER' ? [{ role: 'admin', template: 'transfer_sent_admin', to: '9687****044', status: 'accepted', at: at }, { role: 'line', template: 'transfer_sent', to: '9689****435', status: 'delivered', at: at, done_at: at }] : [];
       return String(a.p_tx || '').indexOf('tx-tp') === 0 ? [{ role: 'admin', template: 'topup_confirmed', to: '+968****044', status: 'accepted', at: at }, { role: 'line', template: 'topup_received', to: '9689****435', status: 'accepted', at: at }] : [];
     },
     admin_bill_list: function(){

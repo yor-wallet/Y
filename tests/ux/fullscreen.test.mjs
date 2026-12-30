@@ -39,12 +39,12 @@ async function pay(lang, width, height) {
   try {
     await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34, left: 0, right: 0 } });
     await page.evaluate(() => { const n = 'RIYA' + '#'.repeat(32) + 'ARDI'; ContactsEngine.add({ number: '96879340117', name: n, fullName: n, country: 'OM' }); const s = AdminTransfer.state; s.f = { country: 'OM', svc: 'om-number', phone: '79340117', name: n }; s.step = 'amt'; R.go('admin-transfer', { force: true }); }); await wait(900);
-    const box = () => page.evaluate(() => { const q = x => { const r = document.querySelector(x).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return { amt: q('#at-amt'), go: q('#at-go'), ref: q('.at-bref-in'), name: q('#admin-transfer .at-hname'), nav: q('#bottom-nav .nav-dock') }; });
+    const box = () => page.evaluate(() => { const q = x => { const r = document.querySelector(x).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return { amt: q('#at-amt'), go: q('#at-go'), name: q('#admin-transfer .at-hname'), nav: q('#bottom-nav .nav-dock') }; });
     const free = await box(); assert.ok(free.go[1] <= free.nav[0] - 8 && free.nav[0] - free.go[1] < 90, 'barre à glisser juste au-dessus des onglets ' + JSON.stringify(free));
     const ink = await page.evaluate(() => { const e = document.querySelector('#at-go .sc-txt'), c = getComputedStyle(e); return e.getBoundingClientRect().height / parseFloat(c.fontSize); }); assert.ok(ink >= 1.7, 'texte de la barre à glisser coupé en bas : ' + ink.toFixed(2));
     await page.evaluate(() => document.body.classList.add('kb-open')); await wait(300);
-    const kb = await box(); assert.ok(kb.amt[0] > 62 && kb.go[1] <= height - 336 - 4 && kb.ref[1] > kb.ref[0] && kb.ref[1] <= kb.go[0] && kb.name[1] > kb.name[0], 'clavier ouvert ' + JSON.stringify(kb));
-    await page.evaluate(() => document.body.classList.remove('kb-open')); await wait(300); await page.fill('#at-amt', '25.5'); await page.fill('#at-tid', '872499275195989578');
+    const kb = await box(); assert.ok(kb.amt[0] > 62 && kb.go[1] <= height - 336 - 4 && kb.name[1] > kb.name[0], 'clavier ouvert ' + JSON.stringify(kb));
+    await page.evaluate(() => document.body.classList.remove('kb-open')); await wait(300); await page.fill('#at-amt', '25.5');
     const t = await page.locator('#at-go .sc-thumb').boundingBox(), g = await page.locator('#at-go').boundingBox();
     await page.mouse.move(t.x + t.width / 2, t.y + t.height / 2); await page.mouse.down(); await page.mouse.move(lang === 'ar' ? g.x + 8 : g.x + g.width - 8, t.y + t.height / 2, { steps: 10 }); await page.mouse.up();
     await page.waitForSelector('#admin-transfer-done.active .at-om-rows', { timeout: 9000 }); await wait(1500);

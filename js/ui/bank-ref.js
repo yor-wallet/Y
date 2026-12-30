@@ -38,8 +38,9 @@ const BankRef = (() => {
   /* o : { id, tid: référence déjà connue, sms: un SMS attend cette référence, at: écran (les écrans restent dans la page : un identifiant par écran) } */
   function html(o) {
     if (!o || !o.id) return '';
-    const x = st[o.id] || (ok(clean(o.tid)) ? (st[o.id] = { tid: clean(o.tid), sms: !!o.sms }) : null);
-    if (x) return x.sms ? '<section class="br br-st" data-br-st="' + E(o.id) + '" role="status">' + rows(o.id) + '</section>' : '';
+    let x = st[o.id] || (ok(clean(o.tid)) ? (st[o.id] = { tid: clean(o.tid), sms: !!o.sms }) : null);
+    if (o.at === 'done'){ if (!o.sms) return ''; x = x || (st[o.id] = { tid: '', sms: true }); }   /* 20.1.1.107 : sur l'écran final le SMS est déjà demandé, rien à saisir */
+    if (x && (x.tid || o.at === 'done')) return x.sms ? '<section class="br br-st" data-br-st="' + E(o.id) + '" role="status">' + rows(o.id) + '</section>' : '';
     const i = 'br-i-' + o.at;
     return '<section class="br" data-br="' + E(o.id) + '"><div class="br-in">' + HASH + '<span class="br-f"><label for="' + i + '">' + E(t('at.bref')) + '</label><input id="' + i + '" class="ltr" dir="ltr" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="' + E(t('br.ph')) + '"></span>' +
       '<button type="button" class="br-go">' + E(t(o.sms ? 'br.go' : 'br.go0')) + '</button></div><p class="wd-err br-e" role="alert"></p></section>';

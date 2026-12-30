@@ -1,3 +1,11 @@
+# 20.1.1.107 — SMS du transfert : rien à saisir, message normal avec l'identifiant puis explication du délai (30/12/2026)
+
+- Demande du propriétaire : « le premier message doit être normal, comme les autres avec le ID… le deuxième qui prévient, lui, est OK ».
+- SMS 1 : « تم تحويل 100 ر.ع إلى 9xxxxxxx (TID: OMT########) » (rien sur un retard). SMS 2 : « قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم ». Ils partent dès que le transfert par numéro est enregistré. La copie de l'administrateur garde la référence.
+- Le champ « Référence de la banque » de la page du montant et de l'écran final est retiré. Sous le reçu, elle reste possible (PDF et vérification en ligne).
+- À savoir : le SMS dit que le transfert est fait ; l'application ne déplace pas l'argent, ne l'enregistrer qu'après le paiement.
+- Fonction Edge `credit-topup` (`lib.ts`, `index.ts`).
+
 # 20.1.1.106 — SMS plus courts, référence de la banque après le transfert, reçu animé vérifiable en ligne (30/12/2026)
 
 - Demandes du propriétaire : « correction des SMS et réduire pour qu'il puisse repartir », « reçu ultra HD, animé en temps réel », « vérification de la transaction en ligne ».

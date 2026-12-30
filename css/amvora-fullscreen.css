@@ -19,9 +19,6 @@
 /* 20.1.1.102 — avec la référence de la banque : la page se resserre, la barre à glisser reste au-dessus des onglets ;
    sur un petit écran la page défile et l'en-tête garde sa hauteur (il passait sur la carte) */
 @P #admin-transfer:has(.at-om-amtp) > .topbar{flex-shrink:0}
-@P #admin-transfer .at-om-amtp:has(.at-bref) .at-rcp.at-rcp{margin-bottom:0!important}
-@P #admin-transfer .at-om-amtp:has(.at-bref) .sc{margin-top:0!important}
-@P #admin-transfer .at-om-amtp:has(.at-bref) .at-om-amt{padding-block:4px!important}
 
 /* transfert envoyé : les boutons en bas, le détail en haut */
 @P #admin-transfer-done .at-om{min-height:100%!important;box-sizing:border-box}
@@ -37,14 +34,11 @@
   @P #home .ah-qk button{width:66px;height:48px}
   @P #admin-transfer .at-rcp-t{padding:18px 0}
   @P #admin-transfer .at-rcp-r{padding:14px 0}
-  @P #admin-transfer .at-om-amtp:has(.at-bref) .at-rcp-t{padding:12px 0}
-  @P #admin-transfer .at-om-amtp:has(.at-bref) .at-rcp-r{padding:10px 0}
   @P #admin-transfer .at-rcp .at-om-av{width:58px;height:58px;border-radius:20px;font-size:19px}
   @P #admin-transfer .at-om-amtp .at-rcp .at-hnum{font-size:22px!important}
   @P #admin-transfer .at-om-amtp #at-amt{font-size:62px!important}
   @P #admin-transfer .at-om-amtp .at-big .rv-cur[data-cur="OMR"]{font-size:38px!important}
   @P #admin-transfer .at-om-amtp .at-om-amt{gap:20px!important}
-  @P #admin-transfer .at-om-amtp:has(.at-bref) .at-om-amt{gap:14px!important}
   @P #admin-transfer .at-om-amtp .at-chips{width:100%;gap:8px!important;flex-wrap:nowrap!important}
   @P #admin-transfer .at-om-amtp .at-chips .chip{flex:1 1 0;min-width:0!important;min-height:48px!important;font-size:16px!important}
   @P #admin-transfer .at-om-amtp .sc{height:64px!important}
@@ -76,8 +70,6 @@
   @P body.kb-open #admin-transfer .at-om-amtp .at-rcp .at-om-av{width:44px;height:44px;border-radius:15px;font-size:16px}
   @P body.kb-open #admin-transfer .at-om-amtp #at-amt{font-size:46px!important}
   @P body.kb-open #admin-transfer .at-om-amtp .at-chips .chip{min-height:44px!important}
-  @P body.kb-open #admin-transfer .at-om-amtp .at-bref-in{padding-block:5px}
-  @P body.kb-open #admin-transfer .at-om-amtp:has(.at-bref) .at-om-wal{display:none!important}
   @P body.kb-open #admin-transfer .at-om-amtp .sc{height:58px!important;margin-top:4px!important}
   @P body.kb-open #admin-transfer .at-om-amtp .sc .sc-thumb{width:50px!important;height:50px!important}
 }

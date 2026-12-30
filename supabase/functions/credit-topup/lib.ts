@@ -79,16 +79,9 @@ export function bankReference(v: unknown): string | null {
   return /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/[0-9]/g) ?? []).length >= 4 && new Set(s).size >= 3 ? s : null;
 }
 
-/** SMS to the person who receives a transfer by number (owner's wording, 30/12/2026, then « shorter »): « we would like to inform you » (نود إعلامكم), the
- *  amount, the sender's AND the recipient's numbers (8 digits: both are Omani) and the bank's delay. It announces money on its way, so it exists only with
- *  the reference the bank gave for the payment: null = no SMS at all. Never make a reference up. */
-export function buildTransferNoticeText(a: { amount: unknown; recipient: string; sender: string | null; bankRef: unknown }): string | null {
-  if (!bankReference(a.bankRef)) return null;
-  const om = /^968[79][0-9]{7}$/;
-  if (!om.test(a.recipient)) throw new Error("invalid_phone");
-  const from = a.sender && om.test(a.sender) ? ` من ${a.sender.slice(3)}` : "";
-  return `نود إعلامكم: ${shortAmount(a.amount)} ${RIAL}${from} إلى ${a.recipient.slice(3)}، قد يتأخر البنك`;
-}
+/** A transfer by number (owner's choice, 30/12/2026): the person first gets the normal message with its identifier (buildSmsText), which says nothing of a problem,
+ *  then this second one: a short explanation of the delay (no amount of days: none was given by the bank). */
+export const TRANSFER_DELAY_TEXT = "قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم";
 
 /** The administrator's own copy of a transfer by number: amount, number, reference (the date is the message's own). */
 export function buildTransferSmsText(a: { amount: unknown; recipient: string; reference: string }): string {
