@@ -1,3 +1,10 @@
+# 20.1.1.109 — lecteur de QR sur le site (30/12/2026)
+
+- Demande du propriétaire : « active le scanner QR code » (site d'abord, application Android ensuite).
+- Bouton à l'accueil (compte et administrateur) et à côté de l'adresse d'un retrait crypto.
+- Un reçu d'Amvora s'ouvre ; une adresse remplit le champ ; tout autre contenu est affiché avec « Copier ». Aucun autre site n'est ouvert, rien n'est envoyé, l'image ne quitte pas le téléphone.
+- iPhone : bibliothèque jsQR 1.4.0 (Apache 2.0), chargée seulement au premier scan.
+
 # 20.1.1.108 — reçu PDF sans référence de banque pour les transferts de l'administrateur (30/12/2026)
 
 - Demande du propriétaire : « ce que l'admin fait est confirmé, ne change aucune règle » ; « mets en ligne le PDF pour les reçus ».
