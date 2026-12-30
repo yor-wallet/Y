@@ -1,3 +1,10 @@
+# 20.1.1.108 — reçu PDF sans référence de banque pour les transferts de l'administrateur (30/12/2026)
+
+- Demande du propriétaire : « ce que l'admin fait est confirmé, ne change aucune règle » ; « mets en ligne le PDF pour les reçus ».
+- Un transfert de l'administrateur confirmé (numéro ou compte bancaire) a son PDF et sa vérification en ligne sans rien saisir. La référence de la banque n'est écrite que si elle est connue ; aucune n'est inventée.
+- Inchangé : jamais de PDF pour un solde saisi à la main, une opération non confirmée, un retrait sans référence de paiement.
+- Base : `20261231_receipt_admin.sql` (`_receipt_type`), sauvegarde `function_backups` « 20.1.1.108-before », retour arrière fourni.
+
 # 20.1.1.107 — SMS du transfert : rien à saisir, message normal avec l'identifiant puis explication du délai (30/12/2026)
 
 - Demande du propriétaire : « le premier message doit être normal, comme les autres avec le ID… le deuxième qui prévient, lui, est OK ».

@@ -33,7 +33,7 @@ function pdfData(t){
   if (m.flow === 'SERVICE' && s === 'GIFT_CARD'){ proof(m.extRef, 'provider'); return as('gift', { operator: String(m.serviceName || ''), card: String(m.detail || m.accountRef || '') }); }
   if (m.flow === 'SERVICE' && s !== 'MOBILE_MONEY'){ proof(m.extRef, 'provider'); return as('bill', { operator: String(m.serviceName || m.operator || ''), number: phone || String(m.accountRef || '') }); }
   if (m.flow === 'ADMIN_BILL' || m.billReference){ proof(m.billReference || m.extRef, m.billReference ? 'bill' : 'provider'); return as('bill', { operator: OPERATOR[String(m.operator || '').toUpperCase()] || String(m.operator || ''), number: phone || String(m.accountRef || '') }); }
-  if (m.flow === 'ADMIN_DIRECT'){ if (!proof(bankRef(m.tid), 'bank')) return { why: 'ref' }; if (me.phone) d.sender = phoneOf(me.phone); return as('transfer', { name: maskName(m.recipientName || ''), number: phone || String(m.accountMask || ''), service: String(m.bankName || '') }); }
+  if (m.flow === 'ADMIN_DIRECT'){ proof(bankRef(m.tid), 'bank'); if (me.phone) d.sender = phoneOf(me.phone); return as('transfer', { name: maskName(m.recipientName || ''), number: phone || String(m.accountMask || ''), service: String(m.bankName || '') }); }
   return proof(m.extRef || m.paidRef, 'provider') ? as('transfer', { name: maskName(m.recipientName || m.receiverName || ''), number: phone, service: String(m.serviceName || m.bankName || '') }) : null;
 }
 /* sous le détail d'une opération : enregistrer ou partager le PDF */

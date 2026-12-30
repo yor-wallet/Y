@@ -1,4 +1,4 @@
-/* 20.1.1.107 — rien à saisir pour les SMS d'un transfert ; la référence de la banque reste possible sous le reçu (elle ouvre le PDF), jamais fabriquée, jamais le numéro d'Amvora à sa place. Faux Supabase, vrai navigateur. */
+/* 20.1.1.108 — rien à saisir : ni pour les SMS, ni pour le reçu PDF d'un transfert de l'administrateur (ce qu'il enregistre est confirmé). Faux Supabase, vrai navigateur. */
 import assert from 'node:assert/strict';
 import { serve, launch, openApp } from './harness.mjs';
 const { srv, url } = await serve(), browser = await launch(), wait = ms => new Promise(r => setTimeout(r, ms)); let failed = 0;
@@ -16,17 +16,11 @@ await Promise.all([
     await send(page); assert.equal(await page.evaluate(() => window.__transferCalls[0].p_tid), null);
     assert.equal(await page.locator(D + '.br-in').count(), 0, 'aucun champ'); await page.waitForSelector(D + '.br-st .delivered', { timeout: 8000 });
     const t = await page.innerText('#admin-transfer-done'); assert.match(t, /SMS au destinataire\s+Remis\s+\d\d:\d\d/); assert.match(t, /SMS à vous\s+Accepté par le réseau/); assert.equal((await refs(page)).length, 0);
+    await page.click(D + '[data-at="receipt"]'); await page.waitForSelector('#receipt.active #rcx'); await wait(700); assert.equal(await page.evaluate(() => !!ReceiptView.pdfOf('tx-at1')), true, 'PDF sans rien saisir'); assert.equal(await page.locator('#receipt .br-in').count(), 0, 'aucun champ sous le reçu');
   }),
-  T('le reçu : champ sous le reçu de l\'administrateur, puis PDF permis ; rien pour les autres opérations', {}, async page => {
-    await send(page); await page.click(D + '[data-at="receipt"]'); await page.waitForSelector('#receipt.active #br-i-rc', { timeout: 8000 });
-    const pdf = () => page.evaluate(() => !!ReceiptView.pdfOf('tx-at1')); assert.equal(await pdf(), false, 'pas de PDF sans référence');
-    await page.fill('#br-i-rc', REF); await wait(900); await page.click('#receipt .br-go'); await page.waitForSelector('#receipt .br-st .delivered', { timeout: 8000 }); assert.equal(await pdf(), true, 'PDF permis'); assert.equal(await page.locator('#receipt .br-in').count(), 0);
-    assert.deepEqual(await page.evaluate(async () => { const out = []; for (const x of Runtime.transactions.filter(q => q.id !== 'tx-at1').slice(0, 6)) { R.go('home', { force: true }); await new Promise(f => setTimeout(f, 250)); openTxReceipt(x.id); for (let k = 0; k < 30 && !((document.querySelector('#rcx') || {}).shadowRoot || {}).childElementCount; k++) await new Promise(f => setTimeout(f, 100)); await new Promise(f => setTimeout(f, 250)); if (R.current() !== 'receipt') out.push('pas de reçu ' + x.id); if ((document.querySelector('#rcx-ref') || {}).innerHTML) out.push(x.id + ' ' + x.kind + ' ' + x.flow + ' ' + R.current() + ' ' + document.querySelector('#rcx-ref').innerText); } return out; }), [], 'aucun champ ailleurs');
-  }),
-  T('réponse perdue : la même référence est reprise, le serveur ne l\'enregistre qu\'une fois', { fx: { refLost: true } }, async page => {
-    await send(page); await page.click(D + '[data-at="receipt"]'); await page.waitForSelector('#receipt.active #br-i-rc', { timeout: 8000 });
-    await page.fill('#br-i-rc', REF); await wait(900); await page.click('#receipt .br-go'); await page.waitForFunction(() => /Réessayez/.test(document.querySelector('#receipt .br-e').textContent), null, { timeout: 5000 });
-    await page.click('#receipt .br-go'); await page.waitForSelector('#receipt .br-st', { timeout: 5000 }); assert.deepEqual((await refs(page)).map(x => x.p_tid), [REF, REF]);
+  T('virement bancaire : PDF permis aussi, aucun champ et aucun SMS', {}, async page => {
+    await send(page, { bank: true }); await page.click(D + '[data-at="receipt"]'); await page.waitForSelector('#receipt.active #rcx'); await wait(700);
+    assert.equal(await page.evaluate(() => !!ReceiptView.pdfOf('tx-at1')), true, 'PDF permis'); assert.equal(await page.locator('#receipt .br-in').count(), 0, 'aucun champ'); assert.equal((await refs(page)).length, 0);
   }),
   ...[['ar', 402, 874, 'light'], ['ar', 440, 956, 'dark'], ['fr', 440, 956, 'light'], ['en', 402, 874, 'dark']].map(([lang, width, height, theme]) => T('tient en entier, ' + lang + ' ' + width + ' × ' + height, { lang, width, height, theme }, async (page, ctx) => {
     await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34, left: 0, right: 0 } }); await send(page);

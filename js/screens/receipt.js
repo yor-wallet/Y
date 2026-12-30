@@ -323,7 +323,7 @@ function rcPdfData(op, r){
   else if (op.type === 'send'){ if (!(kind === 'CRYPTO_TRANSFER' || (kind === 'VAULT_IN' && r.flow === 'USB_KEY'))) return null; }
   else if (op.type === 'transfer'){
     if (kind !== 'FIAT_EXTERNAL') return null;
-    if (r.flow === 'ADMIN_DIRECT'){ if (!proof(rcBankRef(r.tid), 'bank')) return { why: 'ref' }; const me = receiptSenderPhone(); if (me) d.sender = formatPhoneIntl(me); }
+    if (r.flow === 'ADMIN_DIRECT'){ proof(rcBankRef(r.tid), 'bank'); const me = receiptSenderPhone(); if (me) d.sender = formatPhoneIntl(me); }
     else if (!proof(r.extRef || r.paidRef, 'provider')) return null;
   } else if (op.type === 'withdraw_bank'){ if (!d.bank && r.bank) d.bank = String(r.bank); if (!proof(r.paid_ref || r.bank_ref, 'bank')) return null; }
   else if (op.type === 'withdraw_crypto'){ if (!d.hash && r.tx_hash) d.hash = String(r.tx_hash); if (!d.hash) return null; }

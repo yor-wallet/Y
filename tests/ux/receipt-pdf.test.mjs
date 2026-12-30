@@ -146,9 +146,9 @@ async function application(){
     let dl = 0; const on = () => { dl++; }; page.on('download', on); await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: () => Promise.reject(new DOMException('x', 'AbortError')), configurable: true }); });
     await page.locator('#rcx .rc-actions .rc-btn:not(.primary)').click(); await wait(700); page.off('download', on); assert.equal(dl, 0);
   });
-  await ok('transfert SANS référence (ou avec un numéro bidon) : pas de PDF, l’image d’avant, et la raison est dite', async () => {
-    for (const [id, tid] of [['tx-p1002', undefined], ['tx-p1003', '11111111'], ['tx-p1004', '1234']]) { await open(TR(id, tid)); const f = await save(); assert.equal(f.name, 'recu-OMT0000' + id.slice(-4) + '.png'); }
-let seen = ''; for (let i = 0; i < 24 && !/référence de la banque/.test(seen); i++) { await wait(250); seen = await toastTxt(); } assert.equal(seen, 'Le PDF demande la référence de la banque');
+  await ok('transfert sans référence de banque (ou avec un numéro bidon) : le PDF sort (20.1.1.108), sans jamais écrire une référence de banque inventée', async () => {
+    for (const [id, tid] of [['tx-p1002', undefined], ['tx-p1003', '11111111'], ['tx-p1004', '1234']]) { await open(TR(id, tid)); const f = await save(); assert.equal(f.name, 'Amvora-OMT0000' + id.slice(-4) + '.pdf');
+      const x = read(f.buf).text; assert.ok(x.includes('OMT0000' + id.slice(-4)) && !x.includes('Référence de la banque') && !(tid && x.includes(tid)), id); }
   });
   await ok('jamais de PDF pour un solde saisi à la main, une opération en cours ou refusée, un ancien transfert sans preuve', async () => {
     const got = await page.evaluate(NOW => { const b = { status: 'SUCCESS', direction: 'IN', currency: 'OMR', amount: 300, total: 300, fee: 0, createdAt: NOW, reference: 'OMA-1', id: 'q' }, no = x => { const r = Object.assign({}, b, x), d = rcPdfData(rcOperation(r, r), r); return d && !d.why ? r.kind + '/' + r.status : ''; };
@@ -203,13 +203,14 @@ async function secours(){
 
 /* le site : les mêmes lignes du serveur, la même décision et le même texte que l'application */
 const ROW = (n, kind, direction, asset, amount, meta, more) => Object.assign({ id: 'aaaaaaaa-0000-4000-8000-0000000000' + String(n).padStart(2, '0'), reference: 'OMT000020' + String(n).padStart(2, '0'), kind, direction, asset, amount, fee: 0, vat: 0, total: amount, status: 'CONFIRMED', network: null, note: null, counterparty_name: null, counterparty_yor_id: null, created_at: new Date(NOW - n * 90e3).toISOString(), meta: meta || {} }, more || {});
-const ROWS = [ROW(1, 'FIAT_EXTERNAL', 'OUT', 'OMR', 100, { flow: 'ADMIN_DIRECT', tid: '199275195989578', recipientName: 'ESS###EXEMPLE', phone: '96890000002', bankName: 'Bank Muscat' }), ROW(2, 'FIAT_EXTERNAL', 'OUT', 'OMR', 100, { flow: 'ADMIN_DIRECT', recipientName: 'ESS###EXEMPLE', phone: '96890000002', bankName: 'Bank Muscat' }),
+const ROWS = [ROW(1, 'FIAT_EXTERNAL', 'OUT', 'OMR', 100, { flow: 'ADMIN_DIRECT', tid: '199275195989578', recipientName: 'ESS###EXEMPLE', phone: '96890000002', bankName: 'Bank Muscat' }), ROW(2, 'FIAT_EXTERNAL', 'OUT', 'OMR', 100, { flow: 'ADMIN_DIRECT', channel: 'NUMBER', recipientName: 'ESS###EXEMPLE', phone: '96890000002', bankName: 'Bank Muscat' }),
   ROW(3, 'CRYPTO_TRANSFER', 'OUT', 'USDT', 10, { confirm: 'AUTO' }, { network: 'Amvora', counterparty_yor_id: 'YOR-ZZ1122', counterparty_name: 'Salim Al Harthy' }), ROW(4, 'CRYPTO_SEND', 'OUT', 'USDT', 30, { flow: 'CRYPTO_WITHDRAWAL', address: 'TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE', networkFee: 1, tx_hash: '5a1e9c7b3f0d2e8a4c6b1f9e7d3a5c2b8e0f4a6d1c3b5e7f9a2d4c6e8b0a1f3e' }, { network: 'tron', fee: 1 }),
   ROW(5, 'BANK_WITHDRAWAL', 'OUT', 'OMR', 200, { withdrawal: 'wd-1', bank: 'Bank Muscat', bank_ref: 'BM998120' }), ROW(6, 'CREDIT_TOPUP', 'OUT', 'OMR', 5, { topup: { operatorName: 'Omantel', phone: '96890000002', tid: '840322602199231001' } }), ROW(7, 'FIAT_EXTERNAL', 'OUT', 'OMR', 21.735, { flow: 'ADMIN_BILL', billReference: 'OMB00000012', operator: 'AWASR', accountRef: '400000030384' }),
   ROW(8, 'ADMIN_DEPOSIT', 'IN', 'OMR', 300), ROW(9, 'SIGNUP_BONUS', 'IN', 'OMR', 1), ROW(10, 'CRYPTO_TRANSFER', 'IN', 'USDT', 40, {}, { network: 'Amvora', counterparty_yor_id: 'YOR-ZZ1122', counterparty_name: 'Salim Al Harthy' }), ROW(11, 'CRYPTO_TRANSFER', 'OUT', 'USDT', 11, {}, { status: 'PENDING' }),
-  ROW(12, 'CRYPTO_SWAP', 'OUT', 'USDT', 100, { from_asset: 'USDT', from_amount: 100, to_asset: 'BTC', to_amount: 0.00103, price: 0.0000103, swap: { from_asset: 'USDT', from_amount: 100, to_asset: 'BTC', to_amount: 0.00103, price: 0.0000103 } }), ROW(13, 'FIAT_EXTERNAL', 'OUT', 'OMR', 15, { flow: 'SERVICE', serviceKind: 'MOBILE_MONEY', serviceName: 'Wave', phone: '96890000002' }), ROW(14, 'ADMIN_DEPOSIT', 'IN', 'ETH', 0.02)];
+  ROW(12, 'CRYPTO_SWAP', 'OUT', 'USDT', 100, { from_asset: 'USDT', from_amount: 100, to_asset: 'BTC', to_amount: 0.00103, price: 0.0000103, swap: { from_asset: 'USDT', from_amount: 100, to_asset: 'BTC', to_amount: 0.00103, price: 0.0000103 } }), ROW(13, 'FIAT_EXTERNAL', 'OUT', 'OMR', 15, { flow: 'SERVICE', serviceKind: 'MOBILE_MONEY', serviceName: 'Wave', phone: '96890000002' }), ROW(14, 'ADMIN_DEPOSIT', 'IN', 'ETH', 0.02),
+  ROW(15, 'FIAT_EXTERNAL', 'OUT', 'OMR', 50, { flow: 'ADMIN_DIRECT', channel: 'BANK', recipientName: 'ESS###EXEMPLE', accountMask: 'OM81 •••• 3456', bankName: 'Bank Muscat' })];
 const WD = [{ id: 'wd-1', reference: 'WD-00000001', amount: 200, holder: 'ESSAI EXEMPLE', bank_code: 'BMUS', bank_name: 'Bank Muscat', account_number: '0123456789014821', iban: 'OM810180000001299123456', status: 'PAID', admin_note: null, paid_ref: 'BM998120', created_at: new Date(NOW - 9 * 3600e3).toISOString(), paid_at: new Date(NOW - 3 * 3600e3).toISOString() }];
-const PDFS = [1, 3, 4, 5, 6, 7, 10, 12];                        /* les opérations qui ont un reçu PDF ; 2 : la référence manque, et c'est dit */
+const PDFS = [1, 2, 3, 4, 5, 6, 7, 10, 12, 15];                 /* les opérations qui ont un reçu PDF ; 2 et 15 : transferts de l'administrateur sans référence de banque (20.1.1.108 : ce qu'il enregistre est confirmé) */
 async function site(){
   const w = await serveSite(), s = await openSite(browser, w.url, '/exchange/my/history/', { signedIn: true, lang: 'fr', w: 390, h: 844, touch: true, fx: { tx: ROWS, wd: WD, txAt: new Date(NOW).toISOString() } }), { page } = s; page.setDefaultTimeout(9000);
   await page.waitForSelector('#hl tbody tr'); const shot = n => process.env.SHOTS ? page.screenshot({ path: process.env.SHOTS + '/' + n + '.png' }) : null;
@@ -219,7 +220,7 @@ async function site(){
     assert.equal(await page.locator('#hl tbody tr').count(), ROWS.length); const t = (await page.locator('#hl tr[data-op="' + ROWS[4].id + '"]').innerText()).replace(/\s+/g, ' '); assert.match(t, /Retrait bancaire/); assert.equal((await page.innerText('#hl')).includes('WD-00000001'), false);
   });
   await ok('site : les boutons du PDF là où l’application en donne un, rien pour un solde saisi à la main ni une opération en cours', async () => {
-    const got = []; for (let n = 1; n <= ROWS.length; n++){ await win(n); if (await page.locator('[role=dialog] [data-rc]').count() === 3) got.push(n); const why = await page.locator('[role=dialog] .rcn').allInnerTexts(); assert.deepEqual(why, n === 2 ? ['Reçu PDF : il manque la référence de la banque.'] : [], 'opération ' + n); await out(); }
+    const got = []; for (let n = 1; n <= ROWS.length; n++){ await win(n); if (await page.locator('[role=dialog] [data-rc]').count() === 3) got.push(n); const why = await page.locator('[role=dialog] .rcn').allInnerTexts(); assert.deepEqual(why, [], 'opération ' + n); await out(); }
     assert.deepEqual(got, PDFS);
   });
   await ok('site : le PDF s’enregistre, avec la référence de la banque, le numéro du destinataire et l’heure de confirmation du serveur', async () => {
@@ -231,7 +232,7 @@ async function site(){
     await page.evaluate(() => { window.__sh = []; Object.defineProperty(navigator, 'canShare', { value: d => !!(d && d.files), configurable: true }); Object.defineProperty(navigator, 'share', { value: async d => { window.__sh.push([d.files[0].name, d.files[0].type, d.files[0].size > 1e5, navigator.userActivation.isActive]); }, configurable: true }); });
     await win(5); await wait(700); await page.locator('[role=dialog] [data-rc=share]').click(); await wait(500); assert.deepEqual(await page.evaluate(() => window.__sh), [['Amvora-OMT00002005.pdf', 'application/pdf', true, true]]); await out();
   });
-  const site = {}; for (const n of [3, 4, 5, 6, 7, 10, 12]){ await win(n); await wait(200); site[n] = (await save()).r.text; await out(); }
+  const site = {}; for (const n of [2, 3, 4, 5, 6, 7, 10, 12, 15]){ await win(n); await wait(200); site[n] = (await save()).r.text; await out(); }
   await ok('site : aucune erreur, aucun appel hors du site (politique de sécurité comprise)', async () => { assert.deepEqual(s.errors, []); });
   await s.close(); w.srv.close(); return site;
 }
@@ -249,7 +250,7 @@ async function pareil(){
 
 const [, , , , fromSite, fromApp] = await Promise.all([ecriture(), application(), secours(), lien(), site(), ONLY && !/site/.test(ONLY) ? {} : pareil()]);
 await ok('l’application et le site décident pareil et écrivent la même chose (type, montant, preuve, numéro)', async () => {
-  assert.deepEqual(Object.entries(fromApp).filter(e => e[1] !== 'ref').map(e => Number(e[0])), PDFS); assert.equal(fromApp[2], 'ref');
+  assert.deepEqual(Object.keys(fromApp).map(Number), PDFS); assert.ok(fromSite[2].includes('OMT00002002') && !fromSite[2].includes('Référence de la banque'), 'numéro : la référence Amvora, aucune référence de banque inventée');
   const facts = t => { const l = t.split('\n'), i = l.findIndex(x => /^Émis/.test(x)); return l.filter((_, k) => k !== i && k !== i + 1); };      /* sans la ligne « émis le », qui suit l'horloge */
   for (const n of Object.keys(fromSite)){ const a = facts(fromApp[n]), b = facts(fromSite[n]), plus = b.filter(l => !a.includes(l)); assert.deepEqual(a.filter(l => !b.includes(l)), [], 'opération ' + n); assert.deepEqual(plus, (n === '5' ? ['ESSAI EXEMPLE', 'OM81 •••• •••• 3456'] : []).concat(['Confirmé le', flip('تاريخ التأكيد'), '30/12/2026  14:05 (GMT+4)']), 'opération ' + n); }
 });
