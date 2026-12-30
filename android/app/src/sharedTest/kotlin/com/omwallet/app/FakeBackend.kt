@@ -71,7 +71,8 @@ class FakeBackend : Dispatcher() {
         val bytes = request.body.readByteArray(); val body = String(bytes)
         calls += path to body
         val fn = path.substringAfter("/rest/v1/rpc/", "").substringBefore('?')
-        if (fn in silent) return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST)
+        /* a call that loses its answer: a function by its name, a table or an Edge function by the end of its path */
+        if (fn in silent || path.substringBefore('?').substringAfterLast('/') in silent) return MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST)
         if (banned && path.startsWith("/auth/v1/token")) return MockResponse().setResponseCode(400).setHeader("Content-Type", "application/json").setBody("""{"code":400,"error_code":"user_banned","msg":"User is banned"}""")
         account.answer(request.method.orEmpty(), path, fn, body)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }
         kyc.answer(path, request.method, request.getHeader("Content-Type"), fn, bytes)?.let { (code, text) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(text) }

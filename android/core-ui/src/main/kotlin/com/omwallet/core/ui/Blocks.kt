@@ -78,7 +78,7 @@ data class Tile(val id: String, val label: String, val sub: String? = null, val 
 
 /* the grid of choices: the chosen one has a blue edge and a tint, and is announced as selected */
 @Composable
-fun Tiles(items: List<Tile>, selected: String?, columns: Int = 3, onPick: (String) -> Unit) {
+fun Tiles(items: List<Tile>, selected: String?, columns: Int = 3, lines: Int = 1, onPick: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,7 +90,7 @@ fun Tiles(items: List<Tile>, selected: String?, columns: Int = 3, onPick: (Strin
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     ) {
                         t.logo()
-                        Text(t.label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = OmColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                        Text(t.label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = OmColors.Ink, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
                         if (t.sub != null) Text(t.sub, style = MaterialTheme.typography.labelSmall, color = OmColors.InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }

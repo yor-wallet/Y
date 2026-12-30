@@ -22,6 +22,7 @@ class OmGraph(
     val admin = AdminRepository(api)
     val console = ConsoleRepository(api)
     val desk = DeskRepository(api)
+    val once = Once()
     val beneficiaries = BeneficiariesRepository(api)
     val usbKeys = UsbKeysRepository(api)
     val vault = VaultRepository(api)
@@ -30,7 +31,7 @@ class OmGraph(
     val standing = StandingRepository(api, kyc)
     val net = NetRepository(api)
     val security = SecurityRepository(api)
-    val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear(); net.clear(); standing.clear(); receipts(ctx).deleteRecursively() }
+    val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear(); net.clear(); standing.clear(); once.clear(); receipts(ctx).deleteRecursively() }
 
     companion object {
         /* the picture of a receipt being shared waits here for the application that receives it: one at a time, none after signing out */

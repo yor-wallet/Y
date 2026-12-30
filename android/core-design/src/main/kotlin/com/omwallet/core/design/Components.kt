@@ -144,7 +144,7 @@ fun LoadingDots(color: Color = Color.White) {
 }
 
 @Composable
-fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, loading: Boolean = false, successText: String? = null, @DrawableRes icon: Int? = null, onClick: () -> Unit) {
+fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, loading: Boolean = false, successText: String? = null, @DrawableRes icon: Int? = null, @DrawableRes after: Int? = null, onClick: () -> Unit) {
     /* 15.5.0: the site's primary button — a violet-to-blue gradient capsule with white text.
        14.10.0: [successText] morphs the pill — it turns green and a check is written before the words (a copy, a saved choice…). */
     val shape = RoundedCornerShape(50)
@@ -165,15 +165,16 @@ fun OmPrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolea
             CheckGlyph(OmColors.OnAccent)
             Text(successText, style = MaterialTheme.typography.labelLarge, color = OmColors.OnAccent, textAlign = TextAlign.Center)
         }
-        else ButtonWords(text, icon, if (enabled) OmColors.OnAccent else OmColors.InkSecondary)
+        else ButtonWords(text, icon, if (enabled) OmColors.OnAccent else OmColors.InkSecondary, after)
     }
 }
 
 /* the words of a button, with their icon when it has one */
 @Composable
-private fun ButtonWords(text: String, @DrawableRes icon: Int?, color: Color) = Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun ButtonWords(text: String, @DrawableRes icon: Int?, color: Color, @DrawableRes after: Int? = null) = Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     if (icon != null) OmIcon(icon, null, tint = color, size = 18.dp)
     Text(text, style = MaterialTheme.typography.labelLarge, color = color, textAlign = TextAlign.Center)
+    if (after != null) OmIcon(after, null, tint = color, size = 18.dp)
 }
 
 @Composable
@@ -422,6 +423,8 @@ object OmIcons {
     val Key = R.drawable.ic_om_key; val Usb = R.drawable.ic_om_usb; val Finger = R.drawable.ic_om_finger
     val Network = R.drawable.ic_om_network; val Search = R.drawable.ic_om_search; val Download = R.drawable.ic_om_download
     val Delete = R.drawable.ic_om_delete; val Phone = R.drawable.ic_om_phone; val Camera = R.drawable.ic_om_camera; val Picture = R.drawable.ic_om_image; val IdCard = R.drawable.ic_om_idcard; val Warn = R.drawable.ic_om_warn; val Chip = R.drawable.ic_om_chip; val Play = R.drawable.ic_om_play; val Pause = R.drawable.ic_om_pause
+    val Pen = R.drawable.ic_om_pen; val Cash = R.drawable.ic_om_cash; val Pin = R.drawable.ic_om_pin; val Hash = R.drawable.ic_om_hash; val Calendar = R.drawable.ic_om_calendar; val Message = R.drawable.ic_om_message; val Rial = R.drawable.ic_rial
+    val Next = R.drawable.ic_om_arrow_right; val Clock = R.drawable.ic_om_clock; val Bill = R.drawable.ic_om_bill
 }
 
 /* waiting: one thin circle, the same everywhere */

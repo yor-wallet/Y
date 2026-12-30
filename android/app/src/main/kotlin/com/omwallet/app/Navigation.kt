@@ -323,7 +323,7 @@ fun MainNav(isAdmin: Boolean) {
             /* the admin destination exists only for a server-confirmed administrator */
             if (isAdmin) {
                 page("admin") { AdminScreen(onBack = { nav.popBackStack() }) { nav.navigate("admin/$it") } }
-                page("admin/{section}", listOf(navArgument("section") { type = NavType.StringType })) { e -> AdminSection(e.arguments?.getString("section").orEmpty(), onBack = { nav.popBackStack() }) { nav.navigate("admin/$it") } }
+                page("admin/{section}", listOf(navArgument("section") { type = NavType.StringType })) { e -> AdminSection(e.arguments?.getString("section").orEmpty(), onBack = { nav.popBackStack() }, onReceipt = { nav.navigate("receipt/$it") }, onActivity = { nav.tab(ACTIVITY) }) { nav.navigate("admin/$it") } }
                 page("admin/user/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> PersonScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }) }
             }
         }

@@ -161,6 +161,9 @@ abstract class ScreenTestBase {
         return com.google.zxing.qrcode.QRCodeReader().decode(com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(src))).text
     }
     protected fun bitmap(): Bitmap = capture()
+    /* how much of a tagged thing is really drawn in the dark ink of the words: a text can be there for a screen reader and be invisible for the eyes */
+    protected fun ink(tag: String): Int { val b = capture(); val r = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInWindow
+        return (r.left.toInt().coerceAtLeast(0) until r.right.toInt().coerceAtMost(b.width)).sumOf { x -> (r.top.toInt().coerceAtLeast(0) until r.bottom.toInt().coerceAtMost(b.height)).count { y -> val c = b.getPixel(x, y); android.graphics.Color.red(c) < 60 && android.graphics.Color.green(c) < 60 } } }
     protected fun runBlockingRefresh() = runBlocking { g.wallet.refresh("u-1") }
     private fun capture(): Bitmap {
         compose.waitForIdle(); idle(400)

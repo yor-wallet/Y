@@ -133,7 +133,7 @@ class FakeConsole {
             "owner_rules_set" -> when { !owner -> no(403, "forbidden", "42501"); o.text("p_pin_grant") == null -> no(403, "pin_required"); else -> { ruled++; merge(o["p_rules"]!!.jsonObject); 200 to rules } }
             "admin_set_setting" -> { settings += o.text("p_key")!! to o.text("p_value")!!; if (o.text("p_key") == "withdraw_enabled") withdrawals = o.text("p_value") == "true"; 200 to """{"withdraw_enabled":$withdrawals}""" }
             /* ---------- the money desk ---------- */
-            "admin_transfer_send" -> once(o) { transfers += o; """{"ok":true,"transaction_id":"tx-pay","reference":"OMT2612290042","status":"CONFIRMED","confirmed_at":"${Instant.now()}"}""" }
+            "admin_transfer_send" -> if (o.text("p_amount")!!.toBigDecimal() > BigDecimal(3000)) no(400, "limit_per_transaction") else once(o) { transfers += o; """{"ok":true,"transaction_id":"tx-pay","reference":"OMT2612290042","status":"CONFIRMED","confirmed_at":"${Instant.now()}"}""" }
             "admin_topup_send" -> once(o) { topups += o; """{"ok":true,"transaction_id":"tx-top","reference":"OMT0001","tid":"${o.text("p_tid") ?: "TID778899"}"}""" }
             "admin_bill_list" -> 200 to bills.joinToString(",", "[", "]")
             "admin_bill_pay_quote" -> if (o.text("p_quote") == "q-old") no(400, "quote_expired") else once(o) { paid("BMCT0031", "OMANTEL", "92907955", "14.350") }

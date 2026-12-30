@@ -113,7 +113,10 @@ fun AdminScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
             wait("bank", R.string.ad_bank, OmIcons.Withdraw); wait("crypto", R.string.ad_crypto, OmIcons.Coin); wait("payouts", R.string.ad_payouts, OmIcons.Send)
         } }
         item { IosSectionHeader(stringResource(R.string.ad_ops)) }
-        item { IosGroup { IosRow(stringResource(R.string.ad_credit), Modifier.testTag("go_credit"), icon = OmIcons.Phone, chevron = true, onClick = { onOpen("credit") }) } }
+        item { IosGroup {
+            IosRow(stringResource(R.string.mt_title), Modifier.testTag("go_transfer"), icon = OmIcons.Cash, chevron = true, onClick = { onOpen("transfer") })
+            IosRow(stringResource(R.string.ad_credit), Modifier.testTag("go_credit"), icon = OmIcons.Phone, chevron = true, divider = true, onClick = { onOpen("credit") })
+        } }
         item { IosSectionHeader(stringResource(R.string.ad_accounts)) }
         item { IosGroup {
             IosRow(stringResource(R.string.ad_people), Modifier.testTag("go_people"), icon = OmIcons.User, chevron = true, onClick = { onOpen("people") })
@@ -155,7 +158,7 @@ private fun Waiting(n: Int, tag: String) = Box(Modifier.height(24.dp).defaultMin
 
 /* the page behind a row of the hub */
 @Composable
-fun AdminSection(section: String, onBack: () -> Unit, onOpen: (String) -> Unit) = when (section) {
+fun AdminSection(section: String, onBack: () -> Unit, onReceipt: (String) -> Unit, onActivity: () -> Unit, onOpen: (String) -> Unit) = when (section) {
     "tx" -> TransactionsPage(onBack)
     "svc" -> ServicesPage(onBack)
     "kyc" -> IdentitiesPage(onBack)
@@ -165,5 +168,6 @@ fun AdminSection(section: String, onBack: () -> Unit, onOpen: (String) -> Unit) 
     "people" -> PeoplePage(onBack, onOpen)
     "sentinel" -> SentinelPage(onBack, onOpen)
     "rules" -> RulesPage(onBack)
+    "transfer" -> TransferPage(onBack, onReceipt, onActivity)
     else -> TopupPage(onBack)
 }
