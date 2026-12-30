@@ -83,6 +83,10 @@ class PrefsStore(private val store: DataStore<Preferences>) {
     private val SEEN = stringSetPreferencesKey("seen_tx")
     suspend fun seenTx(): Map<String, String> = store.data.map { p -> (p[SEEN] ?: emptySet()).mapNotNull { e -> e.split('|', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap() }.first()
     suspend fun setSeenTx(m: Map<String, String>) { store.edit { it[SEEN] = m.entries.take(300).map { e -> e.key + "|" + e.value }.toSet() } }
+    /* does this person still have to prove their identity: the last answer of the server on this phone, null for someone never seen here */
+    private fun due(uid: String) = booleanPreferencesKey("identity_due_$uid")
+    suspend fun identityDue(uid: String): Boolean? = store.data.map { it[due(uid)] }.first()
+    suspend fun setIdentityDue(uid: String, v: Boolean) { store.edit { it[due(uid)] = v } }
     suspend fun toggleFavorite(sym: String) { store.edit { val cur = it[FAV] ?: setOf("BTC", "ETH", "USDT"); it[FAV] = if (sym in cur) cur - sym else cur + sym } }
 }
 

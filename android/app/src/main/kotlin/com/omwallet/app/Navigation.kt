@@ -4,7 +4,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.statusBars
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.drawBehind
@@ -78,9 +77,7 @@ import com.omwallet.core.design.backdrop
 import com.omwallet.core.design.glass
 import com.omwallet.core.design.pressable
 import com.omwallet.core.design.rememberOmHaptics
-import com.omwallet.core.ui.LocalMoneyGate
 import com.omwallet.core.ui.LocalNotices
-import com.omwallet.core.ui.MoneyGate
 import com.omwallet.core.ui.NoticeHost
 import com.omwallet.core.ui.Notices
 import com.omwallet.core.ui.R
@@ -181,7 +178,7 @@ private fun Pages(g: com.omwallet.core.data.OmGraph, auth: AuthState) {
             is AuthState.SignedIn -> {
                 LaunchedEffect(a.profile.uid) { g.wallet.loadMirror(a.profile.uid); g.wallet.refresh(a.profile.uid) }
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
-                LockGate(who = a.profile.displayName, onOther = { scope.launch { g.auth.signOut() } }) { NotifyGate { MainNav(a.isAdmin) } }
+                MemoryOf(a.profile.uid) { LockGate(who = a.profile.displayName, onOther = { scope.launch { g.auth.signOut() } }) { IdentityGate { NotifyGate { MainNav(a.isAdmin) } } } }
             }
         }
     }
@@ -214,21 +211,14 @@ fun MainNav(isAdmin: Boolean) {
     val route = entry?.destination?.route
     val current = tabOf(route)
     val pad = PaddingValues(bottom = 112.dp)
-    /* how the account stands: read when a page opens (every thirty seconds at most) and when the application comes back. A closed account is signed out and told why;
-       while the identity is still to be proved, every way to move money leads to the identity page */
-    val g = omGraph(); val notices = LocalNotices.current; val standing by g.standing.state.collectAsStateWithLifecycle()
-    val first = stringResource(R.string.id_first); val scope = androidx.compose.runtime.rememberCoroutineScope()
-    fun look(force: Boolean) = scope.launch { if (g.standing.look(force)) g.auth.signOut("user_banned") }
-    LaunchedEffect(route) { look(false) }
-    var away by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    LifecycleStartEffect(Unit) { if (away) { away = false; look(true) }; onStopOrDispose { away = true } }
-    val shut = standing.identity != null; val gate = androidx.compose.runtime.remember(shut, first) { MoneyGate(shut) { notices.say(first, bad = true); nav.navigate("identity") { launchSingleTop = true } } }
-    fun money(to: String) = gate.pass { nav.navigate(to) }()
+    /* how the account stands, read again when a page opens (every thirty seconds at most); a closed account is signed out and told why */
+    val g = omGraph(); val standing by g.standing.state.collectAsStateWithLifecycle(); val scope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(route) { scope.launch { g.lookOrLeave(false) } }
     /* the side a page enters from: the end of the reading direction */
     val end = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
     val behind = com.omwallet.core.design.rememberBackdrop()
     var band by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    androidx.compose.runtime.CompositionLocalProvider(LocalMoneyGate provides gate, LocalTopBand provides (if (standing.restricted) band else 0)) { Box(Modifier.fillMaxSize()) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalTopBand provides (if (standing.restricted) band else 0)) { Box(Modifier.fillMaxSize()) {
         NavHost(
             nav, startDestination = Tab.Home.route, modifier = Modifier.fillMaxSize().backdrop(behind),
             /* 14.4.0 « glass depth »: a new screen comes forward (from slightly behind and low), the old one recedes; back reverses it.
@@ -269,12 +259,12 @@ fun MainNav(isAdmin: Boolean) {
         ) {
             page(Tab.Home.route) {
                 HomeScreen(HomeActions(
-                    deposit = { nav.navigate("deposit") }, withdraw = { money("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
-                    markets = { nav.tab(Tab.Markets.route) }, send = { money("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
-                    account = { nav.tab(Tab.More.route) }, swap = gate.pass { nav.tab(Tab.Swap.route) }, usb = if (isAdmin) ({ nav.navigate("usb") }) else null, network = { nav.navigate("network") }, operation = { nav.navigate("op/$it") }, identity = { nav.navigate("identity") },
+                    deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
+                    markets = { nav.tab(Tab.Markets.route) }, send = { nav.navigate("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
+                    account = { nav.tab(Tab.More.route) }, swap = { nav.tab(Tab.Swap.route) }, usb = if (isAdmin) ({ nav.navigate("usb") }) else null, network = { nav.navigate("network") }, operation = { nav.navigate("op/$it") },
                 ), pad) { if (isAdmin) ConvertDesk(back = false, Modifier.padding(top = 14.dp)) }
             }
-            page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { money("send") }, onVault = { nav.navigate("vault") }, onWallets = { nav.navigate("wallets") }, contentPadding = pad) }
+            page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { nav.navigate("send") }, onVault = { nav.navigate("vault") }, onWallets = { nav.navigate("wallets") }, contentPadding = pad) }
             page(Tab.Markets.route) { MarketsScreen(onAsset = { nav.navigate("asset/$it") }, contentPadding = pad, onSpot = { nav.navigate(SPOT) }, onReceive = { nav.navigate("deposit") }, onSwap = { nav.tab(Tab.Swap.route) }) }
             page(SPOT) { com.omwallet.feature.markets.SpotScreen(pad) }
             page(Tab.Swap.route) { com.omwallet.feature.markets.SwapScreen(pad) { if (isAdmin) ConvertDesk(back = true, Modifier.padding(top = 4.dp)) } }
@@ -283,12 +273,12 @@ fun MainNav(isAdmin: Boolean) {
             page("op/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> OperationScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }, onReceipt = { nav.navigate("receipt/$it") }) }
             page("receipt/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> ReceiptScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }) }
             page(Tab.More.route) {
-                AccountScreen(isAdmin, MoreActions(deposit = { nav.navigate("deposit") }, withdraw = { money("withdraw") }, send = { money("send") },
+                AccountScreen(isAdmin, MoreActions(deposit = { nav.navigate("deposit") }, withdraw = { nav.navigate("withdraw") }, send = { nav.navigate("send") },
                     activity = { nav.navigate(ACTIVITY) }, spot = { nav.navigate(SPOT) }, vault = { nav.navigate("vault") }, wallets = { nav.navigate("wallets") }, usb = { nav.navigate("usb") }, network = { nav.navigate("network") }, identity = { nav.navigate("identity") }, security = { nav.navigate("security") }, admin = { nav.navigate("admin") }), contentPadding = pad)
             }
             page("asset/{sym}", listOf(navArgument("sym") { type = NavType.StringType })) { e ->
                 val sym = e.arguments?.getString("sym").orEmpty()
-                AssetDetailScreen(sym, onBack = { nav.popBackStack() }, onDeposit = { nav.navigate("deposit?asset=$it") }, onWithdraw = { money("withdraw?asset=$it") }, onSend = { money("send?asset=$it") }, onOperation = { nav.navigate("op/$it") })
+                AssetDetailScreen(sym, onBack = { nav.popBackStack() }, onDeposit = { nav.navigate("deposit?asset=$it") }, onWithdraw = { nav.navigate("withdraw?asset=$it") }, onSend = { nav.navigate("send?asset=$it") }, onOperation = { nav.navigate("op/$it") })
             }
             page("deposit?asset={asset}", listOf(navArgument("asset") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
                 DepositScreen(e.arguments?.getString("asset"), onBack = { nav.popBackStack() })
@@ -303,7 +293,7 @@ fun MainNav(isAdmin: Boolean) {
             page("vault") { VaultScreen(onBack = { nav.popBackStack() }) }
             page("wallets") {
                 WalletsScreen(onBack = { nav.popBackStack() }, onAdd = { nav.navigate("wallets/new") }, onProve = { nav.navigate("wallets/prove/$it") },
-                    onSend = { asset, w -> money("withdraw?asset=$asset&network=${w.network}&address=${w.address}" + (w.memo?.let { "&memo=$it" } ?: "")) })
+                    onSend = { asset, w -> nav.navigate("withdraw?asset=$asset&network=${w.network}&address=${w.address}" + (w.memo?.let { "&memo=$it" } ?: "")) })
             }
             page("wallets/new?network={network}&address={address}", optional("network", "address")) { e -> WalletNewScreen(e.arguments?.getString("network"), e.arguments?.getString("address"), onBack = { nav.popBackStack() }) }
             page("wallets/prove/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> WalletProofScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }) }
@@ -321,7 +311,7 @@ fun MainNav(isAdmin: Boolean) {
             page("usb") { UsbKeysScreen(onBack = { nav.popBackStack() }, onNew = { nav.navigate("usb/new") }, onLoad = { nav.navigate("usb/load/$it") }, onUse = { nav.navigate("usb/use") }) }
             page("usb/new") { UsbNewScreen(onBack = { nav.popBackStack() }, onLoad = { nav.popBackStack(); nav.navigate("usb/load/$it") }) }
             page("usb/load/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> UsbLoadScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }) }
-            page("usb/use") { UsbUseScreen(onBack = { nav.popBackStack() }, onWithdraw = { nav.popBackStack(); money("withdraw?asset=$it") }) }
+            page("usb/use") { UsbUseScreen(onBack = { nav.popBackStack() }, onWithdraw = { nav.popBackStack(); nav.navigate("withdraw?asset=$it") }) }
             /* the admin destination exists only for a server-confirmed administrator */
             if (isAdmin) {
                 page("admin") { AdminScreen(onBack = { nav.popBackStack() }) { nav.navigate("admin/$it") } }

@@ -56,7 +56,6 @@ import com.omwallet.core.design.SkeletonRows
 import com.omwallet.core.design.rememberOmHaptics
 import com.omwallet.core.network.ApiException
 import com.omwallet.core.ui.CardRows
-import com.omwallet.core.ui.moneyButton
 import com.omwallet.core.ui.FieldLabel
 import com.omwallet.core.ui.FormCard
 import com.omwallet.core.ui.LocalNotices
@@ -165,7 +164,7 @@ private fun WalletRow(w: ExtWallet, onSend: () -> Unit, onProve: (String) -> Uni
         }
     }
     FlowRow(Modifier.padding(start = 54.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (ready) SoftAction(stringResource(R.string.action_send), Modifier.testTag("send_" + w.id).moneyButton(), onClick = onSend)
+        if (ready) SoftAction(stringResource(R.string.action_send), Modifier.testTag("send_" + w.id), onClick = onSend)
         if (w.provable) SoftAction(stringResource(R.string.xw_prove), Modifier.testTag("prove_" + w.id)) { onProve(w.id) }
         Catalog.addressUrl(w.network, w.address)?.let { u -> SoftAction(stringResource(R.string.xw_check), Modifier.testTag("see_" + w.id)) { openUrl(ctx, u) } }
         SoftAction(stringResource(R.string.xw_rm), Modifier.testTag("remove_" + w.id), danger = true, onClick = onRemove)

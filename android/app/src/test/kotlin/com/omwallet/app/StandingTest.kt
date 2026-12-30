@@ -1,7 +1,5 @@
 package com.omwallet.app
 
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import com.omwallet.core.data.AuthState
@@ -18,48 +16,16 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-/* 16.0.0 — how the account stands, as the server says it and as the site shows it: an account that must still prove its identity, one that is restricted or closed, transfers in pause.
+/* 16.0.0 — how the account stands, as the server says it and as the site shows it: one that is restricted or closed, transfers in pause (one that must still prove its identity: IdentityLockTest).
    The server refuses by itself in each case; the application says it before, and never lets a request leave for nothing. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "fr-rFR-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
 class StandingTest : ScreenTestBase() {
-    private val first = "Vérifiez d’abord votre identité"
     /* this phone has been used before: the opening presentation was seen */
     @org.junit.Before fun usedPhone() { OnboardingPrefs.markSeen(androidx.test.core.app.ApplicationProvider.getApplicationContext()) }
     private fun home() { startApp(); waitTag("home_page"); pause() }
-    private fun pale(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == first
-    private fun back() { compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }; pause() }
     private fun tab(name: String) { compose.onNodeWithTag("tab_$name").performClick(); pause() }
-    private fun ledTo(tag: String) { compose.onNodeWithTag(tag).performClick(); waitText("Scannez votre pièce et filmez votre visage"); assertTrue("the reason is said", has(first)); back() }
-
-    @Test fun a_new_account_proves_its_identity_before_any_money_moves() {
-        backend.kyc.required = true
-        home(); waitTag("id_band"); assertTrue(has("Votre identité doit être vérifiée avant d’envoyer, de retirer ou de convertir. La réponse prend au moins 24 heures."))
-        listOf("home_withdraw", "home_send", "home_swap").forEach { assertTrue(it, pale(it)) }; assertFalse("money can come in", pale("home_deposit")); shot("68_identity_band")
-        ledTo("home_send"); ledTo("home_withdraw"); ledTo("home_swap")
-        compose.onNodeWithTag("home_deposit").performClick(); waitTag("deposit"); back()
-        tapOn("home_page", "id_band_go"); waitText("Scannez votre pièce et filmez votre visage"); back()
-        tab("swap"); assertTrue(pale("swap_go")); tapOn("swap", "swap_go"); waitText("Scannez votre pièce et filmez votre visage"); back()
-        tab("account"); assertTrue(pale("more_send") && pale("more_withdraw") && !pale("more_deposit")); ledTo("more_send")
-        tapOn("more_list", "more_spot"); waitTag("spot"); tapOn("spot", "spot_go"); waitText("Scannez votre pièce et filmez votre visage")
-        assertEquals("nothing was asked for", 0, backend.called("transfer_crypto") + backend.snapshot().count { it.first.startsWith("/functions/v1/crypto-swap") })
-    }
-    /* a page added later must not open the way again: in the navigation, sending and withdrawing are only reached through the gate */
-    @Test fun every_way_to_move_money_goes_through_the_gate() {
-        val nav = java.io.File("src/main/kotlin/com/omwallet/app/Navigation.kt").readText(); val open = Regex("nav\\.navigate\\(\"(send|withdraw)").findAll(nav).map { it.value }.toList(); assertEquals(emptyList<String>(), open)
-        assertTrue("and there are several", Regex("money\\(\"(send|withdraw)").findAll(nav).count() >= 8)
-    }
-    @Test fun once_the_documents_are_sent_the_band_says_when_the_answer_comes() {
-        backend.kyc.required = true; backend.kyc.last = "PENDING"
-        home(); waitTag("id_band"); assertTrue(has("Documents reçus")); assertFalse("nothing left to do", there("id_band_go")); assertTrue(pale("home_send"))
-    }
-    @Test fun verified_everything_opens() {
-        backend.kyc.required = true; home(); waitTag("id_band"); assertTrue(pale("home_send"))
-        backend.kyc.status = "VERIFIED"; tapOn("home_page", "id_band_go"); waitText("Identité vérifiée"); back(); until { !there("id_band") }
-        assertFalse(pale("home_send")); compose.onNodeWithTag("home_send").performClick(); waitTag("send_to")
-    }
-    @Test fun an_older_account_sees_none_of_it() { home(); idle(500); assertFalse(there("id_band")); assertFalse(pale("home_send") || pale("home_withdraw") || pale("home_swap")) }
 
     @Test fun a_restricted_account_sees_it_on_every_page_and_nothing_is_covered() {
         backend.standing = "RESTRICTED"
@@ -83,9 +49,6 @@ class StandingTest : ScreenTestBase() {
     @Test fun a_question_without_an_answer_is_asked_again() {
         backend.standing = "RESTRICTED"; backend.silent = setOf("my_account_status"); home(); idle(500); assertFalse(there("acc_band"))
         backend.silent = emptySet(); tab("markets"); waitTag("acc_band")
-    }
-    @Test fun the_next_person_on_the_phone_starts_from_nothing() {
-        backend.kyc.required = true; home(); waitTag("id_band"); kotlinx.coroutines.runBlocking { g.auth.signOut() }; assertEquals(com.omwallet.core.data.Standing(), g.standing.state.value)
     }
 }
 

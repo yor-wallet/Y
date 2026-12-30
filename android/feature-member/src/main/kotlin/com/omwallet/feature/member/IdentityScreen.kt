@@ -52,6 +52,7 @@ import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
 import com.omwallet.core.design.OmIcons
 import com.omwallet.core.design.OmPrimaryButton
+import com.omwallet.core.design.OmSecondaryButton
 import com.omwallet.core.design.OmSpinner
 import com.omwallet.core.design.SkeletonRows
 import com.omwallet.core.design.pressable
@@ -75,7 +76,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-data class IdentityUiState(val state: IdentityState? = null, val failed: String? = null, val photos: Map<IdPhoto, File> = emptyMap(), val reading: IdPhoto? = null, val busy: Boolean = false, val problem: String? = null, val sent: Boolean = false)
+data class IdentityUiState(val failed: String? = null, val photos: Map<IdPhoto, File> = emptyMap(), val reading: IdPhoto? = null, val busy: Boolean = false, val problem: String? = null, val sent: Boolean = false)
 
 class IdentityViewModel(private val g: OmGraph, ctx: Context) : ViewModel() {
     private val shelf = IdShelf(ctx.applicationContext)
@@ -83,10 +84,10 @@ class IdentityViewModel(private val g: OmGraph, ctx: Context) : ViewModel() {
     val state: StateFlow<IdentityUiState> = _s.asStateFlow()
     private val arrived = HashMap<IdPhoto, String>()                          /* the photos already at the server: a second try sends only what is missing */
     val shot: File get() = shelf.shot
-    init { load() }
+    val standing = g.standing.state                                          /* what the server says, followed by whoever closed the application until this is done */
+    init { if (standing.value.let { it.locked != true || it.identity == null }) load() }
 
-    fun load() = viewModelScope.launch { _s.update { it.copy(failed = null) }; try { read() } catch (e: ApiException) { _s.update { it.copy(failed = e.code) } } }
-    private suspend fun read() { val st = g.standing.identity(); _s.update { it.copy(state = st) } }
+    fun load() = viewModelScope.launch { _s.update { it.copy(failed = null) }; try { g.standing.identity() } catch (e: ApiException) { _s.update { it.copy(failed = e.code) } } }
 
     /* what the camera has just written becomes that photo, or that film */
     fun add(photo: IdPhoto) {
@@ -107,8 +108,8 @@ class IdentityViewModel(private val g: OmGraph, ctx: Context) : ViewModel() {
                 g.kyc.submit(arrived.getValue(IdPhoto.Front), arrived.getValue(IdPhoto.Back), arrived.getValue(IdPhoto.Selfie)); null
             } catch (e: ApiException) { e.code }
             /* after a refusal or a lost answer the server is asked again: it alone says whether the request exists */
-            if (no != "upload") runCatching { read() }
-            val done = _s.value.state !is IdentityState.Open
+            if (no != "upload") runCatching { g.standing.identity() }
+            val done = standing.value.identity !is IdentityState.Open
             if (done) { arrived.clear(); withContext(Dispatchers.IO) { shelf.clear() }; runCatching { g.auth.reloadProfile() } }
             _s.update { it.copy(busy = false, sent = done, problem = if (done) null else no ?: "generic", photos = if (done) emptyMap() else it.photos) }
         }
@@ -117,17 +118,19 @@ class IdentityViewModel(private val g: OmGraph, ctx: Context) : ViewModel() {
     override fun onCleared() { shelf.clear() }
 }
 
-/* 16.0.0 — « Identity verification », the site's page: what the server says of this person; when it is time to send them: the document scanned on both sides, the face filmed, one button. */
+/* 16.0.0 — « Identity verification », the site's page: what the server says of this person; when it is time to send them: the document scanned on both sides, the face filmed, one button.
+   [onLeave]: the account is closed until this is done; the page says so, and signing out is the only other thing to do. */
 @Composable
-fun IdentityScreen(onBack: () -> Unit) {
+fun IdentityScreen(onBack: (() -> Unit)?, onLeave: (() -> Unit)? = null) {
     val ctx = LocalContext.current; val vm = omViewModel { IdentityViewModel(it, ctx) }
-    val s by vm.state.collectAsStateWithLifecycle()
+    val s by vm.state.collectAsStateWithLifecycle(); val standing by vm.standing.collectAsStateWithLifecycle()
     var asking by rememberSaveable { mutableStateOf<IdPhoto?>(null) }             /* the camera is open for this one */
     val notices = LocalNotices.current; val haptics = rememberOmHaptics(); val sent = stringResource(R.string.id_sent_toast)
     LaunchedEffect(s.sent) { if (s.sent) { haptics.confirm(); notices.say(sent); vm.seen() } }
 
     OmPage(stringResource(R.string.id_t), onBack, tag = "identity") {
-        when (val st = s.state) {
+        if (onLeave != null) item(key = "lock") { SoftBand(OmIcons.Lock, stringResource(if (standing.identity is IdentityState.InReview) R.string.id_lock_wait else R.string.id_lock_do), Modifier.padding(horizontal = 16.dp)) }
+        when (val st = standing.identity) {
             null -> item { if (s.failed != null) ErrorState(loadError(s.failed), stringResource(R.string.retry), Modifier.padding(16.dp)) { vm.load() } else FormCard { SkeletonRows(3) } }
             IdentityState.Verified -> item { StateCard(OmIcons.Shield, stringResource(R.string.id_ok_t), stringResource(R.string.id_ok_d)) }
             is IdentityState.InReview -> item { StateCard(OmIcons.Activity, stringResource(R.string.id_sent_t), stringResource(R.string.id_sent_d), st.answerFrom?.let { stringResource(R.string.id_sent_at, dateTime(it)) }) }
@@ -146,6 +149,7 @@ fun IdentityScreen(onBack: () -> Unit) {
                 item(key = "go") { OmPrimaryButton(stringResource(R.string.id_send), Modifier.padding(horizontal = 16.dp).testTag("id_send"), loading = s.busy, icon = OmIcons.Shield) { vm.send() } }
             }
         }
+        if (onLeave != null) item(key = "leave") { OmSecondaryButton(stringResource(R.string.acc_logout), Modifier.padding(horizontal = 16.dp).fillMaxWidth().testTag("id_leave"), onClick = onLeave) }
     }
     asking?.let { p -> Capture(name(p), face = p == IdPhoto.Selfie, vm.shot, onDone = { asking = null; vm.add(p) }) { asking = null } }
 }

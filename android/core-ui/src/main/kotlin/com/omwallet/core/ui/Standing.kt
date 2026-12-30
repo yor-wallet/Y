@@ -51,31 +51,6 @@ import java.util.Locale
 
 /* 16.0.0 — how the account stands, on every page (the site's own words). */
 
-/* the identity is still to be proved: what moves money is pale and a touch leads to the identity page (the server would refuse it anyway) */
-@Stable
-class MoneyGate(val shut: Boolean = false, private val verify: () -> Unit = {}) { fun pass(action: () -> Unit): () -> Unit = if (shut) verify else action }
-val LocalMoneyGate = compositionLocalOf { MoneyGate() }
-@Composable
-fun Modifier.moneyButton(): Modifier { if (!LocalMoneyGate.current.shut) return this; val why = stringResource(R.string.id_first); return alpha(.45f).semantics { stateDescription = why } }
-
-/* the reason, once, with the way out; when the documents are sent, only when the answer comes */
-@Composable
-fun IdentityBand(state: IdentityState, modifier: Modifier = Modifier, onOpen: () -> Unit) {
-    val shape = RoundedCornerShape(24.dp); val sent = state as? IdentityState.InReview
-    Row(modifier.fillMaxWidth().clip(shape).background((if (sent == null) OmColors.ChipWarn else OmColors.AccentSoft).compositeOver(OmColors.Card)).border(1.dp, OmColors.Edge, shape).testTag("id_band").padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(42.dp).clip(CircleShape).background(OmColors.Card), contentAlignment = Alignment.Center) { OmIcon(if (sent == null) OmIcons.IdCard else OmIcons.Activity, null, tint = if (sent == null) OmColors.Warning else OmColors.Blue600, size = 22.dp) }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (sent == null) 12.dp else 4.dp)) {
-            if (sent == null) {
-                Text(stringResource(R.string.id_band), style = MaterialTheme.typography.bodyMedium, color = OmColors.Ink)
-                SoftAction(stringResource(R.string.id_now), Modifier.testTag("id_band_go"), fill = OmColors.Card, onClick = onOpen)
-            } else {
-                Text(stringResource(R.string.id_sent_t), style = MaterialTheme.typography.titleSmall, color = OmColors.Ink)
-                sent.answerFrom?.let { Text(stringResource(R.string.id_sent_at, dateTime(it)), style = MaterialTheme.typography.bodySmall, color = OmColors.InkSecondary) }
-            }
-        }
-    }
-}
-
 /* a restricted account: said at the top of every page, without covering anything */
 @Composable
 fun RestrictedBand(modifier: Modifier = Modifier) = Row(modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF7A4B00)).testTag("acc_band").semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = 14.dp, vertical = 10.dp),

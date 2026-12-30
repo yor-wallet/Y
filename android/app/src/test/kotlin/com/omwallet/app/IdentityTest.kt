@@ -73,14 +73,10 @@ class FakeCamera : CameraSource {
     }
 }
 
-/* 16.0.0 — identity, as on the site since 20.1.1.91: the document is scanned by the camera (taken by itself once it is sharp and still), the face is filmed, nothing comes from the gallery;
-   the photos leave the phone lighter and stripped of everything else, then one request. */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33], qualifiers = "fr-rFR-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
-class IdentityTest : ScreenTestBase() {
+/* a phone whose camera is played: a document held in front of it, a face filmed */
+abstract class CameraTestBase : ScreenTestBase() {
     override val camera = FakeCamera()
-    private val asked = mutableListOf<String>(); private var allow = true
+    protected val asked = mutableListOf<String>(); protected var allow = true
     override val phone = object : ActivityResultRegistryOwner {
         override val activityResultRegistry = object : ActivityResultRegistry() {
             override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
@@ -89,11 +85,19 @@ class IdentityTest : ScreenTestBase() {
             }
         }
     }
+    protected fun opened(kind: String) { tapOn("identity", "photo_$kind"); waitTag("capture") }
+    protected fun shoot(kind: String) { opened(kind); compose.onNodeWithTag("capture_go").performClick(); waitTag("photo_${kind}_ok") }
+    protected fun film() { opened("selfie"); compose.onNodeWithTag("capture_go").performClick(); until { compose.mainClock.advanceTimeBy(500); there("photo_selfie_ok") } }
+    protected fun left() = File(app.cacheDir, "identity").listFiles().orEmpty().toList()
+}
+
+/* 16.0.0 — identity, as on the site since 20.1.1.91: the document is scanned by the camera (taken by itself once it is sharp and still), the face is filmed, nothing comes from the gallery;
+   the photos leave the phone lighter and stripped of everything else, then one request. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [33], qualifiers = "fr-rFR-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
+class IdentityTest : CameraTestBase() {
     private fun open() = openFromMenu("more_identity")
-    private fun opened(kind: String) { tapOn("identity", "photo_$kind"); waitTag("capture") }
-    private fun shoot(kind: String) { opened(kind); compose.onNodeWithTag("capture_go").performClick(); waitTag("photo_${kind}_ok") }
-    private fun film() { opened("selfie"); compose.onNodeWithTag("capture_go").performClick(); until { compose.mainClock.advanceTimeBy(500); there("photo_selfie_ok") } }
-    private fun left() = File(app.cacheDir, "identity").listFiles().orEmpty().toList()
 
     @Test fun the_document_is_scanned_the_face_is_filmed_and_nothing_stays_on_the_phone() {
         open(); waitText("Scannez votre pièce et filmez votre visage"); shot("47_identity")

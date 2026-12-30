@@ -788,9 +788,6 @@
     <string name="id_filming">Filming %1$s</string>
     <string name="id_camera_no">The camera cannot be used. Allow it, then try again.</string>
     <string name="id_camera_ok">Allow the camera</string>
-    <string name="id_first">Verify your identity first</string>
-    <string name="id_band">Your identity must be verified before you can send, withdraw or convert. The answer takes at least 24 hours.</string>
-    <string name="id_now">Verify now</string>
     <string name="acc_restricted">Your account is restricted: you can look at it, but no operation can be made. Contact support.</string>
     <string name="acc_blocked">This account is blocked. Contact support.</string>
     <string name="pause_t">Technical service</string>
@@ -1120,4 +1117,6 @@
     <string name="ph_title">Log in from your phone</string>
     <string name="ph_scan">Scan this code with your phone’s camera.</string>
     <string name="ph_only">Amvora accounts open on smartphones only.</string>
+    <string name="id_lock_do">Finish this step to open your account. The other pages open once your identity is verified.</string>
+    <string name="id_lock_wait">Your account opens by itself once your identity is verified. Until then, this page stays on hold.</string>
 </resources>

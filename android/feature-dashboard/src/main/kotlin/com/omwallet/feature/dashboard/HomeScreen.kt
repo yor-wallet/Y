@@ -82,9 +82,7 @@ import com.omwallet.core.design.rememberOmHaptics
 import com.omwallet.core.ui.AdBanner
 import com.omwallet.core.ui.FeedBadge
 import com.omwallet.core.ui.homeAds
-import com.omwallet.core.ui.IdentityBand
 import com.omwallet.core.ui.NetCard
-import com.omwallet.core.ui.moneyButton
 import com.omwallet.core.ui.R
 import com.omwallet.core.ui.TxItem
 import com.omwallet.core.ui.money
@@ -141,7 +139,7 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
-    val net: StateFlow<NetState> = g.net.state; val standing = g.standing.state
+    val net: StateFlow<NetState> = g.net.state
     private var follow: Job? = null
     /** the private network is followed only while the home page is on screen */
     fun watch(on: Boolean) { follow?.cancel(); follow = if (on) viewModelScope.launch { g.net.follow() } else null }
@@ -155,7 +153,7 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
 }
 
 data class HomeActions(val deposit: () -> Unit, val withdraw: () -> Unit, val crypto: () -> Unit, val markets: () -> Unit, val send: () -> Unit,
-                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null, val network: () -> Unit = {}, val operation: (String) -> Unit = {}, val identity: () -> Unit = {})
+                       val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null, val network: () -> Unit = {}, val operation: (String) -> Unit = {})
 
 /* [desk]: what the administrator has here besides (nothing for anyone else) */
 @Composable
@@ -163,7 +161,7 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues, desk: @Compo
     val vm = omViewModel { HomeViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.refresh() }
-    val net by vm.net.collectAsStateWithLifecycle(); val standing by vm.standing.collectAsStateWithLifecycle()
+    val net by vm.net.collectAsStateWithLifecycle()
     LifecycleStartEffect(Unit) { vm.watch(true); onStopOrDispose { vm.watch(false) } }
     val haptics = rememberOmHaptics()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -189,15 +187,13 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues, desk: @Compo
                 BalanceCard(s, { vm.toggleHidden() }, { haptics.tap(); vm.toggleCurrency() }, Modifier.padding(top = 14.dp).riseIn(0))
                 Row(Modifier.fillMaxWidth().padding(top = 14.dp).riseIn(1), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ActionTile(OmIcons.Deposit, stringResource(R.string.action_deposit), Modifier.weight(1f).testTag("home_deposit"), motion = TileMotion.Down, onClick = actions.deposit)
-                    ActionTile(OmIcons.Withdraw, stringResource(R.string.action_withdraw), Modifier.weight(1f).testTag("home_withdraw").moneyButton(), motion = TileMotion.Up, onClick = actions.withdraw)
-                    ActionTile(OmIcons.Send, stringResource(R.string.action_send), Modifier.weight(1f).testTag("home_send").moneyButton(), motion = TileMotion.Fly, onClick = actions.send)
-                    ActionTile(OmIcons.Swap, stringResource(R.string.action_swap), Modifier.weight(1f).testTag("home_swap").moneyButton(), motion = TileMotion.Spin, onClick = actions.swap)
+                    ActionTile(OmIcons.Withdraw, stringResource(R.string.action_withdraw), Modifier.weight(1f).testTag("home_withdraw"), motion = TileMotion.Up, onClick = actions.withdraw)
+                    ActionTile(OmIcons.Send, stringResource(R.string.action_send), Modifier.weight(1f).testTag("home_send"), motion = TileMotion.Fly, onClick = actions.send)
+                    ActionTile(OmIcons.Swap, stringResource(R.string.action_swap), Modifier.weight(1f).testTag("home_swap"), motion = TileMotion.Spin, onClick = actions.swap)
                 }
                 desk()
             }
         }
-        /* an account that must still prove its identity: said once here, and what moves money is pale */
-        standing.identity?.let { i -> item(key = "identity") { IdentityBand(i, Modifier.padding(horizontal = 16.dp).riseIn(2), actions.identity) } }
         /* the site's announcements: real functions only */
         item {
             AdBanner("home", homeAds(s.btc, s.prefs.currency, actions.swap, { actions.asset("BTC") }, actions.send, actions.deposit, actions.usb), Modifier.padding(horizontal = 16.dp).riseIn(2))

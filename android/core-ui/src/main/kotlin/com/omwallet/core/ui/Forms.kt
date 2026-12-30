@@ -50,9 +50,9 @@ import com.omwallet.core.design.OmIcons
 import com.omwallet.core.design.RefHeader
 import com.omwallet.core.design.pressable
 
-/* a page opened on top: the app's header, then its blocks; a new [step] always starts at its top */
+/* a page opened on top: the app's header (without its arrow when there is nowhere to go back to), then its blocks; a new [step] always starts at its top */
 @Composable
-fun OmPage(title: String, onBack: () -> Unit, step: Any? = null, tag: String = "page", state: LazyListState? = null, content: LazyListScope.() -> Unit) {
+fun OmPage(title: String, onBack: (() -> Unit)?, step: Any? = null, tag: String = "page", state: LazyListState? = null, content: LazyListScope.() -> Unit) {
     val list = state ?: remember(step) { LazyListState() }
     LazyColumn(Modifier.fillMaxSize().imePadding().testTag(tag), state = list, contentPadding = PaddingValues(bottom = 40.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item(key = "head") { RefHeader(title, onBack, stringResource(R.string.back)) }

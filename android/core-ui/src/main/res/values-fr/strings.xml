@@ -788,9 +788,6 @@
     <string name="id_filming">Enregistrement %1$s</string>
     <string name="id_camera_no">La caméra ne peut pas être utilisée. Autorisez-la, puis réessayez.</string>
     <string name="id_camera_ok">Autoriser la caméra</string>
-    <string name="id_first">Vérifiez d’abord votre identité</string>
-    <string name="id_band">Votre identité doit être vérifiée avant d’envoyer, de retirer ou de convertir. La réponse prend au moins 24 heures.</string>
-    <string name="id_now">Vérifier maintenant</string>
     <string name="acc_restricted">Votre compte est restreint : vous pouvez le consulter, mais aucune opération n’est possible. Contactez le support.</string>
     <string name="acc_blocked">Ce compte est bloqué. Contactez le support.</string>
     <string name="pause_t">Service technique</string>
@@ -1120,4 +1117,6 @@
     <string name="ph_title">Connectez-vous depuis votre téléphone</string>
     <string name="ph_scan">Scannez ce code avec l’appareil photo de votre téléphone.</string>
     <string name="ph_only">Les comptes Amvora s’ouvrent uniquement sur smartphone.</string>
+    <string name="id_lock_do">Terminez cette étape pour ouvrir votre compte. Les autres pages s’ouvrent une fois votre identité vérifiée.</string>
+    <string name="id_lock_wait">Votre compte s’ouvrira tout seul une fois votre identité vérifiée. D’ici là, cette page reste en attente.</string>
 </resources>

@@ -28,7 +28,7 @@ class OmGraph(
     val vault = VaultRepository(api)
     val extWallets = ExtWalletsRepository(api)
     val kyc = KycRepository(api)
-    val standing = StandingRepository(api, kyc)
+    val standing = StandingRepository(api, kyc, prefs)
     val net = NetRepository(api)
     val security = SecurityRepository(api)
     val auth = AuthRepository(api, SessionStore(secrets)) { uid -> db.mirror().forgetUser(uid); wallet.clear(); net.clear(); standing.clear(); once.clear(); receipts(ctx).deleteRecursively() }

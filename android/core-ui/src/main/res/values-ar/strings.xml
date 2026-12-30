@@ -791,9 +791,6 @@
     <string name="id_filming">جارٍ التصوير %1$s</string>
     <string name="id_camera_no">تعذّر استخدام الكاميرا. اسمح بها ثم أعد المحاولة.</string>
     <string name="id_camera_ok">السماح بالكاميرا</string>
-    <string name="id_first">وثّق هويتك أولاً</string>
-    <string name="id_band">يجب توثيق هويتك قبل الإرسال أو السحب أو التحويل. تستغرق الإجابة 24 ساعة على الأقل.</string>
-    <string name="id_now">وثّق الآن</string>
     <string name="acc_restricted">حسابك مقيّد: يمكنك الاطلاع عليه فقط دون إجراء أي عملية. تواصل مع الدعم.</string>
     <string name="acc_blocked">هذا الحساب محظور. تواصل مع الدعم.</string>
     <string name="pause_t">خدمة فنية</string>
@@ -1123,4 +1120,6 @@
     <string name="ph_title">سجّل الدخول من هاتفك</string>
     <string name="ph_scan">امسح هذا الرمز بكاميرا هاتفك.</string>
     <string name="ph_only">تُفتح حسابات Amvora على الهواتف الذكية فقط.</string>
+    <string name="id_lock_do">أكمل هذه الخطوة لفتح حسابك. تُفتح بقية الصفحات بعد توثيق هويتك.</string>
+    <string name="id_lock_wait">يُفتح حسابك تلقائياً بعد توثيق هويتك. وحتى ذلك الحين تبقى هذه الصفحة قيد الانتظار.</string>
 </resources>
