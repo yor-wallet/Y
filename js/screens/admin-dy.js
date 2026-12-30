@@ -111,14 +111,17 @@ const AdminDY = (() => {
   const secureBar = () => '<section class="adm-card"><div class="omx-btns"><button type="button" class="btn btn-primary" data-ad="x-export">' + escapeHtml(XL('Encrypted export', 'Exporter chiffré', 'تصدير مشفّر')) + '</button>' +
     '<button type="button" class="btn btn-secondary" data-ad="x-tool">' + escapeHtml(XL('Windows tool', 'Outil Windows', 'أداة ويندوز')) + '</button>' +
     (SecureExport.stored() ? '<button type="button" class="btn btn-secondary" data-ad="x-key">' + escapeHtml(XL('Change key', 'Changer de clé', 'تغيير المفتاح')) + '</button>' : '') + '</div>' +
-    '<p class="dy-desc">' + escapeHtml(XL('The exported file can only be read with your private key.', 'Le fichier exporté ne se lit qu’avec votre clé privée.', 'الملف المصدَّر لا يُقرأ إلا بمفتاحك الخاص.')) + '</p></section>';
+    '<p class="dy-desc">' + escapeHtml(XL('The exported file can only be read with your private key.', 'Le fichier exporté ne se lit qu’avec votre clé privée.', 'الملف المصدَّر لا يُقرأ إلا بمفتاحك الخاص.')) + '</p>' + lastCode() + '</section>';
+  /* le code du dernier export : le même s'affiche dans l'outil Windows quand on ouvre ce fichier */
+  const lastCode = () => { const x = SecureExport.lastExport(); return x ? '<dl class="aw-code"><div><dt>' + escapeHtml(XL('Last export', 'Dernier export', 'آخر تصدير')) + '</dt><dd>' + escapeHtml(SENTINEL.time(x.at)) + ' · ' + escapeHtml(XL(x.n === 1 ? '1 withdrawal' : x.n + ' withdrawals', x.n < 2 ? x.n + ' retrait' : x.n + ' retraits', 'السحوبات: ' + x.n)) + '</dd></div><div><dt>' + escapeHtml(XL('Control code, to compare with the Windows tool', 'Code de contrôle, à comparer avec l’outil Windows', 'رمز التحقق، قارنه مع أداة ويندوز')) + '</dt><dd class="ltr" dir="ltr" data-latin>' + escapeHtml(x.code) + '</dd></div></dl>' : ''; };
   async function secureExport(ask){
     try {
-      const bank = (await rpc('admin_withdrawal_list', { p_status: null, p_limit: 200 })) || [], cr = (await rpc('admin_crypto_withdrawal_list', { p_status: null, p_limit: 200 })) || [];
+      const pub = await SecureExport.publicKey(ask);
+      if (!pub) return toast(XL('Choose your PUBLIC key file (made by the Windows tool).', 'Choisissez votre fichier de clé PUBLIQUE (créé par l’outil Windows).', 'اختر ملف المفتاح العام (الذي أنشأته أداة ويندوز).'), 'error');
+      const bank = (await rpc('admin_withdrawal_list', { p_status: null, p_limit: 300 })) || [], cr = (await rpc('admin_crypto_withdrawal_list', { p_status: null, p_limit: 500 })) || [];
       const rows = cr.map(x => Object.assign({ type: 'crypto' }, x)).concat(bank.map(x => Object.assign({ type: 'bank' }, x)));
-      const id = await SecureExport.exportRows(rows, ask);
-      if (!id) return toast(XL('Choose your PUBLIC key file (made by the Windows tool).', 'Choisissez votre fichier de clé PUBLIQUE (créé par l’outil Windows).', 'اختر ملف المفتاح العام (الذي أنشأته أداة ويندوز).'), 'error');
-      toast(rows.length + ' · ' + XL('encrypted for key ', 'chiffré pour la clé ', 'مشفّر للمفتاح ') + id, 'success'); R.go(R.current, { force: true });
+      const x = await SecureExport.exportRows(rows, pub);
+      toast(rows.length + ' · ' + XL('encrypted for key ', 'chiffré pour la clé ', 'مشفّر للمفتاح ') + x.id, 'success'); paint();
     } catch(e){ console.warn('[admin] export', e); toast(errText(e), 'error'); }
   }
   const filters = (kind, list) => '<div class="chips" role="group">' + list.map(f => '<button class="chip" data-ad-f="' + kind + ':' + f[0] + '" aria-pressed="' + (S.filter[kind] === f[0]) + '">' + escapeHtml(f[1]) + '</button>').join('') + '</div>';
@@ -352,7 +355,7 @@ const AdminDY = (() => {
     if (a === 't-confirm') return confirmTx(id, b);
     if (a === 'x-export') return secureExport(false);
     if (a === 'x-key') return secureExport(true);
-    if (a === 'x-tool') return SecureExport.downloadTool();
+    if (a === 'x-tool') return SecureExport.downloadTool().catch(e => { console.warn('[admin] tool', e); toast(XL('The tool could not be read. Check your connection and try again.', 'L’outil n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.', 'تعذّر تحميل الأداة. تحقّق من الاتصال ثم حاول مجددًا.'), 'error'); });
     if (a === 't-pause'){ try { await rpc('admin_tx_pause', { p_tx: id }); toast(t('tx.pausedDone'), 'success'); } catch(e){ console.warn('[admin] pause refused', e); toast(errText(e), 'error'); } return reload('txs'); }
     if (a === 't-reject') return ask(t('tx.reject'), { label: t('ad.reason'), min: 3 }, async v => { await rpc('admin_tx_reject', { p_tx: id, p_reason: v }); await reload('txs'); });
     if (a === 'b-approve') ask(t('ad.approve'), null, async () => { await rpc('admin_withdrawal_decide', { p_id: id, p_approve: true, p_note: null }); await reload('wdBank'); });

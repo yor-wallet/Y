@@ -1,3 +1,16 @@
+# 20.1.1.96 — outil Windows : graphiques et contrôles avant de payer (30/12/2026)
+
+- Deuxième des six phases demandées par le propriétaire (« amélioration et correction totale, augmentation des graphiques au maximum »).
+- **L'outil est refait** (`tools/windows-tool/`, assemblé par `tools/build.mjs` dans `assets/tool/amvora-outil-windows.txt`) : une seule page HTML autonome, sans Internet (politique `default-src 'none'`, seul son propre script est permis), en français, anglais et arabe, claire ou sombre.
+- **Graphiques** : retraits par jour, semaine ou mois (nombre, valeur en dollars, chaque monnaie), par état, monnaie, réseau, compte, destinations les plus utilisées, jours et heures, avec le tableau des mêmes chiffres.
+- **Contrôles avant de payer** : l'adresse est vérifiée selon son réseau (TRON, Bitcoin, Litecoin, XRP, Ethereum et réseaux compatibles, longueur pour Solana ; IBAN) ; adresse fausse ou d'un autre réseau = ni copie, ni code QR ; doublons (même destination et même montant) et destination partagée par plusieurs comptes signalés.
+- **Code de contrôle** : la console affiche celui du dernier export, l'outil celui du fichier ouvert ; ils doivent être identiques.
+- Code QR de l'adresse, copie (adresse, montant, mémo, IBAN), « Je l'ai payé » (note gardée sur cet ordinateur, sous forme d'empreinte ; le retrait se confirme toujours dans la console), tableau CSV, recherche et tris, plusieurs exports à la fois, verrouillage après 10 minutes sans geste, changement du mot de passe de la clé.
+- L'export porte les cours du moment (datés) pour la valeur en dollars. Les clés et les exports de 20.1.1.94 s'ouvrent toujours.
+- `js/app.js` ne contient plus l'outil : il est lu à la demande ; si la connexion manque, le fichier de la clé USB est enregistré sans lui, et l'application le dit.
+- Tartaros : le tableau d'un compte dépassait de la page entre 1001 et 1030 px de large.
+- Essai : `secure-export.test.mjs` (dix contrôles). Pas essayé sur un vrai Windows.
+
 # 20.1.1.95 — sentinelles et graphiques de la console (30/12/2026)
 
 - Demande du propriétaire : « amélioration et correction totale, augmentation des graphiques au maximum et des sentinelles ».

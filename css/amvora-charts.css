@@ -191,6 +191,11 @@
 @keyframes aw-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes aw-fill{from{scale:0 1}to{scale:1 1}}
 @keyframes aw-up{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+/* dernier export chiffré : le code à comparer avec l'outil Windows */
+@P body .aw-code{display:grid;gap:10px;margin-top:12px}
+@P body .aw-code dt{font-size:13px;color:var(--n-t3)}
+@P body .aw-code dd{margin:2px 0 0;font-weight:600;color:var(--n-t1)}
+@P body .aw-code dd[data-latin]{font-size:18px;letter-spacing:.03em;font-variant-numeric:tabular-nums;width:fit-content;user-select:all;-webkit-user-select:all}
 @media (prefers-reduced-motion:reduce){@P body :is(.x-plot .bar,.x-plot .line,.aw-rank i,.aw-g){animation:none!important}}
 /* 320 px : le mur des sentinelles passe à deux colonnes, « Administrateurs » n'y tenait plus */
 @container adm (max-width:300px){@P body .aw-guards{grid-template-columns:repeat(2,minmax(0,1fr))}@P body .aw-guards .aw-g:nth-of-type(9){grid-column:1/-1}}

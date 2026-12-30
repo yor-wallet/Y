@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '%HASH%'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Amvora</title><style>%CSS%</style></head><body>
+<header><a class="brand"><i class="sym" aria-hidden="true"></i><b>AMVORA</b><span data-t="tool"></span></a>
+<nav role="tablist"><button type="button" role="tab" data-v="open" data-t="tOpen"></button><button type="button" role="tab" data-v="keys" data-t="tKeys"></button><button type="button" role="tab" data-v="how" data-t="tHow"></button></nav>
+<div class="opts"><button type="button" data-lang="0">FR</button><button type="button" data-lang="1">EN</button><button type="button" data-lang="2" lang="ar">ع</button><button type="button" id="theme" data-i="half" data-a="light"></button></div></header>
+<main>
+<section id="v-open"><div id="locked"><form id="dc" class="card door"><h1 data-t="oH"></h1><p class="soft" data-t="oS"></p>
+<div class="slots"><label class="slot" data-i="key"><b data-t="priv"></b><small></small><input id="f1" type="file" accept=".json"></label><label class="slot" data-i="file"><b data-t="file"></b><small></small><input id="f2" type="file" accept=".amvx" multiple></label></div>
+<div class="pw"><input id="p3" type="password" autocomplete="off" data-p="pwd" data-a="pwd"><button type="button" data-see="p3" data-i="eye" data-a="see"></button></div>
+<button id="dcb" type="submit" class="b main wide" data-i="lock"><span data-t="open"></span></button><p id="m2" class="msg" role="alert"></p><button type="button" class="link" data-v="keys" data-t="first"></button></form><p class="soft off" data-t="off"></p></div>
+<div id="res"></div></section>
+<section id="v-keys" hidden><div class="two"><div class="card"><h2 data-t="mH"></h2><p class="soft" data-t="mS"></p><form id="mk"><div class="pw"><input id="p1" type="password" autocomplete="new-password" data-p="pw" data-a="pw"><button type="button" data-see="p1" data-i="eye" data-a="see"></button></div><div class="lv" id="lv"><i></i><small></small></div><div class="pw"><input id="p2" type="password" autocomplete="new-password" data-p="pw2" data-a="pw2"></div><button id="mkb" type="submit" class="b main"><span data-t="mH"></span></button><p id="m1" class="msg" role="alert"></p></form><div id="ready" hidden></div></div>
+<form id="vk" class="card"><h2 data-t="vH"></h2><label class="slot" data-i="key"><b data-t="priv"></b><small></small><input id="f3" type="file" accept=".json"></label><div class="pw"><input id="p4" type="password" autocomplete="off" data-p="now" data-a="now"><button type="button" data-see="p4" data-i="eye" data-a="see"></button></div><div class="pw"><input id="p5" type="password" autocomplete="new-password" data-p="npw" data-a="npw"><button type="button" data-see="p5" data-i="eye" data-a="see"></button></div><button id="vkb" type="submit" class="b" data-t="check"></button><p id="m3" class="msg" role="status"></p></form></div></section>
+<section id="v-how" hidden><div id="how" class="two"></div></section>
+</main><dialog id="qr"></dialog><p id="toast" role="status"></p>
+<script>%JS%</script></body></html>
