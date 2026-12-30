@@ -40,7 +40,7 @@
         bank: 'Banque', iban: 'Compte (IBAN)', beneficiary: 'Bénéficiaire', netFee: 'Frais de réseau', total: 'Total débité',
         reason: 'Motif', conf: 'Confirmations', details: 'Détails', account: 'Compte crédité' },
       free: 'Gratuit · 0 %', copied: 'Copié dans le presse-papiers', shared: 'Résumé copié — prêt à partager', saved: 'Image du reçu téléchargée',
-      seal: 'Reçu authentique', sealP: 'Scannez le QR pour vérifier cette opération dans l’app Amvora.',
+      seal: 'Reçu authentique', sealP: 'Scannez le QR pour vérifier cette opération dans l’app Amvora.', sealL: 'Scannez ou touchez le QR pour vérifier cette opération en ligne.',
       approx: '≈', yourWallet: 'Votre portefeuille Amvora'
     },
     en: {
@@ -58,7 +58,7 @@
         bank: 'Bank', iban: 'Account (IBAN)', beneficiary: 'Beneficiary', netFee: 'Network fee', total: 'Total debited',
         reason: 'Reason', conf: 'Confirmations', details: 'Details', account: 'Credited to' },
       free: 'Free · 0%', copied: 'Copied to clipboard', shared: 'Summary copied — ready to share', saved: 'Receipt image downloaded',
-      seal: 'Authentic receipt', sealP: 'Scan the QR code to verify this operation in the Amvora app.',
+      seal: 'Authentic receipt', sealP: 'Scan the QR code to verify this operation in the Amvora app.', sealL: 'Scan or tap the QR code to verify this operation online.',
       approx: '≈', yourWallet: 'Your Amvora wallet'
     },
     ar: {
@@ -76,7 +76,7 @@
         bank: 'البنك', iban: 'الحساب (IBAN)', beneficiary: 'المستفيد', netFee: 'رسوم الشبكة', total: 'إجمالي الخصم',
         reason: 'السبب', conf: 'التأكيدات', details: 'التفاصيل', account: 'أُضيف إلى' },
       free: 'مجاني · 0٪', copied: 'تم النسخ', shared: 'تم نسخ الملخص للمشاركة', saved: 'تم تنزيل صورة الإيصال',
-      seal: 'إيصال موثّق', sealP: 'امسح رمز QR للتحقق من هذه العملية في تطبيق Amvora.',
+      seal: 'إيصال موثّق', sealP: 'امسح رمز QR للتحقق من هذه العملية في تطبيق Amvora.', sealL: 'امسح رمز QR أو المسه للتحقق من هذه العملية عبر الإنترنت.',
       approx: '≈', yourWallet: 'محفظتك في Amvora'
     }
   };
@@ -367,7 +367,7 @@
     // QR + sceau
     y += 10; var qx = rtl ? W - pad - 40 - 190 : pad + 40;
     rrect(c, qx, y, 190, 190, 24); c.fillStyle = '#fff'; c.fill();
-    if (global.qrcode) { var q = global.qrcode(0, 'M'); q.addData('https://y.amvora.workers.dev/#/receipt/' + d.ref); q.make(); var n = q.getModuleCount(), ms = 166 / n; c.fillStyle = '#090B09';
+    if (global.qrcode) { var q = global.qrcode(0, 'M'); q.addData(d.link || 'https://y.amvora.workers.dev/#/receipt/' + d.ref); q.make(); var n = q.getModuleCount(), ms = 166 / n; c.fillStyle = '#090B09';
       for (var a = 0; a < n; a++) for (var b = 0; b < n; b++) if (q.isDark(a, b)) c.fillRect(qx + 12 + b * ms, y + 12 + a * ms, ms + .5, ms + .5); }
     c.textAlign = rtl ? 'right' : 'left'; var tx = rtl ? qx - 36 : qx + 226;
     c.fillStyle = col.t; c.font = '700 36px ' + F; c.fillText(T.seal, tx, y + 70);
@@ -388,26 +388,37 @@
     var toastT;
     function toast(msg) { var t = root.querySelector('.rc-toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 1800); }
     function copy(text) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).catch(function () { var a = document.createElement('textarea'); a.value = text; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }); }
+    /* 20.1.1.106 — le lien de vérification donné par le serveur (/r/…) : le QR l'ouvre pour tout le monde, sans compte, et au toucher */
+    function setLink(url) {
+      var q = root.querySelector('.rc-qr'), s = root.querySelector('.rc-seal'); if (!url || !q || !s) return;
+      d.link = url; q.innerHTML = qrSVG(url); s.lastChild.nodeValue = T.sealL; q.setAttribute('role', 'link'); q.setAttribute('tabindex', '0'); q.setAttribute('aria-label', T.sealL); q.style.cursor = 'pointer';
+      q.onclick = function () { window.open(url, '_blank', 'noopener'); }; q.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); q.onclick(); } };
+    }
     root.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.act === 'back') { if (o.onBack) o.onBack(); return; }
       if (b.dataset.copy) { copy(b.dataset.copy); b.classList.add('done'); setTimeout(function () { b.classList.remove('done'); }, 1400); toast(T.copied); }
-      if (b.dataset.act === 'share') {
+      /* 20.1.1.103 — un PDF quand l'application en donne un (o.onFile) ; sinon, ou en cas d'échec, l'image et le résumé d'avant */
+      if (o.onFile && (b.dataset.act === 'share' || b.dataset.act === 'png')) { o.onFile(b.dataset.act, toast, plain); return; }
+      plain(b.dataset.act);
+    };
+    function plain(act, after) {
+      if (act === 'share') {
         var txt = 'Amvora — ' + (d.titleOverride || T.title[d.type][d.status]) + '\n' + (d.direction === 'in' ? '+' : '−') + fmt(d.amount, d.decimals, o.lang) + ' ' + d.asset + '\n' + T.k.ref + ' : ' + d.ref + '\n' + dt(d.times[0], o.lang);
         if (navigator.share) navigator.share({ title: 'Amvora', text: txt }).catch(function () {}); else { copy(txt); toast(T.shared); }
       }
-      if (b.dataset.act === 'png') {
+      if (act === 'png') {
         var cv = toPNG(d, o);
-        cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'recu-' + d.ref + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast(T.saved); });
+        cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'recu-' + d.ref + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast(T.saved); if (after) setTimeout(after, 1900); });
       }
-    };
+    }
     if (o.animate) {
       void root.offsetWidth; root.classList.add('is-anim');
       countUp(root.querySelector('.cnt'), o.lang);
       if (d.status === 'confirmed') setTimeout(function () { sparks(root); }, 0);
       setTimeout(function () { haptic(d.status); }, 640);
     }
-    return { root: root, toPNG: function () { return toPNG(d, o); } };
+    return { root: root, setLink: setLink, toPNG: function () { return toPNG(d, o); } };
   }
 
   global.DYTReceipt = { mount: mount, samples: SAMPLES, i18n: I18N, toPNG: toPNG };

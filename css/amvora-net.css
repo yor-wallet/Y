@@ -127,6 +127,8 @@
 @P body .ml-st.off{color:#fff!important;background:var(--n-fill-lo)}
 @P body .ml-sheet .or-ic{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--n-soft2,rgba(86,110,220,.14))}
 @P body .ml-sheet .ml-tt{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+@P body .ml-sheet .ml-src{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@P body .ml-sheet .ml-src > span{grid-column:1/-1;font:600 15px/1.4 var(--om-f,inherit)!important}
 @P body .ml-sheet a.btn.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 @P body .ml-sheet .ml-f{margin:18px 0 14px}
 @P body .ml-sheet .ml-f label{display:block;margin:0 0 8px!important;font:600 15px/1.4 var(--om-f,inherit)!important}

@@ -1,3 +1,39 @@
+# 20.1.1.106 — SMS plus courts, référence de la banque après le transfert, reçu animé vérifiable en ligne (30/12/2026)
+
+- Demandes du propriétaire : « correction des SMS et réduire pour qu'il puisse repartir », « reçu ultra HD, animé en temps réel », « vérification de la transaction en ligne ».
+- **Pourquoi le SMS ne partait plus** : les deux transferts de 19 h 25 et 19 h 36 n'avaient pas de référence de la banque. La longueur n'était pas en cause. Sans cette référence, l'application ne peut pas dire à quelqu'un que son argent arrive : elle ne déplace pas l'argent.
+- **Textes raccourcis** (fonction Edge `credit-topup` 17) : « نود إعلامكم: 100 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك » (61 caractères), copie de l'administrateur 49, crédit 53 et 54, facture 70 au plus. Plus de « .000 » inutile. Le texte montré dans l'écran du crédit est celui qui part.
+- **Référence ajoutée après coup** (`js/ui/bank-ref.js`, RPC `admin_transfer_reference`) : dernier écran du transfert et reçu du transfert, pour le compte qui l'a fait. Le SMS part aussitôt, une seule fois, et son état réel s'affiche (« Remis 21:09 »). Un numéro d'Amvora (OMT + 8 chiffres) est refusé partout comme référence de la banque. Une référence enregistrée ne se remplace pas.
+- **Vérifier un reçu en ligne** : `/r/<code>` → `/exchange/receipt/`, ouverte par le code du PDF, le QR du reçu à l'écran, ou « Vérifier en ligne » dans le site. Sans compte, sur toute machine, jamais dans un moteur de recherche. Elle montre ce que le serveur donne (déjà masqué), redemande toutes les 20 secondes, et une transaction qui n'est plus confirmée perd ses montants. Elle dit ce qu'Amvora a enregistré ; l'arrivée à la banque, seule la banque la confirme.
+- **Le dessin vit** : les quarante lignes du reçu ondulent, des points vont de l'expéditeur au destinataire, elles suivent le doigt ; « Comparer au PDF » les arrête sur le dessin imprimé. Trait au plus fin de l'écran.
+- Le code n'est donné qu'à l'expéditeur ou au destinataire (`my_receipt_link`), et seulement là où un PDF existe : jamais pour un solde saisi à la main.
+- Base : `20261230_transfer_reference`, `20261230_transfer_reference_own`, `20261230_receipt_links`, chacune avec son `_rollback.sql`.
+- Essais : `bank-ref.test.mjs`, `receipt-check.test.mjs`, et ceux des SMS et du PDF complétés.
+
+# 20.1.1.105 — reçu PDF au format téléphone (30/12/2026)
+
+- Demande du propriétaire : « je veux un reçu PDF version mobile, une autre apparence que celle-ci, chiffres plus petits ». Remplace la page A5 de 20.1.1.103.
+- **Format** : la largeur d'un téléphone (390 points), une hauteur qui suit le contenu ; un reçu courant tient sur un écran. Fond bleu nuit, marque et fond dessinés dans Adobe Express (« Amvora - reçu téléphone (modèle officiel) »).
+- **Le trajet** : quarante lignes fines vont de l'expéditeur au destinataire. Leur forme vient de la référence (`js/receipt-flow.js`) : chaque reçu a la sienne, toujours la même. Tout est vectoriel, donc net à n'importe quel agrandissement.
+- **Chiffres** : montant à 19 points (33 avant), faits à 11, deux par ligne ; une adresse ou une empreinte prend toute la largeur.
+- En arabe, la page est le miroir des deux autres (départ à droite). Mêmes règles qu'avant pour savoir quelle opération a un PDF.
+- Essais : `receipt-pdf.test.mjs` mesure chaque texte posé (rien ne sort, rien ne se touche, aucun trait sur un mot), dans les trois langues et pour chaque type.
+
+# 20.1.1.104 — un lien ouvre « Mes règles » (30/12/2026)
+
+- Demande du propriétaire : « Active les mails maintenant ». La clé Brevo se pose dans la case « E-mails d'Amvora » de « Mes règles » ; `https://y.amvora.workers.dev/#/owner-rules` y mène directement (connexion d'abord). Pour toute autre personne, le serveur ferme l'écran. Essai : `entry.test.mjs`.
+
+# 20.1.1.103 — reçu PDF dessiné dans Adobe, et la clé Brevo d'Amvora (30/12/2026)
+
+- Demande du propriétaire : « Intègre Adobe pour les reçus PDF, bien designés, avec la forme légale d'Oman, qu'on peut partager, générés chaque fois ». Le dessin vient d'Adobe Express (modèle A5 modifiable dans son compte, `tools/receipt/`) ; les valeurs sont écrites **sur l'appareil** (`js/receipt-pdf.js`), aucune donnée d'une personne ne part chez Adobe. Arabe toujours, avec le français ou l'anglais ; montants `1,250.500`, dates `30/12/2026 14:05 (GMT+4)`.
+- Demandes du même jour : **ni phrase « reçu, pas une facture fiscale », ni adresse du site, ni montant en lettres**. Ne pas les remettre.
+- **Où** : écran du reçu (Télécharger, Partager), écran final d'un transfert, et fenêtre d'une opération sur `/exchange/` (Historique). « Partager » ouvre le menu du téléphone avec le fichier.
+- **Pour quelles opérations** : confirmées par le serveur seulement. Un transfert vers une banque ou un numéro demande la référence de la banque (sinon l'écran le dit et garde l'image) ; un retrait crypto, son empreinte ; un retrait bancaire, sa référence. **Jamais pour un solde saisi à la main** : ce serait une fausse preuve de fonds.
+- Forme d'Oman : le registre du commerce, l'adresse et le téléphone de l'entreprise ne sont **pas imprimés tant que le propriétaire ne les a pas donnés** (`COMPANY` dans `js/receipt-pdf.js`) ; rien n'est inventé.
+- **E-mails** : la case « E-mails d'Amvora » accepte la clé d'un compte Brevo, nue ou dans la forme encodée que Brevo donne, et dit qui la refuse. `send-email` demande d'abord au compte Brevo quelle adresse il a validée : un e-mail envoyé d'une adresse non validée pouvait être accepté puis perdu.
+- Corrigés en passant : un retrait bancaire payé apparaissait deux fois dans l'historique du site ; un retrait crypto ouvert par son lien se lisait « Envoi » ; un message du reçu pouvait effacer le précédent.
+- Essais : `receipt-pdf.test.mjs` (écriture, règles, boutons, site comparé à l'application), `mail-route`, `owner-mail`.
+
 # 20.1.1.102 — SMS du destinataire : « Nous tenons à vous informer », les deux numéros, le délai de la banque (30/12/2026)
 
 - Demande du propriétaire : l'alerte reçue par le destinataire d'un transfert commence par « Nous tenons à vous informer », en arabe, porte le numéro de l'envoyeur et celui du destinataire, et explique que la banque peut prendre du temps. Texte (68 caractères) : « نود إعلامكم بتحويل 100 ر.ع من 7xxxxxxx إلى 9xxxxxxx، وقد يتأخر البنك ». Toujours 70 caractères au plus : au-delà, un SMS arabe n'arrive pas sur les numéros en 7.

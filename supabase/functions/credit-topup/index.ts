@@ -127,7 +127,7 @@ async function smsForTransfer(txId: string): Promise<Response> {
     // « SMS pour les deux » (demande du propriétaire) : le destinataire (avec le numéro de l'expéditeur) ET l'expéditeur lui-même, sur son numéro principal (sa copie : numéro, date, référence)
     const [toMain, toAdmin] = await Promise.all([
       sendOnce(`transfer:${txId}`, to, notice, "transfer_sent"),
-      adminPhone && adminPhone !== to ? sendOnce(`transfer-admin:${txId}`, adminPhone, buildTransferSmsText({ amount: tx.amount, recipient: to, reference, date, sender: null }), "transfer_sent_admin") : Promise.resolve(null),
+      adminPhone && adminPhone !== to ? sendOnce(`transfer-admin:${txId}`, adminPhone, buildTransferSmsText({ amount: tx.amount, recipient: to, reference }), "transfer_sent_admin") : Promise.resolve(null),
     ]);
     main = toMain; adminCopy = toAdmin;
   } else {

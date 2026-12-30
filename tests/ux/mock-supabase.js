@@ -238,6 +238,9 @@
       if (!FX.admin) throw { message: 'forbidden', code: '42501' };
       if (window.__smsRows) return window.__smsRows;
       var at = new Date().toISOString();
+      /* 20.1.1.106 : un transfert par numéro n'a de SMS qu'avec la référence de la banque (credit-topup) */
+      var at0 = String(a.p_tx || '').indexOf('tx-at') === 0 ? txs.filter(function(x){ return x.id === a.p_tx; })[0] : null;
+      if (at0) return at0.meta.tid && at0.meta.channel === 'NUMBER' ? [{ role: 'admin', template: 'transfer_sent_admin', to: '9687****044', status: 'accepted', at: at }, { role: 'line', template: 'transfer_sent', to: '9689****435', status: 'delivered', at: at, done_at: at }] : [];
       return String(a.p_tx || '').indexOf('tx-tp') === 0 ? [{ role: 'admin', template: 'topup_confirmed', to: '+968****044', status: 'accepted', at: at }, { role: 'line', template: 'topup_received', to: '9689****435', status: 'accepted', at: at }] : [];
     },
     admin_bill_list: function(){
@@ -358,6 +361,20 @@
       txs.unshift(tx(0, { id: 'tx-at' + n, reference: ref, kind: 'FIAT_EXTERNAL', direction: 'OUT', status: 'CONFIRMED', asset: 'OMR', amount: amt, total: amt, counterparty_name: a.p_recipient, counterparty_yor_id: null, created_at: new Date().toISOString(),
         meta: { confirm: 'DIRECT', flow: 'ADMIN_DIRECT', channel: a.p_channel, recipientName: a.p_recipient, phone: a.p_phone || null, bankName: a.p_bank || null, accountMask: a.p_account ? '••••' + String(a.p_account).slice(-4) : null, tid: a.p_tid || null } }));
       return { ok: true, transaction_id: 'tx-at' + n, reference: ref, status: 'CONFIRMED', channel: a.p_channel, amount: amt, recipient: a.p_recipient, confirmed_at: new Date().toISOString() };
+    },
+    /* 20.1.1.106 — le lien de vérification d'un reçu (/r/<code>) : donné seulement si l'essai en demande un (fx.rlink) */
+    my_receipt_link: function(a){ (window.__linkCalls = window.__linkCalls || []).push(a.p_reference || a.p_id); if (FX.rlink === 'down') throw { message: 'Failed to fetch' }; return { code: FX.rlink || null }; },
+    /* 20.1.1.106 — la référence de la banque donnée après le transfert (mêmes refus que la base) */
+    admin_transfer_reference: function(a){
+      if (!FX.admin) throw { message: 'forbidden', code: '42501' };
+      (window.__refCalls = window.__refCalls || []).push(a);
+      var x = txs.filter(function(q){ return q.id === a.p_tx; })[0], v = String(a.p_tid || '').replace(/\s+/g, '');
+      if (!x || x.kind !== 'FIAT_EXTERNAL' || x.meta.flow !== 'ADMIN_DIRECT' || x.status !== 'CONFIRMED') throw { message: 'not_found', code: 'P0002' };
+      if (!/^[0-9A-Za-z._-]{6,32}$/.test(v) || v.replace(/\D/g, '').length < 4 || /^OMT\d{8}$/i.test(v)) throw { message: 'invalid_tid', code: '22023' };
+      if (x.meta.tid && x.meta.tid !== v) throw { message: 'reference_exists', code: '22023' };
+      var had = !!x.meta.tid; x.meta.tid = v;
+      if (FX.refLost && !had) throw { message: 'Failed to fetch' };                         /* enregistrée, mais la réponse se perd */
+      return { ok: true, transaction_id: x.id, reference: x.reference, tid: v, sms: x.meta.channel === 'NUMBER' && /^968[79]\d{7}$/.test(String(x.meta.phone || '')), already: had };
     },
     /* 20.9.12 — l'administrateur convertit son crédit OMR en USDT (parité 1 OMR = 2,6008 USD), confirmé tout de suite */
     admin_omr_to_usdt: function(a){
@@ -486,7 +503,7 @@
       return (usb.idem[a.p_idempotency_key] = { ok: true, transaction_id: t.id, reference: t.ref, asset: a.p_asset, amount: n, balances: usbBal(k) }); },
     vault_rules: function(){ return { enabled: wdEnabled, member_only: !!rules.ext_wallet_required, wait_hours: rules.ext_wallet_wait_hours, max_open: rules.ext_max_open, owner: isOwn(), free: isOwn() && rules.owner_free }; },
     /* 20.1.1.100 — e-mails d'Amvora : l'état de la boîte, jamais sa clé. FX.mailWait = e-mails en attente, FX.mailOn = boîte déjà ouverte */
-    mail_route_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return { on: mail.on, from: 'yordigitalefinance@gmail.com', since: mail.on ? new Date().toISOString() : null, waiting: mail.on ? 0 : (FX.mailWait || 0), members: 0 }; },
+    mail_route_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return { on: mail.on, from: mail.from || 'yordigitalefinance@gmail.com', since: mail.on ? new Date().toISOString() : null, waiting: mail.on ? 0 : (FX.mailWait || 0), members: 0 }; },
     owner_rules_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return JSON.parse(JSON.stringify(rules)); },
     owner_rules_set: function(a){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
       Object.keys(a.p_rules).forEach(function(k){ if (k !== 'exits') rules[k] = a.p_rules[k]; }); (a.p_rules.exits || []).forEach(function(x){ rules.exits = rules.exits.map(function(y){ return y.asset === x.asset && y.network === x.network ? x : y; }); });
@@ -644,7 +661,7 @@
       if (name === 'send-email' && o.body && o.body.route){ (window.__mailLog = window.__mailLog || []).push(o.body);
         var mk = String(o.body.route.key).replace(/\s/g, ''), no = function(st, e){ return Promise.resolve({ data: null, error: { name: 'FunctionsHttpError', message: 'Edge Function returned a non-2xx status code', context: { status: st, json: function(){ return Promise.resolve({ ok: false, error: e }); } } } }); };
         if (FX.mailDown){ FX.mailDown = false; return Promise.resolve({ data: null, error: { name: 'FunctionsFetchError', message: 'Failed to send a request to the Edge Function' } }); }
-        if (!isOwn()) return no(403, 'forbidden'); if (mk === 'zzzzzzzzzzzzzzzz') return no(422, 'key_refused'); if (/^xkeysib-/.test(mk)) return no(422, 'provider_blocked');
+        if (!isOwn()) return no(403, 'forbidden'); if (mk === 'zzzzzzzzzzzzzzzz') return no(422, 'key_refused'); if (/^xkeysib-a/.test(mk)) return no(422, 'provider_blocked'); if (/^xkeysib-0/.test(mk)) return no(422, 'key_refused'); mail.from = /^xkeysib-/.test(mk) ? 'service@example.invalid' : '';
         return new Promise(function(r){ setTimeout(function(){ mail.on = true; r({ data: { ok: true, provider: 'smtp' }, error: null }); }, 250); }); }
       if (name === 'bill-lookup') return Promise.resolve({ data: null, error: { message: 'service_unavailable', context: { status: 503, json: function(){ return Promise.resolve({ ok: false, error: 'service_unavailable' }); } } } });
       /* 20.1.1.83 — usb-key : FX.usbDrop = la première dépense est faite mais la réponse se perd (la même demande rejouée ne débite pas deux fois) */

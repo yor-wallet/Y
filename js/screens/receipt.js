@@ -41,9 +41,9 @@ Object.assign(TR.ar, {
 });
 
 /* 12.5.0 : "make another transfer" (12.6.0: the receipt no longer carries any balance) */
-Object.assign(TR.en, { 'receipt.another':'Make another transfer', 'rc.docTitle':'Transaction confirmation', 'rc.pdf':'PDF', 'rc.png':'PNG image', 'rc.copyRef':'Copy ref.', 'rc.pdfL':'Download the receipt as PDF', 'rc.pngL':'Save the receipt as an image (PNG)' });
-Object.assign(TR.fr, { 'receipt.another':'Faire un autre transfert', 'rc.docTitle':'Confirmation de transaction', 'rc.pdf':'PDF', 'rc.png':'Image PNG', 'rc.copyRef':'Copier la réf.', 'rc.pdfL':'Télécharger le reçu en PDF', 'rc.pngL':'Enregistrer le reçu en image (PNG)' });
-Object.assign(TR.ar, { 'receipt.another':'إجراء تحويل آخر', 'rc.docTitle':'تأكيد المعاملة', 'rc.pdf':'PDF', 'rc.png':'صورة PNG', 'rc.copyRef':'نسخ المرجع', 'rc.pdfL':'تنزيل الإيصال بصيغة PDF', 'rc.pngL':'حفظ الإيصال كصورة PNG' });
+Object.assign(TR.en, { 'receipt.another':'Make another transfer', 'rc.docTitle':'Transaction confirmation', 'rc.pdf':'PDF', 'rc.png':'PNG image', 'rc.copyRef':'Copy ref.', 'rc.pdfL':'Download the receipt as PDF', 'rc.pdfSaved':'PDF receipt saved', 'rc.pdfRef':'The PDF needs the bank reference', 'rc.pngL':'Save the receipt as an image (PNG)' });
+Object.assign(TR.fr, { 'receipt.another':'Faire un autre transfert', 'rc.docTitle':'Confirmation de transaction', 'rc.pdf':'PDF', 'rc.png':'Image PNG', 'rc.copyRef':'Copier la réf.', 'rc.pdfL':'Télécharger le reçu en PDF', 'rc.pdfSaved':'Reçu PDF enregistré', 'rc.pdfRef':'Le PDF demande la référence de la banque', 'rc.pngL':'Enregistrer le reçu en image (PNG)' });
+Object.assign(TR.ar, { 'receipt.another':'إجراء تحويل آخر', 'rc.docTitle':'تأكيد المعاملة', 'rc.pdf':'PDF', 'rc.png':'صورة PNG', 'rc.copyRef':'نسخ المرجع', 'rc.pdfL':'تنزيل الإيصال بصيغة PDF', 'rc.pdfSaved':'تم حفظ الإيصال بصيغة PDF', 'rc.pdfRef':'يتطلب ملف PDF مرجع البنك', 'rc.pngL':'حفظ الإيصال كصورة PNG' });
 
 /* 12.3.4 : the receipt shows the SENDER'S number ("From"), the same number the recipient sees in the SMS. */
 Object.assign(TR.en, { 'receipt.from':'From' });
@@ -249,6 +249,9 @@ function rcOperation(r, tx){
   } else if (kind === 'VAULT_IN' && r.flow === 'USB_KEY'){                  /* 20.1.1.83 : du solde vers la clé USB */
     op = { type: 'send', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: 0, feeAsset: asset, feeDec: 0,
       recipient: { name: [t('uk.t'), String(r.usbLabel || bn.name || '')].filter(Boolean).join(' · '), id: '' } };
+  } else if (r.flow === 'CRYPTO_WITHDRAWAL' || kind === 'CRYPTO_WITHDRAWAL' || (kind === 'CRYPTO_SEND' && r.address)){      /* 20.1.1.103 : lu AVANT l'envoi entre membres (le serveur écrit un retrait crypto sous « CRYPTO_SEND ») : son lien ouvrait un reçu « Envoi » */
+    op = { type: 'withdraw_crypto', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.networkFee || r.fee) || 0, feeAsset: asset,
+      network: rcNet(r.network), to: r.address || '', hash: r.tx_hash || '' };
   } else if (/^(CRYPTO_SEND|CRYPTO_TRANSFER)$/.test(kind) || (r.type === 'CRYPTO_SEND')){
     if (dir === 'out') op = { type: 'send', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.fee) || 0, feeAsset: asset, feeDec: rcDec(asset, r.fee),
       recipient: (bn.name || bn.yorId) ? { name: bn.name || dispId(bn.yorId), id: bn.yorId ? dispId(bn.yorId) : '' } : null };
@@ -256,9 +259,6 @@ function rcOperation(r, tx){
       source: [bn.name, bn.yorId && bn.name !== dispId(bn.yorId) ? dispId(bn.yorId) : ''].filter(Boolean).join(' · ') };
   } else if (/^(BANK_WITHDRAWAL)$/.test(kind)){
     op = { type: 'withdraw_bank', direction: 'out', amount, asset: 'OMR', decimals: 3, fiat: fiat(amount, 'OMR'), fee: Number(r.fee) || 0, feeAsset: 'OMR' };
-  } else if (r.flow === 'CRYPTO_WITHDRAWAL' || kind === 'CRYPTO_WITHDRAWAL'){
-    op = { type: 'withdraw_crypto', direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset), fee: Number(r.networkFee || r.fee) || 0, feeAsset: asset,
-      network: rcNet(r.network), to: (tx && tx.address) || r.address || '' };
   } else if (kind === 'FIAT_EXTERNAL' && r.flow === 'SERVICE'){      /* 20.1.1.19: a service confirmed by the administrator — a bill is a bill, mobile money a transfer to a number, a gift card a card */
     const sName = String(r.serviceName || r.operator || ''), ph = p => p ? formatPhoneIntl(/^968/.test(String(p)) ? String(p) : '+' + String(p).replace(/^\+/, '')) : '';
     const sBase = { direction: 'out', amount, asset, decimals: rcDec(asset, amount), fiat: fiat(amount, asset) };
@@ -303,11 +303,40 @@ function rcResolve(){
     destinationAmount: tx.destinationAmount != null ? tx.destinationAmount : s && s.destinationAmount, destinationCurrency: tx.destinationCurrency || (s && s.destinationCurrency),
     exchangeRate: tx.exchangeRate || (s && s.exchangeRate), beneficiary: tx.beneficiary || (s && s.beneficiary), topupPhone: tx.topupPhone || (s && s.topupPhone),
     direction: tx.direction || (s && s.direction), kind: tx.kind || (s && s.kind), flow: tx.flow, usbLabel: tx.usbLabel, address: tx.address, networkFee: tx.networkFee, operator: tx.operator, billReference: tx.billReference,
-    serviceKind: tx.serviceKind, serviceName: tx.serviceName, recipientName: tx.recipientName, detail: tx.detail, phone: tx.phone, accountRef: tx.accountRef
+    serviceKind: tx.serviceKind, serviceName: tx.serviceName, recipientName: tx.recipientName, detail: tx.detail, phone: tx.phone, accountRef: tx.accountRef,
+    tid: tx.tid, extRef: tx.extRef, paidRef: tx.paidRef, bank: tx.bank, bank_ref: tx.bank_ref, tx_hash: tx.tx_hash
   }) : snap;
   const d = RCX.detail[r.transactionId || r.id];
   if (d && d.confirmedAt) r.confirmedAt = d.confirmedAt;
   return { r, tx, ref: dispId(String(r.reference || '')) };
+}
+
+/* 20.1.1.103 — le reçu PDF (demande du propriétaire du 30/12/2026) : seulement pour une opération que le serveur a CONFIRMÉE. L'application ne déplace pas l'argent d'un transfert vers une
+   banque ou un numéro : sans la référence de ce paiement, pas de document (un PDF de virement sans virement tromperait celui qui le reçoit) ; un solde saisi à la main n'est pas un
+   paiement : pas de document non plus. Rend les données du PDF, ou { why: 'ref' } quand il manque la référence, ou null. */
+const rcBankRef = v => { const s = String(v == null ? '' : v).replace(/\s+/g, ''); return /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/\d/g) || []).length >= 4 && new Set(s).size >= 3 && !/^OMT\d{8}$/i.test(s) ? s : ''; };   /* même règle que refOk (omx-transfer.js) et bankReference (credit-topup/lib.ts) */
+function rcPdfData(op, r){
+  if (!op || !r || op.status !== 'confirmed' || !op.ref || !(Number(op.amount) > 0)) return null;
+  const kind = String(r.kind || r.type || '').toUpperCase(), d = Object.assign({}, op), p = Runtime.profile || {};
+  const proof = (v, k) => { const s = String(v == null ? '' : v).trim(); if (s){ d.proof = s; d.proofKind = k; } return !!s; };
+  if (op.type === 'credit'){ if (!(kind === 'CRYPTO_TRANSFER' || (kind === 'VAULT_OUT' && r.flow === 'USB_KEY'))) return null; }
+  else if (op.type === 'send'){ if (!(kind === 'CRYPTO_TRANSFER' || (kind === 'VAULT_IN' && r.flow === 'USB_KEY'))) return null; }
+  else if (op.type === 'transfer'){
+    if (kind !== 'FIAT_EXTERNAL') return null;
+    if (r.flow === 'ADMIN_DIRECT'){ if (!proof(rcBankRef(r.tid), 'bank')) return { why: 'ref' }; const me = receiptSenderPhone(); if (me) d.sender = formatPhoneIntl(me); }
+    else if (!proof(r.extRef || r.paidRef, 'provider')) return null;
+  } else if (op.type === 'withdraw_bank'){ if (!d.bank && r.bank) d.bank = String(r.bank); if (!proof(r.paid_ref || r.bank_ref, 'bank')) return null; }
+  else if (op.type === 'withdraw_crypto'){ if (!d.hash && r.tx_hash) d.hash = String(r.tx_hash); if (!d.hash) return null; }
+  else if (op.type === 'topup') proof(op.tid, 'tid');
+  else if (op.type === 'bill') proof(r.billReference || r.extRef, r.billReference ? 'bill' : 'provider');
+  else if (op.type === 'gift') proof(r.extRef, 'provider');
+  if (!d.sender && p.yorId) d.account = dispId(p.yorId);
+  return d;
+}
+/* le PDF d'une opération déjà chargée (écran final d'un transfert) */
+function rcPdfOf(id){
+  const keep = RCX.sel; RCX.sel = { snap: { transactionId: id } };
+  try { const m = (Runtime.transactions || []).some(x => x.id === id) ? rcResolve() : null, d = m && m.r ? rcPdfData(rcOperation(m.r, m.tx), m.r) : null; return d && !d.why ? d : null; } catch(e){ return null; } finally { RCX.sel = keep; }
 }
 
 /* the moment the server confirmed (my_transaction_detail) — read once per receipt ; an old server without that function simply gives no time */
@@ -341,7 +370,7 @@ function renderReceipt(){
   if (!m){ R.go('home'); return ''; }
   RCX.cur = m;
   if (m.r){ window.__YOR_LAST_RECEIPT__ = m.r; window.__YOR_LAST_RECEIPT_VIEW__ = null; }
-  return '<div class="rcx"><div id="rcx" data-ref="' + escapeHtml(m.ref || m.gone || '') + '"></div><div id="rcx-gone"></div><div id="receipt-notice" class="rcx-notice" style="display:none" aria-live="polite"></div></div>';
+  return '<div class="rcx"><div id="rcx" data-ref="' + escapeHtml(m.ref || m.gone || '') + '"></div><div id="rcx-ref"></div><div id="rcx-gone"></div><div id="receipt-notice" class="rcx-notice" style="display:none" aria-live="polite"></div></div>';
 }
 
 function rcGoneHtml(){
@@ -384,7 +413,15 @@ async function rcMount(info){
   const changed = RCX.shown === op.ref && RCX.status !== op.status;
   const animate = info.from !== 'receipt' || changed;
   RCX.shown = op.ref; RCX.status = op.status;
-  DYTReceipt.mount(root, op, { lang: LANG, theme: rcTheme(), entrance: 'rise', animate, onBack: () => { const b = RCX.sel && RCX.sel.override && RCX.sel.override.backTo; if (b) R.go(b, { back: true }); else R.back(); } });
+  const pdf = rcPdfData(op, r);
+  if (pdf && !pdf.why) ReceiptPdf.soon(pdf);                                     /* prêt avant le toucher : le menu de partage du téléphone s'ouvre tout de suite */
+  const onFile = !pdf ? null : pdf.why ? (act, say, plain) => plain(act, () => say(t('rc.pdfRef')))      /* dit après « Image téléchargée », même si l'image est lente à faire */
+    : (act, say, plain) => ReceiptPdf.give(pdf, act === 'share').then(s => { if (s === 'saved') say(t('rc.pdfSaved')); }, () => plain(act));
+  const view = DYTReceipt.mount(root, op, { lang: LANG, theme: rcTheme(), entrance: 'rise', animate, onFile, onBack: () => { const b = RCX.sel && RCX.sel.override && RCX.sel.override.backTo; if (b) R.go(b, { back: true }); else R.back(); } });
+  if (pdf && !pdf.why) ReceiptPdf.link(pdf.ref).then(l => { if (l && alive()) view.setLink(l); });
+  /* 20.1.1.106 — sous le reçu d'un transfert de l'administrateur sans référence de la banque : le champ pour la donner (le SMS part, le PDF et la vérification s'ouvrent) */
+  const rf = el.querySelector('#rcx-ref'), rid = r.transactionId || r.id;
+  if (rf){ rf.innerHTML = r.flow === 'ADMIN_DIRECT' && Runtime.ctx && Runtime.ctx.role === 'admin' && ((pdf && pdf.why === 'ref') || BankRef.tidOf(rid)) ? BankRef.html({ id: rid, sms: BankRef.smsTo(r.phone || (r.beneficiary && r.beneficiary.phone)), at: 'rc' }) : ''; BankRef.watch(rid); }
   try { const h = '#/receipt/' + encodeURIComponent(op.ref); if (op.ref && location.hash !== h) history.replaceState(history.state, '', h); } catch(e){}   /* the address of the page is the link of the receipt (a reload reopens it: dyt-maquette.js §7) */
   try { wireReceiptNotice(r); } catch(e){}
   /* still « En cours »: look again every 10 s while the screen is open ; the new status replays the badge */
@@ -406,6 +443,7 @@ const ReceiptView = Object.freeze({
   openOperation(r, backTo){ RCX.sel = { override: { r, backTo: backTo || '' } }; R.go('receipt', { force: true }); },
   openRef(ref){ RCX.sel = { ref: String(ref || '') }; R.go('receipt', { force: true }); },
   forget(){ RCX.sel = null; },
+  pdfOf: rcPdfOf,
   rcDec, rcUsd, rcMask, rcNet, rcStatusOf
 });
 R.on(info => { try { if (info.id === 'receipt') rcMount(info); else RCX.sel = null; } catch(e){ console.error('[receipt]', e); } });

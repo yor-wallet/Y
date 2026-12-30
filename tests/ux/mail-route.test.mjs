@@ -102,8 +102,8 @@ async function start(o = {}){
     const acc = (o.brevo || {})[key]; const j = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } });
     if (!acc) return j({ code: 'unauthorized', message: 'Key not found' }, 401);
     if (/\/account$/.test(u)) return j({ companyName: acc.name, relay: { enabled: acc.open } });
-    if (/\/senders$/.test(u)) return j({ senders: [{ email: BOX, name: 'amvora', active: true }] });
-    if (/\/smtp\/email$/.test(u)){ W.posted = JSON.parse(init.body); return j({ messageId: '<1@smtp-relay>' }, 201); }
+    if (/\/senders$/.test(u)) return acc.senders === null ? j({}, 500) : j({ senders: acc.senders || [{ email: BOX, name: 'amvora', active: true }] });
+    if (/\/smtp\/email$/.test(u)){ W.posted = JSON.parse(init.body); (W.from = W.from || []).push(W.posted.sender.email); return acc.refuse ? j({ code: 'invalid_parameter', message: 'sender is not valid' }, 400) : j({ messageId: '<1@smtp-relay>' }, 201); }
     return j({}, 404);
   };
   const say = k => (...a) => W.logs.push(k + ' ' + a.map(x => (typeof x === 'string' ? x : x && x.message || JSON.stringify(x))).join(' '));
@@ -167,6 +167,17 @@ await ok('clé d’un compte Brevo inconnue : refusée', () => run({}, async W =
 await ok('clé d’un compte Brevo ouvert : gardée à part, DOoM reste éteint', () => run({ vault: { brevo_api_key: 'doom' }, brevo: { ...DOOM, [XK]: { name: 'Amvora', open: true } }, queue: [MAIL] }, async W => {
   const r = await W.owner(XK); assert.equal(r.status, 200, r.text); assert.equal(r.json.provider, 'brevo'); assert.deepEqual(W.stored.map(x => x.p_name), ['amvora_brevo_key']); assert.equal(W.state('m-1').status, 'SENT');
 }));
+const NEW = 'service@example.invalid', own = (more = {}) => ({ [XK]: { name: 'Amvora', open: true, senders: [{ email: 'attente@example.invalid', active: false }, { email: NEW, name: 'Amvora', active: true }], ...more } });
+await ok('nouveau compte Brevo : chaque message part de SON expéditeur validé, dès le premier, et l’adresse gardée est la vraie', () => run({ brevo: own(), queue: [MAIL], waiting: [] }, async W => {
+  const r = await W.owner(XK); assert.equal(r.status, 200, r.text); assert.deepEqual([...new Set(W.from)], [NEW]); assert.equal(W.from.length, 2, 'l’essai puis l’e-mail qui attendait, une fois chacun'); assert.equal(W.posted.sender.name, 'Amvora'); assert.equal(W.posted.replyTo.email, BOX);
+  assert.equal(W.stored[0].p_from, NEW); assert.equal(W.brevo.filter(x => /senders/.test(x)).length, 1, 'l’expéditeur est lu une fois');
+}));
+await ok('l’adresse d’Amvora est préférée quand le compte l’a validée', () => run({ brevo: own({ senders: [{ email: NEW, active: true }, { email: BOX, active: true }] }), vault: { amvora_brevo_key: XK }, queue: [MAIL] }, async W => { await W.work(); assert.deepEqual(W.from, [BOX]); }));
+await ok('expéditeur retiré du compte : l’e-mail attend, et l’expéditeur est redemandé au message suivant', () => run({ brevo: own({ refuse: true }), vault: { amvora_brevo_key: XK }, queue: [MAIL] }, async W => {
+  await W.work(); assert.equal(W.state('m-1').status, 'PENDING'); assert.equal(W.state('m-1').attempts, undefined); W.queue.push({ ...MAIL, id: 'm-2', attempts: 0, user_id: 'u-1', recipient_email: 'sara@example.invalid', created_at: '2026-12-30T10:00:00Z' });
+  await W.work(); assert.equal(W.brevo.filter(x => /senders/.test(x)).length, 2);
+}));
+await ok('liste des expéditeurs illisible : rien ne casse, l’adresse d’Amvora est essayée', () => run({ brevo: own({ senders: null }), vault: { amvora_brevo_key: XK }, queue: [MAIL] }, async W => { await W.work(); assert.deepEqual(W.from, [BOX]); assert.equal(W.state('m-1').status, 'SENT'); }));
 await ok('la clé n’est jamais renvoyée ni écrite dans les journaux', () => run({ box: { refused: true } }, async W => { const r = await W.owner(KEY); assert.ok(!r.text.includes(KEY)); assert.ok(!W.logs.join('\n').includes(KEY)); assert.ok(!JSON.stringify(W.updates).includes(KEY)); }));
 
 console.log('\n[les e-mails de compte passent par la même porte]');

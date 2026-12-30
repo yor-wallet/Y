@@ -36,31 +36,23 @@ export function fitOnePart(variants: string[]): string {
   return variants.find((v) => v.length <= SMS_ONE_PART) ?? variants[variants.length - 1];
 }
 const RIAL = "ر.ع";
+/** 20.1.1.106 — shorter texts (owner, 30/12/2026): the amount without useless zeros (100.000 -> 100) and Omani numbers in 8 digits. */
+const shortAmount = (n: unknown): string => formatAmount(n).replace(/\.?0+$/, "");
 
-/** The sender's confirmation (owner's wording, shortened to one part), with the REAL amount, number and TID. */
+/** The sender's confirmation, with the REAL amount, number and TID. */
 export function buildSmsText(amount: unknown, phone: string, tid: string): string {
   if (!/^968[79][0-9]{7}$/.test(phone)) throw new Error("invalid_phone");
   if (!/^[0-9A-Za-z._-]{4,40}$/.test(tid)) throw new Error("invalid_tid");
-  const a = formatAmount(amount);
-  return fitOnePart([
-    `تم تحويل ${a} ${RIAL} بنجاح إلى ${phone} (TID: ${tid})`,
-    `تم تحويل ${a} ${RIAL} إلى ${phone} (TID: ${tid})`,
-    `تحويل ${a} ${RIAL} إلى ${phone} TID:${tid}`,
-  ]);
+  const a = shortAmount(amount), to = phone.slice(3);
+  return fitOnePart([`تم تحويل ${a} ${RIAL} إلى ${to} (TID: ${tid})`, `تحويل ${a} ${RIAL} إلى ${to} TID:${tid}`]);
 }
 
-/** The credited number's SMS (owner's Omantel model): « تم استقبال مبلغ 5.000 ريال بنجاح من الرقم 96890952664 (TID: …). »
+/** The credited number's SMS: « 5 OMR received from 72636044 (TID: …) ».
  *  The sender is the administrator's own number; without a valid one, the « from » part is left out. */
 export function buildRecipientSmsText(amount: unknown, sender: string | null, tid: string): string {
   if (!/^[0-9A-Za-z._-]{4,40}$/.test(tid)) throw new Error("invalid_tid");
-  const a = formatAmount(amount);
-  const from = sender && /^968[79][0-9]{7}$/.test(sender) ? ` من ${sender}` : "";
-  return fitOnePart([
-    `تم استقبال ${a} ${RIAL} بنجاح${from} (TID: ${tid})`,
-    `تم استقبال ${a} ${RIAL}${from} (TID: ${tid})`,
-    `استقبال ${a} ${RIAL}${from} TID:${tid}`,
-    `استقبال ${a} ${RIAL} TID:${tid}`,
-  ]);
+  const a = shortAmount(amount), from = sender && /^968[79][0-9]{7}$/.test(sender) ? ` من ${sender.slice(3)}` : "";
+  return fitOnePart([`تم استقبال ${a} ${RIAL}${from} (TID: ${tid})`, `استقبال ${a} ${RIAL}${from} TID:${tid}`, `استقبال ${a} ${RIAL} TID:${tid}`]);
 }
 
 /** An Omani mobile number as 968XXXXXXXX (00968, +968 or 8 digits starting 7/9 accepted); null when it is not one. */
@@ -87,36 +79,22 @@ export function bankReference(v: unknown): string | null {
   return /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/[0-9]/g) ?? []).length >= 4 && new Set(s).size >= 3 ? s : null;
 }
 
-/** SMS to the person who receives a transfer by number (owner's wording, 30/12/2026): « we would like to inform you » (نود إعلامكم), the amount, the
- *  sender's AND the recipient's numbers (8 digits: both are Omani) and the bank's delay. It announces money on its way, so it exists only with the
- *  reference of the payment: null = no SMS at all. 100.000 is written 100 (the two numbers take the room); a very precise amount drops the recipient's number. */
+/** SMS to the person who receives a transfer by number (owner's wording, 30/12/2026, then « shorter »): « we would like to inform you » (نود إعلامكم), the
+ *  amount, the sender's AND the recipient's numbers (8 digits: both are Omani) and the bank's delay. It announces money on its way, so it exists only with
+ *  the reference the bank gave for the payment: null = no SMS at all. Never make a reference up. */
 export function buildTransferNoticeText(a: { amount: unknown; recipient: string; sender: string | null; bankRef: unknown }): string | null {
   if (!bankReference(a.bankRef)) return null;
   const om = /^968[79][0-9]{7}$/;
   if (!om.test(a.recipient)) throw new Error("invalid_phone");
-  const m = formatAmount(a.amount).replace(/\.000$/, ""), short = m.replace(/(\.[0-9]*?)0+$/, "$1"), to = a.recipient.slice(3);
-  const start = (x: string) => `نود إعلامكم بتحويل ${x} ${RIAL}`;
-  if (!a.sender || !om.test(a.sender)) return `${start(m)} إلى ${to}، وقد يتأخر إيداع البنك`;
-  const from = a.sender.slice(3);
-  return fitOnePart([
-    `${start(m)} من ${from} إلى ${to}، وقد يتأخر البنك`,
-    `${start(m)} من ${from} إلى ${to}، قد يتأخر البنك`,
-    `${start(short)} من ${from} إلى ${to}، قد يتأخر البنك`,
-    `${start(m)} من ${from}، وقد يتأخر إيداع البنك`,
-  ]);
+  const from = a.sender && om.test(a.sender) ? ` من ${a.sender.slice(3)}` : "";
+  return `نود إعلامكم: ${shortAmount(a.amount)} ${RIAL}${from} إلى ${a.recipient.slice(3)}، قد يتأخر البنك`;
 }
 
-/** The administrator's own copy of a transfer by number: amount, number, date, reference. */
-export function buildTransferSmsText(a: { amount: unknown; recipient: string; reference: string; date: string; sender: string | null }): string {
+/** The administrator's own copy of a transfer by number: amount, number, reference (the date is the message's own). */
+export function buildTransferSmsText(a: { amount: unknown; recipient: string; reference: string }): string {
   if (!/^968[79][0-9]{7}$/.test(a.recipient)) throw new Error("invalid_phone");
   if (!/^[0-9A-Za-z-]{4,40}$/.test(a.reference)) throw new Error("invalid_reference");
-  const m = formatAmount(a.amount), from = a.sender ? ` من ${a.sender}` : "";
-  return fitOnePart([
-    `تم تحويل ${m} ${RIAL} إلى ${a.recipient}${from} بتاريخ ${a.date}. المرجع ${a.reference}`,
-    `تم تحويل ${m} ${RIAL} إلى ${a.recipient}${from}. المرجع ${a.reference}`,
-    `تحويل ${m} ${RIAL} إلى ${a.recipient}${from} مرجع ${a.reference}`,
-    `تحويل ${m} ${RIAL} إلى ${a.recipient} مرجع ${a.reference}`,
-  ]);
+  return `تم تحويل ${shortAmount(a.amount)} ${RIAL} إلى ${a.recipient.slice(3)}. المرجع ${a.reference}`;
 }
 
 /** Bill payment (Omantel / Ooredoo / Vodafone / Awasr): « bill paid » (not a transfer), amount, target (a number or an account reference), date, reference, sender number if any,
@@ -125,13 +103,14 @@ export const BILL_OPERATORS: Record<string, string> = { OMANTEL: "عُمانتل
 export function buildBillSmsText(a: { operator: string; amount: unknown; target: { phone?: string | null; account?: string | null }; reference: string; date: string; sender: string | null }): string {
   if (!/^[0-9A-Za-z-]{4,40}$/.test(a.reference)) throw new Error("invalid_reference");
   let target = "", short = "";
-  if (a.target.phone) { if (!/^968[79][0-9]{7}$/.test(a.target.phone)) throw new Error("invalid_phone"); target = ` للرقم ${a.target.phone}`; short = ` لـ${a.target.phone}`; }
+  if (a.target.phone) { if (!/^968[79][0-9]{7}$/.test(a.target.phone)) throw new Error("invalid_phone"); const n = a.target.phone.slice(3); target = ` للرقم ${n}`; short = ` لـ${n}`; }
   else if (a.target.account) { if (!/^[0-9A-Za-z-]{4,40}$/.test(a.target.account)) throw new Error("invalid_account"); target = ` للحساب ${a.target.account}`; short = ` حساب ${a.target.account}`; }
-  const op = BILL_OPERATORS[String(a.operator || "").toUpperCase()] ?? "", o = op ? " " + op : "", m = formatAmount(a.amount);
+  const op = BILL_OPERATORS[String(a.operator || "").toUpperCase()] ?? "", o = op ? " " + op : "", m = shortAmount(a.amount);
   return fitOnePart([
     `تم دفع فاتورة${o} ${m} ${RIAL}${target} مرجع ${a.reference}. التنفيذ خلال 8 ساعات`,
     `دفع فاتورة${o} ${m} ${RIAL}${target} مرجع ${a.reference} خلال 8 ساعات`,
     `فاتورة${o} ${m} ${RIAL}${short} مرجع ${a.reference} خلال 8 ساعات`,
+    `فاتورة${o} ${m} ${RIAL}${short} (${a.reference}) خلال 8 ساعات`,
     `فاتورة${o} ${m} ${RIAL}${target} مرجع ${a.reference}`,
     `فاتورة${o} ${m} ${RIAL} مرجع ${a.reference}`,
   ]);

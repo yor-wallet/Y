@@ -191,6 +191,7 @@
   ],
   "redirects": [
     {"source": "/w/:code", "destination": "/tartaros/#/w/:code", "permanent": false},
+    {"source": "/r/:code", "destination": "/exchange/receipt/#:code", "permanent": false},
     {
       "source": "/(tools|brand|supabase|tests|android|docs|walletconnect)/:path*",
       "destination": "/",

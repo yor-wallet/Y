@@ -63,6 +63,39 @@
 @P #admin-transfer .at-bref .at-bref-f #at-tid#at-tid::placeholder{font-size:14px;font-weight:500;color:var(--n-t3)!important;opacity:1}
 @P[dir="rtl"] #admin-transfer .at-bref .at-bref-f #at-tid#at-tid:placeholder-shown{direction:rtl}
 
+/* 20.1.1.106 — la référence donnée après le transfert (écran final, sous le reçu), puis l'état réel des SMS */
+@P :is(#admin-transfer-done,#receipt) .br{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;margin:10px 0 12px;font-family:var(--om-f)}
+@P #receipt .br{max-width:420px;margin:14px auto 0}
+@P :is(#admin-transfer-done,#receipt) .br-in{display:flex;align-items:center;gap:10px;min-width:0;padding:6px 6px 6px 14px;border:1px solid var(--n-line);border-radius:22px;background:var(--n-s1)}
+@P[dir="rtl"] :is(#admin-transfer-done,#receipt) .br-in{padding:6px 14px 6px 6px}
+@P :is(#admin-transfer-done,#receipt) .br-in:focus-within{border-color:var(--n-ink)}
+@P :is(#admin-transfer-done,#receipt) .br-ic{flex:none;display:grid;place-items:center;width:22px;height:22px;color:var(--n-ink)}
+@P :is(#admin-transfer-done,#receipt) .br-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@P :is(#admin-transfer-done,#receipt) .br-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+@P :is(#admin-transfer-done,#receipt) .br .br-f label{margin:0!important;padding:0!important;font:500 12.5px/1.2 var(--om-f)!important;color:var(--n-t3)!important;text-align:start}
+@P :is(#admin-transfer-done,#receipt) .br .br-f input.ltr.ltr.ltr{width:100%!important;min-width:0;height:24px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font:600 16px/1.2 var(--om-f)!important;color:var(--n-t1)!important;text-align:start}
+@P[dir="rtl"] :is(#admin-transfer-done,#receipt) .br .br-f input.ltr.ltr.ltr{text-align:right}
+@P :is(#admin-transfer-done,#receipt) .br .br-f input.ltr.ltr.ltr::placeholder{font-size:13px;font-weight:500;color:var(--n-t3)!important;opacity:1}
+@P[dir="rtl"] :is(#admin-transfer-done,#receipt) .br .br-f input.ltr.ltr.ltr:placeholder-shown{direction:rtl}
+@P :is(#admin-transfer-done,#receipt) .br .br-go{flex:none;min-height:44px;padding:0 16px!important;border:0!important;border-radius:16px!important;background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo))!important;color:#fff!important;font:600 14px/1.1 var(--om-f)!important;white-space:nowrap}
+@P :is(#admin-transfer-done,#receipt) .br[aria-busy="true"] .br-go{opacity:.55}
+@P :is(#admin-transfer-done,#receipt) .br .br-e{margin:0!important;padding:0 6px;text-align:start}
+@P :is(#admin-transfer-done,#receipt) .br .br-e:empty{display:none}
+@P :is(#admin-transfer-done,#receipt) .br-st{gap:2px;padding:8px 16px;border:1px solid var(--n-line);border-radius:20px;background:var(--n-s1)}
+@P :is(#admin-transfer-done,#receipt) .br-l{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;min-height:22px;font:500 13.5px/1.25 var(--om-f);color:var(--n-t2)}
+@P :is(#admin-transfer-done,#receipt) .br-l b{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--n-t1);text-align:end}
+@P :is(#admin-transfer-done,#receipt) .br-l b i{font-style:normal;font-weight:500;color:var(--n-t3)}
+@P :is(#admin-transfer-done,#receipt) .br-l.delivered b{color:var(--n-up)}
+@P :is(#admin-transfer-done,#receipt) .br-l.failed b{color:var(--n-down)}
+/* l'écran final tient toujours en entier : la ligne « Dans vos bénéficiaires » (toujours vraie) puis la marque laissent la place */
+@media (max-width:1023px) and (max-height:960px){@P #admin-transfer-done .at-om:has(.br) .at-om-rows.at-om-rows dl > div{padding-block:6px!important}}
+@media (max-width:1023px) and (max-height:920px){@P #admin-transfer-done .at-om:has(.br) .at-om-rows.at-om-rows dl > div{padding-block:4px!important}}
+@media (max-width:1023px) and (max-height:960px){
+  @P #admin-transfer-done .at-om:has(.br) .at-om-saved.at-om-saved{display:none}
+  @P #admin-transfer-done .at-om:has(.br-st) .at-om-brand{display:none}
+  @P #admin-transfer-done .at-om:has(.br-st) .at-om-done{margin-top:auto!important}
+}
+
 @media (max-width:359px){@P #admin-transfer .at-om-amtp .at-chips{width:100%;gap:6px!important;flex-wrap:nowrap!important}@P #admin-transfer .at-om-amtp .at-chips .chip{flex:1 1 0;min-width:0!important;padding-inline:4px!important}}
 
 /* ---------- transfert envoyé ---------- */

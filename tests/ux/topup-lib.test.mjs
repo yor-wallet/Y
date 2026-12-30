@@ -6,35 +6,36 @@ let failed = 0;
 const ok = (n, f) => { try { f(); console.log('  ok  ', n); } catch (e) { failed++; console.log('  FAIL', n, '\n      ', String(e.message).split('\n').slice(0, 3).join(' | ')); } };
 
 ok('confirmation : un seul SMS de 70 caractères au plus (un SMS en deux morceaux n\'arrive pas sur les numéros en 7, mesuré le 18/12/2026)', () => {
-  assert.equal(buildSmsText(1, '96892888435', '872499275195989578'), 'تم تحويل 1.000 ر.ع بنجاح إلى 96892888435 (TID: 872499275195989578)');
-  assert.equal(buildSmsText('2.5', '96871234567', 'AB-1234'), 'تم تحويل 2.500 ر.ع بنجاح إلى 96871234567 (TID: AB-1234)');
+  assert.equal(buildSmsText(1, '96892888435', '872499275195989578'), 'تم تحويل 1 ر.ع إلى 92888435 (TID: 872499275195989578)');
+  assert.equal(buildSmsText('2.5', '96871234567', 'AB-1234'), 'تم تحويل 2.5 ر.ع إلى 71234567 (TID: AB-1234)');
 });
 ok('tous les SMS tiennent en un seul morceau, même avec les plus longues valeurs', () => {
   const tid = '123456789012345678901234', ref = 'OMT123456789012345678901';
   const all = [
     buildSmsText(99999.999, '96892888435', tid), buildSmsText(1, '96892888435', '872499275195989578'),
     buildRecipientSmsText(99999.999, '96872636044', tid), buildRecipientSmsText(5, '96872636044', '872499275195989578'),
-    buildTransferSmsText({ amount: 99999.999, recipient: '96892888435', reference: ref, date: '30/11/2026 12:24', sender: '96872636044' }),
+    buildTransferSmsText({ amount: 99999.999, recipient: '96892888435', reference: ref }),
     buildBillSmsText({ operator: 'VODAFONE', amount: 99999.999, target: { account: '400000030384400000030384' }, reference: ref, date: '01/12/2026', sender: '96872636044' }),
   ];
   for (const s of all) assert.ok(s.length <= 70, s.length + ' : ' + s);
+  for (const [n, s] of [[56, all[1]], [56, all[3]], [62, buildTransferNoticeText({ amount: 100, recipient: '96892888435', sender: '96872636044', bankRef: '872499275195989578' })], [50, buildTransferSmsText({ amount: 100, recipient: '96892888435', reference: 'OMT06196005' })]]) assert.ok(s.length <= n, 'court : ' + s.length + ' : ' + s);
   assert.ok(buildSmsText(99999.999, '96892888435', tid).includes(tid), 'le TID reste entier');
 });
 ok('le SMS du destinataire et du transfert gardent l\'essentiel', () => {
-  assert.equal(buildRecipientSmsText(5, '96872636044', '872499275195989578'), 'تم استقبال 5.000 ر.ع بنجاح من 96872636044 (TID: 872499275195989578)');
-  assert.equal(buildRecipientSmsText(5, null, 'AB-1234'), 'تم استقبال 5.000 ر.ع بنجاح (TID: AB-1234)');
-  const t = buildTransferSmsText({ amount: 5, recipient: '96892888435', reference: 'OMT06196005', date: '18/12/2026 01:02', sender: '96872636044' });
-  for (const w of ['5.000', '96892888435', 'OMT06196005']) assert.ok(t.includes(w), w + ' : ' + t);
+  assert.equal(buildRecipientSmsText(5, '96872636044', '872499275195989578'), 'تم استقبال 5 ر.ع من 72636044 (TID: 872499275195989578)');
+  assert.equal(buildRecipientSmsText(5, null, 'AB-1234'), 'تم استقبال 5 ر.ع (TID: AB-1234)');
+  assert.equal(buildTransferSmsText({ amount: 5, recipient: '96892888435', reference: 'OMT06196005' }), 'تم تحويل 5 ر.ع إلى 92888435. المرجع OMT06196005');
+  for (const [n, x] of [[0.5, '0.5'], [10, '10'], [100, '100'], [1250.05, '1250.05'], [99.999, '99.999']]) assert.ok(buildSmsText(n, '96892888435', 'AB-1234').startsWith('تم تحويل ' + x + ' ر.ع '), 'montant exact : ' + n);
 });
 ok('transfert par numéro : « Nous tenons à vous informer… », les deux numéros et le délai de la banque, seulement avec la référence du paiement', () => {
   const n = (o = {}) => buildTransferNoticeText({ amount: 100, recipient: '96892888435', sender: '96872636044', bankRef: '872499275195989578', ...o });
-  assert.equal(n(), 'نود إعلامكم بتحويل 100 ر.ع من 72636044 إلى 92888435، وقد يتأخر البنك');
-  assert.equal(n({ amount: 99.5 }), 'نود إعلامكم بتحويل 99.500 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك');
-  assert.equal(n({ sender: null }), 'نود إعلامكم بتحويل 100 ر.ع إلى 92888435، وقد يتأخر إيداع البنك');
+  assert.equal(n(), 'نود إعلامكم: 100 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك');
+  assert.equal(n({ amount: 99.5 }), 'نود إعلامكم: 99.5 ر.ع من 72636044 إلى 92888435، قد يتأخر البنك');
+  assert.equal(n({ sender: null }), 'نود إعلامكم: 100 ر.ع إلى 92888435، قد يتأخر البنك');
   for (const amount of [0.5, 1, 20, 45.25, 99.5, 125.75, 999, 1250.5, 3000, 1250.555, 99999.999]) for (const sender of ['96872636044', null]) {
-    const x = n({ amount, sender }), nb = x.match(/بتحويل ([0-9.]+) /)[1];
+    const x = n({ amount, sender }), nb = x.match(/إعلامكم: ([0-9.]+) /)[1];
     assert.ok(x.length <= 70 && x.startsWith('نود إعلامكم') && x.includes('البنك'), x.length + ' : ' + x); assert.equal(Number(nb), amount, 'montant exact');
-    if (sender) assert.ok(x.includes('72636044'), x); if (!sender || amount !== 1250.555 && amount < 99999) assert.ok(x.includes('92888435'), 'numéro du destinataire : ' + x);
+    if (sender) assert.ok(x.includes('72636044'), x); assert.ok(x.includes('92888435'), 'numéro du destinataire : ' + x);
   }
   for (const bankRef of [null, '', '1234', '0000000', '111222', 'abcdefgh', 'AB 12', 'x'.repeat(33)]) assert.equal(n({ bankRef }), null, String(bankRef));
   assert.equal(bankReference(' FT2636 4AB 7781 '), 'FT26364AB7781'); assert.throws(() => n({ amount: 0 })); assert.throws(() => n({ recipient: '22376123456' }));
@@ -77,10 +78,11 @@ ok('erreurs de la base : codes connus seulement, jamais le message brut', () => 
 });
 ok('SMS d\'une facture (20.1.0) : montant, destination, date, référence, délai de 8 h et la note du propriétaire, en arabe, sans « تحويل »', () => {
   const t = buildBillSmsText({ operator: 'AWASR', amount: 152, target: { account: '400000030384' }, reference: 'OMT03203203', date: '01/12/2026', sender: '96872629411' });
-  for (const w of ['فاتورة أواصر', '152.000', 'للحساب 400000030384', 'OMT03203203']) assert.ok(t.includes(w), w + ' : ' + t);
+  for (const w of ['فاتورة أواصر 152 ر.ع', 'حساب 400000030384', 'OMT03203203', '8 ساعات']) assert.ok(t.includes(w), w + ' : ' + t);
+  assert.equal(buildBillSmsText({ operator: 'AWASR', amount: 21.735, target: { account: '400000030384' }, reference: 'OMT84120657', date: '', sender: null }), 'فاتورة أواصر 21.735 ر.ع حساب 400000030384 (OMT84120657) خلال 8 ساعات');
   assert.ok(!/تحويل/.test(t), 'une facture n\'est pas un transfert');
   const n = buildBillSmsText({ operator: 'OMANTEL', amount: '12.5', target: { phone: '96891234567' }, reference: 'OMT0188700', date: '01/12/2026', sender: null });
-  assert.ok(n.includes('96891234567') && n.includes('عُمانتل') && n.includes('8 ساعات'), n);
+  assert.ok(n.includes('91234567') && n.includes('عُمانتل 12.5 ر.ع') && n.includes('8 ساعات'), n);
   assert.throws(() => buildBillSmsText({ operator: 'AWASR', amount: 1, target: { account: 'x' }, reference: 'OMT1234', date: 'd', sender: null }));
 });
 ok('Infobip : seulement https://<compte>.api.infobip.com', () => {
