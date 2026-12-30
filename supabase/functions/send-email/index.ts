@@ -592,7 +592,15 @@ async function build(log: Row, lang: Lang): Promise<Built> {
 type Mail = { to: string; subject: string; html: string; text?: string; tag: string };
 type Sent = { ok: true; provider: string; id: string | null } | { ok: false; provider: string; config: boolean; error: string };
 
-let brevoFrom: string | null = null, brevoFromAt = 0;   // the sender actually accepted by the Brevo account (re-checked every 30 min)
+/* 20.1.1.103 — the address this Brevo account may send from: ours when it is verified there, else its own verified sender (re-read every 30 min, kept per account). An address that is
+   not verified cannot send, and « accepted » proves nothing at Brevo: the account is asked BEFORE the first message, not after a refusal. */
+const froms = new Map<string, { at: number; from: string | null }>();
+async function brevoSender(): Promise<string> {
+  const key = brevoKey(), c = froms.get(key);
+  if (c && Date.now() - c.at < (c.from ? 1800000 : 60000)) return c.from || FROM_EMAIL;
+  const from = await brevoVerifiedSender();
+  froms.set(key, { at: Date.now(), from }); return from || FROM_EMAIL;
+}
 /* Brevo answers « accepted » even when it has cut the account's sending: the account itself says it (relay.enabled). Re-read every 10 min, 2 min while closed. */
 const relays = new Map<string, { at: number; open: boolean; http: number }>();
 async function brevoAccount(key: string, fresh = false): Promise<{ open: boolean; http: number }> {
@@ -621,13 +629,8 @@ async function viaBrevo(m: Mail): Promise<Sent> {
     body: JSON.stringify({ sender: { name: FROM_NAME, email: from }, replyTo: { name: FROM_NAME, email: REPLY_TO }, to: [{ email: m.to }],
       subject: m.subject, htmlContent: m.html, textContent: m.text, tags: [m.tag] }),
   });
-  if (brevoFrom && Date.now() - brevoFromAt > 1800000) brevoFrom = null;     // the configured address may have been verified since
-  let res = await post(brevoFrom || FROM_EMAIL);
-  let text = await res.text();
-  if (res.status === 400 && /sender/i.test(text)) {        // the address is not a verified sender of this account: use the verified one, once
-    const v = await brevoVerifiedSender();
-    if (v && v !== (brevoFrom || FROM_EMAIL)) { brevoFrom = v; brevoFromAt = Date.now(); res = await post(v); text = await res.text(); }
-  }
+  const res = await post(await brevoSender()), text = await res.text();
+  if (res.status === 400 && /sender/i.test(text)) froms.delete(brevoKey());     // the address was withdrawn from the account: asked again for the next message
   if (res.ok) { let b: Row = {}; try { b = JSON.parse(text); } catch { /* */ } return { ok: true, provider: "brevo", id: b.messageId ?? null }; }
   return { ok: false, provider: "brevo", config: res.status === 401 || res.status === 403 || (res.status === 400 && /sender/i.test(text)), error: `brevo ${res.status}: ${text}`.slice(0, 300) };
 }
@@ -795,7 +798,7 @@ async function openMailbox(uid: string, to: string, raw: string): Promise<[Row, 
     if (!r.ok) AMVORA_BREVO = before;
   } else r = await viaSmtp(m, pass);
   if (!r.ok) { console.warn("[mailbox]", r.provider, "refused:", r.error.slice(0, 120)); return r.config ? [{ ok: false, error: "key_refused" }, 422] : [{ ok: false, error: "network" }, 503]; }
-  const { error } = await sb.rpc("_mail_route_store", { p_name: brevo ? "amvora_brevo_key" : "smtp_pass", p_secret: brevo ? key : pass, p_owner: uid, p_from: FROM_EMAIL });
+  const { error } = await sb.rpc("_mail_route_store", { p_name: brevo ? "amvora_brevo_key" : "smtp_pass", p_secret: brevo ? key : pass, p_owner: uid, p_from: brevo ? await brevoSender() : FROM_EMAIL });
   if (error) { console.warn("[mailbox] not stored:", error.message); return [{ ok: false, error: "not_stored" }, 500]; }
   if (!brevo) SMTP.pass = pass;
   return [{ ok: true, provider: r.provider }, 200];

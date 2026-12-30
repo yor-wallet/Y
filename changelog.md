@@ -1,3 +1,14 @@
+# 20.1.1.103 — reçu PDF dessiné dans Adobe, et la clé Brevo d'Amvora (30/12/2026)
+
+- Demande du propriétaire : « Intègre Adobe pour les reçus PDF, bien designés, avec la forme légale d'Oman, qu'on peut partager, générés chaque fois ». Le dessin vient d'Adobe Express (modèle A5 modifiable dans son compte, `tools/receipt/`) ; les valeurs sont écrites **sur l'appareil** (`js/receipt-pdf.js`), aucune donnée d'une personne ne part chez Adobe. Arabe toujours, avec le français ou l'anglais ; montants `1,250.500`, dates `30/12/2026 14:05 (GMT+4)`.
+- Demandes du même jour : **ni phrase « reçu, pas une facture fiscale », ni adresse du site, ni montant en lettres**. Ne pas les remettre.
+- **Où** : écran du reçu (Télécharger, Partager), écran final d'un transfert, et fenêtre d'une opération sur `/exchange/` (Historique). « Partager » ouvre le menu du téléphone avec le fichier.
+- **Pour quelles opérations** : confirmées par le serveur seulement. Un transfert vers une banque ou un numéro demande la référence de la banque (sinon l'écran le dit et garde l'image) ; un retrait crypto, son empreinte ; un retrait bancaire, sa référence. **Jamais pour un solde saisi à la main** : ce serait une fausse preuve de fonds.
+- Forme d'Oman : le registre du commerce, l'adresse et le téléphone de l'entreprise ne sont **pas imprimés tant que le propriétaire ne les a pas donnés** (`COMPANY` dans `js/receipt-pdf.js`) ; rien n'est inventé.
+- **E-mails** : la case « E-mails d'Amvora » accepte la clé d'un compte Brevo, nue ou dans la forme encodée que Brevo donne, et dit qui la refuse. `send-email` demande d'abord au compte Brevo quelle adresse il a validée : un e-mail envoyé d'une adresse non validée pouvait être accepté puis perdu.
+- Corrigés en passant : un retrait bancaire payé apparaissait deux fois dans l'historique du site ; un retrait crypto ouvert par son lien se lisait « Envoi » ; un message du reçu pouvait effacer le précédent.
+- Essais : `receipt-pdf.test.mjs` (écriture, règles, boutons, site comparé à l'application), `mail-route`, `owner-mail`.
+
 # 20.1.1.102 — SMS du destinataire : « Nous tenons à vous informer », les deux numéros, le délai de la banque (30/12/2026)
 
 - Demande du propriétaire : l'alerte reçue par le destinataire d'un transfert commence par « Nous tenons à vous informer », en arabe, porte le numéro de l'envoyeur et celui du destinataire, et explique que la banque peut prendre du temps. Texte (68 caractères) : « نود إعلامكم بتحويل 100 ر.ع من 7xxxxxxx إلى 9xxxxxxx، وقد يتأخر البنك ». Toujours 70 caractères au plus : au-delà, un SMS arabe n'arrive pas sur les numéros en 7.

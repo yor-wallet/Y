@@ -392,15 +392,20 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.act === 'back') { if (o.onBack) o.onBack(); return; }
       if (b.dataset.copy) { copy(b.dataset.copy); b.classList.add('done'); setTimeout(function () { b.classList.remove('done'); }, 1400); toast(T.copied); }
-      if (b.dataset.act === 'share') {
+      /* 20.1.1.103 — un PDF quand l'application en donne un (o.onFile) ; sinon, ou en cas d'échec, l'image et le résumé d'avant */
+      if (o.onFile && (b.dataset.act === 'share' || b.dataset.act === 'png')) { o.onFile(b.dataset.act, toast, plain); return; }
+      plain(b.dataset.act);
+    };
+    function plain(act, after) {
+      if (act === 'share') {
         var txt = 'Amvora — ' + (d.titleOverride || T.title[d.type][d.status]) + '\n' + (d.direction === 'in' ? '+' : '−') + fmt(d.amount, d.decimals, o.lang) + ' ' + d.asset + '\n' + T.k.ref + ' : ' + d.ref + '\n' + dt(d.times[0], o.lang);
         if (navigator.share) navigator.share({ title: 'Amvora', text: txt }).catch(function () {}); else { copy(txt); toast(T.shared); }
       }
-      if (b.dataset.act === 'png') {
+      if (act === 'png') {
         var cv = toPNG(d, o);
-        cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'recu-' + d.ref + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast(T.saved); });
+        cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'recu-' + d.ref + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast(T.saved); if (after) setTimeout(after, 1900); });
       }
-    };
+    }
     if (o.animate) {
       void root.offsetWidth; root.classList.add('is-anim');
       countUp(root.querySelector('.cnt'), o.lang);

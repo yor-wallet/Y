@@ -290,7 +290,7 @@ const AdminTransfer = (() => {
       /* 20.1.1.36 — bannière façon iOS : montant + numéro, seulement après la réponse confirmée du serveur */
       try { if (typeof OMBanner !== 'undefined') OMBanner.show({ title: t('om.sentT'), body: omr(review.amount) + ' · ' + (bank ? (acc || '') : '+' + p) + (name ? ' · ' + maskName(name) : '') }); } catch (x) {}
       S.f = { country: f.country, svc: S.f.svc }; S.step = 'num';
-      Promise.resolve().then(() => AuthEngine.hydrateRuntime()).catch(() => {});      /* the receipt shows at once; the lists refresh behind it */
+      Promise.resolve().then(() => AuthEngine.hydrateRuntime()).then(() => { const p = ReceiptView.pdfOf(d.transaction_id); if (p) ReceiptPdf.soon(p); }).catch(() => {});      /* the receipt shows at once; the lists refresh behind it, and the PDF is ready before the « Partager » button is touched */
     }
     R.go('admin-transfer-done', { reset: true });
   }
@@ -322,7 +322,8 @@ const AdminTransfer = (() => {
         '<button type="button" data-at="again">' + escapeHtml(t('at.again')) + '</button><button type="button" data-nav="transfers">' + escapeHtml(t('tf.link')) + '</button></div></div>';
   }
   async function shareDone() {
-    const d = S.done; if (!d || d.error) return; const r = d.review || {};
+    const d = S.done; if (!d || d.error) return; const r = d.review || {}, pdf = d.id ? ReceiptView.pdfOf(d.id) : null;
+    if (pdf) { try { if (await ReceiptPdf.give(pdf, true) === 'saved') toast(t('rc.pdfSaved'), 'success'); return; } catch (e) { /* le résumé en texte, comme avant */ } }      /* 20.1.1.103 : le reçu PDF, quand la référence de la banque est enregistrée */
     const to = r.ch === 'BANK' ? (r.account || '') : phoneShow(r.country, r.phone);
     const txt = [t('at.ok'), omr(r.amount), maskName(r.name), to, d.reference ? t('wd.ref') + ' ' + d.reference : ''].filter(Boolean).join(' · ');
     try { if (navigator.share) { await navigator.share({ title: 'Amvora', text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }

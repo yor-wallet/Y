@@ -407,7 +407,7 @@ const OMXWithdraw = (() => {
     }
     if (st === 'CANCELLED') { op.titleOverride = t('wd.st.cancel'); op.reason = t('wd.s.CANCELLED'); }
     else if (st === 'REJECTED' || st === 'FAILED') op.reason = it.admin_note || t('wd.s.' + st);
-    ReceiptView.openOperation({ id: it.id, transactionId: it.transaction_id || it.id, reference: it.reference, status: st === 'PAID' ? 'COMPLETED' : st, createdAt: created, direction: 'OUT', __op: Object.assign(base, op) }, 'withdraw-track');
+    ReceiptView.openOperation({ id: it.id, transactionId: it.transaction_id || it.id, reference: it.reference, status: st === 'PAID' ? 'COMPLETED' : st, createdAt: created, direction: 'OUT', paid_ref: it.paid_ref, __op: Object.assign(base, op) }, 'withdraw-track');
   }
   function startPoll(){
     clearInterval(S.pollT);
