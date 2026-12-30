@@ -6,9 +6,14 @@ import { fmtOmanPhone, operatorName, topupMessage } from "./topup.ts";
 // File d'attente : public.email_logs (créée par la base, jamais par le navigateur). Authentification : secret partagé gardé en base.
 //
 // FOURNISSEURS (le premier configuré qui accepte l'envoi gagne ; un refus de configuration passe au suivant) :
-//   1. Brevo        — secret BREVO_API_KEY (clé API v3). L'expéditeur EMAIL_FROM doit être vérifié dans ce compte Brevo.
-//   2. SMTP (TLS)   — secrets SMTP_HOST, SMTP_PORT (465), SMTP_USER, SMTP_PASS. Ex. Gmail : smtp.gmail.com / 465 / adresse / mot de passe d'application.
+//   1. La boîte d'Amvora (SMTP, TLS 465) — un seul secret : « smtp_pass » dans le Vault (mot de passe d'application Google de EMAIL_FROM). SMTP_HOST / SMTP_USER / SMTP_PORT facultatifs.
+//   2. Brevo        — « amvora_brevo_key » (compte donné par le propriétaire) ; l'ancien compte « DOoM » (brevo_api_key) est ÉTEINT par le réglage mail_off.
 //   3. Resend       — secret RESEND_API_KEY ; RESEND_FROM = adresse d'un domaine vérifié chez Resend.
+// 20.1.1.99 (propriétaire, 30/12/2026 : « Désactive Doom, renvoie tous les emails vers Amvora ») :
+//   - Brevo a coupé les envois de DOoM le 13/12 mais répondait encore « accepté » : la file notait « envoyé » pour des messages perdus. Un compte dont l'envoi est
+//     coupé (relay.enabled = false) ne reçoit plus rien ; sans boîte ouverte, un e-mail ATTEND (PENDING, aucune tentative perdue) ;
+//   - la clé se pose dans l'application (« Mes règles »), par le propriétaire seul : elle est essayée pour de vrai avant d'être gardée, jamais renvoyée ni écrite ;
+//   - les e-mails de compte (inscription, mot de passe) arrivent de la base (hook_send_email) et sortent par la même porte. Leur jeton n'est ni gardé ni renvoyé.
 // EMAIL_FROM (facultatif) : adresse d'expédition. Aucun secret n'est jamais renvoyé ni écrit dans la base.
 //
 // RÈGLES (14.1.0, confirmation des transactions par l'administrateur) :
@@ -25,16 +30,20 @@ import { fmtOmanPhone, operatorName, topupMessage } from "./topup.ts";
 //     le message est celui du propriétaire (topup.ts) avec le vrai montant, le vrai numéro et le TID. ADMIN_TX_ACTION porte l'opérateur et le numéro.
 //   - BILL_PAID (20.0.4) : le reçu DÉTAILLÉ d'une facture payée par l'administrateur (opérateur, numéro ou compte, montant, date, statut, délai de 8 h, solde restant, bouton « Voir mon reçu »),
 //     envoyé seulement si la transaction est CONFIRMED et que le grand livre montre le débit. Volontairement HORS de CONFIRM_TYPES : le modèle court n'afficherait pas les détails.
+//   - ADMIN_MESSAGE (20.1.1.81) : message ponctuel écrit par le propriétaire (pas un modèle), toujours dans la langue donnée au moment de l'envoi.
 // ============================================================
 const FROM_EMAIL = (Deno.env.get("EMAIL_FROM") || "yordigitalefinance@gmail.com").trim();
 const FROM_NAME = "Amvora";
 const REPLY_TO = FROM_EMAIL;
 const APP_URL = (Deno.env.get("APP_URL") || "https://y.amvora.workers.dev").trim();
 let BREVO_KEY = (Deno.env.get("BREVO_API_KEY") ?? "").trim();
+let AMVORA_BREVO = "";                 // a Brevo account the owner gave for Amvora (never the switched-off one)
+let OFF: string[] = ["brevo"];         // app_settings.mail_off; stays « off » when the setting cannot be read
 const SMTP = {
-  host: (Deno.env.get("SMTP_HOST") ?? "").trim(), port: Number(Deno.env.get("SMTP_PORT") || 465),
-  user: (Deno.env.get("SMTP_USER") ?? "").trim(), pass: Deno.env.get("SMTP_PASS") ?? "",
+  host: (Deno.env.get("SMTP_HOST") || "smtp.gmail.com").trim(), port: Number(Deno.env.get("SMTP_PORT") || 465),
+  user: (Deno.env.get("SMTP_USER") || FROM_EMAIL).trim(), pass: Deno.env.get("SMTP_PASS") ?? "",
 };
+const brevoKey = () => AMVORA_BREVO || (OFF.includes("brevo") ? "" : BREVO_KEY);
 let RESEND_KEY = (Deno.env.get("RESEND_API_KEY") ?? "").trim();
 let KEY_SOURCE = BREVO_KEY ? "env" : "none";
 const RESEND_FROM = (Deno.env.get("RESEND_FROM") || FROM_EMAIL).trim();
@@ -48,10 +57,13 @@ async function loadKeys(): Promise<void> {
   if (Date.now() - keysAt < 300000) return;
   keysAt = Date.now();
   const read = async (name: string) => { try { const { data } = await sb.rpc("get_email_provider_secret", { p_name: name }); return data ? String(data).trim() : ""; } catch { return ""; } };
-  const [b, sp, rs] = await Promise.all([read("brevo_api_key"), read("smtp_pass"), read("resend_api_key")]);
+  const [b, sp, rs, ab, off] = await Promise.all([read("brevo_api_key"), read("smtp_pass"), read("resend_api_key"), read("amvora_brevo_key"),
+    sb.from("app_settings").select("key, value").eq("key", "mail_off").maybeSingle()]);
   if (b){ BREVO_KEY = b; KEY_SOURCE = "vault"; }
   if (sp) SMTP.pass = sp;
   if (rs) RESEND_KEY = rs;
+  if (ab) AMVORA_BREVO = ab;
+  if (Array.isArray(off.data?.value)) OFF = off.data!.value.map(String);
 }
 
 type Lang = "fr" | "en" | "ar";
@@ -497,7 +509,7 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     if (!w) return { skip: "withdrawal_not_found" };
     if (w.user_id !== log.user_id) return { skip: "not_the_owner" };
     const refused = type === "WITHDRAWAL_REFUSED";
-    if (refused ? w.status !== "REJECTED" : !["PENDING", "APPROVED"].includes(w.status)) return { skip: `withdrawal_${w.status}` };
+    if (refused ? w.status !== "REJECTED" : !(["PENDING", "APPROVED"].includes(w.status))) return { skip: `withdrawal_${w.status}` };
     const { data: b } = await sb.from("oman_banks").select("name_en, name_fr, name_ar").eq("code", w.bank_code).maybeSingle();
     const bank = String((b && (b[`name_${lang}`] || b.name_en)) || w.bank_name || "");
     // le délai de 24 à 48 h est annoncé aux comptes ordinaires (consigne du propriétaire), pas à l'administrateur
@@ -518,7 +530,7 @@ async function buildRaw(log: Row, lang: Lang): Promise<Built> {
     if (!w) return { skip: "withdrawal_not_found" };
     if (w.user_id !== log.user_id) return { skip: "not_the_owner" };
     const refused = type === "CRYPTO_WITHDRAWAL_REFUSED";
-    if (refused ? w.status !== "REJECTED" : !["PENDING", "PROCESSING"].includes(w.status)) return { skip: `withdrawal_${w.status}` };
+    if (refused ? w.status !== "REJECTED" : !(["PENDING", "PROCESSING"].includes(w.status))) return { skip: `withdrawal_${w.status}` };
     const ref = dispId(w.reference), q = t.req;
     const rows: [string, string][] = [[t.f.ref, ref], [t.f.amount, money(w.amount, w.asset, lang)], [t.f.network, NETWORK_NAMES[String(w.network)] ?? String(w.network)], [t.f.address, String(w.address)]];
     if (refused && w.admin_note) rows.push([q.reason, String(w.admin_note)]);
@@ -581,9 +593,19 @@ type Mail = { to: string; subject: string; html: string; text?: string; tag: str
 type Sent = { ok: true; provider: string; id: string | null } | { ok: false; provider: string; config: boolean; error: string };
 
 let brevoFrom: string | null = null, brevoFromAt = 0;   // the sender actually accepted by the Brevo account (re-checked every 30 min)
+/* Brevo answers « accepted » even when it has cut the account's sending: the account itself says it (relay.enabled). Re-read every 10 min, 2 min while closed. */
+const relays = new Map<string, { at: number; open: boolean; http: number }>();
+async function brevoAccount(key: string, fresh = false): Promise<{ open: boolean; http: number }> {
+  const c = relays.get(key);
+  if (c && !fresh && Date.now() - c.at < (c.open ? 600000 : 120000)) return c;
+  const r = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": key, accept: "application/json" } });
+  const a: Row = await r.json().catch(() => ({}));
+  const v = { at: Date.now(), open: r.ok && a?.relay?.enabled !== false, http: r.status };
+  relays.set(key, v); return v;
+}
 async function brevoVerifiedSender(): Promise<string | null> {
   try {
-    const s = await fetch("https://api.brevo.com/v3/senders", { headers: { "api-key": BREVO_KEY, accept: "application/json" } });
+    const s = await fetch("https://api.brevo.com/v3/senders", { headers: { "api-key": brevoKey(), accept: "application/json" } });
     if (!s.ok) return null;
     const list = (((await s.json()) as Row).senders ?? []) as Row[];
     const mine = list.find((x) => x.active && String(x.email).toLowerCase() === FROM_EMAIL.toLowerCase());
@@ -592,8 +614,10 @@ async function brevoVerifiedSender(): Promise<string | null> {
   } catch { return null; }
 }
 async function viaBrevo(m: Mail): Promise<Sent> {
+  const acc = await brevoAccount(brevoKey());
+  if (acc.http < 500 && !acc.open) return { ok: false, provider: "brevo", config: true, error: acc.http === 200 ? "brevo: sending is disabled on this account" : `brevo ${acc.http}` };
   const post = (from: string) => fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST", headers: { "api-key": BREVO_KEY, "content-type": "application/json", accept: "application/json" },
+    method: "POST", headers: { "api-key": brevoKey(), "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({ sender: { name: FROM_NAME, email: from }, replyTo: { name: FROM_NAME, email: REPLY_TO }, to: [{ email: m.to }],
       subject: m.subject, htmlContent: m.html, textContent: m.text, tags: [m.tag] }),
   });
@@ -627,7 +651,7 @@ const b64lines = (s: string) => b64(s).replace(/.{1,76}/g, "$&\r\n");
 const encWord = (s: string) => `=?UTF-8?B?${b64(s)}?=`;
 
 /* minimal SMTP client over implicit TLS (port 465): EHLO, AUTH PLAIN, MAIL, RCPT, DATA. Ports 25 / 587 are closed on Supabase Edge Functions. */
-async function viaSmtp(m: Mail): Promise<Sent> {
+async function viaSmtp(m: Mail, pass = SMTP.pass): Promise<Sent> {
   const enc = new TextEncoder(), dec = new TextDecoder();
   let conn: Deno.TlsConn | null = null; let buf = "";
   const timer = setTimeout(() => { try { conn?.close(); } catch { /* */ } }, 25000);
@@ -644,17 +668,16 @@ async function viaSmtp(m: Mail): Promise<Sent> {
   try {
     conn = await Deno.connectTls({ hostname: SMTP.host, port: SMTP.port });
     const hi = await reply(); if (hi.code !== 220) throw new Error(`smtp greeting ${hi.code}`);
-    await cmd("EHLO om-wallet", [250]);
-    await cmd("AUTH PLAIN " + b64("\u0000" + SMTP.user + "\u0000" + SMTP.pass), [235]);
+    await cmd("EHLO " + new URL(APP_URL).hostname, [250]);
+    await cmd("AUTH PLAIN " + b64("\u0000" + SMTP.user + "\u0000" + pass), [235]);
     const from = FROM_EMAIL || SMTP.user;
     await cmd(`MAIL FROM:<${from}>`, [250]);
     await cmd(`RCPT TO:<${m.to}>`, [250, 251]);
     await cmd("DATA", [354]);
-    const boundary = "omw_" + crypto.randomUUID().replace(/-/g, "");
-    const id = `<${crypto.randomUUID()}@om-wallet>`;
-    const msg = [
+    const boundary = "amv_" + crypto.randomUUID().replace(/-/g, "");
+    const msg = [      /* no Message-ID: the mailbox writes its own, on its own domain */
       `From: ${encWord(FROM_NAME)} <${from}>`, `To: <${m.to}>`, `Reply-To: <${REPLY_TO}>`, `Subject: ${encWord(m.subject)}`,
-      `Date: ${new Date().toUTCString()}`, `Message-ID: ${id}`, "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "",
+      `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`, "MIME-Version: 1.0", `Content-Type: multipart/alternative; boundary="${boundary}"`, "",
       `--${boundary}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64lines(m.text || m.subject),
       `--${boundary}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64lines(m.html),
       `--${boundary}--`, "",
@@ -662,7 +685,7 @@ async function viaSmtp(m: Mail): Promise<Sent> {
     await conn.write(enc.encode(msg + "\r\n.\r\n"));
     const done = await reply(); if (done.code !== 250) throw Object.assign(new Error(`smtp ${done.code}: ${done.text}`), { code: done.code });
     try { await cmd("QUIT", [221]); } catch { /* the message is accepted already */ }
-    return { ok: true, provider: "smtp", id };
+    return { ok: true, provider: "smtp", id: done.text.replace(/^250[ -]/, "").slice(0, 120) };
   } catch (e) {
     const code = Number((e as Row)?.code || 0);
     return { ok: false, provider: "smtp", config: code === 535 || code === 534 || code === 530 || code === 553 || code === 550 && /sender|from/i.test(String(e)), error: String((e as Error)?.message || e).slice(0, 300) };
@@ -670,8 +693,8 @@ async function viaSmtp(m: Mail): Promise<Sent> {
 }
 
 const PROVIDERS: { name: string; on: () => boolean; send: (m: Mail) => Promise<Sent> }[] = [
-  { name: "brevo", on: () => !!BREVO_KEY, send: viaBrevo },
-  { name: "smtp", on: () => !!(SMTP.host && SMTP.user && SMTP.pass), send: viaSmtp },
+  { name: "smtp", on: () => !!(SMTP.host && SMTP.user && SMTP.pass), send: (m) => viaSmtp(m) },
+  { name: "brevo", on: () => !!brevoKey(), send: viaBrevo },
   { name: "resend", on: () => !!RESEND_KEY, send: viaResend },
 ];
 async function deliver(m: Mail): Promise<{ sent?: Sent; errors: string[]; allConfig: boolean }> {
@@ -682,8 +705,109 @@ async function deliver(m: Mail): Promise<{ sent?: Sent; errors: string[]; allCon
     if (r.ok) return { sent: r, errors, allConfig: false };
     errors.push(r.error); if (!r.config) allConfig = false;
   }
-  if (!errors.length) errors.push("no e-mail provider configured (BREVO_API_KEY, SMTP_* or RESEND_API_KEY)");
+  if (!errors.length) errors.push("no mailbox is open for Amvora yet (Mes règles → E-mails d'Amvora)");
   return { errors, allConfig };
+}
+
+/* ---------------- account e-mails: sign-up, password, address (20.1.1.99) ----------------
+   Supabase Auth hands them to the database hook (public.hook_send_email), which calls this function: one door, one look, the person's language.
+   The link holds a one-time token: it is written in the message only — never stored, never logged, never answered. */
+const AM: Record<Lang, { note: string; code: string } & Record<string, [string, string, string] | string>> = {
+  fr: {
+    note: "Ce lien est personnel et expire bientôt. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.", code: "Ce code expire bientôt. Ne le donnez à personne.",
+    signup: ["Confirmez votre adresse e-mail", "Bienvenue sur Amvora. Confirmez votre adresse pour ouvrir votre compte.", "Confirmer mon adresse"],
+    recovery: ["Choisissez un nouveau mot de passe", "Vous avez demandé à changer le mot de passe de votre compte Amvora.", "Choisir mon mot de passe"],
+    magiclink: ["Votre lien de connexion", "Ce lien ouvre votre compte Amvora.", "Ouvrir mon compte"],
+    invite: ["Votre invitation à Amvora", "Voici votre invitation à créer un compte Amvora.", "Créer mon compte"],
+    email_change: ["Confirmez votre nouvelle adresse e-mail", "Confirmez le changement d'adresse de votre compte Amvora.", "Confirmer"],
+    reauthentication: ["Votre code de vérification", "Saisissez ce code dans Amvora.", ""],
+  },
+  en: {
+    note: "This link is personal and expires soon. If you did not ask for it, ignore this message.", code: "This code expires soon. Do not give it to anyone.",
+    signup: ["Confirm your e-mail address", "Welcome to Amvora. Confirm your address to open your account.", "Confirm my address"],
+    recovery: ["Choose a new password", "You asked to change the password of your Amvora account.", "Choose my password"],
+    magiclink: ["Your sign-in link", "This link opens your Amvora account.", "Open my account"],
+    invite: ["Your invitation to Amvora", "Here is your invitation to create an Amvora account.", "Create my account"],
+    email_change: ["Confirm your new e-mail address", "Confirm the change of address of your Amvora account.", "Confirm"],
+    reauthentication: ["Your verification code", "Enter this code in Amvora.", ""],
+  },
+  ar: {
+    note: "هذا الرابط شخصي وتنتهي صلاحيته قريباً. إذا لم تطلب ذلك، فتجاهل هذه الرسالة.", code: "تنتهي صلاحية هذا الرمز قريباً. لا تعطه لأحد.",
+    signup: ["أكّد بريدك الإلكتروني", "مرحباً بك في Amvora. أكّد عنوانك لفتح حسابك.", "تأكيد بريدي الإلكتروني"],
+    recovery: ["اختر كلمة مرور جديدة", "طلبت تغيير كلمة مرور حسابك في Amvora.", "اختيار كلمة المرور"],
+    magiclink: ["رابط الدخول إلى حسابك", "هذا الرابط يفتح حسابك في Amvora.", "فتح حسابي"],
+    invite: ["دعوتك إلى Amvora", "هذه دعوتك لإنشاء حساب في Amvora.", "إنشاء حسابي"],
+    email_change: ["أكّد بريدك الإلكتروني الجديد", "أكّد تغيير البريد الإلكتروني لحسابك في Amvora.", "تأكيد"],
+    reauthentication: ["رمز التحقق الخاص بك", "أدخل هذا الرمز في Amvora.", ""],
+  },
+};
+function accountMail(lang: Lang, type: string, to: string, d: Row, hash: string): Mail | null {
+  const w = AM[lang][type] as [string, string, string] | undefined; if (!w || !to) return null;
+  const al = T[lang].dir === "rtl" ? "right" : "left", small = (x: string) => `<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:${MUTED};text-align:${al}">${esc(x)}</p>`;
+  if (type === "reauthentication") {
+    const code = String(d.token || ""); if (!code) return null;
+    const box = `<p style="margin:0;padding:18px 16px;border-radius:14px;background:${TINT};border:1px solid ${TINT_LINE};color:${INK};font-size:30px;font-weight:800;letter-spacing:8px;text-align:center" dir="ltr">${esc(code)}</p>`;
+    return { to, subject: `${w[0]} · Amvora`, html: layout(lang, w[0], w[1], [], box + small(AM[lang].code)), text: textOf(w[0], [w[1], "", code, "", AM[lang].code]), tag: "AUTH_CODE" };
+  }
+  if (!hash) return null;
+  const url = `${Deno.env.get("SUPABASE_URL")}/auth/v1/verify?token=${encodeURIComponent(hash)}&type=${encodeURIComponent(type)}&redirect_to=${encodeURIComponent(d.redirect_to || APP_URL + "/")}`;
+  const btn = `<p style="margin:24px 0 0;text-align:${al}"><a href="${esc(url)}" style="display:inline-block;${BTN};color:${ON_SKY};text-decoration:none;font-weight:800;padding:15px 40px;border-radius:12px;font-size:16px">${esc(w[2])}</a></p>`;
+  return { to, subject: `${w[0]} · Amvora`, html: layout(lang, w[0], w[1], [[T[lang].f.email, to]], btn + small(AM[lang].note)), text: textOf(w[0], [w[1], "", `${w[2]} : ${url}`, "", AM[lang].note]), tag: "AUTH_" + type.toUpperCase() };
+}
+async function accountMails(ev: Row): Promise<void> {
+  const u: Row = ev?.user ?? {}, d: Row = ev?.email_data ?? {}, type = String(d.email_action_type || "");
+  const l = String(u.user_metadata?.language || "").slice(0, 2), lang: Lang = l === "fr" || l === "ar" || l === "en" ? l : await langOf(u.id ?? null);
+  /* change of address: Supabase names the two tokens the other way round (token_hash_new goes to the CURRENT address) */
+  const mails = type === "email_change"
+    ? [d.token_hash_new ? accountMail(lang, type, u.email, d, d.token_hash_new) : null, accountMail(lang, type, u.new_email || u.email, d, d.token_hash)]
+    : [accountMail(lang, type, u.email, d, d.token_hash)];
+  for (const m of mails) {
+    if (!m) { console.warn("[account mail] nothing to send for", type || "?"); continue; }
+    for (let i = 0; i < 3; i++) {
+      const r = await deliver(m); if (r.sent) break;
+      if (r.allConfig || i === 2) { console.warn("[account mail]", m.tag, "not sent:", r.errors.join(" || ").slice(0, 200)); break; }      /* no address and no token in the logs */
+      await new Promise((ok) => setTimeout(ok, 1500 * (i + 1)));
+    }
+  }
+}
+
+/* ---------------- the owner opens Amvora's mailbox (« Mes règles » → « E-mails d'Amvora ») ----------------
+   One field: the Google app password of EMAIL_FROM (16 letters), or the key of a Brevo account whose sending is open. It is tried for real — a test
+   message to the owner — before it is kept (Vault). Then everything that was waiting leaves, and the unfinished sign-ups get their link again. */
+const PROOF: Record<Lang, [string, string]> = {
+  fr: ["Les e-mails d'Amvora sont actifs", "Ce message d'essai est parti de la boîte d'Amvora. Les e-mails de vos membres partent maintenant de la même adresse."],
+  en: ["Amvora's e-mails are on", "This test message left from Amvora's mailbox. Your members' e-mails now leave from the same address."],
+  ar: ["بريد Amvora يعمل الآن", "أُرسلت هذه الرسالة التجريبية من بريد Amvora. رسائل أعضائك تُرسل الآن من العنوان نفسه."],
+};
+async function openMailbox(uid: string, to: string, raw: string): Promise<[Row, number]> {
+  const key = raw.trim(), brevo = /^xkeysib-[A-Za-z0-9_-]{40,200}$/.test(key), pass = key.replace(/[\s\u00a0\u200e\u200f-]+/g, "").toLowerCase();
+  if (!brevo && !/^[a-z]{16}$/.test(pass)) return [{ ok: false, error: "key_format" }, 400];
+  const lang = await langOf(uid), m: Mail = { to, subject: PROOF[lang][0], html: layout(lang, PROOF[lang][0], PROOF[lang][1], [], button(T[lang].open)), text: textOf(PROOF[lang][0], [PROOF[lang][1]]), tag: "MAILBOX_TEST" };
+  let r: Sent;
+  if (brevo) {
+    let acc: { open: boolean; http: number };
+    try { acc = await brevoAccount(key, true); } catch { return [{ ok: false, error: "network" }, 503]; }
+    if (acc.http === 401 || acc.http === 403) return [{ ok: false, error: "key_refused" }, 422];
+    if (acc.http !== 200) return [{ ok: false, error: "network" }, 503];
+    if (!acc.open) return [{ ok: false, error: "provider_blocked" }, 422];
+    const before = AMVORA_BREVO; AMVORA_BREVO = key;
+    try { r = await viaBrevo(m); } catch { r = { ok: false, provider: "brevo", config: false, error: "network" }; }
+    if (!r.ok) AMVORA_BREVO = before;
+  } else r = await viaSmtp(m, pass);
+  if (!r.ok) { console.warn("[mailbox]", r.provider, "refused:", r.error.slice(0, 120)); return r.config ? [{ ok: false, error: "key_refused" }, 422] : [{ ok: false, error: "network" }, 503]; }
+  const { error } = await sb.rpc("_mail_route_store", { p_name: brevo ? "amvora_brevo_key" : "smtp_pass", p_secret: brevo ? key : pass, p_owner: uid, p_from: FROM_EMAIL });
+  if (error) { console.warn("[mailbox] not stored:", error.message); return [{ ok: false, error: "not_stored" }, 500]; }
+  if (!brevo) SMTP.pass = pass;
+  return [{ ok: true, provider: r.provider }, 200];
+}
+async function catchUp(): Promise<void> {
+  await sb.from("email_logs").update({ next_attempt_at: new Date().toISOString() }).in("status", ["PENDING", "FAILED"]).lt("attempts", 5);
+  for (let i = 0; i < 10; i++) if ((await sweep(null)).length < 20) break;
+  const { data } = await sb.rpc("_mail_unconfirmed");
+  for (const x of (data ?? []) as Row[]) {
+    const { error } = await sb.auth.resend({ type: "signup", email: x.email, options: { emailRedirectTo: APP_URL + "/" } });
+    if (error) console.warn("[mailbox] confirmation not asked again:", error.message);
+  }
 }
 
 const retryDelayMin = (attempts: number) => Math.min(2 ** attempts, 60);
@@ -725,23 +849,23 @@ async function process(log: Row, dryRun = false): Promise<Row> {
 
 /* configuration check for the administrator: which providers are set and whether Brevo accepts the key and the sender. No secret is returned. */
 async function check(): Promise<Row> {
-  const out: Row = { from: FROM_EMAIL, providers: {} };
-  out.providers.brevo = { configured: !!BREVO_KEY, source: KEY_SOURCE };
-  if (BREVO_KEY) {
+  const out: Row = { from: FROM_EMAIL, off: OFF, providers: {} };
+  out.providers.brevo = { configured: !!brevoKey(), own_account: !!AMVORA_BREVO, old_account: BREVO_KEY ? (OFF.includes("brevo") ? "off" : "on") : "none", source: KEY_SOURCE };
+  if (brevoKey()) {
     try {
-      const a = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": BREVO_KEY, accept: "application/json" } });
-      out.providers.brevo.key_valid = a.ok; out.providers.brevo.http = a.status;
-      if (a.ok) {
-        const s = await fetch("https://api.brevo.com/v3/senders", { headers: { "api-key": BREVO_KEY, accept: "application/json" } });
+      const a = await brevoAccount(brevoKey(), true);
+      out.providers.brevo.key_valid = a.http === 200; out.providers.brevo.http = a.http; out.providers.brevo.sending = a.open;
+      if (a.http === 200) {
+        const s = await fetch("https://api.brevo.com/v3/senders", { headers: { "api-key": brevoKey(), accept: "application/json" } });
         const j: Row = s.ok ? await s.json() : {};
         const list = (j.senders ?? []) as Row[];
         out.providers.brevo.sender_verified = list.some((x) => String(x.email).toLowerCase() === FROM_EMAIL.toLowerCase() && x.active);
         out.providers.brevo.fallback_sender_available = list.some((x) => x.active);
         out.providers.brevo.senders = list.filter((x) => x.active).length;
-      } else { await a.text(); }
+      }
     } catch (e) { out.providers.brevo.error = String(e).slice(0, 200); }
   }
-  out.providers.smtp = { configured: !!(SMTP.host && SMTP.user && SMTP.pass), host: SMTP.host || null, port: SMTP.port };
+  out.providers.smtp = { configured: !!(SMTP.host && SMTP.user && SMTP.pass), host: SMTP.host, port: SMTP.port };
   out.providers.resend = { configured: !!RESEND_KEY, from: RESEND_KEY ? RESEND_FROM : null };
   return out;
 }
@@ -752,24 +876,10 @@ function safeEqual(a: string, b: string): boolean {
   return r === 0;
 }
 
-Deno.serve(async (req: Request) => {
-  const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  const given = req.headers.get("x-webhook-secret") ?? "";
-  const { data: secret } = await sb.rpc("get_webhook_secret");
-  if (!given || !secret || !safeEqual(given, String(secret))) return json({ error: "unauthorized" }, 401);
-  let body: Row = {};
-  try { body = await req.json(); } catch { /* empty body = sweep */ }
-  await loadKeys();
-
-  if (body.check) return json(await check());
-  if (body.dry_run && body.log_id) {
-    const { data: log } = await sb.from("email_logs").select("*").eq("id", body.log_id).maybeSingle();
-    if (!log) return json({ error: "not_found" }, 404);
-    return json(await process(log, true));
-  }
-  const { data: logs, error } = await sb.rpc("claim_email_logs", { p_id: body.log_id ?? null, p_limit: 20 });
-  if (error) return json({ error: error.message }, 500);
+/* the queue: claimed rows are locked in the database, a row left behind by a cut call is taken again after 10 minutes */
+async function sweep(id: string | null): Promise<Row[]> {
+  const { data: logs, error } = await sb.rpc("claim_email_logs", { p_id: id, p_limit: 20 });
+  if (error) throw new Error(error.message);
   const results: Row[] = [];
   for (const log of (logs ?? []) as Row[]) {
     try { results.push(await process(log)); }
@@ -779,5 +889,44 @@ Deno.serve(async (req: Request) => {
       results.push({ id: log.id, status: "FAILED", error: String(e) });
     }
   }
-  return json({ processed: results.length, results });
+  return results;
+}
+/* the database waits 5 s at most: the sending goes on after the answer (Supabase keeps the function alive for it) */
+// deno-lint-ignore no-explicit-any
+const later = async (work: Promise<unknown>) => { const w = work.catch((e) => console.warn("[later]", String(e).slice(0, 200))), rt = (globalThis as any).EdgeRuntime; if (rt?.waitUntil) rt.waitUntil(w); else await w; };
+
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, x-client-info, apikey, content-type", "access-control-allow-methods": "POST, OPTIONS" };
+
+Deno.serve(async (req: Request) => {
+  const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store" } });
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  let body: Row = {};
+  try { body = await req.json(); } catch { /* empty body = sweep */ }
+
+  if (body.route) {      /* from the application: the owner only, whatever the browser says */
+    const { data: who } = await sb.auth.getUser((req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim() || "-");
+    const u = who?.user; if (!u?.id || !u.email) return json({ ok: false, error: "unauthenticated" }, 401);
+    const { data: own } = await sb.rpc("_is_owner", { p_user: u.id });
+    if (own !== true) return json({ ok: false, error: "forbidden" }, 403);
+    await loadKeys();
+    const [out, status] = await openMailbox(u.id, u.email, String(body.route.key ?? "").slice(0, 300));
+    if (out.ok) await later(catchUp());
+    return json(out, status);
+  }
+
+  const given = req.headers.get("x-webhook-secret") ?? "";
+  const { data: secret } = await sb.rpc("get_webhook_secret");
+  if (!given || !secret || !safeEqual(given, String(secret))) return json({ error: "unauthorized" }, 401);
+  await loadKeys();
+
+  if (body.auth) { await later(accountMails(body.auth)); return json({ ok: true }); }
+  if (body.check) return json(await check());
+  if (body.dry_run && body.log_id) {
+    const { data: log } = await sb.from("email_logs").select("*").eq("id", body.log_id).maybeSingle();
+    if (!log) return json({ error: "not_found" }, 404);
+    return json(await process(log, true));
+  }
+  await later(sweep(body.log_id ?? null));
+  return json({ ok: true });
 });

@@ -114,6 +114,7 @@
   var chainHex = function(v){ var h = 2166136261, o = ''; for (var i = 0; i < 8; i++){ for (var j = 0; j < v.length; j++){ h ^= v.charCodeAt(j) + i; h = Math.imul(h, 16777619) >>> 0; } o += ('0000000' + h.toString(16)).slice(-8); } return o; };
   var chain = [], chainBlock = function(items, at){ var n = chain.length, b = { height: n, prev: n ? chain[n - 1].hash : chainHex('0').replace(/./g, '0'), at: at || Date.now(), items: items }; b.hash = chainHex('b' + n + b.prev); return b; };
   var chainMine = function(x){ return txs.some(function(y){ return y.id === x.id; }); }, chainN = function(){ return chain.reduce(function(n, b){ return n + b.items.length; }, 0); };
+  var mail = { on: !!FX.mailOn };
   var isOwn = function(){ return !!FX.admin && !FX.notOwner; }, netOff = function(){ if (FX.netOff) throw { message: 'Failed to fetch' }; };
   (function(){ var ok = txs.filter(function(x){ return x.status === 'CONFIRMED'; }).slice().reverse(), o = function(i){ return { id: 'other-' + i, reference: 'OMTX' + i, kind: 'CRYPTO_TRANSFER', asset: 'USDT', amount: 12 + i }; }, mk = function(x){ return { id: x.id, reference: x.reference, kind: x.kind, asset: x.asset, amount: x.amount }; };
     chain.push(chainBlock([], NOW - 90 * 864e5)); for (var i = 1; i < 30; i++) chain.push(chainBlock([o(i)].concat(ok[i - 1] && i < 8 ? [mk(ok[i - 1])] : []), NOW - (30 - i) * 7 * 60e3)); })();
@@ -123,10 +124,10 @@
   var HR = 3600e3, hold = null, kycMe = null, kycQ = FX.kycQueue ? [
     { id: 'kyc-1', user_id: 'u-new', yor_id: 'YOR-NW0001', full_name: 'Nadia Al Habsi', phone: '+96895551111', email: 'nadia@example.com', status: 'PENDING', reason: null, front_path: 'u-new/front-1.jpg', back_path: 'u-new/back-1.jpg', selfie_path: 'u-new/selfie-1.jpg', created_at: new Date(NOW - 2 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: true },
     { id: 'kyc-2', user_id: 'u-old', yor_id: 'YOR-OL0002', full_name: 'Said Al Kindi', phone: '+96895552222', email: null, status: 'PENDING', reason: null, front_path: 'u-old/front-2.jpg', back_path: 'u-old/back-2.jpg', selfie_path: 'u-old/selfie-2.jpg', created_at: new Date(NOW - 5 * HR).toISOString(), decided_at: null, decision: null, release_at: null, held: false }] : [];
-  if (FX.hold){ profile.kyc = { status: 'UNVERIFIED', level: 0 }; }
+  if (FX.hold || FX.kycNew){ profile.kyc = { status: 'UNVERIFIED', level: 0 }; }
   var kycNeeded = function(){ return !!FX.hold && profile.kyc.status !== 'VERIFIED'; };
   var holdOut = function(){ return hold && { started_at: hold.started_at, opens_at: hold.opens_at, can_submit: Date.now() >= new Date(hold.opens_at).getTime() }; };
-  window.__kyc = { subs: function(){ return kycMe || []; }, queue: function(){ return kycQ; }, hold: function(){ return hold; }, uploads: [] };
+  window.__kyc = { decide: function(ok, why){ kycMe[0].status = ok ? 'APPROVED' : 'REJECTED'; kycMe[0].reason = why || null; profile.kyc = { status: ok ? 'VERIFIED' : 'REJECTED' }; }, subs: function(){ return kycMe || []; }, queue: function(){ return kycQ; }, hold: function(){ return hold; }, uploads: [] };
   /* 20.1.1.83 — clé USB : comme usb_key_list / usb_key_create / usb_key_load et la fonction Edge usb-key (signature vérifiée ici aussi) */
   var usb = window.__usb = { keys: [], done: {}, idem: {}, n: 0 };
   var usbBal = function(k){ return Object.keys(k.bal).filter(function(a){ return k.bal[a] > 0; }).sort().map(function(a){ return { asset: a, amount: Math.round(k.bal[a] * 1e8) / 1e8 }; }); };
@@ -168,9 +169,21 @@
       return result;
     });
   }
+  /* 20.1.1.95 — jours à l'heure de Mascate, comme le serveur, et les alertes des sentinelles (gardées pendant l'essai : « Traité » reste traité) */
+  function dayList(n){ return Array.from({ length: n }, function(_, i){ return new Date(Date.now() + 4 * 36e5 - (n - 1 - i) * 864e5).toISOString().slice(0, 10); }); }
+  function sentAlerts(){ var iso = function(ms){ return new Date(Date.now() - ms).toISOString(); };
+    return window.__sentAlerts = window.__sentAlerts || [
+      { id: 94, kind: 'LOGIN_ATTACK', sev: 3, email: 'amira@gmail.com', ip: '203.0.113.24', yorId: 'YOR-A1B2C3', detail: { n: 9, admin: true }, seen: false, at: iso(4 * 6e4) },
+      { id: 93, kind: 'WD_WAITING', sev: 2, email: 'salem@gmail.com', ip: null, yorId: 'YOR-D4E5F6', detail: { ref: 'OMT05423669', amount: 100, asset: 'USDT', since: iso(3 * 864e5) }, seen: false, at: iso(50 * 6e4) },
+      { id: 91, kind: 'LOGIN_NEW_DEVICE', sev: 2, email: 'membre3@gmail.com', ip: '192.0.2.13', yorId: 'YOR-M00003', detail: { device: 'Windows · Edge' }, seen: false, at: iso(5 * 36e5) },
+      { id: 88, kind: 'CREDIT_MANUAL', sev: 1, email: 'amira@gmail.com', ip: null, yorId: 'YOR-A1B2C3', detail: { ref: 'SP-901', amount: 1922.5, asset: 'OMR', usd: 5000 }, seen: false, at: iso(3 * 864e5) },
+      { id: 41, kind: 'SENTINEL_BLOCK', sev: 2, email: 'bot@euploading.com', ip: null, yorId: 'YOR-A1B2C3', detail: {}, seen: true, at: iso(9 * 864e5) },
+      { id: 40, kind: 'SIGNUP_DOMAIN', sev: 1, email: 'x@temp.io', ip: '198.51.100.7', yorId: null, detail: {}, seen: true, at: iso(9 * 864e5) },
+      { id: 37, kind: 'IP_QUARANTINED', sev: 2, email: 'x@temp.io', ip: '198.51.100.7', yorId: null, detail: { reason: 'domain_attempts' }, seen: true, at: iso(10 * 864e5) }]; }
   var rpcs = {
     kyc_status: function(){ var last = (kycMe || [])[0] || null, h = holdOut();
-      return { status: profile.kyc.status, last: last && { id: last.id, status: last.status, reason: last.reason, created_at: last.created_at, decided_at: null }, hold: profile.kyc.status === 'VERIFIED' ? null : h,
+      if (FX.kycDown) throw { message: 'network' };
+      return { status: profile.kyc.status, required: !!FX.kycNew && profile.kyc.status !== 'VERIFIED', last: last && { id: last.id, status: last.status, reason: last.reason, created_at: last.created_at, decided_at: null }, hold: profile.kyc.status === 'VERIFIED' ? null : h,
         verdict_not_before: hold && last && last.status === 'PENDING' ? new Date(new Date(last.created_at).getTime() + 24 * HR).toISOString() : null }; },
     kyc_submit: function(a){ if (profile.kyc.status === 'VERIFIED') throw { message: 'already_verified' }; if (hold && Date.now() < new Date(hold.opens_at).getTime()) throw { message: 'kyc_not_open' };
       if ((kycMe || []).some(function(x){ return x.status === 'PENDING'; })) throw { message: 'request_pending' };
@@ -472,6 +485,8 @@
       var t = usbTx('VAULT_IN', 'OUT', a.p_asset, n, k);
       return (usb.idem[a.p_idempotency_key] = { ok: true, transaction_id: t.id, reference: t.ref, asset: a.p_asset, amount: n, balances: usbBal(k) }); },
     vault_rules: function(){ return { enabled: wdEnabled, member_only: !!rules.ext_wallet_required, wait_hours: rules.ext_wallet_wait_hours, max_open: rules.ext_max_open, owner: isOwn(), free: isOwn() && rules.owner_free }; },
+    /* 20.1.1.100 — e-mails d'Amvora : l'état de la boîte, jamais sa clé. FX.mailWait = e-mails en attente, FX.mailOn = boîte déjà ouverte */
+    mail_route_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return { on: mail.on, from: 'yordigitalefinance@gmail.com', since: mail.on ? new Date().toISOString() : null, waiting: mail.on ? 0 : (FX.mailWait || 0), members: 0 }; },
     owner_rules_get: function(){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; return JSON.parse(JSON.stringify(rules)); },
     owner_rules_set: function(a){ if (!isOwn()) throw { message: 'forbidden', code: '42501' }; if (!a.p_pin_grant) throw { message: 'pin_required', code: '42501' };
       Object.keys(a.p_rules).forEach(function(k){ if (k !== 'exits') rules[k] = a.p_rules[k]; }); (a.p_rules.exits || []).forEach(function(x){ rules.exits = rules.exits.map(function(y){ return y.asset === x.asset && y.network === x.network ? x : y; }); });
@@ -529,6 +544,34 @@
       return { last24h: { SIGNUP_DOMAIN: 6, SIGNUP_QUARANTINE: 4, IP_QUARANTINED: 1, SIGNUP_OK: 2 }, total: { SIGNUP_DOMAIN: 9, SIGNUP_QUARANTINE: 4, SENTINEL_BLOCK: 4 }, blockedAccounts: 4,
         quarantine: q.filter(function(x){ return new Date(x.until) > new Date(); }), lastSweep: new Date().toISOString(),
         events: [{ kind: 'SENTINEL_BLOCK', email: 'bot@euploading.com', ip: null, yorId: 'YOR-A1B2C3', at: new Date().toISOString() }, { kind: 'SIGNUP_DOMAIN', email: 'x@temp.io', ip: '198.51.100.7', yorId: null, at: new Date().toISOString() }] }; },
+    /* 20.1.1.95 — les neuf sentinelles et les graphiques de la console : mêmes formes que les vraies fonctions, chiffres calculés (jamais au hasard).
+       window.__FX.sentinels : 'quiet' = rien à signaler, 'stopped' = une sentinelle en panne ; window.__sentNew = une alerte de plus au prochain passage */
+    login_failed: function(a){ (window.__refused = window.__refused || []).push(a); return null; },
+    admin_sentinel_seen: function(a){ adm(); var l = sentAlerts(), n = 0; (window.__seenCalls = window.__seenCalls || []).push(a.p_id == null ? null : a.p_id); l.forEach(function(x){ if (!x.seen && (a.p_id == null || x.id === a.p_id)){ x.seen = true; n++; } }); return n; },
+    admin_sentinel: function(a){ adm(); var days = Math.min(90, Math.max(7, a.p_days || 30)), quiet = FX.sentinels === 'quiet', now = Date.now(), iso = function(ms){ return new Date(now - ms).toISOString(); }, M = 6e4, H = 36e5, D = 864e5;
+      (window.__sentCalls = window.__sentCalls || []).push(days);
+      var q = window.__quar = window.__quar || [{ ip: '198.51.100.7', reason: 'domain_attempts', until: new Date(now + D).toISOString(), hits: 4 }], al = quiet ? [] : sentAlerts();
+      if (window.__sentNew){ window.__sentNew = 0; al.unshift({ id: 900 + al.length, kind: 'WD_BIG', sev: 2, email: 'adam@gmail.com', ip: null, yorId: 'YOR-A1B2C3', detail: { ref: 'OMT900', amount: 15000, asset: 'USDT', usd: 15000 }, seen: false, at: iso(5e3) }); }
+      var G = [['signup', 32], ['login', 1], ['code', 14], ['withdraw', 4], ['money', 0], ['ledger', 656], ['admin', 3], ['visit', 12], ['system', 30]];
+      return { at: iso(0), days: days, since: iso(6 * D),
+        guards: G.map(function(g, i){ var stop = FX.sentinels === 'stopped' && g[0] === 'ledger'; return { id: g[0], at: iso(stop ? 40 * M : 24e3), ms: 3 + i, n: g[1], runs: 900, err: stop ? 'canceling statement due to statement timeout' : null, open: 0, all: 0, last: null }; }),
+        series: dayList(days).map(function(d, i){ var k = days - 1 - i; return { d: d, 'new': k % 9 === 0 ? 1 : 0, no: k % 11 === 0 ? 2 : 0, 'in': (k * 7) % 5, bad: quiet || k > 5 ? 0 : [3, 0, 9, 1, 0, 2][k], al: quiet || k > 5 ? 0 : [2, 1, 1, 0, 0, 0][k], vis: 4 + (k * 13) % 17 }; }),
+        heat: [{ w: 0, h: 9, n: 3 }, { w: 1, h: 22, n: 6 }, { w: 3, h: 14, n: 2 }, { w: 5, h: 13, n: 4 }, { w: 6, h: 20, n: 1 }],
+        kinds: quiet ? [] : [{ k: 'LOGIN_FAILED', n: 15 }, { k: 'SIGNUP_DOMAIN', n: 6 }, { k: 'LOGIN_ATTACK', n: 2 }, { k: 'WD_WAITING', n: 1 }, { k: 'LOGIN_NEW_DEVICE', n: 1 }],
+        devices: [{ k: 'iPhone · Safari', n: 11, u: 3 }, { k: 'Android · Chrome', n: 10, u: 6 }, { k: 'Mac · Safari', n: 7, u: 1 }, { k: '?', n: 1, u: 1 }],
+        nets: [{ ip: '203.0.113.24', n: 12, u: 1, bad: 9 }, { ip: '198.51.100.7', n: 4, u: 3, bad: 0 }, { ip: '2001:db8:4a::19', n: 2, u: 1, bad: 0 }],
+        logins: [{ ok: false, why: 'password', site: 'exchange', device: 'Windows · Chrome', email: 'ad***@gmail.com', ip: '203.0.113.24', yorId: null, at: iso(4 * M) }, { ok: true, why: null, site: null, device: 'iPhone · Safari', email: 'amira@gmail.com', ip: '192.0.2.61', yorId: 'YOR-A1B2C3', at: iso(22 * M) },
+          { ok: false, why: 'unconfirmed', site: 'app', device: 'Android · Chrome', email: 'salem@gmail.com', ip: '2001:db8:4a::19', yorId: 'YOR-D4E5F6', at: iso(2 * H) }].concat(Array.from({ length: 14 }, function(_, i){ return { ok: true, why: null, site: null, device: ['iPhone · Safari', 'Android · Samsung', 'Mac · Safari'][i % 3], email: 'membre' + i + '@gmail.com', ip: '192.0.2.' + (10 + i), yorId: 'YOR-M0000' + (i % 10), at: iso((i + 3) * 5 * H) }; })),
+        alerts: al.slice(), open: al.filter(function(x){ return !x.seen && x.sev >= 2; }).length, blocked: 4, quarantine: q.filter(function(x){ return new Date(x.until) > new Date(); }),
+        weak: { me: !!FX.meMfa, mfa: 0, old: 18, pin: 14, admins: 3, members: 28, adminMfa: 0, sessions: 42, unconfirmed: 7 } }; },
+    admin_charts: function(a){ adm(); var days = Math.min(365, Math.max(7, a.p_days || 30)); (window.__chartCalls = window.__chartCalls || []).push(days); if (FX.chartsDown) throw { message: 'timeout' };
+      var tot = 21 - Math.floor((days - 1) / 9);
+      return { at: new Date().toISOString(), days: days, series: dayList(days).map(function(d, i){ var k = days - 1 - i, nw = k % 9 === 0 ? 1 : 0, n = FX.chartsEmpty ? 0 : [3, 0, 8, 5, 1, 0, 2][k % 7]; if (nw && i) tot++; return { d: d, n: n, usd: n ? n * 412.5 : 0, cr: k === 12 || k === 3 ? 5000 : 0, 'new': nw, tot: tot, mail: n + (k % 2), mailBad: k === 8 ? 1 : 0 }; }),
+        types: FX.chartsEmpty ? [] : [{ k: 'transfer', n: 49, usd: 24882.17 }, { k: 'topup', n: 25, usd: 670.94 }, { k: 'swap', n: 11, usd: 3314.36 }, { k: 'send', n: 8, usd: 1589.73 }, { k: 'deposit', n: 2, usd: null }],
+        heat: [{ w: 5, h: 13, n: 10 }, { w: 1, h: 22, n: 9 }, { w: 0, h: 15, n: 4 }, { w: 4, h: 14, n: 3 }, { w: 2, h: 19, n: 2 }],
+        held: [{ a: 'OMR', n: 6170.2, u: 11, usd: 16047.45 }, { a: 'USDT', n: 3229.6, u: 6, usd: 3229.6 }, { a: 'BTC', n: 0.02, u: 1, usd: 1955 }, { a: 'AED', n: 500, u: 1, usd: 136.15 }, { a: 'XOF', n: 85000, u: 1, usd: 148.1 }, { a: 'ETH', n: 0.00001, u: 1, usd: null }],
+        credits: [{ a: 'OMR', c: 2, n: 3845, usd: 10000 }], wd: [{ s: 'COMPLETED', n: 6, usd: 900, old: null }, { s: 'PENDING', n: 2, usd: 230, old: new Date(Math.floor(Date.now() / 36e5) * 36e5 - 2 * 864e5).toISOString() }, { s: 'REJECTED', n: 1, usd: 40, old: null }],
+        top: [{ id: 'YOR-A1B2C3', n: 41, usd: 8200.5 }, { id: 'YOR-D4E5F6', n: 12, usd: 940 }] }; },
     admin_security_unblock_ip: function(a){ adm(); (window.__unblock = window.__unblock || []).push(a.p_ip); (window.__quar || []).forEach(function(x){ if (x.ip === a.p_ip) x.until = new Date(Date.now() - 1000).toISOString(); }); return true; },
     admin_user_activity: function(a){ adm(); var u = window.__users = window.__users || { 'YOR-A1B2C3': { status: 'ACTIVE', log: [] } }; var x = u[String(a.p_yor_id || '').toUpperCase()]; if (!x) throw { message: 'user_not_found' };
       return { profile: { yor_id: 'YOR-A1B2C3', first_name: 'Adam', last_name: 'Toure', email: 'adam@example.com', phone: '+96891234567', country: 'OM', status: x.status, role: 'user', created_at: '2026-12-08T10:00:00Z', kyc: null },
@@ -598,6 +641,11 @@
       /* 20.1.1.38 — bill-lookup: no provider configured yet, like the real function (503 service_unavailable) -> the screen falls back to the manual amount */
       if (name === 'wallet-proof'){ (window.__proofLog = window.__proofLog || []).push(o.body); var pw = xw.filter(function(x){ return x.id === o.body.id; })[0];
         if (o.body.signature !== 'BONNE') return Promise.resolve({ data: { ok: false, error: 'proof_invalid' }, error: null }); pw.proven_at = new Date().toISOString(); return Promise.resolve({ data: { ok: true }, error: null }); }
+      if (name === 'send-email' && o.body && o.body.route){ (window.__mailLog = window.__mailLog || []).push(o.body);
+        var mk = String(o.body.route.key).replace(/\s/g, ''), no = function(st, e){ return Promise.resolve({ data: null, error: { name: 'FunctionsHttpError', message: 'Edge Function returned a non-2xx status code', context: { status: st, json: function(){ return Promise.resolve({ ok: false, error: e }); } } } }); };
+        if (FX.mailDown){ FX.mailDown = false; return Promise.resolve({ data: null, error: { name: 'FunctionsFetchError', message: 'Failed to send a request to the Edge Function' } }); }
+        if (!isOwn()) return no(403, 'forbidden'); if (mk === 'zzzzzzzzzzzzzzzz') return no(422, 'key_refused'); if (/^xkeysib-/.test(mk)) return no(422, 'provider_blocked');
+        return new Promise(function(r){ setTimeout(function(){ mail.on = true; r({ data: { ok: true, provider: 'smtp' }, error: null }); }, 250); }); }
       if (name === 'bill-lookup') return Promise.resolve({ data: null, error: { message: 'service_unavailable', context: { status: 503, json: function(){ return Promise.resolve({ ok: false, error: 'service_unavailable' }); } } } });
       /* 20.1.1.83 — usb-key : FX.usbDrop = la première dépense est faite mais la réponse se perd (la même demande rejouée ne débite pas deux fois) */
       /* FX.usbLost = la première dépense n'arrive jamais au serveur (rien n'est fait) */
@@ -610,5 +658,5 @@
     channel: function(){ var c = { on: function(){ return c; }, subscribe: function(){ return c; } }; return c; },
     removeChannel: function(){}
   };
-  window.supabase = { createClient: function(){ return client; } };
+  window.supabase = { createClient: function(u, k, o){ window.__opts = o; return client; } };
 })();

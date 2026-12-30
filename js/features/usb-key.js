@@ -106,7 +106,7 @@ const UsbKeys = (() => {
     "for(const w of new TextDecoder().decode(t).split(' ')){const li=document.createElement('li');li.textContent=w;$('w').appendChild(li)}}catch(err){$('x').textContent=$('x').dataset.bad}}})()";
   /* l'outil Windows voyage dans le fichier de la clé : un bouton l'enregistre à côté */
   function toolPart(lang){
-    if (typeof SecureExport === 'undefined') return '';
+    if (typeof SecureExport === 'undefined' || !SecureExport.toolHtml()) return '';
     const t = { fr: ['Outil Windows de déchiffrement', 'Enregistrer l’outil Windows', 'Installation : aucune. Enregistrez l’outil sur la clé, puis double-cliquez dessus : il s’ouvre dans Microsoft Edge (Windows 10 ou 11), hors ligne. Utilisation : créez vos clés une fois, donnez la clé publique à Amvora (console, Retraits, « Exporter chiffré »), puis déchiffrez le fichier exporté avec la clé privée et votre mot de passe.'],
       en: ['Windows decryption tool', 'Save the Windows tool', 'Installation: none. Save the tool on the stick, then double-click it: it opens in Microsoft Edge (Windows 10 or 11), offline. Use: create your keys once, give the public key to Amvora (console, Withdrawals, “Encrypted export”), then decrypt the exported file with the private key and your password.'],
       ar: ['أداة فك التشفير لويندوز', 'حفظ أداة ويندوز', 'التثبيت: لا يلزم. احفظ الأداة على الذاكرة ثم انقر عليها مرتين فتفتح في Microsoft Edge (ويندوز 10 أو 11) دون إنترنت. الاستعمال: أنشئ مفاتيحك مرة واحدة، وأعطِ المفتاح العام لـ Amvora (لوحة الإدارة، السحوبات، « تصدير مشفّر »)، ثم افتح الملف المصدَّر بالمفتاح الخاص وكلمة المرور.'] }[lang] || null;
@@ -127,9 +127,11 @@ const UsbKeys = (() => {
       '<script type="application/json" id="amvora-key">' + JSON.stringify(d).replace(/</g, '\\u003c') + '</scr' + 'ipt><script>' + OFFLINE + '</scr' + 'ipt></body></html>\n';
   }
   function fileName(d){ return 'amvora-cle-' + (String(d.label).normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'usb') + '-' + d.created + '.html'; }
-  function download(d, T){
+  /* l'outil Windows est lu d'abord ; s'il manque (connexion coupée), le fichier de la clé est enregistré quand même : la réponse dit s'il contient l'outil */
+  async function download(d, T){
+    let tool = true; try { await SecureExport.tool(); } catch(e){ tool = false; console.warn('[usb-key] outil', e); }
     const u = URL.createObjectURL(new Blob([fileHtml(d, T)], { type: 'text/html' })), a = document.createElement('a');
-    a.href = u; a.download = fileName(d); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    a.href = u; a.download = fileName(d); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return tool;
   }
   return { supported, newWords, wordsFromEntropy, split, validWords, keyFromWords, message, sign, amount, seal, read, open, fileHtml, fileName, download };
 })();

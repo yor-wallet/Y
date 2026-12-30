@@ -12,11 +12,13 @@ let supabaseReady = false;
 let sb = null;
 function initSupabase(){
   if (supabaseReady) return true;
+  if (!AmvPhone.ok) return false;      /* 20.1.1.101 : la page part vers le site (index.src.html) ; d'ici là, aucun appel au serveur */
   if (!window.supabase || !window.supabase.createClient) return false;
   if (SUPABASE_URL.indexOf('REPLACE_') === 0 || SUPABASE_ANON_KEY.indexOf('REPLACE_') === 0) return false;
   try {
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      global: { headers: AmvPhone.headers }
     });
     supabaseReady = true;
     return true;

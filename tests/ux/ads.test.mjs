@@ -34,7 +34,8 @@ const opens = async (p, screen) => {
 }
 {
   const { ctx, page } = await openApp(b, url, { admin: true, lang: 'fr', theme: 'dark', width: 390 });
-  await ok('administrateur : chaque annonce de l’accueil ouvre son écran', async () => { assert.equal(await opens(page, 'home'), 5); });
+  await ok('administrateur : chaque annonce de l’accueil ouvre son écran', async () => { assert.equal(await opens(page, 'home'), 4); });   /* 20.1.1.95 : une ligne et trois bannières */
+  await ok('aucune publicité pour le paiement des factures', async () => { await go(page, 'home', 300); assert.equal(await page.locator('#home .ad [data-ad-go="admin-bills"]').count(), 0); assert.doesNotMatch(await page.innerText('#home .ad'), /factur/i); });
   await ok('avance seule, mais pas dans les 8 s après un toucher', async () => {
     await go(page, 'home', 400); await page.evaluate(() => document.querySelector('#home .ad').scrollIntoView({ block: 'center' }));
     const n = () => page.$eval('#home .ad-n b', e => e.textContent); await page.mouse.click(200, 12); const a = await n(); await page.waitForTimeout(6500); assert.equal(await n(), a, 'a bougé après un toucher');

@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { context as phone } from './device.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -52,7 +53,7 @@ const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { fai
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 async function context() {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow', locale: 'fr-FR' });
+  const ctx = await phone(browser, { viewport: { width: 390, height: 844 }, serviceWorkers: 'allow', locale: 'fr-FR' });
   await ctx.route(u => !u.href.startsWith(base), route => {
     const u = route.request().url();
     if (/binance/.test(u)) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' });
@@ -68,7 +69,7 @@ async function open(ctx, { unlock = true } = {}) {
   const seen = { loads: 0, errors: [] };
   page.on('load', () => { seen.loads++; });
   page.on('pageerror', e => seen.errors.push(e.message));
-  await page.goto(base);
+  await page.goto(base + '#/login');
   if (deploy.signedOut) await page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 });
   else if (unlock) {
     await page.waitForSelector('.yl', { timeout: 15000 }); await wait(300);

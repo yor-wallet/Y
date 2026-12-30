@@ -92,7 +92,7 @@ const AdminDY = (() => {
       if (k === 'dash' || k === 'wdCrypto'){ if (force || !S.crypto) S.crypto = (await rpc('admin_crypto_withdrawal_list', { p_status: null, p_limit: 200 })) || []; }
       if (k === 'users'){ S.users = S.q.trim().length >= 2 ? (await rpc('admin_search_users', { p_query: S.q.trim() })) || [] : (await rpc('admin_recent_users', { p_limit: 50 })) || []; }
       if (k === 'logs' && (force || !S.dy)) S.dy = await rpc('admin_dy_overview');
-      if (k === 'sec') S.sec = await rpc('admin_security_overview');   /* 20.1.1.24 — Sentinelle */
+      if (k === 'sec') await AdminWatch.loadSec();   /* 20.1.1.95 — les neuf sentinelles : écran et graphiques dans admin-watch.js */
       if (k === 'dash' || k === 'txs'){ S.txPending = (await rpc('admin_tx_list', { p_status: 'PENDING', p_limit: 200 })) || []; }
       if (k === 'txs'){ S.txs = S.filter.tx === 'PENDING' ? S.txPending : (await rpc('admin_tx_list', { p_status: S.filter.tx, p_limit: 100 })) || []; }
       if (k === 'kyc'){ S.kyc = (await rpc('admin_kyc_queue', { p_status: S.filter.kyc, p_limit: 100 })) || []; }
@@ -103,7 +103,7 @@ const AdminDY = (() => {
   }
 
   /* ---------- sections ---------- */
-  const card = (ic, k, v) => '<div class="adm-stat"><span class="adm-si">' + icon(ic, 22) + '</span><span class="adm-sl">' + bi(k) + '</span><span class="adm-sv ltr" dir="ltr">' + v + '</span></div>';
+  const card = (ic, k, v, line) => '<div class="adm-stat"><span class="adm-si">' + icon(ic, 22) + '</span><span class="adm-sl">' + bi(k) + '</span>' + (line ? AdminWatch.spark(AdminWatch.series(line)) : '') + '<span class="adm-sv ltr" dir="ltr">' + v + '</span></div>';
   const head = (ic, k) => '<section class="adm-card adm-head"><span class="dy-ico">' + icon(ic, 22) + '</span><div class="adm-ht">' + bi(k) + '</div></section>';
   const errBox = k => '<section class="adm-card">' + emptyState('warn', S.err[k] || t('ad.err'), '', '<button type="button" class="btn btn-secondary" data-ad="reload">' + escapeHtml(t('ad.retry')) + '</button>') + '</section>';
   /* retraits externes : export chiffré pour l'outil Windows du propriétaire */
@@ -111,14 +111,17 @@ const AdminDY = (() => {
   const secureBar = () => '<section class="adm-card"><div class="omx-btns"><button type="button" class="btn btn-primary" data-ad="x-export">' + escapeHtml(XL('Encrypted export', 'Exporter chiffré', 'تصدير مشفّر')) + '</button>' +
     '<button type="button" class="btn btn-secondary" data-ad="x-tool">' + escapeHtml(XL('Windows tool', 'Outil Windows', 'أداة ويندوز')) + '</button>' +
     (SecureExport.stored() ? '<button type="button" class="btn btn-secondary" data-ad="x-key">' + escapeHtml(XL('Change key', 'Changer de clé', 'تغيير المفتاح')) + '</button>' : '') + '</div>' +
-    '<p class="dy-desc">' + escapeHtml(XL('The exported file can only be read with your private key.', 'Le fichier exporté ne se lit qu’avec votre clé privée.', 'الملف المصدَّر لا يُقرأ إلا بمفتاحك الخاص.')) + '</p></section>';
+    '<p class="dy-desc">' + escapeHtml(XL('The exported file can only be read with your private key.', 'Le fichier exporté ne se lit qu’avec votre clé privée.', 'الملف المصدَّر لا يُقرأ إلا بمفتاحك الخاص.')) + '</p>' + lastCode() + '</section>';
+  /* le code du dernier export : le même s'affiche dans l'outil Windows quand on ouvre ce fichier */
+  const lastCode = () => { const x = SecureExport.lastExport(); return x ? '<dl class="aw-code"><div><dt>' + escapeHtml(XL('Last export', 'Dernier export', 'آخر تصدير')) + '</dt><dd>' + escapeHtml(SENTINEL.time(x.at)) + ' · ' + escapeHtml(XL(x.n === 1 ? '1 withdrawal' : x.n + ' withdrawals', x.n < 2 ? x.n + ' retrait' : x.n + ' retraits', 'السحوبات: ' + x.n)) + '</dd></div><div><dt>' + escapeHtml(XL('Control code, to compare with the Windows tool', 'Code de contrôle, à comparer avec l’outil Windows', 'رمز التحقق، قارنه مع أداة ويندوز')) + '</dt><dd class="ltr" dir="ltr" data-latin>' + escapeHtml(x.code) + '</dd></div></dl>' : ''; };
   async function secureExport(ask){
     try {
-      const bank = (await rpc('admin_withdrawal_list', { p_status: null, p_limit: 200 })) || [], cr = (await rpc('admin_crypto_withdrawal_list', { p_status: null, p_limit: 200 })) || [];
+      const pub = await SecureExport.publicKey(ask);
+      if (!pub) return toast(XL('Choose your PUBLIC key file (made by the Windows tool).', 'Choisissez votre fichier de clé PUBLIQUE (créé par l’outil Windows).', 'اختر ملف المفتاح العام (الذي أنشأته أداة ويندوز).'), 'error');
+      const bank = (await rpc('admin_withdrawal_list', { p_status: null, p_limit: 300 })) || [], cr = (await rpc('admin_crypto_withdrawal_list', { p_status: null, p_limit: 500 })) || [];
       const rows = cr.map(x => Object.assign({ type: 'crypto' }, x)).concat(bank.map(x => Object.assign({ type: 'bank' }, x)));
-      const id = await SecureExport.exportRows(rows, ask);
-      if (!id) return toast(XL('Choose your PUBLIC key file (made by the Windows tool).', 'Choisissez votre fichier de clé PUBLIQUE (créé par l’outil Windows).', 'اختر ملف المفتاح العام (الذي أنشأته أداة ويندوز).'), 'error');
-      toast(rows.length + ' · ' + XL('encrypted for key ', 'chiffré pour la clé ', 'مشفّر للمفتاح ') + id, 'success'); R.go(R.current, { force: true });
+      const x = await SecureExport.exportRows(rows, pub);
+      toast(rows.length + ' · ' + XL('encrypted for key ', 'chiffré pour la clé ', 'مشفّر للمفتاح ') + x.id, 'success'); paint();
     } catch(e){ console.warn('[admin] export', e); toast(errText(e), 'error'); }
   }
   const filters = (kind, list) => '<div class="chips" role="group">' + list.map(f => '<button class="chip" data-ad-f="' + kind + ':' + f[0] + '" aria-pressed="' + (S.filter[kind] === f[0]) + '">' + escapeHtml(f[1]) + '</button>').join('') + '</div>';
@@ -127,10 +130,10 @@ const AdminDY = (() => {
     const pend = S.txPending || [];
     return head('home', 'adm.dash') + '<section class="adm-card adm-grid">' + card('check', 'adm.txs', S.txPending ? escapeHtml(num(pend.length)) : '—') +
       card('bank', 'adm.wdBank', S.bank ? escapeHtml(num(openB)) : '—') + card('crypto', 'adm.wdCrypto', S.crypto ? escapeHtml(num(openC)) : '—') +
-      card('user', 'adm.users', S.stats ? escapeHtml(num(S.stats.users)) : '—') + card('clock', 'adm.today', S.stats ? escapeHtml(num(S.stats.transactions_today)) : '—') +
+      card('user', 'adm.users', S.stats ? escapeHtml(num(S.stats.users)) : '—', 'tot') + card('clock', 'adm.today', S.stats ? escapeHtml(num(S.stats.transactions_today)) : '—', 'n') +
       card('wallet', 'adm.bal', S.stats ? OMR(S.stats.balance_omr) : '—') + card('history', 'adm.tt', S.stats ? escapeHtml(num(S.stats.transfers_total)) : '—') + '</section>' +
       (pend.length ? '<section class="adm-card"><h2 class="dy-h">' + escapeHtml(t('adm.txs')) + '</h2>' + pend.slice(0, 5).map(txItem).join('') + '</section>' : '') +
-      ((openB || openC) ? '<section class="adm-card"><h2 class="dy-h">' + escapeHtml(t('adm.open')) + '</h2>' + (S.bank || []).filter(x => x.status === 'PENDING' || x.status === 'APPROVED').slice(0, 5).map(bankItem).join('') + (S.crypto || []).filter(x => x.status === 'PENDING' || x.status === 'PROCESSING').slice(0, 5).map(cryptoItem).join('') + '</section>' : '');
+      ((openB || openC) ? '<section class="adm-card"><h2 class="dy-h">' + escapeHtml(t('adm.open')) + '</h2>' + (S.bank || []).filter(x => x.status === 'PENDING' || x.status === 'APPROVED').slice(0, 5).map(bankItem).join('') + (S.crypto || []).filter(x => x.status === 'PENDING' || x.status === 'PROCESSING').slice(0, 5).map(cryptoItem).join('') + '</section>' : '') + AdminWatch.dashHtml();
   }
   function who(x){ return '<div class="ad-who"><b>' + escapeHtml(x.full_name || dispId(x.yor_id || '')) + '</b><small class="ltr" dir="ltr">' + escapeHtml([dispId(x.yor_id || ''), x.phone ? formatPhoneIntl(x.phone) : ''].filter(Boolean).join(' · ')) + '</small></div>'; }
   function bankItem(x){
@@ -303,27 +306,13 @@ const AdminDY = (() => {
     if (!S.svc) return top + '<section class="adm-card">' + skeletonRows(3) + '</section>';
     return top + '<section class="adm-card">' + (S.svc.length ? S.svc.map(svcItem).join('') : '<p class="dy-desc">' + escapeHtml(t('as.none')) + '</p>') + '</section>';
   }
-  /* 20.1.1.24 — Sentinelle : inscriptions Gmail / iCloud seulement, quarantaine des adresses (IP) qui insistent, comptes hors règle bloqués */
-  function secSec(){
-    if (S.err.sec) return head('shield', 'adm.sec') + errBox('sec');
-    if (!S.sec) return head('shield', 'adm.sec') + '<section class="adm-card">' + skeletonRows(3) + '</section>';
-    const o = S.sec, d = o.last24h || {}, tot = o.total || {}, q = Array.isArray(o.quarantine) ? o.quarantine : [], ev = Array.isArray(o.events) ? o.events : [];
-    const refused = (d.SIGNUP_DOMAIN || 0) + (d.SIGNUP_QUARANTINE || 0) + (d.IP_QUARANTINED || 0);
-    const stat = (v, k) => '<div><b class="ltr" dir="ltr">' + escapeHtml(num(v)) + '</b><small>' + escapeHtml(t(k)) + '</small></div>';
-    const kind = k => TR[LANG]['sec.k.' + k] ? t('sec.k.' + k) : k;
-    return head('shield', 'adm.sec') +
-      '<section class="dy-card"><h2 class="dy-h">' + escapeHtml(t('sec.state')) + '</h2><div class="dy-state on" role="status">' + escapeHtml(t('sec.on')) + '</div>' +
-        '<div class="dy-stats">' + stat(refused, 'sec.refused24') + stat(o.blockedAccounts, 'sec.blocked') + stat(q.length, 'sec.quar') + stat((tot.SIGNUP_DOMAIN || 0) + (tot.SIGNUP_QUARANTINE || 0), 'sec.refusedAll') + '</div>' +
-        '<div class="dy-meta"><span>' + escapeHtml(t('sec.sweep')) + '</span><b>' + (o.lastSweep ? escapeHtml(when(o.lastSweep)) : escapeHtml(t('sec.every'))) + '</b></div></section>' +
-      '<section class="dy-card"><h2 class="dy-h">' + escapeHtml(t('sec.rules')) + '</h2><ul class="sec-rules">' + ['sec.r1', 'sec.r2', 'sec.r3', 'sec.r4'].map(k => '<li>' + icon('check', 16) + '<span>' + escapeHtml(t(k)) + '</span></li>').join('') + '</ul></section>' +
-      '<section class="adm-card"><h2 class="dy-h">' + escapeHtml(t('sec.quarT')) + '</h2>' + (q.length ? q.map(x => '<article class="ad-item"><div class="ad-row"><div class="ad-who"><b class="ltr" dir="ltr">' + escapeHtml(x.ip) + '</b><small>' + escapeHtml(t('sec.why.' + x.reason) || x.reason) + ' · ' + escapeHtml(t('sec.until')) + ' ' + escapeHtml(when(x.until)) + '</small></div>' +
-          '<button type="button" class="btn btn-secondary" data-sec-ip="' + escapeHtml(x.ip) + '">' + escapeHtml(t('sec.free')) + '</button></div></article>').join('') : '<p class="dy-desc">' + escapeHtml(t('sec.noQuar')) + '</p>') + '</section>' +
-      '<section class="adm-card"><h2 class="dy-h">' + escapeHtml(t('sec.events')) + '</h2>' + (ev.length ? ev.map(x => '<article class="ad-item' + (x.yorId ? '" role="button" tabindex="0" data-au="' + escapeHtml(x.yorId) : '') + '"><div class="ad-row"><div class="ad-who"><b>' + escapeHtml(kind(x.kind)) + '</b><small class="ltr" dir="ltr">' + escapeHtml([x.email, x.ip].filter(Boolean).join(' · ')) + '</small></div><small>' + escapeHtml(when(x.at)) + '</small></div></article>').join('') : '<p class="dy-desc">' + escapeHtml(t('sec.noEvents')) + '</p>') + '</section>';
-  }
+  /* 20.1.1.24, refait en 20.1.1.95 — les sentinelles : admin-watch.js */
+  const secSec = () => head('shield', 'adm.sec') + (S.err.sec ? errBox('sec') : AdminWatch.secHtml());
   const SECTIONS = { sec: secSec, dash: secDash, txs: secTxs, kyc: secKyc, svc: secSvc, users: secUsers, wdBank: secBank, wdCrypto: secCrypto, assets: secAssets, settings: secSettings, logs: secLogs };
   function paint(){
     const h = main(); if (!h) return;
     h.innerHTML = SECTIONS[S.tab]();
+    if (S.tab === 'dash') AdminWatch.paintDash(); else if (S.tab === 'sec' && !S.err.sec) AdminWatch.paintSec();
     document.querySelectorAll('#dy-control [data-adm]').forEach(b => { const on = b.getAttribute('data-adm') === S.tab; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
     if (S.tab === 'users'){ const q = document.getElementById('ad-q'); if (q){ let tm = 0; q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { S.q = q.value; S.users = null; paintList(); loadTab('users'); }, 300); }; } }
   }
@@ -366,7 +355,7 @@ const AdminDY = (() => {
     if (a === 't-confirm') return confirmTx(id, b);
     if (a === 'x-export') return secureExport(false);
     if (a === 'x-key') return secureExport(true);
-    if (a === 'x-tool') return SecureExport.downloadTool();
+    if (a === 'x-tool') return SecureExport.downloadTool().catch(e => { console.warn('[admin] tool', e); toast(XL('The tool could not be read. Check your connection and try again.', 'L’outil n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.', 'تعذّر تحميل الأداة. تحقّق من الاتصال ثم حاول مجددًا.'), 'error'); });
     if (a === 't-pause'){ try { await rpc('admin_tx_pause', { p_tx: id }); toast(t('tx.pausedDone'), 'success'); } catch(e){ console.warn('[admin] pause refused', e); toast(errText(e), 'error'); } return reload('txs'); }
     if (a === 't-reject') return ask(t('tx.reject'), { label: t('ad.reason'), min: 3 }, async v => { await rpc('admin_tx_reject', { p_tx: id, p_reason: v }); await reload('txs'); });
     if (a === 'b-approve') ask(t('ad.approve'), null, async () => { await rpc('admin_withdrawal_decide', { p_id: id, p_approve: true, p_note: null }); await reload('wdBank'); });
@@ -397,11 +386,12 @@ const AdminDY = (() => {
       '<aside class="adm-right" id="adm-right"></aside></div>';
   }
   function bind(el){
-    paint(); paintSide(); loadStats(); loadTab(S.tab, true);
+    paint(); paintSide(); loadStats(); loadTab(S.tab, true); AdminWatch.loadCharts().then(() => { if (S.tab === 'dash') paint(); });
     clearInterval(S.poll);
     /* new transactions are announced, never inserted under the finger: the list changes only when the administrator asks */
     S.poll = setInterval(async () => {
-      if (document.visibilityState === 'hidden' || R.current() !== 'dy-control' || (S.tab !== 'txs' && S.tab !== 'dash')) return;
+      if (document.visibilityState === 'hidden' || R.current() !== 'dy-control' || (S.tab !== 'txs' && S.tab !== 'dash' && S.tab !== 'sec')) return;
+      if (S.tab === 'sec') return AdminWatch.tick();
       try {
         const fresh = (await rpc('admin_tx_list', { p_status: 'PENDING', p_limit: 200 })) || [];
         const shown = new Set([...document.querySelectorAll('#adm-main [data-tx-item]')].map(a => a.getAttribute('data-tx-item')));
@@ -423,7 +413,7 @@ const AdminDY = (() => {
       if (ip){ ip.disabled = true; rpc('admin_security_unblock_ip', { p_ip: ip.getAttribute('data-sec-ip') }).then(() => loadTab('sec', true)).then(() => paint()).catch(err => { ip.disabled = false; toast(errText(err)); }); return; }
       const b = e.target.closest && e.target.closest('[data-ad]'); if (!b) return;
       const a = b.getAttribute('data-ad');
-      if (a === 'reload'){ loadTab(S.tab, true); paint(); }
+      if (a === 'reload'){ loadTab(S.tab, true); if (S.tab !== 'sec') paint(); }
       else act(a, b.getAttribute('data-id'), b);
     });
   }
@@ -432,5 +422,7 @@ const AdminDY = (() => {
     R.on(info => { try { if (info.id === 'dy-control' && info.el.querySelector('#adm-main')) bind(info.el); } catch(e){ console.error('[admin]', e); } });
   }
   init();
-  return { isAdmin, state: S };
+  /* ouvre la console sur un onglet précis (une alerte touchée ouvre les sentinelles) */
+  function open(tab){ if (!isAdmin()) return; S.tab = tab; R.go('dy-control', { force: true }); }
+  return { isAdmin, open, state: S };
 })();

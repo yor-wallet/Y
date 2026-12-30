@@ -18,7 +18,7 @@ Object.assign(TR.fr, {
   'uk.bal':'Sur la clé','uk.hist':'Historique','uk.op.LOAD':'Chargement','uk.op.SPEND':'Envoi','uk.op.RESTORE':'Restauration',
   'uk.restore':'Restaurer sur mon compte','uk.out':'Retirer vers une autre plateforme','uk.send':'Envoyer à un membre','uk.close':'Fermer la clé','uk.to':'ID Amvora du destinataire','uk.who':'Destinataire','uk.from':'Depuis la clé',
   'uk.next':'Continuer','uk.slideSend':'Glisser pour envoyer','uk.slideRest':'Glisser pour restaurer','uk.signing':'Signature…','uk.sent':'Envoyé depuis la clé','uk.restored':'Restauré sur votre compte','uk.ref':'Référence','uk.ok':'Terminé','uk.locked':'Clé refermée après 3 minutes sans geste.',
-  'uk.ftitle':'Clé Amvora','uk.fintro':'Ce fichier contient la clé chiffrée par son mot de passe. Aucun solde n’y est écrit. Pour l’utiliser : ouvrez Amvora, « Clé USB », « Utiliser une clé », et choisissez ce fichier.','uk.foffline':'Le mot de passe affiche aussi les 24 mots, sans connexion. Sans le serveur Amvora, la clé seule ne déplace rien.','uk.fshow':'Afficher les 24 mots','uk.fbad':'Mot de passe incorrect.',
+  'uk.noTool':'La clé est enregistrée, mais sans l’outil Windows : la connexion a été coupée. Enregistrez-la de nouveau pour l’avoir.','uk.ftitle':'Clé Amvora','uk.fintro':'Ce fichier contient la clé chiffrée par son mot de passe. Aucun solde n’y est écrit. Pour l’utiliser : ouvrez Amvora, « Clé USB », « Utiliser une clé », et choisissez ce fichier.','uk.foffline':'Le mot de passe affiche aussi les 24 mots, sans connexion. Sans le serveur Amvora, la clé seule ne déplace rien.','uk.fshow':'Afficher les 24 mots','uk.fbad':'Mot de passe incorrect.',
   'uk.e.pw_short':'Mot de passe trop court (8 caractères au moins).','uk.e.pw_diff':'Les deux mots de passe sont différents.','uk.e.label_required':'Donnez un nom à la clé.','uk.e.words':'Ces mots ne forment pas une clé valide (24 mots, dans l’ordre).','uk.e.check':'Ce n’est pas le bon mot.',
   'uk.e.file':'Ce fichier n’est pas une clé Amvora.','uk.e.pass':'Mot de passe incorrect ou fichier abîmé.','uk.e.other_key':'Ce fichier n’est pas celui de cette clé.','uk.e.key_unknown':'Cette clé n’est pas enregistrée sur Amvora.','uk.e.key_disabled':'Cette clé est désactivée.','uk.e.key_not_proven':'Relisez d’abord la clé depuis son fichier.',
   'uk.e.insufficient_balance':'Le montant dépasse ce qui est disponible.','uk.e.invalid_amount':'Montant invalide.','uk.e.recipient_not_found':'Aucun membre avec cet identifiant.','uk.e.self_transfer':'Pour votre compte, utilisez « Restaurer ».','uk.e.transfers_paused':'Les transferts sont en pause pour le moment.',
@@ -40,7 +40,7 @@ Object.assign(TR.en, {
   'uk.bal':'On the key','uk.hist':'History','uk.op.LOAD':'Load','uk.op.SPEND':'Send','uk.op.RESTORE':'Restore',
   'uk.restore':'Restore to my account','uk.out':'Withdraw to another platform','uk.send':'Send to a member','uk.close':'Close the key','uk.to':'Recipient’s Amvora ID','uk.who':'Recipient','uk.from':'From the key',
   'uk.next':'Continue','uk.slideSend':'Slide to send','uk.slideRest':'Slide to restore','uk.signing':'Signing…','uk.sent':'Sent from the key','uk.restored':'Restored to your account','uk.ref':'Reference','uk.ok':'Done','uk.locked':'Key closed after 3 minutes without a touch.',
-  'uk.ftitle':'Amvora key','uk.fintro':'This file holds the key, encrypted with its password. No balance is written in it. To use it: open Amvora, “USB key”, “Use a key”, and pick this file.','uk.foffline':'The password also shows the 24 words, offline. Without the Amvora server, the key alone moves nothing.','uk.fshow':'Show the 24 words','uk.fbad':'Wrong password.',
+  'uk.noTool':'The key is saved, but without the Windows tool: the connection was lost. Save it again to get it.','uk.ftitle':'Amvora key','uk.fintro':'This file holds the key, encrypted with its password. No balance is written in it. To use it: open Amvora, “USB key”, “Use a key”, and pick this file.','uk.foffline':'The password also shows the 24 words, offline. Without the Amvora server, the key alone moves nothing.','uk.fshow':'Show the 24 words','uk.fbad':'Wrong password.',
   'uk.e.pw_short':'Password too short (at least 8 characters).','uk.e.pw_diff':'The two passwords are different.','uk.e.label_required':'Give the key a name.','uk.e.words':'These words are not a valid key (24 words, in order).','uk.e.check':'That is not the right word.',
   'uk.e.file':'This file is not an Amvora key.','uk.e.pass':'Wrong password or damaged file.','uk.e.other_key':'This file is not this key’s file.','uk.e.key_unknown':'This key is not registered on Amvora.','uk.e.key_disabled':'This key is disabled.','uk.e.key_not_proven':'Re-read the key from its file first.',
   'uk.e.insufficient_balance':'The amount is more than what is available.','uk.e.invalid_amount':'Invalid amount.','uk.e.recipient_not_found':'No member with this ID.','uk.e.self_transfer':'For your own account, use “Restore”.','uk.e.transfers_paused':'Transfers are paused for now.',
@@ -62,7 +62,7 @@ Object.assign(TR.ar, {
   'uk.bal':'على المفتاح','uk.hist':'السجل','uk.op.LOAD':'شحن','uk.op.SPEND':'إرسال','uk.op.RESTORE':'استرجاع',
   'uk.restore':'استرجاع إلى حسابي','uk.out':'سحب إلى منصة أخرى','uk.send':'إرسال إلى عضو','uk.close':'إغلاق المفتاح','uk.to':'معرّف Amvora للمستلم','uk.who':'المستلم','uk.from':'من المفتاح',
   'uk.next':'متابعة','uk.slideSend':'اسحب للإرسال','uk.slideRest':'اسحب للاسترجاع','uk.signing':'جارٍ التوقيع…','uk.sent':'أُرسل من المفتاح','uk.restored':'استُرجع إلى حسابك','uk.ref':'المرجع','uk.ok':'تم','uk.locked':'أُغلق المفتاح بعد 3 دقائق دون لمس.',
-  'uk.ftitle':'مفتاح Amvora','uk.fintro':'يحتوي هذا الملف على المفتاح مشفّرًا بكلمة مروره. لا يُكتب فيه أي رصيد. لاستخدامه: افتح Amvora، «مفتاح USB»، «استخدام مفتاح»، واختر هذا الملف.','uk.foffline':'تُظهر كلمة المرور الكلمات الـ24 أيضًا دون اتصال. بدون خادم Amvora لا يحرّك المفتاح وحده أي شيء.','uk.fshow':'إظهار الكلمات الـ24','uk.fbad':'كلمة المرور غير صحيحة.',
+  'uk.noTool':'حُفظ المفتاح دون أداة ويندوز لأن الاتصال انقطع. احفظه مرة أخرى للحصول عليها.','uk.ftitle':'مفتاح Amvora','uk.fintro':'يحتوي هذا الملف على المفتاح مشفّرًا بكلمة مروره. لا يُكتب فيه أي رصيد. لاستخدامه: افتح Amvora، «مفتاح USB»، «استخدام مفتاح»، واختر هذا الملف.','uk.foffline':'تُظهر كلمة المرور الكلمات الـ24 أيضًا دون اتصال. بدون خادم Amvora لا يحرّك المفتاح وحده أي شيء.','uk.fshow':'إظهار الكلمات الـ24','uk.fbad':'كلمة المرور غير صحيحة.',
   'uk.e.pw_short':'كلمة المرور قصيرة (8 أحرف على الأقل).','uk.e.pw_diff':'كلمتا المرور مختلفتان.','uk.e.label_required':'سمِّ المفتاح.','uk.e.words':'هذه الكلمات لا تكوّن مفتاحًا صحيحًا (24 كلمة بالترتيب).','uk.e.check':'ليست هذه الكلمة.',
   'uk.e.file':'هذا الملف ليس مفتاح Amvora.','uk.e.pass':'كلمة مرور خاطئة أو ملف تالف.','uk.e.other_key':'هذا الملف ليس ملف هذا المفتاح.','uk.e.key_unknown':'هذا المفتاح غير مسجّل في Amvora.','uk.e.key_disabled':'هذا المفتاح معطّل.','uk.e.key_not_proven':'أعد قراءة المفتاح من ملفه أولًا.',
   'uk.e.insufficient_balance':'المبلغ أكبر من المتاح.','uk.e.invalid_amount':'مبلغ غير صالح.','uk.e.recipient_not_found':'لا يوجد عضو بهذا المعرّف.','uk.e.self_transfer':'لحسابك استخدم «استرجاع».','uk.e.transfers_paused':'التحويلات متوقفة حاليًا.',
@@ -164,7 +164,7 @@ const UsbScreens = (() => {
       const pin = await PinEngine.authorize(); if (!pin.ok){ if (pin.error) toast(t(pin.error), 'error'); return; }
       try { await rpc('usb_key_create', { p_public_key: n.key.pub, p_label: n.label, p_pin_grant: pin.grant }); }
       catch(e){ await load(); if (!(S.list || []).some(k => k.public_key === n.key.pub)) throw e; }   /* réponse perdue : la clé est bien là */
-      n.data = data; n.words = null; n.pw = n.pw2 = ''; n.step = 'file'; S.at = 0; redraw('usb-new');
+      n.data = data; n.words = null; n.pw = n.pw2 = ''; n.step = 'file'; S.at = 0; SecureExport.tool().catch(() => { /* relu au moment d'enregistrer */ }); redraw('usb-new');
     } catch(e){ setErr('ukn-e', say(e)); }
     finally { n.busy = false; UIKit.loading(b, false); }
   }
@@ -351,7 +351,7 @@ const UsbScreens = (() => {
     else if (k === 'noted') noted();
     else if (k === 'check') check();
     else if (k === 'register') register(b);
-    else if (k === 'download'){ if (S.n && S.n.data) UsbKeys.download(S.n.data, fileTexts()); }
+    else if (k === 'download'){ if (S.n && S.n.data) UsbKeys.download(S.n.data, fileTexts()).then(whole => { if (!whole) toast(t('uk.noTool'), 'error'); }); }
     else if (k === 'verify') verifyFile(b);
     else if (k === 'loadNew'){ S.l = { id: S.n.id, asset: '', amount: '', done: null }; R.go('usb-load'); }
     else if (k === 'max'){

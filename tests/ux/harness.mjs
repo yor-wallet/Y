@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { context } from './device.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -60,11 +61,11 @@ export function serve(port = 0, root = ROOT_APP, index){
 
 /* opts: { theme, lang, emptyTx, signedOut, width, height, reduced, scale, pin } */
 export async function openApp(browser, base, opts = {}){
-  const ctx = await browser.newContext({
+  const ctx = await context(browser, {
     viewport: { width: opts.width || 390, height: opts.height || 844 }, deviceScaleFactor: opts.scale || 1,
     reducedMotion: opts.reduced ? 'reduce' : 'no-preference', colorScheme: opts.scheme || 'light', locale: opts.lang === 'fr' ? 'fr-FR' : opts.lang === 'ar' ? 'ar-OM' : 'en-US',
     serviceWorkers: 'block', ...(opts.ua ? { userAgent: opts.ua } : {}), hasTouch: !!opts.touch, isMobile: !!opts.touch
-  });
+  }, opts.machine);      /* 20.1.1.101 — un téléphone, sauf si l'essai demande une autre machine (device.mjs) */
   const page = await ctx.newPage();
   const logs = []; page.on('pageerror', e => logs.push('PAGEERROR ' + e.message)); page.on('console', m => { if (m.type() === 'error') logs.push('console.error ' + m.text()); });
   /* 20.1.1.76 — nombre de cœurs annoncé par l'appareil : la machine d'essai en a souvent 4, ce qui mettait toute l'application en mode économie
@@ -134,7 +135,7 @@ export async function openApp(browser, base, opts = {}){
     /* 17.4.0: a first visit is sent to the showcase site; tests start as a returning visitor unless opts.firstRun */
     if (!o.firstRun) localStorage.setItem('yor_onboarded', '1'); } catch (e) {} }, opts);
   if (opts.net){ const c = await ctx.newCDPSession(page); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', opts.net); }
-  await page.goto(base + (opts.hash || ''), { waitUntil: 'load' });      /* opts.hash: open the app on an address such as #/receipt/<ref> (a QR, an e-mail button) */
+  await page.goto(base + (opts.hash || (opts.firstRun ? '' : '#/login')), { waitUntil: 'load' });      /* 20.1.1.99 : l'adresse nue ouvre le site ; l'application s'ouvre par un lien d'écran (« #/login » = accueil si la personne est connectée) */      /* opts.hash: open the app on an address such as #/receipt/<ref> (a QR, an e-mail button) */
   /* 17.4.0: signed out, the app now goes straight to sign-in (no presentation waiting for a tap): wait for it, so a test's own R.go() is not overridden */
   if (opts.signedOut && !opts.firstRun){ await page.waitForFunction(() => typeof R !== 'undefined' && R.current() === 'login', null, { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(300); }
   if (!opts.signedOut && opts.unlock !== false){
@@ -142,7 +143,7 @@ export async function openApp(browser, base, opts = {}){
     /* 20.1.1.49 : l'ouverture demande le mot de passe du compte (avant : code à 6 chiffres) */
     if (await page.$('.yl #yl-pw')) { await page.fill('#yl-pw', opts.password || 'Bon-Mot-2026'); await page.keyboard.press('Enter'); }
     else for (const k of (opts.pin || '482913')) await page.keyboard.press(k);
-    await page.waitForSelector(opts.hash ? '.screen.active' : '#home.active', { timeout: 15000 });      /* a deep link opens its own screen after the home screen */
+    await page.waitForSelector(opts.hash ? '.screen.active' : (opts.fx && opts.fx.kycNew ? '#verify.active' : '#home.active'), { timeout: 15000 });      /* a deep link opens its own screen after the home screen */
     await page.waitForTimeout(opts.settle || 1600);
     /* 20.1.1.36 : opts.start = écran de départ (ex. « crypto », l'accueil de la zone crypto, ancien accueil) ouvert comme au lancement */
     if (opts.start){ await page.evaluate(id => R.go(id, { force: true, reset: true }), opts.start); await page.waitForSelector('#' + opts.start + '.active', { timeout: 15000 }); await page.waitForTimeout(900); }

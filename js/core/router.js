@@ -72,7 +72,7 @@ const R = (() => {
     let zone = 'main';
     try { if (typeof OMZone !== 'undefined') zone = OMZone.set(id); if (typeof V12 !== 'undefined' && V12.buildNav) V12.buildNav(); } catch(e){}
     const nav = document.getElementById('bottom-nav');
-    const hideNav = /^settings|^banks-add|^contact-add|^cards-add|^login|^signup|^reset|^devices|^sessions|^processing|^exchange$|^receipt$|^admin-transfer-done$/.test(id);   /* 12.12.0 + 19.1.0 (board 05/06 without tab bar): the send animation is full-screen, nothing else to tap */
+    const hideNav = /^settings|^banks-add|^contact-add|^cards-add|^login|^signup|^reset|^devices|^sessions|^processing|^exchange$|^receipt$|^admin-transfer-done$/.test(id) || kycLocked();   /* 12.12.0 + 19.1.0 (board 05/06 without tab bar): the send animation is full-screen, nothing else to tap */
     if (nav) nav.hidden = hideNav;
     const m = document.getElementById('main'); if (m) m.classList.toggle('no-nav', hideNav);
     let key = NAV_KEYS[id];
@@ -85,6 +85,7 @@ const R = (() => {
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
+  const kycLocked = () => typeof KycLock !== 'undefined' && KycLock.on();
   function go(id, opts){
     opts = opts || {};
     if (current === id && !opts.force){ sync(id); return; }
@@ -96,6 +97,9 @@ const R = (() => {
     }
     if (PUBLIC_SCREENS.indexOf(id) !== -1 && AuthEngine.hasValidContext()){
       return go('home', { reset:true, force:true });
+    }
+    if (id !== 'verify' && id !== 'boot' && kycLocked()){       /* 20.1.1.98 — compte neuf : la vérification d'identité d'abord, aucun autre écran */
+      return go('verify', { reset:true, force: current !== 'verify' });
     }
     if (ADMIN_SCREENS.indexOf(id) !== -1 && !(typeof canUseChain === 'function' && canUseChain())){
       return go('home', { reset:true, force:true });
@@ -151,7 +155,7 @@ const R = (() => {
   }
   /* where back() would go from here (null when back() would do nothing) — used by the interactive swipe-back gesture */
   function peekBack(){
-    if (overlays.length || LOCKED.includes(current)) return null;
+    if (overlays.length || LOCKED.includes(current) || kycLocked()) return null;
     if (stack.length) return stack[stack.length - 1];
     if (PARENT[current]) return PARENT[current];
     return current && ROOTS.indexOf(current) === -1 ? 'home' : null;
@@ -159,7 +163,7 @@ const R = (() => {
   function on(fn){ if (typeof fn === 'function') routeListeners.push(fn); }
   function back(){
     if (overlays.length){ closeTop(); return; }
-    if (LOCKED.includes(current)) return;
+    if (LOCKED.includes(current) || kycLocked()) return;
     if (stack.length){ go(stack.pop(), { back:true }); return; }
     if (PARENT[current]){ go(PARENT[current], { back:true }); return; }
     if (ROOTS.indexOf(current) === -1) go('home', { back:true });
@@ -174,7 +178,7 @@ const R = (() => {
     const over = cover();
     if (over){ const x = over.querySelector('[data-yd-close]'); if (x){ arm(); x.click(); } return; }
     if (overlays.length){ arm(); closeTop(); return; }
-    if (LOCKED.includes(current)){ arm(); return; }
+    if (LOCKED.includes(current) || kycLocked()){ arm(); return; }
     if (!stack.length && ROOTS.indexOf(current) !== -1) return;
     arm();
     const rcx = document.querySelector('.screen.active #rcx');                 /* the receipt draws its own arrow inside its own closed-off styles */

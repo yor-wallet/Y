@@ -1,6 +1,6 @@
 /* Amvora — assemble le site complet publié sur /exchange/ (hors du paquet de l'application, sans bibliothèque d'exécution).
    usage : node tools/build-exchange.mjs
-   - générateur de QR + moteur de graphiques de l'application + exchange/src/*.js, dans l'ordre ci-dessous → exchange/app.js (une seule portée)
+   - règle « smartphone seulement » + générateur de QR + moteur de graphiques de l'application + exchange/src/*.js, dans l'ordre ci-dessous → exchange/app.js (une seule portée)
    - exchange/src/site.css → exchange/app.css
    - une page HTML par adresse : même cadre, avec son titre, sa description et son adresse ; le contenu est dessiné par app.js
    Valeurs posées ici : SB_URL / SB_KEY (adresse et clé PUBLIQUES, lues dans js/core/supabase-client.js), BANKS (code de banque → logo). */
@@ -18,11 +18,11 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), hash = b => crypt
 const cl = read('js/core/supabase-client.js'), pick = n => { const m = cl.match(new RegExp('const ' + n + '\\s*=\\s*"([^"]+)"')); if (!m) throw new Error(n + ' introuvable'); return m[1]; };
 const BL = new Function(read('js/data/bank-logos.js') + '\n;return BankLogos;')(), BANKS = {}, DARK = [];
 for (const [code, id] of Object.entries(BL.codes)){ const f = BL.files[id]; if (!f || !fs.existsSync(path.join(ROOT, 'assets/logos', f))) continue; BANKS[code] = f; if (BL.dark.includes(id)) DARK.push(code); }
-const consts = 'const SB_URL=' + JSON.stringify(pick('SUPABASE_URL')) + ',SB_KEY=' + JSON.stringify(pick('SUPABASE_ANON_KEY')) + ',BANKS=' + JSON.stringify(BANKS) + ',BANKS_DARK=' + JSON.stringify(DARK) + ';';
+const consts = 'const SB_URL=' + JSON.stringify(pick('SUPABASE_URL')) + ',SB_KEY=' + JSON.stringify(pick('SUPABASE_ANON_KEY')) + ',BANKS=' + JSON.stringify(BANKS) + ',BANKS_DARK=' + JSON.stringify(DARK) + ',DRAWV=' + JSON.stringify(hash(read('tartaros/draw.js'))) + ';';
 
 /* JS */
-const files = ['core', 'live', 'pages', 'trade', 'session', 'account', 'wallet', 'safety', 'assistant'].map(f => 'exchange/src/' + f + '.js');
-const src = '(()=>{\n' + [read('js/crypto/qr-encoder.js'), read('js/crypto/pro-chart.js'), read('js/features/live-capture.js'), read('js/features/visit.js'), consts, ...files.map(read)].join('\n;\n') + '\n})();';
+const files = ['core', 'live', 'pages', 'trade', 'session', 'figures', 'account', 'wallet', 'safety', 'assistant'].map(f => 'exchange/src/' + f + '.js');
+const src = '(()=>{\n' + [read('js/core/phone.js'), read('js/crypto/qr-encoder.js'), read('js/crypto/pro-chart.js'), read('js/features/live-capture.js'), read('js/features/visit.js'), consts, ...files.map(read)].join('\n;\n') + '\n})();';
 const js = esbuild.transformSync(src, { loader: 'js', minify: true, target: 'es2020', legalComments: 'none', charset: 'utf8' }).code;
 fs.writeFileSync(path.join(OUT, 'app.js'), js);
 /* CSS */
@@ -42,7 +42,7 @@ const P = [
   ['fees', 'Fees', 'What Amvora charges for conversions, sends, deposits and withdrawals.'],
   ['support', 'Support Center', 'Clear answers about your account, deposits, withdrawals and security.'],
   ['news', 'News', 'What has changed on Amvora.'], ['about', 'About Amvora', 'What Amvora is and how it protects your account.'],
-  ['download', 'Download Amvora', 'Amvora on Android, iPhone, iPad and computer.'], ['terms', 'Terms of use', 'The terms of use of Amvora.'], ['privacy', 'Privacy notice', 'How Amvora uses and protects your data.'],
+  ['download', 'Download Amvora', 'Amvora on Android and iPhone.'], ['terms', 'Terms of use', 'The terms of use of Amvora.'], ['privacy', 'Privacy notice', 'How Amvora uses and protects your data.'],
   ['login', 'Log In', '', 1], ['register', 'Sign Up', 'Create your Amvora account.', 1], ['reset', 'Reset my password', '', 1],
   ...['dashboard:Dashboard', 'assets:Assets', 'deposit:Deposit crypto', 'withdraw:Withdraw', 'addresses:Withdrawal addresses', 'orders:Orders', 'history:Transaction History', 'notifications:Notifications', 'settings:Settings', 'identification:Identity', 'security:Security'].map(x => ['my/' + x.split(':')[0], x.split(':')[1], '', 1]),
   ...COINS.map(c => ['price/' + c[1], c[2] + ' price (' + c[0] + '): live chart', 'The live ' + c[2] + ' (' + c[0] + ') price, its chart, 24-hour range, volume and history on Amvora.']),

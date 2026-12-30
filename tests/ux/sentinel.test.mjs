@@ -4,7 +4,8 @@
    - le formulaire refuse tout de suite une adresse qui n'est ni Gmail ni iCloud (aucune requête), et accepte Gmail / iCloud / me.com ;
    - le refus du SERVEUR (email_domain_not_allowed, signup_blocked) s'affiche dans la langue de la personne ;
    - le piège à robots : champ invisible rempli = 15 s d'attente pour rien, puis « trop d'essais », aucune requête ;
-   - la console : onglet « Sentinelle » (état, chiffres, règles, quarantaine, alertes) ; « Libérer » appelle le serveur une fois. */
+   - la console : onglet « Sentinelles » (règles, quarantaine, alertes) ; « Libérer » appelle le serveur une fois. Les neuf sentinelles et les graphiques
+     (20.1.1.95) ont leur propre suite : admin-watch.test.mjs. */
 import assert from 'node:assert/strict';
 import { serve, launch, openApp } from './harness.mjs';
 const { srv, url } = await serve(); const browser = await launch();
@@ -62,13 +63,12 @@ await ok('piège à robots : champ invisible rempli = 15 s d’attente, « trop 
   await ctx.close();
 });
 
-await ok('console : onglet « Sentinelle » — état, chiffres, règles, quarantaine, alertes ; « Libérer » une fois', async () => {
+await ok('console : onglet « Sentinelles » — règles, quarantaine, alertes ; « Libérer » une fois', async () => {
   const { ctx, page, logs } = await openApp(browser, url, { lang: 'fr', admin: true });
   await page.evaluate(() => R.go('dy-control', { force: true })); await wait(800);
   await page.click('[data-adm="sec"]'); await page.waitForSelector('[data-sec-ip]', { timeout: 8000 });
   const tx = await page.locator('#adm-main').innerText();
-  assert.match(tx, /Active — chaque inscription est contrôlée par le serveur/);
-  assert.match(tx, /11\s*Refusées \(24 h\)/i); assert.match(tx, /4\s*Comptes bloqués/i);
+  assert.match(tx, /9 sentinelles veillent/); assert.match(tx, /4 comptes bloqués/i);
   assert.match(tx, /Gmail ou iCloud/); assert.match(tx, /198\.51\.100\.7/); assert.match(tx, /Inscriptions répétées avec un autre e-mail/);
   assert.match(tx, /Compte bloqué par la sentinelle/); assert.match(tx, /bot@euploading\.com/);
   await page.click('[data-sec-ip="198.51.100.7"]'); await wait(900);

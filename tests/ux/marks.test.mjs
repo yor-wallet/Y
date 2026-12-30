@@ -22,8 +22,10 @@ await ok('les fichiers SVG sont sains : ni script, ni image en pixels cachée, n
 {
   const { ctx, page } = await openApp(b, url, { lang: 'fr', theme: 'light', width: 360 });
   await ok('Services : quatorze logos SVG sur leur couleur, aucun service sans logo', async () => { await go(page, 'svc', 1300); good(await plates(page, '#svc .sv-tile .bm'), 14, 'services'); assert.equal(await page.locator('#svc .sv-fam .sv-nm').count(), 0); });
-  await ok('« À la une » : les trois logos ne se recouvrent pas entièrement et restent dans la carte', async () => { await go(page, 'home', 1000); good(await plates(page, '#home .om-pl.bm'), 3, 'à la une');
-    const y = await page.$$eval('#home .om-pl.bm', a => a.map(e => Math.round(e.getBoundingClientRect().top))); assert.equal(new Set(y).size, 3, String(y)); });
+  await ok('« À la une » : plus aucune publicité de factures (demande du propriétaire) ; les logos des cryptos sont chargés et ne se recouvrent pas entièrement', async () => { await go(page, 'home', 1000); assert.equal(await page.locator('#home .om-pr .om-pl.bm').count(), 0);
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('#home .om-pr img')].map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })));   /* hors de l'écran, ces images attendent d'être vues */
+    const l = await page.$$eval('#home .om-pr', a => a.map(c => [...c.querySelectorAll('.om-pl-c')].map(e => { const i = e.querySelector('img'), r = e.getBoundingClientRect(); return { ok: !i || (i.complete && i.naturalWidth > 0), at: Math.round(r.top) + ':' + Math.round(r.left) }; })).filter(x => x.length));
+    assert.ok(l.length >= 2, JSON.stringify(l)); l.forEach(c => { assert.equal(c.length, 3); assert.ok(c.every(x => x.ok), JSON.stringify(c)); assert.equal(new Set(c.map(x => x.at)).size, 3, JSON.stringify(c)); }); });
   await ok('Portefeuille : les parts affichées sont celles des vrais montants et font 100 %', async () => {
     await go(page, 'wallet', 1500);
     const r = await page.evaluate(() => ({ p: [...document.querySelectorAll('#wa-alloc .wa-leg b')].map(x => parseFloat(x.textContent)), n: [...document.querySelectorAll('#wa-alloc .wa-leg li span.ltr')].map(x => x.textContent), arcs: [...document.querySelectorAll('#wa-alloc circle')].map(c => parseFloat(c.getAttribute('stroke-dasharray'))),

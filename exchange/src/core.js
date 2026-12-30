@@ -191,7 +191,7 @@ function modal(o){
   const api_ = { el: w, close, set lock(v){ o.lock = v; }, get lock(){ return o.lock; }, body: $('.ov-c', w), title: t => put($('h2', w), t) };
   w.addEventListener('click', e => { if (e.target.closest('[data-x]') && !o.lock) close(); });
   D.body.appendChild(w); OV.push(api_); ROOT.classList.add('locked');
-  requestAnimationFrame(() => { w.classList.add('in'); const f = $('[autofocus]', api_.body) || $('input:not([type=hidden]):not([tabindex="-1"]),button:not([data-x])', api_.body) || $('.ov-p button', w); if (f && !o.quiet) f.focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { w.classList.add('in'); const f = $('[autofocus]', api_.body) || $('input:not([type=hidden]):not([tabindex="-1"]),button:not([data-x])', api_.body) || $('.ov-p button', w); if (f && !o.quiet && !api_.body.contains(D.activeElement)) f.focus({ preventScroll: true }); });
   if (o.on) o.on(api_.body, close, api_); return api_;
 }
 D.addEventListener('keydown', e => {
@@ -293,7 +293,8 @@ function search(){
   };
   show(''); const i = $('#q', m.el); i.addEventListener('input', () => show(i.value)); i.addEventListener('keydown', e => { if (e.key === 'Enter'){ const a = $('.res a', m.el); if (a) a.click(); } });
 }
-const siteQR = el => { if (el && !el.firstChild && typeof OMXQR !== 'undefined') el.innerHTML = OMXQR.svg(location.origin + u('download')); };
+/* un code à scanner : la page de téléchargement, ou l'adresse écrite dans data-qr */
+const siteQR = el => { if (el && !el.firstChild && typeof OMXQR !== 'undefined') el.innerHTML = OMXQR.svg(location.origin + (el.dataset.qr || u('download'))); };
 
 /* ---------- l'habillage et les gestes communs ---------- */
 function shell(){
@@ -336,8 +337,10 @@ async function go(to, o){
   if (window.event && window.event.type !== 'popstate') window.event.stopPropagation();   /* le geste appartient à la page qu'on quitte : il ne doit pas atteindre la nouvelle */
   o = o || {}; const x = new URL(to, location.href), seq = ++NOW.seq;
   if (!o.back && !o.stay){ history.replaceState({ y: scrollY }, ''); if (x.href !== location.href) history[o.swap ? 'replaceState' : 'pushState']({ y: 0 }, '', x.pathname + x.search + x.hash); }
-  const [name, p] = route(x.pathname), g = PAGES[name]; p.q = x.searchParams; p.hash = x.hash.slice(1);
-  if (g.auth){ await S.wait; if (seq !== NOW.seq) return; if (!S.user) return go(u('login') + '?next=' + encodeURIComponent(x.pathname + x.search + x.hash), { swap: true }); }
+  const [name, p] = route(x.pathname), g = PAGES[name];
+  if (S.user && A.need && name !== 'my/identification') return go(u('my/identification'), { swap: true });   /* 20.1.1.98 — compte neuf : l'identité d'abord, aucune autre page */
+  p.q = x.searchParams; p.hash = x.hash.slice(1);
+  if (g.auth){ await S.wait; if (seq !== NOW.seq) return; if (!S.user) return go(u('login') + '?next=' + encodeURIComponent(x.pathname + x.search + x.hash), { swap: true }); if (A.need && name !== 'my/identification') return go(u('my/identification'), { swap: true }); }
   if (NOW.end){ try { NOW.end(); } catch(e){ console.error(e); } NOW.end = null; }
   const v = $('#view'), title = typeof g.t === 'function' ? g.t(p) : g.t; NOW.k = g.k || ''; NOW.name = name; D.body.dataset.page = name; D.title = title ? title + ' | Amvora' : 'Amvora';
   try { v.innerHTML = g.html(p); NOW.end = (g.on && g.on(v, p)) || null; } catch(e){ console.error('[page ' + name + ']', e); v.innerHTML = '<div class="wrap">' + empty(L('This page could not be displayed. Reload it.', 'Cette page n’a pas pu s’afficher. Rechargez-la.', 'تعذّر عرض هذه الصفحة. أعد تحميلها.')) + '</div>'; }

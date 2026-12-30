@@ -321,6 +321,9 @@ window.TARTAROS_TEXT = {
 
   'lock.h': ['Sign in to see this page', 'Connectez-vous pour voir cette page', 'سجّل الدخول لرؤية هذه الصفحة'],
   'lock.p': ['Activity on the network is not public. You see your own transactions; the owner of the network sees everything.', 'L’activité du réseau n’est pas publique. Vous voyez vos transactions ; le propriétaire du réseau voit tout.', 'نشاط الشبكة ليس عاماً. ترى معاملاتك، ويرى مالك الشبكة كل شيء.'],
+  'pho.h': ['Sign in from your phone', 'Connectez-vous depuis votre téléphone', 'سجّل الدخول من هاتفك'],
+  'pho.scan': ['Scan this code with your phone’s camera.', 'Scannez ce code avec l’appareil photo de votre téléphone.', 'امسح هذا الرمز بكاميرا هاتفك.'],
+  'pho.only': ['Amvora accounts open on smartphones only.', 'Les comptes Amvora s’ouvrent uniquement sur smartphone.', 'تُفتح حسابات Amvora على الهواتف الذكية فقط.'],
   'acc.lead': ['Use your Amvora account. You stay signed in in this tab only.', 'Utilisez votre compte Amvora. La connexion reste dans cet onglet seulement.', 'استخدم حساب Amvora. يبقى الدخول في هذا التبويب فقط.'],
   'acc.email': ['Email', 'E-mail', 'البريد الإلكتروني'],
   'acc.pw': ['Password', 'Mot de passe', 'كلمة المرور'],

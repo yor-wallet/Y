@@ -54,8 +54,7 @@ await ok('À la une : chaque carte ouvre un vrai écran (personne ordinaire) ; l
           'Sécurité : la section n\'est pas amenée à l\'écran');
       }
     }
-    if (admin) assert.ok(gos.includes('admin-bills') && gos.includes('topup'), 'admin : factures + recharge, vu ' + gos.join(', '));
-    else assert.ok(!gos.includes('admin-bills') && !gos.includes('topup') && gos.includes('svc'), 'personne ordinaire : ni factures ni recharge admin, vu ' + gos.join(', '));
+    assert.ok(!gos.includes('admin-bills') && !gos.includes('topup') && !gos.includes('svc'), 'ni publicité de factures (retirée à la demande du propriétaire, 20.1.1.93), ni recharge de l\'administrateur, vu ' + gos.join(', '));
     await ctx.close();
   }
 });

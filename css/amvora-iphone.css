@@ -27,3 +27,8 @@
 @P body #bottom-nav:not(#_) :is(.nav-item,.nav-ind){border-radius:999px!important}
 
 @media (prefers-reduced-motion:reduce){@P body .screen:not(#_):not(#_):not(#_).screen.screen :is(button,a),@P body .ov:not(#_):not(#_) button{transition:none!important}}
+
+/* 20.1.1.98 — compte neuf : seule la vérification d'identité est ouverte (KycLock, js/screens/kyc.js) */
+html.kyc-lock:not(#_):not(#_):not(#_) body :is(#bottom-nav,#sidebar){display:none!important}
+.kv-lock{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px!important;padding:12px 14px!important;border-radius:16px;background:var(--n-soft2);color:var(--n-ink,inherit);font-size:14px;line-height:1.5;text-align:start}
+.kv-lock svg{flex:none;margin-top:1px}

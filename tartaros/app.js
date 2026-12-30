@@ -30,7 +30,7 @@ const icon = n => `<svg class="x-i" viewBox="0 0 24 24" aria-hidden="true"><path
 /* ---------- serveur ---------- */
 let db = null, waiting = 0;
 const client = () => db || (db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: window.sessionStorage, storageKey: 'amvora-explorer' } }));
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: window.sessionStorage, storageKey: 'amvora-explorer' }, global: { headers: AmvPhone.headers } }));
 async function rpc(fn, args, quiet) {
   if (!quiet) { waiting++; root.classList.add('loading'); }
   try {
@@ -39,6 +39,11 @@ async function rpc(fn, args, quiet) {
     return data;
   } finally { if (!quiet && !--waiting) root.classList.remove('loading'); }
 }
+/* connexion refusée : le serveur la note (il lit lui-même l'adresse IP et l'appareil), jamais le mot de passe */
+const refused = (mail, x) => {
+  const m = String(x && x.message || '').toLowerCase(), why = /not confirmed/.test(m) ? 'unconfirmed' : /banned/.test(m) ? 'blocked' : /invalid login|invalid credentials/.test(m) ? 'password' : '';
+  if (why) client().rpc('login_failed', { p_site: 'tartaros', p_email: mail.slice(0, 120), p_why: why }).then(() => {}, () => {});
+};
 const signInNeeded = e => /sign_in|permission denied|forbidden/.test(e && e.message || '');
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
 
@@ -295,7 +300,10 @@ const loginForm = () => `<form class="x-form" id="login"><label>${t('acc.email')
   `<p class="x-err" id="err" role="alert"></p><button type="submit" class="x-btn">${t('signin')}</button><p class="x-links"><a href="/#/signup">${t('acc.new')}</a><a href="/#/reset">${t('acc.forgot')}</a></p></form>`;
 const codeForm = () => `<form class="x-form" id="code"><label>${t('acc.code')}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><p class="x-err" id="err" role="alert"></p><button type="submit" class="x-btn">${t('acc.code.go')}</button>` +
   `<p class="x-links"><button type="button" class="x-plain" data-act="signout">${t('acc.out')}</button></p></form>`;
-const gate = h => { const code = S.st && S.st.needs_code; return page(`<div class="x-solo"><h1>${code ? t('acc.code.h') : h || t('lock.h')}</h1><p>${code ? t('acc.code.p') : h ? t('acc.lead') : t('lock.p')}</p><div class="x-card">${code ? codeForm() : loginForm()}</div></div>`); };
+/* 20.1.1.101 — un compte s'ouvre sur un smartphone seulement : sur une autre machine, le code qui ouvre cette même page sur le téléphone, à la place du formulaire */
+const phoneGate = () => page(`<div class="x-solo x-pho"><h1>${t('pho.h')}</h1><div class="x-card"><div class="x-qr" id="pho"></div><p>${t('pho.scan')}</p><p class="x-soft">${t('pho.only')}</p></div></div>`);
+const phoneCode = () => { const box = $('#pho'); if (box) qrSvg(location.origin + location.pathname + location.hash).then(s => { box.innerHTML = s; }, () => box.remove()); };
+const gate = h => { if (!AmvPhone.ok) return phoneGate(); const code = S.st && S.st.needs_code; return page(`<div class="x-solo"><h1>${code ? t('acc.code.h') : h || t('lock.h')}</h1><p>${code ? t('acc.code.p') : h ? t('acc.lead') : t('lock.p')}</p><div class="x-card">${code ? codeForm() : loginForm()}</div></div>`); };
 
 const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 function poll(seq, fn, ms = 10000) { clearInterval(S.timer); S.timer = setInterval(() => { if (gone(seq)) return clearInterval(S.timer); if (!document.hidden) fn(); }, ms); }
@@ -515,7 +523,8 @@ const VIEWS = {
 };
 
 /* journal des visites : le propriétaire seul (le serveur refuse tout autre compte) */
-const device = ua => (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /okhttp/.test(ua) ? 'Android (app)' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : /bot|crawl|spider|preview/i.test(ua) ? 'Robot' : '?')
+/* les robots d'abord : beaucoup se présentent comme un téléphone ou un ordinateur (même ordre que _ua_device sur le serveur) */
+const device = ua => (/bot|crawl|spider|preview|curl|python|headless/i.test(ua) ? 'Robot' : /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /okhttp/.test(ua) ? 'Android (app)' : /Android/.test(ua) ? 'Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : '?')
   + (/SamsungBrowser/.test(ua) ? ' · Samsung' : /Edg/.test(ua) ? ' · Edge' : /Firefox|FxiOS/.test(ua) ? ' · Firefox' : /CriOS|Chrome/.test(ua) ? ' · Chrome' : /Ddg/.test(ua) ? ' · DuckDuckGo' : /Safari/.test(ua) ? ' · Safari' : '');
 /* ---------- lien vérifiable d'un portefeuille : ce que la personne a ouvert, rien d'autre (ni nom, ni adresse, ni référence) ---------- */
 const walletUrl = code => location.origin + '/w/' + code;
@@ -623,7 +632,7 @@ async function render(old) {
   }
   if (gone(seq)) return;
   if (S.restore && S.restore.tab) openTab(S.restore.tab);
-  view.classList.remove('busy');
+  view.classList.remove('busy'); phoneCode();
   const h = $('#view h1'), name = h ? [...h.childNodes].filter(n => !(n.matches && n.matches('.x-tag'))).map(n => n.textContent).join('').trim() : '';
   document.title = key === 'home' || !name ? t('title') : name + ' | Tartaros';
   topFacts(); runCounters(); fillPrices();
@@ -674,6 +683,7 @@ function loadQr() {
   if (typeof window.qrcode === 'function') return Promise.resolve();
   return new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/js/vendor/qrcode.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 }
+async function qrSvg(v) { await loadQr(); const q = window.qrcode(0, 'M'); q.addData(v); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
 function menu(open) { const m = $('#menu'), b = $('#burger'); m.classList.toggle('open', open); b.setAttribute('aria-expanded', String(!!open)); b.innerHTML = icon(open ? 'x' : 'menu'); }
 /* menus déroulants de l'ordinateur : la souris les ouvre par le style, le clic et le clavier par ici */
 function drops(keep) { $$('.x-drop').forEach(d => { const on = d === keep; d.classList.toggle('open', on); d.firstElementChild.setAttribute('aria-expanded', String(on)); }); }
@@ -691,7 +701,7 @@ const ACT = {
   async qr(b) {
     const box = $('#qr'); if (!box) return;
     if (box.firstChild) { box.innerHTML = ''; b.setAttribute('aria-expanded', 'false'); return; }
-    try { await loadQr(); const q = window.qrcode(0, 'M'); q.addData(b.dataset.v); q.make(); box.innerHTML = `<div class="x-qr">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; b.setAttribute('aria-expanded', 'true'); }
+    try { box.innerHTML = `<div class="x-qr">${await qrSvg(b.dataset.v)}</div>`; b.setAttribute('aria-expanded', 'true'); }
     catch (e) { say(t('err.generic')); }
   },
   retry() { forget(); render(); },
@@ -780,7 +790,7 @@ document.addEventListener('submit', async e => {
   try {
     if (f.id === 'login') {
       const { error } = await client().auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
-      if (error) { if (err) err.textContent = t(/fetch|network/i.test(error.message) ? 'err.net' : 'err.login'); btn.disabled = false; return; }
+      if (error) { refused(f.email.value.trim(), error); if (err) err.textContent = t(/fetch|network/i.test(error.message) ? 'err.net' : 'err.login'); btn.disabled = false; return; }
     } else if (f.id === 'code') {
       const list = await client().auth.mfa.listFactors(), factor = ((list.data && list.data.totp) || []).find(x => x.status === 'verified');
       const res = factor ? await client().auth.mfa.challengeAndVerify({ factorId: factor.id, code: f.code.value.trim() }) : { error: true };
@@ -813,12 +823,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 function start() {
   chrome();
   if (!window.supabase || !window.supabase.createClient || typeof SUPABASE_URL === 'undefined') { view.innerHTML = errorHtml(); return; }
-  client().auth.onAuthStateChange((event, session) => {
-    const uid = session && session.user ? session.user.id : null;
-    if (event === 'INITIAL_SESSION') { S.uid = uid; navRole(); return; }
-    if (uid !== S.uid) { S.uid = uid; forget(); S.keep.clear(); navRole(); schedule(); }
-  });
-  render();
+  const open = () => {
+    client().auth.onAuthStateChange((event, session) => {
+      const uid = session && session.user ? session.user.id : null;
+      if (event === 'INITIAL_SESSION') { S.uid = uid; navRole(); return; }
+      if (uid !== S.uid) { S.uid = uid; forget(); S.keep.clear(); navRole(); schedule(); }
+    });
+    render();
+  };
+  if (AmvPhone.ok) open(); else client().auth.signOut({ scope: 'local' }).then(open, open);      /* une session restée ouverte sur une autre machine est fermée avant la première lecture */
 }
 start();
 })();

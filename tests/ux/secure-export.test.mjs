@@ -1,36 +1,78 @@
-/* Export chiffré des retraits externes + outil Windows hors ligne : aller-retour réel dans Chromium. */
-import assert from 'assert'; import fs from 'fs'; import os from 'os'; import path from 'path';
+/* Export chiffré des retraits externes + outil Windows hors ligne : aller-retour réel dans Chromium, sans réseau.
+   ONLY=mot : une partie des essais. */
+import assert from 'assert'; import fs from 'fs'; import os from 'os'; import path from 'path'; import { createHash } from 'crypto';
 import { serve, launch, openApp } from './harness.mjs';
-const srv = await serve(), browser = await launch();
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'amv-')), f = n => path.join(dir, n);
-let failed = 0; const ok = async (n, fn) => { try { await fn(); console.log('  ok  ', n); } catch (e) { failed++; console.log('  FAIL', n, '\n      ', e.message); } };
-const { page } = await openApp(browser, srv.url);
-await ok('outil hors ligne : clés créées, export de l’application déchiffré, mauvais mot de passe refusé, clé privée refusée comme clé publique', async () => {
-  fs.writeFileSync(f('outil.html'), await page.evaluate(() => SecureExport.toolHtml()));
-  const ctx = await browser.newContext({ acceptDownloads: true, locale: 'fr-FR' }), t = await ctx.newPage(), errs = [], net = [];
-  t.on('pageerror', e => errs.push(e.message)); t.on('request', r => { if (/^https?:/.test(r.url())) net.push(r.url()); });
-  await t.goto('file://' + f('outil.html'));
-  const files = []; t.on('download', d => files.push(d));
-  await t.fill('#p1', 'motdepasse-tres-long'); await t.fill('#p2', 'motdepasse-tres-long'); await t.click('#mkb');
-  for (let i = 0; i < 300 && files.length < 2; i++) await t.waitForTimeout(100);
-  assert.equal(files.length, 2);
-  for (const d of files) await d.saveAs(f(d.suggestedFilename()));
-  const pubText = fs.readFileSync(f('amvora-cle-publique.json'), 'utf8'), privText = fs.readFileSync(f('amvora-cle-privee.json'), 'utf8');
-  const out = await page.evaluate(async ([pt, st]) => ({ file: await SecureExport.encrypt([{ type: 'crypto', asset: 'USDT', amount: 12.5, address: 'TEXEMPLEADRESSE123' }], SecureExport.readPublic(pt)), priv: SecureExport.readPublic(st) }), [pubText, privText]);
-  assert.equal(out.priv, null); assert.doesNotMatch(out.file, /TEXEMPLE|USDT/);
-  fs.writeFileSync(f('x.amvx'), out.file);
-  await t.setInputFiles('#f1', f('amvora-cle-privee.json')); await t.setInputFiles('#f2', f('x.amvx'));
-  await t.fill('#p3', 'faux-mot-de-passe'); await t.click('#dc button'); await t.waitForFunction(() => document.getElementById('m2').textContent);
-  assert.equal(await t.locator('#out dl').count(), 0);
-  await t.fill('#p3', 'motdepasse-tres-long'); await t.click('#dc button'); await t.waitForSelector('#out dl');
-  assert.match(await t.locator('#out').innerText(), /TEXEMPLEADRESSE123/);
-  assert.deepEqual(errs, []); assert.deepEqual(net, [], 'aucune requête réseau');
-  await ctx.close();
+const srv = await serve(), browser = await launch(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'amv-')), f = n => path.join(dir, n), TOOL = 'assets/tool/amvora-outil-windows.txt';
+let failed = 0; const ok = async (n, fn) => { if (process.env.ONLY && !n.includes(process.env.ONLY)) return; try { await fn(); console.log('  ok  ', n); } catch (e) { failed++; console.log('  FAIL', n, '\n      ', e.stack.split('\n').slice(0, 4).join('\n       ')); } };
+const { page } = await openApp(browser, srv.url), PW = 'motdepasse-tres-long', H = 36e5, now = Date.now(), at = h => new Date(now - h * H).toISOString();
+const TRON = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', EVM = '0xdAC17F958D2ee523a2206206994597C13D831ec7';
+const row = (i, o) => ({ type: 'crypto', id: 'c' + i, reference: 'OMT0000' + i, asset: 'USDT', network: 'tron', address: TRON, amount: 130, fee: .5, status: 'PENDING', created_at: at(30 + i), yor_id: 'YOR-A1B2C3', full_name: 'Amira Al Said', ...o });
+const ROWS = [row(1), row(2, { yor_id: 'YOR-ZZ1122' }), row(3, { network: 'ethereum', address: EVM, amount: 100.25, status: 'PROCESSING', created_at: at(200) }), row(4, { asset: 'BTC', network: 'bitcoin', address: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5', amount: .0042 }), row(5, { network: 'bsc', amount: 60 }),
+  row(6, { asset: 'XRP', network: 'xrp', address: 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh', memo: '102938', amount: 250 }), row(7, { status: 'COMPLETED', amount: 50, created_at: at(100), completed_at: at(97) }), row(8, { status: 'REJECTED', amount: 9, admin_note: '<img src=x onerror=alert(1)>' }),
+  { type: 'bank', id: 'b1', reference: 'WDR00012', amount: 45.5, holder: '=SOMME(A1)', bank_name: 'Bank Muscat', account_number: '0316012345670018', iban: 'OM810180000001299123456', status: 'APPROVED', created_at: at(9), yor_id: 'YOR-MM3344' }];
+let pub = '';
+async function tool(o = {}) {
+  fs.copyFileSync(TOOL, f('outil.html')); const ctx = await browser.newContext({ acceptDownloads: true, locale: o.locale || 'fr-FR', colorScheme: o.theme || 'dark', viewport: { width: o.width || 1280, height: 900 } }), p = await ctx.newPage(), errs = [], net = [];
+  if (o.clock) await p.clock.install({ time: new Date() });
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('dialog', d => { errs.push('dialogue ' + d.message()); d.dismiss(); }); p.on('request', r => { if (/^https?:/.test(r.url())) net.push(r.url()); });
+  await p.goto('file://' + f('outil.html')); return { p, end: async () => { assert.deepEqual(errs, []); assert.deepEqual(net, [], 'aucune requête réseau'); await ctx.close(); } };
+}
+const got = async (p, sel, name) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click(sel)]); await d.saveAs(f(name || d.suggestedFilename())); return d.suggestedFilename(); };
+const pack = (rows, more) => page.evaluate(async ([k, r, m]) => { const x = await SecureExport.encrypt(r, SecureExport.readPublic(k), m); return { file: x, code: await SecureExport.code(x) }; }, [pub, rows, more]);
+async function openIt(p, file, pw = PW, key = 'amvora-cle-privee.json') { fs.writeFileSync(f('x.amvx'), file); await p.setInputFiles('#f1', f(key)); await p.setInputFiles('#f2', f('x.amvx')); await p.fill('#p3', pw); await p.click('#dcb'); }
+/* les clés servent à tous les essais */
+{ const { p, end } = await tool(); await p.click('nav [data-v=keys]'); await p.fill('#p1', PW); await p.fill('#p2', PW); await p.click('#mkb'); await p.waitForSelector('#d1', { timeout: 60000 }); assert.equal(await got(p, '#d1'), 'amvora-cle-privee.json'); assert.equal(await got(p, '#d2'), 'amvora-cle-publique.json'); pub = fs.readFileSync(f('amvora-cle-publique.json'), 'utf8'); await end(); }
+
+await ok('outil : une seule page, sans réseau permis, script autorisé par sa seule empreinte', async () => {
+  const h = fs.readFileSync(TOOL, 'utf8'), js = h.match(/<script>([\s\S]*)<\/script>/)[1]; assert.match(h, /default-src 'none'/); assert.ok(h.includes("script-src 'sha256-" + createHash('sha256').update(js).digest('base64') + "'"), 'empreinte du script'); assert.doesNotMatch(h, /(src|href)="https?:/); assert.ok(h.length < 160e3, h.length + ' octets');
+  assert.ok(!fs.readFileSync('js/app.js', 'utf8').includes('Première fois ? Créez vos clés'), 'l’outil n’alourdit pas l’application');
 });
-await ok('le fichier de la clé USB contient l’outil et son mode d’emploi', async () => {
-  const r = await page.evaluate(() => { const h = UsbKeys.fileHtml({ v: 1, app: 'amvora', label: 'x', created: '2026-12-29', pub: 'a'.repeat(64), kdf: {}, cipher: {} }, { lang: 'fr', dir: 'ltr', title: 't', intro: 'i', offline: 'o', pass: 'p', show: 's', bad: 'b' });
-    const b = h.match(/base64,([A-Za-z0-9+/=]+)"/)[1], tool = new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0))); return { same: tool === SecureExport.toolHtml(), how: /Installation : aucune/.test(h), read: !!h.match(/id="amvora-key"/) }; });
-  assert.deepEqual(r, { same: true, how: true, read: true });
+await ok('clés : la privée est refusée comme clé publique, la publique comme clé privée, un mauvais mot de passe est dit clairement', async () => {
+  const priv = fs.readFileSync(f('amvora-cle-privee.json'), 'utf8'); assert.equal(await page.evaluate(x => SecureExport.readPublic(x), priv), null); assert.doesNotMatch(priv, new RegExp(JSON.parse(pub).key.n.slice(0, 40)));
+  const { file } = await pack(ROWS); assert.doesNotMatch(file, /USDT|TR7N|Amira/); const { p, end } = await tool(), says = async re => { await p.waitForFunction(() => document.getElementById('m2').textContent && !document.getElementById('dcb').disabled, null, { timeout: 20000 }); assert.match(await p.innerText('#m2'), re); assert.equal(await p.locator('#rows .row').count(), 0); };
+  await p.click('#dcb'); await says(/Choisissez la clé privée/); await openIt(p, file, 'faux-mot-de-passe'); await says(/Mot de passe incorrect/); await openIt(p, file, PW, 'amvora-cle-publique.json'); await says(/clé publique/);
+  const x = JSON.parse(file); await openIt(p, JSON.stringify({ ...x, id: 'AAAA BBBB CCCC DDDD' })); await says(/autre clé \(AAAA BBBB CCCC DDDD\)/); await openIt(p, JSON.stringify({ ...x, data: x.data.slice(0, 40) + (x.data[40] === 'A' ? 'B' : 'A') + x.data.slice(41) })); await says(/abîmé ou a été modifié/); await openIt(p, '{"a":1}'); await says(/n’est pas un export/); await end();
+});
+await ok('ouvrir : même code de contrôle que l’application, adresses contrôlées, doublons et mauvais réseau signalés, rien à payer sur une adresse fausse', async () => {
+  const { file, code } = await pack(ROWS, { px: { USDT: 1, BTC: 97000, XRP: 2.2, OMR: 2.6008 }, px_at: at(0) }), { p, end } = await tool(); await openIt(p, file); await p.waitForSelector('#rows .row');
+  const head = await p.innerText('.head'), all = await p.innerText('#rows'), card = r => p.locator('[data-row="' + r + '"]'); assert.match(head, /7 retraits à payer/); assert.ok(head.includes(code), 'code de contrôle'); assert.equal(await p.locator('#rows .row').count(), 7);
+  const usd = 130 * 2 + 100.25 + .0042 * 97000 + 60 + 250 * 2.2 + 45.5 * 2.6008; assert.ok(head.replace(/\s/g, '').includes(usd.toFixed(2).replace('.', ',') + '$'), head);
+  assert.match(await card('OMT00001').innerText(), /Adresse juste pour TRON[\s\S]*retrait OMT00002/); assert.match(await card('OMT00004').innerText(), /Adresse fausse pour Bitcoin/); assert.equal(await card('OMT00004').locator('.r2').count(), 0, 'aucun bouton de copie sur une adresse fausse');
+  assert.match(await card('OMT00005').innerText(), /Adresse TRON \(TRC20\), mais le retrait est sur BNB/); assert.match(await card('OMT00003').innerText(), /Adresse juste pour Ethereum/); assert.match(await card('WDR00012').innerText(), /IBAN juste/); assert.match(await card('OMT00006').innerText(), /Mémo 102938/);
+  assert.match(all, /100,25 USDT/); assert.ok(await p.locator('.x-plot svg').count() >= 2); assert.equal(await p.locator('.x-rank').count(), 5);
+  await p.click('[data-f=no]'); assert.equal(await p.locator('#rows .row').count(), 1); await p.locator('#rows summary').click(); assert.match(await p.innerText('#rows dl'), /<img src=x onerror=alert\(1\)>/); await p.click('[data-f=all]'); await p.fill('#q', 'zz1122'); assert.equal(await p.locator('#rows .row').count(), 1); await p.fill('#q', ''); await p.selectOption('#sort', 's3'); assert.match(await p.locator('#rows .row').first().innerText(), /250 XRP/); await end();
+});
+await ok('graphiques : la somme des colonnes est celle des retraits, chaque mesure change le tracé', async () => {
+  const { file } = await pack(ROWS, { px: { USDT: 1, BTC: 97000, XRP: 2.2, OMR: 2.6008 }, px_at: at(0) }), { p, end } = await tool(); await openIt(p, file); await p.waitForSelector('#c-day svg');
+  const figures = () => p.evaluate(() => [...document.querySelectorAll('#charts td:last-child')].map(x => x.textContent)); assert.equal((await figures()).reduce((a, x) => a + +x, 0), 9); await p.click('[data-m="c:USDT"]'); const usdt = (await figures()).map(x => parseFloat(x.replace(/[\s\u202f\u00a0]/g, '').replace(',', '.'))); assert.equal(usdt.reduce((a, b) => a + b, 0), 130 + 130 + 100.25 + 60 + 50 + 9);
+  assert.equal(await p.locator('#c-day .bar').count(), usdt.length); await p.locator('#c-day').focus(); await p.keyboard.press('ArrowRight'); assert.ok(await p.locator('.x-tip.on').count()); await end();
+});
+await ok('copier, code QR, noter payé, tableau CSV', async () => {
+  const { file } = await pack(ROWS), { p, end } = await tool(); await openIt(p, file); await p.waitForSelector('#rows .row'); const card = r => p.locator('[data-row="' + r + '"]');
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {}); await card('OMT00001').locator('button', { hasText: 'Copier l’adresse' }).click(); await p.waitForFunction(() => document.getElementById('toast').className === 'on'); assert.match(await p.textContent('#toast'), /TR7NHq … .?gjLj6t/); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), TRON);
+  await card('OMT00003').locator('button', { hasText: 'Copier le montant' }).click(); await p.waitForTimeout(150); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), '100.25'); await card('OMT00006').locator('button', { hasText: 'Code QR' }).click(); assert.ok(await p.locator('#qr[open] .code svg path').count()); assert.match(await p.innerText('#qr'), /102938/); await p.keyboard.press('Escape');
+  await card('OMT00003').locator('button', { hasText: 'Je l’ai payé' }).click(); assert.match(await card('OMT00003').innerText(), /cet ordinateur seulement/); const kept = await p.evaluate(() => localStorage.getItem('amvora-outil-payes')); assert.doesNotMatch(kept, /OMT|USDT|0x/, 'rien de lisible gardé sur l’ordinateur');
+  await got(p, '#csv', 't.csv'); const csv = fs.readFileSync(f('t.csv'), 'utf8'); assert.equal(csv.split('\r\n').length, 10); assert.ok(csv.includes('"\'=SOMME(A1)"'), 'une formule est neutralisée'); assert.ok(!/notes|"h"/.test(csv.split('\r\n')[0])); await end();
+});
+await ok('verrou : tout s’efface après dix minutes sans geste, ou à la demande', async () => {
+  const { file } = await pack(ROWS), { p, end } = await tool({ clock: true }); await openIt(p, file); await p.waitForSelector('#rows .row'); await p.clock.runFor(9 * 60e3); assert.match(await p.innerText('#left'), /[12]\smin|60\ss/); await p.keyboard.press('Shift'); await p.clock.runFor(9 * 60e3); assert.ok(await p.locator('#rows .row').count()); await p.clock.runFor(62e3);
+  assert.equal(await p.innerHTML('#res'), ''); assert.match(await p.innerText('#m2'), /Verrouillé/); assert.doesNotMatch(await p.content(), /TR7N/); assert.equal(await p.inputValue('#p3'), ''); await end();
+});
+await ok('changer le mot de passe de la clé, vérifier la clé', async () => {
+  const { p, end } = await tool(); await p.click('nav [data-v=keys]'); await p.setInputFiles('#f3', f('amvora-cle-privee.json')); await p.fill('#p4', PW); await p.fill('#p5', 'nouveau-mot-de-passe'); await got(p, '#vkb', 'neuve.json'); await p.setInputFiles('#f3', f('neuve.json')); await p.fill('#p4', 'nouveau-mot-de-passe'); await p.click('#vkb'); await p.waitForFunction(() => /Empreinte/.test(document.getElementById('m3').textContent), null, { timeout: 20000 }); assert.ok((await p.innerText('#m3')).includes(JSON.parse(pub).id)); await end();
+});
+await ok('largeurs, langues et thèmes : rien ne dépasse, l’arabe se lit de droite à gauche', async () => {
+  const { file } = await pack(ROWS); for (const [locale, theme, width] of [['ar', 'light', 390], ['en-GB', 'dark', 320], ['fr-FR', 'light', 1024]]) { const { p, end } = await tool({ locale, theme, width }); for (const v of ['keys', 'how', 'open']) { await p.click('nav [data-v=' + v + ']'); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), v + ' ' + width); } await openIt(p, file); await p.waitForSelector('#rows .row'); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'résultat ' + width); assert.equal(await p.getAttribute('html', 'dir'), locale === 'ar' ? 'rtl' : 'ltr'); assert.doesNotMatch(await p.innerText('body'), /undefined|NaN|\{\d\}/); await end(); }
+});
+await ok('le fichier de la clé USB contient l’outil et son mode d’emploi ; sans connexion, la clé est enregistrée quand même', async () => {
+  const T = { lang: 'fr', dir: 'ltr', title: 't', intro: 'i', offline: 'o', pass: 'p', show: 's', bad: 'b' }, D = { v: 1, app: 'amvora', label: 'x', created: '2026-12-29', pub: 'a'.repeat(64), kdf: {}, cipher: {} };
+  await page.route('**/amvora-outil-windows.txt*', r => r.abort()); const [d0, w0] = await Promise.all([page.waitForEvent('download'), page.evaluate(([d, t]) => UsbKeys.download(d, t), [D, T])]); assert.equal(w0, false); await d0.saveAs(f('k0.html')); assert.match(fs.readFileSync(f('k0.html'), 'utf8'), /id="amvora-key"/); await page.unroute('**/amvora-outil-windows.txt*');
+  const [d1, w1] = await Promise.all([page.waitForEvent('download'), page.evaluate(([d, t]) => UsbKeys.download(d, t), [D, T])]); assert.equal(w1, true); await d1.saveAs(f('k1.html')); const h = fs.readFileSync(f('k1.html'), 'utf8'); assert.match(h, /Installation : aucune/); assert.match(h, /id="amvora-key"/); assert.equal(Buffer.from(h.match(/base64,([A-Za-z0-9+/=]+)"/)[1], 'base64').toString('utf8'), fs.readFileSync(TOOL, 'utf8'));
+});
+await ok('console : la clé publique d’abord, puis l’export ; le code de contrôle affiché est celui du fichier', async () => {
+  const s = await openApp(browser, srv.url, { admin: true, lang: 'fr', width: 1280, height: 900 }), p = s.page; await p.evaluate(r => { window.__wd.crypto.push(...r.filter(x => x.type === 'crypto')); window.__wd.bank.push(...r.filter(x => x.type === 'bank')); }, ROWS); await p.evaluate(() => AdminDY.open('wdCrypto')); await p.waitForSelector('[data-ad=x-export]');
+  const [ch] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-ad=x-export]')]), [d] = await Promise.all([p.waitForEvent('download'), ch.setFiles(f('amvora-cle-publique.json'))]); await d.saveAs(f('console.amvx')); const text = fs.readFileSync(f('console.amvx'), 'utf8'), code = createHash('sha256').update(text).digest('hex').slice(0, 16).toUpperCase().replace(/(.{4})(?!$)/g, '$1 ');
+  await p.waitForSelector('.aw-code'); assert.ok((await p.innerText('.aw-code')).includes(code)); const t = await tool(); await openIt(t.p, text); await t.p.waitForSelector('.head'); const seen = await t.p.innerText('.head'); assert.ok(seen.includes(code)); assert.match(seen, /7 retraits à payer/); assert.match(seen, /≈ .*\$ au cours du/, 'valeur au cours du moment'); await t.end(); const [d2] = await Promise.all([p.waitForEvent('download'), p.click('[data-ad=x-tool]')]); assert.equal(d2.suggestedFilename(), 'Amvora-Outil-Windows.html'); await p.context().close();
 });
 await browser.close(); srv.close && srv.close();
 console.log(failed ? failed + ' FAILED' : 'all passed'); process.exit(failed ? 1 : 0);

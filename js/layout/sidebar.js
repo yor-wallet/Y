@@ -10,6 +10,8 @@ function renderSidebar(){
     { nav:'home', icon:'home', key:'omx.home' },
     { nav:'wallet', icon:'crypto', key:'omx.crypto' },
     { nav:'markets', icon:'chart', key:'omx.markets' },
+    { nav:'exchange', icon:'swap', key:'dyt.tabSwap' },
+    { nav: Runtime.ctx && Runtime.ctx.role === 'admin' ? 'telecom' : 'svc', icon:'tabPhone', key:'om.tTel' },   /* 20.1.1.95 — tout ce que donne la barre d'onglets du téléphone est ici : elle ne s'affiche plus en double sur un ordinateur */
     { nav:'history', icon:'history', key:'omx.activity' },
     { nav:'withdraw', icon:'download', key:'omx.withdraw' },
     { nav:'notifications', icon:'bell', key:'ui.notifications' },

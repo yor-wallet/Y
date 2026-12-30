@@ -188,7 +188,7 @@ function boot(){
           const afterLang = () => {
             if (want === 'signup'){ markSeen(); toSignup(); }
             else if (want === 'login'){ markSeen(); toLogin(); }
-            else if (!Onboarding.seen()){ try { location.replace('/welcome'); } catch(e){ toSignup(); } }
+            else if (!Onboarding.seen()){ try { location.replace(window.AMV_TAB ? '/exchange/' : '/welcome'); } catch(e){ toSignup(); }   /* 20.1.1.99 : dans un navigateur, le site complet */ }
             else toLogin();
           };
           afterLang();        /* the app opens in the device language; it can be changed from the login screen or Settings */
