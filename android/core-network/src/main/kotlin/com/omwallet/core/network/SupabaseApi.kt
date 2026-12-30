@@ -179,11 +179,11 @@ class SupabaseApi(
     suspend fun sendPasswordLink(email: String, site: String) { account("POST", "recover?redirect_to=" + java.net.URLEncoder.encode(site, "UTF-8"), buildJsonObject { put("email", email) }, token = anonKey) }
     suspend fun signOutOthers() { account("POST", "logout?scope=others") }
 
-    suspend fun signOut() {
+    suspend fun signOut(here: Boolean = false) {
         val s = session ?: return
         runCatching {
             withContext(Dispatchers.IO) {
-                execute(Request.Builder().url("$baseUrl/auth/v1/logout").header("apikey", anonKey).header("Authorization", "Bearer ${s.accessToken}")
+                execute(Request.Builder().url("$baseUrl/auth/v1/logout" + if (here) "?scope=local" else "").header("apikey", anonKey).header("Authorization", "Bearer ${s.accessToken}")
                     .post("{}".toRequestBody(JSON)).build()).close()
             }
         }

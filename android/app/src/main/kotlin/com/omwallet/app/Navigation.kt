@@ -154,7 +154,8 @@ fun OmRoot() {
     val auth by g.auth.state.collectAsStateWithLifecycle()
     /* the short message after an action belongs to the whole app: it stays while the page that said it closes */
     val notices = androidx.compose.runtime.remember { Notices() }
-    androidx.compose.runtime.CompositionLocalProvider(LocalNotices provides notices) { Box(Modifier.fillMaxSize()) { Pages(g, auth); NoticeHost() } }
+    val ctx = androidx.compose.ui.platform.LocalContext.current; val machine = androidx.compose.runtime.remember { Machine.here(ctx) }
+    androidx.compose.runtime.CompositionLocalProvider(LocalNotices provides notices) { Box(Modifier.fillMaxSize()) { if (machine.phone) Pages(g, auth) else OtherMachine(g, auth); NoticeHost() } }
 }
 
 @Composable

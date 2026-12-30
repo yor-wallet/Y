@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit
    This is a periodic check, not a push message (a push needs a Firebase project): a result can reach the phone up to ~15 minutes after it happens, and sooner when the app is open. */
 class TxWatchWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        if (!Machine.here(applicationContext).phone) { cancel(applicationContext); return Result.success() }        /* an older version left this running on a tablet */
         val g = OmGraph.get(applicationContext)
         if (g.auth.state.value is AuthState.Loading) g.auth.restore()
         val uid = g.auth.userId ?: return Result.success()

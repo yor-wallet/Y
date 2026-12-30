@@ -55,8 +55,8 @@ class MainActivity : AppCompatActivity() {
         }
         lifecycleScope.launch { g.auth.restore() }
 
-        /* Live data only while the app is visible: market stream + a 20 s refresh of balances and activity. */
-        lifecycleScope.launch {
+        /* Live data only while the app is visible, on a phone: market stream + a 20 s refresh of balances and activity. */
+        if (Machine.here(this).phone) lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 g.market.start(this)
                 try {

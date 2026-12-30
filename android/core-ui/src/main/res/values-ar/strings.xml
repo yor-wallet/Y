@@ -1120,4 +1120,7 @@
     <string name="bl_out">انتهت الصلاحية</string>
     <string name="bl_e_used">تم دفع هذه الفاتورة من قبل.</string>
     <string name="co_go">تحويل</string>
+    <string name="ph_title">سجّل الدخول من هاتفك</string>
+    <string name="ph_scan">امسح هذا الرمز بكاميرا هاتفك.</string>
+    <string name="ph_only">تُفتح حسابات Amvora على الهواتف الذكية فقط.</string>
 </resources>

@@ -33,11 +33,13 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = shrink
+            /* an account opens on a real smartphone only (PhoneOnly.kt); -PomVirtual: a trial of this very build on an imitated phone, never published */
+            buildConfigField("boolean", "VIRTUAL", "${findProperty("omVirtual") != null}")
             isShrinkResources = shrink
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
         }
-        debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }
+        debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug"; buildConfigField("boolean", "VIRTUAL", "true") }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

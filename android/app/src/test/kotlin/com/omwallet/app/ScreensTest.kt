@@ -78,7 +78,7 @@ abstract class ScreenTestBase {
 
     @Before fun setUp() {
         Thread.setDefaultUncaughtExceptionHandler { t, e -> crashes += e; runCatching { synchronized(ScreenTestBase::class.java) { File("build/uncaught.txt").appendText("${javaClass.simpleName}.${running.methodName} [${t.name}]\n${e.stackTraceToString()}\n") } } }
-        server = MockWebServer().apply { dispatcher = backend; start() }
+        server = MockWebServer().apply { dispatcher = backend; start() }; Machine.known = machine
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val base = server.url("/").toString().trimEnd('/')
         val api = SupabaseApi(base, "anon-test")
@@ -129,6 +129,7 @@ abstract class ScreenTestBase {
     /* the real app, « Plus », then that row */
     protected open val phone: androidx.activity.result.ActivityResultRegistryOwner? = null       /* its camera and its photos, when a test plays them */
     protected open val camera: com.omwallet.feature.member.CameraSource? = null
+    protected open val machine = Machine(411)                                                   /* what it runs on */
     protected fun startApp() = compose.setContent {
         val with = listOfNotNull(phone?.let { androidx.activity.compose.LocalActivityResultRegistryOwner provides it }, camera?.let { com.omwallet.feature.member.LocalCamera provides it })
         OmTheme(reducedMotion = true) { androidx.compose.runtime.CompositionLocalProvider(*with.toTypedArray()) { OmRoot() } }

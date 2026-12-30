@@ -88,9 +88,10 @@ class AuthRepository(private val api: SupabaseApi, private val sessions: Session
         closedFor = null; _state.value = AuthState.SignedIn(Parse.profile(row), admin)
     }
 
-    suspend fun signOut(why: String? = null) {
+    /* [here]: this machine only, the person's other devices stay signed in */
+    suspend fun signOut(why: String? = null, here: Boolean = false) {
         val uid = api.session?.userId; closedFor = why
-        api.signOut(); sessions.save(null)
+        api.signOut(here); sessions.save(null)
         if (uid != null) onSignedOut(uid)
         _state.value = AuthState.SignedOut
     }

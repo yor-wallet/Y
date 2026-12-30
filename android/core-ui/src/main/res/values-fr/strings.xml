@@ -1117,4 +1117,7 @@
     <string name="bl_out">Expiré</string>
     <string name="bl_e_used">Cette facture a déjà été payée.</string>
     <string name="co_go">Convertir</string>
+    <string name="ph_title">Connectez-vous depuis votre téléphone</string>
+    <string name="ph_scan">Scannez ce code avec l’appareil photo de votre téléphone.</string>
+    <string name="ph_only">Les comptes Amvora s’ouvrent uniquement sur smartphone.</string>
 </resources>

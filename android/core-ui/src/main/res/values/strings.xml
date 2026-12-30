@@ -1117,4 +1117,7 @@
     <string name="bl_out">Expired</string>
     <string name="bl_e_used">This bill has already been paid.</string>
     <string name="co_go">Convert</string>
+    <string name="ph_title">Log in from your phone</string>
+    <string name="ph_scan">Scan this code with your phone’s camera.</string>
+    <string name="ph_only">Amvora accounts open on smartphones only.</string>
 </resources>

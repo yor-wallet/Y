@@ -39,9 +39,9 @@ abstract class AdminTestBase : ScreenTestBase() {
 @Config(sdk = [33], qualifiers = "fr-rFR-w411dp-h891dp-xxhdpi", application = android.app.Application::class)
 class AdminHubTest : AdminTestBase() {
     @Test fun the_hub_shows_the_real_figures_and_what_waits() {
-        hub(); until { there("n_tx") && there("n_crypto") }
+        val lists = listOf("tx", "svc", "kyc", "bank", "crypto", "payouts"); hub(); until { lists.all { there("n_$it") } }
         assertEquals("128", read("fig_people")); assertEquals("7", read("fig_today")); assertEquals("451", read("fig_total")); assertEquals("997,612.450 OMR", read("fig_bal"))
-        assertEquals("what waits, list by list", listOf("2", "3", "1", "1", "2", "1"), listOf("tx", "svc", "kyc", "bank", "crypto", "payouts").map { show("admin", "go_$it"); read("n_$it") })
+        assertEquals("what waits, list by list", listOf("2", "3", "1", "1", "2", "1"), lists.map { show("admin", "go_$it"); read("n_$it") })
         shot("40_admin_hub")
         assertFalse("the rules belong to the owner alone", there("go_rules"))
         /* nothing left to do: no number at all */
