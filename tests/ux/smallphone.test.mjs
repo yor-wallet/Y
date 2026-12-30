@@ -16,7 +16,7 @@ for (const [lang, w] of [['fr', 360], ['ar', 360], ['fr', 320]]) {
     /* 20.1.1.36 (OMPay) : accueil principal = Recharger · Envoyer · Recevoir ; zone crypto = Dépôt · Retrait · Envoyer · Échanger */
     await go(page, 'home');
     const m = await page.evaluate(() => [...document.querySelectorAll('#home .ah-hello > button')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));   /* 20.1.1.41 : accueil de l'administrateur = deux tuiles Factures · Crédit */
-    assert.equal(m.length, 4, 'compte, bouton en coin, cloche et langue : ' + m.length);
+    assert.equal(m.length, 5, 'compte, lecteur de QR, bouton en coin, cloche et langue : ' + m.length);
     assert.ok(m.every(([a, b]) => a >= 0 && b <= w), 'actions hors écran : ' + JSON.stringify(m));
     await go(page, 'crypto');
     const r = await page.evaluate(() => [...document.querySelectorAll('#crypto .mq-actions > [role="button"]')].map(b => { const x = b.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.right)]; }));

@@ -59,10 +59,9 @@ for (const o of [{ lang: 'fr', width: 390 }, { lang: 'fr', width: 320 }, { lang:
   assert.ok(rows.length >= 3 && rows.every(Boolean), 'une icône par ligne : ' + rows);
   assert.deepEqual(await over(page, '#admin-transfer-done'), [], 'envoyé');
   await page.click('#admin-transfer-done [data-at="receipt"]'); await page.waitForSelector('#rcx .rc-row', { timeout: 6000 }); await wait(2200);
-  /* image téléchargée : le numéro est dessiné de gauche à droite dans toutes les langues */
-  const dirs = await page.evaluate(() => { const o = CanvasRenderingContext2D.prototype.fillText, l = []; CanvasRenderingContext2D.prototype.fillText = function (s) { if (/^\+968/.test(s)) l.push(this.direction); return o.apply(this, arguments); };
-    HTMLAnchorElement.prototype.click = () => {}; document.querySelector('#rcx').shadowRoot.querySelector('[data-act="png"]').click(); CanvasRenderingContext2D.prototype.fillText = o; return l; });
-  assert.deepEqual(dirs, ['ltr'], 'numéro sur l’image');
+  /* 20.1.1.108 — un transfert de l'administrateur a son PDF sans rien saisir : le bouton principal enregistre le PDF (contenu vérifié par receipt-pdf) */
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 9000 }), page.locator('#rcx .rc-btn.primary').click()]);
+  assert.match(file.suggestedFilename(), /^Amvora-.*\.pdf$/, 'reçu PDF');
   const rc = await page.evaluate(() => [...document.querySelector('#rcx').shadowRoot.querySelectorAll('.rc-row')].map(r => !!r.querySelector('dt .rc-ic path')));
   assert.ok(rc.length >= 3 && rc.every(Boolean), 'reçu : une icône par ligne : ' + rc);
   assert.deepEqual(await over(page, '.rc-ticket', true), [], 'reçu');
