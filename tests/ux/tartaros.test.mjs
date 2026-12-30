@@ -138,7 +138,7 @@ test('propriétaire, accueil : chiffres vrais, derniers blocs, dernières transa
   await page.click('#feed .x-open >> nth=0'); await h1(page, 'Détails de la transaction');
   const s = await text(page); assert.ok(s.includes('Valeur : ' + dollars(x.usd)), s); assert.match(s, new RegExp('Référence : ' + x.reference));
   const code = x.from.code || x.to.code;
-  await page.click(`#pane-o a[href="#/address/${code}"]`); await h1(page, 'Compte ' + code);
+  await page.click(`#pane-o a[href="#/address/${code}"]`); await h1(page, 'Compte ' + code + (code === W.owner ? ' Vous' : ''));      /* la dernière transaction du monde d'essai peut être celle de la personne connectée */
   await page.waitForSelector('#feed .x-bl');
   const to = await page.locator('#feed .x-bl').first().getAttribute('href');
   await page.click('#feed .x-bl >> nth=0'); await h1(page, 'Bloc #' + to.split('/').pop()); assert.ok(page.url().endsWith(to));
