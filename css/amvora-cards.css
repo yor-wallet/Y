@@ -52,7 +52,7 @@
 @P #admin-transfer .at-rcp-c .xp-flag{width:21px;height:14px;border-radius:3px;object-fit:cover}
 @P #admin-transfer .at-rcp-r .xp-logo{width:34px;height:34px;border-radius:11px}
 
-/* 20.1.1.100 — référence de la banque (numéro omanais) : sans elle, aucun SMS ne part au destinataire */
+/* 20.1.1.102 — référence de la banque (numéro omanais) : sans elle, aucun SMS ne part au destinataire */
 @P #admin-transfer .at-bref{display:flex;flex-direction:column;min-width:0;margin:0}
 @P #admin-transfer .at-bref-in{display:flex;align-items:center;gap:12px;min-width:0;padding:7px 16px;border:1px solid var(--n-line);border-radius:20px;background:var(--n-s1)}
 @P #admin-transfer .at-bref-in:focus-within{border-color:var(--n-ink)}

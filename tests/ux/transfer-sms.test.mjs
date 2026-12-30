@@ -1,4 +1,4 @@
-/* 20.1.1.100 — SMS d'un transfert par numéro : la vraie fonction `credit-topup` (index.ts) tourne ici avec une fausse base et un faux Infobip.
+/* 20.1.1.102 — SMS d'un transfert par numéro : la vraie fonction `credit-topup` (index.ts) tourne ici avec une fausse base et un faux Infobip.
    Sans la référence de la banque, personne ne reçoit rien ; avec elle, le destinataire est prévenu du délai de la banque et l'administrateur reçoit sa copie. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { pathToFileURL } from 'node:url';

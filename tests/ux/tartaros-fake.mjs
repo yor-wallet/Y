@@ -2,6 +2,7 @@
    Les empreintes sont de vraies SHA-256, donc la preuve se recalcule vraiment dans le navigateur. Tous les codes commencent par DEM- : ce ne sont les comptes de personne. */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { context } from './device.mjs';
 
 export const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 export const OWNER = 'DEM-OWNER1', MEMBER = 'DEM-7K2M9A';
@@ -149,7 +150,7 @@ export const MOCK = `(() => {
   }
   const session = () => signed() ? { user: { id: 'u-' + X.as, email: ss.getItem('mock-session') } } : null, emit = ev => listeners.forEach(f => f(ev, session()));
   window.supabase = { createClient: (url, key, opts) => {
-    window.__clientOpts = { storageKey: opts.auth.storageKey, sessionOnly: opts.auth.storage === window.sessionStorage };
+    window.__clientOpts = { storageKey: opts.auth.storageKey, sessionOnly: opts.auth.storage === window.sessionStorage }; window.__opts = opts;
     return {
       rpc: async (fn, args) => { window.__calls.push([fn, args]); if (X.wait) await new Promise(f => setTimeout(f, X.wait)); if (X.offline) return err('TypeError: Failed to fetch'); return F[fn] ? JSON.parse(JSON.stringify(F[fn](args || {}))) : err('unknown ' + fn); },
       auth: {
@@ -174,7 +175,7 @@ export function CSP() {
 }
 
 export async function openTartaros(browser, url, o = {}) {
-  const ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: o.height || 900 }, deviceScaleFactor: o.scale || 1, colorScheme: o.scheme || 'light', reducedMotion: o.calm ? 'reduce' : 'no-preference', locale: 'fr-FR', hasTouch: !!o.touch, isMobile: !!o.touch, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] });
+  const ctx = await context(browser, { viewport: { width: o.width || 1280, height: o.height || 900 }, deviceScaleFactor: o.scale || 1, colorScheme: o.scheme || 'light', reducedMotion: o.calm ? 'reduce' : 'no-preference', locale: 'fr-FR', hasTouch: !!o.touch, isMobile: !!o.touch, serviceWorkers: 'block', permissions: ['clipboard-read', 'clipboard-write'] }, o.machine);
   const page = await ctx.newPage(), logs = [], w = o.world || world(); page.setDefaultTimeout(14000);
   page.on('pageerror', e => logs.push('PAGEERROR ' + e.message)); page.on('console', m => { if (m.type() === 'error') logs.push(m.text()); });
   await page.addInitScript(([w2, x, flags]) => {

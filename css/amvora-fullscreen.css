@@ -16,7 +16,7 @@
 @P #admin-transfer .at-om-amtp > *{flex-shrink:0}
 @P #admin-transfer .at-om-amtp .at-om-amt{margin-block:auto!important;padding-block:10px!important}
 @P #admin-transfer .at-om-amtp .sc{margin:16px 0 0!important}
-/* 20.1.1.100 — avec la référence de la banque : la page se resserre, la barre à glisser reste au-dessus des onglets ;
+/* 20.1.1.102 — avec la référence de la banque : la page se resserre, la barre à glisser reste au-dessus des onglets ;
    sur un petit écran la page défile et l'en-tête garde sa hauteur (il passait sur la carte) */
 @P #admin-transfer:has(.at-om-amtp) > .topbar{flex-shrink:0}
 @P #admin-transfer .at-om-amtp:has(.at-bref) .at-rcp.at-rcp{margin-bottom:0!important}

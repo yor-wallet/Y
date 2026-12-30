@@ -79,7 +79,7 @@ const AdminTransfer = (() => {
   const lang = () => ((typeof LANG !== 'undefined' && LANG) ? LANG : 'fr');
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch (e) { return false; } };
   const isNetErr = e => { const m = String(e && e.message || e || ''); return /Failed to fetch|NetworkError|network|timeout|aborted|Load failed/i.test(m) && !/[a-z]+_[a-z_]+/.test(m); };
-  /* 20.1.1.100 — référence donnée par la banque pour un paiement vraiment fait ; même règle que bankReference (credit-topup/lib.ts).
+  /* 20.1.1.102 — référence donnée par la banque pour un paiement vraiment fait ; même règle que bankReference (credit-topup/lib.ts).
      Le SMS ne part que vers un numéro omanais, et seulement avec elle. */
   const refOf = v => String(v || '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/\s+/g, '');
   const refOk = s => /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/\d/g) || []).length >= 4 && new Set(s).size >= 3;

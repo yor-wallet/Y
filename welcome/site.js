@@ -40,7 +40,7 @@
     'mk.note':'Cours publics en direct (paires contre USDT), actualisés toutes les 15 secondes. Les cryptomonnaies sont volatiles : leur valeur peut baisser comme monter.',
     'sh.title':'Pensée pour le téléphone','sh.lead':'Votre solde, vos services et vos cryptos au même endroit, avec l’état de chaque opération toujours visible.',
     'tab.home':'Accueil','tab.markets':'Marchés','tab.spot':'Spot','tab.swap':'Échange',
-    'in.title':'Installer Amvora','in.lead':'Sur Android, iPhone ou ordinateur. Choisissez votre appareil.','in.android':'Android','in.ios':'iPhone','in.pc':'Ordinateur',
+    'in.title':'Installer Amvora','in.lead':'Sur Android ou iPhone. Choisissez votre téléphone.','in.android':'Android','in.ios':'iPhone',
     'in.a.name':'Amvora pour Android','in.a.ver':'Version','in.a.min':'Android 8.0 ou plus récent','in.a.btn':'Télécharger l’APK',
     'in.a.s1':'Touchez « Télécharger l’APK », puis ouvrez le fichier une fois téléchargé.',
     'in.a.s2':'Si Android le demande, autorisez votre navigateur à installer des applications (Paramètres › Installer des applis inconnues), puis revenez.',
@@ -48,12 +48,10 @@
     'in.a.inside':'Dans l’application Android : portefeuille crypto, marchés, Spot, échanges, dépôts et retraits. Les factures et le mobile money sont dans l’application web.',
     'in.a.web':'Vous préférez l’application web, avec les factures et le mobile money ?','in.web.btn':'Installer l’application web',
     'in.a.check':'Vérifier le fichier','in.a.fp':'Empreinte SHA-256 du certificat de signature :','in.a.cmd':'Pour la comparer, sur un ordinateur avec le SDK Android :',
-    'in.i.p':'Sur iPhone et iPad, Amvora s’installe depuis Safari, sans App Store.','in.i.s1':'Ouvrez l’application dans Safari avec le bouton ci-dessous.',
+    'in.i.p':'Sur iPhone, Amvora s’installe depuis Safari, sans App Store.','in.i.s1':'Ouvrez l’application dans Safari avec le bouton ci-dessous.',
     'in.i.s2':'Touchez Partager','in.i.s2b':'en bas de l’écran.','in.i.s3':'Choisissez « Sur l’écran d’accueil »','in.i.s3b':', puis « Ajouter ».',
     'in.open':'Ouvrir l’application','in.i.note':'Amvora s’ouvre ensuite en plein écran depuis votre écran d’accueil, comme une application.',
-    'in.c.p':'Installez-la depuis Chrome ou Edge : Amvora s’ouvre dans sa propre fenêtre.','in.c.btn':'Installer Amvora',
-    'in.c.s1':'Ouvrez l’application dans Chrome ou Edge.','in.c.s2':'Cliquez sur l’icône d’installation au bout de la barre d’adresse, ou ouvrez le menu et choisissez « Installer Amvora ».',
-    'in.c.s3':'Sur Mac avec Safari : Fichier › Ajouter au Dock.','in.done':'Amvora est installée sur cet appareil.',
+    'in.done':'Amvora est installée sur cet appareil.',
     'in.qr.t':'Continuer sur votre téléphone','in.qr.p':'Scannez ce code avec l’appareil photo de votre téléphone pour y ouvrir cette page.',
     'sc.title':'Votre argent n’est crédité qu’une fois vérifié','sc.lead':'Nous préférons une opération « en cours » honnête à une fausse confirmation.',
     'k1.t':'Vérification avant crédit','k1.p':'Envois, échanges et retraits restent « en cours » jusqu’à leur vérification ; un seul crédit, un seul e-mail de confirmation.',
@@ -63,7 +61,7 @@
     'k5.t':'Chaque compte ne voit que ses données','k5.p':'Les règles d’accès de la base de données limitent chaque compte à ses propres informations.',
     'k7.t':'Vérification en deux étapes','k7.p':'Facultative : un code d’application d’authentification à chaque connexion, vérifié par le serveur, sans numéro de téléphone.',
     'gd.title':'Guides pas à pas','gd.lead':'De courts guides avec des captures, pour chaque partie de l’application.','gd.all':'Tous les guides',
-    'gd.1.t':'Bien démarrer','gd.1.p':'Créer votre compte et le protéger.','gd.2.t':'Installer l’application','gd.2.p':'Android, iPhone ou ordinateur.',
+    'gd.1.t':'Bien démarrer','gd.1.p':'Créer votre compte et le protéger.','gd.2.t':'Installer l’application','gd.2.p':'Android ou iPhone.',
     'gd.3.t':'Déposer des cryptos','gd.3.p':'Votre adresse, son QR code et le bon réseau.','gd.4.t':'Payer une facture','gd.4.p':'Ooredoo, Omantel et Awasr.',
     'gd.5.t':'Échanger','gd.5.p':'Un prix fixé pour 30 secondes.','gd.6.t':'Sécurité','gd.6.p':'Votre code à 6 chiffres et la vérification en deux étapes.',
     'fq.title':'Questions fréquentes',
@@ -71,7 +69,7 @@
     'q2':'Quelles cryptomonnaies puis-je utiliser ?','a2':'Dépôts en Bitcoin, Ethereum, USDT et XRP. Échanges et marchés : BTC, ETH, USDT, USDC, BNB, SOL, XRP et LTC.',
     'q3':'Y a-t-il des frais ?','a3':'Les échanges sont sans frais. Pour un retrait, les frais éventuels (par exemple les frais de réseau) sont affichés avant que vous confirmiez.',
     'q4':'Pourquoi mon opération est-elle « en cours » ?','a4':'Chaque opération est vérifiée avant d’être créditée. Elle passe ensuite à « Confirmé », et vous recevez un e-mail dans votre langue.',
-    'q5':'Existe-t-il une application Android ?','a5':'Oui : téléchargez-la depuis cette page, dans « Installer Amvora ». Elle contient le portefeuille crypto, les marchés, le Spot, les échanges, les dépôts et les retraits. Les factures et le mobile money restent dans l’application web, qui s’installe aussi sur iPhone et sur ordinateur.',
+    'q5':'Existe-t-il une application Android ?','a5':'Oui : téléchargez-la depuis cette page, dans « Installer Amvora ». Elle contient le portefeuille crypto, les marchés, le Spot, les échanges, les dépôts et les retraits. Les factures et le mobile money restent dans l’application web, qui s’installe aussi sur iPhone.',
     'q6':'J’ai oublié mon mot de passe.','a6':'Sur l’écran de connexion, touchez « Mot de passe oublié » et indiquez votre e-mail : vous recevez un lien pour en choisir un nouveau.',
     'q7':'Quelles langues sont disponibles ?','a7':'Arabe, anglais et français, y compris pour les e-mails ; l’arabe s’affiche de droite à gauche.',
     'q8':'Puis-je explorer sans créer de compte ?','a8':'Oui : ce site présente les services, les guides et les cours en direct sans inscription. Un compte n’est nécessaire que pour utiliser votre portefeuille.',
@@ -107,7 +105,7 @@
     'mk.note':'الأسعار العامة المباشرة (مقابل USDT)، تُحدَّث كل 15 ثانية. العملات الرقمية متقلبة: قد تنخفض قيمتها كما قد ترتفع.',
     'sh.title':'مصمَّم للهاتف','sh.lead':'رصيدك وخدماتك وعملاتك الرقمية في مكان واحد، مع حالة كل عملية أمام عينيك.',
     'tab.home':'الرئيسية','tab.markets':'الأسواق','tab.spot':'سبوت','tab.swap':'تبديل',
-    'in.title':'ثبّت Amvora','in.lead':'على أندرويد أو آيفون أو الكمبيوتر. اختر جهازك.','in.android':'أندرويد','in.ios':'آيفون','in.pc':'كمبيوتر',
+    'in.title':'ثبّت Amvora','in.lead':'على أندرويد أو آيفون. اختر هاتفك.','in.android':'أندرويد','in.ios':'آيفون',
     'in.a.name':'Amvora لأندرويد','in.a.ver':'الإصدار','in.a.min':'أندرويد 8.0 أو أحدث','in.a.btn':'نزّل ملف APK',
     'in.a.s1':'اضغط « نزّل ملف APK »، ثم افتح الملف بعد اكتمال التنزيل.',
     'in.a.s2':'إذا طلب أندرويد ذلك، اسمح لمتصفحك بتثبيت التطبيقات (الإعدادات › تثبيت التطبيقات غير المعروفة)، ثم عُد.',
@@ -115,12 +113,10 @@
     'in.a.inside':'في تطبيق أندرويد: محفظة العملات الرقمية والأسواق وسبوت والتبديل والإيداع والسحب. أما الفواتير والمحافظ المتنقلة ففي تطبيق الويب.',
     'in.a.web':'تفضّل تطبيق الويب، مع الفواتير والمحافظ المتنقلة؟','in.web.btn':'ثبّت تطبيق الويب',
     'in.a.check':'تحقّق من الملف','in.a.fp':'بصمة SHA-256 لشهادة التوقيع:','in.a.cmd':'لمقارنتها، على كمبيوتر مثبَّت عليه Android SDK:',
-    'in.i.p':'على آيفون وآيباد، يُثبَّت Amvora من Safari، دون App Store.','in.i.s1':'افتح التطبيق في Safari بالزر أدناه.',
+    'in.i.p':'على آيفون، يُثبَّت Amvora من Safari، دون App Store.','in.i.s1':'افتح التطبيق في Safari بالزر أدناه.',
     'in.i.s2':'اضغط « مشاركة »','in.i.s2b':'أسفل الشاشة.','in.i.s3':'اختر « إضافة إلى الشاشة الرئيسية »','in.i.s3b':'، ثم « إضافة ».',
     'in.open':'افتح التطبيق','in.i.note':'بعدها يفتح Amvora بملء الشاشة من شاشتك الرئيسية، مثل أي تطبيق.',
-    'in.c.p':'ثبّته من Chrome أو Edge: يفتح Amvora في نافذته الخاصة.','in.c.btn':'ثبّت Amvora',
-    'in.c.s1':'افتح التطبيق في Chrome أو Edge.','in.c.s2':'انقر على أيقونة التثبيت في آخر شريط العنوان، أو افتح القائمة واختر « تثبيت Amvora ».',
-    'in.c.s3':'على ماك مع Safari: ملف › إضافة إلى Dock.','in.done':'تم تثبيت Amvora على هذا الجهاز.',
+    'in.done':'تم تثبيت Amvora على هذا الجهاز.',
     'in.qr.t':'تابِع على هاتفك','in.qr.p':'امسح هذا الرمز بكاميرا هاتفك لفتح هذه الصفحة عليه.',
     'sc.title':'لا يُضاف المبلغ إلى رصيدك إلا بعد التحقق','sc.lead':'نفضّل حالة « قيد التنفيذ » الصادقة على تأكيد غير صحيح.',
     'k1.t':'تحقق قبل الإضافة','k1.p':'تبقى عمليات الإرسال والتبديل والسحب « قيد التنفيذ » حتى التحقق منها؛ إضافة واحدة ورسالة تأكيد واحدة.',
@@ -130,7 +126,7 @@
     'k5.t':'كل حساب يرى بياناته فقط','k5.p':'تقصر قواعد الوصول في قاعدة البيانات كل حساب على معلوماته الخاصة.',
     'k7.t':'التحقق بخطوتين','k7.p':'اختياري: رمز من تطبيق مصادقة عند كل تسجيل دخول يتحقق منه الخادم، دون الحاجة إلى رقم هاتف.',
     'gd.title':'أدلّة خطوة بخطوة','gd.lead':'أدلّة قصيرة مع لقطات شاشة لكل جزء من التطبيق.','gd.all':'كل الأدلّة',
-    'gd.1.t':'البداية','gd.1.p':'أنشئ حسابك واحمِه.','gd.2.t':'تثبيت التطبيق','gd.2.p':'أندرويد أو آيفون أو كمبيوتر.',
+    'gd.1.t':'البداية','gd.1.p':'أنشئ حسابك واحمِه.','gd.2.t':'تثبيت التطبيق','gd.2.p':'أندرويد أو آيفون.',
     'gd.3.t':'إيداع العملات الرقمية','gd.3.p':'عنوانك ورمز QR الخاص به والشبكة الصحيحة.','gd.4.t':'دفع فاتورة','gd.4.p':'أوريدو وعمانتل وأوصر.',
     'gd.5.t':'التبديل','gd.5.p':'سعر ثابت لمدة 30 ثانية.','gd.6.t':'الأمان','gd.6.p':'رمزك المكوّن من 6 أرقام والتحقق بخطوتين.',
     'fq.title':'الأسئلة الشائعة',
@@ -138,7 +134,7 @@
     'q2':'ما العملات الرقمية المتاحة؟','a2':'الإيداع بالبيتكوين والإيثريوم وUSDT وXRP. التبديل والأسواق: BTC وETH وUSDT وUSDC وBNB وSOL وXRP وLTC.',
     'q3':'هل توجد رسوم؟','a3':'التبديل مجاني. وفي السحب تُعرض أي رسوم (مثل رسوم الشبكة) قبل أن تؤكد.',
     'q4':'لماذا عمليتي « قيد التنفيذ »؟','a4':'يتم التحقق من كل عملية قبل إضافتها. ثم تصبح « مؤكدة » وتصلك رسالة بلغتك.',
-    'q5':'هل يوجد تطبيق أندرويد؟','a5':'نعم: نزّله من هذه الصفحة، في قسم « ثبّت Amvora ». يضم محفظة العملات الرقمية والأسواق وسبوت والتبديل والإيداع والسحب. أما الفواتير والمحافظ المتنقلة فتبقى في تطبيق الويب، الذي يُثبَّت أيضاً على آيفون والكمبيوتر.',
+    'q5':'هل يوجد تطبيق أندرويد؟','a5':'نعم: نزّله من هذه الصفحة، في قسم « ثبّت Amvora ». يضم محفظة العملات الرقمية والأسواق وسبوت والتبديل والإيداع والسحب. أما الفواتير والمحافظ المتنقلة فتبقى في تطبيق الويب، الذي يُثبَّت أيضاً على آيفون.',
     'q6':'نسيت كلمة المرور.','a6':'في شاشة الدخول اضغط « نسيت كلمة المرور » وأدخل بريدك الإلكتروني: ستصلك رسالة برابط لاختيار كلمة مرور جديدة.',
     'q7':'ما اللغات المتاحة؟','a7':'العربية والإنجليزية والفرنسية، بما فيها رسائل البريد؛ وتُعرض العربية من اليمين إلى اليسار.',
     'q8':'هل أستطيع الاستكشاف دون حساب؟','a8':'نعم: يعرض هذا الموقع الخدمات والأدلّة والأسعار المباشرة دون تسجيل. لا تحتاج إلى حساب إلا لاستخدام محفظتك.',
@@ -203,15 +199,15 @@
   /* installation : l'appareil du visiteur est choisi d'office */
   const ua = navigator.userAgent || '';
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const dev0 = /Android/i.test(ua) ? 'android' : isIOS ? 'ios' : 'pc';
+  const dev0 = isIOS ? 'ios' : 'android';
   const devTabs = $$('[data-dev]');
   const selectDev = tablist(devTabs, b => { devTabs.forEach(x => { const p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = x !== b; }); });
   const first = devTabs.find(b => b.getAttribute('data-dev') === dev0); if (first) selectDev(first, false);
   let bip = null, installed = false;
   const syncInstall = () => {
     const ready = !!bip && !installed;
-    const c = $('#in-c-ready'), s = $('#in-c-steps'), w = $('#in-a-web'), done = $('#in-done');
-    if (c) c.hidden = !ready; if (s) s.hidden = ready; if (w) w.hidden = !ready; if (done) done.hidden = !installed;
+    const w = $('#in-a-web'), done = $('#in-done');
+    if (w) w.hidden = !ready; if (done) done.hidden = !installed;
   };
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; syncInstall(); });
   window.addEventListener('appinstalled', () => { bip = null; installed = true; syncInstall(); });

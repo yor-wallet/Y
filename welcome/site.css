@@ -257,7 +257,7 @@ html[lang="ar"] .tabs button{font-family:var(--f-ar)}
 .in-in{display:grid;gap:24px}
 .in-main{padding:28px 18px;border-radius:var(--r-lg);background:var(--s1);border:1px solid var(--line);min-width:0}
 .in-main .sec-head{margin-bottom:24px}
-.in-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:520px;padding:4px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.in-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:520px;padding:4px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
 .in-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 8px;border:1px solid transparent;border-radius:14px;background:none;color:var(--t2);font:600 15px/1 var(--f-b);cursor:pointer}
 html[lang="ar"] .in-tabs button{font-family:var(--f-ar)}
 .in-tabs button[aria-selected="true"]{background:var(--s1);color:var(--t1);border-color:var(--line2)}

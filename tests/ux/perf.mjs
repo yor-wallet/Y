@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { serve, launch, openApp } from './harness.mjs';
+import { context } from './device.mjs';
 const BASE = process.argv[2], N = Number(process.argv[3] || 5);
 const med = a => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
 const MODES = [
@@ -26,7 +27,7 @@ for (const m of MODES){
       t.push(r); await ctx.close();
     }
     // octets : une passe dédiée (réponses réellement servies, compressées en brotli comme le fait l'hébergeur)
-    { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const page = await ctx.newPage();
+    { const ctx = await context(browser, { viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const page = await ctx.newPage();
       const seen = []; page.on('response', async res => { if (res.url().startsWith(url)) { try { const b = await res.body(); seen.push([res.url(), b.length, zlib.brotliCompressSync(b).length]); } catch (e) {} } });
       await page.route('**/*', route => { const u = route.request().url(); if (u.startsWith(url)) return route.continue(); if (/jsdelivr.*supabase/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.supabase={createClient:()=>({auth:{onAuthStateChange(){return{data:{subscription:{}}}}},from(){},rpc(){return Promise.resolve({})}})};' }); return route.abort(); });
       await page.goto(url + '#/login', { waitUntil: 'load' }); await page.waitForTimeout(1500);

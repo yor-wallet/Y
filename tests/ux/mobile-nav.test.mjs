@@ -8,7 +8,7 @@ for (const width of [360, 390]) {
   const p = await (await b.newContext({ viewport: { width, height: 800 }, isMobile: true, hasTouch: true })).newPage();
   for (const lang of ['fr', 'ar', 'en']) await ok(`site ${lang} ${width} : onglets d’installation dans leur cadre`, async () => {
     await p.goto(url + 'welcome/index.html?lang=' + lang); await w(700);
-    const out = await p.evaluate(() => { const t = document.querySelector('#in-tab-pc').parentElement, r = t.getBoundingClientRect(); return [...t.children].filter(c => { const q = c.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1 || c.scrollWidth > c.clientWidth + 1; }).map(c => c.textContent.trim()); });
+    const out = await p.evaluate(() => { const t = document.querySelector('#in-tab-ios').parentElement, r = t.getBoundingClientRect(); return [...t.children].filter(c => { const q = c.getBoundingClientRect(); return q.right > r.right + 1 || q.left < r.left - 1 || c.scrollWidth > c.clientWidth + 1; }).map(c => c.textContent.trim()); });
     assert.deepEqual(out, []);
   });
   await ok(`site fr ${width} : vouvoiement`, async () => {

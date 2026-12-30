@@ -191,7 +191,7 @@ function modal(o){
   const api_ = { el: w, close, set lock(v){ o.lock = v; }, get lock(){ return o.lock; }, body: $('.ov-c', w), title: t => put($('h2', w), t) };
   w.addEventListener('click', e => { if (e.target.closest('[data-x]') && !o.lock) close(); });
   D.body.appendChild(w); OV.push(api_); ROOT.classList.add('locked');
-  requestAnimationFrame(() => { w.classList.add('in'); const f = $('[autofocus]', api_.body) || $('input:not([type=hidden]):not([tabindex="-1"]),button:not([data-x])', api_.body) || $('.ov-p button', w); if (f && !o.quiet) f.focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { w.classList.add('in'); const f = $('[autofocus]', api_.body) || $('input:not([type=hidden]):not([tabindex="-1"]),button:not([data-x])', api_.body) || $('.ov-p button', w); if (f && !o.quiet && !api_.body.contains(D.activeElement)) f.focus({ preventScroll: true }); });
   if (o.on) o.on(api_.body, close, api_); return api_;
 }
 D.addEventListener('keydown', e => {
@@ -293,7 +293,8 @@ function search(){
   };
   show(''); const i = $('#q', m.el); i.addEventListener('input', () => show(i.value)); i.addEventListener('keydown', e => { if (e.key === 'Enter'){ const a = $('.res a', m.el); if (a) a.click(); } });
 }
-const siteQR = el => { if (el && !el.firstChild && typeof OMXQR !== 'undefined') el.innerHTML = OMXQR.svg(location.origin + u('download')); };
+/* un code à scanner : la page de téléchargement, ou l'adresse écrite dans data-qr */
+const siteQR = el => { if (el && !el.firstChild && typeof OMXQR !== 'undefined') el.innerHTML = OMXQR.svg(location.origin + (el.dataset.qr || u('download'))); };
 
 /* ---------- l'habillage et les gestes communs ---------- */
 function shell(){

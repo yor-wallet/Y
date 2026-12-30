@@ -66,7 +66,7 @@ Le propriétaire a donné des consignes strictes et les a répétées plusieurs 
 | Design | `css/omw.css` (couche finale), `js/ui/omw.js` (interactions), `js/features/onboarding.js` (présentation), Android `core-design` (Theme, Components) et `app/OnboardingScreen.kt` |
 | Tests | `tests/ux/*.test.mjs` (Playwright + faux Supabase), `tests/keys` (vecteurs de dérivation d'adresses), Android `testDebugUnitTest` |
 
-Secrets : la clé Brevo est dans le Vault Supabase (`brevo_api_key`), la clé maître des portefeuilles dans `wallet_master_key`. Ne jamais les afficher, les écrire dans un fichier, un commit ou un message.
+Secrets : la clé de la boîte d'Amvora est dans le Vault Supabase (`smtp_pass`), l'ancienne clé Brevo « DOoM » aussi (`brevo_api_key`, éteinte par `mail_off` depuis 20.1.1.99), la clé maître des portefeuilles dans `wallet_master_key`. Ne jamais les afficher, les écrire dans un fichier, un commit ou un message.
 
 ## 3. Commandes
 

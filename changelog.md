@@ -1,10 +1,29 @@
-# 20.1.1.100 — SMS du destinataire : « Nous tenons à vous informer », les deux numéros, le délai de la banque (30/12/2026)
+# 20.1.1.102 — SMS du destinataire : « Nous tenons à vous informer », les deux numéros, le délai de la banque (30/12/2026)
 
 - Demande du propriétaire : l'alerte reçue par le destinataire d'un transfert commence par « Nous tenons à vous informer », en arabe, porte le numéro de l'envoyeur et celui du destinataire, et explique que la banque peut prendre du temps. Texte (68 caractères) : « نود إعلامكم بتحويل 100 ر.ع من 7xxxxxxx إلى 9xxxxxxx، وقد يتأخر البنك ». Toujours 70 caractères au plus : au-delà, un SMS arabe n'arrive pas sur les numéros en 7.
 - **Aucun SMS sans la référence de la banque** : l'application ne déplace pas l'argent ; annoncer un délai de la banque n'est vrai que si le paiement est parti. Nouveau champ « Référence de la banque » sur la page du montant (numéros omanais seulement), 6 à 32 lettres ou chiffres ; vide, le transfert est enregistré et personne ne reçoit de SMS (`meta.sms.status = NOT_SENT`, `no_bank_reference`). La référence s'affiche sur l'écran final ; elle n'est jamais gardée pour un autre destinataire.
 - Fonction Edge `credit-topup` : `bankReference`, `buildTransferNoticeText` (`lib.ts`) ; la copie de l'administrateur, les factures et le crédit ne changent pas.
 - Page du montant resserrée (barre à glisser au-dessus des onglets et du clavier) ; sur un petit téléphone, l'en-tête ne passe plus sur la carte et le « 0.000 » a retrouvé sa taille.
 - Essais : `transfer-sms.test.mjs` (la vraie fonction avec une fausse base et un faux Infobip), `topup-lib`, `admin-transfer`, `fullscreen`.
+
+# 20.1.1.101 — un compte s'ouvre sur un smartphone, nulle part ailleurs (30/12/2026)
+
+- Demande du propriétaire : « interdiction aux autres machines de se connecter si ce n'est pas un smartphone… c'est pour Amvora ».
+- **Une seule règle** (`js/core/phone.js`), lue par l'application, le site `/exchange/` et Tartaros : téléphone oui (même quand il demande « la version pour ordinateur »), ordinateur, tablette, iPad et télévision non. Elle vaut pour tout le monde, propriétaire et administrateurs compris.
+- **Sur une autre machine**, les pages publiques restent lisibles (cours, Spot, aide, Tartaros). Une page de compte montre un code à scanner qui ouvre la même page sur le téléphone. Une session restée ouverte y est fermée, au serveur aussi ; le téléphone reste connecté. Un lien de confirmation confirme l'adresse sans ouvrir le compte.
+- **Le serveur refuse à son tour** toute demande faite au nom d'un compte qui ne vient pas d'un téléphone (`_phone_only`, `pgrst.db_pre_request`) : migrations `20261231_phone_only.sql` (la règle) et `20261231_phone_only_on.sql` (l'interrupteur), chacune avec son retour arrière.
+- Textes corrigés en fr / en / ar (accueil, aide, actualités, téléchargement, à propos, présentation) : plus aucune promesse d'un compte sur un ordinateur. L'accueil et le téléchargement montrent quatre écrans de l'application sur un téléphone.
+- Corrigé en passant : une fenêtre du site qui s'ouvrait pouvait déplacer le curseur déjà placé dans un champ.
+- Limite honnête : une personne habile peut faire passer sa machine pour un téléphone. Essai : `phone-only.test.mjs`.
+
+# 20.1.1.100 — tous les e-mails partent d'Amvora (30/12/2026)
+
+- Demande du propriétaire : « Désactive Doom. Et puis, renvoie tous les emails vers Amvora maintenant ». Brevo a coupé les envois du compte « DOoM » le 13/12/2026 mais répondait encore « accepté » : l'application notait « envoyé » pour des e-mails perdus (73), et les inscriptions ne recevaient plus leur confirmation.
+- **DOoM est éteint** (`app_settings.mail_off`) ; sa clé reste dans le coffre, rien n'est supprimé. Un compte dont l'envoi est coupé ne compte plus jamais comme « envoyé ».
+- **La boîte d'Amvora** (`yordigitalefinance@gmail.com`, Gmail, port 465) envoie tout. Sa clé se pose dans « Mes règles », carte « E-mails d'Amvora », par le propriétaire seul : le serveur l'essaie pour de vrai avant de la garder, l'écran ne la garde jamais.
+- **Tant qu'elle n'est pas posée, les e-mails attendent** au lieu de se perdre. Dès qu'elle l'est, ils partent, et les inscriptions jamais confirmées reçoivent un nouveau lien.
+- **E-mails de compte** (inscription, mot de passe, changement d'adresse) : même expéditeur, même présentation, dans la langue de la personne (`hook_send_email`). Plus aucune mention « DYT » ni d'adresse personnelle.
+- Serveur : migration `20261231_amvora_mail.sql` (retour arrière fourni), fonction `send-email` version 75. Essais : `mail-route.test.mjs`, `owner-mail.test.mjs`.
 
 # 20.1.1.99 — l'adresse principale ouvre le site web (30/12/2026)
 

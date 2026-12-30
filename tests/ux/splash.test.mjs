@@ -2,11 +2,12 @@
    mouvement réduit : tout est immobile. */
 import assert from 'node:assert/strict';
 import { serve, launch } from './harness.mjs';
+import { context } from './device.mjs';
 const { srv, url } = await serve(); const browser = await launch();
 let failed = 0;
 const ok = (name, fn) => fn().then(() => console.log('  ok  ', name), e => { failed++; console.log('  FAIL', name, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
 for (const reduced of [false, true]){
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: reduced ? 'reduce' : 'no-preference' }); const page = await ctx.newPage();
+  const ctx = await context(browser, { viewport: { width: 390, height: 844 }, reducedMotion: reduced ? 'reduce' : 'no-preference' }); const page = await ctx.newPage();
   await page.addInitScript(() => { window.__FP_SPLASH_MIN = 60000; localStorage.setItem('yor_onboarded', '1'); });
   await page.goto(url + '/index.html'); await page.waitForTimeout(2900);
   console.log('\n[' + (reduced ? 'mouvement réduit' : 'animé') + ']');

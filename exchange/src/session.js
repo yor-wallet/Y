@@ -20,7 +20,7 @@ const S = { user: null, sb: null, step: '', done: null }; S.wait = new Promise(r
 let LIBP = null;
 const client = () => LIBP || (LIBP = new Promise((ok, no) => {
   const s = D.createElement('script'); s.src = LIB; s.onerror = () => { LIBP = null; s.remove(); no(new Error('Failed to fetch')); };
-  s.onload = () => { try { S.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: box, storageKey: SKEY } }); S.sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && S.user) setTimeout(() => leave(L('Your session has ended. Log in again.', 'Votre session est terminée. Reconnectez-vous.', 'انتهت جلستك. سجّل الدخول مجدداً.')), 0); }); ok(S.sb); } catch(e){ no(e); } };
+  s.onload = () => { try { S.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: box, storageKey: SKEY }, global: { headers: AmvPhone.headers } }); S.sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && S.user) setTimeout(() => leave(L('Your session has ended. Log in again.', 'Votre session est terminée. Reconnectez-vous.', 'انتهت جلستك. سجّل الدخول مجدداً.')), 0); }); ok(S.sb); } catch(e){ no(e); } };
   D.head.appendChild(s);
 }));
 
@@ -108,8 +108,17 @@ async function enter(){
   try { A.state = String((await rpc('my_account_status')) || 'ACTIVE').toUpperCase(); } catch(e){ A.state = 'ACTIVE'; } if (A.state === 'SUSPENDED'){ await S.sb.auth.signOut({ scope: 'local' }); return 'blocked'; }
   A.uid = s.user.id; A.email = s.user.email; await A.load(); S.user = s.user; ROOT.dataset.me = '1'; IDLE_AT = Date.now(); return 'ok';
 }
+/* 20.1.1.101 — un compte s'ouvre sur un smartphone seulement : sur une autre machine, toute session gardée ici (le site, l'application, Tartaros, un lien reçu) est
+   rendue au serveur et effacée ; les autres appareils de la personne restent connectés. L'application installée ici perd aussi son service (cache, notifications). */
+function shut(){
+  const T = new Set(LINK && LINK.at ? [LINK.at] : []);
+  for (const n of ['sessionStorage', 'localStorage']) try { const s = window[n]; Object.keys(s).filter(k => k === SKEY || k === KEEP || k === 'amvora-explorer' || /^sb-.*-auth-token/.test(k)).forEach(k => { try { const a = JSON.parse(s.getItem(k)).access_token; if (a) T.add(a); } catch(e){} s.removeItem(k); }); } catch(e){}
+  T.forEach(a => fetch(SB_URL + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + a }, keepalive: true }).catch(() => {}));
+  if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(l => l.forEach(r => r.unregister()), () => {});
+}
 async function session(){
   try {
+    if (!AmvPhone.ok) return shut();
     if (!(LINK && LINK.at) && !box.getItem(SKEY)) return; await client();   /* un lien expiré n'ouvre rien : la page le dit, sans charger la bibliothèque */
     if (LINK && LINK.at){ const r = await S.sb.auth.setSession({ access_token: LINK.at, refresh_token: LINK.rt || '' }); if (r.error) LINK.err = 'otp_expired'; }
     S.step = await enter();
@@ -199,3 +208,15 @@ PAGES.reset = { t: () => L('Reset my password', 'Mot de passe oublié', 'إعا�
     if (LINK && LINK.type === 'recovery' && !LINK.err) S.wait.then(() => { if (on) show(S.user || S.step === 'code' ? 'new' : 'mail', S.user || S.step === 'code' ? '' : L('This link has expired. Ask for a new one.', 'Ce lien a expiré. Demandez-en un nouveau.', 'انتهت صلاحية هذا الرابط. اطلب رابطاً جديداً.')); }); else show('mail', LINK && LINK.err ? L('This link has expired. Ask for a new one.', 'Ce lien a expiré. Demandez-en un nouveau.', 'انتهت صلاحية هذا الرابط. اطلب رابطاً جديداً.') : '');
     return () => { on = false; el.onsubmit = null; };
   } };
+
+/* ---------- une autre machine qu'un téléphone : ces trois pages montrent le code qui les ouvre sur le téléphone ---------- */
+if (!AmvPhone.ok) [
+  ['login', () => L('Log in from your phone', 'Connectez-vous depuis votre téléphone', 'سجّل الدخول من هاتفك')],
+  ['register', () => L('Open your account from your phone', 'Ouvrez votre compte depuis votre téléphone', 'افتح حسابك من هاتفك')],
+  ['reset', () => L('Change your password from your phone', 'Changez votre mot de passe depuis votre téléphone', 'غيّر كلمة المرور من هاتفك')]
+].forEach(([k, h]) => { PAGES[k] = { t: PAGES[k].t, html: p => {
+  /* le téléphone ouvre l'écran demandé : celui de l'application (?app=#/…), sinon la même page du site */
+  const n = p.q.get('next'), a = p.q.get('app') || '', to = k === 'login' && /^#\/[\w\-/.%]+$/.test(a) ? '/' + a : u(k) + (k === 'login' && n && nextOf(p.q) === n ? '?next=' + encodeURIComponent(n) : '');
+  const say = LINK && !LINK.seen ? (LINK.seen = 1, LINK.err ? L('This link has expired or was already used. Ask for a new one.', 'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.', 'انتهت صلاحية هذا الرابط أو استُخدم. اطلب رابطاً جديداً.') : LINK.type === 'signup' ? L('Your e-mail address is confirmed.', 'Votre adresse e-mail est confirmée.', 'تم تأكيد بريدك الإلكتروني.') : '') : '';
+  return '<div class="auth pho"><div id="au">' + card2(h(), (say ? '<p class="' + (LINK.err ? 'err' : 'oks') + '" role="status">' + (LINK.err ? '' : ic('check', 18)) + esc(say) + '</p>' : '') + '<div class="qr" data-qr="' + esc(to) + '"></div><p class="lead">' + esc(L('Scan this code with your phone’s camera.', 'Scannez ce code avec l’appareil photo de votre téléphone.', 'امسح هذا الرمز بكاميرا هاتفك.')) + '</p><p class="hint">' + esc(L('Amvora accounts open on smartphones only.', 'Les comptes Amvora s’ouvrent uniquement sur smartphone.', 'تُفتح حسابات Amvora على الهواتف الذكية فقط.')) + '</p>') +
+    '</div><div class="alk"><a href="' + u('markets') + '">' + esc(L('See the markets', 'Voir les marchés', 'عرض الأسواق')) + '</a><a href="' + u('download') + '">' + esc(L('Download the app', 'Télécharger l’application', 'تنزيل التطبيق')) + '</a></div>' + afoot() + '</div>'; } }; });
