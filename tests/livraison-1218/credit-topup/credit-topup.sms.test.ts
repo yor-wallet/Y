@@ -46,13 +46,15 @@ console.log("credit-topup : 6 scénarios vérifiés");
 // ---------- 20.1.1.43 : transferts par numéro, accusés de livraison ----------
 const row = (k: string) => state.smsLog.get(k);
 const mkT = (id: string, over: any = {}, meta: any = {}) => state.tx.set(id, { id, kind: "FIAT_EXTERNAL", status: "CONFIRMED", amount: 12.5, sender_id: "admin", reference: "OMT0383" + id.slice(0, 4), confirmed_at: "2026-12-18T10:00:00Z", meta: { flow: "ADMIN_DIRECT", channel: "NUMBER", phone: "96890952664", tid: "FT26364AB7781", ...meta }, ...over });
-// 7. transfert par numéro : destinataire (avec « من الرقم ») ET copie à l'expéditeur (sans), un accusé de livraison demandé pour chacun
+// 7. transfert par numéro (20.1.1.107) : au destinataire le message puis l'explication du délai, à l'expéditeur sa copie ; un accusé de livraison demandé pour chacun
 const T1 = "66666666-6666-4666-8666-666666666666"; mkT(T1);
 let n0 = sent.length; r = await callK(T1, "transfer");
-assert.equal(r.s, 200); assert.equal(r.b.status, "accepted"); assert.equal(r.b.admin, "accepted"); assert.equal(sent.length, n0 + 2);
+assert.equal(r.s, 200); assert.equal(r.b.status, "accepted"); assert.equal(r.b.admin, "accepted"); assert.equal(sent.length, n0 + 3);
 const rec = sent.slice(n0).find(x => x.to === "96890952664"), adm = sent.slice(n0).find(x => x.to === "96872639411");
-assert.equal(rec.text, "نود إعلامكم: 12.5 ر.ع من 72639411 إلى 90952664، قد يتأخر البنك");
-assert.equal(adm.text, "تم تحويل 12.5 ر.ع إلى 90952664. المرجع OMT03836666");
+assert.match(rec.text, /^تم تحويل 12\.500 ر\.ع إلى 96890952664\. المرجع \S+$/);
+assert.equal(adm.text, "تم تحويل 12.500 ر.ع إلى 96890952664. المرجع OMT03836666");
+assert.deepEqual(sent.slice(n0).filter(x => x.to === "96890952664").map(x => x.text), [rec.text, "قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم"]);
+assert.equal(row("transfer-delay:" + T1).template, "transfer_delay");
 assert.ok(sent.slice(n0).every(x => x.from === "AMVORA" && x.auth === "App ib" && x.url === "https://abc123.api.infobip.com/sms/2/text/advanced"));
 for (const x of [rec, adm]) { assert.equal(x.msg.notifyUrl, "https://x/functions/v1/sms-dlr?t=" + hex("sms-dlr")); assert.equal(x.msg.notifyContentType, "application/json"); assert.equal(x.msg.intermediateReport, true); }
 assert.equal(row("transfer:" + T1).template, "transfer_sent"); assert.equal(row("transfer-admin:" + T1).template, "transfer_sent_admin");
@@ -63,10 +65,10 @@ assert.equal(row("transfer:" + T1).status, "accepted");
 assert.equal(row("transfer-admin:" + T1).to_masked, "9687****411");
 assert.equal(state.rpc.filter((x: any) => x[0] === "_transfer_sms_done").at(-1)[1].p_patch.admin, "accepted");
 // 7b. rappel : rien n'est renvoyé, aucun doublon
-r = await callK(T1, "transfer"); assert.equal(r.b.duplicate, true); assert.equal(sent.length, n0 + 2);
-// 8. l'administrateur se transfère à lui-même : un seul SMS
+r = await callK(T1, "transfer"); assert.equal(r.b.duplicate, true); assert.equal(sent.length, n0 + 3);
+// 8. l'administrateur se transfère à lui-même : le message et l'explication, pas de copie
 const T2 = "77777777-7777-4777-8777-777777777777"; mkT(T2, {}, { phone: "96872639411" });
-n0 = sent.length; r = await callK(T2, "transfer"); assert.equal(r.b.status, "accepted"); assert.equal(r.b.admin, undefined); assert.equal(sent.length, n0 + 1);
+n0 = sent.length; r = await callK(T2, "transfer"); assert.equal(r.b.status, "accepted"); assert.equal(r.b.admin, undefined); assert.equal(sent.length, n0 + 2);
 // 9. un accusé « livré » arrivé AVANT la réponse de l'envoi n'est jamais écrasé par « accepté »
 const T3 = "88888888-8888-4888-8888-888888888888"; mkT(T3);
 onFetch = (m: any) => { for (const x of state.smsLog.values()) if (x.provider_message_id === m.destinations[0].messageId) { x.status = "delivered"; x.provider_response = { dlr: { group: "DELIVERED" } }; } };
@@ -75,11 +77,11 @@ for (const k of ["transfer:" + T3, "transfer-admin:" + T3]) { assert.equal(row(k
 // 10. Infobip refuse le destinataire : « failed » pour lui, la copie de l'expéditeur part quand même
 const T4 = "99999999-9999-4999-8999-999999999999"; mkT(T4, {}, { phone: "96898006500" }); failFor = "96898006500";
 r = await callK(T4, "transfer"); failFor = ""; assert.equal(r.b.status, "failed"); assert.equal(r.b.admin, "accepted");
-assert.equal(row("transfer:" + T4).status, "failed"); assert.equal(row("transfer-admin:" + T4).status, "accepted");
+assert.equal(row("transfer:" + T4).status, "failed"); assert.equal(row("transfer-delay:" + T4), undefined); assert.equal(row("transfer-admin:" + T4).status, "accepted");
 // 11. l'adresse des accusés est introuvable : les SMS partent quand même, sans notifyUrl
 const T5 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"; mkT(T5);
 state.failSecretAfter = state.secretCalls + 1; n0 = sent.length; r = await callK(T5, "transfer"); state.failSecretAfter = Infinity;
-assert.equal(r.b.status, "accepted"); assert.equal(sent.length, n0 + 2); assert.ok(sent.slice(n0).every(x => x.msg.notifyUrl === undefined && x.msg.intermediateReport === undefined));
+assert.equal(r.b.status, "accepted"); assert.equal(sent.length, n0 + 3); assert.ok(sent.slice(n0).every(x => x.msg.notifyUrl === undefined && x.msg.intermediateReport === undefined));
 // 12. facture : numéro + copie à l'expéditeur (inchangé) ; facture par référence de compte : l'administrateur seulement
 const F1 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"; mkT(F1, {}, { flow: "ADMIN_BILL", operator: "OMANTEL", billReference: "B1" });
 n0 = sent.length; r = await callK(F1, "transfer"); assert.equal(r.b.status, "accepted"); assert.equal(sent.length, n0 + 2);
@@ -91,8 +93,8 @@ n0 = sent.length; r = await callK(F2, "transfer"); assert.equal(sent.length, n0 
 const N1 = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"; mkT(N1, { status: "PENDING" }); n0 = sent.length;
 r = await callK(N1, "transfer"); assert.equal(r.b.skip, "not_sms_transfer"); assert.equal(sent.length, n0);
 r = await callK("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", "transfer"); assert.equal(r.b.skip, "not_a_transfer"); assert.equal(sent.length, n0);
-// 14. sans la référence de la banque : aucun SMS, à personne (20.1.1.102)
+// 14. sans référence de la banque : les messages partent quand même, avec la référence de l'application (20.1.1.107)
 const N2 = "ffffffff-ffff-4fff-8fff-ffffffffffff"; mkT(N2, {}, { tid: undefined }); n0 = sent.length;
-r = await callK(N2, "transfer"); assert.equal(r.b.skip, "no_bank_reference"); assert.equal(sent.length, n0);
+r = await callK(N2, "transfer"); assert.equal(r.b.status, "accepted"); assert.equal(sent.length, n0 + 3); assert.ok(sent[n0].text.endsWith("المرجع OMT0383ffff"));
 console.log("credit-topup 20.1.1.43 : 8 scénarios supplémentaires vérifiés");
 
