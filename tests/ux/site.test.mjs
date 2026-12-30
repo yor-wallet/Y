@@ -51,8 +51,8 @@ for (const [loc, lang] of [['fr-FR', 'fr'], ['en-US', 'en'], ['ar-OM', 'ar']]) {
     assert.match(await page.locator('#mk-status').innerText(), live);
     assert.match(await page.locator('#hx-live-p').innerText(), /\$61,012\.14/);
   });
-  await ok(lang + ' : installation — onglets Android / iPhone / Ordinateur, lien APK réel, QR dans la langue, version et taille', async () => {
-    assert.equal(await page.locator('.in-tabs [role=tab], .in-tabs button').count(), 3);
+  await ok(lang + ' : installation — onglets Android / iPhone (un compte ne s’ouvre que sur un téléphone), lien APK réel, QR dans la langue, version et taille', async () => {
+    assert.equal(await page.locator('.in-tabs [role=tab], .in-tabs button').count(), 2);
     assert.equal(await page.locator('#apk-dl').getAttribute('href'), '/downloads/amvora.apk');
     assert.match(await page.locator('#apk-meta').innerText(), apk);
     assert.match(await page.locator('.in-qr img').getAttribute('src'), new RegExp('qr-' + lang + '\\.svg$'));

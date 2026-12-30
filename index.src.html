@@ -108,12 +108,25 @@
 })();
 </script>
 <script>(function(){try{if(localStorage.getItem("dyt_remember")==="0"&&!sessionStorage.getItem("dyt_alive")){Object.keys(localStorage).filter(function(k){return /^sb-.*-auth-token/.test(k)}).forEach(function(k){localStorage.removeItem(k)})}sessionStorage.setItem("dyt_alive","1")}catch(e){}})()</script>
+<script data-inline src="js/core/phone.js"></script>
+<script>
+/* 20.1.1.101 (propriétaire, 30/12/2026 : « interdiction aux autres machines de se connecter si ce n'est pas un smartphone ») — ailleurs que sur un téléphone, aucun
+   écran de l'application : l'adresse nue ouvre le site ; tout le reste, sa page de connexion, dont le code à scanner ouvre sur le téléphone l'écran demandé.
+   Un lien reçu par e-mail y arrive avec ses jetons : le site les rend au serveur sans ouvrir de session. */
+(function(){
+  if(AmvPhone.ok)return;
+  var h=location.hash||'',q=location.search||'',link=/[#&](access_token|error|error_code)=/.test(h),icon=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches;
+  document.documentElement.style.visibility='hidden';
+  location.replace(link?(/[#&]type=recovery(&|$)/.test(h)?'/exchange/reset/':'/exchange/login/')+h:h==='#/signup'?'/exchange/register/':h.length>2?'/exchange/login/?app='+encodeURIComponent(h):icon||/[?&](code|token_hash)=/.test(q)?'/exchange/login/':'/exchange/'+q);
+})();
+</script>
 <script>
 /* 20.1.1.99 (propriétaire, 30/12/2026 : « la page affichée hier, en version web ») — dans un navigateur, l'adresse nue ouvre le site complet (/exchange/).
    L'application garde : son icône installée, tout lien vers un écran précis (/#/…), les liens des e-mails de connexion, un rechargement de sa page,
    l'ouverture sans réseau. La page reste cachée pendant le passage (aucun éclair de l'application). 19.1.1 — sinon, une personne jamais venue va à la vitrine avant que l'application (~450 Ko) ne soit chargée ; boot.js garde
    la même règle en secours. */
 (function(){try{
+  if(!AmvPhone.ok)return;
   var ls=localStorage,n=navigator,h=location.hash||'',q=location.search||'',m=function(d){return matchMedia('(display-mode: '+d+')').matches};
   var tab=window.AMV_TAB=!(n.standalone===true||m('standalone')||m('minimal-ui'));
   if(h&&h!=='#'&&h!=='#/')return;

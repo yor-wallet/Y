@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve, launch, openSite, rule } from './exchange-bench.mjs';
+import { MACHINE } from './device.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), OUT = path.join(ROOT, 'exchange'), ONLY = process.env.ONLY || '';
 const { srv, url } = await serve(), browser = await launch();
 
@@ -46,7 +47,7 @@ const look = page => page.evaluate(() => {
 const SEEN = new Set();
 for (const [lang, w] of [['en', 1440], ['fr', 1440], ['ar', 1440], ['en', 390], ['fr', 390], ['ar', 390], ['fr', 1024], ['ar', 768], ['fr', 320]]) test('pages : les ' + LIST.length + ', ' + lang + ', ' + w + ' px', async () => {
   for (const member of [false, true]) {
-    const s = await open(member ? 'my/dashboard/' : '', { lang, w, h: w < 600 ? 844 : 900, touch: w < 600, signedIn: member, theme: member ? 'light' : 'dark', wait: 0 }), { page } = s;
+    const s = await open(member ? 'my/dashboard/' : '', { lang, w, h: w < 600 ? 844 : 900, touch: w < 600, signedIn: member, theme: member ? 'light' : 'dark', wait: 0, machine: !member && w >= 768 ? MACHINE.pc : undefined }), { page } = s;      /* une page large d'un visiteur = un ordinateur : les pages de compte y montrent le code à scanner */
     for (const p of member ? MINE.concat(['', 'convert/', 'buy/', 'trade/BTC_USDT/']) : OPEN.concat(DOOR)) {
       await go(page, p); await until(page, () => !document.querySelector('#view .sk')).catch(() => {}); const r = await look(page), where = p + ' (' + lang + ', ' + w + ')';
       assert.equal(r.h1, 1, 'un seul titre : ' + where); assert.ok(r.wide <= 0, 'dépasse de ' + r.wide + ' px : ' + where); assert.equal(r.dead, 0, 'lien vide : ' + where);
@@ -271,6 +272,12 @@ test('identité : trois photos, dossier privé de la personne, « En cours d’e
   const t = await open('my/identification/', { signedIn: true }); await says(t.page, '#kv', 'Your identity is verified'); await end(t);
 });
 
+test('une fenêtre qui s’ouvre ne déplace pas le curseur déjà placé dans un de ses champs', async () => {
+  const s = await open('my/security/', { signedIn: true }), p = s.page; await p.waitForSelector('[data-sc=pass]');
+  const kept = await p.evaluate(() => new Promise(done => { document.querySelector('[data-sc=pass]').click(); const f = [...document.querySelectorAll('.ov-p input:not(.sr)')]; f[1].focus(); requestAnimationFrame(() => requestAnimationFrame(() => done([f.length, f.indexOf(document.activeElement)]))); }));
+  assert.deepEqual(kept, [2, 1]); await p.keyboard.press('Escape'); await until(p, () => !document.querySelector('.ov-p'));
+  await p.click('[data-sc=pass]'); await until(p, () => document.activeElement === document.querySelector('.ov-p input:not(.sr)')); await end(s);      /* sinon le premier champ est prêt */
+});
 test('sécurité : code personnel changé, mot de passe vérifié avant d’être changé, autres appareils déconnectés', async () => {
   const s = await open('my/security/', { signedIn: true }), { page } = s, dlg = '[role=dialog]'; await page.waitForSelector('[data-sc=pin2]'); await page.click('[data-sc=pin2]'); await six(page, 'six', '246810'); await says(page, dlg, 'New personal code'); await six(page, 'six', '111111'); await says(page, dlg + ' .err', 'This code is too easy to guess.'); await six(page, 'six', '739154'); await says(page, dlg, 'Enter it again'); await six(page, 'six', '739154'); await says(page, '#toasts', 'Personal code changed'); assert.deepEqual(await calls(page, 'change_pin'), [{ p_old: '246810', p_new: '739154' }]);
   await page.click('[data-sc=pass]'); await until(page, () => document.activeElement.id === 'p0'); await page.fill('#p0', 'wrong'); await page.fill('#p1', 'nouveau-2026'); await page.keyboard.press('Enter'); await says(page, dlg + ' .err', 'The current password is wrong.'); assert.ok(!await page.evaluate(() => window.__auth.some(x => x.fn === 'updateUser'))); await page.fill('#p0', 'ancien-2025'); await page.keyboard.press('Enter'); await says(page, '#toasts', 'Password saved'); await page.click('[data-sc=others]'); await page.click('[data-yes]'); await says(page, '#toasts', 'The other devices are logged out'); assert.deepEqual(await page.evaluate(() => window.__auth.filter(x => x.fn === 'signOut').map(x => x.a)), [{ scope: 'others' }]); await end(s);

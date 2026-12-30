@@ -13,7 +13,7 @@ Lire d'abord `.claude/skills/om-wallet/SKILL.md` (règles non négociables du pr
 ```bash
 node tools/build.mjs                    # index.src.html -> index.html + js/app.js + css/app.css (minifiés). À relancer après toute modif JS/CSS/HTML
 node tests/ux/<nom>.test.mjs            # une suite (Chromium + Playwright, serveur statique local, faux Supabase) ; à lancer depuis la racine du dépôt
-ls tests/ux/*.test.mjs | xargs -P 3 -I{} node {}   # toutes les suites (92), 3 en parallèle (4 : les suites de mouvement mesurent des durées)
+ls tests/ux/*.test.mjs | xargs -P 3 -I{} node {}   # toutes les suites (100), 3 en parallèle (4 : les suites de mouvement mesurent des durées)
 python3 -I -W ignore brand/make_app_icon.py   # icônes, favicons, écrans de démarrage iOS, calques Android (emblème Amvora, 20.1.1.19) ; Pillow + numpy + Chromium
 ```
 
@@ -98,6 +98,11 @@ Livraison : `index.html`, `js/app.js`, `css/app.css` **sont versionnés** et ser
   - Une réponse « accepté » de Brevo ne prouve rien : `relay.enabled` du compte est lu avant d'envoyer. Sans boîte ouverte, un e-mail reste `PENDING` sans perdre de tentative.
   - E-mails de compte : `hook_send_email` (Auth) → `send-email` `{auth}` ; le lien n'est ni gardé ni écrit dans un journal. **Éteindre ce hook dans la configuration Auth AVANT tout retour arrière**, sinon plus personne ne peut s'inscrire (même règle que `hook_signup_guard`).
   - Publier `send-email` = ses deux fichiers (`index.ts`, `topup.ts`), `verify_jwt` faux. Essais : `mail-route.test.mjs`, `owner-mail.test.mjs`, `tx-email`, `topup-email`, `bill-email`.
+- **Compte = smartphone seulement (20.1.1.101, demande du propriétaire du 30/12/2026 : « interdiction aux autres machines de se connecter si ce n'est pas un smartphone », pour Amvora)** : une seule règle, `js/core/phone.js` (`AmvPhone.ok`, `AmvPhone.headers`), écrite dans la page de l'application (`<script data-inline src=…>`, `tools/build.mjs`), en tête du paquet de `/exchange/` et chargée par Tartaros. Ne jamais la recopier ailleurs.
+  - Autre machine : pages publiques lisibles, carte avec un code à scanner à la place de tout formulaire (`#view .acard .qr`, `phoneGate` dans Tartaros), sessions gardées fermées (`shut()` dans `exchange/src/session.js`). Aucun texte ne promet un compte sur un ordinateur (`phone-only.test.mjs` tient la liste des phrases permises).
+  - Serveur : `public._phone_only()` appelée avant chaque demande (`pgrst.db_pre_request` sur le rôle `authenticator`) ; elle laisse passer la marque `amvora-phone` (en-tête `X-Client-Info`), un navigateur de téléphone, `okhttp` (application Android) et `Deno` (nos fonctions). **Éteindre l'interrupteur (`…_phone_only_on_rollback.sql`) AVANT de supprimer la fonction**, sinon le serveur refuse tout.
+  - Un nouveau client Supabase dans une page = `global: { headers: AmvPhone.headers }`. Une fonction Edge qui agit pour la personne garde son agent `Deno/…`.
+  - Essais : un essai est un téléphone par défaut ; `machine: MACHINE.pc` / `.tablet` / `.wide` (`tests/ux/device.mjs`) simule une autre machine. Ne pas ouvrir de page de compte avec un `browser.newContext()` nu : passer par `context()`.
 
 ## Consignes permanentes du propriétaire (30/11/2026)
 

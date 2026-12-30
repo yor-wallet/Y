@@ -658,5 +658,5 @@
     channel: function(){ var c = { on: function(){ return c; }, subscribe: function(){ return c; } }; return c; },
     removeChannel: function(){}
   };
-  window.supabase = { createClient: function(){ return client; } };
+  window.supabase = { createClient: function(u, k, o){ window.__opts = o; return client; } };
 })();

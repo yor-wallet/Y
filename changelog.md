@@ -1,3 +1,13 @@
+# 20.1.1.101 — un compte s'ouvre sur un smartphone, nulle part ailleurs (30/12/2026)
+
+- Demande du propriétaire : « interdiction aux autres machines de se connecter si ce n'est pas un smartphone… c'est pour Amvora ».
+- **Une seule règle** (`js/core/phone.js`), lue par l'application, le site `/exchange/` et Tartaros : téléphone oui (même quand il demande « la version pour ordinateur »), ordinateur, tablette, iPad et télévision non. Elle vaut pour tout le monde, propriétaire et administrateurs compris.
+- **Sur une autre machine**, les pages publiques restent lisibles (cours, Spot, aide, Tartaros). Une page de compte montre un code à scanner qui ouvre la même page sur le téléphone. Une session restée ouverte y est fermée, au serveur aussi ; le téléphone reste connecté. Un lien de confirmation confirme l'adresse sans ouvrir le compte.
+- **Le serveur refuse à son tour** toute demande faite au nom d'un compte qui ne vient pas d'un téléphone (`_phone_only`, `pgrst.db_pre_request`) : migrations `20261231_phone_only.sql` (la règle) et `20261231_phone_only_on.sql` (l'interrupteur), chacune avec son retour arrière.
+- Textes corrigés en fr / en / ar (accueil, aide, actualités, téléchargement, à propos, présentation) : plus aucune promesse d'un compte sur un ordinateur. L'accueil et le téléchargement montrent quatre écrans de l'application sur un téléphone.
+- Corrigé en passant : une fenêtre du site qui s'ouvrait pouvait déplacer le curseur déjà placé dans un champ.
+- Limite honnête : une personne habile peut faire passer sa machine pour un téléphone. Essai : `phone-only.test.mjs`.
+
 # 20.1.1.100 — tous les e-mails partent d'Amvora (30/12/2026)
 
 - Demande du propriétaire : « Désactive Doom. Et puis, renvoie tous les emails vers Amvora maintenant ». Brevo a coupé les envois du compte « DOoM » le 13/12/2026 mais répondait encore « accepté » : l'application notait « envoyé » pour des e-mails perdus (73), et les inscriptions ne recevaient plus leur confirmation.

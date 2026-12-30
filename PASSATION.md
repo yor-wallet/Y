@@ -48,6 +48,7 @@ Pour un autre compte ou une nouvelle session. Cette section remplace l'état dé
 ## En attente du propriétaire
 
 - Texte de présentation de la société (aucun siège ni dirigeant à publier sans nom et numéro d'enregistrement exacts).
+- Compte = smartphone seulement (20.1.1.101) : règle dans les pages et sur le serveur ; l'éteindre côté serveur = `supabase/migrations/20261231_phone_only_on_rollback.sql`.
 - E-mails (20.1.1.100) : l'ancien compte Brevo « DOoM » est éteint ; tout attend la clé de la boîte d'Amvora, à poser par le propriétaire dans « Mes règles » → « E-mails d'Amvora ».
 
 ---
