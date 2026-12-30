@@ -1,6 +1,8 @@
 /* =====================================================================
-   Amvora — reçu PDF (20.1.1.103, demande du propriétaire du 30/12/2026 : « Intègre Adobe pour les reçus PDF, bien designés, avec la forme légale d'Oman, qu'on peut partager, générés chaque fois »)
-   Le dessin vient d'Adobe Express (brand/receipt/, tools/receipt/) ; les valeurs sont écrites ICI, sur l'appareil : aucune donnée d'une personne ne part chez Adobe.
+   Amvora — reçu PDF au format téléphone (20.1.1.105, demandes du propriétaire du 30/12/2026 : « Intègre Adobe pour les reçus PDF… qu'on peut partager, générés chaque fois »,
+   puis « un reçu PDF version mobile, une autre apparence, chiffres plus petits »). Une page de la largeur d'un téléphone, dont la hauteur suit le contenu.
+   Le fond et la marque viennent d'Adobe Express (brand/receipt/, tools/receipt/) ; les valeurs et le motif (js/receipt-flow.js) sont écrits ICI, sur l'appareil : aucune donnée
+   d'une personne ne part chez Adobe. Ni adresse du site, ni « reçu, pas une facture fiscale », ni montant en lettres (demandes du propriétaire).
    Chargé à la demande (jamais dans le paquet) :  AmvReceiptPdf.build(op, { lang, link }) -> Promise<Uint8Array>
    op = les données du reçu à l'écran (rcOperation) + { account, sender, proof, proofKind } ; une valeur absente n'a pas de ligne, rien n'est inventé.
    ===================================================================== */
@@ -10,22 +12,21 @@
   var COMPANY = { name: 'Amvora', legal: '', legalAr: '', cr: '', vat: '', licence: '', address: '', addressAr: '', phone: '', email: 'yordigitalefinance@gmail.com' };
 
   var HERE = (document.currentScript && document.currentScript.src) || '/js/receipt-pdf.js', ROOT = HERE.replace(/js\/receipt-pdf\.js.*$/, '');
-  var INK = '.043 .071 .149', SOFT = '.31 .365 .478', LINE = '.867 .894 .965', BLUE = '.176 .31 .91';
+  var NIGHT = [7, 10, 19], INK = '.957 .965 .984', SOFT = '.604 .655 .784', LINE = '.13 .165 .286', DARK = '.043 .071 .149';
 
   /* ---------------- Textes : arabe, anglais, français ---------------- */
   var L = {
     title: ['إيصال معاملة', 'Transaction receipt', 'Reçu de transaction'],
     ref: ['رقم الإيصال', 'Receipt No.', 'N° du reçu'], date: ['التاريخ والوقت', 'Date and time', 'Date et heure'], conf: ['تاريخ التأكيد', 'Confirmed on', 'Confirmé le'],
-    account: ['حساب Amvora', 'Amvora account', 'Compte Amvora'], sender: ['المرسل', 'Sender', 'Expéditeur'], recipient: ['المستلم', 'Recipient', 'Destinataire'],
-    beneficiary: ['المستفيد', 'Beneficiary', 'Bénéficiaire'], bank: ['البنك', 'Bank', 'Banque'], service: ['البنك أو الخدمة', 'Bank or service', 'Banque ou service'], iban: ['الحساب', 'Account', 'Compte'],
-    number: ['الرقم', 'Number', 'Numéro'], name: ['الاسم', 'Name', 'Nom'], operator: ['المشغل', 'Operator', 'Opérateur'], shop: ['الخدمة', 'Service', 'Service'], card: ['البطاقة', 'Card', 'Carte'],
+    from: ['من', 'From', 'De'], to: ['إلى', 'To', 'À'], account: ['حساب Amvora', 'Amvora account', 'Compte Amvora'], bank: ['البنك', 'Bank', 'Banque'], service: ['البنك أو الخدمة', 'Bank or service', 'Banque ou service'],
+    operator: ['المشغل', 'Operator', 'Opérateur'],
     paid: ['المبلغ المدفوع', 'Amount paid', 'Montant payé'], got: ['المبلغ المستلم', 'Amount received', 'Montant reçu'], price: ['السعر', 'Price', 'Prix'], fee: ['الرسوم', 'Fee', 'Frais'], net: ['رسوم الشبكة', 'Network fee', 'Frais de réseau'],
-    total: ['الإجمالي', 'Total', 'Total'], network: ['الشبكة', 'Network', 'Réseau'], to: ['عنوان الوجهة', 'To address', 'Adresse de destination'], hash: ['معرف العملية', 'Transaction hash', 'Hash de transaction'],
+    total: ['الإجمالي', 'Total', 'Total'], address: ['عنوان الوجهة', 'To address', 'Adresse de destination'], hash: ['معرف العملية', 'Transaction hash', 'Hash de transaction'],
     'p.bank': ['مرجع البنك', 'Bank reference', 'Référence de la banque'], 'p.tid': ['رقم العملية (TID)', 'Transaction ID (TID)', 'N° d’opération (TID)'], 'p.provider': ['مرجع المزود', 'Provider reference', 'Référence du prestataire'], 'p.bill': ['مرجع الفاتورة', 'Bill reference', 'Référence de la facture'],
     swap: ['تحويل عملات', 'Currency swap', 'Échange'], send: ['إرسال إلى مستخدم', 'Transfer to a user', 'Envoi à un utilisateur'], credit: ['أموال مستلمة', 'Funds received', 'Fonds reçus'], withdraw_bank: ['سحب بنكي', 'Bank withdrawal', 'Retrait bancaire'],
     withdraw_crypto: ['سحب عملة رقمية', 'Crypto withdrawal', 'Retrait crypto'], topup: ['تحويل رصيد', 'Credit transfer', 'Transfert de crédit'], transfer: ['تحويل أموال', 'Money transfer', 'Transfert d’argent'], bill: ['دفع فاتورة', 'Bill payment', 'Paiement de facture'], gift: ['بطاقة هدية', 'Gift card', 'Carte cadeau'],
     late: ['قد يتأخر البنك في إيداع المبلغ. تحقق من حسابك باستخدام مرجع البنك.', 'The bank may take time to credit the amount. Check your account with the bank reference.', 'La banque peut mettre du temps à verser le montant. Vérifiez votre compte avec la référence de la banque.'],
-    scan: ['امسح الرمز لفتح هذا الإيصال من الحساب نفسه', 'Scan to open this receipt from the same account', 'Scannez pour ouvrir ce reçu depuis le même compte'],
+    open: ['افتح هذا الإيصال', 'Open this receipt', 'Ouvrir ce reçu'], same: ['من الحساب نفسه', 'From the same account', 'Depuis le même compte'],
     cr: ['السجل التجاري', 'C.R. No.', 'N° de registre (C.R.)'], vat: ['الرقم الضريبي', 'VAT No.', 'N° de TVA'], licence: ['الترخيص', 'Licence', 'Licence'],
     issued: ['صدر إلكترونيا', 'Issued electronically', 'Émis par voie électronique']
   };
@@ -37,24 +38,25 @@
   function money(n, asset, dec) { var a = String(asset || ''); return a === 'OMR' ? num(n, 3, 3) : num(n, dec == null ? dec0(a, n) : dec, 8); }
   function when(t) { var p = {}; new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Muscat' }).formatToParts(new Date(t)).forEach(function (x) { p[x.type] = x.value; }); return p.day + '/' + p.month + '/' + p.year + '  ' + p.hour + ':' + p.minute + ' (GMT+4)'; }
 
-  /* ---------------- Ce que dit le reçu ---------------- */
+  /* ---------------- Ce que dit le reçu : le trajet (de → à), le montant, les faits ---------------- */
   function model(d) {
-    var r = [], add = function (k, v) { if (v != null && String(v).trim() !== '') r.push([k, String(v)]); }, amt = function (n, a, dec) { return money(n, a, dec) + ' ' + a; }, fee = Number(d.fee) || 0, fa = d.feeAsset || d.asset;
+    var r = [], add = function (k, v) { if (v != null && String(v).trim() !== '') r.push([k, String(v)]); }, amt = function (n, a, dec) { return money(n, a, dec) + ' ' + a; }, fee = Number(d.fee) || 0, fa = d.feeAsset || d.asset, me = d.sender || d.account || 'Amvora';
+    /* une extrémité du trajet : deux lignes au plus, jamais deux fois la même chose */
+    var end = function () { var o = []; for (var i = 0; i < arguments.length; i++) { var v = String(arguments[i] == null ? '' : arguments[i]).trim(); if (v && o.indexOf(v) < 0 && o.length < 2) o.push(v); } return o; }, short = function (v) { v = String(v || ''); return v.length > 18 ? v.slice(0, 8) + '…' + v.slice(-6) : v; };
+    var from = end(me), to = [], ends = ['from', 'to'], who = d.recipient || {};
     add('ref', d.ref); if (d.times && d.times[0]) add('date', when(d.times[0]));
     if (d.times && d.times[2] && d.times[0] && Math.abs(d.times[2] - d.times[0]) > 60000) add('conf', when(d.times[2]));
-    add('account', d.account); add('sender', d.sender);
-    var P = function (x) { return x ? [x.name, x.id && x.id !== x.name ? x.id : ''].filter(Boolean).join('  ') : ''; };
-    if (d.type === 'swap') { if (d.pay) add('paid', amt(d.pay.amount, d.pay.asset, d.pay.decimals)); add('got', amt(d.amount, d.asset, d.decimals)); if (d.price) add('price', '1 ' + (d.priceBase || d.asset) + ' = ' + money(d.price, d.priceAsset, d.priceDec) + ' ' + d.priceAsset); add('fee', amt(fee, fa, d.feeDec)); }
-    if (d.type === 'send') { add('recipient', P(d.recipient)); add('fee', amt(fee, fa, d.feeDec)); }
-    if (d.type === 'credit') add('sender', d.source);
-    if (d.type === 'withdraw_bank') { add('beneficiary', d.beneficiary); add('bank', d.bank); add('iban', d.iban); add('fee', amt(fee, fa, 3)); add('total', amt(d.amount + fee, d.asset, 3)); }
-    if (d.type === 'withdraw_crypto') { add('network', d.network); add('to', d.to); add('net', amt(fee, fa, d.decimals)); add('total', amt(d.amount + fee, d.asset, d.decimals)); add('hash', d.hash); }
-    if (d.type === 'topup') { add('operator', d.operator); add('number', d.number); add('name', d.name); }
-    if (d.type === 'transfer') { add('beneficiary', d.name); add('number', d.number); add('service', d.service); if (fee > 0) add('fee', amt(fee, fa, d.feeDec)); if (d.total != null && Math.abs(d.total - d.amount) > 1e-9) add('total', amt(d.total, d.asset, d.decimals)); }
-    if (d.type === 'bill') { add('operator', d.operator); add('number', d.number); }
-    if (d.type === 'gift') { add('shop', d.operator); add('card', d.card); }
+    if (d.type === 'swap') { ends = ['paid', 'got']; from = d.pay ? end(amt(d.pay.amount, d.pay.asset, d.pay.decimals)) : from; to = end(amt(d.amount, d.asset, d.decimals)); add('account', d.account); if (d.price) add('price', '1 ' + (d.priceBase || d.asset) + ' = ' + money(d.price, d.priceAsset, d.priceDec) + ' ' + d.priceAsset); add('fee', amt(fee, fa, d.feeDec)); }
+    if (d.type === 'send') { to = end(who.name, who.id); add('fee', amt(fee, fa, d.feeDec)); }
+    if (d.type === 'credit') { from = end.apply(null, String(d.source || 'Amvora').split(' · ')); to = end(d.account); }
+    if (d.type === 'withdraw_bank') { to = end(d.beneficiary || d.bank, d.iban); add('bank', d.bank); add('fee', amt(fee, fa, 3)); add('total', amt(d.amount + fee, d.asset, 3)); }
+    if (d.type === 'withdraw_crypto') { to = end(short(d.to), d.network); add('net', amt(fee, fa, d.decimals)); add('total', amt(d.amount + fee, d.asset, d.decimals)); add('address', d.to); add('hash', d.hash); }
+    if (d.type === 'topup') { to = end(d.name, d.number); add('operator', d.operator); }
+    if (d.type === 'transfer') { to = end(d.name, d.number); add('service', d.service); if (fee > 0) add('fee', amt(fee, fa, d.feeDec)); if (d.total != null && Math.abs(d.total - d.amount) > 1e-9) add('total', amt(d.total, d.asset, d.decimals)); }
+    if (d.type === 'bill') to = end(d.operator, d.number);
+    if (d.type === 'gift') to = end(d.operator, d.card);
     if (d.proof) add(L['p.' + d.proofKind] ? 'p.' + d.proofKind : 'p.provider', d.proof);
-    return { rows: r, amount: money(d.amount, d.asset, d.decimals), asset: d.asset, late: d.type === 'transfer' && d.proofKind === 'bank' && !!d.proof };
+    return { rows: r, ends: ends, from: from, to: to, amount: money(d.amount, d.asset, d.decimals), asset: d.asset, late: d.type === 'transfer' && d.proofKind === 'bank' && !!d.proof };
   }
 
   /* ---------------- Texte : sens de lecture, formes arabes, lettres -> glyphes ---------------- */
@@ -120,65 +122,87 @@
     try { return new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer().then(function (b) { return [new Uint8Array(b), '/Filter/FlateDecode']; }, function () { return [u, '']; }); } catch (e) { return Promise.resolve([u, '']); }
   }
 
+  /* la langue de la personne d'abord, l'arabe ensuite (l'anglais ensuite, sur un reçu en arabe) ; la page arabe est le miroir des deux autres */
   function build(d, o) {
-    o = o || {}; var li = o.lang === 'fr' ? 2 : 1, link = o.link || '';
+    o = o || {}; var li = o.lang === 'ar' ? 0 : o.lang === 'fr' ? 2 : 1, rtl = !li, link = o.link || '';
     return load().then(function (M) {
-      var out = [], pics = [], H = M.h, X0 = 27, X1 = M.w - 27, MID = M.w / 2, m = model(d), t = function (k) { return L[k][li]; }, a = function (k) { return L[k][0]; };
+      var out = [], pics = [], H = M.h, W = M.w, X0 = 24, X1 = W - X0, GAP = 16, COL = (X1 - X0 - GAP) / 2, FULL = X1 - X0, m = model(d), t = function (k) { return L[k][li]; }, a = function (k) { return L[k][rtl ? 1 : 0]; };
+      var px = function (x) { return rtl ? W - x : x; }, py = function (y) { return f2(H - y); }, width = function (v, size, bold) { return line(M, v, bold, AR.test(v)).w * size; };
       /* un mot écrit dans une écriture que nos polices n'ont pas (bengali, cyrillique…) : dessiné par l'appareil, posé comme une image */
       function raster(ln, size, color) {
-        var k = 5, c = document.createElement('canvas'), g = c.getContext('2d'), font = (ln.bold ? 650 : 400) + ' ' + size * k + 'px system-ui,sans-serif'; g.font = font; c.width = Math.max(1, Math.ceil(g.measureText(ln.src).width) + 2 * k); c.height = Math.ceil(size * k * 1.6);
+        var k = 6, c = document.createElement('canvas'), g = c.getContext('2d'), font = (ln.bold ? 600 : 400) + ' ' + size * k + 'px system-ui,sans-serif'; g.font = font; c.width = Math.max(1, Math.ceil(g.measureText(ln.src).width) + 2 * k); c.height = Math.ceil(size * k * 1.6);
         g.font = font; g.direction = ln.rtl ? 'rtl' : 'ltr'; g.textAlign = 'left'; g.fillText(ln.src, k, size * k * 1.15); var q = g.getImageData(0, 0, c.width, c.height).data, u = new Uint8Array(c.width * c.height); for (var i = 0; i < u.length; i++) u[i] = q[i * 4 + 3];
         pics.push({ w: c.width, h: c.height, a: u, rgb: color.split(' ').map(function (v) { return Math.round(v * 255); }) }); return { n: pics.length, w: c.width / k, h: c.height / k };
       }
+      /* x se compte depuis le bord où commence la lecture ; at : 's' = posé au début, 'e' = à la fin */
       function text(str, x, y, size, z) {
-        z = z || {}; var ln = line(M, str, z.bold, !!z.rtl), s = size, col = z.color || INK, pos = function (w) { return z.at === 'r' ? x - w : z.at === 'c' ? x - w / 2 : x; };
+        z = z || {}; var ln = line(M, str, z.bold, AR.test(str)), s = size, col = z.color || INK, right = (z.at === 'e') !== rtl, pos = function (w) { return right ? px(x) - w : px(x); };
         if (z.max && ln.w * s > z.max) s = Math.max(z.min || 5, z.max / ln.w);
-        if (ln.miss) {
-          var tag = '/Span<</ActualText<' + utf16(ln.src) + '>>>BDC '; var p = raster(ln, s, col); out.push(tag + 'q ' + f2(p.w) + ' 0 0 ' + f2(p.h) + ' ' + f2(pos(p.w)) + ' ' + f2(H - y - p.h + s * 1.15) + ' cm /P' + p.n + ' Do Q EMC'); return p.w; }
-        out.push('BT ' + col + ' rg 1 0 0 1 ' + f2(pos(ln.w * s)) + ' ' + f2(H - y) + ' Tm ' + ln.parts.map(function (q) { return '/' + q.f + ' ' + f2(s * q.k) + ' Tf<' + q.h + '>Tj'; }).join(' ') + ' ET');
+        if (ln.miss) { var p = raster(ln, s, col); out.push('/Span<</ActualText<' + utf16(ln.src) + '>>>BDC q ' + f2(p.w) + ' 0 0 ' + f2(p.h) + ' ' + f2(pos(p.w)) + ' ' + f2(H - y - p.h + s * 1.15) + ' cm /P' + p.n + ' Do Q EMC'); return p.w; }
+        out.push('BT ' + col + ' rg 1 0 0 1 ' + f2(pos(ln.w * s)) + ' ' + py(y) + ' Tm ' + ln.parts.map(function (q) { return '/' + q.f + ' ' + f2(s * q.k) + ' Tf<' + q.h + '>Tj'; }).join(' ') + ' ET');
         return ln.w * s;
       }
-      var width = function (str, size, bold, rtl) { return line(M, str, bold, rtl).w * size; };
-      /* titre */
-      text(a('title'), X1, 45, 15.5, { bold: 1, rtl: 1, at: 'r' }); text(t('title'), X1, 60.5, 8.6, { color: SOFT, at: 'r' });
-      /* montant : en chiffres seulement (demande du propriétaire, 30/12/2026) */
-      var ta = width(a(d.type), 9.6, 1, 1), tl = width(t(d.type), 9.2, 1), gap = 14, x = MID - (ta + tl + gap) / 2;
-      text(t(d.type), x, 132, 9.2, { bold: 1, color: BLUE }); out.push(BLUE + ' rg ' + f2(x + tl + gap / 2 - .9) + ' ' + f2(H - 129.6) + ' 1.8 1.8 re f'); text(a(d.type), x + tl + gap, 132, 9.6, { bold: 1, color: BLUE, rtl: 1 });
-      var big = 33, uw = width(m.asset, 14, 1), aw = width(m.amount, big, 1); if (aw + uw + 8 > 330) { big = Math.max(15, big * (330 - uw - 8) / aw); aw = width(m.amount, big, 1); }
-      x = MID - (aw + 8 + uw) / 2; text(m.amount, x, 168, big, { bold: 1 }); text(m.asset, x + aw + 8, 168, 14, { bold: 1, color: SOFT });
-      /* lignes : libellé — valeur — libellé arabe */
-      var rows = m.rows.map(function (r) {
-        var lw = width(t(r[0]), 8), rw = width(a(r[0]), 8.6, 0, 1), room = X1 - X0 - 2 * Math.max(lw, rw) - 18, ln = line(M, r[1], 1, AR.test(r[1])), v = [r[1]], size = 9.4;
-        if (ln.w * size > room) { size = Math.max(7.6, room / ln.w); if (ln.w * size > room) { var s = r[1], cut = Math.ceil(s.length / Math.ceil(ln.w * size / room)); if (/\s/.test(s)) { v = ['']; s.split(/\s+/).forEach(function (q) { var c = v[v.length - 1]; if (c && line(M, c + ' ' + q, 1, AR.test(s)).w * size > room) v.push(q); else v[v.length - 1] = c ? c + ' ' + q : q; }); } else { v = []; for (var i = 0; i < s.length; i += cut) v.push(s.slice(i, i + cut)); } } }
-        return { k: r[0], v: v, size: size, room: room, h: v.length };
-      }), units = rows.reduce(function (s, r) { return s + 1 + (r.h - 1) * .46; }, 0), top = 226, unit = Math.min(25, ((m.late ? 444 : 470) - top) / units), y = top;
-      rows.forEach(function (r, i) {
-        var h = unit * (1 + (r.h - 1) * .46), mid = y + h / 2, lh = unit * .46;
-        if (i) out.push(LINE + ' RG .5 w ' + X0 + ' ' + f2(H - y) + ' m ' + f2(X1) + ' ' + f2(H - y) + ' l S');
-        text(t(r.k), X0, mid + 2.8, 8, { color: SOFT }); text(a(r.k), X1, mid + 3, 8.6, { color: SOFT, rtl: 1, at: 'r' });
-        r.v.forEach(function (v, j) { text(v, MID, mid + 3.3 + (j - (r.v.length - 1) / 2) * lh, r.size, { bold: 1, at: 'c', rtl: AR.test(v), max: r.room, min: 5.5 }); });
-        y += h;
-      });
-      out.push(LINE + ' RG .5 w ' + X0 + ' ' + f2(H - y) + ' m ' + f2(X1) + ' ' + f2(H - y) + ' l S');
-      if (m.late) { text(a('late'), MID, y + 17, 8.8, { bold: 1, rtl: 1, at: 'c', max: X1 - X0 }); text(t('late'), MID, y + 29, 7.8, { color: SOFT, at: 'c', max: X1 - X0 }); }
+      /* un texte sur plusieurs lignes : coupé aux espaces ; une adresse ou une empreinte, en parts égales */
+      function wrap(v, size, bold, room) {
+        if (width(v, size, bold) <= room) return [v];
+        var o = ['']; if (/\s/.test(v)) { v.split(/\s+/).forEach(function (q) { var c = o[o.length - 1]; if (c && width(c + ' ' + q, size, bold) > room) o.push(q); else o[o.length - 1] = c ? c + ' ' + q : q; }); return o; }
+        var n = Math.ceil(v.length / Math.ceil(width(v, size, bold) * 1.02 / room)); return v.match(new RegExp('.{1,' + n + '}', 'gu'));
+      }
+      function lines(v, x, y, step, size, z, room) { var l = wrap(v, size, z.bold, room); l.forEach(function (q, i) { text(q, x, y + i * step, size, Object.assign({ max: room, min: 5 }, z)); }); return l.length; }
+      var rule = function (y) { out.push(LINE + ' RG .5 w ' + X0 + ' ' + py(y) + ' m ' + X1 + ' ' + py(y) + ' l S'); };
+      var disc = function (x, y, r, c) { var k = r * .5523, X = px(x), Y = H - y; out.push(c + ' rg ' + f2(X + r) + ' ' + f2(Y) + ' m ' + [[r, k, k, r, 0, r], [-k, r, -r, k, -r, 0], [-r, -k, -k, -r, 0, -r], [k, -r, r, -k, r, 0]].map(function (q) { return q.map(function (v, i) { return f2((i % 2 ? Y : X) + v); }).join(' ') + ' c'; }).join(' ') + ' f'); };
+      var tint = function (v, k) { return G.AmvFlow.color(v).map(function (x, i) { return Math.round((x * k + NIGHT[i] * (1 - k)) / 255 * 1000) / 1000; }).join(' '); };
+
+      /* titre, en face de la marque (qui reste à gauche dans les trois langues) */
+      var tz = rtl ? { x: X0, at: 's' } : { x: X1, at: 'e' }; text(t('title'), tz.x, 36, 12, { bold: 1, at: tz.at }); text(a('title'), tz.x, 50, 9.6, { color: SOFT, at: tz.at });
+
+      /* le trajet : une ligne pour chaque couleur, de l'expéditeur au destinataire */
+      var way = G.AmvFlow.of(d.ref), n = G.AmvFlow.lines, S = 26, R = 3.2, xa = X0 + R, xb = X1 - R, cy = 121, amp = 43; out.push('q .45 w 1 J 1 j');
+      for (var i = 0; i < n; i++) {
+        var c = i / (n - 1), P = []; for (var k = 0; k <= S; k++) P.push([px(xa + (xb - xa) * k / S), H - cy + amp * way(k / S, c - .5, 0)]);
+        out.push(tint(c, .84) + ' RG ' + f2(P[0][0]) + ' ' + f2(P[0][1]) + ' m ' + P.slice(1).map(function (e, k) { var b = P[k], u = P[Math.max(k - 1, 0)], g = P[Math.min(k + 2, S)]; return [b[0] + (e[0] - u[0]) / 6, b[1] + (e[1] - u[1]) / 6, e[0] - (g[0] - b[0]) / 6, e[1] - (g[1] - b[1]) / 6, e[0], e[1]].map(f2).join(' ') + ' c'; }).join(' ') + ' S');
+      }
+      out.push('Q'); disc(xa, cy, R, tint(0, 1)); disc(xb, cy, R, tint(1, 1));
+
+      /* les deux extrémités */
+      var y = 186, tall = Math.max.apply(null, [m.from, m.to].map(function (e, i) {
+        var at = i ? 'e' : 's', x = i ? X1 : X0, w = text(t(m.ends[i]), x, y, 9.4, { color: SOFT, at: at }), h = 0; text(a(m.ends[i]), i ? x - w - 7 : x + w + 7, y, 9.4, { color: SOFT, at: at });
+        if (e[0]) h = lines(e[0], x, y + 17, 14, 11.6, { bold: 1, at: at }, COL) * 14; if (e[1]) h += lines(e[1], x, y + 17 + h, 13, 10.2, { color: SOFT, at: at }, COL) * 13; return h;
+      })); y += 17 + tall + 4;
+
+      /* le montant, en chiffres seulement, et le type d'opération */
+      rule(y); var kw = Math.max(width(t(d.type), 11, 1), width(a(d.type), 9.6)), uw = width(m.asset, 10.4), big = Math.min(19, (FULL - kw - uw - 24) / width(m.amount, 1, 1)), mw = width(m.amount, big, 1), x = rtl ? uw + 5 : 0;
+      text(m.amount, X0 + x, y + 32, big, { bold: 1 }); text(m.asset, X0 + (rtl ? 0 : mw + 5), y + 32, 10.4, { color: SOFT });
+      text(t(d.type), X1, y + 24, 11, { bold: 1, at: 'e' }); text(a(d.type), X1, y + 38, 9.6, { color: SOFT, at: 'e' }); y += 52; rule(y);
+
+      /* les faits, deux par ligne ; une valeur longue (adresse, empreinte) prend toute la largeur */
+      var one = [], wide = []; m.rows.forEach(function (r) { (width(r[1], 10.2, 1) > COL ? wide : one).push(r); }); if (one.length % 2) wide.unshift(one.pop());
+      var fact = function (r, x, w) { var lw = width(t(r[0]), 9.4), aw = width(a(r[0]), 9.4), k = Math.min(1, (w - 6) / (lw + aw)); text(t(r[0]), x, y + 18, 9.4 * k, { color: SOFT }); text(a(r[0]), x + w, y + 18, 9.4 * k, { color: SOFT, at: 'e' }); return lines(r[1], x, y + 34, 14, 11, { bold: 1, max: w }, w * (width(r[1], 10.2, 1) > w ? 1 : 1.1)); };
+      for (i = 0; i < one.length; i += 2) { fact(one[i], X0, COL); fact(one[i + 1], X0 + COL + GAP, COL); y += 46; rule(y); }
+      wide.forEach(function (r) { y += 32 + fact(r, X0, FULL) * 14; rule(y); });
+      if (m.late) { y += 18; y += lines(t('late'), X0, y, 13.5, 9.8, {}, FULL) * 13.5 + 2; y += lines(a('late'), X1, y, 13.5, 9.8, { color: SOFT, at: 'e' }, FULL) * 13.5 - 1; rule(y); }
+
       /* code : il ouvre ce reçu, pour la personne connectée au même compte */
-      var box = [X0, 484.5, 66];
-      if (link && typeof G.qrcode === 'function') { var q = G.qrcode(0, 'M'); q.addData(link); q.make(); var n = q.getModuleCount(), u = 54 / n, p = [INK + ' rg']; for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (q.isDark(i, j)) { var e = j; while (e < n && q.isDark(i, e)) e++; p.push(f2(box[0] + 6 + j * u) + ' ' + f2(H - box[1] - 6 - (i + 1) * u) + ' ' + f2((e - j) * u) + ' ' + f2(u) + ' re'); j = e; } out.push(p.join(' ') + ' f'); }
-      /* émetteur ; ni adresse du site, ni « reçu, pas une facture fiscale », ni montant en lettres (demandes du propriétaire, 30/12/2026) */
-      var C = COMPANY, cx = X0 + 78, cw = X1 - cx, yy = 492, both = function (l, r, size, col, bold) { if (l) text(l, cx, yy, size, { color: col, bold: bold, max: cw * (r ? .56 : 1) }); if (r) text(r, X1, yy, size + .4, { color: col, bold: bold, rtl: 1, at: 'r', max: cw * (l ? .42 : 1) }); };
-      both(C.legal || C.name, C.legalAr, 9.4, INK, 1); yy += 11.5;
-      [['cr', C.cr], ['vat', C.vat], ['licence', C.licence]].forEach(function (z) { if (z[1]) { both(t(z[0]) + ' ' + z[1], a(z[0]) + ' ' + z[1], 7.2, SOFT); yy += 9.4; } });
-      if (C.address || C.addressAr) { both(C.address, C.addressAr, 7.2, SOFT); yy += 9.4; }
-      both([C.phone, C.email].filter(Boolean).join('   '), '', 7.2, SOFT); yy = Math.max(yy + 14, 524);
-      if (link) both(t('scan'), a('scan'), 7, SOFT);
-      text(t('issued') + '  ' + when(o.now || Date.now()) + '  ' + a('issued'), MID, 567, 6.6, { color: SOFT, at: 'c' });
+      var box = null; if (link && typeof G.qrcode === 'function') {
+        y += 20; var q = G.qrcode(0, 'M'), B = 88, bx = rtl ? X1 - B : X0, r = 11, z = r * .4477; q.addData(link); q.make(); var qn = q.getModuleCount(), u = (B - 18) / qn, p = [];
+        out.push('1 1 1 rg ' + [[bx + r, y, 'm'], [bx + B - r, y, 'l'], [bx + B - z, y, bx + B, y + z, bx + B, y + r, 'c'], [bx + B, y + B - r, 'l'], [bx + B, y + B - z, bx + B - z, y + B, bx + B - r, y + B, 'c'], [bx + r, y + B, 'l'], [bx + z, y + B, bx, y + B - z, bx, y + B - r, 'c'], [bx, y + r, 'l'], [bx, y + z, bx + z, y, bx + r, y, 'c']].map(function (g) { return g.map(function (v, i) { return typeof v === 'string' ? v : f2(i % 2 ? H - v : v); }).join(' '); }).join(' ') + ' f');
+        for (i = 0; i < qn; i++) for (k = 0; k < qn; k++) if (q.isDark(i, k)) { var e = k; while (e < qn && q.isDark(i, e)) e++; p.push(f2(bx + 9 + k * u) + ' ' + f2(H - y - 9 - (i + 1) * u) + ' ' + f2((e - k) * u) + ' ' + f2(u) + ' re'); k = e; } out.push(DARK + ' rg ' + p.join(' ') + ' f');
+        var tx = X0 + B + 16; text(t('open'), tx, y + 28, 12, { bold: 1 }); text(t('same'), tx, y + 43, 9.8, { color: SOFT }); text(a('open'), tx, y + 63, 11, {}); text(a('same'), tx, y + 77, 9.6, { color: SOFT });
+        box = [X0, y, X1, y + B]; y += B;
+      }
+      /* émetteur */
+      var C = COMPANY, both = function (l, r, size, col, bold) { if (l) text(l, X0, y, size, { color: col, bold: bold, max: r ? FULL * .56 : FULL }); if (r) text(r, X1, y, size, { color: col, bold: bold, at: 'e', max: FULL * (l ? .42 : 1) }); y += size + 5; };
+      y += 24; if (C.legal || C.legalAr) { both(C.legal || C.name, C.legalAr, 10.4, INK, 1); both([C.phone, C.email].filter(Boolean).join('   '), '', 9.2, SOFT); } else { both(C.name, '', 10.4, INK, 1); y -= 15.4; both('', [C.phone, C.email].filter(Boolean).join('   '), 9.2, SOFT); y += 1.2; }
+      [['cr', C.cr], ['vat', C.vat], ['licence', C.licence]].forEach(function (z) { if (z[1]) both(t(z[0]) + ' ' + z[1], a(z[0]) + ' ' + z[1], 9.2, SOFT); });
+      if (C.address || C.addressAr) both(C.address, C.addressAr, 9.2, SOFT);
+      var iw = text(t('issued'), X0, y, 8.6, { color: SOFT }); text(when(o.now || Date.now()), X0 + iw + 6, y, 8.6, { color: SOFT }); text(a('issued'), X1, y, 8.6, { color: SOFT, at: 'e' }); y += 13.6; var bottom = f2(H - y - 10);
 
       var now = new Date(o.now || Date.now()).toISOString().replace(/[-:T]/g, '').slice(0, 14), N = M.size, objs = [], esc = function (s) { return s.replace(/[\\()]/g, '\\$&'); };
       return pack(bytes(out.join('\n'))).then(function (z) {
         return Promise.all(pics.map(function (p) { return pack(p.a); })).then(function (ps) {
           var add = function (id, dict, stream) { objs.push([id, stream ? join([bytes(id + ' 0 obj\n<<' + dict + '/Length ' + stream.length + '>>\nstream\n'), stream, bytes('\nendstream\nendobj\n')]) : bytes(id + ' 0 obj\n<<' + dict + '>>\nendobj\n')]); }, xo = M.xo;
           pics.forEach(function (_, i) { xo += '/P' + (i + 1) + ' ' + (N + 2 + i * 2) + ' 0 R'; });
-          add(M.page, '/Type/Page/Parent ' + M.pages + ' 0 R/MediaBox[0 0 ' + M.w + ' ' + M.h + ']/Resources<<' + M.rd + '/XObject<<' + xo + '>>>>/Contents[' + M.art + ' 0 R ' + N + ' 0 R]' + (link ? '/Annots[<</Type/Annot/Subtype/Link/F 4/Border[0 0 0]/Rect[' + [box[0], f2(H - box[1] - box[2]), box[0] + box[2], f2(H - box[1])].join(' ') + ']/A<</S/URI/URI(' + esc(link) + ')>>>>]' : ''));
+          add(M.page, '/Type/Page/Parent ' + M.pages + ' 0 R/MediaBox[0 ' + bottom + ' ' + W + ' ' + H + ']/Resources<<' + M.rd + '/XObject<<' + xo + '>>>>/Contents[' + M.art + ' 0 R ' + N + ' 0 R]' + (box ? '/Annots[<</Type/Annot/Subtype/Link/F 4/Border[0 0 0]/Rect[' + [box[0], py(box[3]), box[2], py(box[1])].join(' ') + ']/A<</S/URI/URI(' + esc(link) + ')>>>>]' : ''));
           add(N, z[1], z[0]);
           add(N + 1, '/Title<' + utf16(a('title') + ' ' + t('title') + ' ' + d.ref) + '>/Author(Amvora)/Creator(Amvora)/Producer(Amvora, Adobe Express template)/CreationDate(D:' + now + 'Z)');
           pics.forEach(function (p, i) { add(N + 2 + i * 2, '/Type/XObject/Subtype/Image/Width 1/Height 1/ColorSpace/DeviceRGB/BitsPerComponent 8/SMask ' + (N + 3 + i * 2) + ' 0 R', new Uint8Array(p.rgb)); add(N + 3 + i * 2, '/Type/XObject/Subtype/Image/Width ' + p.w + '/Height ' + p.h + '/ColorSpace/DeviceGray/BitsPerComponent 8' + ps[i][1], ps[i][0]); });

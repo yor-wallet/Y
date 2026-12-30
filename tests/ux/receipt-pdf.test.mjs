@@ -1,6 +1,6 @@
-/* 20.1.1.103 — le reçu PDF (demande du propriétaire du 30/12/2026 : modèle dessiné dans Adobe, forme d'Oman, partageable, généré chaque fois).
+/* 20.1.1.105 — le reçu PDF (demandes du propriétaire du 30/12/2026 : modèle dessiné dans Adobe, partageable, généré chaque fois ; puis « version mobile, une autre apparence, chiffres plus petits »).
    1. ÉCRITURE : formes arabes identiques à HarfBuzz (receipt-shaping.json), sens de lecture, fichier valide (adresses de chaque objet vérifiées),
-      modèle d'Adobe intact, rien qui sorte de l'appareil.
+      modèle d'Adobe intact, rien qui sorte de l'appareil. FORMAT : la largeur d'un téléphone, un écran de haut, rien qui se touche, page arabe en miroir, motif propre à chaque reçu.
    2. RÈGLES : un PDF seulement pour une opération confirmée par le serveur ; un transfert vers une banque ou un numéro seulement avec la référence de la banque ; jamais pour un solde saisi à la main.
    3. BOUTONS : « Partager » ouvre le menu du téléphone avec le fichier, « Télécharger » l'enregistre ; en cas d'échec, l'image et le résumé d'avant.
    4. LE SITE (/exchange/) : le même reçu, avec les mêmes règles, dans la fenêtre d'une opération ; un retrait bancaire payé n'apparaît qu'une fois. */
@@ -25,14 +25,18 @@ function read(buf){
   const id = Number(/\/Contents\[\d+ 0 R (\d+) 0 R\]/.exec(obj(META.page))[1]), head = obj(id), o = refs.find(r => r[0] === id)[1], from = s.indexOf('stream\n', o) + 7, len = Number(/\/Length (\d+)/.exec(head)[1]);
   const raw = buf.subarray(from, from + len), body = (/FlateDecode/.test(head.slice(0, 200)) ? zlib.inflateSync(raw) : raw).toString('latin1');
   const lines = [...body.matchAll(/BT .*? ET/g)].map(m => [...m[0].matchAll(/\/(F[RBAC]) [\d.]+ Tf<([0-9a-f]*)>/g)].map(q => q[2].match(/.{4}/g).map(h => back[FONT[q[1]]][parseInt(h, 16)] || '?').join('')).join(''));
-  return { s, at, refs, lines, text: lines.join('\n'), page: obj(META.page), body };
+  /* chaque texte posé : place, taille et largeur réelles (les lettres du modèle ont leur chasse dans la table) ; les traits de séparation et le motif */
+  const page = obj(META.page), box = /MediaBox\[([\d.\- ]+)\]/.exec(page)[1].split(' ').map(Number), top = box[3];
+  const put = [...body.matchAll(/BT ([\d. ]+) rg 1 0 0 1 (-?[\d.]+) (-?[\d.]+) Tm (.*?) ET/g)].map((m, i) => { let w = 0, size = 0; for (const q of m[4].matchAll(/\/(F[RBAC]) ([\d.]+) Tf<([0-9a-f]*)>/g)) { size = Math.max(size, q[1] === 'FA' || q[1] === 'FC' ? q[2] / 1.06 : Number(q[2])); q[3].match(/.{4}/g).forEach(h => { w += META.fonts[FONT[q[1]]].adv[parseInt(h, 16)] / 1000 * q[2]; }); } return { t: lines[i], x: Number(m[2]), y: top - Number(m[3]), w, size }; });
+  const rules = [...body.matchAll(/RG \.5 w ([\d.]+) ([\d.]+) m ([\d.]+) /g)].map(m => ({ a: Number(m[1]), y: top - Number(m[2]), b: Number(m[3]) }));
+  return { s, at, refs, lines, text: lines.join('\n'), page, body, put, rules, w: box[2] - box[0], h: box[3] - box[1], way: body.slice(body.indexOf('q .45 w'), body.indexOf('\nQ\n')) };
 }
 const flip = s => [...s].reverse().join('');                      /* un texte arabe seul, dans l'ordre visuel */
 
 /* trois parties indépendantes, en même temps */
 async function ecriture(){
   const page = await browser.newPage(), asked = [], errs = []; page.on('request', r => asked.push(r.url())); page.on('pageerror', e => errs.push(e.message));
-  await page.goto(url + '/offline.html'); await page.addScriptTag({ url: '/js/vendor/qrcode.js' }); await page.addScriptTag({ url: '/js/receipt-pdf.js' });
+  await page.goto(url + '/offline.html'); await page.addScriptTag({ url: '/js/vendor/qrcode.js' }); await page.addScriptTag({ url: '/js/receipt-flow.js' }); await page.addScriptTag({ url: '/js/receipt-pdf.js' });
   const make = (d, o = {}) => page.evaluate(async ([d, o]) => { const u = await AmvReceiptPdf.build(d, o); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }, [d, Object.assign({ lang: 'en', link: 'https://y.amvora.workers.dev/#/receipt/' + d.ref, now: NOW + 60000 }, o)]).then(b => Buffer.from(b, 'base64'));
   await ok('arabe : chaque mot prend les mêmes formes que HarfBuzz, dans les deux graisses', async () => {
     const bad = await page.evaluate(async S => { const o = []; for (const k of ['r', 'b']) for (const [w, g] of Object.entries(S[k])) { const m = await AmvReceiptPdf.shape(w, k === 'b'); if (JSON.stringify(m) !== JSON.stringify(g)) o.push(w); } return o; }, SHAPES);
@@ -46,7 +50,7 @@ async function ecriture(){
   const D = { type: 'transfer', status: 'confirmed', amount: 1250.5, asset: 'OMR', decimals: 3, fee: 0, ref: 'OMT00000002', times: [NOW, NOW, NOW], sender: '+968 7000 0001', name: 'محمد أحمد', number: '+968 9000 0002', service: 'Bank Muscat', proof: '199275195989578123', proofKind: 'bank' };
   await ok('fichier : le modèle d’Adobe reste intact, chaque objet ajouté est à l’adresse annoncée, code cliquable, titre', async () => {
     const b = await make(D), r = read(b); if (process.env.OUT) fs.writeFileSync(process.env.OUT + '/essai.pdf', b);
-    assert.ok(b.subarray(0, BASE.length).equals(BASE), 'le modèle est le début du fichier'); assert.ok(b.length - BASE.length < 9000, 'ajout de ' + (b.length - BASE.length) + ' octets');
+    assert.ok(b.subarray(0, BASE.length).equals(BASE), 'le modèle est le début du fichier'); assert.ok(b.length - BASE.length < 24000, 'ajout de ' + (b.length - BASE.length) + ' octets');
     assert.equal(r.refs.length, 3); r.refs.forEach(([n, o]) => assert.ok(r.s.startsWith(n + ' 0 obj', o), 'objet ' + n)); assert.match(r.s.slice(r.at), new RegExp('/Prev ' + META.xref + '/ID\\[<' + META.id + '>'));
     assert.ok(r.page.includes('/URI(https://y.amvora.workers.dev/#/receipt/OMT00000002)')); assert.ok(r.s.includes('/Title<FEFF'));
   });
@@ -61,20 +65,39 @@ async function ecriture(){
     const c = await page.evaluate(() => AmvReceiptPdf.company), t = read(await make(D)).text;
     for (const [k, w] of [['cr', 'C.R. No.'], ['vat', 'VAT No.'], ['licence', 'Licence']]) if (!c[k]) assert.ok(!t.includes(w), w);
   });
-  await ok('chaque type d’opération : pas de ligne vide, rien ne dépasse, tout tient au-dessus du code', async () => {
+  /* deux textes posés sur la même bande ne se recouvrent jamais ; un trait ne traverse pas un texte */
+  const tidy = (r, who) => {
+    const P = r.put.filter(p => p.w > 0); for (const p of P) { assert.ok(p.x >= 23.9 && p.x + p.w <= r.w - 23.9, who + ' : « ' + p.t + ' » de ' + p.x.toFixed(1) + ' à ' + (p.x + p.w).toFixed(1)); assert.ok(p.y > 20 && p.y < r.h - 8, who + ' : hauteur de « ' + p.t + ' »'); assert.ok(p.size >= 5, who + ' : « ' + p.t + ' » illisible'); }
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], v = Math.min(a.y + a.size * .2, b.y + b.size * .2) - Math.max(a.y - a.size * .72, b.y - b.size * .72), h = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x); assert.ok(!(v > .6 && h > .4), who + ' : « ' + a.t + ' » touche « ' + b.t + ' »'); }
+    for (const l of r.rules) for (const p of P) assert.ok(l.y > p.y + p.size * .22 || l.y < p.y - p.size * .74, who + ' : un trait traverse « ' + p.t + ' »');
+  };
+  await ok('chaque type d’opération, dans les trois langues : pas de ligne vide, rien ne dépasse, rien ne se touche, une page de téléphone', async () => {
     const H = '5a1e9c7b3f0d2e8a4c6b1f9e7d3a5c2b8e0f4a6d1c3b5e7f9a2d4c6e8b0a1f3e', A = '0x' + '8f3C9a1b5e2D7c40'.repeat(2) + 'A61f9B2e';
     const S = [{ type: 'withdraw_crypto', amount: 120.25, asset: 'USDT', decimals: 2, fee: 1, feeAsset: 'USDT', account: 'FRD-ABC123', network: 'Ethereum (ERC-20)', to: A, hash: H }, { type: 'withdraw_bank', amount: 200, asset: 'OMR', decimals: 3, account: 'FRD-ABC123', beneficiary: 'ESSAI EXEMPLE', bank: 'Sohar International', iban: 'OM81 •••• •••• 4821', proof: 'BM998120', proofKind: 'bank' },
       { type: 'swap', amount: 0.02512345, asset: 'BTC', decimals: 5, pay: { amount: 2384.1, asset: 'USDT', decimals: 2 }, price: 94908.12, priceAsset: 'USDT', priceBase: 'BTC', fee: 0, feeAsset: 'USDT', account: 'FRD-ABC123' }, { type: 'send', amount: 0.35, asset: 'ETH', decimals: 4, account: 'FRD-ABC123', recipient: { name: 'ESS###EXEMPLE', id: 'FRD-XYZ789' } },
       { type: 'credit', amount: 40, asset: 'USDT', decimals: 2, account: 'FRD-ABC123', source: 'ESS###EXEMPLE' }, { type: 'topup', amount: 5, asset: 'OMR', decimals: 3, operator: 'Omantel', number: '+968 9000 0002', name: 'RIYA' + '#'.repeat(32) + 'ARDI', proof: '840322602199231001', proofKind: 'tid' },
       { type: 'bill', amount: 21.735, asset: 'OMR', decimals: 3, operator: 'Awasr', number: '400000030384', proof: 'OMB00000012', proofKind: 'bill' }, { type: 'gift', amount: 10, asset: 'OMR', decimals: 3, operator: 'Likecard', card: 'iTunes 10' }];
-    for (const d of S) for (const lang of ['en', 'fr']) {
-      const r = read(await make(Object.assign({ ref: 'OMT00000009', status: 'confirmed', times: [NOW - 7200e3, NOW, NOW] }, d), { lang }));
-      assert.doesNotMatch(r.text, /undefined|NaN|null|\?/, d.type);
-      const y = [...r.body.matchAll(/1 0 0 1 (-?[\d.]+) (-?[\d.]+) Tm/g)].map(m => [Number(m[1]), Number(m[2])]); assert.ok(y.every(p => p[0] >= 26.9 && p[0] < META.w - 27 && p[1] > 20), d.type + ' : dans la page');
-      const sep = [...r.body.matchAll(/RG \.5 w 27 ([\d.]+) m/g)].map(m => Number(m[1])); assert.ok(Math.min(...sep) >= META.h - 471, d.type + ' : ' + Math.min(...sep));
+    S.push(D, Object.assign({}, D, { fee: 1.5, feeAsset: 'OMR', total: 1252, name: 'A' + '#'.repeat(42) + 'Z', service: 'National Bank of Oman, Muscat Grand Mall Branch' }));
+    for (const d of S) for (const lang of ['en', 'fr', 'ar']) {
+      const r = read(await make(Object.assign({ ref: 'OMT00000009', status: 'confirmed', times: [NOW - 7200e3, NOW, NOW] }, d, { times: [NOW - 7200e3, NOW, NOW] }), { lang })), who = d.type + ' ' + lang;
+      assert.doesNotMatch(r.text, /undefined|NaN|null|\?/, who); tidy(r, who); assert.equal(r.w, 390, who); assert.ok(r.h > 480 && r.h < 844, who + ' : ' + r.h + ' de haut');
       if (d.hash) assert.ok(r.lines.join('').includes(H.slice(0, 20)) && r.lines.some(l => l.endsWith(H.slice(-12))), 'empreinte entière');
-      if (d.type === 'topup') assert.ok(r.text.includes('(TID)')); if (d.asset !== 'OMR') assert.ok(!/baisa|rial/.test(r.text), d.type);
+      if (d.type === 'topup') assert.ok(r.text.includes('(TID)') || r.text.includes('TID')); if (d.asset !== 'OMR') assert.ok(!/baisa|rial/.test(r.text), d.type);
     }
+  });
+  await ok('chiffres plus petits que sur l’ancien reçu : le montant fait 19 points au plus (33 avant), les faits 11 ; un très grand montant rétrécit au lieu de déborder', async () => {
+    const r = read(await make(D)), big = r.put.find(p => p.t === '1,250.500'); assert.ok(big.size <= 19 && big.size >= 16, 'montant : ' + big.size); assert.ok(r.put.filter(p => p !== big).every(p => p.size <= 12), 'le reste : ' + Math.max(...r.put.filter(p => p !== big).map(p => p.size)));
+    const g = read(await make({ type: 'send', status: 'confirmed', amount: 123456789012.345, asset: 'USDT', decimals: 3, ref: 'OMT00000012', times: [NOW, NOW, NOW], account: 'YOR-ABC123', recipient: { name: 'ESS###EXEMPLE', id: 'YOR-XYZ789' } }, { lang: 'fr' })); tidy(g, 'grand montant'); assert.ok(g.put.find(p => p.t === '123,456,789,012.345').size < 18);
+  });
+  await ok('page arabe : le miroir des deux autres (départ à droite, arrivée à gauche), la marque ne bouge pas', async () => {
+    const e = read(await make(D)), a = read(await make(D, { lang: 'ar' })), at = (r, t) => r.put.find(p => p.t === t), mid = p => p.x + p.w / 2;
+    assert.ok(mid(at(e, '+968 7000 0001')) < 195 && mid(at(e, '+968 9000 0002')) > 195, 'anglais'); assert.ok(mid(at(a, '+968 7000 0001')) > 195 && mid(at(a, '+968 9000 0002')) < 195, 'arabe');
+    assert.ok(mid(at(a, '1,250.500')) > 195 && mid(at(e, '1,250.500')) < 195); assert.equal(at(a, flip('إيصال معاملة')).size, 12); assert.ok(a.h === e.h);
+  });
+  await ok('le motif : le même pour une référence, un autre pour une autre, et il va d’un bout à l’autre', async () => {
+    const one = read(await make(D)), two = read(await make(D, { lang: 'fr' })), other = read(await make(Object.assign({}, D, { ref: 'OMT00000003' })));
+    assert.ok(one.way.length > 20000); assert.equal(one.way, two.way); assert.notEqual(one.way, other.way); assert.equal((one.way.match(/ m /g) || []).length, 40);
+    const ends = [...one.way.matchAll(/RG ([\d.]+) ([\d.]+) m/g)].map(m => m[1] + ' ' + m[2]); assert.equal(new Set(ends).size, 1, 'toutes les lignes partent du même point');
   });
   await ok('un nom dans une autre écriture (bengali) est dessiné, jamais remplacé par des points d’interrogation', async () => {
     const b = await make({ type: 'send', amount: 5, asset: 'USDT', decimals: 2, ref: 'OMT00000010', times: [NOW, NOW, NOW], recipient: { name: 'মোহাম্মদ রহমান', id: 'FRD-XYZ789' } }), r = read(b);
@@ -188,7 +211,7 @@ async function pareil(){
   const { ctx, page } = await openApp(browser, base, { lang: 'fr' });
   const mine = await page.evaluate(async ([rows, NOW]) => {
     const rpc = sb.rpc.bind(sb); sb.rpc = (n, a) => n === 'my_transactions' ? Promise.resolve({ data: rows, error: null }) : rpc(n, a);
-    const list = await UserDataEngine.readTransactions('x'); if (!window.AmvReceiptPdf) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/js/receipt-pdf.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    const list = await UserDataEngine.readTransactions('x'); if (!window.AmvReceiptPdf) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/js/receipt-flow.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }).then(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/js/receipt-pdf.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
     const o = {}; for (let i = 0; i < rows.length; i++){ const d = rcPdfData(rcOperation(list[i], list[i]), list[i]); if (!d) continue; if (d.why){ o[i + 1] = d.why; continue; } const u = await AmvReceiptPdf.build(d, { lang: 'fr', link: 'x', now: NOW }); let s = ''; for (let k = 0; k < u.length; k += 8192) s += String.fromCharCode.apply(null, u.subarray(k, k + 8192)); o[i + 1] = btoa(s); }
     return o;
   }, [ROWS, NOW]);
@@ -198,7 +221,8 @@ async function pareil(){
 const [, , , fromSite, fromApp] = await Promise.all([ecriture(), application(), secours(), site(), ONLY && !/site/.test(ONLY) ? {} : pareil()]);
 await ok('l’application et le site décident pareil et écrivent la même chose (type, montant, preuve, numéro)', async () => {
   assert.deepEqual(Object.entries(fromApp).filter(e => e[1] !== 'ref').map(e => Number(e[0])), PDFS); assert.equal(fromApp[2], 'ref');
-  for (const n of Object.keys(fromSite)){ const a = fromApp[n].split('\n'), b = fromSite[n].split('\n'), plus = b.filter(l => !a.includes(l) && !/^Émis/.test(l)); assert.deepEqual(a.filter(l => !b.includes(l) && !/^Émis/.test(l)), [], 'opération ' + n); assert.deepEqual(plus, ['Confirmé le', flip('تاريخ التأكيد'), '30/12/2026  14:05 (GMT+4)'].concat(n === '5' ? ['Bénéficiaire', flip('المستفيد'), 'ESSAI EXEMPLE', 'Compte', flip('الحساب'), 'OM81 •••• •••• 3456'] : []), 'opération ' + n); }
+  const facts = t => { const l = t.split('\n'), i = l.findIndex(x => /^Émis/.test(x)); return l.filter((_, k) => k !== i && k !== i + 1); };      /* sans la ligne « émis le », qui suit l'horloge */
+  for (const n of Object.keys(fromSite)){ const a = facts(fromApp[n]), b = facts(fromSite[n]), plus = b.filter(l => !a.includes(l)); assert.deepEqual(a.filter(l => !b.includes(l)), [], 'opération ' + n); assert.deepEqual(plus, (n === '5' ? ['ESSAI EXEMPLE', 'OM81 •••• •••• 3456'] : []).concat(['Confirmé le', flip('تاريخ التأكيد'), '30/12/2026  14:05 (GMT+4)']), 'opération ' + n); }
 });
 await browser.close(); srv.close();
 console.log(failed ? '\n' + failed + ' échec(s)' : '\ntout passe'); process.exit(failed ? 1 : 0);

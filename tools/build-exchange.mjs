@@ -18,7 +18,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), hash = b => crypt
 const cl = read('js/core/supabase-client.js'), pick = n => { const m = cl.match(new RegExp('const ' + n + '\\s*=\\s*"([^"]+)"')); if (!m) throw new Error(n + ' introuvable'); return m[1]; };
 const BL = new Function(read('js/data/bank-logos.js') + '\n;return BankLogos;')(), BANKS = {}, DARK = [];
 for (const [code, id] of Object.entries(BL.codes)){ const f = BL.files[id]; if (!f || !fs.existsSync(path.join(ROOT, 'assets/logos', f))) continue; BANKS[code] = f; if (BL.dark.includes(id)) DARK.push(code); }
-const consts = 'const SB_URL=' + JSON.stringify(pick('SUPABASE_URL')) + ',SB_KEY=' + JSON.stringify(pick('SUPABASE_ANON_KEY')) + ',BANKS=' + JSON.stringify(BANKS) + ',BANKS_DARK=' + JSON.stringify(DARK) + ',DRAWV=' + JSON.stringify(hash(read('tartaros/draw.js'))) + ',PDFV=' + JSON.stringify(hash(read('js/receipt-pdf.js'))) + ';';
+const consts = 'const SB_URL=' + JSON.stringify(pick('SUPABASE_URL')) + ',SB_KEY=' + JSON.stringify(pick('SUPABASE_ANON_KEY')) + ',BANKS=' + JSON.stringify(BANKS) + ',BANKS_DARK=' + JSON.stringify(DARK) + ',DRAWV=' + JSON.stringify(hash(read('tartaros/draw.js'))) + ',PDFV=' + JSON.stringify(hash(read('js/receipt-pdf.js') + read('js/receipt-flow.js'))) + ';';
 
 /* JS */
 const files = ['core', 'live', 'pages', 'trade', 'session', 'figures', 'receipt', 'account', 'wallet', 'safety', 'assistant'].map(f => 'exchange/src/' + f + '.js');

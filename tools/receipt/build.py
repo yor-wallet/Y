@@ -14,11 +14,12 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC, OUT = f'{ROOT}/brand/receipt/amvora-recu-adobe.pdf', f'{ROOT}/assets/receipt'
-FONTS = {'R': ('inter-latin-var.woff2', 420), 'B': ('inter-latin-var.woff2', 680), 'r': ('readex-pro-arabic-var.woff2', 380), 'b': ('readex-pro-arabic-var.woff2', 620)}
+FONTS = {'R': ('inter-latin-var.woff2', 420), 'B': ('inter-latin-var.woff2', 600), 'r': ('readex-pro-arabic-var.woff2', 360), 'b': ('readex-pro-arabic-var.woff2', 540)}
+W, H = 390, 1200                             # la planche d'Adobe Express ; un reçu n'en garde que la hauteur de son contenu
 WORDS = '''إيصال معاملة رقم الإيصال التاريخ والوقت تاريخ التأكيد المستلم المرسل البنك مرجع البنك المستفيد الشبكة الرسوم إجمالي الخصم السعر المشغل الرقم الاسم الخدمة البطاقة الحساب المبلغ تدفع تستلم
  عنوان الوجهة معرف العملية محفظة تحويل أموال رصيد سحب بنكي عملة رقمية دفع فاتورة بطاقة هدية إرسال إلى مستخدم مجاني فقط لا غير هذا وليس ضريبية امسح الرمز لفتح في صدر إلكترونيا بتوقيت مسقط
  قد يتأخر إيداع تحقق من حسابك باستخدام واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية تسعة عشرة أحد عشر اثنا عشرون ثلاثون أربعون خمسون ستون سبعون ثمانون تسعون مائة مائتان مائتا ثلاثمائة أربعمائة خمسمائة
- ستمائة سبعمائة ثمانمائة تسعمائة ألف ألفان ألفا آلاف مليون مليونان مليونا ملايين ريال ريالان ريالات ريالا عماني عمانية عمانيا عمانيان بيسة بيستان بيسات إحدى اثنتان اثنتا وواحد وثلاثة محمد أحمد عبدالله
+ ستمائة سبعمائة ثمانمائة تسعمائة ألف ألفان ألفا آلاف مليون مليونان مليونا ملايين ريال ريالان ريالات ريالا عماني عمانية عمانيا عمانيان بيسة بيستان بيسات إحدى اثنتان اثنتا وواحد وثلاثة محمد أحمد عبدالله من إلى العملات المدفوع المستلمة نفسه افتح تحقق عبر الإنترنت الوجهة المزود الفاتورة البنكي
  خالد حميد سعيد يوسف إبراهيم البلوشي الحارثي المعمري الهنائي بيت الأصالة ظفار نزوى صحار الأهلي الوطني مؤسسة شركة آمنة رؤى هيثم ليلى لؤي شؤون مسؤول قارئ زايد وزير خيري سير تيسير نتيجة ببيت ستين يثبت'''.split()
 
 # ---------------------------------------------------------------- le dessin : un seul flux au lieu de 330 groupes
@@ -97,7 +98,7 @@ def reference(data):
     return out
 
 def main():
-    src = pikepdf.open(SRC); data, images, gs, res = flatten(src); pdf = pikepdf.new(); page = pdf.add_blank_page(page_size=(419.25, 595.5))
+    src = pikepdf.open(SRC); data, images, gs, res = flatten(src); pdf = pikepdf.new(); page = pdf.add_blank_page(page_size=(W, H))
     r = Dictionary(ProcSet=Array([Name.PDF, Name.Text, Name.ImageB, Name.ImageC]), Font=Dictionary(), XObject=Dictionary(), ExtGState=Dictionary())
     if '/ColorSpace' in res: r.ColorSpace = pdf.copy_foreign(src.make_indirect(res.ColorSpace))
     for (ca, fa), n in gs.items(): r.ExtGState[n] = Dictionary(Type=Name.ExtGState, CA=ca, ca=fa)
@@ -107,14 +108,14 @@ def main():
         font, meta['fonts'][tag], raw = embed(pdf, tag, file, w); r.Font['/F' + ('RBAC'['RBrb'.index(tag)])] = font
         if tag in 'rb': ref[tag] = reference(raw)
     page.obj.Resources = pdf.make_indirect(r); page.obj.Contents = pdf.make_stream(data)
-    page.obj.MediaBox = Array([0, 0, 419.25, 595.5])
+    page.obj.MediaBox = Array([0, 0, W, H])
     pdf.Root.Lang = pikepdf.String('ar'); pdf.Root.ViewerPreferences = Dictionary(DisplayDocTitle=True)
     os.makedirs(OUT, exist_ok=True); path = f'{OUT}/amvora-recu.pdf'
     pdf.save(path, object_stream_mode=pikepdf.ObjectStreamMode.disable, stream_decode_level=pikepdf.StreamDecodeLevel.generalized, compress_streams=True, recompress_flate=True, deterministic_id=True, min_version='1.7')
     raw = open(path, 'rb').read(); p = pikepdf.open(path); pg = p.pages[0].obj
     rd = pg.Resources; ptr = lambda d: ''.join('%s %d 0 R' % (k, v.objgen[0]) if v.is_indirect else k + v.unparse().decode() for k, v in d.items())
     meta.update(rd='/Font<<%s>>/ExtGState<<%s>>%s' % (ptr(rd.Font), ptr(rd.ExtGState), '/ColorSpace ' + ('%d 0 R' % rd.ColorSpace.objgen[0] if rd.ColorSpace.is_indirect else rd.ColorSpace.unparse().decode()) if '/ColorSpace' in rd else ''), xo=ptr(rd.XObject))
-    meta.update(w=419.25, h=595.5, size=int(p.trailer.Size), root=p.Root.objgen[0], page=pg.objgen[0], pages=pg.Parent.objgen[0], art=pg.Contents.objgen[0],
+    meta.update(w=W, h=H, size=int(p.trailer.Size), root=p.Root.objgen[0], page=pg.objgen[0], pages=pg.Parent.objgen[0], art=pg.Contents.objgen[0],
                 xref=int(re.findall(rb'startxref\s+(\d+)\s+%%EOF\s*$', raw)[0]), id=bytes(p.trailer.ID[0]).hex(), gs={n[1:]: list(k) for k, n in gs.items()})
     json.dump(meta, open(f'{OUT}/amvora-recu.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':')); json.dump(ref, open(f'{ROOT}/tests/ux/receipt-shaping.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print('modèle %d Ko, table %d Ko, dessin %d Ko' % (len(raw) // 1024, os.path.getsize(f'{OUT}/amvora-recu.json') // 1024, len(data) // 1024), {k: (len(v['map']), len(v['adv'])) for k, v in meta['fonts'].items()}, 'objets', meta['size'])

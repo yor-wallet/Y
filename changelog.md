@@ -1,3 +1,12 @@
+# 20.1.1.105 — reçu PDF au format téléphone (30/12/2026)
+
+- Demande du propriétaire : « je veux un reçu PDF version mobile, une autre apparence que celle-ci, chiffres plus petits ». Remplace la page A5 de 20.1.1.103.
+- **Format** : la largeur d'un téléphone (390 points), une hauteur qui suit le contenu ; un reçu courant tient sur un écran. Fond bleu nuit, marque et fond dessinés dans Adobe Express (« Amvora - reçu téléphone (modèle officiel) »).
+- **Le trajet** : quarante lignes fines vont de l'expéditeur au destinataire. Leur forme vient de la référence (`js/receipt-flow.js`) : chaque reçu a la sienne, toujours la même. Tout est vectoriel, donc net à n'importe quel agrandissement.
+- **Chiffres** : montant à 19 points (33 avant), faits à 11, deux par ligne ; une adresse ou une empreinte prend toute la largeur.
+- En arabe, la page est le miroir des deux autres (départ à droite). Mêmes règles qu'avant pour savoir quelle opération a un PDF.
+- Essais : `receipt-pdf.test.mjs` mesure chaque texte posé (rien ne sort, rien ne se touche, aucun trait sur un mot), dans les trois langues et pour chaque type.
+
 # 20.1.1.104 — un lien ouvre « Mes règles » (30/12/2026)
 
 - Demande du propriétaire : « Active les mails maintenant ». La clé Brevo se pose dans la case « E-mails d'Amvora » de « Mes règles » ; `https://y.amvora.workers.dev/#/owner-rules` y mène directement (connexion d'abord). Pour toute autre personne, le serveur ferme l'écran. Essai : `entry.test.mjs`.

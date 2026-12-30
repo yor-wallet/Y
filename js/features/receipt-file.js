@@ -1,12 +1,12 @@
-/* 20.1.1.103 — le reçu en PDF (demande du propriétaire du 30/12/2026 : bien designé, avec la forme d'Oman, « qu'on peut partager, généré chaque fois »).
-   Un seul fichier pour l'application et pour le site /exchange/ (tools/build-exchange.mjs le reprend). Le modèle et l'écriture (js/receipt-pdf.js, assets/receipt/) sont lus à la
+/* 20.1.1.103 — le reçu en PDF (demande du propriétaire du 30/12/2026 : bien designé, avec la forme d'Oman, « qu'on peut partager, généré chaque fois ») ; format téléphone depuis 20.1.1.105.
+   Un seul fichier pour l'application et pour le site /exchange/ (tools/build-exchange.mjs le reprend). Le modèle, l'écriture et le motif (js/receipt-pdf.js, js/receipt-flow.js, assets/receipt/) sont lus à la
    demande : rien de plus à charger au démarrage. Le PDF est fabriqué sur l'appareil ; rien n'est envoyé.
    ReceiptPdf.soon(d) le prépare ; ReceiptPdf.give(d, partager) → 'shared' | 'closed' | 'saved', ou une erreur (l'écran garde alors ce qu'il faisait avant). */
 const ReceiptPdf = (() => {
   const LINK = 'https://y.amvora.workers.dev/#/receipt/', made = new Map(), version = () => typeof PDFV === 'string' ? PDFV : CONFIG.APP.version;
   let lib = null;
   const script = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => { s.remove(); rej(new Error('Failed to fetch')); }; document.head.appendChild(s); });
-  const read = async () => { await Promise.all([window.qrcode || script('/js/vendor/qrcode.js'), window.AmvReceiptPdf || script('/js/receipt-pdf.js?v=' + version())]); return window.AmvReceiptPdf; };
+  const read = async () => { await Promise.all([window.qrcode || script('/js/vendor/qrcode.js'), window.AmvFlow || script('/js/receipt-flow.js?v=' + version()), window.AmvReceiptPdf || script('/js/receipt-pdf.js?v=' + version())]); return window.AmvReceiptPdf; };
   const load = () => lib || (lib = read().catch(e => { lib = null; throw e; }));
   function make(d){
     const key = LANG + JSON.stringify(d); let m = made.get(key);
