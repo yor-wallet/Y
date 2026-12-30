@@ -81,7 +81,7 @@ export function bankReference(v: unknown): string | null {
 
 /** A transfer by number (owner's choice, 30/12/2026): the person first gets the normal message with its identifier (buildSmsText), which says nothing of a problem,
  *  then this second one: a short explanation of the delay (no amount of days: none was given by the bank). */
-export const TRANSFER_DELAY_TEXT = "قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم";
+export const TRANSFER_DELAY_TEXT = "قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم\nBank delay, thank you.";   // arabe + anglais dans le même SMS (un seul morceau : 70 caractères au plus)
 
 /** A transfer by number: the normal message, for the person who receives AND for the administrator's copy (owner's format, 30/12/2026):
  *  « تم تحويل 50.000 ر.ع إلى 96878860441. المرجع OMT09574975 ». A very long bank reference shortens the number, then the amount, to stay in one SMS. */

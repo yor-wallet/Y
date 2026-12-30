@@ -53,7 +53,7 @@ assert.equal(r.s, 200); assert.equal(r.b.status, "accepted"); assert.equal(r.b.a
 const rec = sent.slice(n0).find(x => x.to === "96890952664"), adm = sent.slice(n0).find(x => x.to === "96872639411");
 assert.match(rec.text, /^تم تحويل 12\.500 ر\.ع إلى 96890952664\. المرجع \S+$/);
 assert.equal(adm.text, "تم تحويل 12.500 ر.ع إلى 96890952664. المرجع OMT03836666");
-assert.deepEqual(sent.slice(n0).filter(x => x.to === "96890952664").map(x => x.text), [rec.text, "قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم"]);
+assert.deepEqual(sent.slice(n0).filter(x => x.to === "96890952664").map(x => x.text), [rec.text, "قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم\nBank delay, thank you."]);
 assert.equal(row("transfer-delay:" + T1).template, "transfer_delay");
 assert.ok(sent.slice(n0).every(x => x.from === "AMVORA" && x.auth === "App ib" && x.url === "https://abc123.api.infobip.com/sms/2/text/advanced"));
 for (const x of [rec, adm]) { assert.equal(x.msg.notifyUrl, "https://x/functions/v1/sms-dlr?t=" + hex("sms-dlr")); assert.equal(x.msg.notifyContentType, "application/json"); assert.equal(x.msg.intermediateReport, true); }

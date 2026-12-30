@@ -30,7 +30,7 @@ ok('le SMS du destinataire et du transfert gardent l\'essentiel', () => {
 });
 ok('transfert par numéro : un premier message normal avec l’identifiant, sans rien sur un problème ; le second dit le délai', () => {
   assert.ok(!/يتأخر|البنك/.test(buildTransferSmsText({ amount: 100, recipient: '96892888435', reference: 'OMT06196005' })));
-  assert.equal(TRANSFER_DELAY_TEXT, 'قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم');
+  assert.equal(TRANSFER_DELAY_TEXT, 'قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم\nBank delay, thank you.');
   assert.ok(TRANSFER_DELAY_TEXT.length <= 70);
   assert.equal(bankReference(' FT2636 4AB 7781 '), 'FT26364AB7781');
 });

@@ -1,7 +1,7 @@
 # 20.1.1.107 — SMS du transfert : rien à saisir, message normal avec l'identifiant puis explication du délai (30/12/2026)
 
 - Demande du propriétaire : « le premier message doit être normal, comme les autres avec le ID… le deuxième qui prévient, lui, est OK ».
-- SMS 1, au format donné par le propriétaire : « تم تحويل 50.000 ر.ع إلى 968xxxxxxxx. المرجع OMT######## » (rien sur un retard). SMS 2 : « قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم ». Ils partent dès que le transfert par numéro est enregistré. La copie de l'administrateur garde la référence.
+- SMS 1, au format donné par le propriétaire : « تم تحويل 50.000 ر.ع إلى 968xxxxxxxx. المرجع OMT######## » (rien sur un retard). SMS 2, arabe et anglais dans le même message : « قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم / Bank delay, thank you. ». Ils partent dès que le transfert par numéro est enregistré. La copie de l'administrateur garde la référence.
 - Le champ « Référence de la banque » de la page du montant et de l'écran final est retiré. Sous le reçu, elle reste possible (PDF et vérification en ligne).
 - À savoir : le SMS dit que le transfert est fait ; l'application ne déplace pas l'argent, ne l'enregistrer qu'après le paiement.
 - Fonction Edge `credit-topup` (`lib.ts`, `index.ts`).
