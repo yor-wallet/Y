@@ -52,6 +52,17 @@
 @P #admin-transfer .at-rcp-c .xp-flag{width:21px;height:14px;border-radius:3px;object-fit:cover}
 @P #admin-transfer .at-rcp-r .xp-logo{width:34px;height:34px;border-radius:11px}
 
+/* 20.1.1.100 — référence de la banque (numéro omanais) : sans elle, aucun SMS ne part au destinataire */
+@P #admin-transfer .at-bref{display:flex;flex-direction:column;min-width:0;margin:0}
+@P #admin-transfer .at-bref-in{display:flex;align-items:center;gap:12px;min-width:0;padding:7px 16px;border:1px solid var(--n-line);border-radius:20px;background:var(--n-s1)}
+@P #admin-transfer .at-bref-in:focus-within{border-color:var(--n-ink)}
+@P #admin-transfer .at-bref-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+@P #admin-transfer .at-bref .at-bref-f label{margin:0!important;padding:0!important;font:500 12.5px/1.2 var(--om-f)!important;color:var(--n-t3)!important}
+@P #admin-transfer .at-bref .at-bref-f #at-tid#at-tid{width:100%!important;min-width:0;height:26px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;font-size:16px!important;font-weight:600!important;color:var(--n-t1)!important;text-align:start}
+@P[dir="rtl"] #admin-transfer .at-bref .at-bref-f #at-tid#at-tid{text-align:right}
+@P #admin-transfer .at-bref .at-bref-f #at-tid#at-tid::placeholder{font-size:14px;font-weight:500;color:var(--n-t3)!important;opacity:1}
+@P[dir="rtl"] #admin-transfer .at-bref .at-bref-f #at-tid#at-tid:placeholder-shown{direction:rtl}
+
 @media (max-width:359px){@P #admin-transfer .at-om-amtp .at-chips{width:100%;gap:6px!important;flex-wrap:nowrap!important}@P #admin-transfer .at-om-amtp .at-chips .chip{flex:1 1 0;min-width:0!important;padding-inline:4px!important}}
 
 /* ---------- transfert envoyé ---------- */

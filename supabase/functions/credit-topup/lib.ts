@@ -80,7 +80,33 @@ export function muscatDate(iso: unknown): string {
   return `${g("day")}/${g("month")}/${g("year")} ${g("hour")}:${g("minute")}`;
 }
 
-/** SMS to the person who receives a transfer by number: amount, date, reference and, when it is a valid number, the sender's number. */
+/** The reference the bank (or the payment app) gave for a payment really made, typed by the administrator; null when it is not one.
+ *  Same rule as `refOk` in js/screens/omx-transfer.js. */
+export function bankReference(v: unknown): string | null {
+  const s = String(v ?? "").replace(/\s+/g, "");
+  return /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/[0-9]/g) ?? []).length >= 4 && new Set(s).size >= 3 ? s : null;
+}
+
+/** SMS to the person who receives a transfer by number (owner's wording, 30/12/2026): « we would like to inform you » (نود إعلامكم), the amount, the
+ *  sender's AND the recipient's numbers (8 digits: both are Omani) and the bank's delay. It announces money on its way, so it exists only with the
+ *  reference of the payment: null = no SMS at all. 100.000 is written 100 (the two numbers take the room); a very precise amount drops the recipient's number. */
+export function buildTransferNoticeText(a: { amount: unknown; recipient: string; sender: string | null; bankRef: unknown }): string | null {
+  if (!bankReference(a.bankRef)) return null;
+  const om = /^968[79][0-9]{7}$/;
+  if (!om.test(a.recipient)) throw new Error("invalid_phone");
+  const m = formatAmount(a.amount).replace(/\.000$/, ""), short = m.replace(/(\.[0-9]*?)0+$/, "$1"), to = a.recipient.slice(3);
+  const start = (x: string) => `نود إعلامكم بتحويل ${x} ${RIAL}`;
+  if (!a.sender || !om.test(a.sender)) return `${start(m)} إلى ${to}، وقد يتأخر إيداع البنك`;
+  const from = a.sender.slice(3);
+  return fitOnePart([
+    `${start(m)} من ${from} إلى ${to}، وقد يتأخر البنك`,
+    `${start(m)} من ${from} إلى ${to}، قد يتأخر البنك`,
+    `${start(short)} من ${from} إلى ${to}، قد يتأخر البنك`,
+    `${start(m)} من ${from}، وقد يتأخر إيداع البنك`,
+  ]);
+}
+
+/** The administrator's own copy of a transfer by number: amount, number, date, reference. */
 export function buildTransferSmsText(a: { amount: unknown; recipient: string; reference: string; date: string; sender: string | null }): string {
   if (!/^968[79][0-9]{7}$/.test(a.recipient)) throw new Error("invalid_phone");
   if (!/^[0-9A-Za-z-]{4,40}$/.test(a.reference)) throw new Error("invalid_reference");

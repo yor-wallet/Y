@@ -1,3 +1,11 @@
+# 20.1.1.100 — SMS du destinataire : « Nous tenons à vous informer », les deux numéros, le délai de la banque (30/12/2026)
+
+- Demande du propriétaire : l'alerte reçue par le destinataire d'un transfert commence par « Nous tenons à vous informer », en arabe, porte le numéro de l'envoyeur et celui du destinataire, et explique que la banque peut prendre du temps. Texte (68 caractères) : « نود إعلامكم بتحويل 100 ر.ع من 7xxxxxxx إلى 9xxxxxxx، وقد يتأخر البنك ». Toujours 70 caractères au plus : au-delà, un SMS arabe n'arrive pas sur les numéros en 7.
+- **Aucun SMS sans la référence de la banque** : l'application ne déplace pas l'argent ; annoncer un délai de la banque n'est vrai que si le paiement est parti. Nouveau champ « Référence de la banque » sur la page du montant (numéros omanais seulement), 6 à 32 lettres ou chiffres ; vide, le transfert est enregistré et personne ne reçoit de SMS (`meta.sms.status = NOT_SENT`, `no_bank_reference`). La référence s'affiche sur l'écran final ; elle n'est jamais gardée pour un autre destinataire.
+- Fonction Edge `credit-topup` : `bankReference`, `buildTransferNoticeText` (`lib.ts`) ; la copie de l'administrateur, les factures et le crédit ne changent pas.
+- Page du montant resserrée (barre à glisser au-dessus des onglets et du clavier) ; sur un petit téléphone, l'en-tête ne passe plus sur la carte et le « 0.000 » a retrouvé sa taille.
+- Essais : `transfer-sms.test.mjs` (la vraie fonction avec une fausse base et un faux Infobip), `topup-lib`, `admin-transfer`, `fullscreen`.
+
 # 20.1.1.99 — l'adresse principale ouvre le site web (30/12/2026)
 
 - Demande du propriétaire : « je préfère qu'il n'y ait pas d'application iOS… celle qui était affichée hier, en version web ». Son iPhone arrivait sur `/welcome/` (vitrine, images de téléphones) ou dans l'application, jamais sur le site complet.

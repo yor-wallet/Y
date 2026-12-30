@@ -50,6 +50,9 @@ Object.assign(TR.ar, {
 });
 
 Object.assign(TR.en, { 'at.clear':'Clear' });
+Object.assign(TR.en, { 'at.bref':'Bank reference','at.brefPh':'Without it, no SMS is sent','at.e.invalid_tid':'Wrong reference: 6 to 32 letters or digits, as the bank gave it.' });
+Object.assign(TR.fr, { 'at.bref':'Référence de la banque','at.brefPh':'Sans elle, aucun SMS envoyé','at.e.invalid_tid':'Référence incorrecte : 6 à 32 lettres ou chiffres, comme la banque l’a donnée.' });
+Object.assign(TR.ar, { 'at.bref':'مرجع البنك','at.brefPh':'بدونه لا تُرسل أي رسالة SMS','at.e.invalid_tid':'مرجع غير صحيح: من 6 إلى 32 حرفاً أو رقماً كما أعطاه البنك.' });
 Object.assign(TR.en, { 'at.pickT':'Countries and banks','at.pickS':'Change' });
 Object.assign(TR.en, { 'at.next':'Next','at.change':'Change recipient','at.benef':'Beneficiaries','at.phoneH':'Enter the phone number' });
 Object.assign(TR.en, { 'at.to':'To' }); Object.assign(TR.fr, { 'at.to':'Vers' }); Object.assign(TR.ar, { 'at.to':'إلى' });
@@ -76,6 +79,11 @@ const AdminTransfer = (() => {
   const lang = () => ((typeof LANG !== 'undefined' && LANG) ? LANG : 'fr');
   const isAdmin = () => { try { return !!(Runtime && Runtime.ctx && Runtime.ctx.role === 'admin'); } catch (e) { return false; } };
   const isNetErr = e => { const m = String(e && e.message || e || ''); return /Failed to fetch|NetworkError|network|timeout|aborted|Load failed/i.test(m) && !/[a-z]+_[a-z_]+/.test(m); };
+  /* 20.1.1.100 — référence donnée par la banque pour un paiement vraiment fait ; même règle que bankReference (credit-topup/lib.ts).
+     Le SMS ne part que vers un numéro omanais, et seulement avec elle. */
+  const refOf = v => String(v || '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/\s+/g, '');
+  const refOk = s => /^[0-9A-Za-z._-]{6,32}$/.test(s) && (s.match(/\d/g) || []).length >= 4 && new Set(s).size >= 3;
+  const hasSms = (ch, iso) => ch === 'NUMBER' && iso === 'OM';
   const errText = c => { const k = String(c || ''); return t(TR.en['at.e.' + k] ? 'at.e.' + k : 'at.e.unknown'); };
   const omr = v => CurrencyEngine.format(Number(v), 'OMR');
   const nm = o => (o && o.n && (o.n[lang()] || o.n.en)) || '';
@@ -237,6 +245,8 @@ const AdminTransfer = (() => {
       '<section class="wd-amt at-amt at-om-amt"><label for="at-amt" class="sr-only">' + escapeHtml(t('at.amount')) + '</label><div class="wd-amt-in at-big ltr" dir="ltr"><span class="rv-cur at-cur" data-cur="OMR">OMR</span><input id="at-amt" inputmode="decimal" autocomplete="off" placeholder="0.000" value="' + escapeHtml(f.amount || '') + '"></div>' +
         (avail != null ? '<span class="at-om-wal">' + icon('wallet', 16) + '<span>' + escapeHtml(t('om.myWallet')) + '</span><b class="ltr" dir="ltr">' + moneyHtml(omr(avail)) + '</b></span>' : '') +
         '<div class="tp-chips at-chips" role="group" aria-label="' + escapeHtml(t('at.amount')) + '">' + [5, 10, 20, 50, 100].map(a => '<button type="button" class="chip" data-at-amt="' + a + '">' + a + '</button>').join('') + '</div><p class="wd-err" id="at-e-amt" role="alert"></p><p class="wd-err" id="at-e-phone" role="alert"></p></section>' +
+      (hasSms(ch, c.iso) ? '<section class="at-bref"><div class="at-bref-in">' + rowIc('hash') + '<span class="at-bref-f"><label for="at-tid">' + escapeHtml(t('at.bref')) + '</label><input id="at-tid" class="ltr" dir="ltr" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + escapeHtml(t('at.brefPh')) + '" value="' + escapeHtml(f.tid || '') + '"></span></div>' +
+        '<p class="wd-err" id="at-e-tid" role="alert"></p></section>' : '') +
       SlideConfirm.html('at-go', t('sc.transfer'), t('sc.run')) + '</div>';   /* 20.1.1.28 : glisser pour confirmer */
   }
 
@@ -244,7 +254,7 @@ const AdminTransfer = (() => {
     if (S.busy) return;
     /* the values are read from the fields at the moment of sending (the state can lag behind a re-render) */
     const fld = (id, key) => { const e = document.getElementById(id); if (e) S.f[key] = e.value; };
-    fld('at-acc', 'account'); fld('at-phone', 'phone'); fld('at-amt', 'amount');
+    fld('at-acc', 'account'); fld('at-phone', 'phone'); fld('at-amt', 'amount'); fld('at-tid', 'tid');
     const f = S.f, svc = svcOf(), ch = kindOf(svc), bank = ch === 'BANK', c = countryOf(f.country);
     const acc = accOf(f.account), p = fullPhone(c.iso, f.phone);
     { const c0 = savedOf(ch, c.iso, bank ? (accOk(acc) ? acc : '') : p); f.name = c0 ? nameOf(c0) : ''; }          /* the name is ALWAYS the saved one: no saved name, no transfer */
@@ -252,17 +262,18 @@ const AdminTransfer = (() => {
     const eAcc = bank ? (!accOk(acc) ? t('at.e.invalid_account') : (name.length < 2 ? t('rc.need') : '')) : '';
     const ePh = !bank ? (!p ? t('at.e.invalid_phone') : (name.length < 2 ? t('rc.need') : '')) : '';
     const eAmt = !(amt > 0) || !/^\d+(\.\d{0,3})?$/.test(raw) ? t('at.e.invalid_amount') : '';
-    [['at-e-acc', eAcc], ['at-e-phone', ePh], ['at-e-amt', eAmt]].forEach(([id, m]) => { const el = document.getElementById(id); if (el) el.textContent = m; });
-    if (eAcc || ePh || eAmt || !svc) { SlideConfirm.reset(btn); return; }
+    const tid = hasSms(ch, c.iso) ? refOf(f.tid) : '', eRef = tid && !refOk(tid) ? t('at.e.invalid_tid') : '';
+    [['at-e-acc', eAcc], ['at-e-phone', ePh], ['at-e-amt', eAmt], ['at-e-tid', eRef]].forEach(([id, m]) => { const el = document.getElementById(id); if (el) el.textContent = m; });
+    if (eAcc || ePh || eAmt || eRef || !svc) { SlideConfirm.reset(btn); return; }
     if (navigator.onLine === false) { SlideConfirm.reset(btn); toast(t('px.offlineSend'), 'error'); return; }
     if (!S.idem) S.idem = uuid();                       /* the same transfer is never counted twice, even if the answer is lost */
     S.busy = true; const anim = SlideConfirm.start(btn);       /* 3 s d'animation légère pendant l'envoi */
     const bankName = svc.generic ? '' : nm(svc);
-    const review = { ch, country: c.iso, countryName: nm(c), svc: bankName, phone: p, account: acc, name, amount: Math.round(amt * 1000) / 1000 };
+    const review = { ch, country: c.iso, countryName: nm(c), svc: bankName, phone: p, account: acc, name, amount: Math.round(amt * 1000) / 1000, tid };
     let res;
     try {
       res = await sb.rpc('admin_transfer_send', { p_channel: ch, p_bank: bankName || null, p_account: bank ? acc : null, p_phone: bank ? null : p,
-        p_recipient: name, p_amount: review.amount, p_tid: null, p_idempotency_key: S.idem, p_country: c.iso, p_service: svc.generic ? null : svc.id });
+        p_recipient: name, p_amount: review.amount, p_tid: tid || null, p_idempotency_key: S.idem, p_country: c.iso, p_service: svc.generic ? null : svc.id });
     } catch (e) { res = { error: e }; }
     await anim; S.busy = false;
     if (res.error || !res.data || res.data.ok === false) {
@@ -302,8 +313,8 @@ const AdminTransfer = (() => {
       (ok ? '<p class="at-om-lbl">' + escapeHtml(t('at.sentTo')) + '</p>' +
         '<section class="at-om-card at-om-to"><span class="at-om-av" aria-hidden="true">' + escapeHtml(Recipient.initials(r.name)) + '</span><div class="at-om-who"><b class="ltr" dir="ltr">' + escapeHtml(to) + '</b><span class="at-om-name" dir="ltr" style="--nl:' + maskName(r.name).length + '">' + escapeHtml(maskName(r.name)) + '</span></div>' +
           '<span class="at-om-saved">' + icon('check', 16) + '<span>' + escapeHtml(t('at.saved')) + '</span></span></section>' +
-        '<section class="at-om-card at-om-rows"><dl>' + row('cash', t('at.amtSent'), omr(r.amount), 'ltr') + row('pin', t('at.country'), r.countryName || '') + (r.svc ? row('bank', t('at.service'), r.svc) : '') +
-          (d.reference ? row('hash', t('wd.ref'), d.reference, 'ltr') : '') + (when ? row('cal', t('at.when'), when) : '') + '</dl></section>'
+        '<section class="at-om-card at-om-rows' + (r.tid ? ' has-ref' : '') + '"><dl>' + row('cash', t('at.amtSent'), omr(r.amount), 'ltr') + row('pin', t('at.country'), r.countryName || '') + (r.svc ? row('bank', t('at.service'), r.svc) : '') +
+          (d.reference ? row('hash', t('wd.ref'), d.reference, 'ltr') : '') + (r.tid ? row('bank', t('at.bref'), r.tid, 'ltr at-om-ref" style="--rl:' + r.tid.length) : '') + (when ? row('cal', t('at.when'), when) : '') + '</dl></section>'
         : '<p class="wd-msg at-om-err">' + escapeHtml(d.error) + '</p>') +
       '<div class="at-om-brand">' + amvLogo(30) + '<b>AMVORA</b></div>' +
       '<button type="button" class="btn btn-primary btn-block at-om-done" data-at="home">' + escapeHtml(t('at.done')) + '</button>' +
@@ -324,6 +335,7 @@ const AdminTransfer = (() => {
     if (!key) { if (fld) fld.textContent = t(ch === 'BANK' ? 'at.e.invalid_account' : 'at.e.invalid_phone'); return; }
     if (!c0 || !nameOf(c0)) { if (fld) fld.textContent = t('rc.need'); return; }
     f.name = nameOf(c0); S.step = 'amt'; S.idem = '';
+    if (f.tidFor !== key) { f.tid = ''; f.tidFor = key; }          /* une référence appartient à UN paiement : jamais gardée pour un autre destinataire */
     R.go('admin-transfer', { force: true });
   }
   function chipsOn() {
@@ -345,6 +357,11 @@ const AdminTransfer = (() => {
     }
     const ac = document.getElementById('at-acc'); if (ac) ac.oninput = () => { S.f.account = ac.value; paintWho(); };
     if (S.step !== 'amt') paintWho();
+    const rf = document.getElementById('at-tid');
+    if (rf) {
+      rf.oninput = () => { const v = refOf(rf.value); if (v !== rf.value) rf.value = v; S.f.tid = v; const e = document.getElementById('at-e-tid'); if (e) e.textContent = ''; };
+      rf.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); rf.blur(); } };
+    }
     const go = document.getElementById('at-go'); if (go) SlideConfirm.bind(go, send);
     const nx = document.getElementById('at-next'); if (nx) nx.onclick = () => next();
     const am = document.getElementById('at-amt');

@@ -55,7 +55,7 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     assert.equal(await page.locator('#at-next').isDisabled(), true, 'pas de suite sans bénéficiaire');
     await page.click('#at-who [data-rc-add]'); await page.fill('#at-name', 'Amira Al Said'); await page.click('#at-save'); await wait(600);
     assert.match(await page.locator('#at-who .rc-ok .tp-name').innerText(), /AMI###SAID/);
-    await next(page);
+    await next(page); assert.equal(await page.locator('#at-tid').count(), 0, 'compte bancaire : aucun SMS, pas de champ');
     assert.match(await page.locator('#admin-transfer .at-head').innerText(), /AMI###SAID/);
     await slide(page, '#at-go'); await wait(300);
     assert.match(await page.locator('#at-e-amt').innerText(), /montant/); assert.equal((await calls(page)).length, 0);
@@ -95,6 +95,20 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     const b = await page.evaluate(() => { const t = (Runtime.transactions || []).find(x => x.kind === 'FIAT_EXTERNAL' && x.beneficiary && x.beneficiary.phone === '96891234567'); return t && t.beneficiary; });
     assert.ok(b, 'le transfert porte son bénéficiaire pour le reçu'); assert.equal(b.name, 'Sal###Test');
   });
+  await ok('référence de la banque : seulement vers un numéro omanais ; fausse, elle bloque ; bonne, elle part et s’affiche ; jamais gardée pour un autre', async () => {
+    const n0 = (await calls(page)).length;
+    await again(page); await pick(page, '.xp-tile[data-xp-s="om-number"]'); await page.fill('#at-phone', '91234567'); await wait(150); await next(page);
+    assert.equal(await page.locator('#at-tid').getAttribute('placeholder'), 'Sans elle, aucun SMS envoyé'); assert.equal(await page.inputValue('#at-tid'), '');
+    await page.fill('#at-amt', '20'); await page.fill('#at-tid', '1234'); await slide(page, '#at-go'); await wait(300);
+    assert.match(await page.locator('#at-e-tid').innerText(), /Référence incorrecte/); assert.equal((await calls(page)).length, n0, 'rien ne part'); await wait(1100);
+    await page.fill('#at-tid', '8724 9927 ٥١٩٥ 989578'); assert.equal(await page.inputValue('#at-tid'), '872499275195989578', 'espaces et chiffres arabes'); assert.equal(await page.locator('#at-e-tid').innerText(), '');
+    await page.click('#admin-transfer [data-at-back]'); await form(page); await next(page); assert.equal(await page.inputValue('#at-tid'), '872499275195989578', 'même destinataire : gardée');
+    await page.click('#admin-transfer [data-at-back]'); await form(page); await seed(page, 'CT-REF', 'Autre Test', '92345678'); await page.fill('#at-phone', '92345678'); await wait(150); await next(page); assert.equal(await page.inputValue('#at-tid'), '', 'autre destinataire : effacée');
+    await page.fill('#at-tid', 'FT26364AB7781'); if (!(await page.inputValue('#at-amt'))) await page.fill('#at-amt', '20'); await slide(page, '#at-go'); await done(page);
+    const c = (await calls(page)).slice(-1)[0]; assert.equal(c.p_tid, 'FT26364AB7781'); assert.equal(c.p_phone, '96892345678');
+    assert.match(await page.locator('#admin-transfer-done .at-om-rows').innerText(), /Référence de la banque\s+FT26364AB7781/);
+    await page.evaluate(() => { window.__transferCalls.pop(); });          /* les essais suivants comptent les appels */
+  });
   await ok('rangée « Bénéficiaires » : un toucher écrit le numéro et affiche le nom masqué à l’identique', async () => {
     const NAME = 'RIYA' + '#'.repeat(32) + 'ARDI';
     await seed(page, 'CT-R9', NAME, '79340117');
@@ -128,6 +142,7 @@ const done = async page => { await page.waitForSelector('#admin-transfer-done.ac
     await page.fill('#at-phone', '76 12 34 56'); await wait(150); assert.equal((await page.locator('#at-who .tp-name').innerText()).trim(), 'Awa###Test');
     await next(page); await page.fill('#at-amt', '30'); await slide(page, '#at-go'); await done(page);
     const c = (await calls(page)).slice(-1)[0];
+    assert.equal(c.p_tid, null, 'numéro étranger : aucun SMS, pas de champ');
     assert.equal(c.p_country, 'ML'); assert.equal(c.p_service, 'ml-orange'); assert.equal(c.p_phone, '22376123456'); assert.equal(c.p_channel, 'NUMBER'); assert.ok(/orange/i.test(c.p_bank)); assert.equal(c.p_recipient, 'Awa Test');
   });
   await ok('détails 20.1.1.22 : numéro groupé à la frappe, effacer, Entrée = Suivant, montant nettoyé, montant rapide choisi, retour = étape 1', async () => {
