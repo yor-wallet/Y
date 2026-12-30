@@ -27,9 +27,9 @@ import androidx.compose.ui.unit.dp
 /* 16.0.0 — the official logos of the banks, the services and the operators, each on the colour it was drawn for (PayLogos.kt, taken from the site by tools/android-pay-logos.mjs).
    One that publishes no logo keeps a plate with its name: never an invented logo. */
 @Composable
-private fun Plate(res: Int?, color: Color, name: String, scale: Float, side: Dp, edge: Dp, modifier: Modifier) {
-    val shape = RoundedCornerShape(11.dp * scale)
-    Box(modifier.size(width = 58.dp * scale, height = 38.dp * scale).clip(shape).background(if (res == null) OmColors.AccentSoft2 else color).border(1.dp, OmColors.Edge, shape), contentAlignment = Alignment.Center) {
+private fun Plate(res: Int?, color: Color, name: String, scale: Float, side: Dp, edge: Dp, modifier: Modifier, square: Dp? = null) {
+    val shape = RoundedCornerShape(if (square != null) square * .3f else 11.dp * scale)
+    Box(modifier.size(width = square ?: (58.dp * scale), height = square ?: (38.dp * scale)).clip(shape).background(if (res == null) OmColors.AccentSoft2 else color).border(1.dp, OmColors.Edge, shape), contentAlignment = Alignment.Center) {
         if (res != null) Image(painterResource(res), null, Modifier.fillMaxSize().padding(horizontal = side * scale, vertical = edge * scale), contentScale = ContentScale.Fit)
         else Text(name, Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = OmColors.Blue600, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
@@ -43,11 +43,11 @@ fun PayLogo(id: String, name: String, scale: Float = 1f, modifier: Modifier = Mo
 }
 fun hasPayLogo(id: String) = id in PAY_MARKS
 
-/* an operator or a service of the site's « Services » (« OOREDOO », « WAVE ») */
+/* an operator or a service of the site's « Services » (« OOREDOO », « WAVE »); [square]: as on its bills, a square of that side */
 @Composable
-fun OperatorLogo(id: String, name: String, scale: Float = 1f, modifier: Modifier = Modifier) {
+fun OperatorLogo(id: String, name: String, scale: Float = 1f, modifier: Modifier = Modifier, square: Dp? = null) {
     val m = OPERATOR_MARKS[id]
-    Plate(m?.res, Color(m?.plate ?: 0xFFFFFFFF), name, scale, if (m == null || m.full) 0.dp else if (m.wide) 6.dp else 9.dp, if (m == null || m.full) 0.dp else 5.dp, modifier)
+    Plate(m?.res, Color(m?.plate ?: 0xFFFFFFFF), name, scale, if (m == null || m.full) 0.dp else if (m.wide) 6.dp else 9.dp, if (m == null || m.full) 0.dp else 5.dp, modifier, square)
 }
 
 /* the flag of a country (drawn, never an emoji) */

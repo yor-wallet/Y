@@ -18,7 +18,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.math.BigDecimal
@@ -286,7 +285,7 @@ class MoneyRepository(private val api: SupabaseApi) {
 
     data class Submitted(val id: String?, val reference: String?, val status: String, val replayed: Boolean)
     private fun submitted(o: JsonObject?): Submitted {
-        if (o == null || (o["ok"] as? JsonPrimitive)?.content == "false") throw ApiException(o?.str("error") ?: "unknown", o?.toString() ?: "empty")
+        if (o == null || (o["ok"] as? JsonPrimitive)?.content == "false") throw ApiException(o?.str("error") ?: "unknown", o?.toString() ?: "empty", uncertain = o == null)
         return Submitted(o.str("id") ?: o.str("transaction_id"), o.str("reference"), o.str("status") ?: "PENDING", o.bool("replayed"))
     }
 
@@ -341,27 +340,7 @@ class MoneyRepository(private val api: SupabaseApi) {
 data class BankAdminItem(val id: String, val reference: String?, val name: String?, val yorId: String?, val amount: Double, val holder: String?, val bankName: String?,
                          val account: String?, val iban: String?, val status: String, val createdAt: Long, val bankCode: String? = null, val phone: String? = null, val note: String? = null, val paidRef: String? = null)
 
-/* Oman credit transfer — administrator only (the server refuses anyone else). The answer is the server's: nothing is shown as sent unless it says so. */
-sealed interface TopupResult {
-    data class Sent(val transactionId: String?, val reference: String?, val tid: String?) : TopupResult
-    data class Refused(val code: String) : TopupResult
-}
-object TopupRules {
-    val operators = listOf("OOREDOO" to "Ooredoo", "OMANTEL" to "Omantel", "VODAFONE" to "Vodafone")
-    /* an Omani mobile number: 8 digits starting with 7 or 9, with or without 968 */
-    fun phone(raw: String): String? { val d = raw.filter { it.isDigit() }.removePrefix("968"); return if (Regex("^[79]\\d{7}$").matches(d)) d else null }
-    fun amount(raw: String): Double? { val t = raw.trim().replace(',', '.'); return if (Regex("^\\d+(\\.\\d{0,3})?$").matches(t)) t.toDoubleOrNull()?.takeIf { it > 0 } else null }
-    fun tid(raw: String): Boolean = raw.isBlank() || Regex("^[0-9A-Za-z._-]{4,32}$").matches(raw.trim())
-}
-
 class AdminRepository(private val api: SupabaseApi) {
-    /* One call = one sending: the same [idempotencyKey] is kept when the answer is lost, so a second press can never send twice. */
-    suspend fun topupSend(operator: String, phone: String, amount: Double, tid: String?, idempotencyKey: String): TopupResult {
-        val o = api.rpc("admin_topup_send", buildJsonObject {
-            put("p_operator", operator); put("p_phone", phone); put("p_amount", amount); put("p_tid", tid?.takeIf { it.isNotBlank() }); put("p_idempotency_key", idempotencyKey)
-        }).obj()
-        return if (o != null && (o["ok"] as? JsonPrimitive)?.booleanOrNull != false) TopupResult.Sent(o.str("transaction_id"), o.str("reference"), o.str("tid")) else TopupResult.Refused(o?.str("error") ?: "unknown")
-    }
     suspend fun transactions(status: String?): List<AdminTx> =
         api.rpc("admin_tx_list", buildJsonObject { put("p_status", status); put("p_limit", 200) }).arr().mapNotNull { it.obj() }.map(Parse::adminTx)
 

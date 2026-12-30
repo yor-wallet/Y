@@ -24,7 +24,8 @@ internal fun JsonObject.time(k: String): Long = str(k)?.let(::moment) ?: 0L
 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
 internal fun java.math.BigDecimal.figure(): JsonPrimitive = kotlinx.serialization.json.JsonUnquotedLiteral(toPlainString())
 /* an answer that does not say « ok » is not a yes */
-internal fun JsonObject?.accepted(): JsonObject { if (this?.bool("ok") != true) throw com.omwallet.core.network.ApiException(this?.str("error") ?: "unknown", "refused"); return this }
+/* « ok », or why not. No answer at all is not a refusal: the order may have gone through. */
+internal fun JsonObject?.accepted(): JsonObject { if (this?.bool("ok") != true) throw com.omwallet.core.network.ApiException(this?.str("error") ?: "unknown", "refused", uncertain = this == null); return this }
 
 /* ---------- domain ---------- */
 data class Profile(val uid: String, val yorId: String?, val email: String?, val role: String?, val firstName: String, val lastName: String, val status: String?, val verified: Boolean = false) {

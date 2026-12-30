@@ -333,21 +333,6 @@
     <string name="lock_unlock">فتح القفل</string>
     <string name="lock_none">فعّل أولاً قفل الشاشة على هذا الهاتف.</string>
     <string name="adm_tab_topup">الرصيد</string>
-    <string name="topup_title">تحويل رصيد عُمان</string>
-    <string name="topup_phone">رقم الهاتف (8 أرقام)</string>
-    <string name="topup_amount">المبلغ (ر.ع.)</string>
-    <string name="topup_tid">TID (اختياري)</string>
-    <string name="topup_review">مراجعة</string>
-    <string name="topup_send">إرسال الآن</string>
-    <string name="topup_back">تعديل</string>
-    <string name="topup_again">تحويل جديد</string>
-    <string name="topup_sent">تم إرسال الرصيد</string>
-    <string name="topup_ref">المرجع</string>
-    <string name="topup_e_phone">أدخل رقمًا عُمانيًا صحيحًا.</string>
-    <string name="topup_e_amount">أدخل مبلغًا صحيحًا (حتى 3 منازل عشرية).</string>
-    <string name="topup_e_tid">من 4 إلى 32 حرفًا أو رقمًا أو . _ -</string>
-    <string name="topup_uncertain">لا استجابة من الخادم. اضغط مرة أخرى: لن يُرسل مرتين.</string>
-    <string name="topup_refused">رفض الخادم هذا التحويل.</string>
     <string name="nav_more">المزيد</string>
     <string name="acc_sec_manage">الإدارة</string>
     <string name="acc_sec_market">الأسواق</string>
@@ -1130,4 +1115,9 @@
     <string name="co_back">تحويل %1$s ريال عُماني إلى USDT</string>
     <string name="co_back_ok">تم تحويل الرصيد: %1$s USDT.</string>
     <string name="co_back_ko">لم يتم التحويل.</string>
+    <string name="bl_list">الفواتير</string>
+    <string name="bl_target">رقم الهاتف أو رقم الحساب</string>
+    <string name="bl_out">انتهت الصلاحية</string>
+    <string name="bl_e_used">تم دفع هذه الفاتورة من قبل.</string>
+    <string name="co_go">تحويل</string>
 </resources>

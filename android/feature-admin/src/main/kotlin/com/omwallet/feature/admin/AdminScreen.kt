@@ -115,6 +115,7 @@ fun AdminScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
         item { IosSectionHeader(stringResource(R.string.ad_ops)) }
         item { IosGroup {
             IosRow(stringResource(R.string.mt_title), Modifier.testTag("go_transfer"), icon = OmIcons.Cash, chevron = true, onClick = { onOpen("transfer") })
+            IosRow(stringResource(R.string.bl_title), Modifier.testTag("go_bills"), icon = OmIcons.Bill, chevron = true, divider = true, onClick = { onOpen("bills") })
             IosRow(stringResource(R.string.ad_credit), Modifier.testTag("go_credit"), icon = OmIcons.Phone, chevron = true, divider = true, onClick = { onOpen("credit") })
         } }
         item { IosSectionHeader(stringResource(R.string.ad_accounts)) }
@@ -169,5 +170,6 @@ fun AdminSection(section: String, onBack: () -> Unit, onReceipt: (String) -> Uni
     "sentinel" -> SentinelPage(onBack, onOpen)
     "rules" -> RulesPage(onBack)
     "transfer" -> TransferPage(onBack, onReceipt, onActivity)
-    else -> TopupPage(onBack)
+    "bills" -> BillsPage(onBack, onReceipt)
+    else -> CreditPage(onBack, onReceipt)
 }

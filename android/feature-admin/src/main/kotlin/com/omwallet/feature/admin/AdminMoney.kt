@@ -225,7 +225,7 @@ internal fun People(all: List<Beneficiary>, iso: String, dial: String, chosen: S
 }
 
 /* ---------- how much ---------- */
-@Composable private fun Dp.words() = with(LocalDensity.current) { toSp() }          /* a figure this big does not need the text size of the phone on top of it */
+@Composable internal fun Dp.words() = with(LocalDensity.current) { toSp() }          /* a figure this big does not need the text size of the phone on top of it */
 /* rials go down to the baisa: a fourth decimal is not written */
 internal fun rialsTyped(old: String, raw: String): String = Validation.typed(raw).let { if (Regex("^\\d{0,7}(\\.\\d{0,3})?$").matches(it)) it else old }
 @Composable

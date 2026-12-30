@@ -62,6 +62,7 @@ import com.omwallet.core.design.GlassCard
 import com.omwallet.core.design.LogoMark
 import com.omwallet.core.design.OmColors
 import com.omwallet.core.design.OmIcon
+import com.omwallet.core.design.OmIcons
 import com.omwallet.core.design.pressable
 
 /* 16.0.0 — the blocks every form of the app is made of, those of the site: a white card with its title, tiles to choose a crypto or a network, a large amount with its unit
@@ -76,22 +77,24 @@ fun FormCard(title: String? = null, modifier: Modifier = Modifier, rise: Int = 0
 
 data class Tile(val id: String, val label: String, val sub: String? = null, val logo: @Composable () -> Unit)
 
-/* the grid of choices: the chosen one has a blue edge and a tint, and is announced as selected */
+/* the grid of choices: the chosen one has a blue edge and a tint, and is announced as selected; with [badge], a check in its corner too */
 @Composable
-fun Tiles(items: List<Tile>, selected: String?, columns: Int = 3, lines: Int = 1, onPick: (String) -> Unit) {
+fun Tiles(items: List<Tile>, selected: String?, columns: Int = 3, lines: Int = 1, badge: Boolean = false, onPick: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { t ->
                     val on = t.id == selected; val shape = RoundedCornerShape(20.dp)
-                    Column(
+                    Box(
                         Modifier.weight(1f).fillMaxHeight().clip(shape).background(OmColors.Track).background(if (on) OmColors.AccentSoft else Color.Transparent).border(if (on) 2.dp else 1.dp, if (on) OmColors.Blue600 else OmColors.Edge, shape)
-                            .testTag("tile_" + t.id).semantics { this.selected = on }.pressable(role = Role.RadioButton) { onPick(t.id) }.padding(horizontal = 4.dp, vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                            .testTag("tile_" + t.id).semantics { this.selected = on }.pressable(role = Role.RadioButton) { onPick(t.id) }, contentAlignment = Alignment.Center,
                     ) {
-                        t.logo()
-                        Text(t.label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = OmColors.Ink, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
-                        if (t.sub != null) Text(t.sub, style = MaterialTheme.typography.labelSmall, color = OmColors.InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            t.logo()
+                            Text(t.label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = OmColors.Ink, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+                            if (t.sub != null) Text(t.sub, style = MaterialTheme.typography.labelSmall, color = OmColors.InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (badge && on) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(20.dp).clip(CircleShape).background(OmColors.Blue600), contentAlignment = Alignment.Center) { OmIcon(OmIcons.Check, null, tint = OmColors.OnAccent, size = 12.dp) }
                     }
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }

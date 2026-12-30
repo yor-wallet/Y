@@ -39,7 +39,7 @@ class FakeBackend : Dispatcher() {
     val vault = FakeVault()                                   /* 16.0.0: the crypto vault and the external wallets */
     val kyc = FakeKyc()                                       /* 16.0.0: the identity check and its private photos */
     val net = FakeNet()                                       /* 16.0.0: the private ledger, really sealed */
-    val console = FakeConsole()                               /* 16.0.0: the administration */
+    val console = FakeConsole(vault)                               /* 16.0.0: the administration */
     @Volatile var kycRequired = false
     /* how the account stands: my_account_status, the hour a pause of the transfers ends (transfers_paused_until), a closed account at sign-in, what the guards of the table answer to a send */
     @Volatile var standing = "ACTIVE"
@@ -56,7 +56,9 @@ class FakeBackend : Dispatcher() {
     @Volatile var refusal: String? = null                 /* why the last one was refused, as the server wrote it in the notification */
     @Volatile var detailOff = false
     val more: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
-    private fun rows(): List<String> = listOfNotNull(
+    /* what the administrator credited before, the newest first */
+    val credits: MutableList<String> = java.util.concurrent.CopyOnWriteArrayList()
+    private fun rows(): List<String> = credits + listOfNotNull(
         if (sentNow) """{"id":"tx-new","reference":"OMW-25B7","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"5","fee":"0","total":"5","status":"CONFIRMED","meta":{"confirm":"AUTO"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(0)}"}""" else null,
         """{"id":"tx-send","reference":"OMW-24A1","kind":"CRYPTO_TRANSFER","direction":"OUT","asset":"USDT","network":"tron","amount":"12.5","fee":"0","total":"12.5","status":"$sendStatus","meta":{"confirm":"ADMIN"},"counterparty_yor_id":"OM2210","counterparty_name":"Sara K.","created_at":"${ago(12)}"}""",
         """{"id":"tx-in","reference":"OMW-23F0","kind":"CRYPTO_TRANSFER","direction":"IN","asset":"BTC","network":"bitcoin","amount":"0.002","fee":"0","total":"0.002","status":"CONFIRMED","meta":{"confirm":"ADMIN"},"counterparty_name":"Yusuf R.","created_at":"${ago(60 * 26)}"}""",
@@ -64,8 +66,8 @@ class FakeBackend : Dispatcher() {
         """{"id":"tx-cfa","reference":"FP-0009","kind":"FIAT_TRANSFER","direction":"IN","asset":"XOF","amount":"50000","fee":"0","total":"50000","status":"CONFIRMED","meta":{},"created_at":"2025-03-02T09:00:00+00:00"}""",
     )
 
-    @Volatile var slow: Map<String, Long> = emptyMap()        /* a slow network: these functions answer after so many milliseconds */
-    override fun dispatch(request: RecordedRequest): MockResponse = reply(request).also { r -> slow[request.path.orEmpty().substringAfter("/rest/v1/rpc/", "").substringBefore('?')]?.let { r.setHeadersDelay(it, java.util.concurrent.TimeUnit.MILLISECONDS) } }
+    @Volatile var slow: Map<String, Long> = emptyMap()        /* a slow network: these functions (or tables, by the end of the path) answer after so many milliseconds */
+    override fun dispatch(request: RecordedRequest): MockResponse = reply(request).also { r -> slow[request.path.orEmpty().substringBefore('?').substringAfterLast('/')]?.let { r.setHeadersDelay(it, java.util.concurrent.TimeUnit.MILLISECONDS) } }
     private fun reply(request: RecordedRequest): MockResponse {
         val path = request.path ?: ""
         val bytes = request.body.readByteArray(); val body = String(bytes)
@@ -95,10 +97,10 @@ class FakeBackend : Dispatcher() {
                 else -> ok("""{"id":"u-new","aud":"authenticated","email":"nadia@example.com","confirmation_sent_at":"${ago(0)}","user_metadata":{}}""")
             }
             path.startsWith("/rest/v1/profiles") -> ok("""[{"id":"u-1","yor_id":"OM7731","email":"amina@example.com","role":"user","first_name":"Amina","last_name":"Al Balushi","status":"ACTIVE"}]""")
-            path.startsWith("/rest/v1/accounts") -> ok("""[{"currency":"OMR","balance":"25.500","available_balance":"20.500","reserved_balance":"5.000"},{"currency":"XOF","balance":"120000","available_balance":"120000","reserved_balance":"0"}]""")
+            path.startsWith("/rest/v1/accounts") -> ok("""[{"currency":"OMR","balance":"${console.rials + java.math.BigDecimal(5)}","available_balance":"${console.rials}","reserved_balance":"5.000"},{"currency":"XOF","balance":"120000","available_balance":"120000","reserved_balance":"0"}]""")
             path.startsWith("/rest/v1/crypto_wallets") -> ok("""[{"asset":"BTC","network":"bitcoin","balance":"0.0123","available_balance":"${vault.left("BTC", "bitcoin")}","locked_balance":"0"},
                 {"asset":"USDT","network":"tron","balance":"150.25","available_balance":"${vault.left("USDT", "tron")}","locked_balance":"12.5"},
-                {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"${vault.left("ETH", "ethereum")}","locked_balance":"0.1"}${if (manyWallets) """,{"asset":"USDT","network":"bsc","balance":"50","available_balance":"50","locked_balance":"0"}""" else ""}]""")
+                {"asset":"ETH","network":"ethereum","balance":"0.5","available_balance":"${vault.left("ETH", "ethereum")}","locked_balance":"0.1"}${if (manyWallets) """,{"asset":"USDT","network":"bsc","balance":"${vault.left("USDT", "bsc")}","available_balance":"${vault.left("USDT", "bsc")}","locked_balance":"0"}""" else ""}]""")
             fn == "is_admin" -> ok(admin.toString())
             fn == "my_account_status" -> ok("\"$standing\"")
             fn == "transfers_paused_until" -> ok(pausedUntil?.takeIf { it > Instant.now() }?.let { "\"$it\"" } ?: "null")

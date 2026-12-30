@@ -36,10 +36,10 @@ class UsbKeysRepository(private val api: SupabaseApi) {
     }
     /* only the PUBLIC key goes to the server */
     suspend fun create(publicKey: String, label: String, grant: String): String =
-        accepted(api.rpc("usb_key_create", buildJsonObject { put("p_public_key", publicKey); put("p_label", label); put("p_pin_grant", grant) }).obj()).str("id") ?: throw ApiException("unknown", "no id")
+        api.rpc("usb_key_create", buildJsonObject { put("p_public_key", publicKey); put("p_label", label); put("p_pin_grant", grant) }).obj().accepted().str("id") ?: throw ApiException("unknown", "no id")
 
     suspend fun load(keyId: String, asset: String, amount: String, idempotencyKey: String, grant: String): KeyMoved =
-        moved(accepted(api.rpc("usb_key_load", buildJsonObject { put("p_key_id", keyId); put("p_asset", asset); put("p_amount", amount); put("p_idempotency_key", idempotencyKey); put("p_pin_grant", grant) }).obj()))
+        moved(api.rpc("usb_key_load", buildJsonObject { put("p_key_id", keyId); put("p_asset", asset); put("p_amount", amount); put("p_idempotency_key", idempotencyKey); put("p_pin_grant", grant) }).obj().accepted())
 
     /* a member is found by their code only; the name of another person is masked before it is shown */
     suspend fun recipient(typed: String): Recipient? = api.memberByCode(typed)
@@ -64,10 +64,6 @@ class UsbKeysRepository(private val api: SupabaseApi) {
         return o
     }
     private fun moved(o: JsonObject) = KeyMoved(o.str("transaction_id"), o.str("reference"), o.str("asset") ?: "", o.dec("amount"), balancesOf(o))
-    private fun accepted(o: JsonObject?): JsonObject {
-        if (o == null || (o["ok"] as? JsonPrimitive)?.booleanOrNull != true) throw ApiException(o?.str("error") ?: "unknown", o?.str("error") ?: "empty")
-        return o
-    }
 
     companion object {
         /* the server keeps YOR-XXXXXX, the app shows FRD-XXXXXX, a bare code is accepted */

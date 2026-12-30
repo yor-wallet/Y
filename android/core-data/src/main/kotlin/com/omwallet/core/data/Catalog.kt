@@ -74,7 +74,7 @@ object Fmt {
             (if (v < 0) "-" else "") + df(3, 3).format(abs(v)) + " OMR"
         } else {
             val a = abs(usd)
-            val d = if (a >= 1) 2 else if (a >= 0.01) 4 else 6
+            val d = if (a >= 1 || a == 0.0) 2 else if (a >= 0.01) 4 else 6
             (if (usd < 0) "-" else "") + "$" + df(d, d).format(a)
         }
     }

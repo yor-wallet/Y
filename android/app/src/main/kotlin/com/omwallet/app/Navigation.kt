@@ -87,6 +87,7 @@ import com.omwallet.core.ui.R
 import com.omwallet.core.ui.RestrictedBand
 import com.omwallet.core.ui.omGraph
 import com.omwallet.feature.admin.AdminScreen
+import com.omwallet.feature.admin.ConvertDesk
 import com.omwallet.feature.admin.AdminSection
 import com.omwallet.feature.admin.PersonScreen
 import com.omwallet.feature.assets.AssetDetailScreen
@@ -270,12 +271,12 @@ fun MainNav(isAdmin: Boolean) {
                     deposit = { nav.navigate("deposit") }, withdraw = { money("withdraw") }, crypto = { nav.tab(Tab.Assets.route) },
                     markets = { nav.tab(Tab.Markets.route) }, send = { money("send") }, asset = { nav.navigate("asset/$it") }, activity = { nav.tab(ACTIVITY) },
                     account = { nav.tab(Tab.More.route) }, swap = gate.pass { nav.tab(Tab.Swap.route) }, usb = if (isAdmin) ({ nav.navigate("usb") }) else null, network = { nav.navigate("network") }, operation = { nav.navigate("op/$it") }, identity = { nav.navigate("identity") },
-                ), pad)
+                ), pad) { if (isAdmin) ConvertDesk(back = false, Modifier.padding(top = 14.dp)) }
             }
             page(Tab.Assets.route) { AssetsScreen(onAsset = { nav.navigate("asset/$it") }, onDeposit = { nav.navigate("deposit") }, onSend = { money("send") }, onVault = { nav.navigate("vault") }, onWallets = { nav.navigate("wallets") }, contentPadding = pad) }
             page(Tab.Markets.route) { MarketsScreen(onAsset = { nav.navigate("asset/$it") }, contentPadding = pad, onSpot = { nav.navigate(SPOT) }, onReceive = { nav.navigate("deposit") }, onSwap = { nav.tab(Tab.Swap.route) }) }
             page(SPOT) { com.omwallet.feature.markets.SpotScreen(pad) }
-            page(Tab.Swap.route) { com.omwallet.feature.markets.SwapScreen(pad) }
+            page(Tab.Swap.route) { com.omwallet.feature.markets.SwapScreen(pad) { if (isAdmin) ConvertDesk(back = true, Modifier.padding(top = 4.dp)) } }
             page(ACTIVITY) { ActivityScreen(pad) { nav.navigate("op/$it") } }
             /* 16.0.0 — one operation, then its receipt */
             page("op/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e -> OperationScreen(e.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() }, onReceipt = { nav.navigate("receipt/$it") }) }

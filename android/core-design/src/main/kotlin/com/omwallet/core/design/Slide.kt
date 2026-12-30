@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,7 +51,6 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -92,11 +90,10 @@ fun SlideToConfirm(text: String, busyText: String, busy: Boolean, modifier: Modi
         contentAlignment = Alignment.CenterStart,
     ) {
         val at = x.value
-        Text(
-            if (busy) busyText else text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
-            color = if (at > 0.5f || busy) Color.White else if (enabled) ink else OmColors.InkSecondary,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 66.dp).graphicsLayer { alpha = if (busy) grow else (1f - at * 1.5f).coerceIn(0f, 1f) }
-                .drawBehind { },
+        /* centred in the room the thumb leaves; a long amount gets smaller before it takes a second line */
+        FitText(
+            if (busy) busyText else text, Modifier.fillMaxWidth().padding(start = if (busy) 18.dp else 68.dp, end = if (busy) 68.dp else 18.dp).graphicsLayer { alpha = if (busy) grow else (1f - at * 1.5f).coerceIn(0f, 1f) },
+            MaterialTheme.typography.labelLarge, if (at > 0.5f || busy) Color.White else if (enabled) ink else OmColors.InkSecondary, min = 13f,
         )
         Box(
             Modifier.offset { IntOffset(((inset.toPx() + range * x.value) * (if (rtl) -1 else 1)).roundToInt().let { if (rtl) -it else it }, 0) }.size(thumb).clip(CircleShape).background(Color.White)

@@ -62,9 +62,11 @@ class SupabaseApi(
         cont.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) { cont.resumeWithException(ApiException("network", e.message ?: "network", uncertain = true)) }
-            override fun onResponse(call: Call, response: Response) { cont.resume(response) }
+            override fun onResponse(call: Call, response: Response) { response.headers.getDate("Date")?.let { ahead = it.time - System.currentTimeMillis() }; cont.resume(response) }
         })
     }
+    /* how far the clock of the server is ahead of the phone's (to the second), read from its latest answer: a time limit it gives is counted with it, never with a phone set to the wrong hour */
+    @Volatile var ahead = 0L; private set
 
     /* 14.5.2 — the reply body is read after the headers: a connection that drops in between throws an IOException there.
        It becomes the same « network, outcome uncertain » error as a failed call (never an uncaught crash, never a guessed result). */
@@ -76,7 +78,23 @@ class SupabaseApi(
             ?: obj?.get("error_description")?.jsonPrimitive?.content ?: obj?.get("error")?.jsonPrimitive?.content ?: body.take(200)
         val explicit = (obj?.get("error_code") as? kotlinx.serialization.json.JsonPrimitive)?.content?.takeIf { it.contains('_') }
         val key = explicit ?: Regex("[a-z]+(?:_[a-z]+)+").find(msg)?.value ?: when (code) { 400 -> if (auth) "invalid_credentials" else "bad_request"; 401 -> "unauthenticated"; 403 -> "forbidden"; else -> "server_error" }
-        return ApiException(key, msg, code)
+        return ApiException(key, msg, code, unsure(code, obj))
+    }
+    /* The database and our functions say why they refuse, and then nothing was done. Anything else (a gateway that gave up, a server that stopped on the way) does not tell whether the order went through. */
+    private fun unsure(http: Int, o: JsonObject?): Boolean {
+        fun said(k: String) = (o?.get(k) as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+        val sql = said("code"); val own = said("error")
+        return http >= 500 && when {
+            sql.startsWith("PGRST") -> false
+            Regex("^[0-9A-Z]{5}$").matches(sql) -> sql.startsWith("08") || sql.startsWith("57P")          /* the connection was cut, the database was stopped */
+            else -> !own.contains('_') || own == "server_error"
+        }
+    }
+    /* a page instead of an answer (the sign-in of a public Wi-Fi): it proves nothing either */
+    private fun read(text: String): JsonElement = when {
+        text.isBlank() -> JsonNull
+        text.trimStart().startsWith('<') -> throw ApiException("network", "not an answer", uncertain = true)
+        else -> try { OmJson.parseToJsonElement(text) } catch (e: kotlinx.serialization.SerializationException) { throw ApiException("network", "unreadable answer", uncertain = true) }
     }
 
     /* ---------- auth (GoTrue) ---------- */
@@ -197,7 +215,7 @@ class SupabaseApi(
         r.use {
             val text = it.text()
             if (!it.isSuccessful) throw parseError(it.code, text)
-            if (text.isBlank()) JsonNull else OmJson.parseToJsonElement(text)
+            read(text)
         }
     }
 
@@ -219,7 +237,7 @@ class SupabaseApi(
                 if (it.code == 404 && !text.contains("\"error\"")) throw ApiException("server_off", "function $name not deployed", 404)
                 throw parseError(it.code, text)
             }
-            if (text.isBlank()) JsonNull else OmJson.parseToJsonElement(text)
+            read(text)
         }
     }
 
@@ -244,7 +262,7 @@ class SupabaseApi(
         execute(authed("/rest/v1/$table?$query").get().build()).use {
             val text = it.text()
             if (!it.isSuccessful) throw parseError(it.code, text)
-            OmJson.parseToJsonElement(text) as? JsonArray ?: JsonArray(emptyList())
+            read(text) as? JsonArray ?: JsonArray(emptyList())
         }
     }
     /* one row of the person, written over the one with the same key when there is one */

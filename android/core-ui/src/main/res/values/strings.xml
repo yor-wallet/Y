@@ -330,21 +330,6 @@
     <string name="lock_unlock">Unlock</string>
     <string name="lock_none">Set a screen lock on this phone first.</string>
     <string name="adm_tab_topup">Credit</string>
-    <string name="topup_title">Oman credit transfer</string>
-    <string name="topup_phone">Phone number (8 digits)</string>
-    <string name="topup_amount">Amount (OMR)</string>
-    <string name="topup_tid">TID (optional)</string>
-    <string name="topup_review">Review</string>
-    <string name="topup_send">Send now</string>
-    <string name="topup_back">Edit</string>
-    <string name="topup_again">New transfer</string>
-    <string name="topup_sent">Credit sent</string>
-    <string name="topup_ref">Reference</string>
-    <string name="topup_e_phone">Enter a valid Omani number.</string>
-    <string name="topup_e_amount">Enter a valid amount (up to 3 decimals).</string>
-    <string name="topup_e_tid">4 to 32 letters, digits, . _ -</string>
-    <string name="topup_uncertain">No answer from the server. Press again: it will not be sent twice.</string>
-    <string name="topup_refused">The server refused this transfer.</string>
     <string name="nav_more">More</string>
     <string name="acc_sec_manage">Management</string>
     <string name="acc_sec_market">Markets</string>
@@ -1127,4 +1112,9 @@
     <string name="co_back">Convert %1$s OMR to USDT</string>
     <string name="co_back_ok">Credit converted: %1$s USDT.</string>
     <string name="co_back_ko">Not converted.</string>
+    <string name="bl_list">Bills</string>
+    <string name="bl_target">Mobile number or account reference</string>
+    <string name="bl_out">Expired</string>
+    <string name="bl_e_used">This bill has already been paid.</string>
+    <string name="co_go">Convert</string>
 </resources>

@@ -397,7 +397,7 @@ fun SpotScreen(contentPadding: PaddingValues) {
 
 /* ---------- Swap ---------- */
 @Composable
-fun SwapScreen(contentPadding: PaddingValues) {
+fun SwapScreen(contentPadding: PaddingValues, desk: @Composable () -> Unit = {}) {
     val g = omGraph(); val gate = LocalMoneyGate.current
     val tvm = omViewModel(key = "swap-trade") { TradeViewModel(it) }
     val market by g.market.state.collectAsStateWithLifecycle()
@@ -470,6 +470,7 @@ fun SwapScreen(contentPadding: PaddingValues) {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 err?.let { Text(errorTextTr(it), Modifier.testTag("swap_error"), style = MaterialTheme.typography.bodyMedium, color = OmColors.Error) }
                 OmPrimaryButton(stringResource(R.string.sw_review), Modifier.testTag("swap_go").moneyButton(), enabled = !busy, onClick = gate.pass { focus.clearFocus(); tvm.quote(f, t, typed ?: 0.0, null) })
+                desk()
             }
         }
     }

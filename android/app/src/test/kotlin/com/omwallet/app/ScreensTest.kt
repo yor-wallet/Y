@@ -72,7 +72,12 @@ abstract class ScreenTestBase {
     private val marketScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     protected open val signedIn = true
 
+    /* an error nobody catches closes the real application: here it is written down with its story, and ends the test it happened in */
+    @get:Rule val running = org.junit.rules.TestName()
+    private val crashes = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
+
     @Before fun setUp() {
+        Thread.setDefaultUncaughtExceptionHandler { t, e -> crashes += e; runCatching { synchronized(ScreenTestBase::class.java) { File("build/uncaught.txt").appendText("${javaClass.simpleName}.${running.methodName} [${t.name}]\n${e.stackTraceToString()}\n") } } }
         server = MockWebServer().apply { dispatcher = backend; start() }
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         val base = server.url("/").toString().trimEnd('/')
@@ -85,7 +90,7 @@ abstract class ScreenTestBase {
         AppPrefs.markNotifyAsked(ctx)                       /* the one-time notification prompt has its own test (PhoneFlowTest) */
         runBlocking { g.auth.restore(); if (signedIn) g.wallet.refresh("u-1") }
     }
-    @After fun tearDown() { g.market.stop(); marketScope.cancel(); server.shutdown() }
+    @After fun tearDown() { g.market.stop(); marketScope.cancel(); server.shutdown(); crashes.firstOrNull()?.let { throw AssertionError("an error nobody caught: the application would have closed", it) } }
 
     /* a screen alone, on the same sky background as in the app (OmRoot draws every route on SkyBackground) */
     protected fun inApp(content: @androidx.compose.runtime.Composable () -> Unit) =

@@ -14,7 +14,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /* TEST FIXTURE ONLY: the administration, answering as the real functions do (their bodies read on the server on 29/12/2026: admin_*, owner_rules_*, the Edge function
    « bill-lookup », the contacts of user_items). It keeps what was decided: a page read again says what the server knows. */
-class FakeConsole {
+class FakeConsole(private val purse: FakeVault) {
     /* one thing waiting for a decision: its state, and what was written with it */
     class Case(val id: String, @Volatile var status: String, val body: String) { @Volatile var note: String? = null; @Volatile var mark: String? = null; @Volatile var at: Instant? = null; @Volatile var paused = false }
     @Volatile var owner = false
@@ -24,6 +24,10 @@ class FakeConsole {
     @Volatile var dueSeconds = 300L                           /* how long the amount of a bill stays good */
     @Volatile var smsSteps = 2                                /* how many times the state of the messages is read before the network answers */
     @Volatile var smsRefused = false
+    @Volatile var smsNone = false                             /* nothing was recorded for that payment */
+    @Volatile var quoteGone = false                           /* the server no longer takes the amount it gave */
+    @Volatile var creditNo: String? = null                    /* why the server refuses a credit */
+    val lookups = CopyOnWriteArrayList<JsonObject>()
     @Volatile var recentStatus = "ACTIVE"
     @Volatile var recentConfirmed = false
     @Volatile var place: String? = """{"lat":23.588,"lng":58.3829,"accuracy":35.4,"updated_at":"2026-12-20T10:42:07+00:00"}"""
@@ -57,6 +61,9 @@ class FakeConsole {
     val bills = CopyOnWriteArrayList<String>()
     val topups = CopyOnWriteArrayList<JsonObject>()
     val conversions = CopyOnWriteArrayList<JsonObject>()
+    @Volatile var rials = BigDecimal("20.500")                /* what is free on the account in rials */
+    @Volatile var usdtOn = listOf("tron")                     /* the networks where the administrator holds USDT */
+    @Volatile var alwaysCode = false                          /* the server counts more than the application did, and asks for the code */
     val opened = CopyOnWriteArrayList<String>()               /* the private documents really read */
     val settings = CopyOnWriteArrayList<Pair<String, String>>()
     val quarantine = CopyOnWriteArrayList(listOf("203.0.113.7", "198.51.100.24"))
@@ -134,24 +141,35 @@ class FakeConsole {
             "admin_set_setting" -> { settings += o.text("p_key")!! to o.text("p_value")!!; if (o.text("p_key") == "withdraw_enabled") withdrawals = o.text("p_value") == "true"; 200 to """{"withdraw_enabled":$withdrawals}""" }
             /* ---------- the money desk ---------- */
             "admin_transfer_send" -> if (o.text("p_amount")!!.toBigDecimal() > BigDecimal(3000)) no(400, "limit_per_transaction") else once(o) { transfers += o; """{"ok":true,"transaction_id":"tx-pay","reference":"OMT2612290042","status":"CONFIRMED","confirmed_at":"${Instant.now()}"}""" }
-            "admin_topup_send" -> once(o) { topups += o; """{"ok":true,"transaction_id":"tx-top","reference":"OMT0001","tid":"${o.text("p_tid") ?: "TID778899"}"}""" }
+            "admin_topup_send" -> creditNo?.let { no(400, it, "22023") } ?: once(o) { topups += o; """{"ok":true,"transaction_id":"tx-top","reference":"OMT0001","tid":"${o.text("p_tid") ?: "TID778899"}"}""" }
             "admin_bill_list" -> 200 to bills.joinToString(",", "[", "]")
-            "admin_bill_pay_quote" -> if (o.text("p_quote") == "q-old") no(400, "quote_expired") else once(o) { paid("BMCT0031", "OMANTEL", "92907955", "14.350") }
+            "admin_bill_pay_quote" -> if (o.text("p_quote") == "q-old" || quoteGone) no(400, "quote_expired") else once(o) { val l = lookups.last(); paid("BMCT0031", l.text("operator")!!, l.text("target")!!, "14.350", l.text("kind") == "PHONE") }
             "admin_bill_create" -> once(o) { paid("BMCT0032", o.text("p_operator")!!, o.text("p_phone")!!, o.text("p_amount")!!) }
-            "admin_sms_status" -> { val t = o.text("p_tx").orEmpty(); val n = smsReads.merge(t, 1, Int::plus)!!; val st = if (n < smsSteps) "requested" else if (smsRefused) "failed" else "delivered"
-                200 to """[{"role":"admin","to":"+968 7263 9411","status":"$st","text":"ok"},{"role":"receiver","to":"+968 9290 7955","status":"$st","text":"ok"}]""" }
-            "admin_crypto_to_omr" -> once(o) { conversions += o; """{"ok":true,"omr":52.916,"usdt":137.6239328,"reference":"OMX2612290003","confirmed_at":"${Instant.now()}"}""" }
-            "admin_omr_to_usdt" -> once(o) { conversions += o; """{"ok":true,"omr":20.5,"usdt":53.3164,"reference":"OMX2612290004","confirmed_at":"${Instant.now()}"}""" }
+            "admin_sms_status" -> { val t = o.text("p_tx").orEmpty(); val n = smsReads.merge(t, 1, Int::plus)!!; val st = if (n < smsSteps) "requested" else if (smsRefused) "failed" else "delivered"; val done = if (st == "delivered") q("2026-12-28T10:42:14+00:00") else "null"
+                200 to if (smsNone) "[]" else """[{"role":"admin","template":"TRANSFER_ADMIN","to":"+968****411","status":"$st","text":"تمت عملية تحويل مبلغ 14.350 ريال بنجاح إلى الرقم 96892907955.","at":"2026-12-28T10:42:07+00:00","done_at":$done},{"role":"line","template":"TRANSFER","to":"9689****955","status":"$st","text":null,"at":"2026-12-28T10:42:07+00:00","done_at":$done}]""" }
+            /* as the function does (20261218): an answer already given is given again; each network rounded down to the baisa; the code above 500 dollars */
+            "admin_crypto_to_omr" -> seen[o.text("p_idempotency_key")]?.let { 200 to it } ?: run {
+                val lines = usdtOn.map { n -> Triple(n, BigDecimal(purse.left("USDT", n)).divide(PEG, 3, java.math.RoundingMode.DOWN), purse.left("USDT", n)) }.filter { it.second.signum() > 0 }
+                val rial = lines.sumOf { it.second }; val usdt = lines.sumOf { it.second * PEG }
+                when {
+                    lines.isEmpty() -> no(400, "nothing_to_convert", "22023")
+                    (alwaysCode || usdt > BigDecimal(500)) && o.text("p_pin_grant") == null -> no(403, "pin_required", "42501")
+                    else -> once(o) { conversions += o; lines.forEach { purse.shift("USDT", it.first, -(it.second * PEG)) }; rials += rial; """{"ok":true,"status":"CONFIRMED","omr":$rial,"usdt":$usdt,"rate":2.6008,"lines":[],"confirmed_at":"${Instant.now()}"}""" }
+                }
+            }
+            "admin_omr_to_usdt" -> seen[o.text("p_idempotency_key")]?.let { 200 to it } ?: if (rials.signum() <= 0) no(400, "invalid_amount", "22023") else once(o) {
+                conversions += o; val all = rials; purse.shift("USDT", "tron", all * PEG); rials = BigDecimal.ZERO.setScale(3)
+                """{"ok":true,"transaction_id":"tx-c2","reference":"OMX2612290004","status":"CONFIRMED","omr":$all,"usdt":${all * PEG},"rate":2.6008,"network":"tron","confirmed_at":"${Instant.now()}"}""" }
             else -> null
         }
     }
-    private fun paid(ref: String, operator: String, phone: String, amount: String) = """{"id":"bill-${bills.size + 1}","reference":"$ref","operator":"$operator","phone":"$phone","account_ref":null,"amount":$amount,"status":"PAID","transaction_id":"tx-bill-${bills.size + 1}","created_at":"${Instant.now()}"}""".also { bills.add(0, it) }
+    private fun paid(ref: String, operator: String, target: String, amount: String, phone: Boolean = true) = """{"id":"bill-${bills.size + 1}","reference":"$ref","operator":"$operator","phone":${if (phone) q(target) else "null"},"account_ref":${if (phone) "null" else q(target)},"amount":$amount,"status":"PAID","transaction_id":"tx-bill-${bills.size + 1}","created_at":"${Instant.now()}"}""".also { bills.add(0, it) }
     private fun merge(changes: JsonObject) {
         val now = OmJson.parseToJsonElement(rules).jsonObject.toMutableMap()
         changes.forEach { (k, v) -> if (k != "exits") now[k] = v else now[k] = kotlinx.serialization.json.JsonArray(now["exits"]!!.jsonArray.map { old -> v.jsonArray.firstOrNull { it.jsonObject["asset"] == old.jsonObject["asset"] && it.jsonObject["network"] == old.jsonObject["network"] } ?: old }) }
         rules = JsonObject(now).toString()
     }
-    private fun bill(o: JsonObject): Pair<Int, String> { val target = o.text("target").orEmpty(); return when {
+    private fun bill(o: JsonObject): Pair<Int, String> { val target = o.text("target").orEmpty(); lookups += o; return when {
         billsOff -> 503 to """{"ok":false,"error":"service_unavailable"}"""; target.endsWith("0000") -> 404 to """{"ok":false,"error":"account_not_found"}"""; target.endsWith("1111") -> 200 to """{"ok":true,"status":"NO_DUE"}"""
         target.endsWith("2222") -> 429 to """{"ok":false,"error":"too_many_lookups"}"""; target.endsWith("3333") -> 502 to """{"ok":false,"error":"bill_unavailable"}"""
         else -> 200 to """{"ok":true,"status":"FOUND","quote_id":"${if (dueSeconds <= 0) "q-old" else "q-1"}","operator":"${o.text("operator")}","target":"$target","target_kind":"${o.text("kind")}","amount":${BigDecimal("14.350")},"customer":"MOHAMED S.","due_date":"2027-01-05","expires_at":"${Instant.now().plusSeconds(dueSeconds)}"}""" } }
@@ -169,3 +187,4 @@ class FakeConsole {
         fun contact(id: String, name: String, digits: String, country: String, days: Long) = id to """{"id":"$id","name":"$name","fullName":"$name","digits":"$digits","number":"$digits","country":"$country","verified":true,"createdAt":${1_790_000_000_000 - days * 86_400_000}}"""
     }
 }
+private val PEG = BigDecimal("2.6008")

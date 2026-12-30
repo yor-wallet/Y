@@ -111,7 +111,7 @@ class VaultViewModel(private val g: OmGraph) : ViewModel() {
                 _s.update { it.copy(busy = false, amount = "", done = VaultDone(s.into, a, o.asset)) }
                 read(); g.auth.userId?.let { g.wallet.refresh(it) }
             } catch (e: ApiException) {
-                val unsure = e.uncertain || e.http >= 500; if (!unsure) key = null
+                val unsure = e.uncertain; if (!unsure) key = null
                 _s.update { it.copy(busy = false, problem = if (unsure) "uncertain" else e.code) }
             }
         }

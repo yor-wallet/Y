@@ -157,8 +157,9 @@ class HomeViewModel(private val g: OmGraph) : ViewModel() {
 data class HomeActions(val deposit: () -> Unit, val withdraw: () -> Unit, val crypto: () -> Unit, val markets: () -> Unit, val send: () -> Unit,
                        val asset: (String) -> Unit, val activity: () -> Unit, val account: () -> Unit = {}, val swap: () -> Unit = {}, val usb: (() -> Unit)? = null, val network: () -> Unit = {}, val operation: (String) -> Unit = {}, val identity: () -> Unit = {})
 
+/* [desk]: what the administrator has here besides (nothing for anyone else) */
 @Composable
-fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
+fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues, desk: @Composable () -> Unit = {}) {
     val vm = omViewModel { HomeViewModel(it) }
     val s by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.refresh() }
@@ -192,6 +193,7 @@ fun HomeScreen(actions: HomeActions, contentPadding: PaddingValues) {
                     ActionTile(OmIcons.Send, stringResource(R.string.action_send), Modifier.weight(1f).testTag("home_send").moneyButton(), motion = TileMotion.Fly, onClick = actions.send)
                     ActionTile(OmIcons.Swap, stringResource(R.string.action_swap), Modifier.weight(1f).testTag("home_swap").moneyButton(), motion = TileMotion.Spin, onClick = actions.swap)
                 }
+                desk()
             }
         }
         /* an account that must still prove its identity: said once here, and what moves money is pale */

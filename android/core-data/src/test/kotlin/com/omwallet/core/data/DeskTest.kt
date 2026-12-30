@@ -33,10 +33,12 @@ class DeskTest {
     private val refused = Collections.synchronizedMap(mutableMapOf<String, Pair<Int, String>>())
     private val asked = Collections.synchronizedList(mutableListOf<Triple<String, String, String>>())     /* what, body, « Prefer » */
     @Volatile private var cut = false
+    @Volatile private var date: String? = null          /* the hour the server says it is */
 
     @Before fun setUp() {
         server = MockWebServer(); server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
+            override fun dispatch(request: RecordedRequest): MockResponse = answer(request).also { r -> date?.let { r.setHeader("Date", it) } }
+            private fun answer(request: RecordedRequest): MockResponse {
                 val path = request.path!!; val fn = path.substringAfter("/rpc/", path.substringAfter("/functions/v1/", path)); asked += Triple(request.method + " " + fn, request.body.readUtf8(), request.getHeader("Prefer").orEmpty())
                 if (cut) return MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
                 refused[fn]?.let { (code, body) -> return MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(if (body.startsWith("{")) body else """{"code":"P0001","message":"$body"}""") }
@@ -118,6 +120,11 @@ class DeskTest {
         said["bill-lookup"] = """{"ok":true,"status":"NO_DUE","amount":"0.000","currency":"OMR"}"""; assertEquals(BillAnswer.Nothing, run { desk.bill("OOREDOO", "96892907955", true) })
         said["bill-lookup"] = """{"ok":true,"status":"FOUND","quote_id":"q-1","amount":"0.000"}"""; assertEquals("a bill of nothing is not a bill", BillAnswer.Down, run { desk.bill("OOREDOO", "96892907955", true) })
     }
+    @Test fun `the time left is the one of the server, whatever the hour of the phone`() {
+        val at = java.time.Instant.parse("2031-05-01T10:00:00Z"); date = java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME.format(at.atZone(java.time.ZoneOffset.UTC))
+        said["bill-lookup"] = due.replace("2027-01-01T10:42:07+00:00", "2031-05-01T10:05:00+00:00"); val d = run { desk.bill("OOREDOO", "96892907955", true) } as BillAnswer.Due
+        val left = d.until - System.currentTimeMillis(); assertTrue("five minutes, not years: $left", left in 290_000..301_500)
+    }
     @Test fun `what the operator could not answer`() {
         fun on(code: Int, why: String): BillAnswer { refused["bill-lookup"] = code to """{"ok":false,"error":"$why"}"""; return run { desk.bill("OOREDOO", "96892907955", true) } }
         assertEquals("the amount is typed by hand", BillAnswer.ByHand, on(503, "service_unavailable")); assertEquals(BillAnswer.Unknown, on(404, "account_not_found")); assertEquals(BillAnswer.TooMany, on(429, "too_many_lookups"))
@@ -134,10 +141,33 @@ class DeskTest {
         refused["admin_bill_pay_quote"] = 400 to "quote_expired"; assertEquals("quote_expired", refusal { desk.payBill("q-1", "key-1") }?.code)
     }
 
+    /* ---------- credit on a mobile number ---------- */
+    @Test fun `a credit leaves with the number of the operator, or gets one`() {
+        said["admin_topup_send"] = """{"ok":true,"transaction_id":"tx-9","reference":"OMT0001","tid":"872607981207311333"}"""
+        assertEquals(CreditSent("tx-9", "OMT0001", "872607981207311333"), run { desk.credit("OOREDOO", "96892907955", java.math.BigDecimal("5"), null, "key-1") })
+        val b = last("admin_topup_send"); assertEquals(listOf("OOREDOO", "96892907955", "5", null, "key-1"), listOf("p_operator", "p_phone", "p_amount", "p_tid", "p_idempotency_key").map { b.text(it) }); assertTrue("said, not left out", b["p_tid"] is JsonNull)
+        run { desk.credit("OMANTEL", "96892907955", java.math.BigDecimal("0.100"), "OM-22.7", "key-2") }; assertEquals("OM-22.7", last("admin_topup_send").text("p_tid"))
+        refused["admin_topup_send"] = 400 to "tid_in_use"; assertEquals("tid_in_use", refusal { desk.credit("OMANTEL", "96892907955", java.math.BigDecimal.ONE, "OM-22.7", "key-3") }?.code)
+        /* the key was taken and its answer is not there yet: nobody knows, so nobody says « sent » */
+        refused.clear(); said["admin_topup_send"] = "null"; assertTrue(refusal { desk.credit("OMANTEL", "96892907955", java.math.BigDecimal.ONE, null, "key-3") }!!.uncertain)
+    }
+    @Test fun `the number of the operator is 4 to 32 plain characters, or nothing`() {
+        assertEquals("AB12.cd_3-4", PayTo.tid(" AB12.cd_3-4 ")); listOf("abc", "with space", "x".repeat(33), "é1234").forEach { assertNull(it, PayTo.tid(it)) }
+    }
+    @Test fun `the recent numbers are the ones really credited, once each, the latest first`() {
+        fun op(id: String, phone: String?, operator: String?, kind: String = "CREDIT_TOPUP") = Tx(id, null, kind, Direction.SELF, "OMR", null, 1.0, 0.0, 1.0, "CONFIRMED", null, null, null, 0L, false, null, null, TxExtra(phone = phone, operator = operator))
+        val all = listOf(op("1", "96892907955", "Omantel"), op("2", "96891234567", "Ooredoo"), op("3", "+968 9290 7955", "Vodafone"), op("4", null, "Ooredoo"), op("5", "96899999999", "Ooredoo", "FIAT_EXTERNAL"), op("6", "2250707070707", "Orange"), op("7", "79123456", null))
+        assertEquals(listOf(Credited("96892907955", "OMANTEL"), Credited("96891234567", "OOREDOO"), Credited("96879123456", null)), Credited.recent(all))
+        assertEquals("eight at most", 8, Credited.recent((10..30).map { op("$it", "968912345$it", "Ooredoo") }).size)
+    }
+
     /* ---------- the SMS of an operation ---------- */
     @Test fun `the messages that follow, as the operator reports them`() {
         said["admin_sms_status"] = """[{"role":"admin","template":"TOPUP","to":"+968••••6044","status":"delivered","text":"تم","at":"2026-12-28T10:42:07+00:00","done_at":null},{"role":"line","template":"TOPUP_TO","to":"+968••••7955","status":"processing","text":null}]"""
         val l = run { desk.sms("t-3") }; assertEquals("t-3", last("admin_sms_status").text("p_tx")); assertEquals(listOf(true, false), l.map { it.mine }); assertEquals(listOf(true, false), l.map { it.over }); assertEquals("تم", l[0].text)
+        assertEquals("when it was sent, as long as the network does not say when it arrived", java.time.Instant.parse("2026-12-28T10:42:07Z").toEpochMilli(), l[0].at); assertEquals(0, l[1].at)
+        said["admin_sms_status"] = """[{"role":"admin","to":"+968••••6044","status":"delivered","text":null,"at":"2026-12-28T10:42:07+00:00","done_at":"2026-12-28T10:42:14+00:00"}]"""
+        assertEquals(java.time.Instant.parse("2026-12-28T10:42:14Z").toEpochMilli(), run { desk.sms("t-3") }.single().at)
         listOf("failed", "cancelled").forEach { assertTrue(it, SmsLine(true, "", it, null).over) }; listOf("requested", "accepted").forEach { assertFalse(it, SmsLine(true, "", it, null).over) }
     }
 
@@ -147,6 +177,7 @@ class DeskTest {
         val all = listOf(h("USDT", "tron", 10.0), h("USDT", "bsc", 100.0), h("USDT", "polygon", 0.001), h("BTC", "bitcoin", 0.5), h("ETH", "ethereum", 0.0), h("BTC", "bsc", 1.0))
         val l = Conversion.lines(all); assertEquals(listOf("bsc", "tron"), l.map { it.network }); assertEquals(listOf("38.449", "3.844"), l.map { it.omr.toPlainString() }); assertEquals(listOf("99.9981592", "9.9974752"), l.map { it.usdt.stripTrailingZeros().toPlainString() })
         assertEquals(listOf("BTC"), Conversion.others(all)); assertTrue(Conversion.lines(emptyList()).isEmpty())
+        assertEquals("every free rial, down to the baisa", listOf("20.500", "1284.567", null, null), listOf(20.5, 1284.5678, 0.0004, 0.0).map { Conversion.rials(it)?.toPlainString() }); assertEquals("53.31640000", Conversion.usdt(java.math.BigDecimal("20.500")).toPlainString())
     }
     @Test fun `crypto becomes rials, rials become USDT`() {
         said["admin_crypto_to_omr"] = """{"ok":true,"status":"CONFIRMED","omr":42.293,"usdt":109.9956344,"rate":2.6008,"lines":[],"confirmed_at":"2026-12-28T10:42:07+00:00"}"""

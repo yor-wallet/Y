@@ -68,6 +68,18 @@ class ServerContractTest {
         assertTrue(first.contains("\"p_idempotency_key\":\"$key\"")); assertTrue(second.contains("\"p_idempotency_key\":\"$key\""))
     }
 
+    /* a gateway that gave up, a database that stopped in the middle: the order may have been carried out, so its key is kept. An error written by the database undid everything: it is a refusal. */
+    @Test fun only_what_the_database_or_a_function_says_ends_an_order() = runTest {
+        val money = MoneyRepository(api)
+        suspend fun answer(code: Int, body: String): ApiException { server.enqueue(json(body, code)); return try { money.sendInternal("OM2", "USDT", "tron", BigDecimal("5"), null, "and-key-9", "g1"); throw AssertionError("taken for a success: $body") } catch (e: ApiException) { e } }
+        listOf(502 to "<html>Bad gateway</html>", 504 to """{"message":"The upstream server is timing out"}""", 520 to "", 500 to """{"message":"An unexpected error occurred"}""", 500 to """{"ok":false,"error":"server_error"}""",
+            503 to """{"code":"57P01","message":"terminating connection due to administrator command"}""", 503 to """{"code":"08006","message":"connection failure"}""").forEach { (c, b) -> assertTrue("$c $b", answer(c, b).uncertain) }
+        listOf(500 to """{"code":"P0002","message":"quote_not_found"}""", 500 to """{"code":"57014","message":"canceling statement due to statement timeout"}""", 504 to """{"code":"PGRST003","message":"Timed out acquiring connection from connection pool."}""",
+            502 to """{"ok":false,"error":"bill_unavailable"}""", 400 to """{"code":"22023","message":"invalid_amount"}""", 403 to "", 409 to """{"code":"23505","message":"duplicate key"}""").forEach { (c, b) -> assertFalse("$c $b", answer(c, b).uncertain) }
+        /* nothing, or something that is not an answer (the page of a public Wi-Fi) */
+        listOf("", "null", "<html>Bienvenue</html>").forEach { b -> assertTrue("« $b »", answer(200, b).uncertain) }
+    }
+
     @Test fun pin_answers() = runTest {
         val money = MoneyRepository(api)
         server.enqueue(json("""{"ok":true,"grant":"7d0e0c1e-0000-4000-8000-000000000001"}"""))

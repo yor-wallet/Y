@@ -26,6 +26,8 @@ object PayTo {
     fun shown(iso: String, full: String): String = Names.phone("+$full")
     /* an IBAN, or an account number of 6 to 20 digits */
     fun account(raw: String): String? = raw.replace(Regex("[\\s+-]"), "").uppercase().takeIf { Regex("^[A-Z]{2}[0-9A-Z]{13,32}$").matches(it) || Regex("^\\d{6,20}$").matches(it) }
+    /* the number an operator gave to an operation */
+    fun tid(raw: String): String? = raw.trim().takeIf { Regex("^[0-9A-Za-z._-]{4,32}$").matches(it) }
     fun amount(raw: String): BigDecimal? = raw.trim().replace(',', '.').takeIf { Regex("^\\d+(\\.\\d{0,3})?$").matches(it) }?.toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
 }
 
@@ -67,9 +69,18 @@ class BeneficiariesRepository(private val api: SupabaseApi) {
 data class PayOrder(val country: String, val bank: Boolean, val service: String?, val serviceName: String?, val to: String, val name: String, val amount: BigDecimal)
 data class PaySent(val id: String?, val reference: String?, val at: Long)
 
+/* ---------- credit on a mobile number of Oman ---------- */
+data class CreditSent(val id: String?, val reference: String?, val tid: String?)
+/* a number that really received credit, and at which operator the last time (its code: « OOREDOO ») */
+data class Credited(val phone: String, val operator: String?) {
+    companion object {
+        fun recent(all: List<Tx>): List<Credited> = all.filter { it.kind == "CREDIT_TOPUP" }.mapNotNull { t -> t.extra.phone?.let { PayTo.phone("OM", "968", it) }?.let { Credited(it, t.extra.operator?.uppercase()) } }.distinctBy { it.phone }.take(8)
+    }
+}
+
 /* ---------- bills ---------- */
 sealed interface BillAnswer {
-    /* the amount given by the operator, good until [until] */
+    /* the amount given by the operator, good until [until] on the phone's own clock */
     data class Due(val quote: String, val operator: String, val target: String, val phone: Boolean, val amount: BigDecimal, val customer: String?, val due: String?, val until: Long) : BillAnswer
     data object Nothing : BillAnswer
     data object Unknown : BillAnswer
@@ -82,7 +93,7 @@ sealed interface BillAnswer {
 data class PaidBill(val id: String, val reference: String?, val operator: String, val target: String, val amount: BigDecimal, val status: String, val transaction: String?, val at: Long)
 
 /* [mine]: the copy of the administrator; otherwise the holder of the line */
-data class SmsLine(val mine: Boolean, val to: String, val status: String, val text: String?) { val over get() = status == "delivered" || status == "failed" || status == "cancelled" }
+data class SmsLine(val mine: Boolean, val to: String, val status: String, val text: String?, val at: Long = 0) { val over get() = status == "delivered" || status == "failed" || status == "cancelled" }
 
 /* ---------- crypto and rials ---------- */
 data class RialLine(val network: String, val omr: BigDecimal, val usdt: BigDecimal)
@@ -94,6 +105,9 @@ object Conversion {
     fun lines(all: List<Holding>): List<RialLine> = all.filter { it.asset.equals("USDT", true) }.sortedByDescending { it.available }.mapNotNull { h ->
         val omr = BigDecimal.valueOf(h.available).divide(RATE, 3, RoundingMode.DOWN); if (omr.signum() <= 0) null else RialLine(h.network.orEmpty(), omr, omr.multiply(RATE).setScale(8, RoundingMode.HALF_UP))
     }
+    /* the other way: every free rial, down to the baisa, and exactly what it buys */
+    fun rials(free: Double): BigDecimal? = BigDecimal.valueOf(free).setScale(3, RoundingMode.DOWN).takeIf { it.signum() > 0 }
+    fun usdt(rials: BigDecimal): BigDecimal = rials.multiply(RATE).setScale(8, RoundingMode.HALF_UP)
     fun others(all: List<Holding>): List<String> = all.filter { !it.asset.equals("USDT", true) && it.available > 0 }.map { it.asset.uppercase() }.distinct()
 }
 
@@ -103,12 +117,16 @@ class DeskRepository(private val api: SupabaseApi) {
         put("p_recipient", o.name); put("p_amount", o.amount.figure()); put("p_tid", JsonNull); put("p_idempotency_key", key); put("p_country", o.country); put("p_service", o.service)
     }).obj().accepted().let { PaySent(it.str("transaction_id"), it.str("reference"), it.time("confirmed_at")) }
 
+    suspend fun credit(operator: String, phone: String, amount: BigDecimal, tid: String?, key: String): CreditSent = api.rpc("admin_topup_send", buildJsonObject {
+        put("p_operator", operator); put("p_phone", phone); put("p_amount", amount.figure()); put("p_tid", tid); put("p_idempotency_key", key)
+    }).obj().accepted().let { CreditSent(it.str("transaction_id"), it.str("reference"), it.str("tid")) }
+
     suspend fun bill(operator: String, target: String, phone: Boolean): BillAnswer = try {
         val o = api.function("bill-lookup", buildJsonObject { put("operator", operator); put("target", target); put("kind", if (phone) "PHONE" else "ACCOUNT") }).obj() ?: JsonObject(emptyMap())
         when {
             o.str("status") == "NO_DUE" -> BillAnswer.Nothing
             o.str("status") == "FOUND" && o.str("quote_id") != null && o.dec("amount").signum() > 0 ->
-                BillAnswer.Due(o.str("quote_id")!!, o.str("operator") ?: operator, o.str("target") ?: target, o.str("target_kind") == "PHONE", o.dec("amount"), o.str("customer"), o.str("due_date"), o.time("expires_at"))
+                BillAnswer.Due(o.str("quote_id")!!, o.str("operator") ?: operator, o.str("target") ?: target, o.str("target_kind") == "PHONE", o.dec("amount"), o.str("customer"), o.str("due_date"), o.time("expires_at") - api.ahead)
             else -> BillAnswer.Down
         }
     } catch (e: ApiException) {
@@ -118,13 +136,13 @@ class DeskRepository(private val api: SupabaseApi) {
         }
     }
     private fun paid(o: JsonObject) = PaidBill(o.str("id") ?: "", o.str("reference"), o.str("operator") ?: "", o.str("phone") ?: o.str("account_ref") ?: "", o.dec("amount"), o.str("status") ?: "", o.str("transaction_id"), o.time("created_at"))
-    suspend fun payBill(quote: String, key: String): PaidBill = paid(api.rpc("admin_bill_pay_quote", buildJsonObject { put("p_quote", quote); put("p_idempotency_key", key) }).obj() ?: throw ApiException("unknown", "no answer"))
+    suspend fun payBill(quote: String, key: String): PaidBill = paid(api.rpc("admin_bill_pay_quote", buildJsonObject { put("p_quote", quote); put("p_idempotency_key", key) }).obj() ?: throw ApiException("unknown", "no answer", uncertain = true))
     suspend fun payBillByHand(operator: String, phone: String, amount: BigDecimal, key: String): PaidBill =
-        paid(api.rpc("admin_bill_create", buildJsonObject { put("p_operator", operator); put("p_phone", phone); put("p_amount", amount.figure()); put("p_idempotency_key", key) }).obj() ?: throw ApiException("unknown", "no answer"))
+        paid(api.rpc("admin_bill_create", buildJsonObject { put("p_operator", operator); put("p_phone", phone); put("p_amount", amount.figure()); put("p_idempotency_key", key) }).obj() ?: throw ApiException("unknown", "no answer", uncertain = true))
     suspend fun bills(): List<PaidBill> = api.rpc("admin_bill_list", buildJsonObject { put("p_status", JsonNull); put("p_limit", 100) }).arr().mapNotNull { it.obj() }.map(::paid)
 
     /* the state each operator gave to the messages of an operation */
-    suspend fun sms(transaction: String): List<SmsLine> = api.rpc("admin_sms_status", buildJsonObject { put("p_tx", transaction) }).arr().mapNotNull { it.obj() }.map { SmsLine(it.str("role") == "admin", it.str("to") ?: "", it.str("status") ?: "", it.str("text")) }
+    suspend fun sms(transaction: String): List<SmsLine> = api.rpc("admin_sms_status", buildJsonObject { put("p_tx", transaction) }).arr().mapNotNull { it.obj() }.map { SmsLine(it.str("role") == "admin", it.str("to") ?: "", it.str("status") ?: "", it.str("text"), (if (it.str("status") == "delivered") it.time("done_at") else 0L).takeIf { t -> t > 0 } ?: it.time("at")) }
 
     private fun converted(o: JsonObject) = Converted(o.dec("omr"), o.dec("usdt"), o.str("reference"), o.time("confirmed_at"))
     suspend fun toRials(key: String, grant: String?): Converted = converted(api.rpc("admin_crypto_to_omr", buildJsonObject { put("p_idempotency_key", key); put("p_pin_grant", grant) }).obj().accepted())

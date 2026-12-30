@@ -68,7 +68,7 @@ class RulesTest {
         assertEquals("−0.50%", Fmt.pct(-0.5))
         assertEquals("—", Fmt.pct(null))
         assertEquals("—", Fmt.money(null))
-        assertEquals("$64,000.50", Fmt.money(64000.5))
+        assertEquals("$64,000.50", Fmt.money(64000.5)); assertEquals("nothing is $0.00, as on the site", "$0.00", Fmt.money(0.0)); assertEquals("$0.0123", Fmt.money(0.0123)); assertEquals("$0.000045", Fmt.money(0.000045))
         assertEquals("1.000 OMR", Fmt.money(2.6008, DisplayCurrency.OMR))
         assertEquals("0.5 BTC", Fmt.qty(0.5, "BTC"))
         /* a decimal that a computer keeps a hair below itself is still written as it is */

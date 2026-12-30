@@ -14,7 +14,9 @@ import java.util.concurrent.CopyOnWriteArrayList
    « wallet-proof », read in the migrations on 29/12/2026). It keeps real balances and replays an operation already seen, like the server. */
 class FakeVault {
     class Wallet(val id: String, val network: String, val address: String, val memo: String?, val label: String, val opensAt: Instant, @Volatile var provenAt: Instant? = null, @Volatile var text: String? = null)
-    private val start = mapOf("BTC" to "bitcoin" to "0.0123", "USDT" to "tron" to "137.75", "ETH" to "ethereum" to "0.4").mapValues { BigDecimal(it.value) }
+    val start = java.util.concurrent.ConcurrentHashMap(mapOf("BTC" to "bitcoin" to "0.0123", "USDT" to "tron" to "137.75", "USDT" to "bsc" to "50", "ETH" to "ethereum" to "0.4").mapValues { BigDecimal(it.value) })
+    /* what an exchange takes away or brings, once and for all */
+    fun shift(asset: String, network: String, by: BigDecimal) { start.compute(asset to network) { _, was -> (was ?: BigDecimal.ZERO) + by } }
     val held = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, BigDecimal>()
     val moves: MutableList<String> = CopyOnWriteArrayList()                  /* « in 40.00000000 USDT », in the order the server did them */
     private val log = CopyOnWriteArrayList<String>()
@@ -39,7 +41,7 @@ class FakeVault {
         if (a.signum() <= 0) return refuse("invalid_amount")
         if (!enabled) return refuse("vault_disabled")
         answers[key]?.let { return 200 to it }
-        if (k !in start) return refuse("wallet_missing")
+        if (!start.containsKey(k)) return refuse("wallet_missing")
         val now = held[k] ?: BigDecimal.ZERO
         if (into && start.getValue(k) - now < a) return refuse("insufficient_balance")
         if (!into && now < a) return refuse("insufficient_vault")
