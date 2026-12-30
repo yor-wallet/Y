@@ -49,7 +49,6 @@ Object.assign(TR.ar, {
 /* 20.1.1.37 (phase 2) — « À la une » : cartes vers de VRAIES fonctions de l'application, jamais d'offre, de chiffre ni de promesse inventés */
 Object.assign(TR.en, {
   'om.feat':'Featured', 'om.open':'Open',
-  'om.p.bills':'Pay your bills', 'om.p.billsD':'Mobile, internet and landline', 'om.p.billsC':'Pay a bill',
   'om.p.credit':'Credit transfer', 'om.p.creditD':'Top up an Oman number', 'om.p.creditC':'Top up',
   'om.p.cash':'Withdraw in rials', 'om.p.cashD':'To your bank in Oman', 'om.p.cashC':'Withdraw',
   'om.p.pay':'Payments', 'om.p.payD':'Bills and mobile money', 'om.p.payC':'View',
@@ -60,7 +59,6 @@ Object.assign(TR.en, {
 });
 Object.assign(TR.fr, {
   'om.feat':'À la une', 'om.open':'Ouvrir',
-  'om.p.bills':'Payez vos factures', 'om.p.billsD':'Mobile, internet et ligne fixe', 'om.p.billsC':'Payer une facture',
   'om.p.credit':'Transfert de crédit', 'om.p.creditD':'Rechargez un numéro d’Oman', 'om.p.creditC':'Recharger',
   'om.p.cash':'Retirez en rials', 'om.p.cashD':'Vers votre banque à Oman', 'om.p.cashC':'Retirer',
   'om.p.pay':'Paiements', 'om.p.payD':'Factures et mobile money', 'om.p.payC':'Voir',
@@ -71,7 +69,6 @@ Object.assign(TR.fr, {
 });
 Object.assign(TR.ar, {
   'om.feat':'أبرز الخدمات', 'om.open':'افتح',
-  'om.p.bills':'ادفع فواتيرك', 'om.p.billsD':'الهاتف والإنترنت والخط الثابت', 'om.p.billsC':'ادفع فاتورة',
   'om.p.credit':'تحويل الرصيد', 'om.p.creditD':'اشحن رقمًا عُمانيًا', 'om.p.creditC':'اشحن',
   'om.p.cash':'اسحب بالريال العُماني', 'om.p.cashD':'إلى حسابك البنكي في عُمان', 'om.p.cashC':'اسحب',
   'om.p.pay':'المدفوعات', 'om.p.payD':'الفواتير والمحافظ المتنقلة', 'om.p.payC':'عرض',
@@ -206,7 +203,6 @@ const OMHome = (() => {
     const ic = n => '<span class="om-pr-ic" aria-hidden="true">' + icon(n, 30) + '</span>';
     const l = [];
     if (admin) {
-      l.push({ k: 'bills', th: 'indigo', go: 'admin-bills', vis: opLogo('OMANTEL') + opLogo('OOREDOO') + opLogo('AWASR'), cta: 'om.p.billsC' });
       l.push({ k: 'credit', th: 'white', go: 'topup', vis: opLogo('OOREDOO') + opLogo('OMANTEL') + opLogo('VODAFONE'), cta: 'om.p.creditC' });
     }
     /* 20.1.1.76 : symbole officiel du rial. Jamais de photo de billets ici : la Banque centrale d'Oman exige son accord pour toute image de la

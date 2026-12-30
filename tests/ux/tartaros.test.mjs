@@ -409,6 +409,7 @@ test('connexion : mauvais mot de passe, double vérification, puis déconnexion 
   const { page, ctx, logs } = await open({ x: { mfa: true }, hash: '#/account' });
   await page.fill('#login [name=email]', 'proprio@example.com'); await page.fill('#login [name=password]', 'wrong'); await page.click('#login button[type=submit]');
   await until(page, () => document.querySelector('#err').textContent); assert.match(await text(page, '#err'), /E-mail ou mot de passe incorrect/);
+  assert.deepEqual(await page.evaluate(() => window.__calls.filter(c => c[0] === 'login_failed').map(c => c[1])), [{ p_site: 'tartaros', p_email: 'proprio@example.com', p_why: 'password' }], 'la sentinelle est prévenue d’un refus, une fois, avec son motif');
   await page.fill('#login [name=password]', 'bon-mot-de-passe'); await page.click('#login button[type=submit]'); await page.waitForSelector('#code');
   await page.fill('#code [name=code]', '000000'); await page.click('#code button[type=submit]'); await until(page, () => document.querySelector('#err')?.textContent);
   await go(page, '#/'); assert.match(await text(page), /Saisissez le code à 6 chiffres/); assert.equal(await page.locator('#feed, #last').count(), 0);

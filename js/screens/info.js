@@ -33,6 +33,8 @@ function notifView(n){
   if (n.type === 'USB_KEY' && isFinite(amt) && amt > 0) return { title: t('nt.usb'), message: tf('nt.usbMsg', { a: omxQty(amt, d.asset), l: String(d.label || '') }) };
   /* 20.1.1.79 — portefeuille externe enregistré : son nom et le réseau, dans la langue de l'application */
   if (n.type === 'EXTERNAL_WALLET') return { title: t('nt.xw'), message: String(n.message || '') + (OMX_NETWORKS[d.network] ? ' · ' + OMX_NETWORKS[d.network].name : '') };
+  /* 20.1.1.95 — une sentinelle a trouvé quelque chose de grave (le propriétaire seul en reçoit) */
+  if (n.type === 'SECURITY_ALERT' && d.kind) return { title: SENTINEL.title(d.kind), message: [SENTINEL.line(d.kind, d), d.email, d.ip].filter(Boolean).join(' · ') };
   return { title: n.title, message: n.message };
 }
 Object.assign(TR.en, { 'nt.xw':'External wallet added' }); Object.assign(TR.fr, { 'nt.xw':'Portefeuille externe ajouté' }); Object.assign(TR.ar, { 'nt.xw':'تمت إضافة محفظة خارجية' });
@@ -43,7 +45,7 @@ function renderNotifications(){
   const list = Runtime.notifications;
   return refTop(t('ui.notifications'), true, '<button class="topbar-action w-sq" data-action="mark-notifs" aria-label="' + t('ui.markRead') + '">' + icon('check', 20) + '</button>') +
     '<div class="screen-body" style="padding-top:0">' +
-      (list.length ? '<div class="glass" style="padding:calc(6px*var(--ui)) calc(18px*var(--ui))">' + list.map(n => { const v = notifView(n); return '<div class="item" style="cursor:default"><div class="tile">' + icon('bell', 20) + '</div><div class="item-body"><div class="item-title">' + escapeHtml(v.title) + '</div><div class="item-sub" style="white-space:normal">' + escapeHtml(v.message) + '</div><div class="caption" style="margin-top:calc(4px*var(--ui))">' + escapeHtml(timeAgo(n.createdAt)) + '</div></div></div>'; }).join('') + '</div>' : '<div class="rv-empty" style="padding-top:12vh"><div style="color:var(--accent)">' + icon('bell', 48) + '</div><div style="font-weight:800;font-size:calc(18px*var(--ui));margin-top:12px">' + V12.vt('notifEmpty') + '</div><div style="color:var(--text-2);margin-top:6px">' + V12.vt('notifEmptyD') + '</div></div>') +
+      (list.length ? '<div class="glass" style="padding:calc(6px*var(--ui)) calc(18px*var(--ui))">' + list.map(n => { const v = notifView(n), sec = n.type === 'SECURITY_ALERT'; return '<div class="item"' + (sec ? ' role="button" tabindex="0" data-aw-open="sec" style="cursor:pointer"' : ' style="cursor:default"') + '><div class="tile">' + icon(sec ? 'shield' : 'bell', 20) + '</div><div class="item-body"><div class="item-title">' + escapeHtml(v.title) + '</div><div class="item-sub" style="white-space:normal">' + escapeHtml(v.message) + '</div><div class="caption" style="margin-top:calc(4px*var(--ui))">' + escapeHtml(timeAgo(n.createdAt)) + '</div></div></div>'; }).join('') + '</div>' : '<div class="rv-empty" style="padding-top:12vh"><div style="color:var(--accent)">' + icon('bell', 48) + '</div><div style="font-weight:800;font-size:calc(18px*var(--ui));margin-top:12px">' + V12.vt('notifEmpty') + '</div><div style="color:var(--text-2);margin-top:6px">' + V12.vt('notifEmptyD') + '</div></div>') +
     '</div>';
 }
 function infoScreenTop(titleKey){

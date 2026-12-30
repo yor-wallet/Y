@@ -428,7 +428,7 @@
 @P body #telecom .tc-card{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--n-s1);border:1px solid var(--n-line);border-radius:24px;min-width:0}
 @P body #telecom .tc-h{display:flex;flex-direction:column;gap:8px;min-width:0}
 @P body #telecom .tc-logo{display:block!important;width:100%!important;height:44px!important;border-radius:14px!important}
-@P body #telecom .tc-logo>img{padding:7px 12px!important}
+@P body :is(#bm#bm#bm,#telecom .tc-logo)>img{padding:7px 12px!important}   /* 20.1.1.95 : la marge de 9 % de la largeur (amvora-brand.css) gagnait : sur un écran large, le logo n'avait plus de hauteur */
 @P body #telecom .tc-n{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:start}
 @P body #telecom .tc-n b{color:var(--n-t1);font-size:15px}
 @P body #telecom .tc-n small{color:var(--n-t3);font-size:12px}
@@ -438,3 +438,15 @@
 @P body #telecom .tc-wide{grid-column:1/-1}
 @P body #telecom .tc-wide .tc-h{flex-direction:row;align-items:center;gap:12px}
 @P body #telecom .tc-wide .tc-logo{width:104px!important;flex:none}
+
+/* 20.1.1.95 — ordinateur : le menu de gauche remplace la barre d'onglets du téléphone (les deux s'affichaient, et la barre couvrait le bas de l'écran). Ses lignes tiennent
+   dans une fenêtre de 700 px ; plus petite, il défile. */
+@media (min-width:1024px){
+  @P body #bottom-nav{display:none!important}
+  @P body #main,@P body #main.no-nav{padding-bottom:0!important}
+  @P body #sidebar{overflow-y:auto;scrollbar-width:none}
+  @P body #side-nav{gap:2px}
+  @P body #side-nav .side-item{min-height:0;height:46px;padding-block:0}
+  @P body #sidebar #sidebar-logo{margin-bottom:14px}
+  @P body #sidebar #sidebar-profile{padding-block:16px 4px}
+}

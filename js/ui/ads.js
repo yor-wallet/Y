@@ -11,26 +11,26 @@ Object.assign(TR.en, { 'ad.region':'Announcements', 'ad.close':'Hide',
   'ad.live':'Bitcoin live', 'ad.liveC':'See chart', 'ad.vault':'Crypto vault', 'ad.vaultD':'Set aside, take back any time', 'ad.vaultC':'Open',
   'ad.send':'Send to a friend', 'ad.sendD':'Between Amvora accounts', 'ad.sendC':'Send', 'ad.recv':'Receive crypto', 'ad.recvD':'Your address and QR code', 'ad.recvC':'Receive',
   'ad.spot':'Spot market', 'ad.spotD':'Chart and order book', 'ad.spotC':'Open', 'ad.cash':'Withdraw in rials', 'ad.cashD':'To your bank in Oman', 'ad.cashC':'Withdraw',
-  'ad.bills':'Pay your bills', 'ad.billsD':'Mobile, internet, landline', 'ad.billsC':'Pay', 'ad.credit':'Credit transfer', 'ad.creditD':'To an Oman number', 'ad.creditC':'Top up',
+  'ad.credit':'Credit transfer', 'ad.creditD':'To an Oman number', 'ad.creditC':'Top up',
   'ad.sec':'Protect your account with a PIN code' });
 Object.assign(TR.fr, { 'ad.region':'Annonces', 'ad.close':'Masquer',
   'ad.swap':'Convertissez vos cryptos', 'ad.swapD':'{n} actifs au cours en direct', 'ad.swapC':'Convertir',
   'ad.live':'Bitcoin en direct', 'ad.liveC':'Voir la courbe', 'ad.vault':'Coffre crypto', 'ad.vaultD':'Mettez de côté, reprenez quand vous voulez', 'ad.vaultC':'Ouvrir',
   'ad.send':'Envoyez à un proche', 'ad.sendD':'Entre comptes Amvora', 'ad.sendC':'Envoyer', 'ad.recv':'Recevez des cryptos', 'ad.recvD':'Votre adresse et votre QR code', 'ad.recvC':'Recevoir',
   'ad.spot':'Marché Spot', 'ad.spotD':'Courbe et carnet d’ordres', 'ad.spotC':'Ouvrir', 'ad.cash':'Retirez en rials', 'ad.cashD':'Vers votre banque à Oman', 'ad.cashC':'Retirer',
-  'ad.bills':'Payez vos factures', 'ad.billsD':'Mobile, internet, ligne fixe', 'ad.billsC':'Payer', 'ad.credit':'Transfert de crédit', 'ad.creditD':'Vers un numéro d’Oman', 'ad.creditC':'Recharger',
+  'ad.credit':'Transfert de crédit', 'ad.creditD':'Vers un numéro d’Oman', 'ad.creditC':'Recharger',
   'ad.sec':'Protégez votre compte avec un code PIN' });
 Object.assign(TR.ar, { 'ad.region':'الإعلانات', 'ad.close':'إخفاء',
   'ad.swap':'حوّل عملاتك الرقمية', 'ad.swapD':'{n} عملة بالسعر المباشر', 'ad.swapC':'حوّل',
   'ad.live':'بيتكوين مباشر', 'ad.liveC':'عرض الرسم البياني', 'ad.vault':'خزنة العملات الرقمية', 'ad.vaultD':'ضعها جانبًا واسترجعها متى شئت', 'ad.vaultC':'افتح',
   'ad.send':'أرسل إلى شخص تعرفه', 'ad.sendD':'بين حسابات Amvora', 'ad.sendC':'أرسل', 'ad.recv':'استلم عملات رقمية', 'ad.recvD':'عنوانك ورمز QR الخاص بك', 'ad.recvC':'استلم',
   'ad.spot':'سوق Spot', 'ad.spotD':'رسم بياني ودفتر الأوامر', 'ad.spotC':'افتح', 'ad.cash':'اسحب بالريال العُماني', 'ad.cashD':'إلى حسابك البنكي في عُمان', 'ad.cashC':'اسحب',
-  'ad.bills':'ادفع فواتيرك', 'ad.billsD':'الهاتف والإنترنت والخط الثابت', 'ad.billsC':'ادفع', 'ad.credit':'تحويل الرصيد', 'ad.creditD':'إلى رقم عُماني', 'ad.creditC':'اشحن',
+  'ad.credit':'تحويل الرصيد', 'ad.creditD':'إلى رقم عُماني', 'ad.creditC':'اشحن',
   'ad.sec':'احمِ حسابك برمز PIN' });
 
 const Ads = (() => {
   const E = s => escapeHtml(s), KEY = 'amv.ads.', DAY = 864e5;
-  const PLACES = { crypto: ['swap', 'live', 'vault', 'send'], markets: ['spot', 'recv', 'swap'], admin: ['bills', 'credit', 'cash', 'swap'] };
+  const PLACES = { crypto: ['swap', 'live', 'vault', 'send'], markets: ['spot', 'recv', 'swap'], admin: ['credit', 'cash', 'swap'] };   /* 20.1.1.95 : plus de publicité pour les factures (demande du propriétaire) ; la fonction reste */
   const LINES = { home: ['cash', 'live', 'sec', 'swap'], admin: ['live', 'cash', 'swap'] };
   const coin = s => '<span class="ad-c">' + omxLogo(s, 52) + '</span>', op = id => '<span class="ad-c">' + BrandMarks.plate(id, 'ad-op') + '</span>';
   /* go : écran ; tone : fond (js/ui/ribbons.js) ; vis : vrais logos */
@@ -42,7 +42,6 @@ const Ads = (() => {
     recv: { go: 'deposit', tone: 'blue', vis: () => coin('USDT') + coin('SOL') + coin('TRX') },
     spot: { go: 'spot', tone: 'black', vis: () => coin('ETH') + coin('BTC') },
     cash: { go: 'withdraw-bank', tone: 'black', vis: () => '<i class="ad-omr"></i>' },
-    bills: { go: 'admin-bills', tone: 'blue', vis: () => op('OMANTEL') + op('OOREDOO') + op('AWASR') },
     credit: { go: 'topup', tone: 'black', vis: () => op('OOREDOO') + op('VODAFONE') + op('OMANTEL') },
     sec: { go: 'settings#sec' }
   };

@@ -1,0 +1,196 @@
+/* 20.1.1.95 — graphiques et sentinelles de la console (admin-watch.js). Une seule couleur par graphique ; le rouge et l'or sont réservés aux états (refusé, à regarder) et
+   toujours accompagnés d'un mot. Couleurs contrôlées par calcul sur les deux fonds (contraste, vision des couleurs). Les dessins sont ceux de /tartaros/draw.js. */
+@L{--mark:#2F6CF6;--mark-bad:#C42B45;--mark-warn:#A86400;--h0:#E9F0FE;--h1:#BDD2FD;--h2:#83AAFA;--h3:#2F6CF6;--h4:#0F3BB0}
+@D{--mark:#5B93FF;--mark-bad:#F0637A;--mark-warn:#E0A040;--h0:#142757;--h1:#214A9E;--h2:#2F6CF6;--h3:#76A2FF;--h4:#C6D9FF}
+
+/* le dessin */
+@P body .x-plot{height:206px;position:relative;direction:ltr;border-radius:8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline-offset:3px}
+@P body .x-plot.low{height:150px}
+@P body .x-plot svg{position:absolute;inset:0;display:block;overflow:visible;width:auto;height:auto}
+@P body .x-plot text{unicode-bidi:plaintext;font:500 11.5px var(--om-f);fill:var(--n-t3);font-variant-numeric:tabular-nums;letter-spacing:0}
+@P body .x-plot text.val{font-weight:700;fill:var(--n-t1)}
+@P body .x-plot .g{stroke:var(--n-line);stroke-width:1;fill:none}
+@P body .x-plot .g0{stroke:var(--n-line2);stroke-width:1;fill:none}
+@P body .x-plot .bar{fill:var(--mark)}
+@P body .x-plot .grow .bar{transform-box:fill-box;transform-origin:bottom;animation:aw-grow .55s cubic-bezier(.2,.8,.3,1) calc(var(--i)*9ms) backwards}
+@P body .x-plot .hov{fill:var(--n-s2);opacity:0}
+@P body .x-plot .hov.on{opacity:1}
+@P body :is(.x-plot,.aw-spark) .fill{fill:var(--mark);opacity:.13;stroke:none}
+@P body :is(.x-plot,.aw-spark) .line{fill:none;stroke:var(--mark);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+@P body .x-plot .grow .line{stroke-dasharray:1;animation:aw-draw 1s ease-in-out backwards}
+@P body .x-plot .cross{stroke:var(--n-t3);stroke-width:1;opacity:0}
+@P body .x-plot .cross.on{opacity:1}
+@P body .x-plot .dot{fill:var(--mark);stroke:var(--n-s1);stroke-width:2;opacity:1}
+@P body .x-plot .h0{fill:var(--h0)}
+@P body .x-plot .h1{fill:var(--h1)}
+@P body .x-plot .h2{fill:var(--h2)}
+@P body .x-plot .h3{fill:var(--h3)}
+@P body .x-plot .h4{fill:var(--h4)}
+@P body .x-plot rect.on{stroke:var(--n-t1);stroke-width:2}
+@P body .tone-bad{--mark:var(--mark-bad)}
+@P body .tone-warn{--mark:var(--mark-warn)}
+@P body .x-tip{position:fixed;left:0;top:0;z-index:600;display:grid;gap:1px;max-width:270px;padding:8px 12px;border-radius:12px;background:#0B1637;color:#F5F8FF;font:500 12.5px/1.45 var(--om-f);pointer-events:none;opacity:0;visibility:hidden}
+@D body .x-tip{background:#F1F5FF;color:#07143A}
+@P body .x-tip.on{opacity:1;visibility:visible}
+@P body .x-tip :is(b,span){color:inherit}
+@P body .x-tip b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* la grille */
+@P body .aw-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+@P body .aw-p{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px!important}
+@P body .aw-h{display:grid;gap:2px}
+@P body .aw-h.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+@P body .aw-h h2,@P body .aw-bar h2{margin:0;font:650 16px/1.35 var(--om-f);color:var(--n-t1)}
+@P body .aw-h b{font:700 24px/1.2 var(--om-f);color:var(--n-t1);font-variant-numeric:tabular-nums}
+@P body .aw-h small,@P body .aw-foot{font:500 12.5px/1.45 var(--om-f);color:var(--n-t3)}
+@P body .aw-foot{margin:0}
+@P body .aw-h3{margin:8px 0 0;font:650 14px/1.35 var(--om-f);color:var(--n-t1)}
+@P body .aw-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:12px 16px!important}
+@P body .aw-pick{margin:0!important;width:auto;flex:none;max-width:100%;box-sizing:border-box}
+/* petit téléphone : les quatre périodes tiennent dans le cadre au lieu d'en dépasser */
+@container adm (max-width:360px){@P body .aw-pick{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,auto);justify-content:space-between;width:100%;gap:2px!important}@P body .aw-pick .chip{padding-inline:8px!important;font-size:12.5px!important;letter-spacing:-.01em!important}}
+@P body .aw-none{margin:0;padding:18px 0;height:auto;text-align:center;font:500 13.5px/1.45 var(--om-f);color:var(--n-t3)}
+@P body .aw-rank{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+@P body .aw-rank li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;font:500 13.5px/1.35 var(--om-f);color:var(--n-t1);border-radius:8px}
+@P body .aw-rank li[data-au]{cursor:pointer}
+@P body .aw-rank .r-n{display:flex;align-items:center;gap:8px;min-width:0}
+@P body .aw-rank .r-n>span:last-child{min-width:0;overflow-wrap:anywhere}
+@P body .aw-rank .r-v{font-weight:650;font-variant-numeric:tabular-nums;text-align:end}
+@P body .aw-rank .r-b{grid-column:1/-1;height:6px;border-radius:3px;background:var(--n-s2);overflow:hidden}
+@P body .aw-rank .r-b i{display:block;height:100%;border-radius:3px;background:var(--mark);transform-origin:left;animation:aw-fill .7s cubic-bezier(.2,.8,.3,1) calc(var(--i)*45ms) backwards}
+@P[dir="rtl"] body .aw-rank .r-b i{transform-origin:right}
+@P body .aw-rank .r-b i.warn{background:var(--mark-warn)}
+@P body .aw-rank .r-b i.bad{background:var(--mark-bad)}
+@P body .aw-rank .r-b i.off{background:var(--n-t3)}
+@P body .aw-flag{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none}
+@P body .aw-spark{flex:none;width:84px;height:28px;overflow:visible;direction:ltr}
+@P body .aw-data summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:650 14px/1.35 var(--om-f);color:var(--n-ink)}
+@P body .aw-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@P body .aw-scroll table{width:100%;border-collapse:collapse;font:500 13px/1.4 var(--om-f);color:var(--n-t1);font-variant-numeric:tabular-nums}
+@P body .aw-scroll :is(th,td){padding:10px 8px;border-top:1px solid var(--n-line);text-align:start;white-space:nowrap;font-weight:500}
+@P body .aw-scroll thead th{border-top:0;color:var(--n-t3);font-weight:600;font-size:12.5px}
+
+/* les sentinelles */
+@P body .aw-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--n-soft);color:var(--n-ink)}
+@P body .aw-state{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px!important}
+@P body .aw-state>div{display:grid;gap:2px;flex:1 1 170px;min-width:0}
+@P body .aw-state b{font:700 17px/1.3 var(--om-f);color:var(--n-t1)}
+@P body .aw-state span:not(.aw-ic){font:500 13.5px/1.4 var(--om-f);color:var(--n-t2)}
+@P body .aw-state small{font:500 12.5px/1.4 var(--om-f);color:var(--n-t3)}
+@P body .aw-state .aw-ic{width:48px;height:48px;border-radius:14px}
+@P body .aw-state.ok .aw-ic{background:var(--n-up-soft);color:var(--n-up)}
+@P body .aw-state.warn .aw-ic{background:var(--n-gold-soft);color:var(--n-gold)}
+@P body .aw-state.bad .aw-ic{background:var(--n-down-soft);color:var(--n-down)}
+@P body .aw-guards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@P body .aw-g{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;padding:14px!important;animation:aw-up .4s cubic-bezier(.2,.8,.3,1) calc(var(--i)*40ms) backwards}
+@P body .aw-guards.still .aw-g{animation:none}
+@P body .aw-g .aw-ic{grid-row:1/3}
+@P body .aw-g h3{margin:0;font:650 15px/1.35 var(--om-f);color:var(--n-t1)}
+@P body .aw-g p{margin:0;font:500 13px/1.45 var(--om-f);color:var(--n-t2)}
+@P body .aw-g footer{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between;padding-top:4px}
+@P body .aw-g footer b{display:inline-flex;align-items:center;gap:6px;font:650 13px/1.35 var(--om-f);color:var(--n-up)}
+@P body .aw-g footer small{font:500 12px/1.35 var(--om-f);color:var(--n-t3);font-variant-numeric:tabular-nums}
+@P body .aw-g.warn footer b{color:var(--n-gold)}
+@P body .aw-g.bad footer b{color:var(--n-down)}
+@P body .aw-g.warn .aw-ic{background:var(--n-gold-soft);color:var(--n-gold)}
+@P body .aw-g.bad .aw-ic{background:var(--n-down-soft);color:var(--n-down)}
+@P body .aw-als{list-style:none;margin:0;padding:0}
+@P body .aw-al{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--n-line)}
+@P body .aw-al:first-child{border-top:0;padding-top:0}
+@P body .aw-al .aw-ic{width:34px;height:34px;border-radius:10px}
+@P body .aw-al.s3:not(.done) .aw-ic{background:var(--n-down-soft);color:var(--n-down)}
+@P body .aw-al.s2:not(.done) .aw-ic{background:var(--n-gold-soft);color:var(--n-gold)}
+@P body .aw-at{display:grid;gap:2px;flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+@P body .aw-at b{font:650 14.5px/1.35 var(--om-f);color:var(--n-t1)}
+@P body .aw-at span{font:500 13px/1.45 var(--om-f);color:var(--n-t2);justify-self:start;max-width:100%}
+@P body .aw-at small{font:500 12.5px/1.4 var(--om-f);color:var(--n-t3)}
+@P body .aw-al.done :is(b,.aw-at span){color:var(--n-t3)}
+@P body .aw-ab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-inline-start:auto}
+@P body .aw-l{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--n-line2);background:none;color:var(--n-t1);font:650 13px/1.2 var(--om-f);cursor:pointer}
+@P body .aw-l.go{border-color:transparent;background:var(--n-soft);color:var(--n-ink)}
+@P body .aw-l:disabled{opacity:.5}
+@P body .aw-ok{display:inline-flex;align-items:center;gap:6px;min-height:40px;font:650 13px/1.2 var(--om-f);color:var(--n-up)}
+@P body .aw-more{display:grid;place-items:center;text-align:center;width:100%;min-height:44px;border:0;border-radius:12px;background:var(--n-s2);color:var(--n-ink);font:650 14px/1.2 var(--om-f);cursor:pointer}
+@P body .aw-mfa{margin-top:4px}
+@P body .aw-logins tr[data-au]{cursor:pointer}
+@P body .aw-logins td small{display:block;width:fit-content;font:500 12px/1.4 var(--om-f);color:var(--n-t3)}
+@P body .aw-logins .res{font-weight:650}
+@P body .aw-logins .res svg{display:inline-block;vertical-align:-2px;margin-inline-end:6px}
+@P body .aw-logins .res.ok :is(svg,span){color:var(--n-up)}
+@P body .aw-logins .res.no :is(svg,span){color:var(--n-down)}
+@media (hover:hover){@P body :is(.aw-logins tr[data-au],.aw-rank li[data-au]):hover{background:var(--n-s2)}}
+/* la largeur qui compte est celle de la colonne, pas celle de l'écran (la console a un menu sur le côté) */
+@P body .adm-main{container:adm/inline-size}
+@P body :is(#aw-dash,#aw-sec,#aw-plots){display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+/* étroit : les neuf sentinelles tiennent en trois lignes ; le tableau devient une fiche par connexion */
+@container adm (max-width:619px){
+  @P body .aw-guards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  @P body .aw-g{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;text-align:center;gap:6px;padding:12px 6px!important;border-radius:20px!important}
+  @P body .aw-g .aw-ic{grid-row:auto}
+  @P body .aw-g h3{font-size:13px;min-height:35px;display:grid;place-items:center}
+  @P body .aw-g :is(p,footer small){display:none}
+  @P body .aw-g footer{grid-column:1;justify-content:center;padding:0}
+  @P body .aw-g footer b{gap:4px;font-size:12px}
+  @P body .aw-what{grid-column:1/-1;padding:2px 16px!important}
+  @P body .aw-logins,@P body .aw-logins tbody{display:block}
+  @P body .aw-logins thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @P body .aw-logins tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:12px 0;border-top:1px solid var(--n-line)}
+  @P body .aw-logins tr:first-child{border-top:0;padding-top:0}
+  @P body .aw-logins td{display:block;padding:0;border:0;white-space:normal;overflow-wrap:anywhere;min-width:0}
+  @P body .aw-logins td.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px;align-items:center;order:1}
+  @P body .aw-logins td.res small{grid-column:1/-1}
+  @P body .aw-logins td:nth-child(5){order:2;text-align:end;color:var(--n-t3)}
+  @P body .aw-logins td:nth-child(2){order:3;grid-column:1/-1}
+  @P body .aw-logins td:nth-child(3){order:4;color:var(--n-t2)}
+  @P body .aw-logins td:nth-child(4){order:5;text-align:end;color:var(--n-t2)}
+}
+@container adm (min-width:620px){
+  @P body .aw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @P body .aw-grid>.wide{grid-column:1/-1}
+  @P body .aw-guards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @P body .aw-g footer{grid-column:1/-1}
+  @P body .aw-what{display:none}
+  @P body .x-plot{flex:1 0 206px}
+}
+@P body .aw-what summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:650 14px/1.35 var(--om-f);color:var(--n-ink)}
+@P body .aw-what dl{margin:0;padding:0 0 12px;display:grid;gap:10px}
+@P body .aw-what dt{font:650 13.5px/1.35 var(--om-f);color:var(--n-t1)}
+@P body .aw-what dd{margin:2px 0 0;font:500 13px/1.45 var(--om-f);color:var(--n-t2)}
+@P body .aw-key{margin:-4px 0 0;display:flex;align-items:center;justify-content:flex-end;gap:4px;font:500 12px/1.2 var(--om-f);color:var(--n-t3)}
+@P body .aw-key i{width:14px;height:12px;border-radius:3px}
+@P body .aw-key i.h0{background:var(--h0);margin-inline-start:4px}
+@P body .aw-key i.h1{background:var(--h1)}
+@P body .aw-key i.h2{background:var(--h2)}
+@P body .aw-key i.h3{background:var(--h3)}
+@P body .aw-key i.h4{background:var(--h4);margin-inline-end:4px}
+@P body .aw-big{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+
+/* la console elle-même. Ordinateur : l'écran entier sert (menu à gauche, qui suit le défilement ; le reste aux graphiques) ; l'onglet actif et l'état prennent les
+   couleurs de l'application, sans halo. Téléphone : « Confirmer la transaction » a sa ligne (le mot était coupé en deux). */
+@P body .adm-chk{background:var(--n-up-soft);color:var(--n-up);box-shadow:none}
+@P body .adm-pill{background:var(--n-up-soft);color:var(--n-up)}
+@P body .adm-status.bad .adm-chk{background:var(--n-down-soft);color:var(--n-down);box-shadow:none}
+@P body .adm-status.bad .adm-pill{background:var(--n-down-soft);color:var(--n-down)}
+@P body .tx-item .omx-btns .tx-go{flex:1 0 100%}
+@P body .tx-item .omx-btns .tx-go span{overflow-wrap:normal}
+@media (min-width:1000px){
+  @P body .adm{width:100%;box-sizing:border-box;max-width:1560px;grid-template-columns:232px minmax(0,1fr);grid-template-areas:"top top" "side main"!important;align-items:start}
+  @P body .adm-side{max-height:calc(100dvh - 24px);overflow-y:auto;scrollbar-width:none}
+  @P body .adm-nav.on{background:linear-gradient(135deg,var(--n-fill-hi),var(--n-fill-lo));box-shadow:none}
+  @P body .adm-nav.on :is(b,small,svg){color:#fff}
+  /* l'état du système tient dans l'en-tête de la section, à droite */
+  @P body .adm-brand{display:none}
+  @P body .adm-right{grid-area:main;position:relative;z-index:1;justify-self:end;align-self:start;margin-block-start:23px;margin-inline-end:20px}
+  @P body .adm-status{flex-direction:row;gap:10px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+  @P body .adm-chk{width:30px;height:30px;border-radius:10px}
+  @P body .adm-chk svg{width:18px;height:18px}
+  @P body .adm-status .adm-sl b{font:600 14px/1.3 var(--om-f);color:var(--n-t2)}
+  @P body .adm-pill{width:auto;padding:5px 12px;font:650 14px/1.35 var(--om-f)}
+}
+@keyframes aw-grow{from{scale:1 0}to{scale:1 1}}
+@keyframes aw-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes aw-fill{from{scale:0 1}to{scale:1 1}}
+@keyframes aw-up{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){@P body :is(.x-plot .bar,.x-plot .line,.aw-rank i,.aw-g){animation:none!important}}
+/* 320 px : le mur des sentinelles passe à deux colonnes, « Administrateurs » n'y tenait plus */
+@container adm (max-width:300px){@P body .aw-guards{grid-template-columns:repeat(2,minmax(0,1fr))}@P body .aw-guards .aw-g:nth-of-type(9){grid-column:1/-1}}

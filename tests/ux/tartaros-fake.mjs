@@ -61,6 +61,7 @@ export const MOCK = `(() => {
   const usd = l => Math.round(l.reduce((a, x) => a + (x.usd || 0), 0) * 100) / 100, vol = x => x.state === 'CONFIRMED' && x.type !== 'deposit' && x.type !== 'bonus';
   const F = {
     visit_list() { if (role() !== 'owner') return err('forbidden'); const t = Date.now(); return ok([{ site: 'amvora', path: '/exchange/', ip: '10.0.0.1', ua: 'Mozilla/5.0 (iPhone) Safari', hits: 3, last_at: new Date(t - 6e4).toISOString(), email: null }, { site: 'tartaros', path: '/tartaros/', ip: '10.0.0.2', ua: 'Mozilla/5.0 (Linux; Android 10) Chrome/1', hits: 1, last_at: new Date(t - 2 * 864e5).toISOString(), email: 'a@b.test' }]); },
+    login_failed() { return null; },
     explorer_status() {
       const r = role(), o = { role: r, public_feed: open(), public_amounts: pays(), needs_code: signed() && !!X.mfa && aal() !== 'aal2', now: Date.now() };
       if (r !== 'visitor' || open()) o.last = { height: last().height, hash: last().hash, at: last().at };

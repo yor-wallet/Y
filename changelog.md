@@ -1,849 +1,23 @@
-# 20.1.1.91 — site complet : graphismes animés en temps réel (29/12/2026)
-
-- Demande du propriétaire : « je veux ça avec des graphismes animés en temps réel ». Sur `/exchange/`, avec les vrais cours seulement : courbe seconde par seconde et bulles des transactions à l'accueil (bouton pause), carte du marché, petites courbes de 24 heures et de 7 jours, chiffres qui défilent, onglet « Profondeur » du Spot, dernières transactions qui arrivent, valeur des avoirs sur 24 heures au tableau de bord.
-- Sans réponse du marché : un message, jamais une courbe inventée. Mouvement réduit du téléphone respecté, et arrêt quand la page n'est pas visible.
-- Essais : les contrôles existants de `tests/ux/exchange.test.mjs` ; pas encore d'essai propre aux nouveaux graphismes. Aucune migration.
-
-# 20.1.1.90 — le site complet d'Amvora, organisé comme les grandes plateformes (29/12/2026)
-
-- Demande du propriétaire : « me faire le site exactement comme Binance mais avec les couleurs et logo de Amvora, tout un site complet ». Nouveau site à part : **https://y.amvora.workers.dev/exchange/**. La disposition et le fonctionnement seulement : ni nom, ni logo, ni texte, ni photo, ni icône, ni police de l'autre site.
-- **Pages publiques** : accueil, Marchés (vue d'ensemble, classements), une page par crypto (13), Trading Spot (7 paires, graphique, carnet d'ordres, dernières transactions du marché), Convertir, Acheter, Frais, Centre d'aide, Actualités, À propos, Téléchargement, conditions, confidentialité.
-- **Espace membre** : tableau de bord, actifs, dépôt (adresse et QR du serveur), retrait (crypto, banque, membre Amvora), carnet d'adresses, ordres, historique, notifications, réglages, identité, sécurité. Connexion, inscription, double vérification, mot de passe oublié. Même compte et mêmes règles que l'application ; chaque opération passe par les mêmes fonctions du serveur.
-- Cours, graphiques et carnet en direct ; sans réponse du marché, des tirets et une phrase, jamais un chiffre inventé. 13 cryptos ont un cours, 8 s'échangent et se gardent : le site le dit.
-- Français, anglais, arabe (de droite à gauche), clair et sombre, ordinateur, tablette et téléphone. Devise d'affichage au choix.
-- **Absent, parce qu'Amvora n'a pas la fonction** : contrats à terme, marge, P2P, épargne, NFT, carte bancaire. Aucun bouton factice à leur place.
-- Politique de sécurité propre à `/exchange/` : aucun script écrit dans la page ni site extérieur, sauf la base et les cours publics.
-- Construction : `node tools/build-exchange.mjs` (sources dans `exchange/src/`, non publiées). Essais : `tests/ux/exchange.test.mjs` (44 contrôles). Aucune migration.
-
-# 20.1.1.87 — Tartaros dans la mise en page des grands explorateurs (28/12/2026)
-
-- Demande du propriétaire : « même style, pas comme tu viens de le faire ». Le site est refait dans la mise en page de BscScan : barre fine, menu à droite, bandeau bleu nuit avec la grande recherche et son filtre, carte de chiffres posée dessus, « Derniers blocs » et « Dernières transactions » côte à côte, tableaux à pages, fiches « Détails de la transaction » en lignes, onglets, bulles d'aide. Ni nom, ni logo, ni texte, ni image de l'autre site.
-- **Retiré** : le sceau vert, la chaîne en relief, le fond de carte marine et la démonstration de la version précédente.
-- **Pages** : Transactions (25 par page, filtres par état, type, compte et jour), Transactions en cours, Blocs, Comptes, Statistiques, Vérifier, Comment ça marche, Mon accès. Au retour, on retrouve la même page au même endroit.
-- **Bloc et transaction** : aperçu en lignes, onglet « Preuve » en quatre étapes, liens vers le bloc d'avant et d'après, copie du lien, code QR.
-- **Compte** : avoirs, première et dernière transaction, reçu, envoyé, puis onglets Transactions, Avoirs et Analyse. Un total qui contient une valeur estimée porte « ≈ ».
-- **Visiteur non connecté** : la même page que les autres, avec des lignes vides à la place des vraies. Aucun chiffre inventé.
-- **Téléphone et tablette** : chaque ligne de tableau devient une fiche ; rien ne dépasse et rien n'est coupé sur 22 largeurs, en français, anglais et arabe.
-- Corrigé : la liste ouverte aux visiteurs affichait « Le serveur ne répond pas » (défaut de cette refonte, trouvé avant la mise en ligne).
-
-# 20.1.1.86 — Tartaros refait comme un grand explorateur (28/12/2026)
-
-- **Tout est lien**, sur le modèle de BscScan : une opération ouvre son détail (montant, frais, de, à, bloc, place dans le bloc), un compte ouvre sa page (avoirs, reçu, envoyé, activité, avec qui il échange), un bloc ouvre ses opérations, une case par opération. Les comptes ne paraissent que par leur code.
-- **Dollars seulement**, dans Tartaros seulement (demande du propriétaire) : les rials et les dirhams sont convertis ; une crypto sans valeur enregistrée est chiffrée au cours public de sa minute, avec « ≈ ». L'application garde ses monnaies.
-- **Sceau vert « Authentique »** dessiné à partir de l'empreinte (64 traits, un par caractère), rouge en cas d'anomalie. Pour le propriétaire, l'empreinte de l'opération et celle du bloc sont recalculées dans son navigateur : si le serveur se trompe, l'écran le dit.
-- **La chaîne en relief, animée** : chaque lien porte l'empreinte du bloc précédent, chaque cube se remplit avec ses opérations, le prochain bloc attend en pointillés.
-- **Graphiques** : opérations et volume par jour, volume cumulé, carte du réseau, heures de la semaine, types, tailles, états, comptes les plus actifs, opérations par bloc, activité d'un compte. Bulle au survol, au toucher et au clavier ; un clic ouvre les opérations du jour ; chaque graphique a son tableau.
-- **En direct** : une nouvelle opération arrive toutes les 10 secondes au plus, sans recharger ; une coupure est dite et la dernière lecture reste affichée.
-- **Démonstration** : changer un montant casse la chaîne sous les yeux du visiteur (vrais calculs SHA-256, données de démonstration annoncées comme telles).
-- **Mon accès** : deux interrupteurs séparés, fermés par défaut, réservés au propriétaire : la liste des opérations, et les montants. Même ouverts, un visiteur ne voit jamais un compte ni une référence.
-- Serveur : migration `20261228_explorer_scan.sql` (+ rollback) ; versions précédentes des fonctions gardées dans `function_backups` (`20.1.1.86-before`).
-
-# 20.1.1.85 — le second site s'appelle Tartaros (28/12/2026)
-
-- Nom choisi par le propriétaire : **Tartaros**, l'explorateur du réseau Amvora. Nouvelle adresse : **https://y.amvora.workers.dev/tartaros/** ; l'ancienne (`/explorer/`) redirige, les liens déjà copiés restent valables.
-- Le nom paraît dans l'en-tête et le titre du site, sur la carte « Tartaros » de Réseau Amvora et au pied de la page de présentation.
-
-# 20.1.1.84 — l'explorateur du réseau, un second site (28/12/2026)
-
-- **Nouveau site : https://y.amvora.workers.dev/explorer/** (français, anglais, arabe ; clair et sombre ; téléphone et ordinateur). Il ne fait qu'afficher et vérifier les opérations du registre Amvora.
-- Vérifier : coller un lien, une empreinte, un numéro de bloc ou sa référence. La réponse dit « Authentique », « En cours », « Refusée » ou « Introuvable », avec la preuve pas à pas (empreinte, bloc, bloc précédent, bloc suivant), le lien à partager et son code QR.
-- Qui voit quoi : un visiteur voit la preuve sans nom, montant ni référence ; un membre connecté voit en plus ses opérations ; le propriétaire voit tout le réseau, contrôle la chaîne entière et peut ouvrir aux visiteurs un fil sans noms ni montants (fermé par défaut).
-- La connexion du site reste dans l'onglet : elle n'ouvre pas la session de l'application, et la déconnexion ne ferme pas celle de l'application.
-- Liens vers ce site depuis « Réseau Amvora » et depuis la page de présentation.
-- Serveur : migration `20261228_explorer.sql` (fonctions `explorer_*`, lecture seule, avec la double vérification quand elle est activée).
-
-# 20.1.1.83 — clé USB et onglet Télécom (28/12/2026)
-
-- **Clé USB** (Réseau Amvora, ou Plus → Clé USB) : le propriétaire crée une clé (24 mots et un fichier chiffré à poser sur la clé), la relit, puis la charge depuis son solde avec son code. La personne qui détient la clé (fichier et mot de passe, ou les 24 mots) et a un compte Amvora peut restaurer les fonds sur son compte ou les envoyer à un membre. La clé privée ne quitte pas l'appareil ; sans le serveur Amvora, la clé seule ne déplace rien. Ces mouvements paraissent dans l'Activité et sur le reçu ; le créateur est averti quand quelqu'un d'autre se sert de la clé.
-- Barre principale : Accueil · Wallet · Télécom · Historique · Profil. Pour l'administrateur, « Télécom » réunit le crédit et les factures (Ooredoo, Omantel, Vodafone, Awasr) et les transferts passent dans le coin de l'accueil ; pour un membre, « Télécom » ouvre les services.
-- La copie et la vérification du registre exigent aussi la double vérification quand elle est activée.
-- « Copier le registre sur clé USB » (ex « Sauvegarder sur clé USB ») : ce n'est pas la clé à fonds.
-
-# 20.1.1.82 — copie du registre sur clé USB (28/12/2026)
-
-- Le propriétaire télécharge le registre du réseau Amvora dans un fichier qui recalcule toute la chaîne hors ligne.
-
-# 20.1.1.81 — cold wallets (28/12/2026)
-
-- Portefeuilles externes : bouton « Adresse » (explorateur public de son réseau) et noms Ledger, Trezor, BitBox, Cypherock avec leurs logos.
-- « Prouver » : le wallet signe un texte à usage unique ; le serveur vérifie la signature et affiche « Signature vérifiée » (Bitcoin, Litecoin, Ethereum, BNB Smart Chain, Polygon, TRON, Solana).
-- Le serveur contrôle la somme de contrôle de chaque adresse : une lettre fausse est refusée avant tout envoi.
-
-# 20.1.1.80 — écran « Vérifiez votre e-mail » (28/12/2026)
-
-- Les deux boutons reprennent toute la largeur, la carte retrouve ses marges, l'icône n'est plus jaune.
-- Message « Trop de tentatives » : le serveur limitait l'envoi à 2 e-mails par heure pour tout le site ; la limite est passée à 30.
-
-# 20.1.1.79 — réseau Amvora (28/12/2026)
-
-- Réseau Amvora : registre privé du propriétaire. Chaque opération est scellée dans un bloc lié au précédent ; écran « Réseau Amvora », bloc et empreinte dans le détail d'une opération, sceau à la fin d'un envoi.
-- Envoyer à un membre : une crypto = un seul solde, par le réseau Amvora, immédiat et sans frais.
-- « Mes règles » (propriétaire seul) : retraits ouverts ou fermés, membres seulement, attente d'un nouveau portefeuille, retraits en même temps, frais et maximum par retrait ; un code pour enregistrer.
-- Portefeuilles externes : enregistrés avec le code ; une sortie ne va qu'au portefeuille d'un membre Amvora.
-- Déconnexion : les données gardées en mémoire par ces écrans sont effacées.
-
-# 20.1.1.78 — annonces (28/12/2026)
-
-- Ligne d'annonces sur les accueils, avec le vrai cours du Bitcoin.
-- Bannières qui défilent dans Crypto, Marchés et l'accueil de l'administrateur : vrais logos, fonds en mouvement, compteur, croix (masquées 24 h).
-- « À la une » : nouvelle carte « Convertissez vos cryptos ».
-- Chaque annonce ouvre une fonction qui existe ; aucun gain promis.
-
-# 20.1.1.77 — confort sur téléphone (27/12/2026)
-
-- Vitrine au vouvoiement ; onglets d'installation dans leur cadre sur petit écran.
-- Numéros des bénéficiaires entiers, historique sur plusieurs lignes, menu entièrement visible.
-- Petites commandes agrandies (échange, recherche, œil du solde).
-
-# 20.1.1.76 — plein écran, nouveau bleu, raccourcis de service (24/12/2026)
-
-- Grands téléphones : pages bord à bord, en-têtes sous l’encoche, montant et reçu en entier.
-- Accueil : huit raccourcis de service et crédit rapide ; transfert et reçu en cartes de détails.
-- Nouveaux écrans Comptes, Détail d’une opération, Bénéficiaires ; fonds en mouvement.
-- Services sans logo retirés des listes (rien n’est effacé) ; logos agrandis.
-- SMS : seules les opérations d’un administrateur en déclenchent.
-
-# 20.1.1.75 — relief de 100 % à 1 %, boutons refaits, graphiques (23/12/2026)
-
-- Échelle de relief (css/amvora-relief.css) : action principale 100 %, carte du solde 80 %, actions 60 %, barre 45 %, cartes 30 %, pastilles 15 %, lignes 1 %.
-- Boutons : même forme (52 px, coins 16 px), tranche et enfoncement au toucher.
-- Graphiques : courbes plus épaisses avec ombre portée, volumes plus discrets, petites courbes des listes remplies.
-
-# 20.1.1.74 — service technique : transferts en pause (23/12/2026)
-
-- Jusqu’à 06:00 (Oman), les nouveaux transferts et le crédit sont refusés par le serveur ; message en français et en arabe dès la saisie du numéro et à l’envoi. La pause se lève seule.
-
-# 20.1.1.73 — Factures et Crédit en coin, Sentinelle renforcée (22/12/2026)
-
-- Accueil de l’administrateur : les deux panneaux sont retirés ; un petit bouton en coin de l’en-tête ouvre Factures et Crédit.
-- Sentinelle : 3e compte en 1 h (5e en 24 h) ou 3 e-mails refusés = quarantaine 72 h ; balayage toutes les 5 minutes.
-
-# 20.1.1.72 — appel mort retiré (22/12/2026)
-
-- L’application n’appelle plus « send-notice » (désactivée) après un transfert ni à l’ouverture d’un reçu : plus d’erreur 410, reçu sans attente inutile.
-
-# 20.1.1.71 — relief léger (22/12/2026)
-
-- Cartes d’accueil, barre du bas, cartes crypto et boutons principaux : ombre douce et enfoncement au toucher (`css/amvora-depth.css`). Ni biseau, ni reflet, ni inclinaison.
-- Détails : le relief est porté par la liste et non par ses lignes, plus d’ombre coupée sous « Nouveautés », fond de l’invitation « Activez votre position » identique aux autres cartes.
-- Tests : fenêtre de 1000 px pour les défilements au doigt simulés.
-
-# 20.1.1.70 — confirmer un compte depuis le panneau, position partagée (22/12/2026)
-
-- Panneau → Utilisateurs : « À confirmer » sur un compte dont l'e-mail n'est pas confirmé, et bouton « Confirmer le compte » sur sa fiche (journal `USER_CONFIRMED`). La vérification d'identité reste séparée.
-- Invitation sur l'accueil : « Activez votre position » (Activer / Plus tard, nouvelle invitation après 3 jours). Rien n'est lu ni envoyé sans accord ; Réglages → « Ma position » arrête le partage et efface les coordonnées.
-- Fiche d'une personne : dernière position partagée, précision, date, « Voir sur la carte ».
-- Migration `20261225_confirm_and_location.sql` (+ retour arrière) ; `Permissions-Policy: geolocation=(self)` ; paragraphe « Position » dans Confidentialité.
-
-# 20.1.1.69 — L'envoi immédiat apparaît dans l'Activité (22/12/2026)
-
-- Correction : depuis 20.1.1.68, un envoi crypto entre utilisateurs était retiré de l'Activité et des listes récentes (solde et e-mail corrects). Il y est de nouveau, pour l'expéditeur et le destinataire.
-- Android 15.8.0 (`downloads/amvora.apk`, même clé de signature) : retrait bancaire « Validation sous 24 à 48 heures » ; envoi immédiat affiché « Transfert confirmé ».
-
-# 20.1.1.68 — Envoi crypto immédiat, retrait bancaire 24 à 48 h, trajet animé, e-mails complets (22/12/2026)
-
-- Envoi crypto entre utilisateurs Amvora : confirmé tout de suite par le serveur, sans aucune action de l'administrateur (demande du propriétaire). Code PIN, soldes, grand livre, reçus, notifications et e-mails inchangés. Migration `20261224_instant_internal_crypto.sql` (retour arrière `_rollback.sql`), appliquée et essayée dans une transaction annulée.
-- Retrait bancaire d'une personne ordinaire : « Validation sous 24 à 48 heures » (formulaire, récapitulatif, suivi). Retrait Binance : « En cours » jusqu'à la validation, comme avant.
-- Trajet de l'argent animé (compte → banque, Binance ou destinataire) au récapitulatif et au suivi ; immobile si « réduire les animations ».
-- E-mails désormais envoyés pour : transferts, recharges de crédit, dépôts, services payés, demandes et refus de retrait (bancaire et crypto). Migration `20261223_transaction_emails.sql` + `send-email`.
-- Tests : `route-delay.test.mjs`, `tx-email.test.mjs`. Non vérifié : téléphone réel.
-
-# 20.1.1.67 — Vrais graphiques interactifs dans la partie crypto, retour du téléphone réparé (22/12/2026)
-
-- Spot : bougies ou ligne, volume et moyennes mobiles, sur les vraies données du marché. Glisser remonte le temps (l’historique arrive à mesure), deux doigts ou + / − zooment, un appui long lit une bougie, plein écran, bouton de retour au dernier cours.
-- Détail d’un actif et Portefeuille : courbe interactive (le doigt lit la valeur et sa date), écart et pourcentage de la période.
-- Marché indisponible : un message et « Réessayer », jamais un dessin inventé.
-- Corrigé : le bouton « retour » du téléphone (ou le geste du navigateur) ne faisait rien au premier appui puis quittait l’application. Il fait maintenant comme le « Retour » de l’écran : le plein écran, une feuille ou le menu se ferment, sinon on recule d’un écran ; à l’accueil et à la connexion, rien ne bouge et l’appui suivant quitte.
-- Tests : `pro-chart.test.mjs`, `spot-chart.test.mjs`, `phone-back.test.mjs`. Non vérifié : téléphone réel.
-
-# 20.1.1.66 — Vrais logos en SVG, répartition et courbe du portefeuille (22/12/2026)
-
-- Services, Factures, Crédit et accueil : chaque logo est un SVG posé sur la couleur dominante de la marque, sans fond blanc (`js/data/brand-marks.js`, `assets/logos/svc/`). Nouveaux : OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo. Likecard garde une pastille à son nom : aucun fichier officiel trouvé.
-- Provenance dans `brand/services/SOURCES.md`. Awasr, Wave, Zelle, Paga et MTN MoMo n'ont pas de SVG publié accessible : contour tracé depuis leur fichier officiel (`tools/make-brand-marks.py`).
-- Portefeuille : anneau de répartition (part réelle de chaque actif) et courbe de la valeur des actifs détenus sur 1 J, 1 S, 1 M, 1 A (quantités actuelles × cours réels). Montants masqués : rien n'est affiché.
-- Spot : bougies ou ligne, volume réel sous les cours.
-- Corrigé : logos coupés dans « Transfert de crédit », double cadre du champ TID, bas des lettres coupé dans les titres, noms « Ooredoo » et « Vodafone » tronqués dans Factures.
-- Test : `tests/ux/marks.test.mjs` (logos entiers et sur leur couleur, aucun emoji à l'écran en fr / en / ar).
-
-# 20.1.1.65 — Menus refaits, calculs plus rapides, application Android 15.7.0 (22/12/2026)
-
-- « Plus » : quatre raccourcis en haut, puis Gestion (administrateur), Mon argent, Compte et Aide ; une icône par ligne, jamais deux fois la même. Services rangés par famille (Factures, Afrique de l'Ouest, Nigeria, International, Cartes cadeaux).
-- Console d'administration : douze rubriques en grille régulière (icône + nom), chiffres en lignes ; la langue choisie seulement (avant : arabe et anglais mêlés) ; la remarque périmée sur les transferts est retirée.
-- La barre du bas allume toujours l'onglet dont dépend l'écran (Aide, À propos, Notifications, Services…) et reste la même dans Activité et Plus.
-- Vitesse (600 opérations, processeur ralenti 4 fois) : Activité 3,9 s → 0,55 s, accueil 1,8 s → 0,5 s, activité de l'administrateur 3,1 s → 0,53 s. L'historique se construit par tranches au défilement ; les formats de date et de nombre sont gardés en mémoire.
-- Corrigé : sans aucun cours de marché, l'actualisation affichait la seule part en monnaie classique comme « solde total » ; le total reste « — ».
-- Corrigé : e-mail et identifiant en chiffres latins en arabe, « قبل 7 ساعات », année affichée dans les dates d'une autre année.
-- `downloads/amvora.apk` = Android 15.7.0 (versionCode 150700, même clé de signature) : même organisation du menu, palette bleue du site, choix clair / sombre, historique plus léger, le nom Amvora partout. Corrigé : « Plus » touché depuis Activité ramène au menu.
-- Tests Android : 130. Non vérifié : téléphone réel.
-
-# 20.1.1.59 — Kit de logos : 14 pays et 41 services de plus pour les transferts (21/12/2026)
-
-- Le kit fourni par le propriétaire sert pour tout ce qui manquait : 14 pays (Nigeria, Afrique du Sud, Algérie, Kenya, Zimbabwe, Tanzanie, France, Allemagne, Royaume-Uni, Espagne, Italie, Pays-Bas, Belgique, États-Unis) et 41 banques / portefeuilles, avec drapeaux. Là où un logo officiel existait déjà, il est gardé.
-- Les tuiles du kit (nom du service sur sa couleur, pas des logos officiels) remplissent toute la plaque de leur couleur dominante, sans fond blanc.
-- Le pays choisi reste visible dans la rangée des pays.
-- Serveur : `admin_transfer_send` accepte les 14 nouveaux pays (migration `20261221_transfer_more_countries.sql` + retour arrière).
-
-# 20.1.1.58 — Application Android 15.6.0 : le mouvement et les graphismes (21/12/2026)
-
-- `downloads/amvora.apk` = application Android native 15.6.0 (`com.omwallet.android`, versionCode 150600), signée avec la clé de publication (même empreinte qu'en 15.5.0).
-- Accueil : les anneaux de la carte du solde sortent du coin l'un après l'autre à l'ouverture ; un anneau de plus part quand le total change (au plus un toutes les 2,5 s) ; sous le doigt, la carte ouvre un disque et deux anneaux fins qui suivent le doigt et se referment quand il se lève (sans rien voler au toucher : les boutons de la carte répondent comme avant) ; les quatre ronds d'action répondent à l'appui dans le sens de leur action (Dépôt descend, Retrait monte, Envoyer s'envole, Échange tourne) puis reviennent sur un ressort.
-- Courbes de 24 h : chacune s'écrit de gauche à droite la première fois qu'elle apparaît (en cascade depuis la première ligne), jamais une seconde fois quand une liste la ramène à l'écran.
-- Navigation : entre deux onglets, la page glisse d'un dixième de sa largeur dans le sens où la barre a bougé (le texte sortant s'efface avant l'entrant : rien n'est vu en double) ; une page ouverte par-dessus (actif, dépôt, retrait, envoi, administration) entre par la fin pendant que la page dessous recule d'un quart, et le geste « retour » la fait repartir en la suivant ; en arabe tout est inversé ; l'écran de démarrage se dissout vers l'application au lieu de disparaître d'un coup.
-- Résultats (envoi, échange) : une grande marque qui dit vrai — orbite tant que l'opération est en cours (jamais de coche), coche écrite seulement quand le serveur a confirmé, croix en cas de refus (aucune marque si la connexion a été perdue : l'issue est alors inconnue) ; la frise des étapes est reliée par un trait qui se dessine jusqu'à l'étape en cours, avec une lumière qui y voyage ; les lignes du résultat sortent l'une après l'autre. Dans les listes (demandes de retrait), la frise est déjà dessinée et ne bouge pas.
-- Finitions relevées sur les captures (clair, sombre, arabe) : la carte « Envoi enregistré » (et celle de la demande de retrait) espace ses lignes de 12 dp — les deux boutons étaient à 2 px l'un de l'autre et le texte touchait le premier ; sur la carte indigo du solde en thème clair, le chiffre qui clignote à chaque mouvement de prix passait au vert sombre de la palette claire (1,7 : 1, presque invisible) : il prend maintenant le vert / rouge pâle de la pastille de la carte (plus de 3 : 1). Chacun a d'abord un test rouge (mesuré sur les pixels), puis le correctif.
-- Rien ne bouge sous « Supprimer les animations ». Au repos, ces nouveaux effets ne dessinent rien en continu : seules l'orbite et la lumière d'une opération en cours tournent, et seulement tant qu'elle l'est.
-- Tests Android : 127, tous verts (dont 25 nouveaux sur le mouvement, lus sur les pixels réellement dessinés avec l'horloge de test) ; quatre mutations (courbe sans dessin, trait sans animation, anneaux sans départ, sens des onglets inversé) font bien rougir les tests visés. Non vérifié : le ressenti sur un téléphone réel (ressorts, vibrations, 60 Hz).
-
-# 20.1.1.57 — Application Android 15.5.0 : le même aspect que le site (20/12/2026)
-
-- `downloads/amvora.apk` = application Android native 15.5.0 (`com.omwallet.android`, versionCode 150500), signée avec la clé de publication. L'ancien habillage du site reste sous `downloads/amvora-web.apk`.
-- Même identité que le site : jetons de couleur d'`amvora-26.css` (sombre ou clair selon le réglage du téléphone), dégradé violet-bleu des boutons et de l'onglet actif, cartes plates sans ombre, symbole Amvora en dégradé, barre du bas flottante avec pastille qui glisse.
-- Ouverture, connexion, inscription, accueil, profil refaits comme sur le site ; flèches et symboles en texte remplacés par des icônes ; « Binance » = un simple bouton, sans guide ni avertissement ; textes d'explication retirés (invite de notifications, position, règle d'envoi, cache).
-- Retirées de l'application : les images de l'ancienne identité (`om_hero*`, `om_mark`, `om_logo_lockup`, `om_empty`, `promo_*_nj`).
-- Tests Android : 102 (français, arabe, sombre, petit écran, hors administrateur), tous verts.
-
-# 20.1.1.56 — Retrait « Binance » : un simple bouton, sans explications (20/12/2026)
-
-- Page des retraits : un bouton « Binance » (son nom seulement) ouvre le retrait crypto ; l'écran porte le titre « Binance » et la vérification indique « Binance » comme destination.
-- Retirés : le choix « Autre portefeuille / Binance » dans le formulaire, le guide en trois étapes et l'avertissement ajoutés en 20.1.1.55 (textes et styles).
-- Test : `withdraw-binance.test.mjs` (fr, en, ar) réécrit ; vérifié rouge quand le titre ne change pas.
-
-# 20.1.1.55 — Retrait crypto vers Binance ; application Android native au lien de téléchargement (20/12/2026)
-
-- Retrait > Crypto : choix de la destination « Autre portefeuille » / « Binance ». Avec Binance : guide en trois étapes (Portefeuille > Dépôt dans Binance, même crypto, MÊME réseau, adresse et tag à copier) et avertissement ; la vérification affiche « Destination : Binance ». Aucun lien avec Binance : l'adresse n'est pas vérifiée auprès d'eux et la demande suit le circuit habituel (code, mise de côté, confirmation par l'administrateur). Même option dans l'application Android 15.4.1.
-- `downloads/amvora.apk` = application Android native 15.4.1 (`com.omwallet.android`, signée avec la clé de publication, schéma v2). L'ancien habillage du site (`app.amvora.wallet`) est conservé sous `downloads/amvora-web.apk`.
-- Test : `withdraw-binance.test.mjs` (fr, en, ar).
-
-# 20.1.1.54 — Icônes manquantes de la maquette « Amvora Pay » (19/12/2026)
-
-- 11 icônes ajoutées à la bibliothèque (`icon()`) : éclair, facture, clé, puce, wifi, image, soleil, lune, lecture, flèche haut, flèche bas. Même tracé 24 × 24 au trait que les autres.
-- Les autres icônes de la maquette existent déjà sous un autre nom (Face ID, effacer, contacts, grille, réglages, téléphone…). Aucune n'est affichée sur un écran qui n'en a pas besoin (pas de bouton factice).
-
-# 20.1.1.53 — Barre du bas à la forme de la maquette « Telco Wallet » (19/12/2026)
-
-- Capsule entièrement ronde et lentille translucide (en sombre : blanc 16 % avec filet, libellé actif blanc ; en clair : teinte indigo), comme la barre de la maquette fournie. Pas d'ombre ni de reflet (consigne du propriétaire). Le reste de la maquette « Amvora Pay » n'est pas repris : en attente de ses instructions.
-
-# 20.1.1.52 — Barre d'onglets du bas refaite (19/12/2026)
-
-- Mêmes onglets, nouvelle apparence façon iPhone : capsule arrondie (rayon 34) en verre flou, sans séparateurs, une pastille teintée qui glisse sous l'onglet actif (ressort ; mouvement réduit : elle saute), icône active légèrement agrandie. À plat, sans ombre ni reflet. Test : `nav-ios.test.mjs`.
-
-# 20.1.1.51 — Logos officiels Awasr, Omantel et Orange (19/12/2026)
-
-- Logos fournis par le propriétaire : Awasr (PNG large 360 × 88, remplace l'ancienne icône carrée), Omantel (SVG, PNG régénéré à partir du SVG), Orange (SVG blanc sur carré orange, `assets/logos/om-orange.svg` + `.png`), utilisés par les services (Orange Money), les factures et l'accueil. Fichiers copiés tels quels, jamais redessinés.
-- Awasr n'est plus traité comme un logo carré (`sq`) : il est entier, sur plaque blanche, dans les tuiles de services, les puces de l'accueil administrateur et la carte « Factures ». Orange Money passe en logo carré plein.
-- Le catalogue des transferts internationaux garde ses logos Wikipédia (`wiki/*-orange.png`).
-
-# 20.1.1.50 — Reçu aux couleurs de l'application (18/12/2026)
-
-- Demande du propriétaire : « le reçu, change le reçu » — il s'affichait encore avec le fond vert et l'accent lime du kit, et un équivalent en dollars.
-- `css/amvora-receipt.css` (posée dans le shadow root après `css/dyt-receipt.css`) : jetons `--n-*` de l'application (fond, cartes, textes, filets), police de l'application, accent violet → bleu en dégradé (pastille confirmée, bouton Télécharger), aucune ombre, vagues et reflet retirés. Écran du reçu : fond de l'application (`amvora-zone.css`).
-- Plus d'équivalent « ≈ $ » sur un reçu en rials (`fiat()` dans `receipt.js`). Image téléchargée : mêmes couleurs.
-- Tests : `receipt-theme.test.mjs` (nouveau) ; `receipt-kit.test.mjs` compare toujours pixel par pixel, la référence = kit original + la même couche de thème.
-
-# 20.1.1.47 — Entretien automatique et régulateur d'énergie (18/12/2026)
-
-- **Nettoyage automatique** (`js/features/housekeeper.js`) : au repos (jamais pendant une saisie, un glisser, une feuille ouverte), toutes les 4 minutes et à chaque passage en arrière-plan : contenu des écrans quittés vidé (45 s, onglets 3 min ; jamais l'écran actif ni la cible du retour, redessinés à l'ouverture), mesures du navigateur vidées, et le service worker supprime les anciennes versions, les doublons à adresse variable et plafonne les copies de passage à 160 (les plus anciennes partent ; la coquille jamais). **Aucune donnée de la personne n'est supprimée.**
-- **Régulateur d'énergie** : économiseur de données, batterie ≤ 20 % sans chargeur, ou saccades mesurées (plus de 8 tâches longues sur 10 s, deux fois de suite) → mode économie `html.w-lite` (flous en direct et boucles décoratives arrêtés, `css/amvora-lite.css`) ; retiré seul après trois contrôles calmes ; la classe posée par l'appareil n'est jamais retirée. Les indicateurs qui informent (chargement, « en direct ») continuent.
-- **Chargement rapide** : images et polices servies tout de suite depuis la copie locale, mises à jour en arrière-plan (avant : attente du réseau jusqu'à 4,5 s par fichier) ; décodage des images hors du fil principal, chargement différé dans les longues listes.
-- Test `housekeeper.test.mjs` (vrai `sw.js` avec caches simulés + page) ; `user-access.test.mjs` attend 1 s après le message d'erreur (échouait aussi sur 20.1.1.46 : délai, pas un défaut).
-
-# 20.1.1.46 — Face ID sans toucher, symbole du rial, fluidité (18/12/2026)
-
-- **Face ID** : à l'ouverture et au retour dans l'application, la feuille lance elle-même la vérification (le visage est lu sans toucher l'écran) ; si le navigateur exige un geste, l'orbe attend le toucher sans message d'erreur, et un retour au premier plan relance l'essai. Limite : l'application est une PWA, donc c'est le Face ID du système via WebAuthn (clé du trousseau de l'appareil), pas l'API native d'une application installée depuis la boutique — il n'existe pas d'autre accès au Face ID depuis un navigateur.
-- **Symbole du rial omanais** à côté du solde de l'accueil (le même tracé que le reste de l'application, `assets/brand/omr-symbol.svg`).
-- **Fluidité** : un écran quitté restait mis en page et peint en arrière-plan avec ses animations ; il est maintenant en sommeil (`content-visibility:hidden`). Mesure à processeur ralenti ×4 sur 8 ouvertures d'écran : 9 images sautées au lieu de 19 ; le défilement de l'accueil tient 60 images par seconde (0 saut).
-
-# 20.1.1.45 — Textes soignés, sans « administrateur » ni « automatiquement » (18/12/2026)
-
-- Arabe : statuts « مؤكَّدة » / « مؤكد » remplacés par « تم التأكيد » comme le reste de l'application ; onglets « المكتملة » ; « البلوكتشين » écrit de la même façon partout.
-- Retirés : « automatiquement » (Crédit, consultation de facture), « administrateur / المسؤول » (console : « Console de contrôle » / « لوحة التحكم », section « Gestion »), badges « ADMIN » du profil ; message d'accès refusé neutre.
-
-# 20.1.1.44 — Crédit à l'identique de la maquette (18/12/2026)
-
-- Écran Crédit refait d'après la maquette (fr/ar-07, 08) : contacts récents (vraies opérations), opérateurs à coche, numéro +968 avec effacement, grand montant + raccourcis 1 · 2 · 5 · 10 · 20, glisser pour envoyer.
-- « Crédit envoyé » : même écran que « Facture payée » (montant, opérateur · numéro, destinataire masqué, TID réel) avec les SMS réels de l'opération (`admin_sms_status`) et le texte exact du SMS envoyé.
-- Textes retirés à la demande du propriétaire : « automatiquement » (« Confirmé », « SMS envoyés ») et « (administrateur) » (« Vous »).
-
-# 20.1.1.43 — « Payer une facture » à l'identique de la maquette (18/12/2026)
-
-- Écran Factures de l'administrateur refait d'après le zip « AMVORA — nouvelle interface » (fr/ar-03, 05, 06) : quatre opérateurs sur une ligne avec coche, champ +968 avec bouton d'effacement et aide « 8 chiffres, commence par 9 ou 7 », bouton dégradé « Consulter le montant », lien « Saisir le montant à la main », encadré du délai (texte de la maquette).
-- Facture trouvée : carte « ticket » (opérateur, numéro, anneau du compte à rebours de la cotation, « Montant à payer », Client / Échéance / Frais Gratuit) et **glisser pour payer** (`SlideConfirm`), aussi pour la saisie à la main (le circuit réel tant que `bill-lookup` n'a pas de fournisseur).
-- Écran « Facture payée » après la réponse du serveur seulement : montant, opérateur · numéro, « Confirmé automatiquement », référence réelle, et les **SMS réels** de l'opération (nouvelle RPC `admin_sms_status`, lecture de `sms_log` : destinataire masqué, état du fournisseur — envoi en cours / accepté par le réseau / remis / non envoyé). Le texte du SMS n'est pas encore enregistré par `credit-topup` : il n'est pas affiché (rien d'inventé).
-- Fichiers : `js/screens/admin-bills.js`, `css/amvora-bills.css`, `supabase/migrations/20261218_admin_sms_status.sql` (+ `_rollback.sql`, appliquée). Test : `admin-bills.test.mjs` (glisser, écran de succès). 59 suites vertes.
-- Reste (maquette) : Crédit (07–08), Activité (09), reçu carte bleue (10), barre d'onglets Accueil · Factures · Crédit · Activité.
-
-# Serveur : SMS des transferts et du crédit (18/12/2026, fonction `credit-topup` v14 + nouvelle fonction `sms-dlr`, sans nouvelle version de l'application)
-
-- **Copie à l'expéditeur** (demande du propriétaire : « SMS pour les deux ») : un transfert par numéro envoie maintenant le SMS au destinataire (avec « من الرقم <expéditeur> ») ET le même texte, sans cette mention, au numéro principal de l'administrateur (`sms_log.template = transfer_sent_admin`, clé `transfer-admin:<opération>`). Si l'administrateur se transfère à lui-même : un seul SMS. Les factures gardaient déjà leur copie.
-- **Accusés de livraison** : chaque SMS demande à Infobip de rappeler la nouvelle fonction `sms-dlr` (jeton dans l'adresse = HMAC du secret des webhooks de la base, jamais le secret) ; l'état réel (livré, refusé, injoignable, opérateur, prix) est écrit dans `sms_log.provider_response.dlr` et `status` passe à `delivered` / `failed`. Sans accusé, un SMS reste « accepted » : Infobip l'a pris en charge, rien de plus. Un état final n'est jamais écrasé par un rapport tardif ; aucun numéro ni texte n'est gardé.
-- **Identifiant du message écrit avant l'envoi** (`sms_log.provider_message_id`) : un accusé très rapide retrouve toujours sa ligne ; un « livré » arrivé avant la réponse de l'envoi n'est pas écrasé par « accepté ».
-- **Constat (mesuré le 18/12/2026)** : Infobip accepte tous les SMS (HTTP 200, `PENDING_ACCEPTED`), mais la remise dépend du numéro. Vers un numéro omanais en 9 (Omantel / Ooredoo) : l'accusé en attente chez Infobip montre le SMS `topup_received` de 13:48 UTC remis au téléphone en 11 s, expéditeur `TBAUTH`, 2 segments, 0,163 USD (ligne du journal corrigée en `delivered`). Vers un numéro en 7 (Vodafone Oman, dont le numéro principal de l'administrateur) : aucun accusé, jamais (15 SMS lisibles dans `sms_log` du 05 au 18/12, plus 1 refus le 01/12 pour crédit épuisé) ; un essai contrôlé de deux SMS courts vers ce numéro à 16:14 UTC, l'un avec `TBAUTH` (`33555dc7-d0ab-4db4-a072-d67b74b43805`), l'autre sans nom d'expéditeur, donc avec celui par défaut du compte (`331e111c-8f94-4c55-9c95-e66b9ed4c32e`), n'avait aucun accusé 2 min 30 plus tard. Le nom `TBAUTH` n'est donc pas en cause : c'est la route Vodafone Oman du compte Infobip, à faire examiner par le support Infobip avec ces identifiants. Le secret `TOPUP_SMS_SENDER` n'existe pas (le défaut `TBAUTH` s'applique, vérifié). La clé Infobip de la fonction ne peut qu'envoyer et lire les accusés en attente (`GET /sms/1/reports`, chaque accusé n'est rendu qu'une fois) ; les journaux répondent HTTP 403 ; le connecteur Infobip n'est pas connecté.
-- `sms-diag` (diagnostic) répond désormais 410 : elle envoyait un SMS payant à chaque appel avec la seule clé publique.
-- Test : `tests/ux/credit-topup-sms.test.mjs` (banc d'essai Node, faux Supabase et faux Infobip, sans réseau ; 13 scénarios `credit-topup` + `sms-dlr`, dont le transfert par numéro, la copie à l'expéditeur, l'adresse des accusés et la course accusé / réponse). Vérifié rouge contre la version précédente de la fonction (pas de copie à l'expéditeur), vert contre la nouvelle.
-
----
-
-# Amvora 20.1.1.42 (18/12/2026)
-
-- **Bouton « Transférer vers le compte OMR »** (administrateur seulement), sur l'accueil crypto et sur l'écran Échanger : convertit en une seule fois tout l'USDT disponible (une ligne par réseau) en OMR, au taux officiel fixe 1 OMR = 2,6008 USD (USDT compté 1 USD), sans frais, par la fonction serveur `admin_crypto_to_omr` (migration `20261218_admin_crypto_to_omr.sql`, appliquée en production). Rien n'est converti tant que l'administrateur n'appuie pas sur « Convertir » dans la feuille de récapitulatif. Code PIN demandé au-dessus de 500 USD ; après une coupure du réseau, la MÊME clé d'idempotence est rejouée (jamais deux conversions) ; si le serveur refuse, aucun montant n'est débité et un toucher refait la demande avec une nouvelle clé. Les autres cryptos se transforment d'abord en USDT par « Échanger ». Nouveaux fichiers : `js/features/admin-convert.js`, `css/amvora-convert.css`. Test : `crypto-to-omr.test.mjs` (17 contrôles : feuille, annulation, PIN, deux réseaux, erreur serveur, coupure réseau, `pin_required`, écran Échanger, personne ordinaire, arabe, anciens reçus).
-- **Correctif : reçu des anciens échanges** (par exemple `OMT03830726`, OMR vers USDT fait par l'ancien `admin_omr_to_usdt`, qui n'a gardé en base que `from / to / toAmount / toNetwork`, sans `meta.swap`) : il s'affichait comme un « Transfert d'argent ». Il montre maintenant l'échange (3 744,763 OMR payés, 9 739,38 USDT reçus, taux). Un échange très ancien sans aucun détail en base (`BMCT260000000083`) ne fait plus planter le reçu : un reçu simple s'affiche.
-
-# Amvora 20.1.1.41 (18/12/2026)
-
-- **Nouvel accueil de l'administrateur, à l'identique de la maquette du propriétaire** (zip « AMVORA — nouvelle interface », écrans `fr-02-accueil` / `ar-02-accueil`) avec les VRAIES données : salutation et avatar, solde du compte (masqué à chaque ouverture, l'œil l'affiche), deux grandes tuiles Factures et Crédit, « Activité récente » lue sur le serveur. Nouveaux fichiers `js/screens/admin-home.js` et `css/amvora-admin-home.css` ; les personnes ordinaires gardent l'accueil OMPay. Police Satoshi 700 pour les chiffres et les titres (licence ITF FFL jointe : `assets/fonts/license-satoshi-itf-ffl.txt`).
-- **Retiré à la demande du propriétaire** (capture annotée) : la mention « · Administrateur » après « Solde du compte », les pastilles « Confirmation automatique » et « SMS automatiques », et le bandeau pointillé « Bientôt : Wave et Orange Money ». Un test (`admin-home.test.mjs`) vérifie qu'ils ne reviennent pas.
-- **Correctif** : en « réduire les animations », les tuiles de l'accueil de l'administrateur s'enfonçaient encore à 0,96 ; l'appui se voit maintenant seulement par l'opacité, comme partout ailleurs.
-- Tests adaptés à ce nouvel accueil (il n'a ni « À la une », ni barre compacte, ni carte « Portefeuille crypto », ni puce de service) : `phase2`, `topup`, `admin-transfer`, `smallphone`, `touch`, `live-motion` (les parcours de l'accueil ordinaire s'exécutent désormais en personne ordinaire).
-
-# Amvora 20.1.1.40 (18/12/2026)
-
-- **Nouvelle interface, étape 1 : palette de la maquette du propriétaire** (zip « AMVORA — nouvelle interface ») appliquée à toute l'application, par les jetons `--n-*` de `css/amvora-26.css` : sombre = fond bleu nuit `#06051A`, cartes `#121033` / `#191746`, texte `#F5F4FF` / `#A9A6D6` ; clair = `#F4F3FB`, cartes blanches, texte `#14113A`, lien `#4F3FE0` ; accent en dégradé violet → bleu (`#7B61FF` → `#4F6BFF` → `#2F7BFF`), menthe `#34D9A0` (gain), rose `#FF6B86` (perte), ambre `#FFB85C` (alerte). Couleurs écrites en dur remplacées dans `amvora-vault`, `-transfer`, `-touch`, `-zone`, `-splash` et `opening-art.js` ; couleur de la barre du navigateur (`theme-color`) `#06051A` / `#F4F3FB`.
-- **Écran d'ouverture** comme la maquette : fond bleu nuit avec halo violet au centre, symbole en dégradé violet → bleu, AMVORA plus grand ; toujours sans texte d'accompagnement (consigne précédente du propriétaire).
-- **Correctif** : en clair, l'onglet courant de l'Activité (« Tout ») était blanc sur la page claire, donc invisible ; il prend la couleur du texte (contraste mesuré ≥ 4,5:1 dans les deux thèmes, test ajouté à `phase2.test.mjs`).
-- Tests : attentes de couleur mises à jour (accent, ios26-light, ios-settings, trade, motion-system, splash, tab-swipe) ; teintes permises du contrôle d'accent = violet-bleu 215–262°.
-
-# Amvora 20.1.1.39 (18/12/2026)
-
-- **Noms longs des bénéficiaires** : dans la liste des bénéficiaires du transfert, un long nom masqué (ex. 33 caractères) était coupé après quelques lettres (« ABDU… ») alors que le reçu l'affichait en entier. Le nom passe maintenant à la ligne et s'affiche en entier, comme sur la page de saisie et sur le reçu. Test : `admin-transfer.test.mjs` (nom de 33 caractères, rien de coupé).
-
-# Amvora 20.1.1.37 (16/12/2026)
-
-- **Refonte « OMPay », phase 2** (demande du propriétaire : effets visuels, placements publicitaires, objectifs, actions, détails, informations, finances) :
-  - **« À la une » sur l'accueil** : bandeau de cartes qui défilent (points indicateurs, avance seul toutes les 5 s quand la bande est visible et que personne n'y touche ; jamais en mouvement réduit). Chaque carte ouvre une vraie fonction : administrateur = Factures (logos Omantel / Ooredoo / Awasr) et Transfert de crédit (Ooredoo / Omantel / Vodafone) ; tout le monde = Portefeuille crypto, Coffre, Sécurité (ouvre les réglages sur la section) ; personne ordinaire = Paiements (Orange Money / Wave / Ooredoo). Logos officiels seulement, aucun chiffre ni promesse inventés.
-  - **Barre compacte** : quand le solde sort de l'écran, une bande indigo garde le symbole, le solde (ou les points s'il est masqué) et la cloche ; elle disparaît en haut de l'écran.
-  - **Solde affiché / masqué** : une apparition courte au changement (pas à chaque rendu).
-  - **Activité : bilan du mois** : envoyé et reçu (vraies opérations confirmées en OMR, nombre d'opérations), barre par catégorie (transferts, factures, recharges, services, retraits) avec pourcentages, puces Ce mois-ci / deux mois précédents ; pluriels arabes (عملية واحدة, عمليتان…).
-  - **Transfert de crédit au style OMPay** : tuiles d'opérateur à logo officiel avec coche, champ +968 d'un seul tenant, gros montant, puces 1 / 2 / 5 / 10 OMR reliées au champ ; textes d'explication retirés. Paiements : paragraphe d'en-tête retiré.
-  - **Arabe** : les chiffres arabes-indiens restent partout où la police de la zone était imposée (bilan, accueil) ; les champs de saisie gardent les chiffres latins.
-- Test : `tests/ux/phase2.test.mjs` (8 vérifications ; toutes rouges sur 20.1.1.36, vertes ici).
-
-# Amvora 20.1.1.36 (16/12/2026)
-
-- **Refonte « OMPay », phase 1** (demande du propriétaire, quatre captures d'OMPay : accueil, Transferts, « nouveau transfert local », montant) :
-  - **Écran d'ouverture neuf** : fond indigo, symbole blanc qui monte au centre de deux anneaux, AMVORA lettre par lettre ; plus de tuile, plus de proverbe.
-  - **Accueil principal** (portefeuille numérique) : bandeau indigo à motif discret, « Bonjour … ! », cloche, solde réel en rials (œil pour masquer), trois actions Recharger · Envoyer · Recevoir séparées par des filets, carte « Portefeuille crypto » posée sur le bandeau, transferts récents en ronds (deux chiffres du numéro), « Nouveautés » = les vrais services (Ooredoo, Omantel, Awasr…).
-  - **Deux zones** : la zone principale (Accueil · Crypto · Transferts / Paiements · Activité · Plus) et la **zone crypto entièrement à part** (écran `crypto` : Accueil · Crypto · Marchés · Échanger · Actifs). L'ancien accueil crypto est devenu l'écran `crypto` ; le build double les règles `#home` en `#crypto` (`dupHome`, `tools/build.mjs`).
-  - **Transferts** (administrateur) : titre centré, recherche, tuiles « Transfert international » (indigo) / « Transfert local », bénéficiaires avec filtres Tous · Local · International, « Ajouter un bénéficiaire », Factures, historique.
-  - **Feuille « Nouveau transfert local »** : onglets Téléphone / Compte bancaire, champ +968 cerné d'indigo, nom du bénéficiaire reconnu tout de suite (sinon « Compte introuvable » + ajout sur place), Suivant grisé tant que le numéro n'est pas un bénéficiaire.
-  - **Écran du montant** : rond aux deux chiffres, numéro, nom masqué, grand montant avec le symbole du rial, pastille « Mon portefeuille » (solde réel), montants rapides, barre indigo à glisser.
-  - **Reçu final** : plus de fond vert ni d'animation ; marque sobre (coche / croix) et **bannière de confirmation** en haut de l'écran (montant · numéro · nom masqué), qui se ferme seule.
-- **Détails corrigés en route** : passer d'un onglet à l'autre de la zone crypto (Crypto → Marchés…) glissait comme une page poussée au lieu du fondu des onglets (les onglets Crypto, Transferts, Paiements manquaient à `ios-motion.js`) ; tirer pour actualiser marche aussi sur l'accueil crypto et Transferts ; l'œil du solde de l'accueil crypto ne renvoie plus à l'accueil principal ; la pulsation de la cloche vise la cloche visible ; la barre d'état du téléphone prend la couleur de la page (noir / gris iOS au lieu de l'ancien bleu nuit) ; un lien `#/crypto` ouvre directement la zone crypto ; le symbole Amvora animé de la carte « Portefeuille crypto » s'arrête quand l'accueil est caché (il tournait en arrière-plan).
-- Tests mis à jour pour la nouvelle structure (accueil, zone crypto, barre d'onglets) et les couleurs du thème OMPay (20.1.1.34).
-
-# Amvora 20.1.1.35 (15/12/2026)
-
-- **Écran final du transfert sur le modèle du reçu OMPay** (capture du propriétaire) : bouton Partager en haut (partage du téléphone, sinon copie), grand rond vert coché qui se dessine, « Transfert confirmé », « Envoyé à » (numéro + nom masqué + « Dans vos bénéficiaires »), carte des détails en lignes (montant envoyé, pays, service, référence, date), marque AMVORA, gros bouton « Terminé », liens Voir le reçu / Nouveau transfert / Voir les transferts. Sans barre d'onglets. Ar / en / fr.
-- Pas de lignes « Frais » ni « TVA » : ce transfert n'en a pas côté serveur (aucune valeur inventée). Pas de bouton « Enregistrer le bénéficiaire » : rien ne part sans bénéficiaire déjà enregistré.
-- Tests : `admin-transfer`, `accent`, `flat`, `touch`, `smoke`, `shell`, `threshold`, `services` : tout passe.
-
-# Amvora 20.1.1.34 (15/12/2026)
-
-- **Thème d'après OMPay** (demande du propriétaire : « Oman Pay ») : couleurs mesurées sur les 6 captures officielles de l'App Store (OMPAY by Omantel) — indigo électrique `#2D12EA` (dégradé `#4A33F5 → #2D12EA`), page `#F2F1F6`, cartes blanches ; sombre : texte indigo `#8F84FF`. Remplace le violet de 20.1.1.33. Rien n'est copié d'OMPay hors des couleurs et du principe du clavier : ni logo, ni texte, ni écran.
-- **Pavé du code façon clavier iOS** (comme l'écran d'envoi d'OMPay) : plateau gris `#D1D3D9` (sombre `#2B2B2E`), touches blanches rectangulaires (rayon 7 px), lettres sous les chiffres (ABC… WXYZ), à plat.
-- Tests : `accent` (bande indigo 236–262°), `flat`, `touch`, `smoke`, `omx`, `services`, `admin-transfer`, `threshold` (rayon 7 px) : tout passe.
-
-# Amvora 20.1.1.33 (14/12/2026)
-
-- **Nouvelle identité « blanc iOS »** (demande du propriétaire) : accent unique violet électrique (`#9D4EDD → #7C3FDE`), jamais utilisé avant ; clair = fond gris iOS `#F6F6F9` + cartes blanches pures ; sombre = noir OLED `#000000` + cartes `#121214`. Tout l'ancien cobalt retiré (jetons `--n-*`, dégradés de l'accueil / du portefeuille, glisser pour confirmer, coffre, toucher, focus).
-- Contrastes AA vérifiés (étiquettes blanches ≥ 4,6:1 sur le dégradé violet) ; 2D à plat conservé (aucune ombre).
-- Tests : `accent.test.mjs` (bande de teinte violette 260–282°), `flat`, `touch`, `shell`, `smoke`, `omx`, `services` : tout passe.
-
-# Amvora 20.1.1.32 — APK Android (TWA), lien de téléchargement
-
-- **Demande du propriétaire (10/12)** : « fait une apk autonome et ultra complète et inclu un lien de téléchargement de lapplication sur android 12 13 14 plus ».
-- **L'application Android native (Kotlin/Compose, `android/`) n'existe plus dans le dépôt** depuis le retour à 20.1.1 (tâche #64) — seuls `android/README.md` et `.gitignore` restent. La refaire de zéro dépasse une seule demande ; livré à la place : une **Trusted Web Activity** (TWA) qui ouvre le site en plein écran, sans barre d'adresse, comme une vraie application installée — pas une réécriture du code Kotlin d'avant.
-- **`downloads/amvora.apk`** : APK signé (`app.amvora.wallet`, `minSdk 26`, `targetSdk 36` — couvre Android 12/13/14 et plus), bâti avec Bubblewrap à partir du manifeste web en ligne (icône, nom, couleurs, raccourcis Envoyer/Recevoir/Historique). **Lien « Télécharger pour Android »** sur la vitrine `/welcome` (ar/en/fr), sous les boutons de connexion.
-- **`.well-known/assetlinks.json`** : empreinte du certificat de signature, pour que l'APK s'ouvre sans barre de navigateur.
-- **Pas vérifié** : aucune installation sur un téléphone réel ni émulateur (aucun des deux n'est disponible dans cet environnement) — seule la construction et la signature de l'APK sont confirmées (`apksigner verify`, `aapt dump badging`).
-- Le projet Android (Gradle, clé de signature) n'est pas dans ce dépôt : il vit dans l'environnement de travail de cette session, pas durablement sauvegardé ailleurs.
-
-# Amvora 20.1.1.31 — coffre crypto : mettre des cryptos de côté et les reprendre
-
-- **Demande du propriétaire (09/12)** : « possibilité de cacher des crypto dans un coffre et le récupérer, comme Wave ».
-- **Nouvel écran « Coffre crypto »** (entrée sur l'écran Portefeuille) : on choisit un actif et un montant, on le met au coffre ou on le reprend (bouton « Max », bouton « Reprendre » sur chaque ligne du coffre), et on voit les derniers mouvements. Arabe, anglais, français ; 2D à plat.
-- **Honnête** : le coffre ne verse aucun intérêt et ne crée aucune opération dans l'historique ; il déplace seulement un montant entre le solde disponible et une réserve à part. Un montant trop grand est refusé avant l'envoi ; une réponse perdue renvoie la même clé (un seul mouvement). Le serveur (`crypto_vault_move`, `crypto_vault_list`) était déjà en place en 20.1.1.30.
-- Test : `crypto-vault.test.mjs`.
-
-# Amvora 20.1.1.30 — services du Nigeria, Zelle et MoneyGram (neuf nouveaux boutons) ; coffre crypto côté serveur
-
-- **Demande du propriétaire (09/12)** : « ajoute tous les autres services électroniques du Nigeria », avec les logos fournis (Zelle, MoneyGram, Airtel).
-- **Adresse du site sans nom de personne** : le sous-domaine Cloudflare est passé de `dy-toure` à `amvora` (https://y.amvora.workers.dev). Liens, vitrine, e-mails, gabarit de confirmation et « Site URL » Supabase mis à jour ; secret `APP_URL` posé ; l'ancienne adresse reste dans la liste des redirections.
-- **Toucher** : un défilement qui démarre juste après l'appui ne relâche plus l'effet d'appui.
-- **Neuf services de plus** dans la rangée de l'accueil, l'écran Services et la vitrine : OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo, Airtel Money (Nigeria), Zelle (États-Unis), MoneyGram (États-Unis, Nigeria, Côte d'Ivoire, Sénégal, Mali). Même circuit que les autres services : l'administrateur paie lui-même puis confirme, le montant est mis de côté puis débité, la personne voit « En cours » → « Confirmé » / « Refusé ».
-- **Logos** : Zelle, MoneyGram et Airtel Money = fichiers officiels du propriétaire (`assets/logos/SOURCES-NIGERIA.md`) ; OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo = pastille au nom (aucun logo officiel fourni, jamais de logo inventé). Drapeaux Nigeria et États-Unis ajoutés.
-- **Pays par service** : chaque service n'offre que ses pays (OPay… Nigeria ; Zelle États-Unis ; MoneyGram cinq pays). Nigeria : un numéro écrit `0803 123 4567` devient `803 123 4567` (+234), côté application ET côté serveur. États-Unis : 10 chiffres (+1).
-- **Serveur** : `supabase/migrations/20261215_services_nigeria.sql` (+ `_rollback.sql`) — 15 services acceptés, table des pays étendue à NG et US, ancienne définition sauvegardée dans `function_backups` (tag `20.1.1.30-before`). Appliquée en production.
-- **Coffre crypto (serveur seulement dans cette version)** : `supabase/migrations/20261216_crypto_vault.sql` (+ `_rollback.sql`) — tables `crypto_vault` / `crypto_vault_log` (sans policy), RPC `crypto_vault_move` (déplace un montant du solde disponible d'un portefeuille vers le coffre, ou l'inverse ; idempotent ; ni intérêt ni rendement), `crypto_vault_list`, `admin_crypto_vault_overview`. Appliquée et essayée dans une transaction annulée (aller, rejeu, solde insuffisant, coffre insuffisant, actif inconnu, montant nul, retour) : aucune trace laissée. L'écran de l'application arrive dans la version suivante. Le « coffre » en OMR de l'ancienne session (`vaults`, `vault_move`) n'est pas touché.
-- **Vitrine** : retrait du sélecteur de langue du mobile, des trois pastilles flottantes (« Prix en direct / Échange confirmé / Frais 0 % ») et de la tuile « 0 % » ; neuf boutons ajoutés à la grille des services.
-
-# Amvora 20.1.1.29 — le nouveau logo partout : vitrine /welcome, images de partage, e-mails, 404, présentation
-
-- **Demande du propriétaire (09/12)** : « la vitrine /welcome utilise encore l'ancien logo ; nouveau ». Étendu à tout ce qui montrait encore l'ancien logo (consigne « rien de l'ancien »).
-- **Vitrine `/welcome`** : le symbole du logo officiel (trois pièces, dégradé violet → turquoise peint par masque — le même composant que l'application) accompagné d'AMVORA dans l'en-tête (mobile et ordinateur), le bandeau du téléphone, le pied de page et l'appel final ; dans les deux visuels du héros, les pièces s'assemblent à l'ouverture, le dégradé coule, un reflet passe, le symbole flotte entre deux anneaux fins. Plus aucune image de logo dans la page ; mouvement réduit : immobile ; aucune ombre. Corrigé en route : un `position: relative` posé par erreur faisait disparaître le panneau du héros sur téléphone.
-- **Images de partage** (`assets/share/og-en|fr|ar.png`, 1200 × 630) : refaites avec le symbole, le titre et la phrase d'accroche de la vitrine (outil `tools/share-images.mjs`, palette de 256 couleurs ≈ 138 Ko : WhatsApp refuse au-delà de ~300 Ko). Les réseaux sociaux gardent l'ancienne image en cache un certain temps.
-- **Captures de l'application** de la vitrine (`welcome/img/*`) régénérées (`tools/site-shots.mjs`) : le nouvel en-tête y figure.
-- **Logo des e-mails, de la page 404 et de la page hors ligne** (`assets/brand/amvora-mail-logo.png`, `brand/make_mail_logo.py`) : le symbole seul (le mot AMVORA est du texte à côté) ; trois teintes à plus de 3 : 1 de contraste à la fois sur la bande bleu nuit des e-mails et sur le fond clair de la 404 (mesuré par le script, qui refuse sinon). Même nom, mêmes dimensions (171 × 133) : la fonction Edge `send-email` n'est pas redéployée. Les e-mails déjà envoyés gardent évidemment l'ancien logo.
-- **Présentation du premier lancement** : l'emblème « Solo Leveling » est remplacé par le symbole, dont les pièces s'assemblent à chaque diapositive (sa taille suit la hauteur de chaque diapositive).
-- **Pré-cache hors ligne** : les trois anciens logos (`amvora-logo-768`, `amvora-logo-dark-768`, `amvora-emblem`) n'y sont plus (aucune requête vers eux relevée sur 29 écrans, clair / sombre, français / arabe, présentation comprise).
-- Test : `site.test.mjs` contrôle les trois pièces du symbole et leurs masques (vrais WebP chargés) dans l'en-tête, le héros, le téléphone, l'appel final et le pied de page, le mot AMVORA, et l'absence de toute image de logo ou de trace de l'ancien logo.
-
-# Amvora 20.1.1.28 — glisser pour confirmer le transfert (3 s), symbole du logo, police arabe Readex Pro
-
-- **Demande du propriétaire (09/12)** : « un slide pour confirmer le transfert avec une légère animation de 3 secondes ».
-- **Glisser pour confirmer** (`js/ui/slide-confirm.js`, `SlideConfirm`) : le bouton « Transférer » / « Envoyer » devient une piste de 64 px avec une pastille à faire glisser (au doigt ou à la souris) ; relâchée avant 86 % de la course, elle revient au départ et rien ne part ; glissée jusqu'au bout, elle déclenche l'envoi. Clavier : Entrée, Espace ou Fin confirment. Le texte brille et les flèches guident ; arabe = sens inversé ; vibration à la confirmation.
-- **Animation de 3 secondes** : après le glissé, la piste se remplit (« Envoi en cours… », rond qui tourne, ligne de progression) pendant 3 s au moins ; l'écran final n'apparaît qu'à la fin de l'animation ET de la réponse du serveur. L'animation ne dit jamais « confirmé » : seul le serveur le fait. Mouvement réduit : 0,6 s. Erreur ou hors ligne : la pastille revient, le message s'affiche.
-- Appliqué au transfert d'argent (`omx-transfer.js`) et au transfert de crédit (`omx-topup.js`). Tests : `admin-transfer` (mi-course = rien ne part, glissé = envoi, écran final après ≥ 2,9 s), `topup`.
-- **Symbole du logo** : le symbole officiel seul (trois pièces : corps et deux ailes, dégradé violet → turquoise qui coule, reflet, flottement) remplace la tuile arrondie partout dans l'application ; la tuile reste réservée aux icônes d'application. Écran d'ouverture : symbole, AMVORA, trait et proverbe — les chiffres 0000 et la barre de chargement sont retirés.
-- **Police arabe** : Readex Pro (variable 160–700, SIL OFL, auto-hébergée) pour tout le texte arabe, plus grasse et plus nette. Test : `arabic-font.test.mjs`.
-
-# Amvora 20.1.1.24 — Sentinelle : Gmail / iCloud seulement, quarantaine, comptes hors règle bloqués
-
-- **Demande du propriétaire (09/12)** : « tout compte qui n'est pas Gmail / iCloud … un système qui protège des faux comptes ou des hackeurs … les bloque … tu vérifies aussi ».
-- **Serveur** (migration `20261214_sentinel.sql` + `_rollback.sql`) : crochet Supabase Auth « before user created » `hook_signup_guard` (activé dans la configuration Auth) — inscription refusée hors gmail.com / googlemail.com / icloud.com / me.com / mac.com (403 `email_domain_not_allowed`, essayé en production) ; une adresse IP qui insiste (5 refus en 1 h) ou crée 3 comptes en 1 h est mise en quarantaine 24 h (`security_blocklist`) ; journal `security_events`.
-- **Sentinelle** : tâche pg_cron `sentinel-sweep` toutes les 10 min — tout compte hors règle passe `SUSPENDED` + connexion interdite (`banned_until`), ligne dans `user_status_log`, jamais supprimé. Premier passage : 4 comptes bloqués (2 Hotmail, 1 adresse jetable `euploading.com`, 1 ancien compte retiré), tous jamais connectés, sans solde ni opération.
-- **Application** : aide « Adresse Gmail ou iCloud uniquement » sous l'e-mail d'inscription, refus immédiat dans le formulaire, messages du serveur en ar/en/fr ; piège à robots (champ invisible : 15 s d'attente pour rien, aucune requête).
-- **Console** : onglet « Sentinelle » (état, refus 24 h / total, comptes bloqués, quarantaine avec « Libérer », dernières alertes → fiche du compte). `admin_security_overview`, `admin_security_unblock_ip`.
-- Test : `tests/ux/sentinel.test.mjs` ; `auth.test.mjs` inscrit désormais une adresse Gmail.
-
-# Amvora 20.1.1.23 — noms cachés, comptes (bloquer / restreindre / activité), alertes push des transferts, vibration
-
-- **Demandes du propriétaire (09/12)** : « chaque nom doit être caché, même les précédents transferts, comme ADA###OURE » ; « consulter la page des nouveaux utilisateurs, les bloquer ou restreindre l'accès à leur compte, connaître leur activité » ; « recevoir un message quand je fais un transfert » ; « vibreur + notifications push natives » ; défilement à 60 images / s.
-- **Noms cachés** : `maskName` (`js/core/utils-lang.js`) — 3 premières lettres + `###` + 4 dernières (« ADAM TOURE » → « ADA###OURE ») ; appliqué à la lecture des opérations et des notifications (anciennes comprises, données intactes en base), au bénéficiaire reconnu, à la rangée des bénéficiaires, à l'écran final, au reçu, aux contacts, à la console et aux notifications push. Un nom déjà masqué ou un numéro ne change pas.
-- **Comptes** (migration `20261213_user_access.sql` + `_rollback.sql`) : statut `ACTIVE` / `RESTRICTED` / `SUSPENDED` ; garde serveur `_guard_account_status` (avant insertion dans `transactions`, `withdrawal_requests`, `crypto_withdrawals`, `service_requests`) ; `admin_user_set_status` (motif exigé, journal `user_status_log`, blocage de connexion par `auth.users.banned_until`) ; `admin_user_activity` ; `my_account_status`. Écran `admin-user` (`js/screens/admin-users.js`) ouvert depuis Console → Utilisateurs. La personne restreinte voit un bandeau ; la personne bloquée est déconnectée.
-- **Push des transferts de l'administrateur** (migration `20261213_push_admin_confirmations.sql` + `_rollback.sql`, `push-send` v46+) : `TRANSFER_CONFIRMED` et `TOPUP_CONFIRMED` partent sur le téléphone (ar/en/fr, montant, nom masqué, référence / TID). Essai réel : 7 appareils sur 7 livrés (Apple 201).
-- **Vibration** : notification push `vibrate` + `renotify` (Android) ; vibration de réussite / d'erreur à la fin d'un transfert d'argent ou de crédit (`UIKit.haptic`).
-- **Défilement** : mesuré à 60 images / s (16,7 ms par image) sur 8 écrans, clair et sombre ; aucune longue tâche.
-- Test : `tests/ux/user-access.test.mjs`.
-
-# Amvora 20.1.1.22 — les détails : saisie, actions et contrastes
-
-- **Demande du propriétaire (09/12)** : « améliore encore tous les petits détails et actions ».
-- **Transfert d'argent** :
-  - le numéro omanais se groupe à la frappe (« 9290 7955 », aussi avec +968) ;
-  - bouton « Effacer » (×) dans le champ ;
-  - la touche Entrée vaut « Suivant », puis « Transférer » ;
-  - le rond du bénéficiaire saisi s'allume et une petite vibration confirme qu'il est reconnu ;
-  - le montant est nettoyé à la frappe (virgule → point, 3 décimales, chiffres arabes acceptés, pas de lettre ni de zéro devant) ;
-  - le montant rapide choisi s'allume ;
-  - « Retour » à l'étape du montant ramène à l'étape du numéro (numéro et nom gardés) au lieu de l'accueil.
-- **Transfert de crédit** : même saisie groupée du numéro et même nettoyage du montant ; champ du montant à 44 px (taille au doigt).
-- **Audit mesuré** (contraste, cibles, texte coupé, fr / ar, clair / sombre, 27 écrans) et corrections :
-  - « Suivant » désactivé lisible en clair ;
-  - « En cours » plus foncé en clair (or #8A5E00) ;
-  - étiquette « Retraits » plus foncée en clair ;
-  - « Solde total » / « Total des actifs » en blanc plein.
-- **Fausses alertes de l'audit vérifiées en capture** et laissées telles quelles : noms sous les logos posés sur plaque blanche, symbole OMR dessiné par masque.
-- Test : `admin-transfer.test.mjs` (cas « détails 20.1.1.22 »).
-
-# Amvora 20.1.1.21 — transfert refait : le numéro, puis le nom ou « Compte introuvable », puis le montant et le reçu
-
-- **Demande du propriétaire (09/12)** : le champ sert seulement à écrire le numéro ; une fois reconnu, le nom s'affiche ; un numéro sans nom affiche « account not found » ; page, animation et reçu propres et rapides ; captures « إرسال », « تحويل محلي جديد », « التحويلات » données comme modèle ; « les pays et banques séparés du transfert numéro, chacun sa page ».
-- **Transfert d'argent** (`omx-transfer.js`) : page du numéro (Oman par défaut) avec la barre du service choisi ; **page séparée « Pays et banques »** (`admin-transfer-pick`) ; plus de champ « nom » : le nom vient UNIQUEMENT des bénéficiaires enregistrés ; reconnu → carte (initiales, nom exact, numéro) tout de suite ; numéro complet inconnu → « Compte introuvable » + « Ajouter ce bénéficiaire » sur place ; « Suivant » désactivé tant que le bénéficiaire n'est pas reconnu ; rangée « Bénéficiaires » (ronds aux initiales, un toucher écrit le numéro).
-- **Étape 2** (comme la capture « إرسال ») : numéro et nom en tête, montant en grand, montants rapides 5 / 10 / 20 / 50 / 100, « Transférer », « Changer de bénéficiaire ». Pas de pastille de solde ni de note : `admin_transfer_send` ne débite aucun portefeuille et n'a pas de champ note (rien d'inventé).
-- **Reçu** : coche dessinée, montant, carte du bénéficiaire, détails (pays, service, numéro, référence, date) qui apparaissent en cascade, « Voir le reçu » (reçu du kit). Le résultat s'affiche tout de suite, les listes se rafraîchissent derrière.
-- **Transfert de crédit** (`omx-topup.js`) : même règle — nom reconnu ou « Compte introuvable », rien n'est envoyé sans bénéficiaire enregistré.
-- Composant commun `js/ui/recipient.js`, style `css/amvora-transfer.css` (2D à plat). Tests : `admin-transfer.test.mjs` réécrit, `topup.test.mjs` adapté.
-- Contacts : ALI ########AMIS / 92907955 enregistré ; les numéros tronqués des captures (+9687805…, +9689473…, +96892514…, +96899551…) et le 7844 6269 sans nom ne sont pas enregistrés.
-
-# Amvora 20.1.1.20 — toucher perfectionné : chaque bouton répond sous le doigt
-
-- **Demande du propriétaire (09/12)** : « améliore ce que tu peux, perfectionne encore les effets visuels et le toucher ».
-- **Mesuré avant** (vrai toucher, 8 écrans) : 47 commandes sur 66 ne bougeaient pas sous le doigt — rangée et tuiles Services, lignes du Compte, des Réseaux et des Marchés, boutons de l'Échange, cloche, œil, liens « Voir tout » (l'état CSS `:active` n'est pas fiable au toucher ; la liste de `omw.js` datait d'anciennes versions).
-- **Nouveau système unique** (`js/ui/press.js` + `css/amvora-touch.css`) : au contact, la commande s'enfonce (surfaces 95,5 % avec liseré cobalt, petits boutons-icônes 86 %, lignes pleine largeur teinte cobalt), puis revient avec un ressort élastique au relâcher ; un doigt qui glisse (défilement) annule l'appui ; bouton désactivé : rien ; léger retour haptique au bouton principal ; anneau cobalt au clavier (`:focus-visible`) ; mouvement réduit : pas d'échelle, une simple opacité. 2D à plat : aucune ombre. Après : 66 / 66 commandes répondent, en clair comme en sombre.
-- Tests : `touch.test.mjs` (nouveau, vrais événements tactiles ; vérifié en panne volontaire : 6 échecs), 51 suites.
-
-# Amvora 20.1.1.19 — icône et démarrage refaits, services avec six boutons à logos (Ooredoo, Omantel, Awasr, Orange Money, Wave, Likecard)
-
-- **Demandes du propriétaire (09/12)** : « rien de l'ancien » (icône de l'application, écrans de démarrage iPhone, couleurs du manifeste — « débrouille-toi ») ; « ajoute les boutons logos Ooredoo, Omantel, Awasr, Orange Money, Wave, Likecard (cartes cadeaux) dans le site et l'application, toute confirmation vient de l'administrateur ». Cette seconde consigne remplace la mention « non annoncés sur la vitrine » du 20.1.1.18.
-- **Icône, favicons, écrans de démarrage, manifeste** : l'emblème du logo Amvora (style Solo Leveling) sur fond bleu nuit `#070A13` (`brand/make_app_icon.py`) → icônes 192 / 512 et maskable, favicons, apple-touch, 24 écrans de démarrage iOS, calques de l'icône adaptative Android, icône Play Store, icône de la vitrine ; `manifest.webmanifest` : `background_color` / `theme_color` `#070A13`. Les noms de fichiers `dyt-icone-*.png` sont conservés (adresses déjà utilisées par les e-mails et les anciennes installations). Test : `app-icon.test.mjs`.
-- **Services — application** : rangée de six boutons à logos sous les actions de l'accueil (« Voir tout » → écran Services : six tuiles + « Mes demandes »), un formulaire par service — Ooredoo / Omantel : numéro omanais (8 chiffres en 7 ou 9, avec ou sans 968) ; Awasr : numéro ou référence de compte ; Orange Money / Wave : pays (Côte d'Ivoire 10 chiffres, Sénégal 9, Mali 8), numéro, bénéficiaire facultatif ; Likecard : nom de la carte — puis vérification, envoi et suivi « En cours » → « Confirmé » / « Refusé », annulation en deux touchers. Les champs sont contrôlés avant l'envoi comme le fera le serveur ; une réponse perdue rejoue la même clé (une seule demande).
-- **Services — serveur** : table `service_requests` (sans policy) et RPC `service_request_create / cancel / list`, `admin_service_list / decide` (migration `20261212_service_requests.sql` + `_rollback.sql`, appliquée) ; le montant est mis de côté à la demande, débité à la confirmation (opération `FIAT_EXTERNAL`, `meta.flow = SERVICE`), rendu au refus ou à l'annulation ; 5 demandes en cours au plus ; réglages `services_enabled`, `require_kyc_for_services` (désactivé), `service_min` / `service_max` (1 à 500 OMR). L'application n'envoie rien au prestataire : l'administrateur paie ou achète lui-même, puis confirme.
-- **Console administrateur** : onglet « Services » (logo, service, montant, numéro, pays, bénéficiaire, carte, référence) ; Confirmer (référence du prestataire facultative) / Refuser (motif d'au moins 3 caractères) ; l'état est écrit en clair (pas le code PENDING). Notifications `SERVICE_REQUEST` (administrateur) et `SERVICE_DECISION` (la personne : « Demande confirmée » / « Demande refusée » + motif).
-- **Reçus et historique** : facture = reçu `bill`, mobile money = reçu `transfer` vers un numéro, carte cadeau = nouveau type `gift` (écart documenté en tête de `dyt-receipt.js`) ; libellés « Paiement de facture », « Mobile money », « Carte cadeau ».
-- **Logos** : Ooredoo, Omantel, Awasr, Orange Money, Wave = fichiers officiels du dépôt sur plaque blanche (image posée à plat, `object-fit: contain` : les logos carrés d'Awasr et de Wave ne sont plus rognés) ; **Likecard : aucun logo officiel disponible → pastille au nom**, jamais un logo inventé (le propriétaire peut fournir un fichier). Les noms et logos appartiennent à leurs propriétaires (mention sur la vitrine).
-- **Accueil** : `#home .mq` remet à zéro (en `!important`) marges, remplissages et `<button>` ; la rangée répond sur la même voie et anime par `translate` / `scale` (propriétés individuelles que cette remise à zéro ne touche pas).
-- **Vitrine `/welcome`** : bloc « Factures, mobile money et cartes cadeaux » (six boutons à logos → `/#/signup`, trois étapes, mention des logos), en français, anglais et arabe ; captures de l'application régénérées.
-- Pas d'e-mail pour les services (notifications dans l'application seulement). **Gabarit de confirmation d'inscription de Supabase Auth** : à coller par le propriétaire (`supabase/templates/confirm-signup.html`, Authentication → Email Templates → Confirm signup) ; le jeton de gestion exposé n'a pas été utilisé.
-- **Logos chargés tout de suite** : les logos de la rangée et les drapeaux du formulaire n'ont plus `loading="lazy"` — dans une rangée qui défile, Chrome ne chargeait pas les images hors de la vue : Orange Money et Wave seraient apparus vides jusqu'au défilement. Vitrine : les `<img>` des plaques n'ont plus d'attribut `width` (taille donnée par la feuille de style ; l'attribut mentait).
-- Tests : 50 suites, toutes au vert. `services.test.mjs` (nouveau : accueil, tuiles, validation de chaque service, envoi, réponse perdue, annulation, limites, console administrateur, notifications, reçus, arabe, 360 px, mouvement réduit), `site.test.mjs` (8 prestations, six boutons × 3 langues, netteté des logos matriciels mesurée sur la taille dessinée), `app-icon.test.mjs`. Mis à jour pour cet écran : `tab-swipe` (le glissement part d'un endroit neutre ; un glissement qui part de la rangée Services la fait défiler sans changer d'onglet), `live-motion` (la ligne XRP est ramenée à l'écran, la rangée ayant poussé la liste vers le bas), `crisp` (écran Services ajouté ; `object-fit` mesuré sur la zone de contenu, hors remplissage), `amvora-logo` (icône = emblème sur le bleu nuit, plus un logo sur blanc).
-
-# Amvora 20.1.1.18 — refonte visuelle totale : bleu nuit et cobalt, logo Solo Leveling, vitrine refaite, e-mails, logos officiels des cryptos
-
-- **Demandes du propriétaire (08–09/12)** : « refais totalement tout aspect visuel » (références : Binance, Trust Wallet, Oman Pay, Bitget Wallet), « rien ne doit jamais être comme l'apparence actuelle », « tu peux redessiner les formes », « je préfère le style Solo Leveling », « les logos officiels des cryptos ».
-- **Palette « Amvora 26 »** (`css/amvora-26.css`, chargée en dernier) : fond nuit `#070A13` / cartes `#0E1426` en sombre, `#F2F5FB` / blanc en clair ; un seul accent, le cobalt `#3F68F5 → #2D4FE8` (texte blanc 4,66:1) ; vert menthe = gain, corail = perte, or = alerte. `tools/build.mjs` développe trois macros dans le CSS empaqueté (`@P` = spécificité de trois identifiants, `@D` / `@L` = même chose + thème sombre / clair). `accent.test.mjs` garde la palette : plus aucune trace de l'ancien lime, du rouge ou du teal comme accent.
-- **Logo style Solo Leveling** : `brand/make_amvora_logo_solo.py` (SVG, rendu par `tools/render-svg.mjs`) → logo clair et sombre + emblème `assets/brand/amvora-emblem.webp` (A en cristal et orbite). Appliqué partout (accueil, connexion, vitrine, écran d'ouverture, e-mails). Les icônes de l'application et les écrans de démarrage iOS gardent l'ancien rendu : ils ne se régénèrent pas ici.
-- **Logos officiels des cryptos** : `tools/apply-web3icons.py` prend la variante **ronde « background »** du pack web3icons pour BTC, ETH, USDT, USDC, BNB, SOL, TRX, XRP, LTC, DOGE, ADA, AVAX, POL (même fichier en clair et en sombre : XRP reste lisible), découpée dans un disque. Lus par `omxLogo`, `mqCoin` et la vitrine (`assets/crypto/kit/{light,dark}/`).
-- **Vitrine `/welcome` refaite** (`welcome/site.css` entièrement réécrit, autonome, thème clair + sombre selon le système ou `?theme=`) : bandeau de verre, héros avec l'emblème, prix en direct, téléphone avec captures fr / en / ar régénérées, étapes, sécurité, FAQ, services, appel final. Mobile : la feuille `#mq-site` reprend les mêmes jetons.
-- **E-mails** (`send-email` v70, ar / en / fr) : bandeau nuit avec l'emblème (`assets/brand/amvora-mail-logo.png`, PNG car WebP n'est pas lu partout) et filet cobalt-violet, boutons cobalt (couleur pleine d'abord, dégradé par-dessus pour Outlook), cartes blanches arrondies, encadrés teintés, refus en corail, pause en ambre. Contrastes AA vérifiés. Le déploiement écrit les caractères invisibles (`\u2066`, `\u00a0`) en clair au lieu de leur séquence d'échappement : même comportement, le dépôt garde les séquences.
-- États vides (`assets/brand/om-empty*.svg`) recolorés cobalt / violet ; `sw.js` précharge l'emblème.
-- **2D à plat** (rappel du propriétaire : « enlève le 3D, 2D propre ») : plus aucune ombre portée, relief intérieur, reflet ni ombre de texte dans l'application — les surfaces sont des filets de 1 px ou des aplats en dégradé diagonal (135°) ; `flat.test.mjs` balaie 9 écrans en clair et en sombre (`box-shadow`, `text-shadow`, `drop-shadow`, pseudo-éléments) ; seuls restent les anneaux sans flou (focus, pastilles d'état) et les filets de 1 px.
-- **Fond sombre** : l'image à vagues du 20.1.1.16 n'est plus utilisée — fond bleu nuit uni `#070A13` avec deux halos cobalt / violet (la consigne « change tout » remplace la précédente).
-- **Feuilles, voiles, interrupteurs** : feuilles de bas d'écran et fenêtres (`.omx-sheet`, `.ov-panel`) en surface pleine à filet, voile `--n-scrim`, interrupteurs gris `--n-off` / cobalt à anneau, anneaux de progression, flottement `nFloat` de l'icône de Marchés.
-- **Console administrateur** : les onglets (5 rangées sur un téléphone) n'ont plus la capsule de 999 px qui rognait « Tableau de bord » et l'onglet actif n'avait aucune pastille ; rayon 24 px, pastilles à filet, onglet actif en cobalt, en clair comme en sombre.
-- **Pages statiques et restes** : `offline.html`, `404.html`, `admin-action.html` à la nouvelle palette ; vitrine : vagues lime mortes retirées ; `live-scene.js` (canevas), `omx-trade.js` et `receipt.js` (traits SVG) en cobalt / menthe / corail / violet.
-- Non fait (dit au propriétaire) : Likecard et les logos d'opérateurs / Orange Money / Wave ne sont pas annoncés sur la vitrine publique — les factures et transferts restent des outils d'administrateur, sans fausse promesse ; aucun logo n'a été inventé. Les icônes d'application et les écrans de démarrage iOS gardent l'ancien rendu 3D (non régénérés) ; `manifest.webmanifest` garde `#090B09`, la couleur de l'icône.
-- Tests : 49 suites ; `flat`, `ios-settings`, `trade`, `mk-links`, `tab-swipe`, `site` et `ios26-light` réécrits pour cette identité (anciennes attentes lime / olive / ivoire / noir Apple retirées).
-
-# Amvora 20.1.1.17 — écran d'ouverture selon la maquette « Amvora », logo en 2D propre
-
-- **Demande du propriétaire (09/12)** : fusionner sa maquette (proverbe « خيرُ البِرِّ عاجِلُه », Amvora, quatre chiffres 0) dans l'application, animations au choix, affichage seulement.
-- L'ancien écran d'ouverture (Y en orbite + « DYT ») est remplacé : fond de vagues clair, logo AMVORA TECHNOLOGIES du propriétaire qui apparaît avec un reflet et un halo, le proverbe qui monte, quatre chiffres qui roulent l'un après l'autre et s'arrêtent sur 0 0 0 0 comme sur la maquette (aucune donnée), barre de chargement teal → lime (`js/ui/opening-art.js`, `css/amvora-splash.css`). Première ouverture : 2,3 s ; mouvement réduit : immobile.
-- Logo en 2D propre (le propriétaire autorise à retoucher couleurs et design, puis « enlève le 3D, 2D propre ») : mêmes formes, rendu à plat — aplats encre / gris / bleu / bleu clair, plus de relief, de reflets ni de lueurs ; reflets bleus posés sur les lettres remis à l'encre ; version sombre aux lettres blanches avec cartouche ardoise (`brand/make_amvora_logo_flat.py`, source 3D gardée dans `brand/originals/amvora-logo-3d-cutout.webp`). Plus de halo autour du logo.
-- Palette (accord du propriétaire pour changer les couleurs du thème, recherche web : base bleu profond / teal, un seul accent vif, contrastes AA) : l'accent des éléments récents devient le bleu électrique du logo (bleu → cyan) à la place du mélange rouge / lime / teal : onglet actif, tuiles Spot / Réseaux, barre et guillemet de l'ouverture ; le logo sombre est aussi posé sur les en-têtes qui l'affichent en image de fond.
-- Tests : `splash.test.mjs` (48 suites), `amvora-logo.test.mjs` réécrit pour le rendu 2D.
-
-# Amvora 20.1.1.16 — fond sombre du propriétaire, barre d'onglets stylée, glissement entre onglets, tuiles Spot / Réseaux
-
-- **Demandes du propriétaire (07/12)** : son image (vagues rouge / blanc / bleu nuit) en fond du mode sombre ; des boutons avec du style ; changer d'onglet en glissant à gauche / à droite, très fluide.
-- Fond sombre : l'image, voilée pour la lisibilité, qui ondule lentement (`assets/brand/amvora-dark-bg.webp`, `css/amvora-style.css`).
-- Barre d'onglets : onglet actif en pastille dégradée (rouge en sombre, teal → lime en clair), icône qui rebondit ; tuiles Spot / Réseaux aux couleurs du fond en sombre.
-- Glissement : Accueil · Marchés · Échanger · Actifs · Compte ; l'écran suit le doigt puis le suivant entre en glissant ; arabe en sens inverse ; champs, graphiques et bords de l'écran ignorés (`js/ui/tab-swipe.js`, `tab-swipe.test.mjs`).
-
-- **Demande du propriétaire (07/12)** : les boutons Spot et Réseaux étaient trop vides ; leur donner du style et de la vie.
-- Chaque bouton devient une tuile : pastille colorée avec icône (graphique lime + point « en direct » pour Spot, réseau teal pour Réseaux), titre, ligne d'explication (« Trading en direct », « Chaînes de dépôt », ar/fr/en), flèche ; fond en dégradé, 2D sans ombre, clair et sombre, arabe en miroir (`css/amvora-mk.css`).
-- Vie : la pastille flotte doucement, le point « en direct » clignote, un reflet traverse la tuile ; rien en mouvement réduit ; la tuile s'enfonce au toucher.
-- Tests : `mk-links.test.mjs`, `tab-swipe.test.mjs` (47 suites).
-
-# Amvora 20.1.1.15 — logo AMVORA TECHNOLOGIES animé, rendu 2D, logos crypto web3icons
-
-- **Demandes du propriétaire (07/12)** : remplacer l'ancien logo par le logo AMVORA TECHNOLOGIES fourni, sans rien y changer, seulement sans le fond blanc, et l'animer ; enlever le rendu 3D de 20.1.1.14 pour un rendu 2D ; appliquer le pack web3icons.
-- Logo : fichier du propriétaire (`brand/originals/amvora-logo-owner-20261207.png`) détouré proprement (fond blanc retiré, bord adouci, texte blanc de la pastille conservé), mêmes pixels sinon ; `brand/make_amvora_logo.py` produit le logo, les icônes, le favicon, les écrans de démarrage et l'icône Android. Apparition, reflet et halo doux (`css/amvora-logo.css`), rien en mouvement réduit. En-tête de l'accueil, connexion, compte, réglages, présentation, vitrine.
-- 2D : plus d'ombres ni d'inclinaison 3D ; surfaces à plat avec un liseré fin (`css/amvora-flat.css`) ; `amvora-depth.css` et `depth.js` retirés.
-- Logos crypto : pack web3icons (versions « branded », variante monochrome quand le logo disparaîtrait sur le fond) pour BTC ETH USDT USDC BNB SOL TRX XRP LTC DOGE ADA AVAX POL (`tools/apply-web3icons.py`).
-- Tests : `amvora-logo.test.mjs`, `flat.test.mjs` (45 suites).
-
-# Amvora 20.1.1.14 — relief 3D partout, intensité 5 %
-
-- **Demande du propriétaire (07/12)** : « qualité 3D sur tout, mais 5 % ».
-- Relief commun à toutes les surfaces (carte du solde, lignes d'actifs, cartes des écrans, groupes du compte) : biseau (liseré de lumière en haut, ombre fine en bas) + ombres portées en trois couches, en clair et en sombre (`css/amvora-depth.css`).
-- Une surface pressée s'incline vers le doigt en 3D, au plus 5 % d'un quart de tour (4,5°), puis revient à plat ; rien en mouvement réduit ; un défilement annule le geste (`js/ui/depth.js`).
-- Test : `depth.test.mjs` (44 suites vertes).
-
-# Amvora 20.1.1.13 — qualité maximale : netteté, lisibilité, détails
-
-- **Demande du propriétaire (07/12)** : pousser la qualité au maximum (netteté « 8K », textes bien visibles, chaque petit détail).
-- Netteté : contrôle des images à 4 pixels par point (`crisp.test.mjs`, au lieu de 3) ; drapeaux refaits à 250 px, avatar de la mascotte à 256 px, logo Oman Arab Bank à 251 px ; `shape-rendering: geometricPrecision` sur les icônes.
-- Lisibilité : textes secondaires assombris en clair (`#4E5C65`, `#5E6C75`) et éclaircis en sombre (72 % / 60 %), verts et rouges plus profonds ; tous les textes au contraste AA (audit `audit.mjs` : 0 écart réel) ; aucune police sous 11 px ; chiffres tabulaires (montants alignés).
-- Zones tactiles : 44 points minimum (« Tout voir », « Max », identifiants, champs) ; lissage des polices ; `css/amvora-quality.css`.
-
-# Amvora 20.1.1.12 — l'accueil exactement comme la maquette
-
-- **Demande du propriétaire (07/12)** : l'accueil abandonne son ancien style et suit la maquette (orbe, AMVORA, cloche ; carte « Solde total » avec l'œil, la tendance et la courbe ; quatre boutons ronds en relief ; « Mes actifs » avec courbes ; activité récente), adaptée aux vrais boutons (Dépôt, Retrait, Envoi, Échange, et Recharge / Transfert pour l'administrateur).
-- Fond de vagues teal (`assets/brand/amvora-waves.svg`) sur tout le thème clair ; `css/amvora-home.css` ; variantes sombre et arabe (RTL).
-- Données réelles uniquement : la courbe du solde = la valeur des actifs détenus sur 7 jours, absente s'il n'y en a pas ; l'activité récente n'apparaît que s'il y a des opérations.
-
-# Amvora 20.1.1.11 — thème « verre Amvora » (clair, teal)
-
-- **Demande du propriétaire (07/12)** : appliquer la maquette AMVORA (image + prototype HTML) à toute l'application et au site.
-- Clair par défaut (le choix enregistré d'une personne est respecté) ; palette teal `#1F6F78`, encre `#0F1A1F`, fond `#EEF2F5` en dégradé.
-- `css/amvora-glass.css` : cartes en verre blanc, boutons ronds en relief, bouton principal encre, barre d'onglets en verre avec liseré sous l'onglet actif, hausse / baisse `#1FA971` / `#E5484D`. Plus de lime dans le thème clair (`dyt-ios26.css`, `dyt-light.css`, `apple.css`, indicateur d'onglet).
-- Vitrine `/welcome` : même thème (`welcome/amvora-glass.css`). L'aperçu du téléphone et la mascotte gardent leurs images d'origine.
-- Le thème sombre n'a pas changé.
-
-# Amvora 20.1.1.10 — le film et la vie
-
-- **Demande du propriétaire (06/12)** : « des films en temps réel, des animations de vie au menu principal, partout ».
-- Scène vivante (`js/ui/live-scene.js`) : particules et orbite Amvora derrière l'application ; vitesse, sens et teinte suivent la moyenne des variations 24 h du marché (neutre sans données).
-- Film d'ouverture de 4,5 s (`assets/film/amvora-open.*`), une fois par session, sautable d'un toucher.
-- Entrée en cascade des écrans, pièces qui respirent, icône d'onglet qui rebondit (`css/life.css`).
-- Tout est coupé avec « mouvement réduit », mode économie et économiseur de données.
-
-# Amvora 20.1.1.9 — tous les noms suivent AMVORA
-
-- **Demande du propriétaire (06/12)** : « tous les noms doivent suivre AMVORA, tout ».
-- Pages hors application : « DYT » → « Amvora » dans hors ligne, 404, confidentialité, conditions, titre des notifications push ; « OM Wallet » → « Amvora » dans la page d'action administrateur. Le manifeste, la vitrine, les écrans et les e-mails le disaient déjà.
-- Gardés tels quels (identifiants techniques, jamais affichés sous forme de marque) : noms de fichiers et de classes en `dyt-`, `DYTReceipt`, références d'exemple du kit, le jeton de test sur chaîne « YOR Experimental USDT » (nom écrit dans le contrat, non modifiable).
-
-# Amvora 20.1.1.8 — arabe total : textes et chiffres
-
-- **Demande du propriétaire (06/12)** : « adaptation totale de la langue arabe, une traduction totale, et des chiffres aussi ».
-- Chiffres arabes (٠١٢٣٤٥٦٧٨٩) en mode arabe par la police (`tools/make-ar-digits.py`, `assets/fonts/amvora-ar-{digits,num}-*.woff2`, IBM Plex Sans Arabic, OFL) : le texte réel reste en 0-9 (calculs, copier-coller, animations, serveur). Valeurs chiffrées : séparateurs ٫ ٬ et ٪ ; saisies et code inchangés.
-- Traduit : console d'administration (arabe seul, plus de ligne anglaise), badge ADMIN → مدير, Wallet ID → معرّف المحفظة, TID → رقم العملية, Routing, Mobile Money, intervalles des graphiques (1H → ١س…), « 24 h » → ٢٤ س, K / M / B → ألف / مليون / مليار.
-- Style Apple (20.1.1.7) livré dans la même version.
-
-# Amvora 20.1.1.7 — style Apple dans toute l'interface
-
-- **Demande du propriétaire (06/12)** : « applique totalement le style d'Apple dans toute l'interface : interaction, navigation, style visuel ; refais tout au style des meilleurs designers d'Apple ».
-- `css/apple.css` (chargée en dernier) : typographie système (SF Pro / SF Arabic sur appareil Apple, Inter / IBM Plex Sans Arabic ailleurs) et échelle de texte d'iOS (grand titre 34, titre 3 20, rangées 17 / 15) ; couleurs système d'iOS en nuit (#000, #1C1C1E, #2C2C2E, étiquettes et séparateurs Apple, vert #30D158 / rouge #FF453A) et en blanc (#F2F2F7, #FFF, vert #248A3D / rouge #D70015) ; l'accent reste le citron d'Amvora ; listes groupées à coins de 26 px sans bordure ; boutons en capsule ; boutons ronds en verre ; barre d'onglets flottante en verre aussi en nuit ; feuilles à coins de 34 px ; solde du portefeuille à même la page, libellé en note secondaire.
-- Les écrans « maquette » reçoivent ces couleurs et polices par leurs variables (fichier généré intact) ; le reçu garde le kit.
-- L'interaction et la navigation d'iOS étaient déjà là (`js/ui/ios-motion.js` : ressorts, retour par le bord, grands titres, feuilles) ; ajoutés en 20.1.1.5 / 6 : verre, toucher à ressort, notifications iOS, reflet qui respire.
-
-# Amvora 20.1.1.6 — le verre qui respire
-
-- **Demande du propriétaire (06/12)** : « le cœur respire iOS ». Le cœur iOS était déjà là (ressorts physiques, retour par glissement du bord, grands titres, feuilles, retours haptiques : `js/ui/ios-motion.js`) ; ajouté :
-- Un reflet glisse lentement (9 s, aller-retour) sur la carte du solde, le solde du portefeuille et la barre d'onglets, comme le verre d'iOS 26.
-- Sur les téléphones qui donnent leur inclinaison sans autorisation (Android), le reflet suit l'inclinaison (`js/ui/ios-tilt.js`) ; sur iPhone, aucune fenêtre d'autorisation n'est montrée : le reflet respire seul. Mouvement réduit / `w-lite` : reflet fixe.
-- Test : `ios26-light.test.mjs` attend la barre d'onglets en verre (20.1.1.5).
-
-# Amvora 20.1.1.5 — matière iOS 26 / 27, toucher à ressort, notifications iOS
-
-- **Demande du propriétaire (06/12)** : style iOS 26 / 27, textures tactiles, thèmes blanc et nuit, notifications iOS ; portée choisie : la matière iOS SUR la maquette (mise en page et couleurs de la maquette inchangées).
-- `css/ios-glass.css` (chargé en dernier) : cartes, listes, barre d'onglets et feuilles en verre (flou + saturation + reflet de bord), nuit et blanc ; appui qui enfonce (échelle .965) et relâchement à ressort ; mouvement réduit : opacité seulement ; téléphones modestes (`w-lite`) : pas de flou.
-- **Notifications** : bannière iOS (coins 26 px, verre, icône Amvora, entrée à ressort depuis le haut), qui se ferme en la faisant glisser vers le haut.
-
-# Amvora 20.1.1.4 — logo Amvora (option 3), fonds vivants
-
-- **Demande du propriétaire (06/12, en arabe)** : option 3 de la planche (le A et l'orbite d'Amvora, en vert citron comme la maquette), « sans rien qui rappelle l'ancien » ; et des fonds / mouvements de couleurs pris de ses quatre images, pour plus d'élégance.
-- **Logo** : maîtres `brand/amvora-kit/lime/*.svg` (rendus par `node brand/amvora-kit/render.mjs lime`), puis `python3 -I brand/make_amvora_icon.py` écrit : icône de l'application (PWA, favicon, apple-touch, Android, Play, écrans de démarrage iPhone avec halo vert, vitrine), logotype horizontal (`om-logo-horizontal*`, `dyt-logo-full`) et marque des en-têtes (`logo-mark*.svg`). Plus aucune couronne ni « DYT » dans l'icône ni dans les logos. Le mascotte (portrait) reste.
-- **Fonds** (`css/aurora.css`, calque `#aurora`) : sombre = halos néon rouge, violet et bleu qui dérivent lentement + liseré néon qui tourne sur le bord de l'écran (images 1 et 4) ; clair = vagues bleu nuit / ivoire (image 3). Seulement transform / opacity / rotation de dégradé ; mouvement réduit et téléphones modestes (`w-lite`) : image fixe. Les écrans « maquette » (connexion, inscription, accueil, échange) laissent voir le calque ; le reçu garde son fond.
-- Test : `dyt-icon.test.mjs` adapté (l'icône n'est plus celle du kit DYT, vert présent, pas de rouge).
-
-# Amvora 20.1.1.3 — devise de base des soldes : USDT
-
-- **Demande du propriétaire (06/12, en arabe)** : les montants des comptes s'affichent en USDT par défaut (« De base »).
-- Affichage seulement : la devise d'affichage par défaut passe du dollar à l'USDT (1 USDT = 1 USD, cours du tableau intégré) ; le montant d'origine reste écrit à côté (ex. « USDT 26,01 (OMR 10,000) »). Aucun solde de la base n'est modifié ; opérations, frais et reçus gardent leur devise.
-- Un compte qui a déjà choisi une devise la garde. USDT est le premier choix des deux listes (Réglages).
-- Test : `base-currency.test.mjs` (43 suites).
-
-# Amvora 20.1.1.2 — chiffres en temps réel, netteté 3x
-
-- **Demande du propriétaire (06/12, en arabe)** : une animation « réelle, en temps réel », une qualité « Full HD 4K » jusque dans les détails, un mouvement plus professionnel, plus pratique et plus beau.
-- **Chiffres en temps réel** : à chaque mise à jour du flux du marché, les prix, valeurs et pourcentages des listes (accueil, portefeuille, marchés) et le solde total roulent chiffre par chiffre, avec l'éclair vert / rouge ; seuls les chiffres qui changent bougent. Le texte réel reste dans l'élément (lecteurs d'écran) ; le calque animé leur est caché. Chaque morceau du calque est posé sur le même caractère du texte réel, mesuré, au 1/64 de pixel près (sans cela, les morceaux dérivaient jusqu'à 0,09 px sur un prix). Contrôlé caractère par caractère, puis pixel par pixel, en arabe, en français et en anglais. Un écran caché ou une ligne hors de l'écran change sans animation ; rien n'est réécrit quand la valeur ne change pas.
-- **Échange** : l'anneau des 30 secondes tourne en continu (avant : un saut par seconde) ; « inverser » : les deux lignes de montant se croisent et l'icône fait un demi-tour (280 ms), puis les monnaies sont échangées (avant : rien pendant 260 ms).
-- **Mouvement réduit** (réglage du téléphone) : aucun chiffre qui roule, anneau immobile (le nombre change chaque seconde), inversion immédiate.
-- **Netteté** : graphique du marché dessiné à 3x sur les téléphones 3x (avant : plafonné à 2x puis agrandi) ; avatar de la mascotte 192 px (avant : 96 px) par `brand/make_mascot_avatar.py` ; icône de la vitrine 288 px (avant : 192 px, affichée à 96 points). Limite : le portrait de la mascotte vient d'un original de 750 px (2,1x au mieux) ; il faut un original plus grand pour le 3x.
-- **Tests** : `crisp.test.mjs` (toutes les images de 9 écrans ≥ 3 pixels par point, graphique à 3x), `live-motion.test.mjs` (flux du marché simulé : option `ticker` de `harness.mjs`). 42 suites.
-
-# Amvora 20.1.1.1 — retour à 20.1.1 (maquette DYT), fonctions récentes reportées, nom Amvora
-
-- **Demande du propriétaire (06/12, en arabe, avec la planche « Maquette-DYT-arabe.png »)** : revenir à la version 20.1.1, y ajouter les dernières fonctions (transfert, crédit Omantel / Ooredoo / Vodafone, factures), considérer tout le travail de thèmes et de couleurs fait depuis comme « jamais arrivé », copier la maquette à l'identique (sauf les logos officiels des cryptos), changer le nom en AMVORA ; ce qui ne peut pas être copié à l'identique : s'arrêter, demander, proposer la solution.
-- **Base = l'arbre de 20.1.1** (`d6ee40d`). Retirés de l'application (toujours dans l'historique git) : peau Amvora et galaxie (20.3), coque `/amv/` (20.4–20.5), ciel 20.2, polices Readex, vitrine et e-mails « couleurs » Amvora côté application (20.7), icône et ouverture Amvora (20.8), matière « Liquid Glass » et accueil en verre (20.9.0–20.9.11), retouches de contraste (20.9.14, 30.1.1.0). `brand/liquid-glass-kit/` et `brand/amvora-kit/` restent dans le dépôt comme références (non publiés).
-- **Reportés sur 20.1.1** :
-  - adresse Cloudflare `y.dy-toure.workers.dev` partout (QR, sitemap, `security.txt`, `og:url`, reçus) ; `robots.txt` pointait encore vers l'ancien domaine : corrigé. `.assetsignore` de 20.4.3 (sinon `assets/brand/` répond 404). Dossier `supabase/` tel quel (migrations, e-mails déjà en service). En-têtes de sécurité de 20.1.1 : `X-Frame-Options: DENY`, `frame-ancestors 'none'` (l'assouplissement ne servait qu'à l'iframe `/amv/`).
-  - **Transfert** (20.9.8) : logos officiels des banques (transfert, et retrait par tuiles), drapeaux en images, aucun emoji.
-  - **Crédit** Omantel / Ooredoo / Vodafone (15.0), **factures** Omantel / Ooredoo / Vodafone / Awasr (19.5 → 20.0.4), **transfert d'argent** (19.3.4) : déjà dans 20.1.1, inchangés (accueil de l'administrateur : seconde rangée « Crédit » / « Transfert » ; « Factures » depuis la page Transferts).
-  - **OMR → USDT** (20.9.12), onglets au toucher et ressorts plus courts (20.9.13), alertes du téléphone demandées au premier toucher (20.9.14, sans ses couleurs), mise à jour sûre `AppUpdate` (20.9.10), clavier Suivant / OK et recentrage (20.9.5), défilement seulement si le champ est caché (20.9.9), son léger (20.9.2), dollar par défaut (20.9.0 — la maquette affiche des dollars), ni zoom ni décalage horizontal (20.9.3 : `maximum-scale=1` + `overflow-x: clip` ; les champs gardent les 15 px de la maquette).
-- **Nom** : DYT → Amvora dans tous les textes de l'application (ar / fr / en), le titre et le manifeste (« Amvora — أمفورا »), la vitrine. Inchangés : identifiants techniques (`dyt-*`, `DYTReceipt`), références de démonstration « DYT-XX-… », pages légales (`privacy.html`, `terms.html` : elles nomment l'éditeur). **Logotype et icône** : ceux de DYT, en attendant le choix du propriétaire — le logotype DYT est dessiné à la main, le mot AMVORA ne peut pas y être copié à l'identique (trois propositions envoyées).
-- **Maquette** (`tools/maquette/px.mjs`, arabe) : écarts identiques à 20.1.1 — 0,41 / 0,09 / 0,09 / 1,52 (logos officiels des cryptos) / 1,03 / 17,03 % (reçu : kit 19.3 ; la planche montre la pastille d'état et la ligne « Référence » avec copie, retirées à la demande du propriétaire en 19.3.2 : question posée).
-- **Tests** : 40 suites. `all-screens` (72 écrans × 3 combinaisons, sans matière), `fast-tap` (onglet Marchés de la barre DYT), e-mails (nom Amvora côté serveur), `receipt-kit` (kit renommé en mémoire, fichier intact), `site` (nouveau domaine). `readable.test.mjs` retiré : il mesurait la matière verre et les couleurs retouchées.
-- Numéro 20.1.1.1 (cache `fp-shell-v20.1.1.1`) : un numéro neuf, pour ne pas reprendre le nom de cache de 20.1.1 ; les applications installées passent d'elles-mêmes de 35.0.0.0 à 20.1.1.1.
-
-# Amvora 35.0.0.0 — saut de numérotation
-
-- **Demande du propriétaire (06/12)** : « Sauter au 35.0.0.0 ». La série 30.1.1.x s'arrête à 30.1.1.0 ; la numérotation reprend à 35.0.0.0 (les suivantes : 35.0.0.1, 35.0.0.2…).
-- Seul le numéro change (`APP.version` = `35.0.0.0`, cache `fp-shell-v35.0.0.0`) : même interface, mêmes données, même code. Les applications installées se mettent à jour d'elles-mêmes (le numéro diffère de celui annoncé par `sw.js`).
-
-# Amvora 30.1.1.0 — qualité mesurée sur tous les écrans
-
-- **Demande du propriétaire (06/12)** : une mise à jour « 30.1.1.X » ; numérotation à quatre chiffres : 30.1.1.0 est la première livraison de cette série, les suivantes feront 30.1.1.1, 30.1.1.2…
-- **Aucune erreur sur aucun écran** : nouveau balayage `tests/ux/all-screens.test.mjs` — les 73 écrans enregistrés s'ouvrent sans erreur de page ni erreur console, jamais vides, en trois combinaisons (français sombre verre, arabe clair verre, anglais sombre matière « Amvora »). Il trouve seul les écrans ajoutés (`R.register`) ; vérifié en cassant volontairement un écran (le test devient rouge).
-- **Lisibilité, matière « Amvora » et style DYT** : rouge « baisse » (4,39 → plus de 7:1 en sombre), rouge et vert « baisse / hausse » plus foncés en clair, gris secondaires, liens rouges en clair : tous au-dessus de 4,5:1 (WCAG AA).
-- Rien d'autre n'a changé : même interface, mêmes données ; la numérotation est la seule rupture (`APP.version` = `30.1.1.0`, cache `fp-shell-v30.1.1.0`). Aucune autre partie du code ne lit le format du numéro.
-- 44 suites.
-
-# Amvora 20.9.14 — alertes du téléphone demandées d'office, textes plus lisibles
-
-- **Demande du propriétaire (06/12)** : corriger les erreurs, rendre tous les textes (page de présentation comprise) faciles à lire, donner accès aux notifications système du téléphone « par force », et une notification plus un e-mail.
-- **Alertes système** : un navigateur n'autorise une alerte que sur un geste de la personne, personne ne peut la forcer. Après la connexion, `Push.autoAsk()` pose donc la demande sur le premier toucher : la fenêtre du système s'ouvre d'elle-même, sans passer par les Réglages. Refusée : pas de nouvelle demande avant 7 jours ; iPhone hors écran d'accueil : un rappel par jour (l'application doit être ajoutée à l'écran d'accueil, règle d'Apple). Le serveur (fonction `push-send`, déclencheur `notifications_push`) et les e-mails de transaction (`email_logs`) existaient déjà : chaque opération donne une alerte système, une notification dans l'application et un e-mail.
-- **Lisibilité** (mesurée en contraste WCAG, 4,5:1 minimum) : page de présentation (gris des noms de cryptos, petits titres rouges, bouton de langue), profil (identifiant), rouge « baisse » et vert « hausse » en thème clair, ambre « En cours ».
-- Tests : `tests/ux/push-auto.test.mjs`, `tests/ux/readable.test.mjs` (43 suites).
-
-# Amvora 20.9.13 — navigation plus rapide
-
-- **Demande du propriétaire (06/12)** : adapter la maquette DYT à l'application (elle y est déjà : Réglages → Apparence → style DYT ; aucune donnée factice de la maquette n'est affichée, tout vient du serveur) et accélérer la navigation et les gestes.
-- Barre d'onglets : l'écran change dès le toucher (`pointerdown` tactile), sans attendre le relâchement ; le clic qui suit est absorbé ; à la souris, le clic reste normal.
-- Ressorts plus courts d'environ 27 % : écrans 414 → 302 ms, feuilles 398 → 286 ms, contrôles 301 → 230 ms (aucun rebond ajouté).
-- Test : `tests/ux/fast-tap.test.mjs` (41 suites).
-
-# Amvora 20.9.12 — bouton « Convertir le crédit OMR en USDT » (administrateur)
-
-- **Demande du propriétaire (06/12)** : un bouton qui échange le crédit du compte principal (OMR) en USDT.
-- Écran Échanger : pour l'administrateur seulement, tant que le solde OMR disponible est positif, un bouton « Convertir X OMR en USDT ». Premier toucher = confirmation (montant OMR et USDT), second toucher = conversion de tout le crédit disponible.
-- Serveur : RPC `admin_omr_to_usdt` (migration `20261211_admin_omr_to_usdt.sql`, déjà appliquée sur Supabase, retour arrière `_rollback.sql`) : garde `is_admin()`, clé d'idempotence, parité officielle 1 OMR = 2,6008 USD (USDT compté 1 USD), débit du compte OMR + écriture au grand livre, crédit du portefeuille USDT, opération CRYPTO_SWAP confirmée, journal d'audit. Rien n'est converti tant que le propriétaire n'a pas appuyé et confirmé.
-- Test : `tests/ux/omr-usdt.test.mjs` (40 suites).
-
-# Amvora 20.9.11 — l'accueil est celui de la maquette « Liquid Glass »
-
-- **Demande du propriétaire (06/12)** : « Il ne ressemble pas à la maquette, il y a une grande différence. »
-- **Cause** : jusqu'ici, seule la MATIÈRE de la maquette (verre, flou, lumière, fond vivant) était posée sur l'ancien accueil.
-  La composition restait celle d'avant (avatar, grand solde, rangée d'actions, liste d'actifs) ; la maquette en a une autre.
-- **Correctif** : sous la matière « Liquid Glass » (par défaut), l'accueil reprend la composition de la maquette, avec les
-  vraies données : en-tête (salutation, nom, cloche à pastille), carte du total (USD, nombre d'actifs, barres de répartition
-  à la couleur de chaque actif, variation du jour, quatre actions rondes), contrôle « Tout / Possédés / Favoris » à pastille
-  glissante, « Mes actifs » avec une carte de verre par actif (logo, cours, variation, solde, valeur, Retrait / Dépôt à la
-  couleur de l'actif), « Activité récente » (quatre lignes), barre d'onglets en une seule pastille de verre avec sa lentille.
-  Code : `renderHomeGlass()` (`js/screens/omx.js`, classes `gl-*`), feuille §25 de `css/amv-glass.css`, `txParts()` extrait de
-  `txRow()` (`js/screens/transfer-flow.js`) pour que la liste de l'accueil et celle de l'historique disent la même chose.
-- **Fonctions gardées** : masquage du solde (aucun montant réel quand il est masqué), favoris, filtre qui survit à un nouveau
-  rendu, Dépôt et Retrait de CHAQUE carte (ouvrent le dépôt / le retrait crypto de cet actif), actions de l'administrateur
-  (Crédit, Transfert), cloche avec son compte, pastille « En cours » des opérations, carte d'installation, arabe de droite à
-  gauche, clavier (Entrée, Espace). Le compte reste à un toucher par l'onglet Profil (l'avatar du coin n'existe pas dans la
-  maquette). Rien n'est supprimé : la matière « Amvora » et le style DYT gardent l'ancien accueil ; aucun solde par opérateur,
-  aucune invitation ni facture à venir n'est inventé.
-- **Mesuré, pas jugé à l'œil** : `tests/ux/glass-parity.test.mjs` (nouveau) ouvre la maquette du propriétaire
-  (`brand/liquid-glass-kit/`, copie intacte) et l'application côte à côte, avec la même police, et compare rôle par rôle les
-  styles calculés (taille, graisse, interlettrage, couleurs, arrondis, marges, ombres, verre, alignement et mise en page) et les
-  intervalles verticaux : 43 contrôles. Il a montré, entre autres, des libellés de filtre calés à gauche là où la maquette les
-  centre, 18 px de marge en trop entre les blocs, un `font-variant-numeric` hérité de la page.
-- **Tests de comportement** : `tests/ux/glass-home.test.mjs` (nouveau, 28 contrôles) — composition et ordre des cartes, masquage,
-  œil, filtre (état vide, persistance), boutons des cartes, clavier, cloche, liste, carte d'installation, barres qui suivent
-  les cours, arabe (sens de lecture, pastille, débordement), aucun emoji. Contrôle par mutation : 17 pannes introduites une à
-  une dans le code (filtre, mauvais actif, solde non masqué, touche Espace, compte de la cloche, barres figées…), 17 détectées ;
-  3 valeurs de CSS changées, 3 détectées par la parité. Suites existantes mises sur les nouveaux sélecteurs (`.gl-acts`,
-  `.gl-op-head`, `.gl-dot`, total sans décimales en petit) : la cloche garde son anneau et sa pastille qui saute.
-- **Pas encore alignés sur la maquette** : Portefeuille, Historique, Profil, dépôt, retrait… prennent la matière de verre mais
-  gardent leur composition ; l'accueil était l'écart le plus visible.
-
-# Amvora 20.9.10 — l'application ne se recharge plus toute seule
-
-- **Demande du propriétaire (06/12)** : « Il y a un bug de chargement, il se recharge à chaque fois. »
-- **Cause** (reproduite avec un vrai service worker, `tests/ux/app-update.test.mjs`) : en 20.9.9, `AppUpdate` rechargeait la
-  page dès que le NOUVEAU service worker prenait la main. Or à la première ouverture après une mise en ligne, la page vient
-  du réseau : elle est déjà à jour, et c'est justement ce qui installe le nouveau service worker, quelques secondes plus
-  tard. L'accueil s'affichait donc, puis tout se rechargeait (retour au code) juste après la saisie du code.
-- **Correctif** (`js/boot.js`) : la page compare SA version à celle que le serveur annonce (le numéro écrit dans `sw.js`,
-  lu sans copie intermédiaire), au retour dans l'application et une fois 6 s après le chargement. Seule une DIFFÉRENCE
-  déclenche un rechargement, à un moment sûr (arrière-plan, ou écran d'onglet sans saisie ni feuille ouverte), et au plus
-  un rechargement automatique toutes les 2 minutes (`sessionStorage['fp.upd']`) : si le serveur annonce une version que la
-  page ne peut pas atteindre, jamais de boucle. Plus aucun rechargement sur « le service worker vient de changer ».
-- Tests : `tests/ux/app-update.test.mjs` (nouveau, vrai service worker et vrais caches, serveur de déploiement simulé) :
-  ouverture à froid pendant l'installation du nouveau service worker = zéro rechargement ; page restée ouverte avec
-  l'ancienne version = un rechargement au retour, puis plus jamais ; version inatteignable = un seul rechargement ;
-  rien pendant la saisie, la mise à jour attend le prochain écran. Contrôles par mutation : sans disjoncteur, sans moment
-  sûr, en rechargeant à version égale, ou avec l'ancien déclencheur, le test prévu échoue à chaque fois.
-
-# Amvora 20.9.9 — l'accueil en verre (plus d'ancienne coque), un écran qui ne bouge plus tout seul
-
-- **Demande du propriétaire (06/12)** : « Pourquoi c'est encore l'ancien thème qui s'affiche ? Et puis l'écran bouge
-  bizarrement. »
-- **Cause de l'ancien thème** : une fois connecté, l'accueil était recouvert par la coque `/amv/` (les écrans de la
-  maquette « Amvora Pay » de la 20.4.0, avec leur propre feuille de style). Sous la matière « Liquid Glass » (par défaut
-  depuis 20.9.0) seuls les écrans ouverts par ses boutons étaient en verre : l'application s'ouvrait donc sur l'ancien
-  look. Désormais la coque appartient à la matière « Amvora » seulement (`amvStyle()` dans `js/features/amv-bridge.js`) ;
-  sous le verre, l'accueil est celui de l'application, en verre. Rien n'est supprimé : Réglages → Apparence → Matière
-  « Amvora » ramène la coque.
-- **Cause de l'écran qui bouge** : la coque se redessinait entièrement toutes les 4 s avec les prix en direct (et une
-  seconde fois 1,5 s après l'ouverture) : chaque élément recréé rejouait ses animations — la mascotte sautait, les reflets
-  et les dégradés repartaient. Maintenant elle est mise à jour EN PLACE (`morphKids` / `patchPages` dans
-  `amv/amv-app.js`, lignes suivies par leur identifiant `data-id` / `data-c`), ne se redessine plus du tout quand elle est
-  cachée, et n'est plus réécrite au démarrage. Seul le solde « respire » encore quand il change (effet de la maquette).
-- **Verre** : les cartes montent à l'ouverture d'un écran seulement (`html.amv-enter`, posé par `js/features/amv-glass.js`),
-  plus quand le même écran se redessine (données reçues, statut qui change).
-- **Saisie** : toucher un champ ne recentre plus l'écran si le champ est déjà visible (`js/layout/viewport.js`) ; avant,
-  deux défilements se suivaient à chaque toucher (celui du téléphone, puis le nôtre).
-- **Mise à jour sans fermer l'application** (`AppUpdate`, `js/boot.js`) : une application installée reste en mémoire et
-  gardait l'ancienne version. Elle vérifie maintenant s'il y a une nouvelle version à chaque retour, et se recharge à un
-  moment sûr (en arrière-plan, au retour, ou sur un écran d'onglet sans saisie ni feuille ouverte), jamais au milieu
-  d'un envoi.
-- **Historique en thème clair sous le verre** : le filtre « Toutes les dates » était blanc sur blanc ; il garde la
-  pastille de verre (`css/amv-glass.css` §24).
-- Tests : `tests/ux/amv.test.mjs` (la coque passe en `mat: 'plain'` ; nouveau : mise à jour en place sans animation
-  rejouée, coque cachée qui ne se redessine pas, aucune coque sous le verre, cartes qui ne remontent pas au nouveau rendu).
-
-# Amvora 20.9.8 — logos officiels des banques, drapeaux en images, aucun emoji
-
-- **Demande du propriétaire (06/12)** : « transfert et retrait avec le logo / l'icône officiel de chaque banque bien
-  respecté » ; « télécharge les logos sur le net ou génère-les, mais jamais d'emoji ».
-- **Logos officiels** : 54 logos pris dans l'encart de l'article Wikipédia de chaque banque / service, 12 fichiers
-  de Wikimedia Commons retenus après contrôle à l'œil (Oman Arab Bank, RAKBANK, NBK, Burgan, Orange Money, Moov Money,
-  Coris, CBAO, Crédit Agricole du Maroc) et 3 SVG pris sur le site de la banque elle-même (Bank Dhofar, Bank Nizwa,
-  Sohar International — `www.sib.om`) : `tools/fetch-wiki-logos.py` (`--sites` pour les SVG) → `assets/logos/wiki/`
-  et `assets/logos/site/`, sources dans `assets/logos/SOURCES-WIKIPEDIA.md` et `assets/logos/site/SOURCES.md`, carte
-  `js/data/bank-logos.js` (`BankLogos`, générée). Écartés : les homonymes (« ABK » = Al Ahli Bank of Kuwait, pas
-  Ahli Bank Oman ; « BDM » = B Medical), les photos de siège. Sohar International ne publie que son logo à texte
-  blanc : il est posé sur une plaque sombre (`BankLogos.dark`), le fichier n'est pas retouché.
-- **Proportions respectées** : chaque tuile porte une plaque blanche pleine largeur, le logo y tient entier
-  (`object-fit: contain`, jamais étiré ni rogné). Palette de 256 couleurs : 1,8 Mo → 0,4 Mo, identique à l'œil.
-- **Retrait bancaire** : la liste déroulante devient une grille de tuiles à logo (comme le transfert) ; petit logo dans
-  le récapitulatif et dans le suivi. 13 des 16 banques du retrait ont leur logo officiel ; Ahli Bank (site protégé
-  contre les robots), Maisarah (aucune page) et Oman Development Bank (site injoignable) gardent une pastille à
-  leurs initiales (jamais un faux logo). « Autre banque » : icône de banque.
-- **Drapeaux** : les 14 drapeaux du transfert sont des images de Wikimedia Commons (`tools/fetch-flags.py` →
-  `assets/flags/`), plus aucun emoji de drapeau. Symboles texte ✓ ↗ ↘ remplacés par des icônes dessinées.
-- **Réseau** : `upload.wikimedia.org` répond 429 (Retry-After 600) à l'adresse partagée du proxy ; l'outil passe par
-  `thumb.php` des serveurs du wiki (`commons.wikimedia.org`, `en.wikipedia.org`), tailles standard seulement.
-  L'environnement « OM Wallet » autorise désormais aussi les sites de Sohar (`sib.om`, `res.cloudinary.com`),
-  Bank Nizwa, Bank Dhofar, Ahli Bank et ODB (accord du propriétaire).
-- **Essais** : le faux serveur des tests prend les vrais codes de `public.oman_banks` (BMUS, NBOB, OTHR) ;
-  `omx.test.mjs` vérifie le logo officiel, « Autre banque » sans image et le choix par tuile.
-
-# Amvora 20.9.3 — écran qui se décale et faux zoom corrigés
-
-- iOS Safari zoomait tout seul quand un champ de moins de 16 px prenait le focus, puis la page restait décalée à
-  gauche ou à droite. Tous les champs sont à 16 px minimum, `maximum-scale=1` verrouille le zoom automatique,
-  et la page ne défile plus jamais à l'horizontale (`overflow-x:clip` + `touch-action:pan-y`). Les bandes
-  qui défilent exprès (chips, marchés) gardent leur propre défilement.
-
-# Amvora 20.9.2 — l'icône sur l'écran d'accueil, et un son léger
-
-- **« Installer Amvora sur ce téléphone » revient sur l'accueil.** La carte existe depuis 12.14.0
-  (`PxInstall`) mais elle n'était posée que sur l'accueil « premium » ; depuis que la peau Amvora rend
-  l'accueil « maquette » (`js/screens/omx.js`), elle n'apparaissait plus nulle part — d'où la question du
-  propriétaire : « où est l'icône app ? ». Elle est maintenant sur l'accueil, et elle montre **l'icône réelle**
-  qui va se poser sur l'écran d'accueil (`assets/amvora/icons/icon-180.png`, le même fichier que
-  `apple-touch-icon` et le manifeste), plus la marque à plat : on voit exactement ce qu'on obtiendra.
-  Rien n'est inventé : sur iPhone, Apple n'offre aucun bouton d'installation à une page web, la carte montre
-  donc les deux vrais gestes (Partager → « Sur l'écran d'accueil ») ; sur Android et sur ordinateur, c'est
-  l'invite du navigateur. Elle disparaît d'elle-même quand l'application tourne déjà depuis son icône, et
-  « Plus tard » la masque 14 jours. Elle reste aussi dans Réglages.
-- **Deuxième écriture de la carte** (`PxInstall.cardMq`) dans le vocabulaire de la maquette : `css/dyt-mq.css`
-  (généré) remet à zéro marges et marges intérieures de **tous** les descendants d'un écran « maquette »
-  (`.mq *{margin:0;padding:0}` en `!important` derrière un identifiant), et la carte « premium » y arrivait
-  écrasée. La coquille est une `.mq-card`, les boutons des `.mq-btn` : la peau et la matière les habillent
-  toutes seules. La décision, la mise en veille et l'invite du navigateur restent celles du module d'origine.
-- **Son de notification léger** (`UIKit.sound`) : deux notes douces, un sinus pur sous enveloppe, ~0,19 s,
-  volume très bas. Il est synthétisé au moment où il sert (Web Audio) — aucun fichier à télécharger, rien de
-  plus en cache, et la politique de sécurité du site n'a pas à autoriser un hôte de plus. Il accompagne le
-  bandeau (`toast`), suit le même interrupteur que la vibration (Réglages → Vibration), se tait si le
-  navigateur refuse le son avant un geste de l'utilisateur, et jamais deux fois dans la même demi-seconde.
-- **Contacts de l'administrateur** : la capture du reçu OMPAY du 06/12 ajoute `KHAL##########################YABI`
-  / `+968 92940044` (`CT-K9Y2940A`). Le numéro `+968 9899 5517` de la bannière de notification n'a **aucun nom
-  affiché** : il n'est pas enregistré, conformément à la règle (ne rien inventer).
-
-# Amvora 20.9.1 — le verre repassé écran par écran
-
-Suite directe de 20.9.0 (« continue ») : passage de tous les écrans sous la matière « Liquid Glass », à la
-loupe, et correction de ce que les captures ont montré.
-
-- **Un piège de cascade trouvé et refermé** : dans `css/amv-glass.css`, la liste de la §5 (les cartes) contenait
-  `.kit-set .kg` et `.set-body>.kg`. Un `:is()` prend le poids de son argument le plus lourd : toute la règle
-  valait donc une classe de plus que la §9 (barre d'onglets) et la §10 (barres du haut), qui ne gagnaient jamais.
-  Les deux arguments étaient de toute façon déjà couverts par `.kg` ; ils sont retirés, et un avertissement est
-  écrit dans la feuille. Conséquence visible : la barre du haut portait la plaque des cartes, dont le bord net
-  barrait l'écran en travers. Elle est maintenant un dégradé qui s'éteint, sans flou, comme la maquette.
-- **Champs de saisie** : la maquette n'a pas d'enveloppe, son `.field input` **est** la plaque ; nos écrans
-  « maquette » en ont une (`.mq-field` porte l'icône, le champ et l'œil). On voyait donc deux plaques l'une dans
-  l'autre à la connexion et à l'inscription. La plaque va sur l'enveloppe, le champ redevient transparent.
-- **Liste des actifs de l'accueil** : `.mq-asset` est une **ligne** de liste, pas une tuile. Les quatre lignes
-  collées bord à bord faisaient un bloc gris opaque par-dessus le verre ; elles sont séparées par un filet,
-  comme la maquette sépare ce genre de lignes. Les vraies tuiles creuses (`.stat`, `.px-static`) gardent leur
-  plaque et reçoivent le rayon de 18 px de la maquette.
-- **Marque de la connexion** : le mot « Amvora » était écrit en `::after` sur `.mq-logo` — un navigateur ne
-  dessine pas de pseudo-élément sur une **image**, il n'était donc jamais apparu. C'est un vrai élément, et le
-  signe et le mot sont réunis dans une enveloppe (`.mq-brand`) : sans elle, `.mq-topnav` (`space-between`)
-  envoyait le mot à l'autre bout de la barre. Sous Amvora, le signe est carré : la boîte de 111 px du logotype
-  DYT laissait 80 px de vide, elle passe à 32 px. Masqué sous la peau DYT, qui a son logotype dans l'image.
-- **Logos selon le fond, pas selon le thème** : sous le verre la page est sombre dans les deux thèmes, mais les
-  logos à deux fichiers (cryptos de l'accueil et de l'échange, logotype de la connexion) suivaient `data-theme`
-  et sortaient leur variante à l'encre sombre en thème clair — Ethereum s'éteignait sur le fond vivant. Sous le
-  verre, c'est toujours la variante claire.
-- **Plaques des opérateurs** (Ooredoo, Omantel, Vodafone, Awasr) : `width:auto;height:auto` ne marche que si le
-  fichier déclare sa taille. `om-omantel.svg` et `om-vodafone.svg` n'ont qu'un `viewBox` : sans taille
-  intrinsèque ils se repliaient à 0 × 0 (plaques blanches vides), et `om-awasr.png`, carré, débordait. Le logo
-  remplit sa plaque et garde ses proportions. Aucun fichier de logo n'est retouché (règle du dépôt : sources
-  Wikimedia / site officiel).
-- **`css/dyt-sky.css` rendu à la peau DYT** : ses 15 sélecteurs n'étaient liés à aucune peau et teintaient
-  Amvora en bleu ; son `filter:hue-rotate(138deg)` sur `.mq-logo` faisait virer au vert la marque Amvora de
-  l'écran de connexion. Tout est désormais sous `[data-skin="dyt"]` (même traitement que `dyt-maquette.css`).
-- **Vagues de la marque** : `assets/brand/amvora-vagues.svg`, le dessin et les mesures du fichier DYT avec les
-  couleurs d'Amvora (le fichier d'origine est intact). Sous le verre elles se taisent : la maquette n'en a pas,
-  son fond vivant tient déjà le bas de l'écran.
-- **Essais** : les 36 suites passent. Deux échecs vus en parallèle à 4 processus (`threshold`, `crypto-hold`)
-  ne se reproduisent ni seuls ni à 2 : ce sont des courses de temps, pas des régressions.
-
-# Amvora 20.9.0 — la maquette « Liquid Glass » appliquée, la charte refermée
-
-- **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».
-
-## 20.1.1.94 — 29/12/2026
+# 20.1.1.95 — sentinelles et graphiques de la console (30/12/2026)
+
+- Demande du propriétaire : « amélioration et correction totale, augmentation des graphiques au maximum et des sentinelles ».
+- **Neuf sentinelles** passent chaque minute côté serveur (migration `20261231_sentinels`, + rollback) : inscriptions, connexions, codes personnels, retraits, mouvements d'argent, registre et soldes, administrateurs, visites, système. Une seule agit d'elle-même (`signup`, la règle Gmail / iCloud d'avant) ; les autres préviennent. Une sentinelle qui ne passe plus depuis cinq minutes s'affiche « en panne ».
+- **Onglet « Sentinelles »** de la console : état en une phrase, alertes à traiter, « Qui a essayé de se connecter » (adresse IP, appareil, motif du refus, site), points faibles (double vérification, codes, vieilles connexions), six graphiques, quarantaine.
+- **Alerte grave** : notification dans l'application et sur le téléphone du propriétaire (fonction `push-send`, type `SECURITY_ALERT`) ; ni adresse IP ni e-mail entier sur l'écran verrouillé. Aucun e-mail automatique aux membres.
+- **Connexions refusées** : l'application, le site et Tartaros préviennent le serveur (`login_failed`, 40 par adresse et par heure). Celles faites ailleurs ne sont pas vues.
+- **Tableau de bord** : six graphiques (volume, opérations, membres, jours et heures, soldes ajoutés à la main, e-mails), quatre classements, tableau des mêmes chiffres, périodes 7 / 30 / 90 / 365 jours. Moteur de Tartaros, chargé seulement dans la console.
+- **Corrections** : console et menu sur ordinateur (la barre d'onglets du téléphone s'affichait en plus du menu de gauche ; Échanger et Télécom y sont maintenant) ; logos des opérateurs invisibles sur un écran large dans « Télécom » ; e-mails et adresses IP illisibles en arabe ; dernière publicité de factures retirée de l'accueil de l'administrateur ; `search_path` de trois fonctions ; `visit_list` fermée aux visiteurs.
+- Essais : `admin-watch.test.mjs` (console), `push-lib.test.mjs` (textes et chiffrement des alertes).
+
+# 20.1.1.94 — retraits externes chiffrés et outil Windows (29/12/2026)
 
 - Retraits externes : « Exporter chiffré » (AES-256-GCM, clé enveloppée RSA-OAEP 3072) et outil Windows autonome (hors ligne, dans Edge), inclus dans le fichier de la clé USB avec son mode d’emploi.
 
-## 20.1.1.93 — 29/12/2026
+# 20.1.1.93 — confidentialité mise en avant (29/12/2026)
 
 - Confidentialité et sécurité mises en avant : vidéo (fr/en/ar) sur la vitrine et l’accueil du site ; publicités de paiement des factures retirées.
 
-## 20.1.1.92 — 29/12/2026
+# 20.1.1.92 — journal des visites et vérification d’identité (29/12/2026)
 
 - Journal des visites (Amvora et Tartaros) : adresse IP, appareil, page, heure ; lu par le propriétaire seul dans Tartaros → Mon accès (`site_visits`, migration `20261230_site_visits`).
 - Nouveaux comptes : envoi, retrait, conversion et services bloqués (serveur) tant que l'identité n'est pas vérifiée ; pièce scannée recto et verso à la caméra, visage filmé ; réponse au plus tôt 24 h après, décidée par le propriétaire (migration `20261230_kyc_gate`).
@@ -2702,3 +1876,840 @@ Base : index 5.html v11.0.0. Aucun solde, aucune table, aucune policy, aucune RP
 - Rien n'a été exécuté dans un navigateur (aucun moteur JS ici). Contrôle fait : parenthèses/accolades équilibrées, ancres vérifiées une à une.
 - Taux et prix restent statiques : SIMULATION tant qu'aucune source n'est branchée.
 - Dashboard, menu 5 groupes, centre de notifications, P2P/YOR ID, reçus PDF, carte 3D : lots suivants.
+
+# 20.1.1.91 — site complet : graphismes animés en temps réel (29/12/2026)
+
+- Demande du propriétaire : « je veux ça avec des graphismes animés en temps réel ». Sur `/exchange/`, avec les vrais cours seulement : courbe seconde par seconde et bulles des transactions à l'accueil (bouton pause), carte du marché, petites courbes de 24 heures et de 7 jours, chiffres qui défilent, onglet « Profondeur » du Spot, dernières transactions qui arrivent, valeur des avoirs sur 24 heures au tableau de bord.
+- Sans réponse du marché : un message, jamais une courbe inventée. Mouvement réduit du téléphone respecté, et arrêt quand la page n'est pas visible.
+- Essais : les contrôles existants de `tests/ux/exchange.test.mjs` ; pas encore d'essai propre aux nouveaux graphismes. Aucune migration.
+
+# 20.1.1.90 — le site complet d'Amvora, organisé comme les grandes plateformes (29/12/2026)
+
+- Demande du propriétaire : « me faire le site exactement comme Binance mais avec les couleurs et logo de Amvora, tout un site complet ». Nouveau site à part : **https://y.amvora.workers.dev/exchange/**. La disposition et le fonctionnement seulement : ni nom, ni logo, ni texte, ni photo, ni icône, ni police de l'autre site.
+- **Pages publiques** : accueil, Marchés (vue d'ensemble, classements), une page par crypto (13), Trading Spot (7 paires, graphique, carnet d'ordres, dernières transactions du marché), Convertir, Acheter, Frais, Centre d'aide, Actualités, À propos, Téléchargement, conditions, confidentialité.
+- **Espace membre** : tableau de bord, actifs, dépôt (adresse et QR du serveur), retrait (crypto, banque, membre Amvora), carnet d'adresses, ordres, historique, notifications, réglages, identité, sécurité. Connexion, inscription, double vérification, mot de passe oublié. Même compte et mêmes règles que l'application ; chaque opération passe par les mêmes fonctions du serveur.
+- Cours, graphiques et carnet en direct ; sans réponse du marché, des tirets et une phrase, jamais un chiffre inventé. 13 cryptos ont un cours, 8 s'échangent et se gardent : le site le dit.
+- Français, anglais, arabe (de droite à gauche), clair et sombre, ordinateur, tablette et téléphone. Devise d'affichage au choix.
+- **Absent, parce qu'Amvora n'a pas la fonction** : contrats à terme, marge, P2P, épargne, NFT, carte bancaire. Aucun bouton factice à leur place.
+- Politique de sécurité propre à `/exchange/` : aucun script écrit dans la page ni site extérieur, sauf la base et les cours publics.
+- Construction : `node tools/build-exchange.mjs` (sources dans `exchange/src/`, non publiées). Essais : `tests/ux/exchange.test.mjs` (44 contrôles). Aucune migration.
+
+# 20.1.1.87 — Tartaros dans la mise en page des grands explorateurs (28/12/2026)
+
+- Demande du propriétaire : « même style, pas comme tu viens de le faire ». Le site est refait dans la mise en page de BscScan : barre fine, menu à droite, bandeau bleu nuit avec la grande recherche et son filtre, carte de chiffres posée dessus, « Derniers blocs » et « Dernières transactions » côte à côte, tableaux à pages, fiches « Détails de la transaction » en lignes, onglets, bulles d'aide. Ni nom, ni logo, ni texte, ni image de l'autre site.
+- **Retiré** : le sceau vert, la chaîne en relief, le fond de carte marine et la démonstration de la version précédente.
+- **Pages** : Transactions (25 par page, filtres par état, type, compte et jour), Transactions en cours, Blocs, Comptes, Statistiques, Vérifier, Comment ça marche, Mon accès. Au retour, on retrouve la même page au même endroit.
+- **Bloc et transaction** : aperçu en lignes, onglet « Preuve » en quatre étapes, liens vers le bloc d'avant et d'après, copie du lien, code QR.
+- **Compte** : avoirs, première et dernière transaction, reçu, envoyé, puis onglets Transactions, Avoirs et Analyse. Un total qui contient une valeur estimée porte « ≈ ».
+- **Visiteur non connecté** : la même page que les autres, avec des lignes vides à la place des vraies. Aucun chiffre inventé.
+- **Téléphone et tablette** : chaque ligne de tableau devient une fiche ; rien ne dépasse et rien n'est coupé sur 22 largeurs, en français, anglais et arabe.
+- Corrigé : la liste ouverte aux visiteurs affichait « Le serveur ne répond pas » (défaut de cette refonte, trouvé avant la mise en ligne).
+
+# 20.1.1.86 — Tartaros refait comme un grand explorateur (28/12/2026)
+
+- **Tout est lien**, sur le modèle de BscScan : une opération ouvre son détail (montant, frais, de, à, bloc, place dans le bloc), un compte ouvre sa page (avoirs, reçu, envoyé, activité, avec qui il échange), un bloc ouvre ses opérations, une case par opération. Les comptes ne paraissent que par leur code.
+- **Dollars seulement**, dans Tartaros seulement (demande du propriétaire) : les rials et les dirhams sont convertis ; une crypto sans valeur enregistrée est chiffrée au cours public de sa minute, avec « ≈ ». L'application garde ses monnaies.
+- **Sceau vert « Authentique »** dessiné à partir de l'empreinte (64 traits, un par caractère), rouge en cas d'anomalie. Pour le propriétaire, l'empreinte de l'opération et celle du bloc sont recalculées dans son navigateur : si le serveur se trompe, l'écran le dit.
+- **La chaîne en relief, animée** : chaque lien porte l'empreinte du bloc précédent, chaque cube se remplit avec ses opérations, le prochain bloc attend en pointillés.
+- **Graphiques** : opérations et volume par jour, volume cumulé, carte du réseau, heures de la semaine, types, tailles, états, comptes les plus actifs, opérations par bloc, activité d'un compte. Bulle au survol, au toucher et au clavier ; un clic ouvre les opérations du jour ; chaque graphique a son tableau.
+- **En direct** : une nouvelle opération arrive toutes les 10 secondes au plus, sans recharger ; une coupure est dite et la dernière lecture reste affichée.
+- **Démonstration** : changer un montant casse la chaîne sous les yeux du visiteur (vrais calculs SHA-256, données de démonstration annoncées comme telles).
+- **Mon accès** : deux interrupteurs séparés, fermés par défaut, réservés au propriétaire : la liste des opérations, et les montants. Même ouverts, un visiteur ne voit jamais un compte ni une référence.
+- Serveur : migration `20261228_explorer_scan.sql` (+ rollback) ; versions précédentes des fonctions gardées dans `function_backups` (`20.1.1.86-before`).
+
+# 20.1.1.85 — le second site s'appelle Tartaros (28/12/2026)
+
+- Nom choisi par le propriétaire : **Tartaros**, l'explorateur du réseau Amvora. Nouvelle adresse : **https://y.amvora.workers.dev/tartaros/** ; l'ancienne (`/explorer/`) redirige, les liens déjà copiés restent valables.
+- Le nom paraît dans l'en-tête et le titre du site, sur la carte « Tartaros » de Réseau Amvora et au pied de la page de présentation.
+
+# 20.1.1.84 — l'explorateur du réseau, un second site (28/12/2026)
+
+- **Nouveau site : https://y.amvora.workers.dev/explorer/** (français, anglais, arabe ; clair et sombre ; téléphone et ordinateur). Il ne fait qu'afficher et vérifier les opérations du registre Amvora.
+- Vérifier : coller un lien, une empreinte, un numéro de bloc ou sa référence. La réponse dit « Authentique », « En cours », « Refusée » ou « Introuvable », avec la preuve pas à pas (empreinte, bloc, bloc précédent, bloc suivant), le lien à partager et son code QR.
+- Qui voit quoi : un visiteur voit la preuve sans nom, montant ni référence ; un membre connecté voit en plus ses opérations ; le propriétaire voit tout le réseau, contrôle la chaîne entière et peut ouvrir aux visiteurs un fil sans noms ni montants (fermé par défaut).
+- La connexion du site reste dans l'onglet : elle n'ouvre pas la session de l'application, et la déconnexion ne ferme pas celle de l'application.
+- Liens vers ce site depuis « Réseau Amvora » et depuis la page de présentation.
+- Serveur : migration `20261228_explorer.sql` (fonctions `explorer_*`, lecture seule, avec la double vérification quand elle est activée).
+
+# 20.1.1.83 — clé USB et onglet Télécom (28/12/2026)
+
+- **Clé USB** (Réseau Amvora, ou Plus → Clé USB) : le propriétaire crée une clé (24 mots et un fichier chiffré à poser sur la clé), la relit, puis la charge depuis son solde avec son code. La personne qui détient la clé (fichier et mot de passe, ou les 24 mots) et a un compte Amvora peut restaurer les fonds sur son compte ou les envoyer à un membre. La clé privée ne quitte pas l'appareil ; sans le serveur Amvora, la clé seule ne déplace rien. Ces mouvements paraissent dans l'Activité et sur le reçu ; le créateur est averti quand quelqu'un d'autre se sert de la clé.
+- Barre principale : Accueil · Wallet · Télécom · Historique · Profil. Pour l'administrateur, « Télécom » réunit le crédit et les factures (Ooredoo, Omantel, Vodafone, Awasr) et les transferts passent dans le coin de l'accueil ; pour un membre, « Télécom » ouvre les services.
+- La copie et la vérification du registre exigent aussi la double vérification quand elle est activée.
+- « Copier le registre sur clé USB » (ex « Sauvegarder sur clé USB ») : ce n'est pas la clé à fonds.
+
+# 20.1.1.82 — copie du registre sur clé USB (28/12/2026)
+
+- Le propriétaire télécharge le registre du réseau Amvora dans un fichier qui recalcule toute la chaîne hors ligne.
+
+# 20.1.1.81 — cold wallets (28/12/2026)
+
+- Portefeuilles externes : bouton « Adresse » (explorateur public de son réseau) et noms Ledger, Trezor, BitBox, Cypherock avec leurs logos.
+- « Prouver » : le wallet signe un texte à usage unique ; le serveur vérifie la signature et affiche « Signature vérifiée » (Bitcoin, Litecoin, Ethereum, BNB Smart Chain, Polygon, TRON, Solana).
+- Le serveur contrôle la somme de contrôle de chaque adresse : une lettre fausse est refusée avant tout envoi.
+
+# 20.1.1.80 — écran « Vérifiez votre e-mail » (28/12/2026)
+
+- Les deux boutons reprennent toute la largeur, la carte retrouve ses marges, l'icône n'est plus jaune.
+- Message « Trop de tentatives » : le serveur limitait l'envoi à 2 e-mails par heure pour tout le site ; la limite est passée à 30.
+
+# 20.1.1.79 — réseau Amvora (28/12/2026)
+
+- Réseau Amvora : registre privé du propriétaire. Chaque opération est scellée dans un bloc lié au précédent ; écran « Réseau Amvora », bloc et empreinte dans le détail d'une opération, sceau à la fin d'un envoi.
+- Envoyer à un membre : une crypto = un seul solde, par le réseau Amvora, immédiat et sans frais.
+- « Mes règles » (propriétaire seul) : retraits ouverts ou fermés, membres seulement, attente d'un nouveau portefeuille, retraits en même temps, frais et maximum par retrait ; un code pour enregistrer.
+- Portefeuilles externes : enregistrés avec le code ; une sortie ne va qu'au portefeuille d'un membre Amvora.
+- Déconnexion : les données gardées en mémoire par ces écrans sont effacées.
+
+# 20.1.1.78 — annonces (28/12/2026)
+
+- Ligne d'annonces sur les accueils, avec le vrai cours du Bitcoin.
+- Bannières qui défilent dans Crypto, Marchés et l'accueil de l'administrateur : vrais logos, fonds en mouvement, compteur, croix (masquées 24 h).
+- « À la une » : nouvelle carte « Convertissez vos cryptos ».
+- Chaque annonce ouvre une fonction qui existe ; aucun gain promis.
+
+# 20.1.1.77 — confort sur téléphone (27/12/2026)
+
+- Vitrine au vouvoiement ; onglets d'installation dans leur cadre sur petit écran.
+- Numéros des bénéficiaires entiers, historique sur plusieurs lignes, menu entièrement visible.
+- Petites commandes agrandies (échange, recherche, œil du solde).
+
+# 20.1.1.76 — plein écran, nouveau bleu, raccourcis de service (24/12/2026)
+
+- Grands téléphones : pages bord à bord, en-têtes sous l’encoche, montant et reçu en entier.
+- Accueil : huit raccourcis de service et crédit rapide ; transfert et reçu en cartes de détails.
+- Nouveaux écrans Comptes, Détail d’une opération, Bénéficiaires ; fonds en mouvement.
+- Services sans logo retirés des listes (rien n’est effacé) ; logos agrandis.
+- SMS : seules les opérations d’un administrateur en déclenchent.
+
+# 20.1.1.75 — relief de 100 % à 1 %, boutons refaits, graphiques (23/12/2026)
+
+- Échelle de relief (css/amvora-relief.css) : action principale 100 %, carte du solde 80 %, actions 60 %, barre 45 %, cartes 30 %, pastilles 15 %, lignes 1 %.
+- Boutons : même forme (52 px, coins 16 px), tranche et enfoncement au toucher.
+- Graphiques : courbes plus épaisses avec ombre portée, volumes plus discrets, petites courbes des listes remplies.
+
+# 20.1.1.74 — service technique : transferts en pause (23/12/2026)
+
+- Jusqu’à 06:00 (Oman), les nouveaux transferts et le crédit sont refusés par le serveur ; message en français et en arabe dès la saisie du numéro et à l’envoi. La pause se lève seule.
+
+# 20.1.1.73 — Factures et Crédit en coin, Sentinelle renforcée (22/12/2026)
+
+- Accueil de l’administrateur : les deux panneaux sont retirés ; un petit bouton en coin de l’en-tête ouvre Factures et Crédit.
+- Sentinelle : 3e compte en 1 h (5e en 24 h) ou 3 e-mails refusés = quarantaine 72 h ; balayage toutes les 5 minutes.
+
+# 20.1.1.72 — appel mort retiré (22/12/2026)
+
+- L’application n’appelle plus « send-notice » (désactivée) après un transfert ni à l’ouverture d’un reçu : plus d’erreur 410, reçu sans attente inutile.
+
+# 20.1.1.71 — relief léger (22/12/2026)
+
+- Cartes d’accueil, barre du bas, cartes crypto et boutons principaux : ombre douce et enfoncement au toucher (`css/amvora-depth.css`). Ni biseau, ni reflet, ni inclinaison.
+- Détails : le relief est porté par la liste et non par ses lignes, plus d’ombre coupée sous « Nouveautés », fond de l’invitation « Activez votre position » identique aux autres cartes.
+- Tests : fenêtre de 1000 px pour les défilements au doigt simulés.
+
+# 20.1.1.70 — confirmer un compte depuis le panneau, position partagée (22/12/2026)
+
+- Panneau → Utilisateurs : « À confirmer » sur un compte dont l'e-mail n'est pas confirmé, et bouton « Confirmer le compte » sur sa fiche (journal `USER_CONFIRMED`). La vérification d'identité reste séparée.
+- Invitation sur l'accueil : « Activez votre position » (Activer / Plus tard, nouvelle invitation après 3 jours). Rien n'est lu ni envoyé sans accord ; Réglages → « Ma position » arrête le partage et efface les coordonnées.
+- Fiche d'une personne : dernière position partagée, précision, date, « Voir sur la carte ».
+- Migration `20261225_confirm_and_location.sql` (+ retour arrière) ; `Permissions-Policy: geolocation=(self)` ; paragraphe « Position » dans Confidentialité.
+
+# 20.1.1.69 — L'envoi immédiat apparaît dans l'Activité (22/12/2026)
+
+- Correction : depuis 20.1.1.68, un envoi crypto entre utilisateurs était retiré de l'Activité et des listes récentes (solde et e-mail corrects). Il y est de nouveau, pour l'expéditeur et le destinataire.
+- Android 15.8.0 (`downloads/amvora.apk`, même clé de signature) : retrait bancaire « Validation sous 24 à 48 heures » ; envoi immédiat affiché « Transfert confirmé ».
+
+# 20.1.1.68 — Envoi crypto immédiat, retrait bancaire 24 à 48 h, trajet animé, e-mails complets (22/12/2026)
+
+- Envoi crypto entre utilisateurs Amvora : confirmé tout de suite par le serveur, sans aucune action de l'administrateur (demande du propriétaire). Code PIN, soldes, grand livre, reçus, notifications et e-mails inchangés. Migration `20261224_instant_internal_crypto.sql` (retour arrière `_rollback.sql`), appliquée et essayée dans une transaction annulée.
+- Retrait bancaire d'une personne ordinaire : « Validation sous 24 à 48 heures » (formulaire, récapitulatif, suivi). Retrait Binance : « En cours » jusqu'à la validation, comme avant.
+- Trajet de l'argent animé (compte → banque, Binance ou destinataire) au récapitulatif et au suivi ; immobile si « réduire les animations ».
+- E-mails désormais envoyés pour : transferts, recharges de crédit, dépôts, services payés, demandes et refus de retrait (bancaire et crypto). Migration `20261223_transaction_emails.sql` + `send-email`.
+- Tests : `route-delay.test.mjs`, `tx-email.test.mjs`. Non vérifié : téléphone réel.
+
+# 20.1.1.67 — Vrais graphiques interactifs dans la partie crypto, retour du téléphone réparé (22/12/2026)
+
+- Spot : bougies ou ligne, volume et moyennes mobiles, sur les vraies données du marché. Glisser remonte le temps (l’historique arrive à mesure), deux doigts ou + / − zooment, un appui long lit une bougie, plein écran, bouton de retour au dernier cours.
+- Détail d’un actif et Portefeuille : courbe interactive (le doigt lit la valeur et sa date), écart et pourcentage de la période.
+- Marché indisponible : un message et « Réessayer », jamais un dessin inventé.
+- Corrigé : le bouton « retour » du téléphone (ou le geste du navigateur) ne faisait rien au premier appui puis quittait l’application. Il fait maintenant comme le « Retour » de l’écran : le plein écran, une feuille ou le menu se ferment, sinon on recule d’un écran ; à l’accueil et à la connexion, rien ne bouge et l’appui suivant quitte.
+- Tests : `pro-chart.test.mjs`, `spot-chart.test.mjs`, `phone-back.test.mjs`. Non vérifié : téléphone réel.
+
+# 20.1.1.66 — Vrais logos en SVG, répartition et courbe du portefeuille (22/12/2026)
+
+- Services, Factures, Crédit et accueil : chaque logo est un SVG posé sur la couleur dominante de la marque, sans fond blanc (`js/data/brand-marks.js`, `assets/logos/svc/`). Nouveaux : OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo. Likecard garde une pastille à son nom : aucun fichier officiel trouvé.
+- Provenance dans `brand/services/SOURCES.md`. Awasr, Wave, Zelle, Paga et MTN MoMo n'ont pas de SVG publié accessible : contour tracé depuis leur fichier officiel (`tools/make-brand-marks.py`).
+- Portefeuille : anneau de répartition (part réelle de chaque actif) et courbe de la valeur des actifs détenus sur 1 J, 1 S, 1 M, 1 A (quantités actuelles × cours réels). Montants masqués : rien n'est affiché.
+- Spot : bougies ou ligne, volume réel sous les cours.
+- Corrigé : logos coupés dans « Transfert de crédit », double cadre du champ TID, bas des lettres coupé dans les titres, noms « Ooredoo » et « Vodafone » tronqués dans Factures.
+- Test : `tests/ux/marks.test.mjs` (logos entiers et sur leur couleur, aucun emoji à l'écran en fr / en / ar).
+
+# 20.1.1.65 — Menus refaits, calculs plus rapides, application Android 15.7.0 (22/12/2026)
+
+- « Plus » : quatre raccourcis en haut, puis Gestion (administrateur), Mon argent, Compte et Aide ; une icône par ligne, jamais deux fois la même. Services rangés par famille (Factures, Afrique de l'Ouest, Nigeria, International, Cartes cadeaux).
+- Console d'administration : douze rubriques en grille régulière (icône + nom), chiffres en lignes ; la langue choisie seulement (avant : arabe et anglais mêlés) ; la remarque périmée sur les transferts est retirée.
+- La barre du bas allume toujours l'onglet dont dépend l'écran (Aide, À propos, Notifications, Services…) et reste la même dans Activité et Plus.
+- Vitesse (600 opérations, processeur ralenti 4 fois) : Activité 3,9 s → 0,55 s, accueil 1,8 s → 0,5 s, activité de l'administrateur 3,1 s → 0,53 s. L'historique se construit par tranches au défilement ; les formats de date et de nombre sont gardés en mémoire.
+- Corrigé : sans aucun cours de marché, l'actualisation affichait la seule part en monnaie classique comme « solde total » ; le total reste « — ».
+- Corrigé : e-mail et identifiant en chiffres latins en arabe, « قبل 7 ساعات », année affichée dans les dates d'une autre année.
+- `downloads/amvora.apk` = Android 15.7.0 (versionCode 150700, même clé de signature) : même organisation du menu, palette bleue du site, choix clair / sombre, historique plus léger, le nom Amvora partout. Corrigé : « Plus » touché depuis Activité ramène au menu.
+- Tests Android : 130. Non vérifié : téléphone réel.
+
+# 20.1.1.59 — Kit de logos : 14 pays et 41 services de plus pour les transferts (21/12/2026)
+
+- Le kit fourni par le propriétaire sert pour tout ce qui manquait : 14 pays (Nigeria, Afrique du Sud, Algérie, Kenya, Zimbabwe, Tanzanie, France, Allemagne, Royaume-Uni, Espagne, Italie, Pays-Bas, Belgique, États-Unis) et 41 banques / portefeuilles, avec drapeaux. Là où un logo officiel existait déjà, il est gardé.
+- Les tuiles du kit (nom du service sur sa couleur, pas des logos officiels) remplissent toute la plaque de leur couleur dominante, sans fond blanc.
+- Le pays choisi reste visible dans la rangée des pays.
+- Serveur : `admin_transfer_send` accepte les 14 nouveaux pays (migration `20261221_transfer_more_countries.sql` + retour arrière).
+
+# 20.1.1.58 — Application Android 15.6.0 : le mouvement et les graphismes (21/12/2026)
+
+- `downloads/amvora.apk` = application Android native 15.6.0 (`com.omwallet.android`, versionCode 150600), signée avec la clé de publication (même empreinte qu'en 15.5.0).
+- Accueil : les anneaux de la carte du solde sortent du coin l'un après l'autre à l'ouverture ; un anneau de plus part quand le total change (au plus un toutes les 2,5 s) ; sous le doigt, la carte ouvre un disque et deux anneaux fins qui suivent le doigt et se referment quand il se lève (sans rien voler au toucher : les boutons de la carte répondent comme avant) ; les quatre ronds d'action répondent à l'appui dans le sens de leur action (Dépôt descend, Retrait monte, Envoyer s'envole, Échange tourne) puis reviennent sur un ressort.
+- Courbes de 24 h : chacune s'écrit de gauche à droite la première fois qu'elle apparaît (en cascade depuis la première ligne), jamais une seconde fois quand une liste la ramène à l'écran.
+- Navigation : entre deux onglets, la page glisse d'un dixième de sa largeur dans le sens où la barre a bougé (le texte sortant s'efface avant l'entrant : rien n'est vu en double) ; une page ouverte par-dessus (actif, dépôt, retrait, envoi, administration) entre par la fin pendant que la page dessous recule d'un quart, et le geste « retour » la fait repartir en la suivant ; en arabe tout est inversé ; l'écran de démarrage se dissout vers l'application au lieu de disparaître d'un coup.
+- Résultats (envoi, échange) : une grande marque qui dit vrai — orbite tant que l'opération est en cours (jamais de coche), coche écrite seulement quand le serveur a confirmé, croix en cas de refus (aucune marque si la connexion a été perdue : l'issue est alors inconnue) ; la frise des étapes est reliée par un trait qui se dessine jusqu'à l'étape en cours, avec une lumière qui y voyage ; les lignes du résultat sortent l'une après l'autre. Dans les listes (demandes de retrait), la frise est déjà dessinée et ne bouge pas.
+- Finitions relevées sur les captures (clair, sombre, arabe) : la carte « Envoi enregistré » (et celle de la demande de retrait) espace ses lignes de 12 dp — les deux boutons étaient à 2 px l'un de l'autre et le texte touchait le premier ; sur la carte indigo du solde en thème clair, le chiffre qui clignote à chaque mouvement de prix passait au vert sombre de la palette claire (1,7 : 1, presque invisible) : il prend maintenant le vert / rouge pâle de la pastille de la carte (plus de 3 : 1). Chacun a d'abord un test rouge (mesuré sur les pixels), puis le correctif.
+- Rien ne bouge sous « Supprimer les animations ». Au repos, ces nouveaux effets ne dessinent rien en continu : seules l'orbite et la lumière d'une opération en cours tournent, et seulement tant qu'elle l'est.
+- Tests Android : 127, tous verts (dont 25 nouveaux sur le mouvement, lus sur les pixels réellement dessinés avec l'horloge de test) ; quatre mutations (courbe sans dessin, trait sans animation, anneaux sans départ, sens des onglets inversé) font bien rougir les tests visés. Non vérifié : le ressenti sur un téléphone réel (ressorts, vibrations, 60 Hz).
+
+# 20.1.1.57 — Application Android 15.5.0 : le même aspect que le site (20/12/2026)
+
+- `downloads/amvora.apk` = application Android native 15.5.0 (`com.omwallet.android`, versionCode 150500), signée avec la clé de publication. L'ancien habillage du site reste sous `downloads/amvora-web.apk`.
+- Même identité que le site : jetons de couleur d'`amvora-26.css` (sombre ou clair selon le réglage du téléphone), dégradé violet-bleu des boutons et de l'onglet actif, cartes plates sans ombre, symbole Amvora en dégradé, barre du bas flottante avec pastille qui glisse.
+- Ouverture, connexion, inscription, accueil, profil refaits comme sur le site ; flèches et symboles en texte remplacés par des icônes ; « Binance » = un simple bouton, sans guide ni avertissement ; textes d'explication retirés (invite de notifications, position, règle d'envoi, cache).
+- Retirées de l'application : les images de l'ancienne identité (`om_hero*`, `om_mark`, `om_logo_lockup`, `om_empty`, `promo_*_nj`).
+- Tests Android : 102 (français, arabe, sombre, petit écran, hors administrateur), tous verts.
+
+# 20.1.1.56 — Retrait « Binance » : un simple bouton, sans explications (20/12/2026)
+
+- Page des retraits : un bouton « Binance » (son nom seulement) ouvre le retrait crypto ; l'écran porte le titre « Binance » et la vérification indique « Binance » comme destination.
+- Retirés : le choix « Autre portefeuille / Binance » dans le formulaire, le guide en trois étapes et l'avertissement ajoutés en 20.1.1.55 (textes et styles).
+- Test : `withdraw-binance.test.mjs` (fr, en, ar) réécrit ; vérifié rouge quand le titre ne change pas.
+
+# 20.1.1.55 — Retrait crypto vers Binance ; application Android native au lien de téléchargement (20/12/2026)
+
+- Retrait > Crypto : choix de la destination « Autre portefeuille » / « Binance ». Avec Binance : guide en trois étapes (Portefeuille > Dépôt dans Binance, même crypto, MÊME réseau, adresse et tag à copier) et avertissement ; la vérification affiche « Destination : Binance ». Aucun lien avec Binance : l'adresse n'est pas vérifiée auprès d'eux et la demande suit le circuit habituel (code, mise de côté, confirmation par l'administrateur). Même option dans l'application Android 15.4.1.
+- `downloads/amvora.apk` = application Android native 15.4.1 (`com.omwallet.android`, signée avec la clé de publication, schéma v2). L'ancien habillage du site (`app.amvora.wallet`) est conservé sous `downloads/amvora-web.apk`.
+- Test : `withdraw-binance.test.mjs` (fr, en, ar).
+
+# 20.1.1.54 — Icônes manquantes de la maquette « Amvora Pay » (19/12/2026)
+
+- 11 icônes ajoutées à la bibliothèque (`icon()`) : éclair, facture, clé, puce, wifi, image, soleil, lune, lecture, flèche haut, flèche bas. Même tracé 24 × 24 au trait que les autres.
+- Les autres icônes de la maquette existent déjà sous un autre nom (Face ID, effacer, contacts, grille, réglages, téléphone…). Aucune n'est affichée sur un écran qui n'en a pas besoin (pas de bouton factice).
+
+# 20.1.1.53 — Barre du bas à la forme de la maquette « Telco Wallet » (19/12/2026)
+
+- Capsule entièrement ronde et lentille translucide (en sombre : blanc 16 % avec filet, libellé actif blanc ; en clair : teinte indigo), comme la barre de la maquette fournie. Pas d'ombre ni de reflet (consigne du propriétaire). Le reste de la maquette « Amvora Pay » n'est pas repris : en attente de ses instructions.
+
+# 20.1.1.52 — Barre d'onglets du bas refaite (19/12/2026)
+
+- Mêmes onglets, nouvelle apparence façon iPhone : capsule arrondie (rayon 34) en verre flou, sans séparateurs, une pastille teintée qui glisse sous l'onglet actif (ressort ; mouvement réduit : elle saute), icône active légèrement agrandie. À plat, sans ombre ni reflet. Test : `nav-ios.test.mjs`.
+
+# 20.1.1.51 — Logos officiels Awasr, Omantel et Orange (19/12/2026)
+
+- Logos fournis par le propriétaire : Awasr (PNG large 360 × 88, remplace l'ancienne icône carrée), Omantel (SVG, PNG régénéré à partir du SVG), Orange (SVG blanc sur carré orange, `assets/logos/om-orange.svg` + `.png`), utilisés par les services (Orange Money), les factures et l'accueil. Fichiers copiés tels quels, jamais redessinés.
+- Awasr n'est plus traité comme un logo carré (`sq`) : il est entier, sur plaque blanche, dans les tuiles de services, les puces de l'accueil administrateur et la carte « Factures ». Orange Money passe en logo carré plein.
+- Le catalogue des transferts internationaux garde ses logos Wikipédia (`wiki/*-orange.png`).
+
+# 20.1.1.50 — Reçu aux couleurs de l'application (18/12/2026)
+
+- Demande du propriétaire : « le reçu, change le reçu » — il s'affichait encore avec le fond vert et l'accent lime du kit, et un équivalent en dollars.
+- `css/amvora-receipt.css` (posée dans le shadow root après `css/dyt-receipt.css`) : jetons `--n-*` de l'application (fond, cartes, textes, filets), police de l'application, accent violet → bleu en dégradé (pastille confirmée, bouton Télécharger), aucune ombre, vagues et reflet retirés. Écran du reçu : fond de l'application (`amvora-zone.css`).
+- Plus d'équivalent « ≈ $ » sur un reçu en rials (`fiat()` dans `receipt.js`). Image téléchargée : mêmes couleurs.
+- Tests : `receipt-theme.test.mjs` (nouveau) ; `receipt-kit.test.mjs` compare toujours pixel par pixel, la référence = kit original + la même couche de thème.
+
+# 20.1.1.47 — Entretien automatique et régulateur d'énergie (18/12/2026)
+
+- **Nettoyage automatique** (`js/features/housekeeper.js`) : au repos (jamais pendant une saisie, un glisser, une feuille ouverte), toutes les 4 minutes et à chaque passage en arrière-plan : contenu des écrans quittés vidé (45 s, onglets 3 min ; jamais l'écran actif ni la cible du retour, redessinés à l'ouverture), mesures du navigateur vidées, et le service worker supprime les anciennes versions, les doublons à adresse variable et plafonne les copies de passage à 160 (les plus anciennes partent ; la coquille jamais). **Aucune donnée de la personne n'est supprimée.**
+- **Régulateur d'énergie** : économiseur de données, batterie ≤ 20 % sans chargeur, ou saccades mesurées (plus de 8 tâches longues sur 10 s, deux fois de suite) → mode économie `html.w-lite` (flous en direct et boucles décoratives arrêtés, `css/amvora-lite.css`) ; retiré seul après trois contrôles calmes ; la classe posée par l'appareil n'est jamais retirée. Les indicateurs qui informent (chargement, « en direct ») continuent.
+- **Chargement rapide** : images et polices servies tout de suite depuis la copie locale, mises à jour en arrière-plan (avant : attente du réseau jusqu'à 4,5 s par fichier) ; décodage des images hors du fil principal, chargement différé dans les longues listes.
+- Test `housekeeper.test.mjs` (vrai `sw.js` avec caches simulés + page) ; `user-access.test.mjs` attend 1 s après le message d'erreur (échouait aussi sur 20.1.1.46 : délai, pas un défaut).
+
+# 20.1.1.46 — Face ID sans toucher, symbole du rial, fluidité (18/12/2026)
+
+- **Face ID** : à l'ouverture et au retour dans l'application, la feuille lance elle-même la vérification (le visage est lu sans toucher l'écran) ; si le navigateur exige un geste, l'orbe attend le toucher sans message d'erreur, et un retour au premier plan relance l'essai. Limite : l'application est une PWA, donc c'est le Face ID du système via WebAuthn (clé du trousseau de l'appareil), pas l'API native d'une application installée depuis la boutique — il n'existe pas d'autre accès au Face ID depuis un navigateur.
+- **Symbole du rial omanais** à côté du solde de l'accueil (le même tracé que le reste de l'application, `assets/brand/omr-symbol.svg`).
+- **Fluidité** : un écran quitté restait mis en page et peint en arrière-plan avec ses animations ; il est maintenant en sommeil (`content-visibility:hidden`). Mesure à processeur ralenti ×4 sur 8 ouvertures d'écran : 9 images sautées au lieu de 19 ; le défilement de l'accueil tient 60 images par seconde (0 saut).
+
+# 20.1.1.45 — Textes soignés, sans « administrateur » ni « automatiquement » (18/12/2026)
+
+- Arabe : statuts « مؤكَّدة » / « مؤكد » remplacés par « تم التأكيد » comme le reste de l'application ; onglets « المكتملة » ; « البلوكتشين » écrit de la même façon partout.
+- Retirés : « automatiquement » (Crédit, consultation de facture), « administrateur / المسؤول » (console : « Console de contrôle » / « لوحة التحكم », section « Gestion »), badges « ADMIN » du profil ; message d'accès refusé neutre.
+
+# 20.1.1.44 — Crédit à l'identique de la maquette (18/12/2026)
+
+- Écran Crédit refait d'après la maquette (fr/ar-07, 08) : contacts récents (vraies opérations), opérateurs à coche, numéro +968 avec effacement, grand montant + raccourcis 1 · 2 · 5 · 10 · 20, glisser pour envoyer.
+- « Crédit envoyé » : même écran que « Facture payée » (montant, opérateur · numéro, destinataire masqué, TID réel) avec les SMS réels de l'opération (`admin_sms_status`) et le texte exact du SMS envoyé.
+- Textes retirés à la demande du propriétaire : « automatiquement » (« Confirmé », « SMS envoyés ») et « (administrateur) » (« Vous »).
+
+# 20.1.1.43 — « Payer une facture » à l'identique de la maquette (18/12/2026)
+
+- Écran Factures de l'administrateur refait d'après le zip « AMVORA — nouvelle interface » (fr/ar-03, 05, 06) : quatre opérateurs sur une ligne avec coche, champ +968 avec bouton d'effacement et aide « 8 chiffres, commence par 9 ou 7 », bouton dégradé « Consulter le montant », lien « Saisir le montant à la main », encadré du délai (texte de la maquette).
+- Facture trouvée : carte « ticket » (opérateur, numéro, anneau du compte à rebours de la cotation, « Montant à payer », Client / Échéance / Frais Gratuit) et **glisser pour payer** (`SlideConfirm`), aussi pour la saisie à la main (le circuit réel tant que `bill-lookup` n'a pas de fournisseur).
+- Écran « Facture payée » après la réponse du serveur seulement : montant, opérateur · numéro, « Confirmé automatiquement », référence réelle, et les **SMS réels** de l'opération (nouvelle RPC `admin_sms_status`, lecture de `sms_log` : destinataire masqué, état du fournisseur — envoi en cours / accepté par le réseau / remis / non envoyé). Le texte du SMS n'est pas encore enregistré par `credit-topup` : il n'est pas affiché (rien d'inventé).
+- Fichiers : `js/screens/admin-bills.js`, `css/amvora-bills.css`, `supabase/migrations/20261218_admin_sms_status.sql` (+ `_rollback.sql`, appliquée). Test : `admin-bills.test.mjs` (glisser, écran de succès). 59 suites vertes.
+- Reste (maquette) : Crédit (07–08), Activité (09), reçu carte bleue (10), barre d'onglets Accueil · Factures · Crédit · Activité.
+
+# Serveur : SMS des transferts et du crédit (18/12/2026, fonction `credit-topup` v14 + nouvelle fonction `sms-dlr`, sans nouvelle version de l'application)
+
+- **Copie à l'expéditeur** (demande du propriétaire : « SMS pour les deux ») : un transfert par numéro envoie maintenant le SMS au destinataire (avec « من الرقم <expéditeur> ») ET le même texte, sans cette mention, au numéro principal de l'administrateur (`sms_log.template = transfer_sent_admin`, clé `transfer-admin:<opération>`). Si l'administrateur se transfère à lui-même : un seul SMS. Les factures gardaient déjà leur copie.
+- **Accusés de livraison** : chaque SMS demande à Infobip de rappeler la nouvelle fonction `sms-dlr` (jeton dans l'adresse = HMAC du secret des webhooks de la base, jamais le secret) ; l'état réel (livré, refusé, injoignable, opérateur, prix) est écrit dans `sms_log.provider_response.dlr` et `status` passe à `delivered` / `failed`. Sans accusé, un SMS reste « accepted » : Infobip l'a pris en charge, rien de plus. Un état final n'est jamais écrasé par un rapport tardif ; aucun numéro ni texte n'est gardé.
+- **Identifiant du message écrit avant l'envoi** (`sms_log.provider_message_id`) : un accusé très rapide retrouve toujours sa ligne ; un « livré » arrivé avant la réponse de l'envoi n'est pas écrasé par « accepté ».
+- **Constat (mesuré le 18/12/2026)** : Infobip accepte tous les SMS (HTTP 200, `PENDING_ACCEPTED`), mais la remise dépend du numéro. Vers un numéro omanais en 9 (Omantel / Ooredoo) : l'accusé en attente chez Infobip montre le SMS `topup_received` de 13:48 UTC remis au téléphone en 11 s, expéditeur `TBAUTH`, 2 segments, 0,163 USD (ligne du journal corrigée en `delivered`). Vers un numéro en 7 (Vodafone Oman, dont le numéro principal de l'administrateur) : aucun accusé, jamais (15 SMS lisibles dans `sms_log` du 05 au 18/12, plus 1 refus le 01/12 pour crédit épuisé) ; un essai contrôlé de deux SMS courts vers ce numéro à 16:14 UTC, l'un avec `TBAUTH` (`33555dc7-d0ab-4db4-a072-d67b74b43805`), l'autre sans nom d'expéditeur, donc avec celui par défaut du compte (`331e111c-8f94-4c55-9c95-e66b9ed4c32e`), n'avait aucun accusé 2 min 30 plus tard. Le nom `TBAUTH` n'est donc pas en cause : c'est la route Vodafone Oman du compte Infobip, à faire examiner par le support Infobip avec ces identifiants. Le secret `TOPUP_SMS_SENDER` n'existe pas (le défaut `TBAUTH` s'applique, vérifié). La clé Infobip de la fonction ne peut qu'envoyer et lire les accusés en attente (`GET /sms/1/reports`, chaque accusé n'est rendu qu'une fois) ; les journaux répondent HTTP 403 ; le connecteur Infobip n'est pas connecté.
+- `sms-diag` (diagnostic) répond désormais 410 : elle envoyait un SMS payant à chaque appel avec la seule clé publique.
+- Test : `tests/ux/credit-topup-sms.test.mjs` (banc d'essai Node, faux Supabase et faux Infobip, sans réseau ; 13 scénarios `credit-topup` + `sms-dlr`, dont le transfert par numéro, la copie à l'expéditeur, l'adresse des accusés et la course accusé / réponse). Vérifié rouge contre la version précédente de la fonction (pas de copie à l'expéditeur), vert contre la nouvelle.
+
+---
+
+# Amvora 20.1.1.42 (18/12/2026)
+
+- **Bouton « Transférer vers le compte OMR »** (administrateur seulement), sur l'accueil crypto et sur l'écran Échanger : convertit en une seule fois tout l'USDT disponible (une ligne par réseau) en OMR, au taux officiel fixe 1 OMR = 2,6008 USD (USDT compté 1 USD), sans frais, par la fonction serveur `admin_crypto_to_omr` (migration `20261218_admin_crypto_to_omr.sql`, appliquée en production). Rien n'est converti tant que l'administrateur n'appuie pas sur « Convertir » dans la feuille de récapitulatif. Code PIN demandé au-dessus de 500 USD ; après une coupure du réseau, la MÊME clé d'idempotence est rejouée (jamais deux conversions) ; si le serveur refuse, aucun montant n'est débité et un toucher refait la demande avec une nouvelle clé. Les autres cryptos se transforment d'abord en USDT par « Échanger ». Nouveaux fichiers : `js/features/admin-convert.js`, `css/amvora-convert.css`. Test : `crypto-to-omr.test.mjs` (17 contrôles : feuille, annulation, PIN, deux réseaux, erreur serveur, coupure réseau, `pin_required`, écran Échanger, personne ordinaire, arabe, anciens reçus).
+- **Correctif : reçu des anciens échanges** (par exemple `OMT03830726`, OMR vers USDT fait par l'ancien `admin_omr_to_usdt`, qui n'a gardé en base que `from / to / toAmount / toNetwork`, sans `meta.swap`) : il s'affichait comme un « Transfert d'argent ». Il montre maintenant l'échange (3 744,763 OMR payés, 9 739,38 USDT reçus, taux). Un échange très ancien sans aucun détail en base (`BMCT260000000083`) ne fait plus planter le reçu : un reçu simple s'affiche.
+
+# Amvora 20.1.1.41 (18/12/2026)
+
+- **Nouvel accueil de l'administrateur, à l'identique de la maquette du propriétaire** (zip « AMVORA — nouvelle interface », écrans `fr-02-accueil` / `ar-02-accueil`) avec les VRAIES données : salutation et avatar, solde du compte (masqué à chaque ouverture, l'œil l'affiche), deux grandes tuiles Factures et Crédit, « Activité récente » lue sur le serveur. Nouveaux fichiers `js/screens/admin-home.js` et `css/amvora-admin-home.css` ; les personnes ordinaires gardent l'accueil OMPay. Police Satoshi 700 pour les chiffres et les titres (licence ITF FFL jointe : `assets/fonts/license-satoshi-itf-ffl.txt`).
+- **Retiré à la demande du propriétaire** (capture annotée) : la mention « · Administrateur » après « Solde du compte », les pastilles « Confirmation automatique » et « SMS automatiques », et le bandeau pointillé « Bientôt : Wave et Orange Money ». Un test (`admin-home.test.mjs`) vérifie qu'ils ne reviennent pas.
+- **Correctif** : en « réduire les animations », les tuiles de l'accueil de l'administrateur s'enfonçaient encore à 0,96 ; l'appui se voit maintenant seulement par l'opacité, comme partout ailleurs.
+- Tests adaptés à ce nouvel accueil (il n'a ni « À la une », ni barre compacte, ni carte « Portefeuille crypto », ni puce de service) : `phase2`, `topup`, `admin-transfer`, `smallphone`, `touch`, `live-motion` (les parcours de l'accueil ordinaire s'exécutent désormais en personne ordinaire).
+
+# Amvora 20.1.1.40 (18/12/2026)
+
+- **Nouvelle interface, étape 1 : palette de la maquette du propriétaire** (zip « AMVORA — nouvelle interface ») appliquée à toute l'application, par les jetons `--n-*` de `css/amvora-26.css` : sombre = fond bleu nuit `#06051A`, cartes `#121033` / `#191746`, texte `#F5F4FF` / `#A9A6D6` ; clair = `#F4F3FB`, cartes blanches, texte `#14113A`, lien `#4F3FE0` ; accent en dégradé violet → bleu (`#7B61FF` → `#4F6BFF` → `#2F7BFF`), menthe `#34D9A0` (gain), rose `#FF6B86` (perte), ambre `#FFB85C` (alerte). Couleurs écrites en dur remplacées dans `amvora-vault`, `-transfer`, `-touch`, `-zone`, `-splash` et `opening-art.js` ; couleur de la barre du navigateur (`theme-color`) `#06051A` / `#F4F3FB`.
+- **Écran d'ouverture** comme la maquette : fond bleu nuit avec halo violet au centre, symbole en dégradé violet → bleu, AMVORA plus grand ; toujours sans texte d'accompagnement (consigne précédente du propriétaire).
+- **Correctif** : en clair, l'onglet courant de l'Activité (« Tout ») était blanc sur la page claire, donc invisible ; il prend la couleur du texte (contraste mesuré ≥ 4,5:1 dans les deux thèmes, test ajouté à `phase2.test.mjs`).
+- Tests : attentes de couleur mises à jour (accent, ios26-light, ios-settings, trade, motion-system, splash, tab-swipe) ; teintes permises du contrôle d'accent = violet-bleu 215–262°.
+
+# Amvora 20.1.1.39 (18/12/2026)
+
+- **Noms longs des bénéficiaires** : dans la liste des bénéficiaires du transfert, un long nom masqué (ex. 33 caractères) était coupé après quelques lettres (« ABDU… ») alors que le reçu l'affichait en entier. Le nom passe maintenant à la ligne et s'affiche en entier, comme sur la page de saisie et sur le reçu. Test : `admin-transfer.test.mjs` (nom de 33 caractères, rien de coupé).
+
+# Amvora 20.1.1.37 (16/12/2026)
+
+- **Refonte « OMPay », phase 2** (demande du propriétaire : effets visuels, placements publicitaires, objectifs, actions, détails, informations, finances) :
+  - **« À la une » sur l'accueil** : bandeau de cartes qui défilent (points indicateurs, avance seul toutes les 5 s quand la bande est visible et que personne n'y touche ; jamais en mouvement réduit). Chaque carte ouvre une vraie fonction : administrateur = Factures (logos Omantel / Ooredoo / Awasr) et Transfert de crédit (Ooredoo / Omantel / Vodafone) ; tout le monde = Portefeuille crypto, Coffre, Sécurité (ouvre les réglages sur la section) ; personne ordinaire = Paiements (Orange Money / Wave / Ooredoo). Logos officiels seulement, aucun chiffre ni promesse inventés.
+  - **Barre compacte** : quand le solde sort de l'écran, une bande indigo garde le symbole, le solde (ou les points s'il est masqué) et la cloche ; elle disparaît en haut de l'écran.
+  - **Solde affiché / masqué** : une apparition courte au changement (pas à chaque rendu).
+  - **Activité : bilan du mois** : envoyé et reçu (vraies opérations confirmées en OMR, nombre d'opérations), barre par catégorie (transferts, factures, recharges, services, retraits) avec pourcentages, puces Ce mois-ci / deux mois précédents ; pluriels arabes (عملية واحدة, عمليتان…).
+  - **Transfert de crédit au style OMPay** : tuiles d'opérateur à logo officiel avec coche, champ +968 d'un seul tenant, gros montant, puces 1 / 2 / 5 / 10 OMR reliées au champ ; textes d'explication retirés. Paiements : paragraphe d'en-tête retiré.
+  - **Arabe** : les chiffres arabes-indiens restent partout où la police de la zone était imposée (bilan, accueil) ; les champs de saisie gardent les chiffres latins.
+- Test : `tests/ux/phase2.test.mjs` (8 vérifications ; toutes rouges sur 20.1.1.36, vertes ici).
+
+# Amvora 20.1.1.36 (16/12/2026)
+
+- **Refonte « OMPay », phase 1** (demande du propriétaire, quatre captures d'OMPay : accueil, Transferts, « nouveau transfert local », montant) :
+  - **Écran d'ouverture neuf** : fond indigo, symbole blanc qui monte au centre de deux anneaux, AMVORA lettre par lettre ; plus de tuile, plus de proverbe.
+  - **Accueil principal** (portefeuille numérique) : bandeau indigo à motif discret, « Bonjour … ! », cloche, solde réel en rials (œil pour masquer), trois actions Recharger · Envoyer · Recevoir séparées par des filets, carte « Portefeuille crypto » posée sur le bandeau, transferts récents en ronds (deux chiffres du numéro), « Nouveautés » = les vrais services (Ooredoo, Omantel, Awasr…).
+  - **Deux zones** : la zone principale (Accueil · Crypto · Transferts / Paiements · Activité · Plus) et la **zone crypto entièrement à part** (écran `crypto` : Accueil · Crypto · Marchés · Échanger · Actifs). L'ancien accueil crypto est devenu l'écran `crypto` ; le build double les règles `#home` en `#crypto` (`dupHome`, `tools/build.mjs`).
+  - **Transferts** (administrateur) : titre centré, recherche, tuiles « Transfert international » (indigo) / « Transfert local », bénéficiaires avec filtres Tous · Local · International, « Ajouter un bénéficiaire », Factures, historique.
+  - **Feuille « Nouveau transfert local »** : onglets Téléphone / Compte bancaire, champ +968 cerné d'indigo, nom du bénéficiaire reconnu tout de suite (sinon « Compte introuvable » + ajout sur place), Suivant grisé tant que le numéro n'est pas un bénéficiaire.
+  - **Écran du montant** : rond aux deux chiffres, numéro, nom masqué, grand montant avec le symbole du rial, pastille « Mon portefeuille » (solde réel), montants rapides, barre indigo à glisser.
+  - **Reçu final** : plus de fond vert ni d'animation ; marque sobre (coche / croix) et **bannière de confirmation** en haut de l'écran (montant · numéro · nom masqué), qui se ferme seule.
+- **Détails corrigés en route** : passer d'un onglet à l'autre de la zone crypto (Crypto → Marchés…) glissait comme une page poussée au lieu du fondu des onglets (les onglets Crypto, Transferts, Paiements manquaient à `ios-motion.js`) ; tirer pour actualiser marche aussi sur l'accueil crypto et Transferts ; l'œil du solde de l'accueil crypto ne renvoie plus à l'accueil principal ; la pulsation de la cloche vise la cloche visible ; la barre d'état du téléphone prend la couleur de la page (noir / gris iOS au lieu de l'ancien bleu nuit) ; un lien `#/crypto` ouvre directement la zone crypto ; le symbole Amvora animé de la carte « Portefeuille crypto » s'arrête quand l'accueil est caché (il tournait en arrière-plan).
+- Tests mis à jour pour la nouvelle structure (accueil, zone crypto, barre d'onglets) et les couleurs du thème OMPay (20.1.1.34).
+
+# Amvora 20.1.1.35 (15/12/2026)
+
+- **Écran final du transfert sur le modèle du reçu OMPay** (capture du propriétaire) : bouton Partager en haut (partage du téléphone, sinon copie), grand rond vert coché qui se dessine, « Transfert confirmé », « Envoyé à » (numéro + nom masqué + « Dans vos bénéficiaires »), carte des détails en lignes (montant envoyé, pays, service, référence, date), marque AMVORA, gros bouton « Terminé », liens Voir le reçu / Nouveau transfert / Voir les transferts. Sans barre d'onglets. Ar / en / fr.
+- Pas de lignes « Frais » ni « TVA » : ce transfert n'en a pas côté serveur (aucune valeur inventée). Pas de bouton « Enregistrer le bénéficiaire » : rien ne part sans bénéficiaire déjà enregistré.
+- Tests : `admin-transfer`, `accent`, `flat`, `touch`, `smoke`, `shell`, `threshold`, `services` : tout passe.
+
+# Amvora 20.1.1.34 (15/12/2026)
+
+- **Thème d'après OMPay** (demande du propriétaire : « Oman Pay ») : couleurs mesurées sur les 6 captures officielles de l'App Store (OMPAY by Omantel) — indigo électrique `#2D12EA` (dégradé `#4A33F5 → #2D12EA`), page `#F2F1F6`, cartes blanches ; sombre : texte indigo `#8F84FF`. Remplace le violet de 20.1.1.33. Rien n'est copié d'OMPay hors des couleurs et du principe du clavier : ni logo, ni texte, ni écran.
+- **Pavé du code façon clavier iOS** (comme l'écran d'envoi d'OMPay) : plateau gris `#D1D3D9` (sombre `#2B2B2E`), touches blanches rectangulaires (rayon 7 px), lettres sous les chiffres (ABC… WXYZ), à plat.
+- Tests : `accent` (bande indigo 236–262°), `flat`, `touch`, `smoke`, `omx`, `services`, `admin-transfer`, `threshold` (rayon 7 px) : tout passe.
+
+# Amvora 20.1.1.33 (14/12/2026)
+
+- **Nouvelle identité « blanc iOS »** (demande du propriétaire) : accent unique violet électrique (`#9D4EDD → #7C3FDE`), jamais utilisé avant ; clair = fond gris iOS `#F6F6F9` + cartes blanches pures ; sombre = noir OLED `#000000` + cartes `#121214`. Tout l'ancien cobalt retiré (jetons `--n-*`, dégradés de l'accueil / du portefeuille, glisser pour confirmer, coffre, toucher, focus).
+- Contrastes AA vérifiés (étiquettes blanches ≥ 4,6:1 sur le dégradé violet) ; 2D à plat conservé (aucune ombre).
+- Tests : `accent.test.mjs` (bande de teinte violette 260–282°), `flat`, `touch`, `shell`, `smoke`, `omx`, `services` : tout passe.
+
+# Amvora 20.1.1.32 — APK Android (TWA), lien de téléchargement
+
+- **Demande du propriétaire (10/12)** : « fait une apk autonome et ultra complète et inclu un lien de téléchargement de lapplication sur android 12 13 14 plus ».
+- **L'application Android native (Kotlin/Compose, `android/`) n'existe plus dans le dépôt** depuis le retour à 20.1.1 (tâche #64) — seuls `android/README.md` et `.gitignore` restent. La refaire de zéro dépasse une seule demande ; livré à la place : une **Trusted Web Activity** (TWA) qui ouvre le site en plein écran, sans barre d'adresse, comme une vraie application installée — pas une réécriture du code Kotlin d'avant.
+- **`downloads/amvora.apk`** : APK signé (`app.amvora.wallet`, `minSdk 26`, `targetSdk 36` — couvre Android 12/13/14 et plus), bâti avec Bubblewrap à partir du manifeste web en ligne (icône, nom, couleurs, raccourcis Envoyer/Recevoir/Historique). **Lien « Télécharger pour Android »** sur la vitrine `/welcome` (ar/en/fr), sous les boutons de connexion.
+- **`.well-known/assetlinks.json`** : empreinte du certificat de signature, pour que l'APK s'ouvre sans barre de navigateur.
+- **Pas vérifié** : aucune installation sur un téléphone réel ni émulateur (aucun des deux n'est disponible dans cet environnement) — seule la construction et la signature de l'APK sont confirmées (`apksigner verify`, `aapt dump badging`).
+- Le projet Android (Gradle, clé de signature) n'est pas dans ce dépôt : il vit dans l'environnement de travail de cette session, pas durablement sauvegardé ailleurs.
+
+# Amvora 20.1.1.31 — coffre crypto : mettre des cryptos de côté et les reprendre
+
+- **Demande du propriétaire (09/12)** : « possibilité de cacher des crypto dans un coffre et le récupérer, comme Wave ».
+- **Nouvel écran « Coffre crypto »** (entrée sur l'écran Portefeuille) : on choisit un actif et un montant, on le met au coffre ou on le reprend (bouton « Max », bouton « Reprendre » sur chaque ligne du coffre), et on voit les derniers mouvements. Arabe, anglais, français ; 2D à plat.
+- **Honnête** : le coffre ne verse aucun intérêt et ne crée aucune opération dans l'historique ; il déplace seulement un montant entre le solde disponible et une réserve à part. Un montant trop grand est refusé avant l'envoi ; une réponse perdue renvoie la même clé (un seul mouvement). Le serveur (`crypto_vault_move`, `crypto_vault_list`) était déjà en place en 20.1.1.30.
+- Test : `crypto-vault.test.mjs`.
+
+# Amvora 20.1.1.30 — services du Nigeria, Zelle et MoneyGram (neuf nouveaux boutons) ; coffre crypto côté serveur
+
+- **Demande du propriétaire (09/12)** : « ajoute tous les autres services électroniques du Nigeria », avec les logos fournis (Zelle, MoneyGram, Airtel).
+- **Adresse du site sans nom de personne** : le sous-domaine Cloudflare est passé de `dy-toure` à `amvora` (https://y.amvora.workers.dev). Liens, vitrine, e-mails, gabarit de confirmation et « Site URL » Supabase mis à jour ; secret `APP_URL` posé ; l'ancienne adresse reste dans la liste des redirections.
+- **Toucher** : un défilement qui démarre juste après l'appui ne relâche plus l'effet d'appui.
+- **Neuf services de plus** dans la rangée de l'accueil, l'écran Services et la vitrine : OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo, Airtel Money (Nigeria), Zelle (États-Unis), MoneyGram (États-Unis, Nigeria, Côte d'Ivoire, Sénégal, Mali). Même circuit que les autres services : l'administrateur paie lui-même puis confirme, le montant est mis de côté puis débité, la personne voit « En cours » → « Confirmé » / « Refusé ».
+- **Logos** : Zelle, MoneyGram et Airtel Money = fichiers officiels du propriétaire (`assets/logos/SOURCES-NIGERIA.md`) ; OPay, PalmPay, Paga, Moniepoint, Kuda, MTN MoMo = pastille au nom (aucun logo officiel fourni, jamais de logo inventé). Drapeaux Nigeria et États-Unis ajoutés.
+- **Pays par service** : chaque service n'offre que ses pays (OPay… Nigeria ; Zelle États-Unis ; MoneyGram cinq pays). Nigeria : un numéro écrit `0803 123 4567` devient `803 123 4567` (+234), côté application ET côté serveur. États-Unis : 10 chiffres (+1).
+- **Serveur** : `supabase/migrations/20261215_services_nigeria.sql` (+ `_rollback.sql`) — 15 services acceptés, table des pays étendue à NG et US, ancienne définition sauvegardée dans `function_backups` (tag `20.1.1.30-before`). Appliquée en production.
+- **Coffre crypto (serveur seulement dans cette version)** : `supabase/migrations/20261216_crypto_vault.sql` (+ `_rollback.sql`) — tables `crypto_vault` / `crypto_vault_log` (sans policy), RPC `crypto_vault_move` (déplace un montant du solde disponible d'un portefeuille vers le coffre, ou l'inverse ; idempotent ; ni intérêt ni rendement), `crypto_vault_list`, `admin_crypto_vault_overview`. Appliquée et essayée dans une transaction annulée (aller, rejeu, solde insuffisant, coffre insuffisant, actif inconnu, montant nul, retour) : aucune trace laissée. L'écran de l'application arrive dans la version suivante. Le « coffre » en OMR de l'ancienne session (`vaults`, `vault_move`) n'est pas touché.
+- **Vitrine** : retrait du sélecteur de langue du mobile, des trois pastilles flottantes (« Prix en direct / Échange confirmé / Frais 0 % ») et de la tuile « 0 % » ; neuf boutons ajoutés à la grille des services.
+
+# Amvora 20.1.1.29 — le nouveau logo partout : vitrine /welcome, images de partage, e-mails, 404, présentation
+
+- **Demande du propriétaire (09/12)** : « la vitrine /welcome utilise encore l'ancien logo ; nouveau ». Étendu à tout ce qui montrait encore l'ancien logo (consigne « rien de l'ancien »).
+- **Vitrine `/welcome`** : le symbole du logo officiel (trois pièces, dégradé violet → turquoise peint par masque — le même composant que l'application) accompagné d'AMVORA dans l'en-tête (mobile et ordinateur), le bandeau du téléphone, le pied de page et l'appel final ; dans les deux visuels du héros, les pièces s'assemblent à l'ouverture, le dégradé coule, un reflet passe, le symbole flotte entre deux anneaux fins. Plus aucune image de logo dans la page ; mouvement réduit : immobile ; aucune ombre. Corrigé en route : un `position: relative` posé par erreur faisait disparaître le panneau du héros sur téléphone.
+- **Images de partage** (`assets/share/og-en|fr|ar.png`, 1200 × 630) : refaites avec le symbole, le titre et la phrase d'accroche de la vitrine (outil `tools/share-images.mjs`, palette de 256 couleurs ≈ 138 Ko : WhatsApp refuse au-delà de ~300 Ko). Les réseaux sociaux gardent l'ancienne image en cache un certain temps.
+- **Captures de l'application** de la vitrine (`welcome/img/*`) régénérées (`tools/site-shots.mjs`) : le nouvel en-tête y figure.
+- **Logo des e-mails, de la page 404 et de la page hors ligne** (`assets/brand/amvora-mail-logo.png`, `brand/make_mail_logo.py`) : le symbole seul (le mot AMVORA est du texte à côté) ; trois teintes à plus de 3 : 1 de contraste à la fois sur la bande bleu nuit des e-mails et sur le fond clair de la 404 (mesuré par le script, qui refuse sinon). Même nom, mêmes dimensions (171 × 133) : la fonction Edge `send-email` n'est pas redéployée. Les e-mails déjà envoyés gardent évidemment l'ancien logo.
+- **Présentation du premier lancement** : l'emblème « Solo Leveling » est remplacé par le symbole, dont les pièces s'assemblent à chaque diapositive (sa taille suit la hauteur de chaque diapositive).
+- **Pré-cache hors ligne** : les trois anciens logos (`amvora-logo-768`, `amvora-logo-dark-768`, `amvora-emblem`) n'y sont plus (aucune requête vers eux relevée sur 29 écrans, clair / sombre, français / arabe, présentation comprise).
+- Test : `site.test.mjs` contrôle les trois pièces du symbole et leurs masques (vrais WebP chargés) dans l'en-tête, le héros, le téléphone, l'appel final et le pied de page, le mot AMVORA, et l'absence de toute image de logo ou de trace de l'ancien logo.
+
+# Amvora 20.1.1.28 — glisser pour confirmer le transfert (3 s), symbole du logo, police arabe Readex Pro
+
+- **Demande du propriétaire (09/12)** : « un slide pour confirmer le transfert avec une légère animation de 3 secondes ».
+- **Glisser pour confirmer** (`js/ui/slide-confirm.js`, `SlideConfirm`) : le bouton « Transférer » / « Envoyer » devient une piste de 64 px avec une pastille à faire glisser (au doigt ou à la souris) ; relâchée avant 86 % de la course, elle revient au départ et rien ne part ; glissée jusqu'au bout, elle déclenche l'envoi. Clavier : Entrée, Espace ou Fin confirment. Le texte brille et les flèches guident ; arabe = sens inversé ; vibration à la confirmation.
+- **Animation de 3 secondes** : après le glissé, la piste se remplit (« Envoi en cours… », rond qui tourne, ligne de progression) pendant 3 s au moins ; l'écran final n'apparaît qu'à la fin de l'animation ET de la réponse du serveur. L'animation ne dit jamais « confirmé » : seul le serveur le fait. Mouvement réduit : 0,6 s. Erreur ou hors ligne : la pastille revient, le message s'affiche.
+- Appliqué au transfert d'argent (`omx-transfer.js`) et au transfert de crédit (`omx-topup.js`). Tests : `admin-transfer` (mi-course = rien ne part, glissé = envoi, écran final après ≥ 2,9 s), `topup`.
+- **Symbole du logo** : le symbole officiel seul (trois pièces : corps et deux ailes, dégradé violet → turquoise qui coule, reflet, flottement) remplace la tuile arrondie partout dans l'application ; la tuile reste réservée aux icônes d'application. Écran d'ouverture : symbole, AMVORA, trait et proverbe — les chiffres 0000 et la barre de chargement sont retirés.
+- **Police arabe** : Readex Pro (variable 160–700, SIL OFL, auto-hébergée) pour tout le texte arabe, plus grasse et plus nette. Test : `arabic-font.test.mjs`.
+
+# Amvora 20.1.1.24 — Sentinelle : Gmail / iCloud seulement, quarantaine, comptes hors règle bloqués
+
+- **Demande du propriétaire (09/12)** : « tout compte qui n'est pas Gmail / iCloud … un système qui protège des faux comptes ou des hackeurs … les bloque … tu vérifies aussi ».
+- **Serveur** (migration `20261214_sentinel.sql` + `_rollback.sql`) : crochet Supabase Auth « before user created » `hook_signup_guard` (activé dans la configuration Auth) — inscription refusée hors gmail.com / googlemail.com / icloud.com / me.com / mac.com (403 `email_domain_not_allowed`, essayé en production) ; une adresse IP qui insiste (5 refus en 1 h) ou crée 3 comptes en 1 h est mise en quarantaine 24 h (`security_blocklist`) ; journal `security_events`.
+- **Sentinelle** : tâche pg_cron `sentinel-sweep` toutes les 10 min — tout compte hors règle passe `SUSPENDED` + connexion interdite (`banned_until`), ligne dans `user_status_log`, jamais supprimé. Premier passage : 4 comptes bloqués (2 Hotmail, 1 adresse jetable `euploading.com`, 1 ancien compte retiré), tous jamais connectés, sans solde ni opération.
+- **Application** : aide « Adresse Gmail ou iCloud uniquement » sous l'e-mail d'inscription, refus immédiat dans le formulaire, messages du serveur en ar/en/fr ; piège à robots (champ invisible : 15 s d'attente pour rien, aucune requête).
+- **Console** : onglet « Sentinelle » (état, refus 24 h / total, comptes bloqués, quarantaine avec « Libérer », dernières alertes → fiche du compte). `admin_security_overview`, `admin_security_unblock_ip`.
+- Test : `tests/ux/sentinel.test.mjs` ; `auth.test.mjs` inscrit désormais une adresse Gmail.
+
+# Amvora 20.1.1.23 — noms cachés, comptes (bloquer / restreindre / activité), alertes push des transferts, vibration
+
+- **Demandes du propriétaire (09/12)** : « chaque nom doit être caché, même les précédents transferts, comme ADA###OURE » ; « consulter la page des nouveaux utilisateurs, les bloquer ou restreindre l'accès à leur compte, connaître leur activité » ; « recevoir un message quand je fais un transfert » ; « vibreur + notifications push natives » ; défilement à 60 images / s.
+- **Noms cachés** : `maskName` (`js/core/utils-lang.js`) — 3 premières lettres + `###` + 4 dernières (« ADAM TOURE » → « ADA###OURE ») ; appliqué à la lecture des opérations et des notifications (anciennes comprises, données intactes en base), au bénéficiaire reconnu, à la rangée des bénéficiaires, à l'écran final, au reçu, aux contacts, à la console et aux notifications push. Un nom déjà masqué ou un numéro ne change pas.
+- **Comptes** (migration `20261213_user_access.sql` + `_rollback.sql`) : statut `ACTIVE` / `RESTRICTED` / `SUSPENDED` ; garde serveur `_guard_account_status` (avant insertion dans `transactions`, `withdrawal_requests`, `crypto_withdrawals`, `service_requests`) ; `admin_user_set_status` (motif exigé, journal `user_status_log`, blocage de connexion par `auth.users.banned_until`) ; `admin_user_activity` ; `my_account_status`. Écran `admin-user` (`js/screens/admin-users.js`) ouvert depuis Console → Utilisateurs. La personne restreinte voit un bandeau ; la personne bloquée est déconnectée.
+- **Push des transferts de l'administrateur** (migration `20261213_push_admin_confirmations.sql` + `_rollback.sql`, `push-send` v46+) : `TRANSFER_CONFIRMED` et `TOPUP_CONFIRMED` partent sur le téléphone (ar/en/fr, montant, nom masqué, référence / TID). Essai réel : 7 appareils sur 7 livrés (Apple 201).
+- **Vibration** : notification push `vibrate` + `renotify` (Android) ; vibration de réussite / d'erreur à la fin d'un transfert d'argent ou de crédit (`UIKit.haptic`).
+- **Défilement** : mesuré à 60 images / s (16,7 ms par image) sur 8 écrans, clair et sombre ; aucune longue tâche.
+- Test : `tests/ux/user-access.test.mjs`.
+
+# Amvora 20.1.1.22 — les détails : saisie, actions et contrastes
+
+- **Demande du propriétaire (09/12)** : « améliore encore tous les petits détails et actions ».
+- **Transfert d'argent** :
+  - le numéro omanais se groupe à la frappe (« 9290 7955 », aussi avec +968) ;
+  - bouton « Effacer » (×) dans le champ ;
+  - la touche Entrée vaut « Suivant », puis « Transférer » ;
+  - le rond du bénéficiaire saisi s'allume et une petite vibration confirme qu'il est reconnu ;
+  - le montant est nettoyé à la frappe (virgule → point, 3 décimales, chiffres arabes acceptés, pas de lettre ni de zéro devant) ;
+  - le montant rapide choisi s'allume ;
+  - « Retour » à l'étape du montant ramène à l'étape du numéro (numéro et nom gardés) au lieu de l'accueil.
+- **Transfert de crédit** : même saisie groupée du numéro et même nettoyage du montant ; champ du montant à 44 px (taille au doigt).
+- **Audit mesuré** (contraste, cibles, texte coupé, fr / ar, clair / sombre, 27 écrans) et corrections :
+  - « Suivant » désactivé lisible en clair ;
+  - « En cours » plus foncé en clair (or #8A5E00) ;
+  - étiquette « Retraits » plus foncée en clair ;
+  - « Solde total » / « Total des actifs » en blanc plein.
+- **Fausses alertes de l'audit vérifiées en capture** et laissées telles quelles : noms sous les logos posés sur plaque blanche, symbole OMR dessiné par masque.
+- Test : `admin-transfer.test.mjs` (cas « détails 20.1.1.22 »).
+
+# Amvora 20.1.1.21 — transfert refait : le numéro, puis le nom ou « Compte introuvable », puis le montant et le reçu
+
+- **Demande du propriétaire (09/12)** : le champ sert seulement à écrire le numéro ; une fois reconnu, le nom s'affiche ; un numéro sans nom affiche « account not found » ; page, animation et reçu propres et rapides ; captures « إرسال », « تحويل محلي جديد », « التحويلات » données comme modèle ; « les pays et banques séparés du transfert numéro, chacun sa page ».
+- **Transfert d'argent** (`omx-transfer.js`) : page du numéro (Oman par défaut) avec la barre du service choisi ; **page séparée « Pays et banques »** (`admin-transfer-pick`) ; plus de champ « nom » : le nom vient UNIQUEMENT des bénéficiaires enregistrés ; reconnu → carte (initiales, nom exact, numéro) tout de suite ; numéro complet inconnu → « Compte introuvable » + « Ajouter ce bénéficiaire » sur place ; « Suivant » désactivé tant que le bénéficiaire n'est pas reconnu ; rangée « Bénéficiaires » (ronds aux initiales, un toucher écrit le numéro).
+- **Étape 2** (comme la capture « إرسال ») : numéro et nom en tête, montant en grand, montants rapides 5 / 10 / 20 / 50 / 100, « Transférer », « Changer de bénéficiaire ». Pas de pastille de solde ni de note : `admin_transfer_send` ne débite aucun portefeuille et n'a pas de champ note (rien d'inventé).
+- **Reçu** : coche dessinée, montant, carte du bénéficiaire, détails (pays, service, numéro, référence, date) qui apparaissent en cascade, « Voir le reçu » (reçu du kit). Le résultat s'affiche tout de suite, les listes se rafraîchissent derrière.
+- **Transfert de crédit** (`omx-topup.js`) : même règle — nom reconnu ou « Compte introuvable », rien n'est envoyé sans bénéficiaire enregistré.
+- Composant commun `js/ui/recipient.js`, style `css/amvora-transfer.css` (2D à plat). Tests : `admin-transfer.test.mjs` réécrit, `topup.test.mjs` adapté.
+- Contacts : ALI ########AMIS / 92907955 enregistré ; les numéros tronqués des captures (+9687805…, +9689473…, +96892514…, +96899551…) et le 7844 6269 sans nom ne sont pas enregistrés.
+
+# Amvora 20.1.1.20 — toucher perfectionné : chaque bouton répond sous le doigt
+
+- **Demande du propriétaire (09/12)** : « améliore ce que tu peux, perfectionne encore les effets visuels et le toucher ».
+- **Mesuré avant** (vrai toucher, 8 écrans) : 47 commandes sur 66 ne bougeaient pas sous le doigt — rangée et tuiles Services, lignes du Compte, des Réseaux et des Marchés, boutons de l'Échange, cloche, œil, liens « Voir tout » (l'état CSS `:active` n'est pas fiable au toucher ; la liste de `omw.js` datait d'anciennes versions).
+- **Nouveau système unique** (`js/ui/press.js` + `css/amvora-touch.css`) : au contact, la commande s'enfonce (surfaces 95,5 % avec liseré cobalt, petits boutons-icônes 86 %, lignes pleine largeur teinte cobalt), puis revient avec un ressort élastique au relâcher ; un doigt qui glisse (défilement) annule l'appui ; bouton désactivé : rien ; léger retour haptique au bouton principal ; anneau cobalt au clavier (`:focus-visible`) ; mouvement réduit : pas d'échelle, une simple opacité. 2D à plat : aucune ombre. Après : 66 / 66 commandes répondent, en clair comme en sombre.
+- Tests : `touch.test.mjs` (nouveau, vrais événements tactiles ; vérifié en panne volontaire : 6 échecs), 51 suites.
+
+# Amvora 20.1.1.19 — icône et démarrage refaits, services avec six boutons à logos (Ooredoo, Omantel, Awasr, Orange Money, Wave, Likecard)
+
+- **Demandes du propriétaire (09/12)** : « rien de l'ancien » (icône de l'application, écrans de démarrage iPhone, couleurs du manifeste — « débrouille-toi ») ; « ajoute les boutons logos Ooredoo, Omantel, Awasr, Orange Money, Wave, Likecard (cartes cadeaux) dans le site et l'application, toute confirmation vient de l'administrateur ». Cette seconde consigne remplace la mention « non annoncés sur la vitrine » du 20.1.1.18.
+- **Icône, favicons, écrans de démarrage, manifeste** : l'emblème du logo Amvora (style Solo Leveling) sur fond bleu nuit `#070A13` (`brand/make_app_icon.py`) → icônes 192 / 512 et maskable, favicons, apple-touch, 24 écrans de démarrage iOS, calques de l'icône adaptative Android, icône Play Store, icône de la vitrine ; `manifest.webmanifest` : `background_color` / `theme_color` `#070A13`. Les noms de fichiers `dyt-icone-*.png` sont conservés (adresses déjà utilisées par les e-mails et les anciennes installations). Test : `app-icon.test.mjs`.
+- **Services — application** : rangée de six boutons à logos sous les actions de l'accueil (« Voir tout » → écran Services : six tuiles + « Mes demandes »), un formulaire par service — Ooredoo / Omantel : numéro omanais (8 chiffres en 7 ou 9, avec ou sans 968) ; Awasr : numéro ou référence de compte ; Orange Money / Wave : pays (Côte d'Ivoire 10 chiffres, Sénégal 9, Mali 8), numéro, bénéficiaire facultatif ; Likecard : nom de la carte — puis vérification, envoi et suivi « En cours » → « Confirmé » / « Refusé », annulation en deux touchers. Les champs sont contrôlés avant l'envoi comme le fera le serveur ; une réponse perdue rejoue la même clé (une seule demande).
+- **Services — serveur** : table `service_requests` (sans policy) et RPC `service_request_create / cancel / list`, `admin_service_list / decide` (migration `20261212_service_requests.sql` + `_rollback.sql`, appliquée) ; le montant est mis de côté à la demande, débité à la confirmation (opération `FIAT_EXTERNAL`, `meta.flow = SERVICE`), rendu au refus ou à l'annulation ; 5 demandes en cours au plus ; réglages `services_enabled`, `require_kyc_for_services` (désactivé), `service_min` / `service_max` (1 à 500 OMR). L'application n'envoie rien au prestataire : l'administrateur paie ou achète lui-même, puis confirme.
+- **Console administrateur** : onglet « Services » (logo, service, montant, numéro, pays, bénéficiaire, carte, référence) ; Confirmer (référence du prestataire facultative) / Refuser (motif d'au moins 3 caractères) ; l'état est écrit en clair (pas le code PENDING). Notifications `SERVICE_REQUEST` (administrateur) et `SERVICE_DECISION` (la personne : « Demande confirmée » / « Demande refusée » + motif).
+- **Reçus et historique** : facture = reçu `bill`, mobile money = reçu `transfer` vers un numéro, carte cadeau = nouveau type `gift` (écart documenté en tête de `dyt-receipt.js`) ; libellés « Paiement de facture », « Mobile money », « Carte cadeau ».
+- **Logos** : Ooredoo, Omantel, Awasr, Orange Money, Wave = fichiers officiels du dépôt sur plaque blanche (image posée à plat, `object-fit: contain` : les logos carrés d'Awasr et de Wave ne sont plus rognés) ; **Likecard : aucun logo officiel disponible → pastille au nom**, jamais un logo inventé (le propriétaire peut fournir un fichier). Les noms et logos appartiennent à leurs propriétaires (mention sur la vitrine).
+- **Accueil** : `#home .mq` remet à zéro (en `!important`) marges, remplissages et `<button>` ; la rangée répond sur la même voie et anime par `translate` / `scale` (propriétés individuelles que cette remise à zéro ne touche pas).
+- **Vitrine `/welcome`** : bloc « Factures, mobile money et cartes cadeaux » (six boutons à logos → `/#/signup`, trois étapes, mention des logos), en français, anglais et arabe ; captures de l'application régénérées.
+- Pas d'e-mail pour les services (notifications dans l'application seulement). **Gabarit de confirmation d'inscription de Supabase Auth** : à coller par le propriétaire (`supabase/templates/confirm-signup.html`, Authentication → Email Templates → Confirm signup) ; le jeton de gestion exposé n'a pas été utilisé.
+- **Logos chargés tout de suite** : les logos de la rangée et les drapeaux du formulaire n'ont plus `loading="lazy"` — dans une rangée qui défile, Chrome ne chargeait pas les images hors de la vue : Orange Money et Wave seraient apparus vides jusqu'au défilement. Vitrine : les `<img>` des plaques n'ont plus d'attribut `width` (taille donnée par la feuille de style ; l'attribut mentait).
+- Tests : 50 suites, toutes au vert. `services.test.mjs` (nouveau : accueil, tuiles, validation de chaque service, envoi, réponse perdue, annulation, limites, console administrateur, notifications, reçus, arabe, 360 px, mouvement réduit), `site.test.mjs` (8 prestations, six boutons × 3 langues, netteté des logos matriciels mesurée sur la taille dessinée), `app-icon.test.mjs`. Mis à jour pour cet écran : `tab-swipe` (le glissement part d'un endroit neutre ; un glissement qui part de la rangée Services la fait défiler sans changer d'onglet), `live-motion` (la ligne XRP est ramenée à l'écran, la rangée ayant poussé la liste vers le bas), `crisp` (écran Services ajouté ; `object-fit` mesuré sur la zone de contenu, hors remplissage), `amvora-logo` (icône = emblème sur le bleu nuit, plus un logo sur blanc).
+
+# Amvora 20.1.1.18 — refonte visuelle totale : bleu nuit et cobalt, logo Solo Leveling, vitrine refaite, e-mails, logos officiels des cryptos
+
+- **Demandes du propriétaire (08–09/12)** : « refais totalement tout aspect visuel » (références : Binance, Trust Wallet, Oman Pay, Bitget Wallet), « rien ne doit jamais être comme l'apparence actuelle », « tu peux redessiner les formes », « je préfère le style Solo Leveling », « les logos officiels des cryptos ».
+- **Palette « Amvora 26 »** (`css/amvora-26.css`, chargée en dernier) : fond nuit `#070A13` / cartes `#0E1426` en sombre, `#F2F5FB` / blanc en clair ; un seul accent, le cobalt `#3F68F5 → #2D4FE8` (texte blanc 4,66:1) ; vert menthe = gain, corail = perte, or = alerte. `tools/build.mjs` développe trois macros dans le CSS empaqueté (`@P` = spécificité de trois identifiants, `@D` / `@L` = même chose + thème sombre / clair). `accent.test.mjs` garde la palette : plus aucune trace de l'ancien lime, du rouge ou du teal comme accent.
+- **Logo style Solo Leveling** : `brand/make_amvora_logo_solo.py` (SVG, rendu par `tools/render-svg.mjs`) → logo clair et sombre + emblème `assets/brand/amvora-emblem.webp` (A en cristal et orbite). Appliqué partout (accueil, connexion, vitrine, écran d'ouverture, e-mails). Les icônes de l'application et les écrans de démarrage iOS gardent l'ancien rendu : ils ne se régénèrent pas ici.
+- **Logos officiels des cryptos** : `tools/apply-web3icons.py` prend la variante **ronde « background »** du pack web3icons pour BTC, ETH, USDT, USDC, BNB, SOL, TRX, XRP, LTC, DOGE, ADA, AVAX, POL (même fichier en clair et en sombre : XRP reste lisible), découpée dans un disque. Lus par `omxLogo`, `mqCoin` et la vitrine (`assets/crypto/kit/{light,dark}/`).
+- **Vitrine `/welcome` refaite** (`welcome/site.css` entièrement réécrit, autonome, thème clair + sombre selon le système ou `?theme=`) : bandeau de verre, héros avec l'emblème, prix en direct, téléphone avec captures fr / en / ar régénérées, étapes, sécurité, FAQ, services, appel final. Mobile : la feuille `#mq-site` reprend les mêmes jetons.
+- **E-mails** (`send-email` v70, ar / en / fr) : bandeau nuit avec l'emblème (`assets/brand/amvora-mail-logo.png`, PNG car WebP n'est pas lu partout) et filet cobalt-violet, boutons cobalt (couleur pleine d'abord, dégradé par-dessus pour Outlook), cartes blanches arrondies, encadrés teintés, refus en corail, pause en ambre. Contrastes AA vérifiés. Le déploiement écrit les caractères invisibles (`\u2066`, `\u00a0`) en clair au lieu de leur séquence d'échappement : même comportement, le dépôt garde les séquences.
+- États vides (`assets/brand/om-empty*.svg`) recolorés cobalt / violet ; `sw.js` précharge l'emblème.
+- **2D à plat** (rappel du propriétaire : « enlève le 3D, 2D propre ») : plus aucune ombre portée, relief intérieur, reflet ni ombre de texte dans l'application — les surfaces sont des filets de 1 px ou des aplats en dégradé diagonal (135°) ; `flat.test.mjs` balaie 9 écrans en clair et en sombre (`box-shadow`, `text-shadow`, `drop-shadow`, pseudo-éléments) ; seuls restent les anneaux sans flou (focus, pastilles d'état) et les filets de 1 px.
+- **Fond sombre** : l'image à vagues du 20.1.1.16 n'est plus utilisée — fond bleu nuit uni `#070A13` avec deux halos cobalt / violet (la consigne « change tout » remplace la précédente).
+- **Feuilles, voiles, interrupteurs** : feuilles de bas d'écran et fenêtres (`.omx-sheet`, `.ov-panel`) en surface pleine à filet, voile `--n-scrim`, interrupteurs gris `--n-off` / cobalt à anneau, anneaux de progression, flottement `nFloat` de l'icône de Marchés.
+- **Console administrateur** : les onglets (5 rangées sur un téléphone) n'ont plus la capsule de 999 px qui rognait « Tableau de bord » et l'onglet actif n'avait aucune pastille ; rayon 24 px, pastilles à filet, onglet actif en cobalt, en clair comme en sombre.
+- **Pages statiques et restes** : `offline.html`, `404.html`, `admin-action.html` à la nouvelle palette ; vitrine : vagues lime mortes retirées ; `live-scene.js` (canevas), `omx-trade.js` et `receipt.js` (traits SVG) en cobalt / menthe / corail / violet.
+- Non fait (dit au propriétaire) : Likecard et les logos d'opérateurs / Orange Money / Wave ne sont pas annoncés sur la vitrine publique — les factures et transferts restent des outils d'administrateur, sans fausse promesse ; aucun logo n'a été inventé. Les icônes d'application et les écrans de démarrage iOS gardent l'ancien rendu 3D (non régénérés) ; `manifest.webmanifest` garde `#090B09`, la couleur de l'icône.
+- Tests : 49 suites ; `flat`, `ios-settings`, `trade`, `mk-links`, `tab-swipe`, `site` et `ios26-light` réécrits pour cette identité (anciennes attentes lime / olive / ivoire / noir Apple retirées).
+
+# Amvora 20.1.1.17 — écran d'ouverture selon la maquette « Amvora », logo en 2D propre
+
+- **Demande du propriétaire (09/12)** : fusionner sa maquette (proverbe « خيرُ البِرِّ عاجِلُه », Amvora, quatre chiffres 0) dans l'application, animations au choix, affichage seulement.
+- L'ancien écran d'ouverture (Y en orbite + « DYT ») est remplacé : fond de vagues clair, logo AMVORA TECHNOLOGIES du propriétaire qui apparaît avec un reflet et un halo, le proverbe qui monte, quatre chiffres qui roulent l'un après l'autre et s'arrêtent sur 0 0 0 0 comme sur la maquette (aucune donnée), barre de chargement teal → lime (`js/ui/opening-art.js`, `css/amvora-splash.css`). Première ouverture : 2,3 s ; mouvement réduit : immobile.
+- Logo en 2D propre (le propriétaire autorise à retoucher couleurs et design, puis « enlève le 3D, 2D propre ») : mêmes formes, rendu à plat — aplats encre / gris / bleu / bleu clair, plus de relief, de reflets ni de lueurs ; reflets bleus posés sur les lettres remis à l'encre ; version sombre aux lettres blanches avec cartouche ardoise (`brand/make_amvora_logo_flat.py`, source 3D gardée dans `brand/originals/amvora-logo-3d-cutout.webp`). Plus de halo autour du logo.
+- Palette (accord du propriétaire pour changer les couleurs du thème, recherche web : base bleu profond / teal, un seul accent vif, contrastes AA) : l'accent des éléments récents devient le bleu électrique du logo (bleu → cyan) à la place du mélange rouge / lime / teal : onglet actif, tuiles Spot / Réseaux, barre et guillemet de l'ouverture ; le logo sombre est aussi posé sur les en-têtes qui l'affichent en image de fond.
+- Tests : `splash.test.mjs` (48 suites), `amvora-logo.test.mjs` réécrit pour le rendu 2D.
+
+# Amvora 20.1.1.16 — fond sombre du propriétaire, barre d'onglets stylée, glissement entre onglets, tuiles Spot / Réseaux
+
+- **Demandes du propriétaire (07/12)** : son image (vagues rouge / blanc / bleu nuit) en fond du mode sombre ; des boutons avec du style ; changer d'onglet en glissant à gauche / à droite, très fluide.
+- Fond sombre : l'image, voilée pour la lisibilité, qui ondule lentement (`assets/brand/amvora-dark-bg.webp`, `css/amvora-style.css`).
+- Barre d'onglets : onglet actif en pastille dégradée (rouge en sombre, teal → lime en clair), icône qui rebondit ; tuiles Spot / Réseaux aux couleurs du fond en sombre.
+- Glissement : Accueil · Marchés · Échanger · Actifs · Compte ; l'écran suit le doigt puis le suivant entre en glissant ; arabe en sens inverse ; champs, graphiques et bords de l'écran ignorés (`js/ui/tab-swipe.js`, `tab-swipe.test.mjs`).
+
+- **Demande du propriétaire (07/12)** : les boutons Spot et Réseaux étaient trop vides ; leur donner du style et de la vie.
+- Chaque bouton devient une tuile : pastille colorée avec icône (graphique lime + point « en direct » pour Spot, réseau teal pour Réseaux), titre, ligne d'explication (« Trading en direct », « Chaînes de dépôt », ar/fr/en), flèche ; fond en dégradé, 2D sans ombre, clair et sombre, arabe en miroir (`css/amvora-mk.css`).
+- Vie : la pastille flotte doucement, le point « en direct » clignote, un reflet traverse la tuile ; rien en mouvement réduit ; la tuile s'enfonce au toucher.
+- Tests : `mk-links.test.mjs`, `tab-swipe.test.mjs` (47 suites).
+
+# Amvora 20.1.1.15 — logo AMVORA TECHNOLOGIES animé, rendu 2D, logos crypto web3icons
+
+- **Demandes du propriétaire (07/12)** : remplacer l'ancien logo par le logo AMVORA TECHNOLOGIES fourni, sans rien y changer, seulement sans le fond blanc, et l'animer ; enlever le rendu 3D de 20.1.1.14 pour un rendu 2D ; appliquer le pack web3icons.
+- Logo : fichier du propriétaire (`brand/originals/amvora-logo-owner-20261207.png`) détouré proprement (fond blanc retiré, bord adouci, texte blanc de la pastille conservé), mêmes pixels sinon ; `brand/make_amvora_logo.py` produit le logo, les icônes, le favicon, les écrans de démarrage et l'icône Android. Apparition, reflet et halo doux (`css/amvora-logo.css`), rien en mouvement réduit. En-tête de l'accueil, connexion, compte, réglages, présentation, vitrine.
+- 2D : plus d'ombres ni d'inclinaison 3D ; surfaces à plat avec un liseré fin (`css/amvora-flat.css`) ; `amvora-depth.css` et `depth.js` retirés.
+- Logos crypto : pack web3icons (versions « branded », variante monochrome quand le logo disparaîtrait sur le fond) pour BTC ETH USDT USDC BNB SOL TRX XRP LTC DOGE ADA AVAX POL (`tools/apply-web3icons.py`).
+- Tests : `amvora-logo.test.mjs`, `flat.test.mjs` (45 suites).
+
+# Amvora 20.1.1.14 — relief 3D partout, intensité 5 %
+
+- **Demande du propriétaire (07/12)** : « qualité 3D sur tout, mais 5 % ».
+- Relief commun à toutes les surfaces (carte du solde, lignes d'actifs, cartes des écrans, groupes du compte) : biseau (liseré de lumière en haut, ombre fine en bas) + ombres portées en trois couches, en clair et en sombre (`css/amvora-depth.css`).
+- Une surface pressée s'incline vers le doigt en 3D, au plus 5 % d'un quart de tour (4,5°), puis revient à plat ; rien en mouvement réduit ; un défilement annule le geste (`js/ui/depth.js`).
+- Test : `depth.test.mjs` (44 suites vertes).
+
+# Amvora 20.1.1.13 — qualité maximale : netteté, lisibilité, détails
+
+- **Demande du propriétaire (07/12)** : pousser la qualité au maximum (netteté « 8K », textes bien visibles, chaque petit détail).
+- Netteté : contrôle des images à 4 pixels par point (`crisp.test.mjs`, au lieu de 3) ; drapeaux refaits à 250 px, avatar de la mascotte à 256 px, logo Oman Arab Bank à 251 px ; `shape-rendering: geometricPrecision` sur les icônes.
+- Lisibilité : textes secondaires assombris en clair (`#4E5C65`, `#5E6C75`) et éclaircis en sombre (72 % / 60 %), verts et rouges plus profonds ; tous les textes au contraste AA (audit `audit.mjs` : 0 écart réel) ; aucune police sous 11 px ; chiffres tabulaires (montants alignés).
+- Zones tactiles : 44 points minimum (« Tout voir », « Max », identifiants, champs) ; lissage des polices ; `css/amvora-quality.css`.
+
+# Amvora 20.1.1.12 — l'accueil exactement comme la maquette
+
+- **Demande du propriétaire (07/12)** : l'accueil abandonne son ancien style et suit la maquette (orbe, AMVORA, cloche ; carte « Solde total » avec l'œil, la tendance et la courbe ; quatre boutons ronds en relief ; « Mes actifs » avec courbes ; activité récente), adaptée aux vrais boutons (Dépôt, Retrait, Envoi, Échange, et Recharge / Transfert pour l'administrateur).
+- Fond de vagues teal (`assets/brand/amvora-waves.svg`) sur tout le thème clair ; `css/amvora-home.css` ; variantes sombre et arabe (RTL).
+- Données réelles uniquement : la courbe du solde = la valeur des actifs détenus sur 7 jours, absente s'il n'y en a pas ; l'activité récente n'apparaît que s'il y a des opérations.
+
+# Amvora 20.1.1.11 — thème « verre Amvora » (clair, teal)
+
+- **Demande du propriétaire (07/12)** : appliquer la maquette AMVORA (image + prototype HTML) à toute l'application et au site.
+- Clair par défaut (le choix enregistré d'une personne est respecté) ; palette teal `#1F6F78`, encre `#0F1A1F`, fond `#EEF2F5` en dégradé.
+- `css/amvora-glass.css` : cartes en verre blanc, boutons ronds en relief, bouton principal encre, barre d'onglets en verre avec liseré sous l'onglet actif, hausse / baisse `#1FA971` / `#E5484D`. Plus de lime dans le thème clair (`dyt-ios26.css`, `dyt-light.css`, `apple.css`, indicateur d'onglet).
+- Vitrine `/welcome` : même thème (`welcome/amvora-glass.css`). L'aperçu du téléphone et la mascotte gardent leurs images d'origine.
+- Le thème sombre n'a pas changé.
+
+# Amvora 20.1.1.10 — le film et la vie
+
+- **Demande du propriétaire (06/12)** : « des films en temps réel, des animations de vie au menu principal, partout ».
+- Scène vivante (`js/ui/live-scene.js`) : particules et orbite Amvora derrière l'application ; vitesse, sens et teinte suivent la moyenne des variations 24 h du marché (neutre sans données).
+- Film d'ouverture de 4,5 s (`assets/film/amvora-open.*`), une fois par session, sautable d'un toucher.
+- Entrée en cascade des écrans, pièces qui respirent, icône d'onglet qui rebondit (`css/life.css`).
+- Tout est coupé avec « mouvement réduit », mode économie et économiseur de données.
+
+# Amvora 20.1.1.9 — tous les noms suivent AMVORA
+
+- **Demande du propriétaire (06/12)** : « tous les noms doivent suivre AMVORA, tout ».
+- Pages hors application : « DYT » → « Amvora » dans hors ligne, 404, confidentialité, conditions, titre des notifications push ; « OM Wallet » → « Amvora » dans la page d'action administrateur. Le manifeste, la vitrine, les écrans et les e-mails le disaient déjà.
+- Gardés tels quels (identifiants techniques, jamais affichés sous forme de marque) : noms de fichiers et de classes en `dyt-`, `DYTReceipt`, références d'exemple du kit, le jeton de test sur chaîne « YOR Experimental USDT » (nom écrit dans le contrat, non modifiable).
+
+# Amvora 20.1.1.8 — arabe total : textes et chiffres
+
+- **Demande du propriétaire (06/12)** : « adaptation totale de la langue arabe, une traduction totale, et des chiffres aussi ».
+- Chiffres arabes (٠١٢٣٤٥٦٧٨٩) en mode arabe par la police (`tools/make-ar-digits.py`, `assets/fonts/amvora-ar-{digits,num}-*.woff2`, IBM Plex Sans Arabic, OFL) : le texte réel reste en 0-9 (calculs, copier-coller, animations, serveur). Valeurs chiffrées : séparateurs ٫ ٬ et ٪ ; saisies et code inchangés.
+- Traduit : console d'administration (arabe seul, plus de ligne anglaise), badge ADMIN → مدير, Wallet ID → معرّف المحفظة, TID → رقم العملية, Routing, Mobile Money, intervalles des graphiques (1H → ١س…), « 24 h » → ٢٤ س, K / M / B → ألف / مليون / مليار.
+- Style Apple (20.1.1.7) livré dans la même version.
+
+# Amvora 20.1.1.7 — style Apple dans toute l'interface
+
+- **Demande du propriétaire (06/12)** : « applique totalement le style d'Apple dans toute l'interface : interaction, navigation, style visuel ; refais tout au style des meilleurs designers d'Apple ».
+- `css/apple.css` (chargée en dernier) : typographie système (SF Pro / SF Arabic sur appareil Apple, Inter / IBM Plex Sans Arabic ailleurs) et échelle de texte d'iOS (grand titre 34, titre 3 20, rangées 17 / 15) ; couleurs système d'iOS en nuit (#000, #1C1C1E, #2C2C2E, étiquettes et séparateurs Apple, vert #30D158 / rouge #FF453A) et en blanc (#F2F2F7, #FFF, vert #248A3D / rouge #D70015) ; l'accent reste le citron d'Amvora ; listes groupées à coins de 26 px sans bordure ; boutons en capsule ; boutons ronds en verre ; barre d'onglets flottante en verre aussi en nuit ; feuilles à coins de 34 px ; solde du portefeuille à même la page, libellé en note secondaire.
+- Les écrans « maquette » reçoivent ces couleurs et polices par leurs variables (fichier généré intact) ; le reçu garde le kit.
+- L'interaction et la navigation d'iOS étaient déjà là (`js/ui/ios-motion.js` : ressorts, retour par le bord, grands titres, feuilles) ; ajoutés en 20.1.1.5 / 6 : verre, toucher à ressort, notifications iOS, reflet qui respire.
+
+# Amvora 20.1.1.6 — le verre qui respire
+
+- **Demande du propriétaire (06/12)** : « le cœur respire iOS ». Le cœur iOS était déjà là (ressorts physiques, retour par glissement du bord, grands titres, feuilles, retours haptiques : `js/ui/ios-motion.js`) ; ajouté :
+- Un reflet glisse lentement (9 s, aller-retour) sur la carte du solde, le solde du portefeuille et la barre d'onglets, comme le verre d'iOS 26.
+- Sur les téléphones qui donnent leur inclinaison sans autorisation (Android), le reflet suit l'inclinaison (`js/ui/ios-tilt.js`) ; sur iPhone, aucune fenêtre d'autorisation n'est montrée : le reflet respire seul. Mouvement réduit / `w-lite` : reflet fixe.
+- Test : `ios26-light.test.mjs` attend la barre d'onglets en verre (20.1.1.5).
+
+# Amvora 20.1.1.5 — matière iOS 26 / 27, toucher à ressort, notifications iOS
+
+- **Demande du propriétaire (06/12)** : style iOS 26 / 27, textures tactiles, thèmes blanc et nuit, notifications iOS ; portée choisie : la matière iOS SUR la maquette (mise en page et couleurs de la maquette inchangées).
+- `css/ios-glass.css` (chargé en dernier) : cartes, listes, barre d'onglets et feuilles en verre (flou + saturation + reflet de bord), nuit et blanc ; appui qui enfonce (échelle .965) et relâchement à ressort ; mouvement réduit : opacité seulement ; téléphones modestes (`w-lite`) : pas de flou.
+- **Notifications** : bannière iOS (coins 26 px, verre, icône Amvora, entrée à ressort depuis le haut), qui se ferme en la faisant glisser vers le haut.
+
+# Amvora 20.1.1.4 — logo Amvora (option 3), fonds vivants
+
+- **Demande du propriétaire (06/12, en arabe)** : option 3 de la planche (le A et l'orbite d'Amvora, en vert citron comme la maquette), « sans rien qui rappelle l'ancien » ; et des fonds / mouvements de couleurs pris de ses quatre images, pour plus d'élégance.
+- **Logo** : maîtres `brand/amvora-kit/lime/*.svg` (rendus par `node brand/amvora-kit/render.mjs lime`), puis `python3 -I brand/make_amvora_icon.py` écrit : icône de l'application (PWA, favicon, apple-touch, Android, Play, écrans de démarrage iPhone avec halo vert, vitrine), logotype horizontal (`om-logo-horizontal*`, `dyt-logo-full`) et marque des en-têtes (`logo-mark*.svg`). Plus aucune couronne ni « DYT » dans l'icône ni dans les logos. Le mascotte (portrait) reste.
+- **Fonds** (`css/aurora.css`, calque `#aurora`) : sombre = halos néon rouge, violet et bleu qui dérivent lentement + liseré néon qui tourne sur le bord de l'écran (images 1 et 4) ; clair = vagues bleu nuit / ivoire (image 3). Seulement transform / opacity / rotation de dégradé ; mouvement réduit et téléphones modestes (`w-lite`) : image fixe. Les écrans « maquette » (connexion, inscription, accueil, échange) laissent voir le calque ; le reçu garde son fond.
+- Test : `dyt-icon.test.mjs` adapté (l'icône n'est plus celle du kit DYT, vert présent, pas de rouge).
+
+# Amvora 20.1.1.3 — devise de base des soldes : USDT
+
+- **Demande du propriétaire (06/12, en arabe)** : les montants des comptes s'affichent en USDT par défaut (« De base »).
+- Affichage seulement : la devise d'affichage par défaut passe du dollar à l'USDT (1 USDT = 1 USD, cours du tableau intégré) ; le montant d'origine reste écrit à côté (ex. « USDT 26,01 (OMR 10,000) »). Aucun solde de la base n'est modifié ; opérations, frais et reçus gardent leur devise.
+- Un compte qui a déjà choisi une devise la garde. USDT est le premier choix des deux listes (Réglages).
+- Test : `base-currency.test.mjs` (43 suites).
+
+# Amvora 20.1.1.2 — chiffres en temps réel, netteté 3x
+
+- **Demande du propriétaire (06/12, en arabe)** : une animation « réelle, en temps réel », une qualité « Full HD 4K » jusque dans les détails, un mouvement plus professionnel, plus pratique et plus beau.
+- **Chiffres en temps réel** : à chaque mise à jour du flux du marché, les prix, valeurs et pourcentages des listes (accueil, portefeuille, marchés) et le solde total roulent chiffre par chiffre, avec l'éclair vert / rouge ; seuls les chiffres qui changent bougent. Le texte réel reste dans l'élément (lecteurs d'écran) ; le calque animé leur est caché. Chaque morceau du calque est posé sur le même caractère du texte réel, mesuré, au 1/64 de pixel près (sans cela, les morceaux dérivaient jusqu'à 0,09 px sur un prix). Contrôlé caractère par caractère, puis pixel par pixel, en arabe, en français et en anglais. Un écran caché ou une ligne hors de l'écran change sans animation ; rien n'est réécrit quand la valeur ne change pas.
+- **Échange** : l'anneau des 30 secondes tourne en continu (avant : un saut par seconde) ; « inverser » : les deux lignes de montant se croisent et l'icône fait un demi-tour (280 ms), puis les monnaies sont échangées (avant : rien pendant 260 ms).
+- **Mouvement réduit** (réglage du téléphone) : aucun chiffre qui roule, anneau immobile (le nombre change chaque seconde), inversion immédiate.
+- **Netteté** : graphique du marché dessiné à 3x sur les téléphones 3x (avant : plafonné à 2x puis agrandi) ; avatar de la mascotte 192 px (avant : 96 px) par `brand/make_mascot_avatar.py` ; icône de la vitrine 288 px (avant : 192 px, affichée à 96 points). Limite : le portrait de la mascotte vient d'un original de 750 px (2,1x au mieux) ; il faut un original plus grand pour le 3x.
+- **Tests** : `crisp.test.mjs` (toutes les images de 9 écrans ≥ 3 pixels par point, graphique à 3x), `live-motion.test.mjs` (flux du marché simulé : option `ticker` de `harness.mjs`). 42 suites.
+
+# Amvora 20.1.1.1 — retour à 20.1.1 (maquette DYT), fonctions récentes reportées, nom Amvora
+
+- **Demande du propriétaire (06/12, en arabe, avec la planche « Maquette-DYT-arabe.png »)** : revenir à la version 20.1.1, y ajouter les dernières fonctions (transfert, crédit Omantel / Ooredoo / Vodafone, factures), considérer tout le travail de thèmes et de couleurs fait depuis comme « jamais arrivé », copier la maquette à l'identique (sauf les logos officiels des cryptos), changer le nom en AMVORA ; ce qui ne peut pas être copié à l'identique : s'arrêter, demander, proposer la solution.
+- **Base = l'arbre de 20.1.1** (`d6ee40d`). Retirés de l'application (toujours dans l'historique git) : peau Amvora et galaxie (20.3), coque `/amv/` (20.4–20.5), ciel 20.2, polices Readex, vitrine et e-mails « couleurs » Amvora côté application (20.7), icône et ouverture Amvora (20.8), matière « Liquid Glass » et accueil en verre (20.9.0–20.9.11), retouches de contraste (20.9.14, 30.1.1.0). `brand/liquid-glass-kit/` et `brand/amvora-kit/` restent dans le dépôt comme références (non publiés).
+- **Reportés sur 20.1.1** :
+  - adresse Cloudflare `y.dy-toure.workers.dev` partout (QR, sitemap, `security.txt`, `og:url`, reçus) ; `robots.txt` pointait encore vers l'ancien domaine : corrigé. `.assetsignore` de 20.4.3 (sinon `assets/brand/` répond 404). Dossier `supabase/` tel quel (migrations, e-mails déjà en service). En-têtes de sécurité de 20.1.1 : `X-Frame-Options: DENY`, `frame-ancestors 'none'` (l'assouplissement ne servait qu'à l'iframe `/amv/`).
+  - **Transfert** (20.9.8) : logos officiels des banques (transfert, et retrait par tuiles), drapeaux en images, aucun emoji.
+  - **Crédit** Omantel / Ooredoo / Vodafone (15.0), **factures** Omantel / Ooredoo / Vodafone / Awasr (19.5 → 20.0.4), **transfert d'argent** (19.3.4) : déjà dans 20.1.1, inchangés (accueil de l'administrateur : seconde rangée « Crédit » / « Transfert » ; « Factures » depuis la page Transferts).
+  - **OMR → USDT** (20.9.12), onglets au toucher et ressorts plus courts (20.9.13), alertes du téléphone demandées au premier toucher (20.9.14, sans ses couleurs), mise à jour sûre `AppUpdate` (20.9.10), clavier Suivant / OK et recentrage (20.9.5), défilement seulement si le champ est caché (20.9.9), son léger (20.9.2), dollar par défaut (20.9.0 — la maquette affiche des dollars), ni zoom ni décalage horizontal (20.9.3 : `maximum-scale=1` + `overflow-x: clip` ; les champs gardent les 15 px de la maquette).
+- **Nom** : DYT → Amvora dans tous les textes de l'application (ar / fr / en), le titre et le manifeste (« Amvora — أمفورا »), la vitrine. Inchangés : identifiants techniques (`dyt-*`, `DYTReceipt`), références de démonstration « DYT-XX-… », pages légales (`privacy.html`, `terms.html` : elles nomment l'éditeur). **Logotype et icône** : ceux de DYT, en attendant le choix du propriétaire — le logotype DYT est dessiné à la main, le mot AMVORA ne peut pas y être copié à l'identique (trois propositions envoyées).
+- **Maquette** (`tools/maquette/px.mjs`, arabe) : écarts identiques à 20.1.1 — 0,41 / 0,09 / 0,09 / 1,52 (logos officiels des cryptos) / 1,03 / 17,03 % (reçu : kit 19.3 ; la planche montre la pastille d'état et la ligne « Référence » avec copie, retirées à la demande du propriétaire en 19.3.2 : question posée).
+- **Tests** : 40 suites. `all-screens` (72 écrans × 3 combinaisons, sans matière), `fast-tap` (onglet Marchés de la barre DYT), e-mails (nom Amvora côté serveur), `receipt-kit` (kit renommé en mémoire, fichier intact), `site` (nouveau domaine). `readable.test.mjs` retiré : il mesurait la matière verre et les couleurs retouchées.
+- Numéro 20.1.1.1 (cache `fp-shell-v20.1.1.1`) : un numéro neuf, pour ne pas reprendre le nom de cache de 20.1.1 ; les applications installées passent d'elles-mêmes de 35.0.0.0 à 20.1.1.1.
+
+# Amvora 35.0.0.0 — saut de numérotation
+
+- **Demande du propriétaire (06/12)** : « Sauter au 35.0.0.0 ». La série 30.1.1.x s'arrête à 30.1.1.0 ; la numérotation reprend à 35.0.0.0 (les suivantes : 35.0.0.1, 35.0.0.2…).
+- Seul le numéro change (`APP.version` = `35.0.0.0`, cache `fp-shell-v35.0.0.0`) : même interface, mêmes données, même code. Les applications installées se mettent à jour d'elles-mêmes (le numéro diffère de celui annoncé par `sw.js`).
+
+# Amvora 30.1.1.0 — qualité mesurée sur tous les écrans
+
+- **Demande du propriétaire (06/12)** : une mise à jour « 30.1.1.X » ; numérotation à quatre chiffres : 30.1.1.0 est la première livraison de cette série, les suivantes feront 30.1.1.1, 30.1.1.2…
+- **Aucune erreur sur aucun écran** : nouveau balayage `tests/ux/all-screens.test.mjs` — les 73 écrans enregistrés s'ouvrent sans erreur de page ni erreur console, jamais vides, en trois combinaisons (français sombre verre, arabe clair verre, anglais sombre matière « Amvora »). Il trouve seul les écrans ajoutés (`R.register`) ; vérifié en cassant volontairement un écran (le test devient rouge).
+- **Lisibilité, matière « Amvora » et style DYT** : rouge « baisse » (4,39 → plus de 7:1 en sombre), rouge et vert « baisse / hausse » plus foncés en clair, gris secondaires, liens rouges en clair : tous au-dessus de 4,5:1 (WCAG AA).
+- Rien d'autre n'a changé : même interface, mêmes données ; la numérotation est la seule rupture (`APP.version` = `30.1.1.0`, cache `fp-shell-v30.1.1.0`). Aucune autre partie du code ne lit le format du numéro.
+- 44 suites.
+
+# Amvora 20.9.14 — alertes du téléphone demandées d'office, textes plus lisibles
+
+- **Demande du propriétaire (06/12)** : corriger les erreurs, rendre tous les textes (page de présentation comprise) faciles à lire, donner accès aux notifications système du téléphone « par force », et une notification plus un e-mail.
+- **Alertes système** : un navigateur n'autorise une alerte que sur un geste de la personne, personne ne peut la forcer. Après la connexion, `Push.autoAsk()` pose donc la demande sur le premier toucher : la fenêtre du système s'ouvre d'elle-même, sans passer par les Réglages. Refusée : pas de nouvelle demande avant 7 jours ; iPhone hors écran d'accueil : un rappel par jour (l'application doit être ajoutée à l'écran d'accueil, règle d'Apple). Le serveur (fonction `push-send`, déclencheur `notifications_push`) et les e-mails de transaction (`email_logs`) existaient déjà : chaque opération donne une alerte système, une notification dans l'application et un e-mail.
+- **Lisibilité** (mesurée en contraste WCAG, 4,5:1 minimum) : page de présentation (gris des noms de cryptos, petits titres rouges, bouton de langue), profil (identifiant), rouge « baisse » et vert « hausse » en thème clair, ambre « En cours ».
+- Tests : `tests/ux/push-auto.test.mjs`, `tests/ux/readable.test.mjs` (43 suites).
+
+# Amvora 20.9.13 — navigation plus rapide
+
+- **Demande du propriétaire (06/12)** : adapter la maquette DYT à l'application (elle y est déjà : Réglages → Apparence → style DYT ; aucune donnée factice de la maquette n'est affichée, tout vient du serveur) et accélérer la navigation et les gestes.
+- Barre d'onglets : l'écran change dès le toucher (`pointerdown` tactile), sans attendre le relâchement ; le clic qui suit est absorbé ; à la souris, le clic reste normal.
+- Ressorts plus courts d'environ 27 % : écrans 414 → 302 ms, feuilles 398 → 286 ms, contrôles 301 → 230 ms (aucun rebond ajouté).
+- Test : `tests/ux/fast-tap.test.mjs` (41 suites).
+
+# Amvora 20.9.12 — bouton « Convertir le crédit OMR en USDT » (administrateur)
+
+- **Demande du propriétaire (06/12)** : un bouton qui échange le crédit du compte principal (OMR) en USDT.
+- Écran Échanger : pour l'administrateur seulement, tant que le solde OMR disponible est positif, un bouton « Convertir X OMR en USDT ». Premier toucher = confirmation (montant OMR et USDT), second toucher = conversion de tout le crédit disponible.
+- Serveur : RPC `admin_omr_to_usdt` (migration `20261211_admin_omr_to_usdt.sql`, déjà appliquée sur Supabase, retour arrière `_rollback.sql`) : garde `is_admin()`, clé d'idempotence, parité officielle 1 OMR = 2,6008 USD (USDT compté 1 USD), débit du compte OMR + écriture au grand livre, crédit du portefeuille USDT, opération CRYPTO_SWAP confirmée, journal d'audit. Rien n'est converti tant que le propriétaire n'a pas appuyé et confirmé.
+- Test : `tests/ux/omr-usdt.test.mjs` (40 suites).
+
+# Amvora 20.9.11 — l'accueil est celui de la maquette « Liquid Glass »
+
+- **Demande du propriétaire (06/12)** : « Il ne ressemble pas à la maquette, il y a une grande différence. »
+- **Cause** : jusqu'ici, seule la MATIÈRE de la maquette (verre, flou, lumière, fond vivant) était posée sur l'ancien accueil.
+  La composition restait celle d'avant (avatar, grand solde, rangée d'actions, liste d'actifs) ; la maquette en a une autre.
+- **Correctif** : sous la matière « Liquid Glass » (par défaut), l'accueil reprend la composition de la maquette, avec les
+  vraies données : en-tête (salutation, nom, cloche à pastille), carte du total (USD, nombre d'actifs, barres de répartition
+  à la couleur de chaque actif, variation du jour, quatre actions rondes), contrôle « Tout / Possédés / Favoris » à pastille
+  glissante, « Mes actifs » avec une carte de verre par actif (logo, cours, variation, solde, valeur, Retrait / Dépôt à la
+  couleur de l'actif), « Activité récente » (quatre lignes), barre d'onglets en une seule pastille de verre avec sa lentille.
+  Code : `renderHomeGlass()` (`js/screens/omx.js`, classes `gl-*`), feuille §25 de `css/amv-glass.css`, `txParts()` extrait de
+  `txRow()` (`js/screens/transfer-flow.js`) pour que la liste de l'accueil et celle de l'historique disent la même chose.
+- **Fonctions gardées** : masquage du solde (aucun montant réel quand il est masqué), favoris, filtre qui survit à un nouveau
+  rendu, Dépôt et Retrait de CHAQUE carte (ouvrent le dépôt / le retrait crypto de cet actif), actions de l'administrateur
+  (Crédit, Transfert), cloche avec son compte, pastille « En cours » des opérations, carte d'installation, arabe de droite à
+  gauche, clavier (Entrée, Espace). Le compte reste à un toucher par l'onglet Profil (l'avatar du coin n'existe pas dans la
+  maquette). Rien n'est supprimé : la matière « Amvora » et le style DYT gardent l'ancien accueil ; aucun solde par opérateur,
+  aucune invitation ni facture à venir n'est inventé.
+- **Mesuré, pas jugé à l'œil** : `tests/ux/glass-parity.test.mjs` (nouveau) ouvre la maquette du propriétaire
+  (`brand/liquid-glass-kit/`, copie intacte) et l'application côte à côte, avec la même police, et compare rôle par rôle les
+  styles calculés (taille, graisse, interlettrage, couleurs, arrondis, marges, ombres, verre, alignement et mise en page) et les
+  intervalles verticaux : 43 contrôles. Il a montré, entre autres, des libellés de filtre calés à gauche là où la maquette les
+  centre, 18 px de marge en trop entre les blocs, un `font-variant-numeric` hérité de la page.
+- **Tests de comportement** : `tests/ux/glass-home.test.mjs` (nouveau, 28 contrôles) — composition et ordre des cartes, masquage,
+  œil, filtre (état vide, persistance), boutons des cartes, clavier, cloche, liste, carte d'installation, barres qui suivent
+  les cours, arabe (sens de lecture, pastille, débordement), aucun emoji. Contrôle par mutation : 17 pannes introduites une à
+  une dans le code (filtre, mauvais actif, solde non masqué, touche Espace, compte de la cloche, barres figées…), 17 détectées ;
+  3 valeurs de CSS changées, 3 détectées par la parité. Suites existantes mises sur les nouveaux sélecteurs (`.gl-acts`,
+  `.gl-op-head`, `.gl-dot`, total sans décimales en petit) : la cloche garde son anneau et sa pastille qui saute.
+- **Pas encore alignés sur la maquette** : Portefeuille, Historique, Profil, dépôt, retrait… prennent la matière de verre mais
+  gardent leur composition ; l'accueil était l'écart le plus visible.
+
+# Amvora 20.9.10 — l'application ne se recharge plus toute seule
+
+- **Demande du propriétaire (06/12)** : « Il y a un bug de chargement, il se recharge à chaque fois. »
+- **Cause** (reproduite avec un vrai service worker, `tests/ux/app-update.test.mjs`) : en 20.9.9, `AppUpdate` rechargeait la
+  page dès que le NOUVEAU service worker prenait la main. Or à la première ouverture après une mise en ligne, la page vient
+  du réseau : elle est déjà à jour, et c'est justement ce qui installe le nouveau service worker, quelques secondes plus
+  tard. L'accueil s'affichait donc, puis tout se rechargeait (retour au code) juste après la saisie du code.
+- **Correctif** (`js/boot.js`) : la page compare SA version à celle que le serveur annonce (le numéro écrit dans `sw.js`,
+  lu sans copie intermédiaire), au retour dans l'application et une fois 6 s après le chargement. Seule une DIFFÉRENCE
+  déclenche un rechargement, à un moment sûr (arrière-plan, ou écran d'onglet sans saisie ni feuille ouverte), et au plus
+  un rechargement automatique toutes les 2 minutes (`sessionStorage['fp.upd']`) : si le serveur annonce une version que la
+  page ne peut pas atteindre, jamais de boucle. Plus aucun rechargement sur « le service worker vient de changer ».
+- Tests : `tests/ux/app-update.test.mjs` (nouveau, vrai service worker et vrais caches, serveur de déploiement simulé) :
+  ouverture à froid pendant l'installation du nouveau service worker = zéro rechargement ; page restée ouverte avec
+  l'ancienne version = un rechargement au retour, puis plus jamais ; version inatteignable = un seul rechargement ;
+  rien pendant la saisie, la mise à jour attend le prochain écran. Contrôles par mutation : sans disjoncteur, sans moment
+  sûr, en rechargeant à version égale, ou avec l'ancien déclencheur, le test prévu échoue à chaque fois.
+
+# Amvora 20.9.9 — l'accueil en verre (plus d'ancienne coque), un écran qui ne bouge plus tout seul
+
+- **Demande du propriétaire (06/12)** : « Pourquoi c'est encore l'ancien thème qui s'affiche ? Et puis l'écran bouge
+  bizarrement. »
+- **Cause de l'ancien thème** : une fois connecté, l'accueil était recouvert par la coque `/amv/` (les écrans de la
+  maquette « Amvora Pay » de la 20.4.0, avec leur propre feuille de style). Sous la matière « Liquid Glass » (par défaut
+  depuis 20.9.0) seuls les écrans ouverts par ses boutons étaient en verre : l'application s'ouvrait donc sur l'ancien
+  look. Désormais la coque appartient à la matière « Amvora » seulement (`amvStyle()` dans `js/features/amv-bridge.js`) ;
+  sous le verre, l'accueil est celui de l'application, en verre. Rien n'est supprimé : Réglages → Apparence → Matière
+  « Amvora » ramène la coque.
+- **Cause de l'écran qui bouge** : la coque se redessinait entièrement toutes les 4 s avec les prix en direct (et une
+  seconde fois 1,5 s après l'ouverture) : chaque élément recréé rejouait ses animations — la mascotte sautait, les reflets
+  et les dégradés repartaient. Maintenant elle est mise à jour EN PLACE (`morphKids` / `patchPages` dans
+  `amv/amv-app.js`, lignes suivies par leur identifiant `data-id` / `data-c`), ne se redessine plus du tout quand elle est
+  cachée, et n'est plus réécrite au démarrage. Seul le solde « respire » encore quand il change (effet de la maquette).
+- **Verre** : les cartes montent à l'ouverture d'un écran seulement (`html.amv-enter`, posé par `js/features/amv-glass.js`),
+  plus quand le même écran se redessine (données reçues, statut qui change).
+- **Saisie** : toucher un champ ne recentre plus l'écran si le champ est déjà visible (`js/layout/viewport.js`) ; avant,
+  deux défilements se suivaient à chaque toucher (celui du téléphone, puis le nôtre).
+- **Mise à jour sans fermer l'application** (`AppUpdate`, `js/boot.js`) : une application installée reste en mémoire et
+  gardait l'ancienne version. Elle vérifie maintenant s'il y a une nouvelle version à chaque retour, et se recharge à un
+  moment sûr (en arrière-plan, au retour, ou sur un écran d'onglet sans saisie ni feuille ouverte), jamais au milieu
+  d'un envoi.
+- **Historique en thème clair sous le verre** : le filtre « Toutes les dates » était blanc sur blanc ; il garde la
+  pastille de verre (`css/amv-glass.css` §24).
+- Tests : `tests/ux/amv.test.mjs` (la coque passe en `mat: 'plain'` ; nouveau : mise à jour en place sans animation
+  rejouée, coque cachée qui ne se redessine pas, aucune coque sous le verre, cartes qui ne remontent pas au nouveau rendu).
+
+# Amvora 20.9.8 — logos officiels des banques, drapeaux en images, aucun emoji
+
+- **Demande du propriétaire (06/12)** : « transfert et retrait avec le logo / l'icône officiel de chaque banque bien
+  respecté » ; « télécharge les logos sur le net ou génère-les, mais jamais d'emoji ».
+- **Logos officiels** : 54 logos pris dans l'encart de l'article Wikipédia de chaque banque / service, 12 fichiers
+  de Wikimedia Commons retenus après contrôle à l'œil (Oman Arab Bank, RAKBANK, NBK, Burgan, Orange Money, Moov Money,
+  Coris, CBAO, Crédit Agricole du Maroc) et 3 SVG pris sur le site de la banque elle-même (Bank Dhofar, Bank Nizwa,
+  Sohar International — `www.sib.om`) : `tools/fetch-wiki-logos.py` (`--sites` pour les SVG) → `assets/logos/wiki/`
+  et `assets/logos/site/`, sources dans `assets/logos/SOURCES-WIKIPEDIA.md` et `assets/logos/site/SOURCES.md`, carte
+  `js/data/bank-logos.js` (`BankLogos`, générée). Écartés : les homonymes (« ABK » = Al Ahli Bank of Kuwait, pas
+  Ahli Bank Oman ; « BDM » = B Medical), les photos de siège. Sohar International ne publie que son logo à texte
+  blanc : il est posé sur une plaque sombre (`BankLogos.dark`), le fichier n'est pas retouché.
+- **Proportions respectées** : chaque tuile porte une plaque blanche pleine largeur, le logo y tient entier
+  (`object-fit: contain`, jamais étiré ni rogné). Palette de 256 couleurs : 1,8 Mo → 0,4 Mo, identique à l'œil.
+- **Retrait bancaire** : la liste déroulante devient une grille de tuiles à logo (comme le transfert) ; petit logo dans
+  le récapitulatif et dans le suivi. 13 des 16 banques du retrait ont leur logo officiel ; Ahli Bank (site protégé
+  contre les robots), Maisarah (aucune page) et Oman Development Bank (site injoignable) gardent une pastille à
+  leurs initiales (jamais un faux logo). « Autre banque » : icône de banque.
+- **Drapeaux** : les 14 drapeaux du transfert sont des images de Wikimedia Commons (`tools/fetch-flags.py` →
+  `assets/flags/`), plus aucun emoji de drapeau. Symboles texte ✓ ↗ ↘ remplacés par des icônes dessinées.
+- **Réseau** : `upload.wikimedia.org` répond 429 (Retry-After 600) à l'adresse partagée du proxy ; l'outil passe par
+  `thumb.php` des serveurs du wiki (`commons.wikimedia.org`, `en.wikipedia.org`), tailles standard seulement.
+  L'environnement « OM Wallet » autorise désormais aussi les sites de Sohar (`sib.om`, `res.cloudinary.com`),
+  Bank Nizwa, Bank Dhofar, Ahli Bank et ODB (accord du propriétaire).
+- **Essais** : le faux serveur des tests prend les vrais codes de `public.oman_banks` (BMUS, NBOB, OTHR) ;
+  `omx.test.mjs` vérifie le logo officiel, « Autre banque » sans image et le choix par tuile.
+
+# Amvora 20.9.3 — écran qui se décale et faux zoom corrigés
+
+- iOS Safari zoomait tout seul quand un champ de moins de 16 px prenait le focus, puis la page restait décalée à
+  gauche ou à droite. Tous les champs sont à 16 px minimum, `maximum-scale=1` verrouille le zoom automatique,
+  et la page ne défile plus jamais à l'horizontale (`overflow-x:clip` + `touch-action:pan-y`). Les bandes
+  qui défilent exprès (chips, marchés) gardent leur propre défilement.
+
+# Amvora 20.9.2 — l'icône sur l'écran d'accueil, et un son léger
+
+- **« Installer Amvora sur ce téléphone » revient sur l'accueil.** La carte existe depuis 12.14.0
+  (`PxInstall`) mais elle n'était posée que sur l'accueil « premium » ; depuis que la peau Amvora rend
+  l'accueil « maquette » (`js/screens/omx.js`), elle n'apparaissait plus nulle part — d'où la question du
+  propriétaire : « où est l'icône app ? ». Elle est maintenant sur l'accueil, et elle montre **l'icône réelle**
+  qui va se poser sur l'écran d'accueil (`assets/amvora/icons/icon-180.png`, le même fichier que
+  `apple-touch-icon` et le manifeste), plus la marque à plat : on voit exactement ce qu'on obtiendra.
+  Rien n'est inventé : sur iPhone, Apple n'offre aucun bouton d'installation à une page web, la carte montre
+  donc les deux vrais gestes (Partager → « Sur l'écran d'accueil ») ; sur Android et sur ordinateur, c'est
+  l'invite du navigateur. Elle disparaît d'elle-même quand l'application tourne déjà depuis son icône, et
+  « Plus tard » la masque 14 jours. Elle reste aussi dans Réglages.
+- **Deuxième écriture de la carte** (`PxInstall.cardMq`) dans le vocabulaire de la maquette : `css/dyt-mq.css`
+  (généré) remet à zéro marges et marges intérieures de **tous** les descendants d'un écran « maquette »
+  (`.mq *{margin:0;padding:0}` en `!important` derrière un identifiant), et la carte « premium » y arrivait
+  écrasée. La coquille est une `.mq-card`, les boutons des `.mq-btn` : la peau et la matière les habillent
+  toutes seules. La décision, la mise en veille et l'invite du navigateur restent celles du module d'origine.
+- **Son de notification léger** (`UIKit.sound`) : deux notes douces, un sinus pur sous enveloppe, ~0,19 s,
+  volume très bas. Il est synthétisé au moment où il sert (Web Audio) — aucun fichier à télécharger, rien de
+  plus en cache, et la politique de sécurité du site n'a pas à autoriser un hôte de plus. Il accompagne le
+  bandeau (`toast`), suit le même interrupteur que la vibration (Réglages → Vibration), se tait si le
+  navigateur refuse le son avant un geste de l'utilisateur, et jamais deux fois dans la même demi-seconde.
+- **Contacts de l'administrateur** : la capture du reçu OMPAY du 06/12 ajoute `KHAL##########################YABI`
+  / `+968 92940044` (`CT-K9Y2940A`). Le numéro `+968 9899 5517` de la bannière de notification n'a **aucun nom
+  affiché** : il n'est pas enregistré, conformément à la règle (ne rien inventer).
+
+# Amvora 20.9.1 — le verre repassé écran par écran
+
+Suite directe de 20.9.0 (« continue ») : passage de tous les écrans sous la matière « Liquid Glass », à la
+loupe, et correction de ce que les captures ont montré.
+
+- **Un piège de cascade trouvé et refermé** : dans `css/amv-glass.css`, la liste de la §5 (les cartes) contenait
+  `.kit-set .kg` et `.set-body>.kg`. Un `:is()` prend le poids de son argument le plus lourd : toute la règle
+  valait donc une classe de plus que la §9 (barre d'onglets) et la §10 (barres du haut), qui ne gagnaient jamais.
+  Les deux arguments étaient de toute façon déjà couverts par `.kg` ; ils sont retirés, et un avertissement est
+  écrit dans la feuille. Conséquence visible : la barre du haut portait la plaque des cartes, dont le bord net
+  barrait l'écran en travers. Elle est maintenant un dégradé qui s'éteint, sans flou, comme la maquette.
+- **Champs de saisie** : la maquette n'a pas d'enveloppe, son `.field input` **est** la plaque ; nos écrans
+  « maquette » en ont une (`.mq-field` porte l'icône, le champ et l'œil). On voyait donc deux plaques l'une dans
+  l'autre à la connexion et à l'inscription. La plaque va sur l'enveloppe, le champ redevient transparent.
+- **Liste des actifs de l'accueil** : `.mq-asset` est une **ligne** de liste, pas une tuile. Les quatre lignes
+  collées bord à bord faisaient un bloc gris opaque par-dessus le verre ; elles sont séparées par un filet,
+  comme la maquette sépare ce genre de lignes. Les vraies tuiles creuses (`.stat`, `.px-static`) gardent leur
+  plaque et reçoivent le rayon de 18 px de la maquette.
+- **Marque de la connexion** : le mot « Amvora » était écrit en `::after` sur `.mq-logo` — un navigateur ne
+  dessine pas de pseudo-élément sur une **image**, il n'était donc jamais apparu. C'est un vrai élément, et le
+  signe et le mot sont réunis dans une enveloppe (`.mq-brand`) : sans elle, `.mq-topnav` (`space-between`)
+  envoyait le mot à l'autre bout de la barre. Sous Amvora, le signe est carré : la boîte de 111 px du logotype
+  DYT laissait 80 px de vide, elle passe à 32 px. Masqué sous la peau DYT, qui a son logotype dans l'image.
+- **Logos selon le fond, pas selon le thème** : sous le verre la page est sombre dans les deux thèmes, mais les
+  logos à deux fichiers (cryptos de l'accueil et de l'échange, logotype de la connexion) suivaient `data-theme`
+  et sortaient leur variante à l'encre sombre en thème clair — Ethereum s'éteignait sur le fond vivant. Sous le
+  verre, c'est toujours la variante claire.
+- **Plaques des opérateurs** (Ooredoo, Omantel, Vodafone, Awasr) : `width:auto;height:auto` ne marche que si le
+  fichier déclare sa taille. `om-omantel.svg` et `om-vodafone.svg` n'ont qu'un `viewBox` : sans taille
+  intrinsèque ils se repliaient à 0 × 0 (plaques blanches vides), et `om-awasr.png`, carré, débordait. Le logo
+  remplit sa plaque et garde ses proportions. Aucun fichier de logo n'est retouché (règle du dépôt : sources
+  Wikimedia / site officiel).
+- **`css/dyt-sky.css` rendu à la peau DYT** : ses 15 sélecteurs n'étaient liés à aucune peau et teintaient
+  Amvora en bleu ; son `filter:hue-rotate(138deg)` sur `.mq-logo` faisait virer au vert la marque Amvora de
+  l'écran de connexion. Tout est désormais sous `[data-skin="dyt"]` (même traitement que `dyt-maquette.css`).
+- **Vagues de la marque** : `assets/brand/amvora-vagues.svg`, le dessin et les mesures du fichier DYT avec les
+  couleurs d'Amvora (le fichier d'origine est intact). Sous le verre elles se taisent : la maquette n'en a pas,
+  son fond vivant tient déjà le bas de l'écran.
+- **Essais** : les 36 suites passent. Deux échecs vus en parallèle à 4 processus (`threshold`, `crypto-hold`)
+  ne se reproduisent ni seuls ni à 2 : ce sont des courses de temps, pas des régressions.
+
+# Amvora 20.9.0 — la maquette « Liquid Glass » appliquée, la charte refermée
+
+- **Demandes du propriétaire (05/12)** : « tout concerne à améliorer au maximum… respecter la qualité des dessins de la maquette exactement, logo Ooredoo Omantel Awasr, une nouvelle version du reçu, arrange bien toutes les couleurs, devise de base dollar » ; puis, sur une capture de l'écran de code : « n'oublie pas ça aussi » ; puis, avec le zip `Telco_Wallet___Liquid_Glass_2` : « je veux que toute l'interface suive exactement la maquette, les mêmes thèmes et animations, sans aucun changement, avec les boutons et les paramètres du site actuel ». Deux réponses du propriétaire ont tranché : le reçu ne récupère **rien** de ce qui en avait été retiré, et le dollar est « seulement par défaut, au choix ».

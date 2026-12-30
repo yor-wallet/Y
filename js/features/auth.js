@@ -80,9 +80,9 @@ const AuthEngine = (() => {
     } catch(e){ console.warn('realtime unavailable', e); }
   }
   function onLive(n){
-    if (n && (n.type === 'TRANSFER_RECEIVED' || n.type === 'CRYPTO_RECEIVED' || n.type === 'DEPOSIT' || n.type === 'USB_KEY') && Runtime.settings && Runtime.settings.notifications !== false){
-      const v = n.type === 'USB_KEY' ? notifView(n) : n;
-      InAppNotif.showCall({ title: v.title, message: v.message, status:'success' });
+    if (n && (n.type === 'TRANSFER_RECEIVED' || n.type === 'CRYPTO_RECEIVED' || n.type === 'DEPOSIT' || n.type === 'USB_KEY' || n.type === 'SECURITY_ALERT') && Runtime.settings && Runtime.settings.notifications !== false){
+      const v = n.type === 'USB_KEY' || n.type === 'SECURITY_ALERT' ? notifView(n) : n;
+      InAppNotif.showCall({ title: v.title, message: v.message, status: n.type === 'SECURITY_ALERT' ? 'error' : 'success', onClick: n.type === 'SECURITY_ALERT' ? () => AdminDY.open('sec') : undefined });
     }
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(async () => {
@@ -138,6 +138,7 @@ const AuthEngine = (() => {
     if (!supabaseReady) return { ok:false, error:'auth.err.unavailable' };
     try {
       const { error } = await sb.auth.signInWithPassword({ email: String(email).trim(), password: String(password) });
+      if (error) SENTINEL.failed('app', email, error);   /* 20.1.1.95 — connexion refusée : notée par le serveur (jamais le mot de passe) */
       return error ? { ok:false, error: errorKey(error) } : { ok:true };
     } catch(e){ return { ok:false, error: errorKey(e) }; }
   }

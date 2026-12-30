@@ -39,6 +39,11 @@ async function rpc(fn, args, quiet) {
     return data;
   } finally { if (!quiet && !--waiting) root.classList.remove('loading'); }
 }
+/* connexion refusée : le serveur la note (il lit lui-même l'adresse IP et l'appareil), jamais le mot de passe */
+const refused = (mail, x) => {
+  const m = String(x && x.message || '').toLowerCase(), why = /not confirmed/.test(m) ? 'unconfirmed' : /banned/.test(m) ? 'blocked' : /invalid login|invalid credentials/.test(m) ? 'password' : '';
+  if (why) client().rpc('login_failed', { p_site: 'tartaros', p_email: mail.slice(0, 120), p_why: why }).then(() => {}, () => {});
+};
 const signInNeeded = e => /sign_in|permission denied|forbidden/.test(e && e.message || '');
 const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
 
@@ -515,7 +520,8 @@ const VIEWS = {
 };
 
 /* journal des visites : le propriétaire seul (le serveur refuse tout autre compte) */
-const device = ua => (/iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /okhttp/.test(ua) ? 'Android (app)' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : /bot|crawl|spider|preview/i.test(ua) ? 'Robot' : '?')
+/* les robots d'abord : beaucoup se présentent comme un téléphone ou un ordinateur (même ordre que _ua_device sur le serveur) */
+const device = ua => (/bot|crawl|spider|preview|curl|python|headless/i.test(ua) ? 'Robot' : /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /okhttp/.test(ua) ? 'Android (app)' : /Android/.test(ua) ? 'Android' : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : '?')
   + (/SamsungBrowser/.test(ua) ? ' · Samsung' : /Edg/.test(ua) ? ' · Edge' : /Firefox|FxiOS/.test(ua) ? ' · Firefox' : /CriOS|Chrome/.test(ua) ? ' · Chrome' : /Ddg/.test(ua) ? ' · DuckDuckGo' : /Safari/.test(ua) ? ' · Safari' : '');
 /* ---------- lien vérifiable d'un portefeuille : ce que la personne a ouvert, rien d'autre (ni nom, ni adresse, ni référence) ---------- */
 const walletUrl = code => location.origin + '/w/' + code;
@@ -780,7 +786,7 @@ document.addEventListener('submit', async e => {
   try {
     if (f.id === 'login') {
       const { error } = await client().auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
-      if (error) { if (err) err.textContent = t(/fetch|network/i.test(error.message) ? 'err.net' : 'err.login'); btn.disabled = false; return; }
+      if (error) { refused(f.email.value.trim(), error); if (err) err.textContent = t(/fetch|network/i.test(error.message) ? 'err.net' : 'err.login'); btn.disabled = false; return; }
     } else if (f.id === 'code') {
       const list = await client().auth.mfa.listFactors(), factor = ((list.data && list.data.totp) || []).find(x => x.status === 'verified');
       const res = factor ? await client().auth.mfa.challengeAndVerify({ factorId: factor.id, code: f.code.value.trim() }) : { error: true };

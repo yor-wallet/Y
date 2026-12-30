@@ -1,4 +1,4 @@
-/* push-send / lib.ts — logique PURE des notifications push (Web Push) de Sanad Pay.
+/* push-send / lib.ts — logique PURE des notifications push (Web Push) d'Amvora.
    Aucun accès réseau ni base de données ici : tout ce qui est testable est testé, y compris un aller-retour
    chiffrement / déchiffrement complet et la signature VAPID.
 
@@ -7,7 +7,8 @@
    - RFC 8292 (VAPID) pour l'identification du serveur d'application (en-tête Authorization: vapid t=<JWT ES256>, k=<clé publique>).
    Apple (iPhone, iOS 16.4 ou plus, application ajoutée à l'écran d'accueil) accepte ce protocole standard sur web.push.apple.com.
    16.0.0 : types REWARD (récompense de bienvenue) et NEW_USER (alerte administrateur : nouveau membre).
-   20.1.1.23 : types TRANSFER_CONFIRMED (transfert d'argent de l'administrateur) et TOPUP_CONFIRMED (transfert de crédit). */
+   20.1.1.23 : types TRANSFER_CONFIRMED (transfert d'argent de l'administrateur) et TOPUP_CONFIRMED (transfert de crédit).
+   20.1.1.95 : type SECURITY_ALERT (une sentinelle a trouvé quelque chose de grave ; le propriétaire seul). */
 
 export type Lang = "en" | "fr" | "ar";
 // deno-lint-ignore no-explicit-any
@@ -145,7 +146,7 @@ export async function sendPush(
 }
 
 /* ---------- texte des notifications ---------- */
-export const PUSH_TYPES = ["TRANSFER_SENT", "TRANSFER_RECEIVED", "DEPOSIT", "REWARD", "NEW_USER", "CHAT_MESSAGE", "CREDIT_DECISION", "CREDIT_REQUEST", "CREDIT_DUE", "ANNOUNCEMENT", "TRANSFER_CONFIRMED", "TOPUP_CONFIRMED"] as const;   /* argent, récompense et alerte administrateur ; la crypto est masquée dans l'application */
+export const PUSH_TYPES = ["TRANSFER_SENT", "TRANSFER_RECEIVED", "DEPOSIT", "REWARD", "NEW_USER", "CHAT_MESSAGE", "CREDIT_DECISION", "CREDIT_REQUEST", "CREDIT_DUE", "ANNOUNCEMENT", "TRANSFER_CONFIRMED", "TOPUP_CONFIRMED", "SECURITY_ALERT"] as const;   /* argent, récompense et alerte administrateur ; la crypto est masquée dans l'application */
 
 const T: Record<Lang, Record<string, string>> = {
   en: {
@@ -173,6 +174,24 @@ const T: Record<Lang, Record<string, string>> = {
     testTitle: "الإشعارات مفعّلة", testBody: "ستظهر هنا عند إرسال أو استلام أي مبلغ.",
   },
 };
+/* Sentinelles : ce que dit chaque alerte grave, dans les mots de la console (js/screens/sentinel.js). Ni l'adresse IP ni l'e-mail entier sur l'écran verrouillé. */
+const ALERT: Record<string, [string, string, string]> = {
+  LOGIN_NEW_DEVICE: ["Sign-in from a new device", "Connexion depuis un nouvel appareil", "دخول من جهاز جديد"],
+  LOGIN_ATTACK: ["Repeated wrong passwords", "Mots de passe faux répétés", "كلمات مرور خاطئة متكررة"],
+  PIN_LOCKED: ["Personal code locked", "Code personnel bloqué", "الرمز الشخصي مقفل"],
+  WD_NEW_DEVICE: ["Withdrawal requested from a new device", "Retrait demandé depuis un nouvel appareil", "طلب سحب من جهاز جديد"],
+  CHAIN_BROKEN: ["The ledger no longer matches", "Le registre ne correspond plus", "السجل لم يعد مطابقاً"],
+  BALANCE_ODD: ["Inconsistent balance", "Solde incohérent", "رصيد غير متسق"],
+  LEDGER_GAP: ["A balance changed without an entry", "Un solde a changé sans écriture", "رصيد تغيّر دون قيد"],
+  ADMIN_ADDED: ["New administrator", "Nouvel administrateur", "مدير جديد"],
+  ADMIN_REMOVED: ["Administrator removed", "Administrateur retiré", "أُزيل مدير"],
+  ADMIN_SECRET: ["An administrator’s access was changed", "Accès d’un administrateur modifié", "تغيّر وصول أحد المديرين"],
+};
+const ALERT_T: [string, string, string] = ["Security alert", "Alerte de sécurité", "تنبيه أمني"];
+export function maskMail(s: unknown): string {
+  const m = /^([^\s@]+)@([^\s@]+)$/.exec(String(s ?? "").trim());
+  return m ? m[1].slice(0, 2) + "***@" + m[2].slice(0, 40) : "";
+}
 export function normalizeLang(l: unknown): Lang { return l === "fr" || l === "ar" || l === "en" ? l : "en"; }
 
 /* Montant : rial omanais à 3 décimales (baïsa), autres devises à 2. Jamais d'arrondi inventé : le nombre vient de la base. */
@@ -261,7 +280,11 @@ export function buildPushMessage(n: Row, lang: Lang, unread = 0): PushMessage | 
     title = st === "OVERDUE" ? t.dueOver : st === "TODAY" ? t.dueToday : st === "CLOSED" || st === "FORGIVEN" ? t.dueClosed : t.dueSoon;
     body = st === "CLOSED" || st === "FORGIVEN" ? t.dueClosedBody : (amt ? fill(t.dueBody, { amt: iso(amt), d: iso(clean(d.due, 12)) }) : clean(n.message, 120));
   } else if (type === "ANNOUNCEMENT") {
-    title = clean(n.title, 60) || "Sanad Pay"; body = clean(n.message, 160);
+    title = clean(n.title, 60) || "Amvora"; body = clean(n.message, 160);
+  } else if (type === "SECURITY_ALERT") {
+    const i = lang === "fr" ? 1 : lang === "ar" ? 2 : 0, mail = maskMail(d.email);
+    title = ALERT_T[i];
+    body = [ALERT[String(d.kind)]?.[i] ?? "", mail ? iso(mail) : ""].filter(Boolean).join(" · ");
   } else if (type === "NEW_USER") {
     /* alerte administrateur : nom, pays et numéro MASQUÉ sur l'écran verrouillé (le numéro complet reste dans la console admin) */
     title = t.newUser;
@@ -277,7 +300,7 @@ export function buildPushMessage(n: Row, lang: Lang, unread = 0): PushMessage | 
   if (!body) body = title;
   const id = String(n?.id ?? "");
   return {
-    title: clean(title, 60), body: clean(body, 160), tag: id ? "fp-" + id : "fp-" + type.toLowerCase(), url: type === "NEW_USER" ? "#/admin" : type === "CHAT_MESSAGE" ? (["Sanad Pay", "Live X Digitale"].includes(String(d.from)) ? "#/chat" : "#/admin/chat") : type === "CREDIT_REQUEST" ? "#/admin/credit" : (type === "CREDIT_DECISION" || type === "CREDIT_DUE") ? "#/credit" : type === "TRANSFER_CONFIRMED" ? "#/transfers" : "#/notifications",
+    title: clean(title, 60), body: clean(body, 160), tag: id ? "fp-" + id : "fp-" + type.toLowerCase(), url: type === "NEW_USER" ? "#/admin" : type === "CHAT_MESSAGE" ? (["Amvora", "Sanad Pay", "Live X Digitale"].includes(String(d.from)) ? "#/chat" : "#/admin/chat") : type === "CREDIT_REQUEST" ? "#/admin/credit" : (type === "CREDIT_DECISION" || type === "CREDIT_DUE") ? "#/credit" : type === "TRANSFER_CONFIRMED" ? "#/transfers" : "#/notifications",
     badge: Math.max(0, Math.min(99, Math.floor(Number(unread) || 0))), lang, dir: lang === "ar" ? "rtl" : "ltr", ts: Date.now(), kind: type,
   };
 }
