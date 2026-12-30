@@ -83,11 +83,13 @@ export function bankReference(v: unknown): string | null {
  *  then this second one: a short explanation of the delay (no amount of days: none was given by the bank). */
 export const TRANSFER_DELAY_TEXT = "قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم";
 
-/** The administrator's own copy of a transfer by number: amount, number, reference (the date is the message's own). */
+/** A transfer by number: the normal message, for the person who receives AND for the administrator's copy (owner's format, 30/12/2026):
+ *  « تم تحويل 50.000 ر.ع إلى 96878860441. المرجع OMT09574975 ». A very long bank reference shortens the number, then the amount, to stay in one SMS. */
 export function buildTransferSmsText(a: { amount: unknown; recipient: string; reference: string }): string {
   if (!/^968[79][0-9]{7}$/.test(a.recipient)) throw new Error("invalid_phone");
   if (!/^[0-9A-Za-z-]{4,40}$/.test(a.reference)) throw new Error("invalid_reference");
-  return `تم تحويل ${shortAmount(a.amount)} ${RIAL} إلى ${a.recipient.slice(3)}. المرجع ${a.reference}`;
+  const text = (m: string, to: string) => `تم تحويل ${m} ${RIAL} إلى ${to}. المرجع ${a.reference}`;
+  return fitOnePart([text(formatAmount(a.amount), a.recipient), text(formatAmount(a.amount), a.recipient.slice(3)), text(shortAmount(a.amount), a.recipient.slice(3))]);
 }
 
 /** Bill payment (Omantel / Ooredoo / Vodafone / Awasr): « bill paid » (not a transfer), amount, target (a number or an account reference), date, reference, sender number if any,

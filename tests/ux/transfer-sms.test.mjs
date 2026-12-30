@@ -1,5 +1,5 @@
 /* 20.1.1.107 — SMS d'un transfert par numéro : la vraie fonction `credit-topup` (index.ts) tourne ici avec une fausse base et un faux Infobip.
-   Rien à saisir : le destinataire reçoit un message normal avec l'identifiant puis l'explication du délai ; l'administrateur sa copie avec la référence. */
+   Rien à saisir : le destinataire reçoit un message normal au format du propriétaire puis l'explication du délai ; l'administrateur sa copie avec la référence. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
 let failed = 0; const ok = (n, f) => Promise.resolve().then(f).then(() => console.log('  ok  ', n), e => { failed++; console.log('  FAIL', n, '\n      ', String(e.message).split('\n').slice(0, 4).join(' | ')); });
@@ -17,7 +17,7 @@ const call = async (meta, over = {}, secret = SECRET) => { sent = []; log = new 
   tx = { id: ID, kind: 'FIAT_EXTERNAL', status: 'CONFIRMED', amount: 100, sender_id: 'a', reference: 'OMT06196005', confirmed_at: '2026-12-30T12:31:00Z', meta: { flow: 'ADMIN_DIRECT', channel: 'NUMBER', country: 'OM', phone: '96892888435', confirmedAt: '2026-12-30T12:31:00Z', ...meta }, ...over };
   const r = await handler(new Request('https://essai/credit-topup', { method: 'POST', headers: { 'x-webhook-secret': secret }, body: JSON.stringify({ tx_id: ID, kind: 'transfer' }) })); return { http: r.status, ...(await r.json()) }; };
 
-const ONE = 'تم تحويل 100 ر.ع إلى 92888435 (TID: OMT06196005)', TWO = 'قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم';
+const ONE = 'تم تحويل 100.000 ر.ع إلى 96892888435. المرجع OMT06196005', TWO = 'قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم';
 const got = () => sent.filter(s => s.to === '96892888435').map(s => s.text);
 await ok('rien à saisir : deux messages au destinataire, dans l’ordre, et la copie de l’administrateur avec la référence', async () => {
   for (const tid of [undefined, null, '', 'FT26364AB7781']) { const r = await call({ tid }); assert.equal(r.ok, true, String(tid)); assert.equal(sent.length, 3); assert.deepEqual(got(), [tid ? ONE.replace('OMT06196005', tid) : ONE, TWO]); }

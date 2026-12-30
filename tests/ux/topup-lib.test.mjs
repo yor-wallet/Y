@@ -18,18 +18,18 @@ ok('tous les SMS tiennent en un seul morceau, même avec les plus longues valeur
     buildBillSmsText({ operator: 'VODAFONE', amount: 99999.999, target: { account: '400000030384400000030384' }, reference: ref, date: '01/12/2026', sender: '96872636044' }),
   ];
   for (const s of all) assert.ok(s.length <= 70, s.length + ' : ' + s);
-  for (const [n, s] of [[56, all[1]], [56, all[3]], [50, buildTransferSmsText({ amount: 100, recipient: '96892888435', reference: 'OMT06196005' })]]) assert.ok(s.length <= n, 'court : ' + s.length + ' : ' + s);
+  for (const [n, s] of [[56, all[1]], [56, all[3]], [57, buildTransferSmsText({ amount: 100, recipient: '96892888435', reference: 'OMT06196005' })]]) assert.ok(s.length <= n, 'court : ' + s.length + ' : ' + s);
   assert.ok(buildSmsText(99999.999, '96892888435', tid).includes(tid), 'le TID reste entier');
 });
 ok('le SMS du destinataire et du transfert gardent l\'essentiel', () => {
   assert.equal(buildRecipientSmsText(5, '96872636044', '872499275195989578'), 'تم استقبال 5 ر.ع من 72636044 (TID: 872499275195989578)');
   assert.equal(buildRecipientSmsText(5, null, 'AB-1234'), 'تم استقبال 5 ر.ع (TID: AB-1234)');
-  assert.equal(buildTransferSmsText({ amount: 5, recipient: '96892888435', reference: 'OMT06196005' }), 'تم تحويل 5 ر.ع إلى 92888435. المرجع OMT06196005');
+  assert.equal(buildTransferSmsText({ amount: 50, recipient: '96878860441', reference: 'OMT09574975' }), 'تم تحويل 50.000 ر.ع إلى 96878860441. المرجع OMT09574975');
+  assert.ok(buildTransferSmsText({ amount: 99999.999, recipient: '96892888435', reference: '123456789012345678901234' }).length <= 70);
   for (const [n, x] of [[0.5, '0.5'], [10, '10'], [100, '100'], [1250.05, '1250.05'], [99.999, '99.999']]) assert.ok(buildSmsText(n, '96892888435', 'AB-1234').startsWith('تم تحويل ' + x + ' ر.ع '), 'montant exact : ' + n);
 });
 ok('transfert par numéro : un premier message normal avec l’identifiant, sans rien sur un problème ; le second dit le délai', () => {
-  assert.equal(buildSmsText(100, '96892888435', 'OMT06196005'), 'تم تحويل 100 ر.ع إلى 92888435 (TID: OMT06196005)');
-  assert.ok(!/يتأخر|البنك/.test(buildSmsText(100, '96892888435', 'OMT06196005')));
+  assert.ok(!/يتأخر|البنك/.test(buildTransferSmsText({ amount: 100, recipient: '96892888435', reference: 'OMT06196005' })));
   assert.equal(TRANSFER_DELAY_TEXT, 'قد يتأخر وصول المبلغ بسبب البنك، شكراً لصبركم');
   assert.ok(TRANSFER_DELAY_TEXT.length <= 70);
   assert.equal(bankReference(' FT2636 4AB 7781 '), 'FT26364AB7781');

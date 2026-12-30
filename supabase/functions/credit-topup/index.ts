@@ -120,7 +120,7 @@ async function smsForTransfer(txId: string): Promise<Response> {
   if (!isBill) {
     if (!to) return json({ ok: false, skip: "invalid_recipient" }, 200);
     const known = bankReference(m.tid);                                  // la référence de la banque si elle est déjà connue et tient dans un SMS, sinon celle de l'application
-    const notice = buildSmsText(tx.amount, to, known && known.length <= 24 ? known : reference);
+    const notice = buildTransferSmsText({ amount: tx.amount, recipient: to, reference: known && /^[0-9A-Za-z-]{4,24}$/.test(known) ? known : reference });
     // « SMS pour les deux » (demande du propriétaire) : le destinataire (avec le numéro de l'expéditeur) ET l'expéditeur lui-même, sur son numéro principal (sa copie : numéro, date, référence)
     const [toMain, toAdmin] = await Promise.all([
       // deux messages au destinataire, dans l'ordre : l'annonce, puis l'explication du délai (rien de plus si l'annonce a échoué ou était déjà partie)
